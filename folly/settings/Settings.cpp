@@ -23,204 +23,64 @@
 namespace folly {
 namespace settings {
 namespace detail {
-Synchronized<SettingsMap>& settingsMap() {
-  static Indestructible<Synchronized<SettingsMap>> map;
-  return *map;
-}
+Synchronized<SettingsMap>& settingsMap() { __builtin_trap() /* STUB: not implemented */; }
 
-void registerSetting(SettingCoreBase& core) {
-  if (core.meta().project.empty() ||
-      core.meta().project.find('_') != std::string::npos) {
-    throw std::logic_error(
-        fmt::format(
-            "Setting project must be nonempty and cannot contain underscores: {}",
-            core.meta().project));
-  }
-
-  auto fullname = fmt::format("{}_{}", core.meta().project, core.meta().name);
-
-  auto mapPtr = settingsMap().wlock();
-  auto it = mapPtr->find(fullname);
-  if (it != mapPtr->end()) {
-    throw std::logic_error("FOLLY_SETTING already exists: " + fullname);
-  }
-  mapPtr->emplace(std::move(fullname), &core);
-}
+void registerSetting(SettingCoreBase& core) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 
-Optional<SettingMetadata> getSettingsMeta(std::string_view settingName) {
-  auto mapPtr = detail::settingsMap().rlock();
-  auto it = mapPtr->find(std::string(settingName));
-  if (it == mapPtr->end()) {
-    return none;
-  }
-  return it->second->meta();
-}
+Optional<SettingMetadata> getSettingsMeta(std::string_view settingName) { __builtin_trap() /* STUB: not implemented */; }
 
-std::vector<SettingMetadata> getAllSettingsMeta() {
-  std::vector<SettingMetadata> rv;
-  detail::settingsMap().withRLock([&rv](const auto& settingsMap) {
-    rv.reserve(settingsMap.size());
-    for (const auto& [_, corePtr] : settingsMap) {
-      rv.push_back(corePtr->meta());
-    }
-  });
-  return rv;
-}
+std::vector<SettingMetadata> getAllSettingsMeta() { __builtin_trap() /* STUB: not implemented */; }
 
 SetResult Snapshot::setFromString(
     std::string_view settingName,
     std::string_view newValue,
-    std::string_view reason) {
-  auto mapPtr = detail::settingsMap().rlock();
-  auto it = mapPtr->find(std::string(settingName));
-  if (it == mapPtr->end()) {
-    return makeUnexpected(SetErrorCode::NotFound);
-  }
-  return it->second->setFromString(newValue, reason, this);
-}
+    std::string_view reason) { __builtin_trap() /* STUB: not implemented */; }
 
 SetResult Snapshot::forceSetFromString(
     std::string_view settingName,
     std::string_view newValue,
-    std::string_view reason) {
-  auto mapPtr = detail::settingsMap().rlock();
-  auto it = mapPtr->find(std::string(settingName));
-  if (it == mapPtr->end()) {
-    return makeUnexpected(SetErrorCode::NotFound);
-  }
-  it->second->forceSetFromString(newValue, reason, this);
-  return folly::unit;
-}
+    std::string_view reason) { __builtin_trap() /* STUB: not implemented */; }
 
 Optional<Snapshot::SettingsInfo> Snapshot::getAsString(
-    std::string_view settingName) const {
-  auto mapPtr = detail::settingsMap().rlock();
-  auto it = mapPtr->find(std::string(settingName));
-  if (it == mapPtr->end()) {
-    return none;
-  }
-  return it->second->getAsString(this);
-}
+    std::string_view settingName) const { __builtin_trap() /* STUB: not implemented */; }
 
-SetResult Snapshot::resetToDefault(std::string_view settingName) {
-  auto mapPtr = detail::settingsMap().rlock();
-  auto it = mapPtr->find(std::string(settingName));
-  if (it == mapPtr->end()) {
-    return makeUnexpected(SetErrorCode::NotFound);
-  }
-  return it->second->resetToDefault(this);
-}
+SetResult Snapshot::resetToDefault(std::string_view settingName) { __builtin_trap() /* STUB: not implemented */; }
 
-SetResult Snapshot::forceResetToDefault(std::string_view settingName) {
-  auto mapPtr = detail::settingsMap().rlock();
-  auto it = mapPtr->find(std::string(settingName));
-  if (it == mapPtr->end()) {
-    return makeUnexpected(SetErrorCode::NotFound);
-  }
-  it->second->forceResetToDefault(this);
-  return folly::unit;
-}
+SetResult Snapshot::forceResetToDefault(std::string_view settingName) { __builtin_trap() /* STUB: not implemented */; }
 
 void Snapshot::forEachSetting(
-    FunctionRef<void(const Snapshot::SettingVisitorInfo&)> func) const {
-  detail::SettingsMap map;
-  /* Note that this won't hold the lock over the callback, which is
-     what we want since the user might call other settings:: APIs */
-  map = *detail::settingsMap().rlock();
-  for (const auto& [fullName, core] : map) {
-    Snapshot::SettingVisitorInfo visitInfo(fullName, *core, *this);
-    func(visitInfo);
-  }
-}
+    FunctionRef<void(const Snapshot::SettingVisitorInfo&)> func) const { __builtin_trap() /* STUB: not implemented */; }
 
 namespace detail {
 std::atomic<SettingCoreBase::Version> gGlobalVersion_;
 
-auto& getSavedValuesMutex() {
-  static Indestructible<SharedMutex> gSavedValuesMutex;
-  return *gSavedValuesMutex;
-}
+auto& getSavedValuesMutex() { __builtin_trap() /* STUB: not implemented */; }
 
 /* Version -> (count of outstanding snapshots, saved setting values) */
-auto& getSavedValues() {
-  static Indestructible<std::unordered_map<
-      SettingCoreBase::Version,
-      std::pair<size_t, std::unordered_map<SettingCoreBase::Key, BoxedValue>>>>
-      gSavedValues;
-  return *gSavedValues;
-}
+auto& getSavedValues() { __builtin_trap() /* STUB: not implemented */; }
 
-SettingCoreBase::Version nextGlobalVersion() {
-  return gGlobalVersion_.fetch_add(1) + 1;
-}
+SettingCoreBase::Version nextGlobalVersion() { __builtin_trap() /* STUB: not implemented */; }
 
 void saveValueForOutstandingSnapshots(
     SettingCoreBase::Key settingKey,
     SettingCoreBase::Version version,
-    const BoxedValue& value) {
-  std::unique_lock lg(getSavedValuesMutex());
-  for (auto& it : getSavedValues()) {
-    if (version <= it.first) {
-      it.second.second[settingKey] = value;
-    }
-  }
-}
+    const BoxedValue& value) { __builtin_trap() /* STUB: not implemented */; }
 
 const BoxedValue* FOLLY_NULLABLE
-getSavedValue(SettingCoreBase::Key settingKey, SettingCoreBase::Version at) {
-  std::shared_lock lg(getSavedValuesMutex());
-  auto it = getSavedValues().find(at);
-  if (it != getSavedValues().end()) {
-    auto jt = it->second.second.find(settingKey);
-    if (jt != it->second.second.end()) {
-      return &jt->second;
-    }
-  }
-  return nullptr;
-}
+getSavedValue(SettingCoreBase::Key settingKey, SettingCoreBase::Version at) { __builtin_trap() /* STUB: not implemented */; }
 
-SnapshotBase::SnapshotBase() {
-  std::unique_lock lg(detail::getSavedValuesMutex());
-  at_ = detail::gGlobalVersion_.load();
-  auto it = detail::getSavedValues().emplace(
-      std::piecewise_construct,
-      std::forward_as_tuple(at_),
-      std::forward_as_tuple());
-  ++it.first->second.first;
-}
+SnapshotBase::SnapshotBase() { __builtin_trap() /* STUB: not implemented */; }
 
-SnapshotBase::~SnapshotBase() {
-  std::unique_lock lg(detail::getSavedValuesMutex());
-  auto& savedValues = detail::getSavedValues();
-  auto it = savedValues.find(at_);
-  assert(it != savedValues.end());
-  if (it != savedValues.end()) {
-    --it->second.first;
-    if (!it->second.first) {
-      savedValues.erase(at_);
-    }
-  }
-}
+SnapshotBase::~SnapshotBase() { __builtin_trap() /* STUB: not implemented */; }
 
 std::pair<std::string, std::string>
-SnapshotBase::SettingVisitorInfo::valueAndReason() const {
-  return core_.getAsString(&snapshot_);
-}
-std::string_view SnapshotBase::SettingVisitorInfo::updateReason() const {
-  return core_.getUpdateReason(&snapshot_);
-}
+SnapshotBase::SettingVisitorInfo::valueAndReason() const { __builtin_trap() /* STUB: not implemented */; }
+std::string_view SnapshotBase::SettingVisitorInfo::updateReason() const { __builtin_trap() /* STUB: not implemented */; }
 } // namespace detail
 
-void Snapshot::publish() {
-  // Double check frozen immutables since they could have been frozen after the
-  // values were set.
-  auto frozenProjects = frozenSettingProjects();
-  for (auto& it : snapshotValues_) {
-    it.second.publish(frozenProjects);
-  }
-}
+void Snapshot::publish() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace settings
 } // namespace folly

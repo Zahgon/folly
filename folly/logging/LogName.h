@@ -72,18 +72,14 @@ class LogName {
    * Hash functor that can be used with standard library containers.
    */
   struct Hash {
-    size_t operator()(folly::StringPiece key) const {
-      return LogName::hash(key);
-    }
+    size_t operator()(folly::StringPiece key) const { __builtin_trap() /* STUB: not implemented */; }
   };
 
   /**
    * Equality functor that can be used with standard library containers.
    */
   struct Equals {
-    bool operator()(folly::StringPiece a, folly::StringPiece b) const {
-      return LogName::cmp(a, b) == 0;
-    }
+    bool operator()(folly::StringPiece a, folly::StringPiece b) const { __builtin_trap() /* STUB: not implemented */; }
   };
 };
 } // namespace folly

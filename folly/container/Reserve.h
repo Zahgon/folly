@@ -55,31 +55,7 @@ using container_detect_reserve =
  */
 struct grow_capacity_by_fn {
   template <typename C>
-  constexpr void operator()(C& c, typename C::size_type const n) const {
-    const size_t sz = c.size();
-
-    if (FOLLY_UNLIKELY(c.max_size() - sz < n)) {
-      folly::throw_exception<std::length_error>("max_size exceeded");
-    }
-
-    if constexpr (folly::is_detected_v<detail::detect_capacity, C&>) {
-      if (sz + n <= c.capacity()) {
-        return;
-      }
-    } else if constexpr (
-        folly::is_detected_v<detail::detect_bucket_count, C&> &&
-        folly::is_detected_v<detail::detect_max_load_factor, C&>) {
-      if (sz + n <= c.bucket_count() * c.max_load_factor()) {
-        return;
-      }
-    } else {
-      static_assert(folly::always_false<C>, "unexpected container type");
-    }
-
-    auto const ra = sz * 2;
-    auto const rb = sz + n;
-    c.reserve(rb < ra ? ra : rb);
-  }
+  constexpr void operator()(C& c, typename C::size_type const n) const { }
 };
 
 inline constexpr grow_capacity_by_fn grow_capacity_by{};
@@ -94,14 +70,7 @@ inline constexpr grow_capacity_by_fn grow_capacity_by{};
 struct reserve_if_available_fn {
   template <typename C>
   constexpr auto operator()(C& c, typename C::size_type const n) const
-      noexcept(!folly::is_detected_v<detail::container_detect_reserve, C&>) {
-    constexpr auto match =
-        folly::is_detected_v<detail::container_detect_reserve, C&>;
-    if constexpr (match) {
-      c.reserve(n);
-    }
-    return std::bool_constant<match>{};
-  }
+      noexcept(!folly::is_detected_v<detail::container_detect_reserve, C&>) { return {}; }
 };
 
 inline constexpr reserve_if_available_fn reserve_if_available{};

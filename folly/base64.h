@@ -143,175 +143,77 @@ struct base64_decode_error : std::runtime_error {
   using std::runtime_error::runtime_error;
 };
 
-constexpr std::size_t base64EncodedSize(std::size_t inSize) noexcept {
-  return detail::base64_detail::base64EncodedSize(inSize);
-}
+constexpr std::size_t base64EncodedSize(std::size_t inSize) noexcept { return {}; }
 
-constexpr std::size_t base64URLEncodedSize(std::size_t inSize) noexcept {
-  return detail::base64_detail::base64URLEncodedSize(inSize);
-}
+constexpr std::size_t base64URLEncodedSize(std::size_t inSize) noexcept { return {}; }
 
 inline constexpr char* base64Encode(
-    const char* f, const char* l, char* o) noexcept {
-  return detail::base64_detail::base64Encode(f, l, o);
-}
+    const char* f, const char* l, char* o) noexcept { return {}; }
 
 inline constexpr char* base64URLEncode(
-    const char* f, const char* l, char* o) noexcept {
-  return detail::base64_detail::base64URLEncode(f, l, o);
-}
+    const char* f, const char* l, char* o) noexcept { return {}; }
 
 inline char* base64EncodeRuntime(
-    const char* f, const char* l, char* o) noexcept {
-  return detail::base64_detail::base64EncodeRuntime(f, l, o);
-}
+    const char* f, const char* l, char* o) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 inline char* base64URLEncodeRuntime(
-    const char* f, const char* l, char* o) noexcept {
-  return detail::base64_detail::base64URLEncodeRuntime(f, l, o);
-}
+    const char* f, const char* l, char* o) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline std::string base64Encode(std::string_view s) {
-  std::string res;
-  std::size_t resSize = folly::base64EncodedSize(s.size());
-  folly::resizeWithoutInitialization(res, resSize);
-  folly::base64EncodeRuntime(s.data(), s.data() + s.size(), res.data());
-  return res;
-}
+inline std::string base64Encode(std::string_view s) { __builtin_trap() /* STUB: not implemented */; }
 
-inline std::string base64URLEncode(std::string_view s) {
-  std::string res;
-  std::size_t resSize = folly::base64URLEncodedSize(s.size());
-  folly::resizeWithoutInitialization(res, resSize);
-  folly::base64URLEncodeRuntime(s.data(), s.data() + s.size(), res.data());
-  return res;
-}
+inline std::string base64URLEncode(std::string_view s) { __builtin_trap() /* STUB: not implemented */; }
 
-constexpr std::size_t base64DecodedSize(const char* f, const char* l) noexcept {
-  return detail::base64_detail::base64DecodedSize(f, l);
-}
+constexpr std::size_t base64DecodedSize(const char* f, const char* l) noexcept { return {}; }
 
-constexpr std::size_t base64DecodedSize(std::string_view s) noexcept {
-  return folly::base64DecodedSize(s.data(), s.data() + s.size());
-}
+constexpr std::size_t base64DecodedSize(std::string_view s) noexcept { return {}; }
 
 constexpr std::size_t base64URLDecodedSize(
-    const char* f, const char* l) noexcept {
-  return detail::base64_detail::base64URLDecodedSize(f, l);
-}
+    const char* f, const char* l) noexcept { return {}; }
 
-constexpr std::size_t base64URLDecodedSize(std::string_view s) noexcept {
-  return folly::base64URLDecodedSize(s.data(), s.data() + s.size());
-}
+constexpr std::size_t base64URLDecodedSize(std::string_view s) noexcept { return {}; }
 
 constexpr std::size_t base64PHPStrictDecodeRequiredOutputSize(
-    const char* f, const char* l) noexcept {
-  return detail::base64_detail::base64PHPStrictDecodeRequiredOutputSize(f, l);
-}
+    const char* f, const char* l) noexcept { return {}; }
 
 constexpr std::size_t base64PHPStrictDecodeRequiredOutputSize(
-    std::string_view s) noexcept {
-  return folly::base64PHPStrictDecodeRequiredOutputSize(
-      s.data(), s.data() + s.size());
-}
+    std::string_view s) noexcept { return {}; }
 
 inline constexpr base64_decode_result base64Decode(
-    const char* f, const char* l, char* o) noexcept {
-  auto detailResult = detail::base64_detail::base64Decode(f, l, o);
-  return {detailResult.isSuccess, detailResult.o};
-}
+    const char* f, const char* l, char* o) noexcept { return {}; }
 
 inline constexpr base64_decode_result base64Decode(
-    std::string_view s, char* o) noexcept {
-  return folly::base64Decode(s.data(), s.data() + s.size(), o);
-}
+    std::string_view s, char* o) noexcept { return {}; }
 
 inline constexpr base64_decode_result base64URLDecode(
-    const char* f, const char* l, char* o) noexcept {
-  auto detailResult = detail::base64_detail::base64URLDecode(f, l, o);
-  return {detailResult.isSuccess, detailResult.o};
-}
+    const char* f, const char* l, char* o) noexcept { return {}; }
 
 inline constexpr base64_decode_result base64URLDecode(
-    std::string_view s, char* o) noexcept {
-  return folly::base64URLDecode(s.data(), s.data() + s.size(), o);
-}
+    std::string_view s, char* o) noexcept { return {}; }
 
 inline base64_decode_result base64DecodeRuntime(
-    const char* f, const char* l, char* o) noexcept {
-  auto detailResult = detail::base64_detail::base64DecodeRuntime(f, l, o);
-  return {detailResult.isSuccess, detailResult.o};
-}
+    const char* f, const char* l, char* o) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 inline base64_decode_result base64DecodeRuntime(
-    std::string_view s, char* o) noexcept {
-  return folly::base64DecodeRuntime(s.data(), s.data() + s.size(), o);
-}
+    std::string_view s, char* o) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 inline base64_decode_result base64URLDecodeRuntime(
-    const char* f, const char* l, char* o) noexcept {
-  auto detailResult = detail::base64_detail::base64URLDecodeRuntime(f, l, o);
-  return {detailResult.isSuccess, detailResult.o};
-}
+    const char* f, const char* l, char* o) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 inline base64_decode_result base64URLDecodeRuntime(
-    std::string_view s, char* o) noexcept {
-  return folly::base64URLDecodeRuntime(s.data(), s.data() + s.size(), o);
-}
+    std::string_view s, char* o) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 inline constexpr base64_decode_result base64PHPStrictDecode(
-    const char* f, const char* l, char* o) noexcept {
-  auto detailResult = detail::base64_detail::base64PHPStrictDecode(f, l, o);
-  return {detailResult.isSuccess, detailResult.o};
-}
+    const char* f, const char* l, char* o) noexcept { return {}; }
 
 inline constexpr base64_decode_result base64PHPStrictDecode(
-    std::string_view s, char* o) noexcept {
-  return folly::base64PHPStrictDecode(s.data(), s.data() + s.size(), o);
-}
+    std::string_view s, char* o) noexcept { return {}; }
 
 // NOTE: for resizeWithoutInitialization we don't need to declare the macros,
 //       since we are using char which is already included by default.
-inline std::string base64Decode(std::string_view s) {
-  std::string res;
-  std::size_t resSize = folly::base64DecodedSize(s);
-  folly::resizeWithoutInitialization(res, resSize);
+inline std::string base64Decode(std::string_view s) { __builtin_trap() /* STUB: not implemented */; }
 
-  if (!folly::base64DecodeRuntime(s, res.data()).is_success) {
-    folly::throw_exception<base64_decode_error>("Base64 Decoding failed");
-  }
-  return res;
-}
+inline std::string base64URLDecode(std::string_view s) { __builtin_trap() /* STUB: not implemented */; }
 
-inline std::string base64URLDecode(std::string_view s) {
-  std::string res;
-  std::size_t resSize = folly::base64URLDecodedSize(s);
-  folly::resizeWithoutInitialization(res, resSize);
-
-  if (!folly::base64URLDecodeRuntime(s, res.data()).is_success) {
-    folly::throw_exception<base64_decode_error>("Base64URL Decoding failed");
-  }
-  return res;
-}
-
-inline std::string base64PHPStrictDecode(std::string_view s) {
-  std::string res;
-  folly::resizeWithoutInitialization(
-      res, base64PHPStrictDecodeRequiredOutputSize(s));
-
-  if (s.empty()) {
-    return res;
-  }
-
-  base64_decode_result decoded = folly::base64PHPStrictDecode(s, res.data());
-
-  if (!decoded.is_success) {
-    folly::throw_exception<base64_decode_error>("Base64PHP Decoding failed");
-  }
-
-  res.resize(decoded.o - res.data());
-  res.shrink_to_fit();
-  return res;
-}
+inline std::string base64PHPStrictDecode(std::string_view s) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

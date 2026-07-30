@@ -149,12 +149,12 @@ class AsyncTimeout {
   void detachTimeoutManager();
   void detachEventBase();
 
-  const TimeoutManager* getTimeoutManager() { return timeoutManager_; }
+  const TimeoutManager* getTimeoutManager() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns the internal handle to the event
    */
-  EventBaseBackendBase::Event* getEvent() { return &event_; }
+  EventBaseBackendBase::Event* getEvent() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Convenience function that wraps a function object as
@@ -242,14 +242,9 @@ template <typename TCallback>
 struct async_timeout_wrapper : public AsyncTimeout {
   template <typename UCallback>
   async_timeout_wrapper(TimeoutManager* manager, UCallback&& callback)
-      : AsyncTimeout(manager), callback_(std::forward<UCallback>(callback)) {}
+      : AsyncTimeout(manager), callback_(std::forward<UCallback>(callback)) { __builtin_trap() /* STUB: not implemented */; }
 
-  void timeoutExpired() noexcept override {
-    static_assert(
-        noexcept(std::declval<TCallback>()()),
-        "callback must be declared noexcept, e.g.: `[]() noexcept {}`");
-    callback_();
-  }
+  void timeoutExpired() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   TCallback callback_;
@@ -259,20 +254,12 @@ struct async_timeout_wrapper : public AsyncTimeout {
 
 template <typename TCallback>
 std::unique_ptr<AsyncTimeout> AsyncTimeout::make(
-    TimeoutManager& manager, TCallback&& callback) {
-  return std::unique_ptr<AsyncTimeout>(
-      new detail::async_timeout_wrapper<typename std::decay<TCallback>::type>(
-          std::addressof(manager), std::forward<TCallback>(callback)));
-}
+    TimeoutManager& manager, TCallback&& callback) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename TCallback>
 std::unique_ptr<AsyncTimeout> AsyncTimeout::schedule(
     TimeoutManager::timeout_type timeout,
     TimeoutManager& manager,
-    TCallback&& callback) {
-  auto wrapper = AsyncTimeout::make(manager, std::forward<TCallback>(callback));
-  wrapper->scheduleTimeout(timeout);
-  return wrapper;
-}
+    TCallback&& callback) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

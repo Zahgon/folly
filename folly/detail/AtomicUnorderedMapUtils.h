@@ -27,15 +27,9 @@ namespace detail {
 
 class MallocAlloc {
  public:
-  void* allocate(size_t size) {
-    void* p = std::malloc(size);
-    if (p == nullptr) {
-      throw_exception<std::bad_alloc>();
-    }
-    return p;
-  }
+  void* allocate(size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
-  void deallocate(void* p, size_t size) { sizedFree(p, size); }
+  void deallocate(void* p, size_t size) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename Allocator>

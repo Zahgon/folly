@@ -42,7 +42,7 @@ namespace folly {
 template <class Tag = void>
 class IntrusiveHeapNode : private boost::noncopyable {
  public:
-  bool isLinked() const { return parent_ != kUnlinked; }
+  bool isLinked() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   template <class, class, class, class>
@@ -71,16 +71,14 @@ IntrusiveHeapNode<Tag>* const IntrusiveHeapNode<Tag>::kUnlinked =
 
 template <class T, class Tag>
 struct DerivedNodeTraits {
-  static IntrusiveHeapNode<Tag>* asNode(T* x) { return x; }
-  static T* asT(IntrusiveHeapNode<Tag>* n) { return static_cast<T*>(n); }
+  static IntrusiveHeapNode<Tag>* asNode(T* x) { __builtin_trap() /* STUB: not implemented */; }
+  static T* asT(IntrusiveHeapNode<Tag>* n) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <class T, class Tag, IntrusiveHeapNode<Tag> T::* PtrToMember>
 struct MemberNodeTraits {
-  static IntrusiveHeapNode<Tag>* asNode(T* x) { return &(x->*PtrToMember); }
-  static T* asT(IntrusiveHeapNode<Tag>* n) {
-    return boost::intrusive::get_parent_from_member(n, PtrToMember);
-  }
+  static IntrusiveHeapNode<Tag>* asNode(T* x) { __builtin_trap() /* STUB: not implemented */; }
+  static T* asT(IntrusiveHeapNode<Tag>* n) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -108,160 +106,76 @@ class IntrusiveHeap {
   using NodeTraits = NodeTraitsType;
   using Value = T;
 
-  IntrusiveHeap() {}
+  IntrusiveHeap() { __builtin_trap() /* STUB: not implemented */; }
 
   IntrusiveHeap(const IntrusiveHeap&) = delete;
   IntrusiveHeap& operator=(const IntrusiveHeap&) = delete;
 
   IntrusiveHeap(IntrusiveHeap&& other) noexcept
-      : root_(std::exchange(other.root_, nullptr)) {}
+      : root_(std::exchange(other.root_, nullptr)) { __builtin_trap() /* STUB: not implemented */; }
   IntrusiveHeap& operator=(IntrusiveHeap&&) = delete;
 
   /**
    * Returns a pointer to the maximum value in the heap, or nullptr if the heap
    * is empty.
    */
-  T* top() const { return root_ != nullptr ? asT(root_) : nullptr; }
+  T* top() const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool empty() const { return root_ == nullptr; }
+  bool empty() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Removes the maximum value from the heap and returns it, or nullptr if the
    * heap is empty.
    */
-  T* pop() {
-    if (root_ == nullptr) {
-      return nullptr;
-    }
-    Node* top = root_;
-    merge(top->left_, top->right_, nullptr, &root_);
-    top->parent_ = Node::kUnlinked;
-    return asT(top);
-  }
+  T* pop() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Visits all items in the heap.
    */
   template <class Visitor>
-  void visit(const Visitor& visitor) const {
-    visit(visitor, root_);
-  }
+  void visit(const Visitor& visitor) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Updates the heap to reflect a change in a given value.
    */
-  void update(T* x) {
-    erase(x);
-    push(x);
-  }
+  void update(T* x) { __builtin_trap() /* STUB: not implemented */; }
 
-  void push(T* x) {
-    DCHECK(x);
-    auto n = asNode(x);
-    DCHECK(!n->isLinked());
-    n->parent_ = nullptr;
-    n->left_ = nullptr;
-    n->right_ = nullptr;
-    merge(n, root_, nullptr, &root_);
-  }
+  void push(T* x) { __builtin_trap() /* STUB: not implemented */; }
 
-  void erase(T* x) {
-    auto n = asNode(x);
-    DCHECK(n->isLinked());
-    DCHECK(contains(x));
-    auto parent = n->parent_;
-    Node** out;
-    if (parent == nullptr) {
-      out = &root_;
-    } else if (parent->left_ == n) {
-      out = &parent->left_;
-    } else {
-      DCHECK_EQ(parent->right_, n);
-      out = &parent->right_;
-    }
-
-    merge(n->left_, n->right_, parent, out);
-    n->parent_ = Node::kUnlinked;
-  }
+  void erase(T* x) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Check whether this node is included in this heap. Primarily meant for
    * assertions, as containment should be externally tracked.
    */
-  bool contains(const T* x) const {
-    DCHECK(x);
-    auto n = asNode(x);
-    while (n->parent_) {
-      n = n->parent_;
-    }
-    return n == root_;
-  }
+  bool contains(const T* x) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Moves the contents of other into *this.
    */
-  void merge(IntrusiveHeap other) {
-    merge(root_, other.root_, nullptr, &root_);
-  }
+  void merge(IntrusiveHeap other) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   friend class IntrusiveHeapTest;
 
   template <class Visitor>
-  static void visit(const Visitor& visitor, Node* x) {
-    for (; x != nullptr; x = x->right_) {
-      visitor(asT(x));
-      visit(visitor, x->left_);
-    }
-  }
+  static void visit(const Visitor& visitor, Node* x) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Merges two subtrees, assigns a parent, populates *out with new subtree.
    */
   FOLLY_ALWAYS_INLINE static void merge(
-      Node* a, Node* b, Node* parent, Node** out) {
-    DCHECK(out);
-    if (a == nullptr || b == nullptr) {
-      *out = a ? a : b;
-      if (*out) {
-        (*out)->parent_ = parent;
-      }
-      return;
-    }
-    do {
-      Node* grandparent = parent;
-      if (FOLLY_BUILTIN_UNPREDICTABLE(compare(a, b))) {
-        parent = b;
-      } else {
-        parent = a;
-        a = b;
-      }
-      b = parent->right_;
-      *out = parent;
-      out = &parent->left_;
-      parent->right_ = parent->left_;
-      parent->parent_ = grandparent;
-      DCHECK(a);
-    } while (b != nullptr);
-    *out = a;
-    a->parent_ = parent;
-  }
+      Node* a, Node* b, Node* parent, Node** out) { __builtin_trap() /* STUB: not implemented */; }
 
-  static Node* asNode(T* x) { return NodeTraits::asNode(x); }
+  static Node* asNode(T* x) { __builtin_trap() /* STUB: not implemented */; }
 
-  static const Node* asNode(const T* x) {
-    return NodeTraits::asNode(const_cast<T*>(x));
-  }
+  static const Node* asNode(const T* x) { __builtin_trap() /* STUB: not implemented */; }
 
-  static T* asT(Node* n) { return NodeTraits::asT(n); }
+  static T* asT(Node* n) { __builtin_trap() /* STUB: not implemented */; }
 
-  static const T* asT(const Node* n) {
-    return NodeTraits::asT(const_cast<Node*>(n));
-  }
+  static const T* asT(const Node* n) { __builtin_trap() /* STUB: not implemented */; }
 
-  static bool compare(const Node* a, const Node* b) {
-    return Compare()(*asT(a), *asT(b));
-  }
+  static bool compare(const Node* a, const Node* b) { __builtin_trap() /* STUB: not implemented */; }
 
   Node* root_ = nullptr;
 };

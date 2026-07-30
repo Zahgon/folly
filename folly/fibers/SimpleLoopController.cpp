@@ -28,40 +28,21 @@ namespace fibers {
 class SimpleLoopController::SimpleTimeoutManager : public TimeoutManager {
  public:
   explicit SimpleTimeoutManager(SimpleLoopController& loopController)
-      : loopController_(loopController) {}
+      : loopController_(loopController) { __builtin_trap() /* STUB: not implemented */; }
 
   void attachTimeoutManager(
-      AsyncTimeout* /* unused */, InternalEnum /* unused */) final {}
-  void detachTimeoutManager(AsyncTimeout* /* unused */) final {}
+      AsyncTimeout* /* unused */, InternalEnum /* unused */) final { __builtin_trap() /* STUB: not implemented */; }
+  void detachTimeoutManager(AsyncTimeout* /* unused */) final { __builtin_trap() /* STUB: not implemented */; }
 
-  bool scheduleTimeout(AsyncTimeout* obj, timeout_type timeout) final {
-    // Make sure that we don't try to use this manager with two timeouts.
-    CHECK(!timeout_ || timeout_->first == obj);
-    timeout_.emplace(obj, std::chrono::steady_clock::now() + timeout);
-    return true;
-  }
+  bool scheduleTimeout(AsyncTimeout* obj, timeout_type timeout) final { __builtin_trap() /* STUB: not implemented */; }
 
-  void cancelTimeout(AsyncTimeout* obj) final {
-    CHECK(timeout_ && timeout_->first == obj);
-    timeout_.reset();
-  }
+  void cancelTimeout(AsyncTimeout* obj) final { __builtin_trap() /* STUB: not implemented */; }
 
-  void bumpHandlingTime() final {}
+  void bumpHandlingTime() final { __builtin_trap() /* STUB: not implemented */; }
 
-  bool isInTimeoutManagerThread() final {
-    return loopController_.isInLoopThread();
-  }
+  bool isInTimeoutManagerThread() final { __builtin_trap() /* STUB: not implemented */; }
 
-  void runTimeouts() {
-    std::chrono::steady_clock::time_point tp = std::chrono::steady_clock::now();
-    if (!timeout_ || tp < timeout_->second) {
-      return;
-    }
-
-    auto* timeout = timeout_->first;
-    timeout_.reset();
-    timeout->timeoutExpired();
-  }
+  void runTimeouts() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   SimpleLoopController& loopController_;
@@ -75,15 +56,11 @@ SimpleLoopController::SimpleLoopController()
       stopRequested_(false),
       loopThread_(),
       timeoutManager_(std::make_unique<SimpleTimeoutManager>(*this)),
-      timer_(HHWheelTimer::newTimer(timeoutManager_.get())) {}
+      timer_(HHWheelTimer::newTimer(timeoutManager_.get())) { __builtin_trap() /* STUB: not implemented */; }
 
-SimpleLoopController::~SimpleLoopController() {
-  scheduled_ = false;
-}
+SimpleLoopController::~SimpleLoopController() { __builtin_trap() /* STUB: not implemented */; }
 
-void SimpleLoopController::runTimeouts() {
-  timeoutManager_->runTimeouts();
-}
+void SimpleLoopController::runTimeouts() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace fibers
 } // namespace folly

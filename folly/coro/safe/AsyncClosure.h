@@ -95,18 +95,7 @@ struct async_closure_config {
 namespace detail {
 template <bool ForceOuterCoro, bool EmitNowTask>
 // OK to take `bind::args` by-ref since the porcelain functions take it by-value
-auto async_closure_impl(auto&& bargs, auto&& make_inner_coro) {
-  constexpr detail::async_closure_bindings_cfg Cfg{
-      .force_outer_coro = ForceOuterCoro,
-      .emit_now_task = EmitNowTask,
-      .is_invoke_member = is_instantiation_of_v<
-          invoke_member_wrapper_fn,
-          std::remove_reference_t<decltype(make_inner_coro)>>};
-  return detail::bind_captures_to_closure<Cfg>(
-      static_cast<decltype(make_inner_coro)>(make_inner_coro),
-      detail::async_closure_safeties_and_bindings<Cfg>(
-          static_cast<decltype(bargs)>(bargs)));
-}
+auto async_closure_impl(auto&& bargs, auto&& make_inner_coro) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace detail
 
 // Makes a `safe_task` whose safety is determined by the supplied arguments.
@@ -132,13 +121,7 @@ auto async_closure_impl(auto&& bargs, auto&& make_inner_coro) {
 // `force_outer_coro` doc above -- you'll have to add a bit of logic to
 // `capture_needs_outer_coro()`.
 template <async_closure_config Cfg = async_closure_config{}>
-auto async_closure(auto bargs, auto&& make_inner_coro) {
-  return folly::coro::detail::
-      async_closure_impl<Cfg.force_outer_coro, /*EmitNowTask*/ false>(
-             std::move(bargs),
-             static_cast<decltype(make_inner_coro)>(make_inner_coro))
-          .release_outer_coro();
-}
+auto async_closure(auto bargs, auto&& make_inner_coro) { __builtin_trap() /* STUB: not implemented */; }
 
 // Like `async_closure` -- same argument binding semantics, same `co_cleanup`
 // async RAII, and cancellation support, but returns a non-movable `now_task`
@@ -156,12 +139,7 @@ auto async_closure(auto bargs, auto&& make_inner_coro) {
 // a pointer to a local.  Instead, make sure to configure your compiler to
 // error on simple, non-async lifetime bugs (e.g. `-Wdangling -Werror`).
 template <async_closure_config Cfg = async_closure_config{}>
-auto async_now_closure(auto bargs, auto&& make_inner_coro) {
-  return folly::coro::detail::
-      async_closure_impl<Cfg.force_outer_coro, /*EmitNowTask*/ true>(
-          std::move(bargs),
-          static_cast<decltype(make_inner_coro)>(make_inner_coro));
-}
+auto async_now_closure(auto bargs, auto&& make_inner_coro) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly::coro
 

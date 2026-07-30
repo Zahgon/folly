@@ -29,19 +29,14 @@ SimpleQuantileEstimator<ClockT>::SimpleQuantileEstimator()
     : bufferedDigest_(
           std::chrono::seconds{1},
           TDigest::kDefaultBufferSize,
-          TDigest::kDefaultMaxSize) {}
+          TDigest::kDefaultMaxSize) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename ClockT>
 QuantileEstimates SimpleQuantileEstimator<ClockT>::estimateQuantiles(
-    Range<const double*> quantiles, TimePoint now) {
-  auto digest = bufferedDigest_.get(now);
-  return detail::estimatesFromDigest(digest, quantiles);
-}
+    Range<const double*> quantiles, TimePoint now) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename ClockT>
-void SimpleQuantileEstimator<ClockT>::addValue(double value, TimePoint now) {
-  bufferedDigest_.append(value, now);
-}
+void SimpleQuantileEstimator<ClockT>::addValue(double value, TimePoint now) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename ClockT>
 SlidingWindowQuantileEstimator<ClockT>::SlidingWindowQuantileEstimator(
@@ -50,58 +45,32 @@ SlidingWindowQuantileEstimator<ClockT>::SlidingWindowQuantileEstimator(
           nWindows,
           windowDuration,
           TDigest::kDefaultBufferSize,
-          TDigest::kDefaultMaxSize) {}
+          TDigest::kDefaultMaxSize) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename ClockT>
 QuantileEstimates SlidingWindowQuantileEstimator<ClockT>::estimateQuantiles(
-    Range<const double*> quantiles, TimePoint now) {
-  auto digests = bufferedSlidingWindow_.get(now);
-  auto digest = TDigest::merge(digests);
-  return detail::estimatesFromDigest(digest, quantiles);
-}
+    Range<const double*> quantiles, TimePoint now) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename ClockT>
 void SlidingWindowQuantileEstimator<ClockT>::addValue(
-    double value, TimePoint now) {
-  bufferedSlidingWindow_.append(value, now);
-}
+    double value, TimePoint now) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename ClockT>
 MultiSlidingWindowQuantileEstimator<
     ClockT>::MultiSlidingWindowQuantileEstimator(Range<const WindowDef*> defs)
     : bufferedMultiSlidingWindow_(
-          defs, TDigest::kDefaultBufferSize, TDigest::kDefaultMaxSize) {}
+          defs, TDigest::kDefaultBufferSize, TDigest::kDefaultMaxSize) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename ClockT>
 auto MultiSlidingWindowQuantileEstimator<ClockT>::estimateQuantiles(
-    Range<const double*> quantiles, TimePoint now) -> MultiQuantileEstimates {
-  auto digests = bufferedMultiSlidingWindow_.get(now);
-  MultiQuantileEstimates result;
-  result.allTime = detail::estimatesFromDigest(digests.allTime, quantiles);
-  result.windows.reserve(digests.windows.size());
-  for (auto& w : digests.windows) {
-    result.windows.push_back(
-        detail::estimatesFromDigest(TDigest::merge(w), quantiles));
-  }
-  return result;
-}
+    Range<const double*> quantiles, TimePoint now) -> MultiQuantileEstimates { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename ClockT>
 void MultiSlidingWindowQuantileEstimator<ClockT>::addValue(
-    double value, TimePoint now) {
-  bufferedMultiSlidingWindow_.append(value, now);
-}
+    double value, TimePoint now) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename ClockT>
 auto MultiSlidingWindowQuantileEstimator<ClockT>::getDigests(TimePoint now)
-    -> Digests {
-  auto digests = bufferedMultiSlidingWindow_.get(now);
-  std::vector<TDigest> windowDigests;
-  windowDigests.reserve(digests.windows.size());
-  for (auto& w : digests.windows) {
-    windowDigests.push_back(TDigest::merge(w));
-  }
-  return Digests{std::move(digests.allTime), std::move(windowDigests)};
-}
+    -> Digests { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

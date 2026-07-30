@@ -48,13 +48,9 @@ static_assert(folly::is_constexpr_default_constructible_v<StackTraceStack>);
 
 // These functions are exported and may be found via dlsym(RTLD_NEXT, ...)
 extern "C" const StackTraceStack*
-folly_exception_tracer_get_uncaught_exceptions_stack_trace_stack() {
-  return invalid ? nullptr : &uncaughtExceptions;
-}
+folly_exception_tracer_get_uncaught_exceptions_stack_trace_stack() { __builtin_trap() /* STUB: not implemented */; }
 extern "C" const StackTraceStack*
-folly_exception_tracer_get_caught_exceptions_stack_trace_stack() {
-  return invalid ? nullptr : &caughtExceptions;
-}
+folly_exception_tracer_get_caught_exceptions_stack_trace_stack() { __builtin_trap() /* STUB: not implemented */; }
 
 namespace folly {
 
@@ -79,9 +75,7 @@ namespace detail {
 ///   the application with instrumentation.
 namespace access_cxxabi {
 
-static auto get_caught_exceptions_handler_count() {
-  return __cxxabiv1::__cxa_get_globals_fast()->caughtExceptions->handlerCount;
-}
+static auto get_caught_exceptions_handler_count() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace access_cxxabi
 
@@ -89,97 +83,14 @@ static auto get_caught_exceptions_handler_count() {
 
 namespace {
 
-size_t stackDepth(const StackTraceStack& stack) {
-  size_t depth = 0;
-  auto* p = stack.top();
-  while (p) {
-    ++depth;
-    p = stack.next(p);
-  }
-  return depth;
-}
+size_t stackDepth(const StackTraceStack& stack) { __builtin_trap() /* STUB: not implemented */; }
 
-void addActiveException() {
-  // Capture stack trace
-  if (!invalid) {
-    // When __cxa_begin_catch is bypassed (e.g. ASAN stubs or libc++ internal
-    // calls that don't go through --wrap), traces can accumulate on the
-    // uncaught stack without being moved to the caught stack or freed. Drain
-    // any orphaned entries by comparing our stack depth with the actual
-    // uncaught count. Our callback fires before __real___cxa_throw increments
-    // the count, so the expected depth equals std::uncaught_exceptions().
-    auto expected = static_cast<size_t>(folly::uncaught_exceptions());
-    auto depth = stackDepth(uncaughtExceptions);
-    while (depth > expected) {
-      uncaughtExceptions.pop();
-      --depth;
-    }
+void addActiveException() { __builtin_trap() /* STUB: not implemented */; }
 
-    if (!uncaughtExceptions.pushCurrent()) {
-      uncaughtExceptions.clear();
-      caughtExceptions.clear();
-      invalid = true;
-    }
-  }
-}
-
-void moveTopException(StackTraceStack& from, StackTraceStack& to) {
-  if (invalid) {
-    return;
-  }
-  if (!to.moveTopFrom(from)) {
-    from.clear();
-    to.clear();
-    invalid = true;
-  }
-}
+void moveTopException(StackTraceStack& from, StackTraceStack& to) { __builtin_trap() /* STUB: not implemented */; }
 
 struct Initializer {
-  Initializer() {
-    registerCxaThrowCallback(
-        *+[](void*, std::type_info*, void (**)(void*)) noexcept {
-          addActiveException();
-        });
-
-    registerCxaBeginCatchCallback(*+[](void*) noexcept {
-      moveTopException(uncaughtExceptions, caughtExceptions);
-    });
-
-    registerCxaRethrowCallback(*+[]() noexcept {
-      moveTopException(caughtExceptions, uncaughtExceptions);
-    });
-
-    registerCxaEndCatchCallback(*+[]() noexcept {
-      if (invalid) {
-        return;
-      }
-
-      auto topHandlerCount =
-          detail::access_cxxabi::get_caught_exceptions_handler_count();
-      // This is gcc specific and not specified in the ABI:
-      // abs(handlerCount) is the number of active handlers, it's negative
-      // for rethrown exceptions and positive (always 1) for regular
-      // exceptions.
-      // In the rethrow case, we've already popped the exception off the
-      // caught stack, so we don't do anything here.
-      // For Lua interop, we see the handlerCount = 0
-      if ((topHandlerCount == 1) || (topHandlerCount == 0)) {
-        if (!caughtExceptions.pop()) {
-          uncaughtExceptions.clear();
-          invalid = true;
-        }
-      }
-    });
-
-    registerRethrowExceptionCallback(*+[](std::exception_ptr) noexcept {
-      addActiveException();
-    });
-
-    try {
-      ::folly::exception_tracer::installHandlers();
-    } catch (...) {
-    }
-  }
+  Initializer() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 Initializer initializer;

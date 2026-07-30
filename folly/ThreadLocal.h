@@ -67,23 +67,18 @@ class ThreadLocalPtr;
 template <class T, class Tag = void, class AccessMode = void>
 class ThreadLocal {
  public:
-  constexpr ThreadLocal() noexcept : constructor_([]() { return T(); }) {}
+  constexpr ThreadLocal() noexcept : constructor_([]() { return T(); }) { }
 
   template <typename F>
     requires std::is_invocable_r_v<T, F>
   explicit ThreadLocal(F&& constructor)
-      : constructor_(std::forward<F>(constructor)) {}
+      : constructor_(std::forward<F>(constructor)) { __builtin_trap() /* STUB: not implemented */; }
 
   ThreadLocal(ThreadLocal&& that) noexcept
       : tlp_{std::move(that.tlp_)},
-        constructor_{std::exchange(that.constructor_, {})} {}
+        constructor_{std::exchange(that.constructor_, {})} { __builtin_trap() /* STUB: not implemented */; }
 
-  ThreadLocal& operator=(ThreadLocal&& that) noexcept {
-    assert(this != &that);
-    tlp_ = std::exchange(that.tlp_, {});
-    constructor_ = std::exchange(that.constructor_, {});
-    return *this;
-  }
+  ThreadLocal& operator=(ThreadLocal&& that) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_ERASE T* get() const [[FOLLY_ATTR_CLANG_LIFETIMEBOUND]] {
     auto const ptr = tlp_.get();
@@ -99,21 +94,17 @@ class ThreadLocal {
 
   T& operator*() const [[FOLLY_ATTR_CLANG_LIFETIMEBOUND]] { return *get(); }
 
-  void reset(T* newPtr = nullptr) { tlp_.reset(newPtr); }
+  void reset(T* newPtr = nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
   using Accessor = typename ThreadLocalPtr<T, Tag, AccessMode>::Accessor;
-  Accessor accessAllThreads() const { return tlp_.accessAllThreads(); }
+  Accessor accessAllThreads() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   // non-copyable
   ThreadLocal(const ThreadLocal&) = delete;
   ThreadLocal& operator=(const ThreadLocal&) = delete;
 
-  FOLLY_NOINLINE T* makeTlp() const {
-    auto const ptr = new T(constructor_());
-    tlp_.reset(ptr);
-    return ptr;
-  }
+  FOLLY_NOINLINE T* makeTlp() const { __builtin_trap() /* STUB: not implemented */; }
 
   mutable ThreadLocalPtr<T, Tag, AccessMode> tlp_;
   std::function<T()> constructor_;
@@ -153,18 +144,13 @@ class ThreadLocalPtr {
   using AccessAllThreadsEnabled = Negation<std::is_same<Tag, void>>;
 
  public:
-  constexpr ThreadLocalPtr() noexcept : id_() {}
+  constexpr ThreadLocalPtr() noexcept : id_() { }
 
-  ThreadLocalPtr(ThreadLocalPtr&& other) noexcept : id_(std::move(other.id_)) {}
+  ThreadLocalPtr(ThreadLocalPtr&& other) noexcept : id_(std::move(other.id_)) { __builtin_trap() /* STUB: not implemented */; }
 
-  ThreadLocalPtr& operator=(ThreadLocalPtr&& other) noexcept {
-    assert(this != &other);
-    destroy(); // user-provided dtors invoked within here must not throw
-    id_ = std::move(other.id_);
-    return *this;
-  }
+  ThreadLocalPtr& operator=(ThreadLocalPtr&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  ~ThreadLocalPtr() { destroy(); }
+  ~ThreadLocalPtr() { __builtin_trap() /* STUB: not implemented */; }
 
   T* get() const [[FOLLY_ATTR_CLANG_LIFETIMEBOUND]] {
     threadlocal_detail::ElementWrapper& w = StaticMeta::get(&id_);
@@ -175,27 +161,11 @@ class ThreadLocalPtr {
 
   T& operator*() const [[FOLLY_ATTR_CLANG_LIFETIMEBOUND]] { return *get(); }
 
-  T* release() {
-    auto rlocked = getForkGuard();
-    threadlocal_detail::ThreadEntry* te = StaticMeta::getThreadEntry(&id_);
-    auto id = id_.getOrInvalid();
-    // Only valid index into the elements array
-    DCHECK_NE(id, threadlocal_detail::kEntryIDInvalid);
-    return static_cast<T*>(te->releaseElement(id));
-  }
+  T* release() { __builtin_trap() /* STUB: not implemented */; }
 
-  void reset(T* newPtr = nullptr) {
-    auto rlocked = getForkGuard();
-    auto guard = makeGuard([&] { delete newPtr; });
-    threadlocal_detail::ThreadEntry* te = StaticMeta::getThreadEntry(&id_);
-    uint32_t id = id_.getOrInvalid();
-    // Only valid index into the elements array
-    DCHECK_NE(id, threadlocal_detail::kEntryIDInvalid);
-    te->resetElement(newPtr, id);
-    guard.dismiss();
-  }
+  void reset(T* newPtr = nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
-  explicit operator bool() const { return get() != nullptr; }
+  explicit operator bool() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * reset() that transfers ownership from a smart pointer
@@ -205,13 +175,7 @@ class ThreadLocalPtr {
       typename Deleter,
       typename = typename std::enable_if<
           std::is_convertible<SourceT*, T*>::value>::type>
-  void reset(std::unique_ptr<SourceT, Deleter> source) {
-    auto deleter =
-        [delegate = source.get_deleter()](T* ptr, TLPDestructionMode) {
-          delegate(ptr);
-        };
-    reset(source.release(), deleter);
-  }
+  void reset(std::unique_ptr<SourceT, Deleter> source) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * reset() that transfers ownership from a smart pointer with the default
@@ -221,9 +185,7 @@ class ThreadLocalPtr {
       typename SourceT,
       typename = typename std::enable_if<
           std::is_convertible<SourceT*, T*>::value>::type>
-  void reset(std::unique_ptr<SourceT> source) {
-    reset(source.release());
-  }
+  void reset(std::unique_ptr<SourceT> source) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * reset() with a custom deleter:
@@ -234,25 +196,9 @@ class ThreadLocalPtr {
    * Invoking the deleter must not throw.
    */
   template <class Deleter>
-  void reset(T* newPtr, const Deleter& deleter) {
-    auto guard = makeGuard([&] {
-      if (newPtr) {
-        deleter(newPtr, TLPDestructionMode::THIS_THREAD);
-      }
-    });
+  void reset(T* newPtr, const Deleter& deleter) { __builtin_trap() /* STUB: not implemented */; }
 
-    auto rlocked = getForkGuard();
-    threadlocal_detail::ThreadEntry* te = StaticMeta::getThreadEntry(&id_);
-    uint32_t id = id_.getOrInvalid();
-    // Only valid index into the elements array
-    DCHECK_NE(id, threadlocal_detail::kEntryIDInvalid);
-    te->resetElement(newPtr, deleter, id);
-    guard.dismiss();
-  }
-
-  void reset(const std::shared_ptr<T>& newPtr) {
-    reset(newPtr.get(), threadlocal_detail::SharedPtrDeleter{newPtr});
-  }
+  void reset(const std::shared_ptr<T>& newPtr) { __builtin_trap() /* STUB: not implemented */; }
 
   // Holds a global lock for iteration through all thread local child objects.
   // Can be used as an iterable container.
@@ -285,56 +231,30 @@ class ThreadLocalPtr {
       InnerVector& vec_;
       InnerIterator iter_;
 
-      void increment() {
-        if (iter_ != vec_.end()) {
-          ++iter_;
-          incrementToValid();
-        }
-      }
+      void increment() { __builtin_trap() /* STUB: not implemented */; }
 
-      void decrement() {
-        if (iter_ != vec_.begin()) {
-          --iter_;
-          decrementToValid();
-        }
-      }
+      void decrement() { __builtin_trap() /* STUB: not implemented */; }
 
-      const T& dereference() const {
-        return *static_cast<T*>(iter_->wrapper.ptr);
-      }
+      const T& dereference() const { __builtin_trap() /* STUB: not implemented */; }
 
-      T& dereference() { return *static_cast<T*>(iter_->wrapper.ptr); }
+      T& dereference() { __builtin_trap() /* STUB: not implemented */; }
 
-      bool equal(const Iterator& other) const {
-        return (accessor_->id_ == other.accessor_->id_ && iter_ == other.iter_);
-      }
+      bool equal(const Iterator& other) const { __builtin_trap() /* STUB: not implemented */; }
 
-      void setToEnd() { iter_ = vec_.end(); }
+      void setToEnd() { __builtin_trap() /* STUB: not implemented */; }
 
       explicit Iterator(const Accessor* accessor, bool toEnd = false)
           : accessor_(accessor),
             vec_(accessor_->wlockedThreadEntrySet_->threadElements),
-            iter_(vec_.begin()) {
-        if (toEnd) {
-          setToEnd();
-        } else {
-          incrementToValid();
-        }
-      }
+            iter_(vec_.begin()) { __builtin_trap() /* STUB: not implemented */; }
 
       // we just need to check the ptr since it can be set to nullptr
       // even if the entry is part of the list
-      bool valid() const { return (iter_ != vec_.end() && iter_->wrapper.ptr); }
+      bool valid() const { __builtin_trap() /* STUB: not implemented */; }
 
-      void incrementToValid() {
-        for (; iter_ != vec_.end() && !valid(); ++iter_) {
-        }
-      }
+      void incrementToValid() { __builtin_trap() /* STUB: not implemented */; }
 
-      void decrementToValid() {
-        for (; iter_ != vec_.begin() && !valid(); --iter_) {
-        }
-      }
+      void decrementToValid() { __builtin_trap() /* STUB: not implemented */; }
 
      public:
       using difference_type = ssize_t;
@@ -345,50 +265,36 @@ class ThreadLocalPtr {
 
       Iterator() = default;
 
-      Iterator& operator++() {
-        increment();
-        return *this;
-      }
+      Iterator& operator++() { __builtin_trap() /* STUB: not implemented */; }
 
-      Iterator& operator++(int) {
-        Iterator copy(*this);
-        increment();
-        return copy;
-      }
+      Iterator& operator++(int) { __builtin_trap() /* STUB: not implemented */; }
 
-      Iterator& operator--() {
-        decrement();
-        return *this;
-      }
+      Iterator& operator--() { __builtin_trap() /* STUB: not implemented */; }
 
-      Iterator& operator--(int) {
-        Iterator copy(*this);
-        decrement();
-        return copy;
-      }
+      Iterator& operator--(int) { __builtin_trap() /* STUB: not implemented */; }
 
-      T& operator*() { return dereference(); }
+      T& operator*() { __builtin_trap() /* STUB: not implemented */; }
 
-      T const& operator*() const { return dereference(); }
+      T const& operator*() const { __builtin_trap() /* STUB: not implemented */; }
 
-      T* operator->() { return &dereference(); }
+      T* operator->() { __builtin_trap() /* STUB: not implemented */; }
 
-      T const* operator->() const { return &dereference(); }
+      T const* operator->() const { __builtin_trap() /* STUB: not implemented */; }
 
-      bool operator==(Iterator const& rhs) const { return equal(rhs); }
+      bool operator==(Iterator const& rhs) const { __builtin_trap() /* STUB: not implemented */; }
 
-      bool operator!=(Iterator const& rhs) const { return !equal(rhs); }
+      bool operator!=(Iterator const& rhs) const { __builtin_trap() /* STUB: not implemented */; }
 
-      std::thread::id getThreadId() const { return iter_->threadEntry->tid(); }
+      std::thread::id getThreadId() const { __builtin_trap() /* STUB: not implemented */; }
 
-      uint64_t getOSThreadId() const { return iter_->threadEntry->tid_os; }
+      uint64_t getOSThreadId() const { __builtin_trap() /* STUB: not implemented */; }
     };
 
-    ~Accessor() { release(); }
+    ~Accessor() { __builtin_trap() /* STUB: not implemented */; }
 
-    Iterator begin() const { return Iterator(this); }
+    Iterator begin() const { __builtin_trap() /* STUB: not implemented */; }
 
-    Iterator end() const { return Iterator(this, true); }
+    Iterator end() const { __builtin_trap() /* STUB: not implemented */; }
 
     Accessor(const Accessor&) = delete;
     Accessor& operator=(const Accessor&) = delete;
@@ -397,25 +303,9 @@ class ThreadLocalPtr {
         : meta_(other.meta_),
           accessAllThreadsLock_(std::move(other.accessAllThreadsLock_)),
           forkHandlerLock_(std::move(other.forkHandlerLock_)),
-          id_(std::exchange(other.id_, 0)) {
-      wlockedThreadEntrySet_ = std::move(other.wlockedThreadEntrySet_);
-    }
+          id_(std::exchange(other.id_, 0)) { __builtin_trap() /* STUB: not implemented */; }
 
-    Accessor& operator=(Accessor&& other) noexcept {
-      // Each Tag has its own unique meta, and accessors with different Tags
-      // have different types.  So either *this is empty, or this and other
-      // have the same tag.  But if they have the same tag, they have the same
-      // meta (and lock), so they'd both hold the lock at the same time,
-      // which is impossible, which leaves only one possible scenario --
-      // *this is empty.  Assert it.
-      assert(&meta_ == &other.meta_);
-      using std::swap;
-      swap(accessAllThreadsLock_, other.accessAllThreadsLock_);
-      swap(forkHandlerLock_, other.forkHandlerLock_);
-      swap(id_, other.id_);
-      wlockedThreadEntrySet_.unlock();
-      swap(wlockedThreadEntrySet_, other.wlockedThreadEntrySet_);
-    }
+    Accessor& operator=(Accessor&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     Accessor() = default;
 
@@ -423,54 +313,23 @@ class ThreadLocalPtr {
     explicit Accessor(uint32_t id)
         : accessAllThreadsLock_(meta_.accessAllThreadsLock_, std::defer_lock),
           forkHandlerLock_(meta_.forkHandlerLock_, std::defer_lock),
-          id_(id) {
-      forkHandlerLock_.lock();
-      accessAllThreadsLock_.lock();
-      wlockedThreadEntrySet_ = meta_.allId2ThreadEntrySets_[id_].wlock();
-    }
+          id_(id) { __builtin_trap() /* STUB: not implemented */; }
 
-    void release() {
-      if (accessAllThreadsLock_) {
-        wlockedThreadEntrySet_.unlock();
-        accessAllThreadsLock_.unlock();
-        DCHECK(forkHandlerLock_);
-        forkHandlerLock_.unlock();
-        id_ = 0;
-      }
-    }
+    void release() { __builtin_trap() /* STUB: not implemented */; }
   };
 
   // accessor allows a client to iterate through all thread local child
   // elements of this ThreadLocal instance.  Holds a global lock for each <Tag>
-  Accessor accessAllThreads() const {
-    static_assert(
-        AccessAllThreadsEnabled::value,
-        "Must use a unique Tag to use the accessAllThreads feature");
-    return Accessor(id_.getOrAllocate(StaticMeta::instance()));
-  }
+  Accessor accessAllThreads() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  void destroy() noexcept {
-    auto const val = id_.value.load(std::memory_order_relaxed);
-    if (val == threadlocal_detail::kEntryIDInvalid) {
-      return;
-    }
-    StaticMeta::instance().destroy(&id_);
-    // User provided destructors should not cause the TL to have its id
-    // reallocated.
-    DCHECK(
-        id_.value.load(std::memory_order_relaxed) ==
-        threadlocal_detail::kEntryIDInvalid);
-  }
+  void destroy() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // non-copyable
   ThreadLocalPtr(const ThreadLocalPtr&) = delete;
   ThreadLocalPtr& operator=(const ThreadLocalPtr&) = delete;
 
-  static auto getForkGuard() {
-    auto& mutex = StaticMeta::instance().forkHandlerLock_;
-    return std::shared_lock{mutex};
-  }
+  static auto getForkGuard() { __builtin_trap() /* STUB: not implemented */; }
 
   mutable typename StaticMeta::EntryID id_;
 };

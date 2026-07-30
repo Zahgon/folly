@@ -43,14 +43,14 @@ struct AtomicIntrusiveLinkedListHook {
 template <class T, AtomicIntrusiveLinkedListHook<T> T::* HookMember>
 class AtomicIntrusiveLinkedList {
  public:
-  AtomicIntrusiveLinkedList() {}
+  AtomicIntrusiveLinkedList() { __builtin_trap() /* STUB: not implemented */; }
 
   AtomicIntrusiveLinkedList(const AtomicIntrusiveLinkedList&) = delete;
   AtomicIntrusiveLinkedList& operator=(const AtomicIntrusiveLinkedList&) =
       delete;
 
   AtomicIntrusiveLinkedList(AtomicIntrusiveLinkedList&& other) noexcept
-      : head_(other.head_.exchange(nullptr, std::memory_order_acq_rel)) {}
+      : head_(other.head_.exchange(nullptr, std::memory_order_acq_rel)) { __builtin_trap() /* STUB: not implemented */; }
 
   // Absent because would be too error-prone to use correctly because of
   // the requirement that lists are empty upon destruction.
@@ -65,7 +65,7 @@ class AtomicIntrusiveLinkedList {
    * Equivalent to calling a move constructor, but more linter-friendly
    * in case you still need the old list.
    */
-  AtomicIntrusiveLinkedList spliceAll() { return std::move(*this); }
+  AtomicIntrusiveLinkedList spliceAll() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Move-assign the current list to `other`, then reverse-sweep
@@ -75,16 +75,12 @@ class AtomicIntrusiveLinkedList {
    * because of the resource leak concerns.
    */
   template <typename F>
-  void reverseSweepAndAssign(AtomicIntrusiveLinkedList&& other, F&& func) {
-    auto otherHead = other.head_.exchange(nullptr, std::memory_order_acq_rel);
-    auto head = head_.exchange(otherHead, std::memory_order_acq_rel);
-    unlinkAll(head, std::forward<F>(func));
-  }
+  void reverseSweepAndAssign(AtomicIntrusiveLinkedList&& other, F&& func) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Note: The list must be empty on destruction.
    */
-  ~AtomicIntrusiveLinkedList() { assert(empty()); }
+  ~AtomicIntrusiveLinkedList() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns the current head of the list.
@@ -92,7 +88,7 @@ class AtomicIntrusiveLinkedList {
    * WARNING: The returned pointer might not be valid if the list
    * is modified concurrently!
    */
-  T* unsafeHead() const { return head_.load(std::memory_order_acquire); }
+  T* unsafeHead() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns true if the list is empty.
@@ -100,30 +96,14 @@ class AtomicIntrusiveLinkedList {
    * WARNING: This method's return value is only valid for a snapshot
    * of the state, it might become stale as soon as it's returned.
    */
-  bool empty() const { return unsafeHead() == nullptr; }
+  bool empty() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Atomically insert t at the head of the list.
    * @return True if the inserted element is the only one in the list
    *         after the call.
    */
-  bool insertHead(T* t) {
-    assert(next(t) == nullptr);
-
-    auto oldHead = head_.load(std::memory_order_relaxed);
-    do {
-      next(t) = oldHead;
-      /* oldHead is updated by the call below.
-
-         NOTE: we don't use next(t) instead of oldHead directly due to
-         compiler bugs (GCC prior to 4.8.3 (bug 60272), clang (bug 18899),
-         MSVC (bug 819819); source:
-         http://en.cppreference.com/w/cpp/atomic/atomic/compare_exchange */
-    } while (!head_.compare_exchange_weak(
-        oldHead, t, std::memory_order_release, std::memory_order_relaxed));
-
-    return oldHead == nullptr;
-  }
+  bool insertHead(T* t) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Replaces the head with nullptr,
@@ -131,14 +111,7 @@ class AtomicIntrusiveLinkedList {
    * Returns false if the list was empty.
    */
   template <typename F>
-  bool sweepOnce(F&& func) {
-    if (auto head = head_.exchange(nullptr, std::memory_order_acq_rel)) {
-      auto rhead = reverse(head);
-      unlinkAll(rhead, std::forward<F>(func));
-      return true;
-    }
-    return false;
-  }
+  bool sweepOnce(F&& func) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Repeatedly replaces the head with nullptr,
@@ -146,10 +119,7 @@ class AtomicIntrusiveLinkedList {
    * Stops when the list is empty.
    */
   template <typename F>
-  void sweep(F&& func) {
-    while (sweepOnce(func)) {
-    }
-  }
+  void sweep(F&& func) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Similar to sweep() but calls func() on elements in LIFO order.
@@ -165,42 +135,21 @@ class AtomicIntrusiveLinkedList {
    * the stack will produce the original insertion order 1-2-3.
    */
   template <typename F>
-  void reverseSweep(F&& func) {
-    // We don't loop like sweep() does because the overall order of callbacks
-    // would be strand-wise LIFO which is meaningless to callers.
-    auto head = head_.exchange(nullptr, std::memory_order_acq_rel);
-    unlinkAll(head, std::forward<F>(func));
-  }
+  void reverseSweep(F&& func) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   std::atomic<T*> head_{nullptr};
 
-  static T*& next(T* t) { return (t->*HookMember).next; }
+  static T*& next(T* t) { __builtin_trap() /* STUB: not implemented */; }
 
   /* Reverses a linked list, returning the pointer to the new head
      (old tail) */
-  static T* reverse(T* head) {
-    T* rhead = nullptr;
-    while (head != nullptr) {
-      auto t = head;
-      head = next(t);
-      next(t) = rhead;
-      rhead = t;
-    }
-    return rhead;
-  }
+  static T* reverse(T* head) { __builtin_trap() /* STUB: not implemented */; }
 
   /* Unlinks all elements in the linked list fragment pointed to by `head',
    * calling func() on every element */
   template <typename F>
-  static void unlinkAll(T* head, F&& func) {
-    while (head != nullptr) {
-      auto t = head;
-      head = next(t);
-      next(t) = nullptr;
-      func(t);
-    }
-  }
+  static void unlinkAll(T* head, F&& func) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace folly

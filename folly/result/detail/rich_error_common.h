@@ -30,9 +30,7 @@ namespace folly::detail {
 template <typename T>
 struct rich_error_add_partial_message_impl : public T {
   using T::T;
-  constexpr const char* partial_message() const noexcept override {
-    return pretty_name<T>();
-  }
+  constexpr const char* partial_message() const noexcept override { return {}; }
 };
 
 // Non-abstract only if `T` implements `partial_message()`
@@ -41,7 +39,7 @@ class rich_error_test_for_partial_message : T {
  private:
   rich_error_test_for_partial_message() = delete; // don't construct or inherit
   void only_rich_error_may_instantiate(
-      rich_error_base::only_rich_error_may_instantiate_t) override {}
+      rich_error_base::only_rich_error_may_instantiate_t) override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // Adds `partial_message() only if `T` doesn't provide it.
@@ -90,32 +88,7 @@ template <
     typename UserEx,
     std::derived_from<UserEx> ActualEx, // rich_error<> or immortal...storage<>
     size_t = require_sizeof<UserEx>>
-inline constexpr bool static_assert_is_valid_rich_error_type(const ActualEx*) {
-  static_assert(
-      std::derived_from<UserEx, rich_error_base>,
-      "Rich error types must derive from `rich_error_base`.");
-  // Without the offset-0 property, it would be UB to do the RTTI-free
-  // `rich_error_base` access, as implemented by `rich_exception_ptr`.
-  static_assert(
-      detail::has_offset0_base<ActualEx, rich_error_base>,
-      "When inheriting from `rich_error_base`, that type (or its derived type) "
-      "must be first in the inheritance list.");
-  // Did the user-provided type correctly use `rich_error_hints`?
-  //
-  // Future: If you have a strong case for NOT hinting a base error class in
-  // its own definition, add a bypass for the "each type must hint at least
-  // itself" rich error static assert.  The bypass can simply be a
-  // `folly_`-prefixed member type alias that points to the current class, e.g.
-  //   struct UnhintedBase : rich_error_base {
-  //     using folly_rich_error_do_not_require_hint_for = UnhintedBase;
-  //   };
-  using Hint = typename UserEx::folly_get_exception_hint_types;
-  static_assert(
-      type_list_find_v<rich_error<UserEx>, Hint> < type_list_size_v<Hint>,
-      "A rich error user type `T` should use `rich_error_hints<T>` to avoid "
-      "RTTI costs. If this is a base class, read the 'hints' docblock.");
-  return true;
-}
+inline constexpr bool static_assert_is_valid_rich_error_type(const ActualEx*) { return {}; }
 
 } // namespace folly::detail
 

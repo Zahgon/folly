@@ -37,9 +37,7 @@ class TransportIf {
   virtual Task<size_t> read(
       MutableByteRange buf, std::chrono::milliseconds timeout) = 0;
   Task<size_t> read(
-      void* buf, size_t buflen, std::chrono::milliseconds timeout) {
-    return read(MutableByteRange((unsigned char*)buf, buflen), timeout);
-  }
+      void* buf, size_t buflen, std::chrono::milliseconds timeout) { __builtin_trap() /* STUB: not implemented */; }
   virtual Task<size_t> read(
       IOBufQueue& buf,
       size_t minReadSize,
@@ -69,17 +67,15 @@ class TransportIf {
   virtual void closeWithReset() = 0;
   virtual folly::AsyncTransport* getTransport() const = 0;
   virtual const AsyncTransportCertificate* getPeerCertificate() const = 0;
-  virtual void detachEventBase() { LOG(FATAL) << "not implemented"; }
-  virtual void attachEventBase(folly::EventBase*) {
-    LOG(FATAL) << "not implemented";
-  }
+  virtual void detachEventBase() { __builtin_trap() /* STUB: not implemented */; }
+  virtual void attachEventBase(folly::EventBase*) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 class Transport : public TransportIf {
  public:
   Transport(
       folly::EventBase* eventBase, folly::AsyncTransport::UniquePtr transport)
-      : eventBase_(eventBase), transport_(std::move(transport)) {}
+      : eventBase_(eventBase), transport_(std::move(transport)) { __builtin_trap() /* STUB: not implemented */; }
 
   Transport(Transport&&) = default;
   Transport& operator=(Transport&&) = default;
@@ -93,7 +89,7 @@ class Transport : public TransportIf {
       const SocketOptionMap& options = emptySocketOptionMap,
       const SocketAddress& bindAddr = AsyncSocketTransport::anyAddress(),
       const std::string& ifName = "");
-  virtual EventBase* getEventBase() noexcept override { return eventBase_; }
+  virtual EventBase* getEventBase() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
   Task<size_t> read(
       MutableByteRange buf, std::chrono::milliseconds timeout) override;
@@ -114,41 +110,19 @@ class Transport : public TransportIf {
       folly::WriteFlags writeFlags = folly::WriteFlags::NONE,
       WriteInfo* writeInfo = nullptr) override;
 
-  AsyncTransport* getTransport() const override { return transport_.get(); }
+  AsyncTransport* getTransport() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  SocketAddress getLocalAddress() const noexcept override {
-    SocketAddress addr;
-    transport_->getLocalAddress(&addr);
-    return addr;
-  }
+  SocketAddress getLocalAddress() const noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  SocketAddress getPeerAddress() const noexcept override {
-    SocketAddress addr;
-    transport_->getPeerAddress(&addr);
-    return addr;
-  }
+  SocketAddress getPeerAddress() const noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  void shutdownWrite() noexcept override {
-    if (transport_) {
-      transport_->shutdownWrite();
-    }
-  }
+  void shutdownWrite() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  void close() noexcept override {
-    if (transport_) {
-      transport_->close();
-    }
-  }
+  void close() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  void closeWithReset() noexcept override {
-    if (transport_) {
-      transport_->closeWithReset();
-    }
-  }
+  void closeWithReset() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  const AsyncTransportCertificate* getPeerCertificate() const override {
-    return transport_->getPeerCertificate();
-  }
+  const AsyncTransportCertificate* getPeerCertificate() const override { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   EventBase* eventBase_;

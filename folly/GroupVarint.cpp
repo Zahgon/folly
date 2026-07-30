@@ -42,25 +42,12 @@ const uint64_t GroupVarint64::kMask[] = {
 namespace detail {
 
 struct group_varint_table_base_make_item {
-  constexpr std::size_t get_d(std::size_t index, std::size_t j) const {
-    return 1u + ((index >> (2 * j)) & 3u);
-  }
-  constexpr std::size_t get_offset(std::size_t index, std::size_t j) const {
-    // clang-format off
-    return
-        (j > 0 ? get_d(index, 0) : 0) +
-        (j > 1 ? get_d(index, 1) : 0) +
-        (j > 2 ? get_d(index, 2) : 0) +
-        (j > 3 ? get_d(index, 3) : 0) +
-        0;
-    // clang-format on
-  }
+  constexpr std::size_t get_d(std::size_t index, std::size_t j) const { return {}; }
+  constexpr std::size_t get_offset(std::size_t index, std::size_t j) const { return {}; }
 };
 
 struct group_varint_table_length_make_item : group_varint_table_base_make_item {
-  constexpr std::uint8_t operator()(std::size_t index) const {
-    return 1u + get_offset(index, 4);
-  }
+  constexpr std::uint8_t operator()(std::size_t index) const { return {}; }
 };
 
 //  Reference: http://www.stepanovpapers.com/CIKM_2011.pdf
@@ -106,36 +93,13 @@ struct group_varint_table_length_make_item : group_varint_table_base_make_item {
 struct group_varint_table_sse_mask_make_item
     : group_varint_table_base_make_item {
   constexpr auto partial_item(
-      std::size_t d, std::size_t offset, std::size_t k) const {
-    // if k < d, the j'th integer uses d bytes, consume them
-    // set remaining bytes in result to 0
-    // 0xff: set corresponding byte in result to 0
-    return std::uint32_t((k < d ? offset + k : std::size_t(0xff)) << (8 * k));
-  }
+      std::size_t d, std::size_t offset, std::size_t k) const { return {}; }
 
-  constexpr auto item_impl(std::size_t d, std::size_t offset) const {
-    // clang-format off
-    return
-        partial_item(d, offset, 0) |
-        partial_item(d, offset, 1) |
-        partial_item(d, offset, 2) |
-        partial_item(d, offset, 3) |
-        0;
-    // clang-format on
-  }
+  constexpr auto item_impl(std::size_t d, std::size_t offset) const { return {}; }
 
-  constexpr auto item(std::size_t index, std::size_t j) const {
-    return item_impl(get_d(index, j), get_offset(index, j));
-  }
+  constexpr auto item(std::size_t index, std::size_t j) const { return {}; }
 
-  constexpr auto operator()(std::size_t index) const {
-    return std::array<std::uint32_t, 4>{{
-        item(index, 0),
-        item(index, 1),
-        item(index, 2),
-        item(index, 3),
-    }};
-  }
+  constexpr auto operator()(std::size_t index) const { return {}; }
 };
 
 #if FOLLY_SSE >= 4

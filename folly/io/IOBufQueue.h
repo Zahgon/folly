@@ -55,17 +55,7 @@ class IOBufQueue {
    * allowTailReuse allows forking the old tail IOBuf so we can reuse its
    * writable tail.
    */
-  auto updateGuard(bool allowTailReuse = false) {
-    flushCache();
-    folly::IOBuf* oldTail =
-        (allowTailReuse && head_ != nullptr) ? head_->prev() : nullptr;
-    return folly::makeGuard([this, oldTail] {
-      if (oldTail != nullptr) {
-        maybeReuseTail(*oldTail);
-      }
-      updateWritableTailCache();
-    });
-  }
+  auto updateGuard(bool allowTailReuse = false) { __builtin_trap() /* STUB: not implemented */; }
 
   struct WritableRangeCacheData {
     std::pair<uint8_t*, uint8_t*> cachedRange{};
@@ -74,15 +64,8 @@ class IOBufQueue {
     WritableRangeCacheData() = default;
 
     WritableRangeCacheData(WritableRangeCacheData&& other) noexcept
-        : cachedRange(other.cachedRange), attached(other.attached) {
-      other.cachedRange = std::pair<uint8_t*, uint8_t*>{};
-      other.attached = {};
-    }
-    WritableRangeCacheData& operator=(WritableRangeCacheData&& other) noexcept {
-      cachedRange = std::exchange(other.cachedRange, {});
-      attached = std::exchange(other.attached, {});
-      return *this;
-    }
+        : cachedRange(other.cachedRange), attached(other.attached) { __builtin_trap() /* STUB: not implemented */; }
+    WritableRangeCacheData& operator=(WritableRangeCacheData&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     WritableRangeCacheData(const WritableRangeCacheData&) = delete;
     WritableRangeCacheData& operator=(const WritableRangeCacheData&) = delete;
@@ -90,7 +73,7 @@ class IOBufQueue {
 
  public:
   struct Options {
-    Options() : cacheChainLength(false) {}
+    Options() : cacheChainLength(false) { __builtin_trap() /* STUB: not implemented */; }
     bool cacheChainLength;
   };
 
@@ -101,11 +84,7 @@ class IOBufQueue {
    * Commonly used Options, currently the only possible value other than
    * the default.
    */
-  static Options cacheChainLength() {
-    Options options;
-    options.cacheChainLength = true;
-    return options;
-  }
+  static Options cacheChainLength() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * WritableRangeCache represents a cache of current writable tail and provides
@@ -121,159 +100,73 @@ class IOBufQueue {
    */
   class WritableRangeCache {
    public:
-    explicit WritableRangeCache(folly::IOBufQueue* q = nullptr) : queue_(q) {
-      if (queue_) {
-        fillCache();
-      }
-    }
+    explicit WritableRangeCache(folly::IOBufQueue* q = nullptr) : queue_(q) { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Move constructor/assignment can move the cached range, but must update
      * the reference in IOBufQueue.
      */
     WritableRangeCache(WritableRangeCache&& other) noexcept
-        : data_(std::move(other.data_)), queue_(other.queue_) {
-      if (data_.attached) {
-        queue_->updateCacheRef(data_);
-      }
-    }
-    WritableRangeCache& operator=(WritableRangeCache&& other) {
-      if (data_.attached) {
-        queue_->clearWritableRangeCache();
-      }
-
-      data_ = std::move(other.data_);
-      queue_ = other.queue_;
-
-      if (data_.attached) {
-        queue_->updateCacheRef(data_);
-      }
-
-      return *this;
-    }
+        : data_(std::move(other.data_)), queue_(other.queue_) { __builtin_trap() /* STUB: not implemented */; }
+    WritableRangeCache& operator=(WritableRangeCache&& other) { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Copy constructor/assignment cannot copy the cached range.
      */
     WritableRangeCache(const WritableRangeCache& other)
-        : queue_(other.queue_) {}
-    WritableRangeCache& operator=(const WritableRangeCache& other) {
-      if (data_.attached) {
-        queue_->clearWritableRangeCache();
-      }
+        : queue_(other.queue_) { __builtin_trap() /* STUB: not implemented */; }
+    WritableRangeCache& operator=(const WritableRangeCache& other) { __builtin_trap() /* STUB: not implemented */; }
 
-      queue_ = other.queue_;
-
-      return *this;
-    }
-
-    ~WritableRangeCache() {
-      if (data_.attached) {
-        queue_->clearWritableRangeCache();
-      }
-    }
+    ~WritableRangeCache() { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Reset the underlying IOBufQueue, will flush current cache if present.
      */
-    void reset(IOBufQueue* q) {
-      if (data_.attached) {
-        queue_->clearWritableRangeCache();
-      }
-
-      queue_ = q;
-
-      if (queue_) {
-        fillCache();
-      }
-    }
+    void reset(IOBufQueue* q) { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Get a pointer to the underlying IOBufQueue object.
      */
-    IOBufQueue* queue() { return queue_; }
+    IOBufQueue* queue() { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Return a pointer to the start of cached writable tail.
      *
      * Note: doesn't populate cache.
      */
-    uint8_t* writableData() {
-      dcheckIntegrity();
-      return data_.cachedRange.first;
-    }
+    uint8_t* writableData() { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Return a length of cached writable tail.
      *
      * Note: doesn't populate cache.
      */
-    size_t length() const {
-      dcheckIntegrity();
-      return data_.cachedRange.second - data_.cachedRange.first;
-    }
+    size_t length() const { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Mark n bytes as occupied (e.g. postallocate).
      */
-    void append(size_t n) noexcept {
-      dcheckIntegrity();
-      // This can happen only if somebody is misusing the interface.
-      // E.g. calling append after touching IOBufQueue or without checking
-      // the length().
-      if (FOLLY_LIKELY(data_.cachedRange.first != nullptr)) {
-        DCHECK_LE(n, length());
-        data_.cachedRange.first += n;
-      } else {
-        appendSlow(n);
-      }
-    }
+    void append(size_t n) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Same as append(n), but avoids checking if there is a cache.
      * The caller must guarantee that the cache is set (e.g. the caller just
      * called fillCache or checked that it's not empty).
      */
-    void appendUnsafe(size_t n) { data_.cachedRange.first += n; }
+    void appendUnsafe(size_t n) { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Fill the cache of writable tail from the underlying IOBufQueue.
      */
-    void fillCache() { queue_->fillWritableRangeCache(data_); }
+    void fillCache() { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     WritableRangeCacheData data_;
     IOBufQueue* queue_;
 
-    FOLLY_NOINLINE void appendSlow(size_t n) { queue_->postallocate(n); }
+    FOLLY_NOINLINE void appendSlow(size_t n) { __builtin_trap() /* STUB: not implemented */; }
 
-    void dcheckIntegrity() const {
-      // Tail start should always be less than tail end.
-      DCHECK_LE(
-          (void*)data_.cachedRange.first, (void*)data_.cachedRange.second);
-      DCHECK(
-          data_.cachedRange.first != nullptr ||
-          data_.cachedRange.second == nullptr);
-
-      // Cached range should be always empty if the cache is not attached.
-      DCHECK(
-          data_.attached ||
-          (data_.cachedRange.first == nullptr &&
-           data_.cachedRange.second == nullptr));
-
-      // We cannot be in attached state if the queue_ is not set.
-      DCHECK(queue_ != nullptr || !data_.attached);
-
-      // If we're attached and the cache is not empty, then it should coincide
-      // with the tail buffer.
-      DCHECK(
-          !data_.attached || data_.cachedRange.first == nullptr ||
-          (queue_->head_ != nullptr &&
-           data_.cachedRange.first >= queue_->head_->prev()->writableTail() &&
-           data_.cachedRange.second ==
-               queue_->head_->prev()->writableTail() +
-                   queue_->head_->prev()->tailroom()));
-    }
+    void dcheckIntegrity() const { __builtin_trap() /* STUB: not implemented */; }
   };
 
   explicit IOBufQueue(const Options& options = Options());
@@ -341,9 +234,7 @@ class IOBufQueue {
   void append(
       IOBufQueue& other, bool pack = false, bool allowTailReuse = false);
   void append(
-      IOBufQueue&& other, bool pack = false, bool allowTailReuse = false) {
-    append(other, pack, allowTailReuse);
-  }
+      IOBufQueue&& other, bool pack = false, bool allowTailReuse = false) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Copy len bytes, starting at buf, to the end of this queue.
@@ -355,7 +246,7 @@ class IOBufQueue {
    * Copy a string to the end of this queue.
    * The caller retains ownership of the source data.
    */
-  void append(StringPiece sp) { append(sp.data(), sp.size()); }
+  void append(StringPiece sp) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Append a buffer by wrapping.
@@ -402,16 +293,7 @@ class IOBufQueue {
   std::pair<void*, std::size_t> preallocate(
       std::size_t min,
       std::size_t newAllocationSize,
-      std::size_t max = std::numeric_limits<std::size_t>::max()) {
-    dcheckCacheIntegrity();
-
-    if (FOLLY_LIKELY(writableTail() != nullptr && tailroom() >= min)) {
-      return std::make_pair(
-          writableTail(), std::min<std::size_t>(max, tailroom()));
-    }
-
-    return preallocateSlow(min, newAllocationSize, max);
-  }
+      std::size_t max = std::numeric_limits<std::size_t>::max()) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Tell the queue that the caller has written data into the first n
@@ -424,13 +306,7 @@ class IOBufQueue {
    *       invoke any other non-const methods on this IOBufQueue between
    *       the call to preallocate and the call to postallocate().
    */
-  void postallocate(std::size_t n) noexcept {
-    dcheckCacheIntegrity();
-    DCHECK_LE(
-        (void*)(cachePtr_->cachedRange.first + n),
-        (void*)cachePtr_->cachedRange.second);
-    cachePtr_->cachedRange.first += n;
-  }
+  void postallocate(std::size_t n) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Obtain a writable block of n contiguous bytes, allocating more space
@@ -440,29 +316,19 @@ class IOBufQueue {
    * The space is obtained at the end of the queue. The caller can fill it
    * later.
    */
-  void* allocate(std::size_t n) {
-    void* p = preallocate(n, n).first;
-    postallocate(n);
-    return p;
-  }
+  void* allocate(std::size_t n) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Get a pointer to the writable tail section.
    * @methodset Access
    */
-  void* writableTail() {
-    dcheckCacheIntegrity();
-    return cachePtr_->cachedRange.first;
-  }
+  void* writableTail() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Get the amount of free space at the end of the buffer.
    * @methodset Access
    */
-  size_t tailroom() const {
-    dcheckCacheIntegrity();
-    return cachePtr_->cachedRange.second - cachePtr_->cachedRange.first;
-  }
+  size_t tailroom() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Split off the first n bytes of the queue into a separate IOBuf
@@ -479,7 +345,7 @@ class IOBufQueue {
    * @throws std::underflow_error if n exceeds the number of bytes
    *         in the queue.
    */
-  std::unique_ptr<folly::IOBuf> split(size_t n) { return split(n, true); }
+  std::unique_ptr<folly::IOBuf> split(size_t n) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Split at most n bytes.
@@ -493,9 +359,7 @@ class IOBufQueue {
    *         kMaxPackCopy bytes per node), reducing chain link count.
    *         Empty nodes are dropped. Default is false.
    */
-  std::unique_ptr<folly::IOBuf> splitAtMost(size_t n, bool pack = false) {
-    return split(n, false, pack);
-  }
+  std::unique_ptr<folly::IOBuf> splitAtMost(size_t n, bool pack = false) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Remove bytes from the front.
@@ -537,15 +401,10 @@ class IOBufQueue {
    * @brief Transfer ownership of the queue's entire IOBuf chain to the caller.
    * @methodset Conversions
    */
-  std::unique_ptr<folly::IOBuf> move() {
-    auto guard = updateGuard();
-    std::unique_ptr<folly::IOBuf> res = std::move(head_);
-    chainLength_ = 0;
-    return res;
-  }
+  std::unique_ptr<folly::IOBuf> move() { __builtin_trap() /* STUB: not implemented */; }
 
   /// @copydoc move()
-  folly::IOBuf moveAsValue() { return std::move(*move()); }
+  folly::IOBuf moveAsValue() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Access the front IOBuf.
@@ -578,30 +437,19 @@ class IOBufQueue {
    * Total chain length, only valid if cacheLength was specified in the
    * constructor.
    */
-  size_t chainLength() const {
-    if (FOLLY_UNLIKELY(!options_.cacheChainLength)) {
-      folly::throw_exception<std::invalid_argument>(
-          "IOBufQueue: chain length not cached");
-    }
-    dcheckCacheIntegrity();
-    return chainLength_ + (cachePtr_->cachedRange.first - tailStart_);
-  }
+  size_t chainLength() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Returns true iff the IOBuf chain length is 0.
    * @methodset Capacity
    */
-  bool empty() const {
-    dcheckCacheIntegrity();
-    return !head_ ||
-        (head_->empty() && cachePtr_->cachedRange.first == tailStart_);
-  }
+  bool empty() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Get the options used to configure this IOBufQueue.
    * @methodset Configuration
    */
-  const Options& options() const { return options_; }
+  const Options& options() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Clear the queue, freeing all the buffers.
@@ -609,7 +457,7 @@ class IOBufQueue {
    *
    * Options are preserved.
    */
-  void reset() { move(); }
+  void reset() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Clear the queue, but try to clear and keep the largest buffer for
@@ -646,14 +494,12 @@ class IOBufQueue {
    * instead of IOBuf::create. The caller is responsible for ensuring
    * the factory outlives the IOBufQueue.
    */
-  void setIOBufFactory(IOBufFactory* factory) { factory_ = factory; }
+  void setIOBufFactory(IOBufFactory* factory) { __builtin_trap() /* STUB: not implemented */; }
 
   static constexpr size_t kMaxPackCopy = 4096;
 
  private:
-  std::unique_ptr<folly::IOBuf> createBuf(std::size_t capacity) const {
-    return factory_ ? (*factory_)(capacity) : folly::IOBuf::create(capacity);
-  }
+  std::unique_ptr<folly::IOBuf> createBuf(std::size_t capacity) const { __builtin_trap() /* STUB: not implemented */; }
 
   std::unique_ptr<folly::IOBuf> split(
       size_t n, bool throwOnUnderflow, bool pack = false);
@@ -683,95 +529,30 @@ class IOBufQueue {
   // branch)
   mutable size_t chainLength_{0};
 
-  void dcheckCacheIntegrity() const noexcept {
-    // Tail start should always be less than tail end.
-    DCHECK_LE((void*)tailStart_, (void*)cachePtr_->cachedRange.first);
-    DCHECK_LE(
-        (void*)cachePtr_->cachedRange.first,
-        (void*)cachePtr_->cachedRange.second);
-    DCHECK(
-        cachePtr_->cachedRange.first != nullptr ||
-        cachePtr_->cachedRange.second == nullptr);
-
-    // There is always an attached cache instance.
-    DCHECK(cachePtr_->attached);
-
-    // Either cache is empty or it coincides with the tail.
-    if (cachePtr_->cachedRange.first != nullptr) {
-      DCHECK(head_ != nullptr);
-      DCHECK(tailStart_ == head_->prev()->writableTail());
-      DCHECK(tailStart_ <= cachePtr_->cachedRange.first);
-      DCHECK(cachePtr_->cachedRange.first >= head_->prev()->writableTail());
-      DCHECK(
-          cachePtr_->cachedRange.second ==
-          head_->prev()->writableTail() + head_->prev()->tailroom());
-    }
-  }
+  void dcheckCacheIntegrity() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Populate dest with writable tail range cache.
    */
-  void fillWritableRangeCache(WritableRangeCacheData& dest) noexcept {
-    dcheckCacheIntegrity();
-    if (cachePtr_ != &dest) {
-      dest = std::move(*cachePtr_);
-      cachePtr_ = &dest;
-    }
-  }
+  void fillWritableRangeCache(WritableRangeCacheData& dest) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Clear current writable tail cache and reset it to localCache_
    */
-  void clearWritableRangeCache() noexcept {
-    flushCache();
-
-    if (cachePtr_ != &localCache_) {
-      localCache_ = std::move(*cachePtr_);
-      cachePtr_ = &localCache_;
-    }
-
-    DCHECK(cachePtr_ == &localCache_ && localCache_.attached);
-  }
+  void clearWritableRangeCache() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Commit any pending changes to the tail of the queue.
    */
-  void flushCache() const noexcept {
-    dcheckCacheIntegrity();
-
-    if (tailStart_ != cachePtr_->cachedRange.first) {
-      auto buf = head_->prev();
-      DCHECK_EQ(
-          (void*)(buf->writableTail() + buf->tailroom()),
-          (void*)cachePtr_->cachedRange.second);
-      auto len = cachePtr_->cachedRange.first - tailStart_;
-      buf->append(len);
-      chainLength_ += len;
-      tailStart_ += len;
-    }
-  }
+  void flushCache() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // For WritableRangeCache move assignment/construction.
-  void updateCacheRef(WritableRangeCacheData& newRef) noexcept {
-    cachePtr_ = &newRef;
-  }
+  void updateCacheRef(WritableRangeCacheData& newRef) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Update cached writable tail range. Called by updateGuard()
    */
-  void updateWritableTailCache() noexcept {
-    if (FOLLY_LIKELY(head_ != nullptr)) {
-      IOBuf* buf = head_->prev();
-      if (FOLLY_LIKELY(!buf->isSharedOne())) {
-        tailStart_ = buf->writableTail();
-        cachePtr_->cachedRange = std::pair<uint8_t*, uint8_t*>(
-            tailStart_, tailStart_ + buf->tailroom());
-        return;
-      }
-    }
-    tailStart_ = nullptr;
-    cachePtr_->cachedRange = std::pair<uint8_t*, uint8_t*>();
-  }
+  void updateWritableTailCache() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   std::pair<void*, std::size_t> preallocateSlow(
       std::size_t min, std::size_t newAllocationSize, std::size_t max);

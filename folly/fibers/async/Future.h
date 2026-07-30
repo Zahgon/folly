@@ -28,15 +28,10 @@ namespace async {
  * functions that block on futures are annotated as well.
  */
 template <typename T>
-Async<T> futureWait(SemiFuture<T>&& semi) {
-  // Any deferred work will be executed inline on main-context
-  return std::move(semi).get();
-}
+Async<T> futureWait(SemiFuture<T>&& semi) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-Async<T> futureWait(Future<T>&& fut) {
-  return std::move(fut).get();
-}
+Async<T> futureWait(Future<T>&& fut) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace async
 } // namespace fibers

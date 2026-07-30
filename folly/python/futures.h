@@ -35,49 +35,26 @@ void bridgeFuture(
     folly::Executor* executor,
     folly::Future<T>&& futureFrom,
     folly::Function<void(folly::Try<T>&&, PyObject*)> callback,
-    PyObject* userData) {
-  // We are handing over a pointer to a python object to c++ and need
-  // to make sure it isn't removed by python in that time.
-  Py_IncRef(userData);
-  auto guard = folly::makeGuard([=] { Py_DecRef(userData); });
-  // Handle the lambdas for cython
-  // run callback from our Q
-  futureFrom.via(executor).then(
-      [callback = std::move(callback), userData, guard = std::move(guard)](
-          folly::Try<T>&& res) mutable {
-        // This will run from inside the gil, called by the asyncio add_reader
-        callback(std::move(res), userData);
-        // guard goes out of scope here, and its stored function is called
-      });
-}
+    PyObject* userData) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
 void bridgeFuture(
     folly::Future<T>&& futureFrom,
     folly::Function<void(folly::Try<T>&&, PyObject*)> callback,
-    PyObject* userData) {
-  bridgeFuture(
-      getExecutor(), std::move(futureFrom), std::move(callback), userData);
-}
+    PyObject* userData) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
 void bridgeSemiFuture(
     folly::Executor* executor,
     folly::SemiFuture<T>&& semiFutureFrom,
     folly::Function<void(folly::Try<T>&&, PyObject*)> callback,
-    PyObject* userData) {
-  folly::Future<T> futureFrom = std::move(semiFutureFrom).via(executor);
-  bridgeFuture(executor, std::move(futureFrom), std::move(callback), userData);
-}
+    PyObject* userData) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
 void bridgeSemiFuture(
     folly::SemiFuture<T>&& semiFutureFrom,
     folly::Function<void(folly::Try<T>&&, PyObject*)> callback,
-    PyObject* userData) {
-  bridgeSemiFuture(
-      getExecutor(), std::move(semiFutureFrom), std::move(callback), userData);
-}
+    PyObject* userData) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace python
 } // namespace folly

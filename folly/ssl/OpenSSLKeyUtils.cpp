@@ -20,74 +20,21 @@
 #include <folly/ssl/PasswordCollector.h>
 
 namespace {
-folly::ssl::BioUniquePtr toBio(folly::ByteRange range) {
-  folly::ssl::BioUniquePtr bio(BIO_new_mem_buf(range.data(), range.size()));
-  if (!bio) {
-    throw std::runtime_error("Failed to create BIO");
-  }
-  return bio;
-}
+folly::ssl::BioUniquePtr toBio(folly::ByteRange range) { __builtin_trap() /* STUB: not implemented */; }
 
-int passwordCallback(char* password, int size, int, void* data) {
-  if (!password || !data || size < 1) {
-    return 0;
-  }
-  std::string userPassword;
-  static_cast<folly::ssl::PasswordCollector const*>(data)->getPassword(
-      userPassword, size);
-  if (userPassword.empty()) {
-    return 0;
-  }
-  auto length = std::min(static_cast<int>(userPassword.size()), size - 1);
-  memcpy(password, userPassword.data(), length);
-  password[length] = '\0';
-  return length;
-}
+int passwordCallback(char* password, int size, int, void* data) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace
 
 namespace folly {
 namespace ssl {
-EvpPkeyUniquePtr OpenSSLKeyUtils::readPrivateKeyFromBuffer(ByteRange range) {
-  auto bio = toBio(range);
-  EvpPkeyUniquePtr pkey(
-      PEM_read_bio_PrivateKey(bio.get(), nullptr, nullptr, nullptr));
-  if (!pkey) {
-    throw std::runtime_error("Failed to read key");
-  }
-  return pkey;
-}
+EvpPkeyUniquePtr OpenSSLKeyUtils::readPrivateKeyFromBuffer(ByteRange range) { __builtin_trap() /* STUB: not implemented */; }
 
 EvpPkeyUniquePtr OpenSSLKeyUtils::readPrivateKeyFromBuffer(
-    ByteRange range, StringPiece password) {
-  auto bio = toBio(range);
-  EvpPkeyUniquePtr pkey(PEM_read_bio_PrivateKey(
-      bio.get(), nullptr, nullptr, (void*)password.data()));
-  if (!pkey) {
-    throw std::runtime_error("Failed to read key");
-  }
-  return pkey;
-}
+    ByteRange range, StringPiece password) { __builtin_trap() /* STUB: not implemented */; }
 
 EvpPkeyUniquePtr OpenSSLKeyUtils::readPrivateKeyFromBuffer(
-    ByteRange range, const PasswordCollector* pwCollector) {
-  auto bio = toBio(range);
-  EvpPkeyUniquePtr pkey(PEM_read_bio_PrivateKey(
-      bio.get(), nullptr, passwordCallback, (void*)pwCollector));
-  if (!pkey) {
-    throw std::runtime_error("Failed to read key");
-  }
-  return pkey;
-}
+    ByteRange range, const PasswordCollector* pwCollector) { __builtin_trap() /* STUB: not implemented */; }
 
-std::string OpenSSLKeyUtils::encodePrivateKeyAsPEM(EVP_PKEY* pkey) {
-  ssl::BioUniquePtr bio(BIO_new(BIO_s_mem()));
-  if (!PEM_write_bio_PrivateKey(
-          bio.get(), pkey, nullptr, nullptr, 0, nullptr, nullptr)) {
-    throw std::runtime_error("Failed to encode privatekey");
-  }
-  BUF_MEM* bptr = nullptr;
-  BIO_get_mem_ptr(bio.get(), &bptr);
-  return {bptr->data, bptr->length};
-}
+std::string OpenSSLKeyUtils::encodePrivateKeyAsPEM(EVP_PKEY* pkey) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace ssl
 } // namespace folly

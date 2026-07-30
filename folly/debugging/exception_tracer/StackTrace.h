@@ -28,7 +28,7 @@ namespace exception_tracer {
 constexpr size_t kMaxFrames = 500;
 
 struct StackTrace {
-  StackTrace() : frameCount(0) {}
+  StackTrace() : frameCount(0) { __builtin_trap() /* STUB: not implemented */; }
 
   size_t frameCount;
   uintptr_t addresses[kMaxFrames];
@@ -71,7 +71,7 @@ class StackTraceStack {
   /**
    * Is the stack empty?
    */
-  bool empty() const { return !state_; }
+  bool empty() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return the top stack trace, or nullptr if the stack is empty.

@@ -150,8 +150,8 @@ struct safe_assert_arg {
 };
 
 struct safe_assert_msg_cast_one_fn {
-  FOLLY_ERASE auto operator()(char const* const a) const { return a; }
-  FOLLY_ERASE auto operator()(uint64_t const a) const { return a; }
+  FOLLY_ERASE auto operator()(char const* const a) const { __builtin_trap() /* STUB: not implemented */; }
+  FOLLY_ERASE auto operator()(uint64_t const a) const { __builtin_trap() /* STUB: not implemented */; }
 };
 inline constexpr safe_assert_msg_cast_one_fn
     safe_assert_msg_cast_one{}; // a function object to prevent extensions
@@ -166,12 +166,10 @@ struct safe_assert_terminate_w {
 
   FOLLY_ERASE constexpr safe_assert_terminate_w(
       safe_assert_arg const& arg_) noexcept
-      : arg{arg_} {}
+      : arg{arg_} { return {}; }
 
   template <typename... A>
-  [[noreturn]] FOLLY_ERASE void operator()(A... a) const noexcept {
-    safe_assert_terminate<P>(&arg, safe_assert_msg_cast_one(a)...);
-  }
+  [[noreturn]] FOLLY_ERASE void operator()(A... a) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail

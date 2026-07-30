@@ -21,13 +21,7 @@ namespace coro {
 
 template <typename FilterFn, typename Reference, typename Value>
 AsyncGenerator<Reference, Value> filter(
-    AsyncGenerator<Reference, Value> source, FilterFn filterFn) {
-  while (auto item = co_await source.next()) {
-    if (std::invoke(filterFn, item.value())) {
-      co_yield std::move(item).value();
-    }
-  }
-}
+    AsyncGenerator<Reference, Value> source, FilterFn filterFn) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace coro
 } // namespace folly

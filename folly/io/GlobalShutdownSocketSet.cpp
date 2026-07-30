@@ -26,11 +26,7 @@ struct PrivateTag {};
 
 static Singleton<ShutdownSocketSet, PrivateTag> singleton;
 
-std::shared_ptr<ShutdownSocketSet> tryGetShutdownSocketSet() {
-  return singleton.try_get();
-}
-ReadMostlySharedPtr<ShutdownSocketSet> tryGetShutdownSocketSetFast() {
-  return singleton.try_get_fast();
-}
+std::shared_ptr<ShutdownSocketSet> tryGetShutdownSocketSet() { __builtin_trap() /* STUB: not implemented */; }
+ReadMostlySharedPtr<ShutdownSocketSet> tryGetShutdownSocketSetFast() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

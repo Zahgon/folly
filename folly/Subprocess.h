@@ -169,19 +169,15 @@ class ProcessReturnCode {
     KILLED,
   };
 
-  static ProcessReturnCode makeNotStarted() {
-    return ProcessReturnCode(RV_NOT_STARTED);
-  }
+  static ProcessReturnCode makeNotStarted() { __builtin_trap() /* STUB: not implemented */; }
 
-  static ProcessReturnCode makeRunning() {
-    return ProcessReturnCode(RV_RUNNING);
-  }
+  static ProcessReturnCode makeRunning() { __builtin_trap() /* STUB: not implemented */; }
 
   static ProcessReturnCode make(int status);
 
   // Default-initialized for convenience. Subprocess::returnCode() will
   // never produce this value.
-  ProcessReturnCode() : rawStatus_(RV_NOT_STARTED) {}
+  ProcessReturnCode() : rawStatus_(RV_NOT_STARTED) { __builtin_trap() /* STUB: not implemented */; }
 
   // Trivially copyable
   ProcessReturnCode(const ProcessReturnCode& p) = default;
@@ -203,10 +199,10 @@ class ProcessReturnCode {
   /**
    * Helper wrappers around state().
    */
-  bool notStarted() const { return state() == NOT_STARTED; }
-  bool running() const { return state() == RUNNING; }
-  bool exited() const { return state() == EXITED; }
-  bool killed() const { return state() == KILLED; }
+  bool notStarted() const { __builtin_trap() /* STUB: not implemented */; }
+  bool running() const { __builtin_trap() /* STUB: not implemented */; }
+  bool exited() const { __builtin_trap() /* STUB: not implemented */; }
+  bool killed() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Exit status.  Only valid if state() == EXITED; throws otherwise.
@@ -247,7 +243,7 @@ class ProcessReturnCode {
   void enforce(State expected) const;
 
  private:
-  explicit ProcessReturnCode(int rv) : rawStatus_(rv) {}
+  explicit ProcessReturnCode(int rv) : rawStatus_(rv) { __builtin_trap() /* STUB: not implemented */; }
   static constexpr int RV_NOT_STARTED = -2;
   static constexpr int RV_RUNNING = -1;
 
@@ -323,7 +319,7 @@ class Subprocess {
     static inline constexpr size_t kPidBufferMinSize =
         std::numeric_limits<pid_t>::digits10 + 2;
 
-    Options() {} // E.g. https://gcc.gnu.org/bugzilla/show_bug.cgi?id=58328
+    Options() { __builtin_trap() /* STUB: not implemented */; } // E.g. https://gcc.gnu.org/bugzilla/show_bug.cgi?id=58328
 
     /**
      * Change action for file descriptor fd.
@@ -344,23 +340,23 @@ class Subprocess {
     /**
      * Shortcut to change the action for standard input.
      */
-    Options& stdinFd(int action) { return fd(STDIN_FILENO, action); }
+    Options& stdinFd(int action) { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Shortcut to change the action for standard output.
      */
-    Options& stdoutFd(int action) { return fd(STDOUT_FILENO, action); }
+    Options& stdoutFd(int action) { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Shortcut to change the action for standard error.
      * Note that stderr(1) will redirect the standard error to the same
      * file descriptor as standard output; the equivalent of bash's "2>&1"
      */
-    Options& stderrFd(int action) { return fd(STDERR_FILENO, action); }
+    Options& stderrFd(int action) { __builtin_trap() /* STUB: not implemented */; }
 
-    Options& pipeStdin() { return fd(STDIN_FILENO, PIPE_IN); }
-    Options& pipeStdout() { return fd(STDOUT_FILENO, PIPE_OUT); }
-    Options& pipeStderr() { return fd(STDERR_FILENO, PIPE_OUT); }
+    Options& pipeStdin() { __builtin_trap() /* STUB: not implemented */; }
+    Options& pipeStdout() { __builtin_trap() /* STUB: not implemented */; }
+    Options& pipeStderr() { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Close all other fds (other than standard input, output, error,
@@ -374,26 +370,17 @@ class Subprocess {
      * not closed; use stdin(CLOSE), stdout(CLOSE), stderr(CLOSE) if you
      * desire this.
      */
-    Options& closeOtherFds() {
-      closeOtherFds_ = true;
-      return *this;
-    }
+    Options& closeOtherFds() { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Use the search path ($PATH) when searching for the executable.
      */
-    Options& usePath() {
-      usePath_ = true;
-      return *this;
-    }
+    Options& usePath() { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Change the child's working directory, after the vfork.
      */
-    Options& chdir(const std::string& dir) {
-      childDir_ = dir;
-      return *this;
-    }
+    Options& chdir(const std::string& dir) { __builtin_trap() /* STUB: not implemented */; }
 
 #if defined(__linux__)
     /**
@@ -405,10 +392,7 @@ class Subprocess {
      * terminate. For example, thread pool executors which can reap unused
      * threads may trigger this behavior.
      */
-    Options& parentDeathSignal(int sig) {
-      parentDeathSignal_ = sig;
-      return *this;
-    }
+    Options& parentDeathSignal(int sig) { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
     /**
@@ -416,10 +400,7 @@ class Subprocess {
      * can reliably kill all its non-daemonizing descendants.  Downside: the
      * child will not receive Ctrl-C etc during interactive use.
      */
-    Options& processGroupLeader() {
-      processGroupLeader_ = true;
-      return *this;
-    }
+    Options& processGroupLeader() { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Detach the spawned process, to allow destroying the Subprocess object
@@ -433,19 +414,13 @@ class Subprocess {
      * "EXITED" state when the constructor returns.  The caller should not call
      * wait() or poll() on the Subprocess, and pid() will return -1.
      */
-    Options& detach() {
-      detach_ = true;
-      return *this;
-    }
+    Options& detach() { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * If the Subprocess object is destroyed while the process is still running,
      * automatically kill the child with SIGKILL and wait on the pid.
      */
-    Options& killChildOnDestruction() {
-      destroyBehavior_ = 0;
-      return *this;
-    }
+    Options& killChildOnDestruction() { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * If the Subprocess object is destroyed while the process is still running,
@@ -454,10 +429,7 @@ class Subprocess {
      * Beware that this may cause the Subprocess destructor to block while
      * waiting on the child process to exit.
      */
-    Options& terminateChildOnDestruction(TimeoutDuration timeout) {
-      destroyBehavior_ = std::max(TimeoutDuration::rep(0), timeout.count());
-      return *this;
-    }
+    Options& terminateChildOnDestruction(TimeoutDuration timeout) { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * By default, if Subprocess is destroyed while the child process is
@@ -482,17 +454,11 @@ class Subprocess {
      *   explicitly leak the Subprocess using std::unique_ptr::release() or
      *   similar mechanisms.
      */
-    Options& allowDestructionWhileProcessRunning(bool val) {
-      destroyBehavior_ = val ? DestroyBehaviorLeak : DestroyBehaviorFatal;
-      return *this;
-    }
+    Options& allowDestructionWhileProcessRunning(bool val) { __builtin_trap() /* STUB: not implemented */; }
 
 #if defined(__linux__)
     Options& setCpuSet(
-        const cpu_set_t& cpuSet, std::shared_ptr<int> errout = nullptr) {
-      cpuSet_ = AttrWithMeta<cpu_set_t>{cpuSet, std::move(errout)};
-      return *this;
-    }
+        const cpu_set_t& cpuSet, std::shared_ptr<int> errout = nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
     /*
      * setLinuxCGroup*
@@ -507,27 +473,12 @@ class Subprocess {
         const std::string& cgroupPath, std::shared_ptr<int> errout = nullptr);
 #endif
 
-    Options& setUid(uid_t uid, std::shared_ptr<int> errout = nullptr) {
-      uid_ = AttrWithMeta<uid_t>{uid, std::move(errout)};
-      return *this;
-    }
-    Options& setGid(gid_t gid, std::shared_ptr<int> errout = nullptr) {
-      gid_ = AttrWithMeta<gid_t>{gid, std::move(errout)};
-      return *this;
-    }
-    Options& setEUid(uid_t uid, std::shared_ptr<int> errout = nullptr) {
-      euid_ = AttrWithMeta<uid_t>{uid, std::move(errout)};
-      return *this;
-    }
-    Options& setEGid(gid_t gid, std::shared_ptr<int> errout = nullptr) {
-      egid_ = AttrWithMeta<gid_t>{gid, std::move(errout)};
-      return *this;
-    }
+    Options& setUid(uid_t uid, std::shared_ptr<int> errout = nullptr) { __builtin_trap() /* STUB: not implemented */; }
+    Options& setGid(gid_t gid, std::shared_ptr<int> errout = nullptr) { __builtin_trap() /* STUB: not implemented */; }
+    Options& setEUid(uid_t uid, std::shared_ptr<int> errout = nullptr) { __builtin_trap() /* STUB: not implemented */; }
+    Options& setEGid(gid_t gid, std::shared_ptr<int> errout = nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
-    Options& setSignalMask(sigset_t sigmask) {
-      sigmask_ = sigmask;
-      return *this;
-    }
+    Options& setSignalMask(sigset_t sigmask) { __builtin_trap() /* STUB: not implemented */; }
 
     /// Write the child's PID into buf before execve. The exec'd process
     /// will see the written value (e.g. via an environment variable backed
@@ -647,7 +598,7 @@ class Subprocess {
    * waitpid() or Subprocess::poll(), but simply returns the status stored
    * in the Subprocess object.
    */
-  ProcessReturnCode returnCode() const { return returnCode_; }
+  ProcessReturnCode returnCode() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Poll the child's status and return it. Return the exit status if the
@@ -704,8 +655,8 @@ class Subprocess {
    * signals are below.
    */
   void sendSignal(int signal);
-  void terminate() { sendSignal(SIGTERM); }
-  void kill() { sendSignal(SIGKILL); }
+  void terminate() { __builtin_trap() /* STUB: not implemented */; }
+  void kill() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Call `waitpid` non-blockingly up to `waitTimeout`. If the process hasn't
@@ -864,9 +815,9 @@ class Subprocess {
    private:
     // Binds an FD to the client-provided FD+line callback
     struct StreamSplitterCallback {
-      StreamSplitterCallback(Callback& cb, int fd) : cb_(cb), fd_(fd) {}
+      StreamSplitterCallback(Callback& cb, int fd) : cb_(cb), fd_(fd) { __builtin_trap() /* STUB: not implemented */; }
       // The return value semantics are inverted vs StreamSplitter
-      bool operator()(StringPiece s) { return !cb_(fd_, s); }
+      bool operator()(StringPiece s) { __builtin_trap() /* STUB: not implemented */; }
       Callback& cb_;
       int fd_;
     };
@@ -881,38 +832,9 @@ class Subprocess {
         : fdLineCb_(std::forward<Callback>(fdLineCb)),
           maxLineLength_(maxLineLength),
           delimiter_(delimiter),
-          bufSize_(bufSize) {}
+          bufSize_(bufSize) { __builtin_trap() /* STUB: not implemented */; }
 
-    bool operator()(int pfd, int cfd) {
-      // Make a splitter for this cfd if it doesn't already exist
-      auto it = fdToSplitter_.find(cfd);
-      auto& splitter = (it != fdToSplitter_.end())
-          ? it->second
-          : fdToSplitter_
-                .emplace(
-                    cfd,
-                    LineSplitter(
-                        delimiter_,
-                        StreamSplitterCallback(fdLineCb_, cfd),
-                        maxLineLength_))
-                .first->second;
-      // Read as much as we can from this FD
-      char buf[bufSize_];
-      while (true) {
-        ssize_t ret = readNoInt(pfd, buf, bufSize_);
-        if (ret == -1 && errno == EAGAIN) { // No more data for now
-          return false;
-        }
-        checkUnixError(ret, "read");
-        if (ret == 0) { // Reached end-of-file
-          splitter.flush(); // Ignore return since the file is over anyway
-          return true;
-        }
-        if (!splitter(StringPiece(buf, ret))) {
-          return true; // The callback told us to stop
-        }
-      }
-    }
+    bool operator()(int pfd, int cfd) { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     Callback fdLineCb_;
@@ -930,10 +852,7 @@ class Subprocess {
       uint64_t maxLineLength = 0, // No line length limit by default
       char delimiter = '\n',
       uint64_t bufSize = 1024)
-      -> ReadLinesCallback<typename std::decay<Callback>::type> {
-    return ReadLinesCallback<typename std::decay<Callback>::type>(
-        std::forward<Callback>(fdLineCb), maxLineLength, delimiter, bufSize);
-  }
+      -> ReadLinesCallback<typename std::decay<Callback>::type> { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * communicate() callbacks can use this to temporarily enable/disable
@@ -978,12 +897,10 @@ class Subprocess {
    * in the child.  Throws if childFd isn't a pipe (PIPE_IN / PIPE_OUT).
    * Do not close() the returned file descriptor; use closeParentFd, above.
    */
-  int parentFd(int childFd) const {
-    return pipes_[findByChildFd(childFd)].pipe.fd();
-  }
-  int stdinFd() const { return parentFd(0); }
-  int stdoutFd() const { return parentFd(1); }
-  int stderrFd() const { return parentFd(2); }
+  int parentFd(int childFd) const { __builtin_trap() /* STUB: not implemented */; }
+  int stdinFd() const { __builtin_trap() /* STUB: not implemented */; }
+  int stdoutFd() const { __builtin_trap() /* STUB: not implemented */; }
+  int stderrFd() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * The child's pipes are logically separate from the process metadata
@@ -999,7 +916,7 @@ class Subprocess {
    * No, you may NOT call this from a communicate() callback.
    */
   struct ChildPipe {
-    ChildPipe(int fd, folly::File&& ppe) : childFd(fd), pipe(std::move(ppe)) {}
+    ChildPipe(int fd, folly::File&& ppe) : childFd(fd), pipe(std::move(ppe)) { __builtin_trap() /* STUB: not implemented */; }
     int childFd;
     folly::File pipe; // Owns the parent FD
   };
@@ -1044,9 +961,7 @@ class Subprocess {
   static void closeInheritedFds(const SpawnRawArgs& args);
 
   template <auto Mem>
-  static int** erroutOf(Options& o) {
-    return (o.*Mem) ? &(o.*Mem)->errout : nullptr;
-  }
+  static int** erroutOf(Options& o) { __builtin_trap() /* STUB: not implemented */; }
 
   using ErroutAccessor = int** (*)(Options&);
 
@@ -1078,10 +993,8 @@ class Subprocess {
     int direction = PIPE_IN; // one of PIPE_IN / PIPE_OUT
     bool enabled = true; // Are notifications enabled in communicate()?
 
-    bool operator<(const Pipe& other) const { return childFd < other.childFd; }
-    bool operator==(const Pipe& other) const {
-      return childFd == other.childFd;
-    }
+    bool operator<(const Pipe& other) const { __builtin_trap() /* STUB: not implemented */; }
+    bool operator==(const Pipe& other) const { __builtin_trap() /* STUB: not implemented */; }
   };
 
   // Populated at process start according to fdActions, empty after

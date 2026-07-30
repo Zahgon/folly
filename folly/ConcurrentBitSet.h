@@ -90,7 +90,7 @@ class ConcurrentBitSet {
   /**
    * Return the size of the bitset.
    */
-  constexpr size_t size() const { return N; }
+  constexpr size_t size() const { return {}; }
 
  private:
   // Pick the largest lock-free type available
@@ -107,9 +107,9 @@ class ConcurrentBitSet {
   static constexpr size_t kBitsPerBlock =
       std::numeric_limits<BlockType>::digits;
 
-  static constexpr size_t blockIndex(size_t bit) { return bit / kBitsPerBlock; }
+  static constexpr size_t blockIndex(size_t bit) { return {}; }
 
-  static constexpr size_t bitOffset(size_t bit) { return bit % kBitsPerBlock; }
+  static constexpr size_t bitOffset(size_t bit) { return {}; }
 
   // avoid casts
   static constexpr BlockType kOne = 1;
@@ -119,39 +119,23 @@ class ConcurrentBitSet {
 
 // value-initialize to zero
 template <size_t N>
-inline ConcurrentBitSet<N>::ConcurrentBitSet() : data_() {}
+inline ConcurrentBitSet<N>::ConcurrentBitSet() : data_() { __builtin_trap() /* STUB: not implemented */; }
 
 template <size_t N>
-inline bool ConcurrentBitSet<N>::set(size_t idx, std::memory_order order) {
-  assert(idx < N);
-  BlockType mask = kOne << bitOffset(idx);
-  return data_[blockIndex(idx)].fetch_or(mask, order) & mask;
-}
+inline bool ConcurrentBitSet<N>::set(size_t idx, std::memory_order order) { __builtin_trap() /* STUB: not implemented */; }
 
 template <size_t N>
-inline bool ConcurrentBitSet<N>::reset(size_t idx, std::memory_order order) {
-  assert(idx < N);
-  BlockType mask = kOne << bitOffset(idx);
-  return data_[blockIndex(idx)].fetch_and(~mask, order) & mask;
-}
+inline bool ConcurrentBitSet<N>::reset(size_t idx, std::memory_order order) { __builtin_trap() /* STUB: not implemented */; }
 
 template <size_t N>
 inline bool ConcurrentBitSet<N>::set(
-    size_t idx, bool value, std::memory_order order) {
-  return value ? set(idx, order) : reset(idx, order);
-}
+    size_t idx, bool value, std::memory_order order) { __builtin_trap() /* STUB: not implemented */; }
 
 template <size_t N>
 inline bool ConcurrentBitSet<N>::test(
-    size_t idx, std::memory_order order) const {
-  assert(idx < N);
-  BlockType mask = kOne << bitOffset(idx);
-  return data_[blockIndex(idx)].load(order) & mask;
-}
+    size_t idx, std::memory_order order) const { __builtin_trap() /* STUB: not implemented */; }
 
 template <size_t N>
-inline bool ConcurrentBitSet<N>::operator[](size_t idx) const {
-  return test(idx);
-}
+inline bool ConcurrentBitSet<N>::operator[](size_t idx) const { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

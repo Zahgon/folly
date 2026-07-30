@@ -201,97 +201,21 @@ class ConcurrentHashMap {
    *
    * Insertion functions will throw bad_alloc if max_size is exceeded.
    */
-  explicit ConcurrentHashMap(size_t size = 8, size_t max_size = 0) {
-    size_ = folly::nextPowTwo(size);
-    if (max_size != 0) {
-      max_size_ = folly::nextPowTwo(max_size);
-    }
-    CHECK(max_size_ == 0 || max_size_ >= size_);
-    for (uint64_t i = 0; i < NumShards; i++) {
-      segments_[i].store(nullptr, std::memory_order_relaxed);
-    }
-  }
+  explicit ConcurrentHashMap(size_t size = 8, size_t max_size = 0) { __builtin_trap() /* STUB: not implemented */; }
 
   ConcurrentHashMap(ConcurrentHashMap&& o) noexcept
-      : size_(o.size_), max_size_(o.max_size_) {
-    for (uint64_t i = 0; i < NumShards; i++) {
-      segments_[i].store(
-          o.segments_[i].load(std::memory_order_relaxed),
-          std::memory_order_relaxed);
-      o.segments_[i].store(nullptr, std::memory_order_relaxed);
-    }
-    cohort_.store(o.cohort(), std::memory_order_relaxed);
-    o.cohort_.store(nullptr, std::memory_order_relaxed);
-    beginSeg_.store(
-        o.beginSeg_.load(std::memory_order_relaxed), std::memory_order_relaxed);
-    o.beginSeg_.store(NumShards, std::memory_order_relaxed);
-    endSeg_.store(
-        o.endSeg_.load(std::memory_order_relaxed), std::memory_order_relaxed);
-    o.endSeg_.store(0, std::memory_order_relaxed);
-  }
+      : size_(o.size_), max_size_(o.max_size_) { __builtin_trap() /* STUB: not implemented */; }
 
-  ConcurrentHashMap& operator=(ConcurrentHashMap&& o) {
-    for (uint64_t i = 0; i < NumShards; i++) {
-      auto seg = segments_[i].load(std::memory_order_relaxed);
-      if (seg) {
-        seg->~SegmentT();
-        SegmentTAllocator().deallocate(seg, 1);
-      }
-      segments_[i].store(
-          o.segments_[i].load(std::memory_order_relaxed),
-          std::memory_order_relaxed);
-      o.segments_[i].store(nullptr, std::memory_order_relaxed);
-    }
-    size_ = o.size_;
-    max_size_ = o.max_size_;
-    cohort_shutdown_cleanup();
-    cohort_.store(o.cohort(), std::memory_order_relaxed);
-    o.cohort_.store(nullptr, std::memory_order_relaxed);
-    beginSeg_.store(
-        o.beginSeg_.load(std::memory_order_relaxed), std::memory_order_relaxed);
-    o.beginSeg_.store(NumShards, std::memory_order_relaxed);
-    endSeg_.store(
-        o.endSeg_.load(std::memory_order_relaxed), std::memory_order_relaxed);
-    o.endSeg_.store(0, std::memory_order_relaxed);
-    return *this;
-  }
+  ConcurrentHashMap& operator=(ConcurrentHashMap&& o) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~ConcurrentHashMap() {
-    uint64_t begin = beginSeg_.load(std::memory_order_acquire);
-    uint64_t end = endSeg_.load(std::memory_order_acquire);
-    for (uint64_t i = begin; i < end; ++i) {
-      auto seg = segments_[i].load(std::memory_order_relaxed);
-      if (seg) {
-        seg->~SegmentT();
-        SegmentTAllocator().deallocate(seg, 1);
-      }
-    }
-    cohort_shutdown_cleanup();
-  }
+  ~ConcurrentHashMap() { __builtin_trap() /* STUB: not implemented */; }
 
-  bool empty() const noexcept {
-    uint64_t begin = beginSeg_.load(std::memory_order_acquire);
-    uint64_t end = endSeg_.load(std::memory_order_acquire);
-    // Note: beginSeg_ and endSeg_ are only conservative hints of the
-    // range of non-empty segments. This function cannot conclude that
-    // a map is nonempty merely because beginSeg_ < endSeg_.
-    for (uint64_t i = begin; i < end; ++i) {
-      auto seg = segments_[i].load(std::memory_order_acquire);
-      if (seg) {
-        if (!seg->empty()) {
-          return false;
-        }
-      }
-    }
-    return true;
-  }
+  bool empty() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  ConstIterator find(const KeyType& k) const { return findImpl(k); }
+  ConstIterator find(const KeyType& k) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K, EnableHeterogeneousFind<K, int> = 0>
-  ConstIterator find(const K& k) const {
-    return findImpl(k);
-  }
+  ConstIterator find(const K& k) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Intentionally marked as deleted to guard against common misuse.
@@ -303,68 +227,28 @@ class ConcurrentHashMap {
    */
   bool contains(const KeyType& k) const = delete;
 
-  ConstIterator cend() const noexcept { return ConstIterator(NumShards); }
+  ConstIterator cend() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  ConstIterator cbegin() const noexcept { return ConstIterator(this); }
+  ConstIterator cbegin() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  ConstIterator end() const noexcept { return cend(); }
+  ConstIterator end() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  ConstIterator begin() const noexcept { return cbegin(); }
+  ConstIterator begin() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   std::pair<ConstIterator, bool> insert(
-      std::pair<key_type, mapped_type>&& foo) {
-    return insertImpl(std::move(foo));
-  }
+      std::pair<key_type, mapped_type>&& foo) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Key, EnableHeterogeneousInsert<Key, int> = 0>
-  std::pair<ConstIterator, bool> insert(std::pair<Key, mapped_type>&& foo) {
-    return insertImpl(std::move(foo));
-  }
+  std::pair<ConstIterator, bool> insert(std::pair<Key, mapped_type>&& foo) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Key, typename Value>
-  std::pair<ConstIterator, bool> insert(Key&& k, Value&& v) {
-    auto h = HashFn{}(k);
-    auto segment = pickSegment(h);
-    std::pair<ConstIterator, bool> res(
-        std::piecewise_construct,
-        std::forward_as_tuple(this, segment),
-        std::forward_as_tuple(false));
-    res.second = ensureSegment(segment)->insert(
-        res.first.it_, h, std::forward<Key>(k), std::forward<Value>(v));
-    return res;
-  }
+  std::pair<ConstIterator, bool> insert(Key&& k, Value&& v) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Key, typename... Args>
-  std::pair<ConstIterator, bool> try_emplace(Key&& k, Args&&... args) {
-    auto h = HashFn{}(k);
-    auto segment = pickSegment(h);
-    std::pair<ConstIterator, bool> res(
-        std::piecewise_construct,
-        std::forward_as_tuple(this, segment),
-        std::forward_as_tuple(false));
-    res.second = ensureSegment(segment)->try_emplace(
-        res.first.it_, h, std::forward<Key>(k), std::forward<Args>(args)...);
-    return res;
-  }
+  std::pair<ConstIterator, bool> try_emplace(Key&& k, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename... Args>
-  std::pair<ConstIterator, bool> emplace(Args&&... args) {
-    using Node = typename SegmentT::Node;
-    detail::concurrenthashmap::AllocNodeGuard<Node, Allocator> g(
-        Allocator(), ensureCohort(), std::forward<Args>(args)...);
-    auto h = HashFn{}(g.node->getItem().first);
-    auto segment = pickSegment(h);
-    std::pair<ConstIterator, bool> res(
-        std::piecewise_construct,
-        std::forward_as_tuple(this, segment),
-        std::forward_as_tuple(false));
-    res.second = ensureSegment(segment)->emplace(
-        res.first.it_, h, g.node->getItem().first, g.node);
-    if (res.second) {
-      g.dismiss();
-    }
-    return res;
-  }
+  std::pair<ConstIterator, bool> emplace(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * The bool component will always be true if the map has been updated via
@@ -372,17 +256,7 @@ class ConcurrentHashMap {
    * std::map::insert_or_assign interface.
    */
   template <typename Key, typename Value>
-  std::pair<ConstIterator, bool> insert_or_assign(Key&& k, Value&& v) {
-    auto h = HashFn{}(k);
-    auto segment = pickSegment(h);
-    std::pair<ConstIterator, bool> res(
-        std::piecewise_construct,
-        std::forward_as_tuple(this, segment),
-        std::forward_as_tuple(false));
-    res.second = ensureSegment(segment)->insert_or_assign(
-        res.first.it_, h, std::forward<Key>(k), std::forward<Value>(v));
-    return res;
-  }
+  std::pair<ConstIterator, bool> insert_or_assign(Key&& k, Value&& v) { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Insert desired if the key doesn't exist, or assign to desired if the
@@ -393,292 +267,117 @@ class ConcurrentHashMap {
    */
   template <typename Key, typename Value, typename Predicate>
   std::pair<ConstIterator, bool> insert_or_assign_if(
-      Key&& k, Value&& desired, Predicate&& predicate) {
-    auto h = HashFn{}(k);
-    auto segment = pickSegment(h);
-    std::pair<ConstIterator, bool> res(
-        std::piecewise_construct,
-        std::forward_as_tuple(this, segment),
-        std::forward_as_tuple(false));
-    res.second = ensureSegment(segment)->insert_or_assign_if(
-        res.first.it_,
-        h,
-        std::forward<Key>(k),
-        std::forward<Value>(desired),
-        std::forward<Predicate>(predicate));
-    return res;
-  }
+      Key&& k, Value&& desired, Predicate&& predicate) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Key, typename Value>
-  folly::Optional<ConstIterator> assign(Key&& k, Value&& v) {
-    auto h = HashFn{}(k);
-    auto segment = pickSegment(h);
-    ConstIterator res(this, segment);
-    auto seg = segments_[segment].load(std::memory_order_acquire);
-    if (!seg) {
-      return none;
-    } else {
-      auto r =
-          seg->assign(res.it_, h, std::forward<Key>(k), std::forward<Value>(v));
-      if (!r) {
-        return none;
-      }
-    }
-    return std::move(res);
-  }
+  folly::Optional<ConstIterator> assign(Key&& k, Value&& v) { __builtin_trap() /* STUB: not implemented */; }
 
   // Assign to desired if and only if the predicate returns true
   // for the current value.
   template <typename Key, typename Value, typename Predicate>
   folly::Optional<ConstIterator> assign_if(
-      Key&& k, Value&& desired, Predicate&& predicate) {
-    auto h = HashFn{}(k);
-    auto segment = pickSegment(h);
-    ConstIterator res(this, segment);
-    auto seg = segments_[segment].load(std::memory_order_acquire);
-    if (!seg) {
-      return none;
-    } else {
-      auto r = seg->assign_if(
-          res.it_,
-          h,
-          std::forward<Key>(k),
-          std::forward<Value>(desired),
-          std::forward<Predicate>(predicate));
-      if (!r) {
-        return none;
-      }
-    }
-    return std::move(res);
-  }
+      Key&& k, Value&& desired, Predicate&& predicate) { __builtin_trap() /* STUB: not implemented */; }
 
   // Assign to desired if and only if current value is equal to expected
   template <typename Key, typename Value>
   folly::Optional<ConstIterator> assign_if_equal(
-      Key&& k, const ValueType& expected, Value&& desired) {
-    auto h = HashFn{}(k);
-    auto segment = pickSegment(h);
-    ConstIterator res(this, segment);
-    auto seg = segments_[segment].load(std::memory_order_acquire);
-    if (!seg) {
-      return none;
-    } else {
-      auto r = seg->assign_if_equal(
-          res.it_,
-          h,
-          std::forward<Key>(k),
-          expected,
-          std::forward<Value>(desired));
-      if (!r) {
-        return none;
-      }
-    }
-    return std::move(res);
-  }
+      Key&& k, const ValueType& expected, Value&& desired) { __builtin_trap() /* STUB: not implemented */; }
 
   // Copying wrappers around insert and find.
   // Only available for copyable types.
-  const ValueType operator[](const KeyType& key) {
-    auto item = insert(key, ValueType());
-    return item.first->second;
-  }
+  const ValueType operator[](const KeyType& key) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Key, EnableHeterogeneousInsert<Key, int> = 0>
-  const ValueType operator[](const Key& key) {
-    auto item = insert(key, ValueType());
-    return item.first->second;
-  }
+  const ValueType operator[](const Key& key) { __builtin_trap() /* STUB: not implemented */; }
 
-  const ValueType at(const KeyType& key) const { return atImpl(key); }
+  const ValueType at(const KeyType& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K, EnableHeterogeneousFind<K, int> = 0>
-  const ValueType at(const K& key) const {
-    return atImpl(key);
-  }
+  const ValueType at(const K& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   // TODO update assign interface, operator[], at
 
-  size_type erase(const key_type& k) { return eraseImpl(k); }
+  size_type erase(const key_type& k) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K, EnableHeterogeneousErase<K, int> = 0>
-  size_type erase(const K& k) {
-    return eraseImpl(k);
-  }
+  size_type erase(const K& k) { __builtin_trap() /* STUB: not implemented */; }
 
   // Calls the hash function, and therefore may throw.
   // This function doesn't necessarily delete the item that pos points to.
   // It simply tries erasing the item associated with the same key.
   // While this behavior can be confusing, erase(iterator) is often found in
   // std data structures so we follow a similar pattern here.
-  ConstIterator erase(ConstIterator& pos) {
-    auto h = HashFn{}(pos->first);
-    auto segment = pickSegment(h);
-    ConstIterator res(this, segment);
-    ensureSegment(segment)->erase(res.it_, pos.it_, h);
-    res.advanceIfAtSegmentEnd();
-    return res;
-  }
+  ConstIterator erase(ConstIterator& pos) { __builtin_trap() /* STUB: not implemented */; }
 
   // Erase if and only if key k is equal to expected
-  size_type erase_if_equal(const key_type& k, const ValueType& expected) {
-    return erase_key_if(k, detail::concurrenthashmap::EqualTo1{expected});
-  }
+  size_type erase_if_equal(const key_type& k, const ValueType& expected) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K, EnableHeterogeneousErase<K, int> = 0>
-  size_type erase_if_equal(const K& k, const ValueType& expected) {
-    return erase_key_if(k, detail::concurrenthashmap::EqualTo1{expected});
-  }
+  size_type erase_if_equal(const K& k, const ValueType& expected) { __builtin_trap() /* STUB: not implemented */; }
 
   // Erase if predicate evaluates to true on the existing value
   template <typename Predicate>
-  size_type erase_key_if(const key_type& k, Predicate&& predicate) {
-    return eraseKeyIfImpl(k, std::forward<Predicate>(predicate));
-  }
+  size_type erase_key_if(const key_type& k, Predicate&& predicate) { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       typename K,
       typename Predicate,
       EnableHeterogeneousErase<K, int> = 0>
-  size_type erase_key_if(const K& k, Predicate&& predicate) {
-    return eraseKeyIfImpl(k, std::forward<Predicate>(predicate));
-  }
+  size_type erase_key_if(const K& k, Predicate&& predicate) { __builtin_trap() /* STUB: not implemented */; }
 
   // NOT noexcept, initializes new shard segments vs.
-  void clear() {
-    uint64_t begin = beginSeg_.load(std::memory_order_acquire);
-    uint64_t end = endSeg_.load(std::memory_order_acquire);
-    for (uint64_t i = begin; i < end; ++i) {
-      auto seg = segments_[i].load(std::memory_order_acquire);
-      if (seg) {
-        seg->clear();
-      }
-    }
-  }
+  void clear() { __builtin_trap() /* STUB: not implemented */; }
 
-  void reserve(size_t count) {
-    count = count >> ShardBits;
-    if (!count) {
-      return;
-    }
-    uint64_t begin = beginSeg_.load(std::memory_order_acquire);
-    uint64_t end = endSeg_.load(std::memory_order_acquire);
-    for (uint64_t i = begin; i < end; ++i) {
-      auto seg = segments_[i].load(std::memory_order_acquire);
-      if (seg) {
-        seg->rehash(count);
-      }
-    }
-  }
+  void reserve(size_t count) { __builtin_trap() /* STUB: not implemented */; }
 
   // This is a rolling size, and is not exact at any moment in time.
-  size_t size() const noexcept {
-    size_t res = 0;
-    uint64_t begin = beginSeg_.load(std::memory_order_acquire);
-    uint64_t end = endSeg_.load(std::memory_order_acquire);
-    for (uint64_t i = begin; i < end; ++i) {
-      auto seg = segments_[i].load(std::memory_order_acquire);
-      if (seg) {
-        res += seg->size();
-      }
-    }
-    return res;
-  }
+  size_t size() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  float max_load_factor() const { return load_factor_; }
+  float max_load_factor() const { __builtin_trap() /* STUB: not implemented */; }
 
-  void max_load_factor(float factor) {
-    uint64_t begin = beginSeg_.load(std::memory_order_acquire);
-    uint64_t end = endSeg_.load(std::memory_order_acquire);
-    for (uint64_t i = begin; i < end; ++i) {
-      auto seg = segments_[i].load(std::memory_order_acquire);
-      if (seg) {
-        seg->max_load_factor(factor);
-      }
-    }
-  }
+  void max_load_factor(float factor) { __builtin_trap() /* STUB: not implemented */; }
 
   class ConstIterator {
    public:
     friend class ConcurrentHashMap;
 
-    const value_type& operator*() const { return *it_; }
+    const value_type& operator*() const { __builtin_trap() /* STUB: not implemented */; }
 
-    const value_type* operator->() const { return &*it_; }
+    const value_type* operator->() const { __builtin_trap() /* STUB: not implemented */; }
 
-    ConstIterator& operator++() {
-      ++it_;
-      advanceIfAtSegmentEnd();
-      return *this;
-    }
+    ConstIterator& operator++() { __builtin_trap() /* STUB: not implemented */; }
 
-    bool operator==(const ConstIterator& o) const {
-      return it_ == o.it_ && segment_ == o.segment_;
-    }
+    bool operator==(const ConstIterator& o) const { __builtin_trap() /* STUB: not implemented */; }
 
-    bool operator!=(const ConstIterator& o) const { return !(*this == o); }
+    bool operator!=(const ConstIterator& o) const { __builtin_trap() /* STUB: not implemented */; }
 
     ConstIterator& operator=(const ConstIterator& o) = delete;
 
-    ConstIterator& operator=(ConstIterator&& o) noexcept {
-      if (this != &o) {
-        it_ = std::move(o.it_);
-        segment_ = std::exchange(o.segment_, uint64_t(NumShards));
-        parent_ = std::exchange(o.parent_, nullptr);
-      }
-      return *this;
-    }
+    ConstIterator& operator=(ConstIterator&& o) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     ConstIterator(const ConstIterator& o) = delete;
 
     ConstIterator(ConstIterator&& o) noexcept
         : it_(std::move(o.it_)),
           segment_(std::exchange(o.segment_, uint64_t(NumShards))),
-          parent_(std::exchange(o.parent_, nullptr)) {}
+          parent_(std::exchange(o.parent_, nullptr)) { __builtin_trap() /* STUB: not implemented */; }
 
     ConstIterator(const ConcurrentHashMap* parent, uint64_t segment)
-        : segment_(segment), parent_(parent) {}
+        : segment_(segment), parent_(parent) { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     // cbegin iterator
     explicit ConstIterator(const ConcurrentHashMap* parent)
         : it_(nullptr),
           segment_(parent->beginSeg_.load(std::memory_order_acquire)),
-          parent_(parent) {
-      advanceToSegmentBegin();
-    }
+          parent_(parent) { __builtin_trap() /* STUB: not implemented */; }
 
     // cend iterator
-    explicit ConstIterator(uint64_t shards) : it_(nullptr), segment_(shards) {}
+    explicit ConstIterator(uint64_t shards) : it_(nullptr), segment_(shards) { __builtin_trap() /* STUB: not implemented */; }
 
-    void advanceIfAtSegmentEnd() {
-      DCHECK_LT(segment_, parent_->NumShards);
-      SegmentT* seg =
-          parent_->segments_[segment_].load(std::memory_order_acquire);
-      DCHECK(seg);
-      if (it_ == seg->cend()) {
-        ++segment_;
-        advanceToSegmentBegin();
-      }
-    }
+    void advanceIfAtSegmentEnd() { __builtin_trap() /* STUB: not implemented */; }
 
-    FOLLY_ALWAYS_INLINE void advanceToSegmentBegin() {
-      // Advance to the beginning of the next nonempty segment
-      // starting from segment_.
-      uint64_t end = parent_->endSeg_.load(std::memory_order_acquire);
-      while (segment_ < end) {
-        SegmentT* seg =
-            parent_->segments_[segment_].load(std::memory_order_acquire);
-        if (seg) {
-          it_ = seg->cbegin();
-          if (it_ != seg->cend()) {
-            return;
-          }
-        }
-        ++segment_;
-      }
-      // All segments are empty. Advance to end.
-      segment_ = parent_->NumShards;
-    }
+    FOLLY_ALWAYS_INLINE void advanceToSegmentBegin() { __builtin_trap() /* STUB: not implemented */; }
 
     typename SegmentT::Iterator it_;
     uint64_t segment_;
@@ -687,134 +386,33 @@ class ConcurrentHashMap {
 
  private:
   template <typename K>
-  ConstIterator findImpl(const K& k) const {
-    auto h = HashFn{}(k);
-    auto segment = pickSegment(h);
-    ConstIterator res(this, segment);
-    auto seg = segments_[segment].load(std::memory_order_acquire);
-    if (!seg || !seg->find(res.it_, h, k)) {
-      res.segment_ = NumShards;
-    }
-    return res;
-  }
+  ConstIterator findImpl(const K& k) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
-  const ValueType atImpl(const K& k) const {
-    auto item = find(k);
-    if (item == cend()) {
-      throw_exception<std::out_of_range>("at(): key not in map");
-    }
-    return item->second;
-  }
+  const ValueType atImpl(const K& k) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Key>
-  std::pair<ConstIterator, bool> insertImpl(std::pair<Key, mapped_type>&& foo) {
-    auto h = HashFn{}(foo.first);
-    auto segment = pickSegment(h);
-    std::pair<ConstIterator, bool> res(
-        std::piecewise_construct,
-        std::forward_as_tuple(this, segment),
-        std::forward_as_tuple(false));
-    res.second =
-        ensureSegment(segment)->insert(res.first.it_, h, std::move(foo));
-    return res;
-  }
+  std::pair<ConstIterator, bool> insertImpl(std::pair<Key, mapped_type>&& foo) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
-  size_type eraseImpl(const K& k) {
-    auto h = HashFn{}(k);
-    auto segment = pickSegment(h);
-    auto seg = segments_[segment].load(std::memory_order_acquire);
-    if (!seg) {
-      return 0;
-    } else {
-      return seg->erase(h, k);
-    }
-  }
+  size_type eraseImpl(const K& k) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K, typename Predicate>
-  size_type eraseKeyIfImpl(const K& k, Predicate&& predicate) {
-    auto h = HashFn{}(k);
-    auto segment = pickSegment(h);
-    auto seg = segments_[segment].load(std::memory_order_acquire);
-    if (!seg) {
-      return 0;
-    }
-    return seg->erase_key_if(h, k, std::forward<Predicate>(predicate));
-  }
+  size_type eraseKeyIfImpl(const K& k, Predicate&& predicate) { __builtin_trap() /* STUB: not implemented */; }
 
-  uint64_t pickSegment(size_t h) const {
-    // Use the lowest bits for our shard bits.
-    //
-    // This works well even if the hash function is biased towards the
-    // low bits: The sharding will happen in the segments_ instead of
-    // in the segment buckets, so we'll still get write sharding as
-    // well.
-    //
-    // Low-bit bias happens often for std::hash using small numbers,
-    // since the integer hash function is the identity function.
-    return h & (NumShards - 1);
-  }
+  uint64_t pickSegment(size_t h) const { __builtin_trap() /* STUB: not implemented */; }
 
-  SegmentT* ensureSegment(uint64_t i) const {
-    SegmentT* seg = segments_[i].load(std::memory_order_acquire);
-    if (!seg) {
-      auto b = ensureCohort();
-      SegmentT* newseg = SegmentTAllocator().allocate(1);
-      newseg = new (newseg)
-          SegmentT(size_ >> ShardBits, load_factor_, max_size_ >> ShardBits, b);
-      if (!segments_[i].compare_exchange_strong(seg, newseg)) {
-        // seg is updated with new value, delete ours.
-        newseg->~SegmentT();
-        SegmentTAllocator().deallocate(newseg, 1);
-      } else {
-        seg = newseg;
-        updateBeginAndEndSegments(i);
-      }
-    }
-    return seg;
-  }
+  SegmentT* ensureSegment(uint64_t i) const { __builtin_trap() /* STUB: not implemented */; }
 
-  void updateBeginAndEndSegments(uint64_t i) const {
-    uint64_t val = beginSeg_.load(std::memory_order_acquire);
-    while (i < val && !casSeg(beginSeg_, val, i)) {
-    }
-    val = endSeg_.load(std::memory_order_acquire);
-    while (i + 1 > val && !casSeg(endSeg_, val, i + 1)) {
-    }
-  }
+  void updateBeginAndEndSegments(uint64_t i) const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool casSeg(Atom<uint64_t>& seg, uint64_t& expval, uint64_t newval) const {
-    return seg.compare_exchange_weak(
-        expval, newval, std::memory_order_acq_rel, std::memory_order_acquire);
-  }
+  bool casSeg(Atom<uint64_t>& seg, uint64_t& expval, uint64_t newval) const { __builtin_trap() /* STUB: not implemented */; }
 
-  hazptr_obj_cohort<Atom>* cohort() const noexcept {
-    return cohort_.load(std::memory_order_acquire);
-  }
+  hazptr_obj_cohort<Atom>* cohort() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  hazptr_obj_cohort<Atom>* ensureCohort() const {
-    auto b = cohort();
-    if (!b) {
-      auto storage = Allocator().allocate(sizeof(hazptr_obj_cohort<Atom>));
-      auto newcohort = new (storage) hazptr_obj_cohort<Atom>();
-      if (cohort_.compare_exchange_strong(b, newcohort)) {
-        b = newcohort;
-      } else {
-        newcohort->~hazptr_obj_cohort<Atom>();
-        Allocator().deallocate(storage, sizeof(hazptr_obj_cohort<Atom>));
-      }
-    }
-    return b;
-  }
+  hazptr_obj_cohort<Atom>* ensureCohort() const { __builtin_trap() /* STUB: not implemented */; }
 
-  void cohort_shutdown_cleanup() {
-    auto b = cohort();
-    if (b) {
-      b->~hazptr_obj_cohort<Atom>();
-      Allocator().deallocate((uint8_t*)b, sizeof(hazptr_obj_cohort<Atom>));
-    }
-  }
+  void cohort_shutdown_cleanup() { __builtin_trap() /* STUB: not implemented */; }
 
   mutable Atom<SegmentT*> segments_[NumShards];
   size_t size_{0};

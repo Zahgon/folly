@@ -62,10 +62,7 @@ class coded_rich_error : public rich_error_base {
   static rich_error<coded_rich_error<Codes...>> make(
       Codes... codes,
       ext::format_string_and_location<std::type_identity_t<As>...> snl = "",
-      As const&... args) {
-    return rich_error<coded_rich_error<Codes...>>(
-        std::move(codes)..., rich_msg{std::move(snl), args...});
-  }
+      As const&... args) { __builtin_trap() /* STUB: not implemented */; }
 
   // Private. For ergonomics, prefer `make_coded_rich_error()` or `::make()`
   // to construct `rich_error<coded_rich_error>{...}`.
@@ -73,38 +70,28 @@ class coded_rich_error : public rich_error_base {
       Codes... codes,
       // This default is for `immortal_rich_error` usage.
       rich_msg msg = vtag<literal_string{""}>)
-      : codes_{code_entry<Codes>{codes}...}, msg_{std::move(msg)} {}
+      : codes_{code_entry<Codes>{codes}...}, msg_{std::move(msg)} { }
 
-  folly::source_location source_location() const noexcept override {
-    return msg_.location();
-  }
+  folly::source_location source_location() const noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  constexpr const char* partial_message() const noexcept override {
-    return msg_.message();
-  }
+  constexpr const char* partial_message() const noexcept override { return {}; }
 
   /// This will rarely be used by end-users, since `get_rich_error_code<Code>`
   /// is the canonical accessor for codes.
   template <typename Code>
-  constexpr const Code& code_of_type() const {
-    return static_cast<const code_entry<Code>&>(codes_).code_value_;
-  }
+  constexpr const Code& code_of_type() const { return {}; }
 
   /// Easy code access for the common case of "just one code".
   template <size_t N = sizeof...(Codes)>
     requires(N == 1)
-  constexpr const auto& code() const {
-    return code_of_type<Codes...>();
-  }
+  constexpr const auto& code() const { return {}; }
 
   // `get_rich_error_code` protocol support.
   using folly_rich_error_codes_t = rich_error_bases_and_own_codes<
       coded_rich_error,
       tag_t<>,
       &coded_rich_error::template code_of_type<Codes>...>;
-  constexpr void retrieve_code(rich_error_code_query& c) const override {
-    return folly_rich_error_codes_t::retrieve_code(*this, c);
-  }
+  constexpr void retrieve_code(rich_error_code_query& c) const override { }
 
   using folly_get_exception_hint_types = rich_error_hints<coded_rich_error>;
 };
@@ -122,20 +109,12 @@ struct make_coded_rich_error_fn {
       Code code,
       ExtraArgs... extra_args,
       ext::format_string_and_location<std::type_identity_t<As>...> snl = "",
-      As const&... args) const {
-    return rich_error<ErrorT<Code>>{
-        std::move(code),
-        std::move(extra_args)...,
-        rich_msg{std::move(snl), args...}};
-  }
+      As const&... args) const { return {}; }
   // Power users -- multiple codes:
   //   ErrorT(rich_msg{"msg"}, [extra_args,] Code1::A, Code2::B)
   template <typename... Codes>
   constexpr rich_error<ErrorT<Codes...>> operator()(
-      rich_msg msg, ExtraArgs... extra_args, Codes... codes) const {
-    return rich_error<ErrorT<Codes...>>{
-        std::move(codes)..., std::move(extra_args)..., std::move(msg)};
-  }
+      rich_msg msg, ExtraArgs... extra_args, Codes... codes) const { return {}; }
 };
 
 /// Make `rich_error<coded_rich_error<Codes...>>` with deduced code types.

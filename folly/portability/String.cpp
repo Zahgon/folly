@@ -17,37 +17,17 @@
 #include <folly/portability/String.h>
 
 #if defined(_WIN32) || defined(__FreeBSD__)
-extern "C" char* strndup(const char* a, size_t len) {
-  auto neededLen = strlen(a);
-  if (neededLen > len) {
-    neededLen = len;
-  }
-  char* buf = (char*)malloc((neededLen + 1) * sizeof(char));
-  if (!buf) {
-    return nullptr;
-  }
-  memcpy(buf, a, neededLen);
-  buf[neededLen] = '\0';
-  return buf;
-}
+extern "C" char* strndup(const char* a, size_t len) { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
 #ifdef _WIN32
 extern "C" {
-void bzero(void* s, size_t n) {
-  memset(s, 0, n);
-}
+void bzero(void* s, size_t n) { __builtin_trap() /* STUB: not implemented */; }
 
-int strcasecmp(const char* a, const char* b) {
-  return _stricmp(a, b);
-}
+int strcasecmp(const char* a, const char* b) { __builtin_trap() /* STUB: not implemented */; }
 
-int strncasecmp(const char* a, const char* b, size_t c) {
-  return _strnicmp(a, b, c);
-}
+int strncasecmp(const char* a, const char* b, size_t c) { __builtin_trap() /* STUB: not implemented */; }
 
-char* strtok_r(char* str, char const* delim, char** ctx) {
-  return strtok_s(str, delim, ctx);
-}
+char* strtok_r(char* str, char const* delim, char** ctx) { __builtin_trap() /* STUB: not implemented */; }
 }
 #endif

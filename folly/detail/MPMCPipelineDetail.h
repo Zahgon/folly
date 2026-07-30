@@ -59,45 +59,31 @@ class MPMCPipelineStageImpl {
   friend class MPMCPipeline;
 
   // Implicit so that MPMCPipeline construction works
-  /* implicit */ MPMCPipelineStageImpl(size_t capacity) : queue_(capacity) {}
-  MPMCPipelineStageImpl() {}
+  /* implicit */ MPMCPipelineStageImpl(size_t capacity) : queue_(capacity) { __builtin_trap() /* STUB: not implemented */; }
+  MPMCPipelineStageImpl() { __builtin_trap() /* STUB: not implemented */; }
 
   // only use on first stage, uses queue_.pushTicket_ instead of existing
   // ticket
   template <class... Args>
-  void blockingWrite(Args&&... args) noexcept {
-    queue_.blockingWrite(std::forward<Args>(args)...);
-  }
+  void blockingWrite(Args&&... args) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <class... Args>
-  bool write(Args&&... args) noexcept {
-    return queue_.write(std::forward<Args>(args)...);
-  }
+  bool write(Args&&... args) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <class... Args>
-  void blockingWriteWithTicket(uint64_t ticket, Args&&... args) noexcept {
-    queue_.enqueueWithTicket(ticket, std::forward<Args>(args)...);
-  }
+  void blockingWriteWithTicket(uint64_t ticket, Args&&... args) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  uint64_t blockingRead(T& elem) noexcept {
-    uint64_t ticket;
-    queue_.blockingReadWithTicket(ticket, elem);
-    return ticket;
-  }
+  uint64_t blockingRead(T& elem) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bool read(T& elem) noexcept { // only use on last stage, won't track ticket
-    return queue_.read(elem);
-  }
+  bool read(T& elem) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <class... Args>
-  bool readAndGetTicket(uint64_t& ticket, T& elem) noexcept {
-    return queue_.readAndGetTicket(ticket, elem);
-  }
+  bool readAndGetTicket(uint64_t& ticket, T& elem) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // See MPMCQueue<T>::writeCount; only works for the first stage
-  uint64_t writeCount() const noexcept { return queue_.writeCount(); }
+  uint64_t writeCount() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  uint64_t readCount() const noexcept { return queue_.readCount(); }
+  uint64_t readCount() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   MPMCQueue<T> queue_;

@@ -26,23 +26,12 @@ namespace {
 
 static std::atomic<ProcessPhase> process_phase{ProcessPhase::Init};
 
-void set_process_phase(ProcessPhase newphase) {
-  ProcessPhase curphase = get_process_phase();
-  if (curphase == ProcessPhase::Exit || int(newphase) - int(curphase) != 1) {
-    throw std::logic_error("folly-init: unexpected process-phase transition");
-  }
-  process_phase.store(newphase, std::memory_order_relaxed);
-}
+void set_process_phase(ProcessPhase newphase) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
-void set_process_phases() {
-  set_process_phase(ProcessPhase::Regular);
-  std::atexit([]() { set_process_phase(ProcessPhase::Exit); });
-}
+void set_process_phases() { __builtin_trap() /* STUB: not implemented */; }
 
-ProcessPhase get_process_phase() noexcept {
-  return process_phase.load(std::memory_order_relaxed);
-}
+ProcessPhase get_process_phase() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

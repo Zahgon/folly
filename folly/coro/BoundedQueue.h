@@ -39,28 +39,16 @@ class BoundedQueue {
                                  // ProducerConsumerQueue used below is (size-1)
                   : capacity),
         enqueueSemaphore_{capacity},
-        dequeueSemaphore_{0} {}
+        dequeueSemaphore_{0} { __builtin_trap() /* STUB: not implemented */; }
 
   BoundedQueue(const BoundedQueue&) = delete;
   BoundedQueue& operator=(const BoundedQueue&) = delete;
 
   template <typename U = T>
-  folly::coro::Task<void> enqueue(U&& item) {
-    co_await folly::coro::co_nothrow(enqueueSemaphore_.co_wait());
-    enqueueReady(std::forward<U>(item));
-    dequeueSemaphore_.signal();
-  }
+  folly::coro::Task<void> enqueue(U&& item) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename U = T>
-  bool try_enqueue(U&& item) {
-    auto waitSuccess = enqueueSemaphore_.try_wait();
-    if (!waitSuccess) {
-      return false;
-    }
-    enqueueReady(std::forward<U>(item));
-    dequeueSemaphore_.signal();
-    return true;
-  }
+  bool try_enqueue(U&& item) { __builtin_trap() /* STUB: not implemented */; }
 
   // Dequeue a value from the queue.
   // Note that this operation can be safely cancelled by requesting cancellation
@@ -69,82 +57,29 @@ class BoundedQueue {
   // an error of type folly::OperationCancelled.
   // WARNING: It is not safe to wrap this with folly::coro::timeout(). Wrap with
   // folly::coro::timeoutNoDiscard(), or use co_try_dequeue_for() instead.
-  folly::coro::Task<T> dequeue() {
-    co_await folly::coro::co_nothrow(dequeueSemaphore_.co_wait());
-    T item;
-    dequeueReady(item);
-    enqueueSemaphore_.signal();
-    co_return item;
-  }
+  folly::coro::Task<T> dequeue() { __builtin_trap() /* STUB: not implemented */; }
 
   // Try to dequeue a value from the queue with a timeout. The operation will
   // either successfully dequeue an item from the queue, or else be cancelled
   // and complete with an error of type folly::OperationCancelled.
   template <typename Duration>
-  folly::coro::Task<T> co_try_dequeue_for(Duration timeout) {
-    co_await folly::coro::co_nothrow(
-        dequeueSemaphore_.co_try_wait_for(timeout));
-    T item;
-    dequeueReady(item);
-    enqueueSemaphore_.signal();
-    co_return item;
-  }
+  folly::coro::Task<T> co_try_dequeue_for(Duration timeout) { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::coro::Task<void> dequeue(T& item) {
-    co_await folly::coro::co_nothrow(dequeueSemaphore_.co_wait());
-    dequeueReady(item);
-    enqueueSemaphore_.signal();
-  }
+  folly::coro::Task<void> dequeue(T& item) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::optional<T> try_dequeue() {
-    T item;
-    if (try_dequeue(item)) {
-      return item;
-    }
-    return std::nullopt;
-  }
+  std::optional<T> try_dequeue() { __builtin_trap() /* STUB: not implemented */; }
 
-  bool try_dequeue(T& item) {
-    auto waitSuccess = dequeueSemaphore_.try_wait();
-    if (!waitSuccess) {
-      return false;
-    }
-    dequeueReady(item);
-    enqueueSemaphore_.signal();
-    return true;
-  }
+  bool try_dequeue(T& item) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool empty() const { return queue_.isEmpty(); }
+  bool empty() const { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t size() const {
-    if constexpr (kSPSC) {
-      return queue_.sizeGuess();
-    } else {
-      return queue_.size();
-    }
-  }
+  size_t size() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   template <typename U = T>
-  void enqueueReady(U&& item) {
-    if constexpr (kSPSC) {
-      CHECK(queue_.write(std::forward<U>(item)));
-    } else {
-      // Cannot use write() because the thread that acquired the next ticket may
-      // not have completed the read yet.
-      CHECK(queue_.writeIfNotFull(std::forward<U>(item)));
-    }
-  }
+  void enqueueReady(U&& item) { __builtin_trap() /* STUB: not implemented */; }
 
-  void dequeueReady(T& item) {
-    if constexpr (kSPSC) {
-      CHECK(queue_.read(item));
-    } else {
-      // Cannot use read() because the thread that acquired the next ticket may
-      // not have completed the write yet.
-      CHECK(queue_.readIfNotEmpty(item));
-    }
-  }
+  void dequeueReady(T& item) { __builtin_trap() /* STUB: not implemented */; }
 
   std::conditional_t<kSPSC, ProducerConsumerQueue<T>, MPMCQueue<T>> queue_;
   folly::fibers::Semaphore enqueueSemaphore_;

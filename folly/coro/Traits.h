@@ -153,18 +153,14 @@ struct get_awaiter_fn {
               folly::Negation<
                   detail::_has_member_operator_co_await<Awaitable>>>::value,
           int> = 0>
-  Awaitable& operator()(Awaitable&& awaitable) const {
-    return static_cast<Awaitable&>(awaitable);
-  }
+  Awaitable& operator()(Awaitable&& awaitable) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       typename Awaitable,
       std::enable_if_t<
           detail::_has_member_operator_co_await<Awaitable>::value,
           int> = 0>
-  decltype(auto) operator()(Awaitable&& awaitable) const {
-    return static_cast<Awaitable&&>(awaitable).operator co_await();
-  }
+  decltype(auto) operator()(Awaitable&& awaitable) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       typename Awaitable,
@@ -174,9 +170,7 @@ struct get_awaiter_fn {
               folly::Negation<
                   detail::_has_member_operator_co_await<Awaitable>>>::value,
           int> = 0>
-  decltype(auto) operator()(Awaitable&& awaitable) const {
-    return operator co_await(static_cast<Awaitable&&>(awaitable));
-  }
+  decltype(auto) operator()(Awaitable&& awaitable) const { __builtin_trap() /* STUB: not implemented */; }
 };
 constexpr inline get_awaiter_fn get_awaiter{};
 

@@ -42,11 +42,7 @@ void scheduleAutoCleanup(coroutine_handle<Promise> coro, Args&... args);
 
 template <typename Promise, typename... Args>
 void scheduleAutoCleanupIfNeeded(
-    coroutine_handle<Promise> coro, Args&... args) {
-  if constexpr ((is_auto_cleanup_v<Args> || ...)) {
-    detail::scheduleAutoCleanup(coro, args...);
-  }
-}
+    coroutine_handle<Promise> coro, Args&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly::coro
 

@@ -70,17 +70,12 @@ class rich_exception_ptr_base_storage {
     alignas(std::exception_ptr)
         uintptr_t uintptrs_[detail_num_ptrs_in_exception_ptr];
 
-    const std::exception_ptr& ref() const {
-      return *std::launder(
-          reinterpret_cast<const std::exception_ptr*>(uintptrs_));
-    }
+    const std::exception_ptr& ref() const { __builtin_trap() /* STUB: not implemented */; }
   };
   // Separate type so `rich_exception_ptr_packed_storage::get_eptr_ref_guard`
   // can propagate `const`.
   struct mutable_eptr_ref_guard : const_eptr_ref_guard {
-    std::exception_ptr& ref() {
-      return *std::launder(reinterpret_cast<std::exception_ptr*>(uintptrs_));
-    }
+    std::exception_ptr& ref() { __builtin_trap() /* STUB: not implemented */; }
   };
 
   // On supported platforms, we overwrite the alignment bits (the low 3) of
@@ -198,17 +193,14 @@ class rich_exception_ptr_base_storage {
 
   // `FOLLY_SAFE_DCHECK` doesn't work in `constexpr`, so we have `debug_assert`.
 #ifdef NDEBUG
-  FOLLY_ALWAYS_INLINE static void debug_assert(const char*, bool) {}
+  FOLLY_ALWAYS_INLINE static void debug_assert(const char*, bool) { __builtin_trap() /* STUB: not implemented */; }
 #else
   static void debug_assert(const char*, bool);
 #endif
   // Since it's UB to throw an empty eptr, we terminate instead
   [[noreturn]] static void terminate_on_empty_or_invalid_eptr(bits_t);
 
-  static bool bits_store_eptr(bits_t bits) {
-    return (OWNS_EXCEPTION_PTR_and & bits) ||
-        NOTHROW_OPERATION_CANCELLED_eq == bits;
-  }
+  static bool bits_store_eptr(bits_t bits) { __builtin_trap() /* STUB: not implemented */; }
 };
 // All storage is private to `rich_exception_ptr_{packed,separate}_storage`.
 // This enforces information hiding -- all data / bit access must use the API.
@@ -229,49 +221,18 @@ class rich_exception_ptr_separate_storage
   bits_t bits_;
 
  protected:
-  constexpr void apply_bits_after_setting_data_with(auto data_fn, bits_t bits) {
-    data_fn(data_);
-    if (std::is_constant_evaluated()) {
-      if (bits) {
-        // NOLINTNEXTLINE(facebook-hte-ThrowNonStdExceptionIssue)
-        throw "Expect bits to be zero in consteval code";
-      }
-    } else {
-      debug_assert("separate apply_bits data", !(data_.uintptr_ & 0x7));
-      debug_assert("separate apply_bits bits", bits <= 0x7);
-    }
-    bits_ = bits;
-  }
+  constexpr void apply_bits_after_setting_data_with(auto data_fn, bits_t bits) { }
 
-  constexpr bits_t get_bits() const {
-    if (std::is_constant_evaluated() && bits_ != 0) {
-      // NOLINTNEXTLINE(facebook-hte-ThrowNonStdExceptionIssue)
-      throw "Expect bits to be zero in consteval code";
-    }
-    return bits_;
-  }
+  constexpr bits_t get_bits() const { return {}; }
 
   // CAREFUL: Lacks a bits `debug_assert` because its 2 callsites have one.
   constexpr const detail::immortal_exception_storage*
-  get_immortal_storage_or_punned_uintptr() const {
-    return data_.immortal_storage_;
-  }
+  get_immortal_storage_or_punned_uintptr() const { return {}; }
 
-  uintptr_t get_uintptr() const {
-    debug_assert(
-        "get_uintptr separate",
-        SIGIL_eq == get_bits() || SMALL_VALUE_eq == get_bits());
-    return data_.uintptr_;
-  }
+  uintptr_t get_uintptr() const { __builtin_trap() /* STUB: not implemented */; }
 
-  const const_eptr_ref_guard& get_eptr_ref_guard() const {
-    debug_assert("separate get_eptr_ref_guard", bits_store_eptr(get_bits()));
-    return data_.eptr_ref_guard_;
-  }
-  mutable_eptr_ref_guard& get_eptr_ref_guard() {
-    debug_assert("separate get_eptr_ref_guard", bits_store_eptr(get_bits()));
-    return data_.eptr_ref_guard_;
-  }
+  const const_eptr_ref_guard& get_eptr_ref_guard() const { __builtin_trap() /* STUB: not implemented */; }
+  mutable_eptr_ref_guard& get_eptr_ref_guard() { __builtin_trap() /* STUB: not implemented */; }
 };
 static_assert(
     sizeof(rich_exception_ptr_separate_storage) ==
@@ -313,58 +274,22 @@ class rich_exception_ptr_packed_storage
  protected:
   template <typename T = rich_exception_ptr_packed_storage>
     requires T::is_supported
-  constexpr void apply_bits_after_setting_data_with(auto data_fn, bits_t bits) {
-    data_fn(data_);
-    if (std::is_constant_evaluated()) {
-      if (bits) {
-        // NOLINTNEXTLINE(facebook-hte-ThrowNonStdExceptionIssue)
-        throw "Expect bits to be zero in consteval code";
-      }
-    } else {
-      debug_assert("packed apply_bits data", !(data_.uintptr_ & 0x7));
-      debug_assert("packed apply_bits bits", bits <= 0x7);
-      data_.uintptr_ = data_.uintptr_ | bits;
-    }
-  }
+  constexpr void apply_bits_after_setting_data_with(auto data_fn, bits_t bits) { }
 
-  constexpr bits_t get_bits() const {
-    if (std::is_constant_evaluated()) {
-      // Consteval code paths cannot get bit-level access to pointers, so we
-      // must assume 0.  `rich_exception_ptr_separate_storage::get_bits` and
-      // `rich_exception_ptr_packed_storage::apply_bits...` assert this.
-      return static_cast<bits_t>(0);
-    }
-    return static_cast<bits_t>(data_.uintptr_ & 0x7);
-  }
+  constexpr bits_t get_bits() const { return {}; }
 
   // CAREFUL: Lacks a bits `debug_assert` because its 2 callsites have one.
   constexpr const detail::immortal_exception_storage*
-  get_immortal_storage_or_punned_uintptr() const {
-    return data_.immortal_storage_;
-  }
+  get_immortal_storage_or_punned_uintptr() const { return {}; }
 
-  uintptr_t get_uintptr() const {
-    debug_assert(
-        "get_uintptr packed",
-        SIGIL_eq == get_bits() || SMALL_VALUE_eq == get_bits());
-    return (~(uintptr_t)0x7) & data_.uintptr_;
-  }
+  uintptr_t get_uintptr() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  mutable_eptr_ref_guard get_eptr_ref_guard_impl() const {
-    debug_assert("packed get_eptr_ref_guard", bits_store_eptr(get_bits()));
-    mutable_eptr_ref_guard ep_guard = data_.eptr_ref_guard_;
-    ep_guard.uintptrs_[0] = ~(uintptr_t)0x7 & ep_guard.uintptrs_[0];
-    return ep_guard;
-  }
+  mutable_eptr_ref_guard get_eptr_ref_guard_impl() const { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
-  const_eptr_ref_guard get_eptr_ref_guard() const {
-    return get_eptr_ref_guard_impl();
-  }
-  mutable_eptr_ref_guard get_eptr_ref_guard() {
-    return get_eptr_ref_guard_impl();
-  }
+  const_eptr_ref_guard get_eptr_ref_guard() const { __builtin_trap() /* STUB: not implemented */; }
+  mutable_eptr_ref_guard get_eptr_ref_guard() { __builtin_trap() /* STUB: not implemented */; }
 };
 static_assert(
     sizeof(rich_exception_ptr_packed_storage) == sizeof(std::exception_ptr));

@@ -42,22 +42,14 @@ namespace async {
  * Schedule an async-annotated functor to run on a fiber manager.
  */
 template <typename F>
-void addFiber(F&& func, FiberManager& fm) {
-  fm.addTask([func = std::forward<F>(func)]() mutable {
-    return init_await(func());
-  });
-}
+void addFiber(F&& func, FiberManager& fm) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Schedule an async-annotated functor to run on a remote thread's
  * fiber manager.
  */
 template <typename F>
-void addFiberRemote(F&& func, FiberManager& fm) {
-  fm.addTaskRemote([func = std::forward<F>(func)]() mutable {
-    return init_await(func());
-  });
-}
+void addFiberRemote(F&& func, FiberManager& fm) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Schedule an async-annotated functor to run on a fiber manager.
@@ -70,11 +62,7 @@ void addFiberRemote(F&& func, FiberManager& fm) {
  */
 template <typename F>
 Future<lift_unit_t<async_invocable_inner_type_t<F>>> addFiberFuture(
-    F&& func, FiberManager& fm) {
-  return fm.addTaskFuture([func = std::forward<F>(func)]() mutable {
-    return init_await(func());
-  });
-}
+    F&& func, FiberManager& fm) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Schedule an async-annotated functor to run on a remote thread's
@@ -87,11 +75,7 @@ Future<lift_unit_t<async_invocable_inner_type_t<F>>> addFiberFuture(
  */
 template <typename F>
 Future<lift_unit_t<async_invocable_inner_type_t<F>>> addFiberRemoteFuture(
-    F&& func, FiberManager& fm) {
-  return fm.addTaskRemoteFuture([func = std::forward<F>(func)]() mutable {
-    return init_await(func());
-  });
-}
+    F&& func, FiberManager& fm) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace async
 } // namespace fibers

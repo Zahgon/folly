@@ -22,9 +22,7 @@ namespace folly {
 
 namespace gflags {
 
-std::string SetCommandLineOption(const char* name, const char* value) {
-  return "";
-}
+std::string SetCommandLineOption(const char* name, const char* value) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace gflags
 

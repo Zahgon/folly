@@ -59,50 +59,10 @@ GetExceptionStackTraceStackType getUncaughtExceptionStackTraceStackFn;
 namespace folly {
 namespace exception_tracer {
 
-std::ostream& operator<<(std::ostream& out, const ExceptionInfo& info) {
-  printExceptionInfo(out, info, SymbolizePrinter::COLOR_IF_TTY);
-  return out;
-}
+std::ostream& operator<<(std::ostream& out, const ExceptionInfo& info) { __builtin_trap() /* STUB: not implemented */; }
 
 void printExceptionInfo(
-    std::ostream& out, const ExceptionInfo& info, int options) {
-  out << "Exception type: ";
-  if (info.type) {
-    out << folly::demangle(*info.type);
-  } else {
-    out << "(unknown type)";
-  }
-  static constexpr size_t kInternalFramesNumber = 3;
-
-  // Skip our own internal frames.
-  size_t frameCount = info.frames.size();
-  if (frameCount <= kInternalFramesNumber) {
-    out << "\n";
-    return;
-  }
-  auto addresses = info.frames.data() + kInternalFramesNumber;
-  frameCount -= kInternalFramesNumber;
-
-  out << " (" << frameCount << (frameCount == 1 ? " frame" : " frames")
-      << ")\n";
-  try {
-    std::vector<SymbolizedFrame> frames;
-    frames.resize(frameCount);
-
-    Symbolizer symbolizer(
-        (options & SymbolizePrinter::NO_FILE_AND_LINE)
-            ? LocationInfoMode::DISABLED
-            : Symbolizer::kDefaultLocationInfoMode);
-    symbolizer.symbolize(addresses, frames.data(), frameCount);
-
-    OStreamSymbolizePrinter osp(out, options);
-    osp.println(frames.data(), frameCount);
-  } catch (const std::exception& e) {
-    out << "\n !! caught " << folly::exceptionStr(e) << "\n";
-  } catch (...) {
-    out << "\n !!! caught unexpected exception\n";
-  }
-}
+    std::ostream& out, const ExceptionInfo& info, int options) { __builtin_trap() /* STUB: not implemented */; }
 
 namespace {
 
@@ -120,162 +80,27 @@ namespace {
 struct ArmAbiTag {};
 struct AnyAbiTag {};
 
-[[maybe_unused]] bool isAbiCppException(ArmAbiTag, const char (&klazz)[8]) {
-  return klazz[4] == 'C' && klazz[5] == '+' && klazz[6] == '+' &&
-      klazz[7] == '\0';
-}
+[[maybe_unused]] bool isAbiCppException(ArmAbiTag, const char (&klazz)[8]) { __builtin_trap() /* STUB: not implemented */; }
 
-[[maybe_unused]] bool isAbiCppException(AnyAbiTag, const uint64_t& klazz) {
-  // The least significant four bytes must be "C++\0"
-  static const uint64_t cppClass =
-      ((uint64_t)'C' << 24) | ((uint64_t)'+' << 16) | ((uint64_t)'+' << 8);
-  return (klazz & 0xffffffff) == cppClass;
-}
+[[maybe_unused]] bool isAbiCppException(AnyAbiTag, const uint64_t& klazz) { __builtin_trap() /* STUB: not implemented */; }
 
-bool isAbiCppException(const __cxa_exception* exc) {
-  using tag = std::conditional_t<kIsArchArm, ArmAbiTag, AnyAbiTag>;
-  return isAbiCppException(tag{}, exc->unwindHeader.exception_class);
-}
+bool isAbiCppException(const __cxa_exception* exc) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
-std::vector<ExceptionInfo> getCurrentExceptions() {
-  struct Once {
-    Once() {
-      // See if linked in with us
-      // (folly_exception_tracer_get_caught_exceptions_stack_trace_stack is
-      // weak)
-      getCaughtExceptionStackTraceStackFn =
-          folly_exception_tracer_get_caught_exceptions_stack_trace_stack;
-
-      if (!getCaughtExceptionStackTraceStackFn) {
-        // Nope, see if it's in a shared library
-        getCaughtExceptionStackTraceStackFn =
-            (GetExceptionStackTraceStackType)dlsym(
-                RTLD_NEXT,
-                "folly_exception_tracer_get_caught_exceptions_stack_trace_stack");
-      }
-
-      getUncaughtExceptionStackTraceStackFn =
-          folly_exception_tracer_get_uncaught_exceptions_stack_trace_stack;
-
-      if (!getUncaughtExceptionStackTraceStackFn) {
-        getUncaughtExceptionStackTraceStackFn =
-            (GetExceptionStackTraceStackType)dlsym(
-                RTLD_NEXT,
-                "folly_exception_tracer_get_uncaught_exceptions_stack_trace_stack");
-      }
-    }
-  };
-  static Once once;
-
-  std::vector<ExceptionInfo> exceptions;
-  // __cxa_get_globals() may return nullptr when called from a signal handler
-  // context (where TLS access is unsafe), during thread destruction, or when
-  // the C++ exception handling globals are not initialized (e.g. in Python
-  // native-main binaries that link folly but don't use C++ exceptions).
-  auto* globals = __cxa_get_globals();
-  if (!globals) {
-    return {};
-  }
-  auto currentException = globals->caughtExceptions;
-  if (!currentException) {
-    return {};
-  }
-
-  const StackTraceStack* traceStack = nullptr;
-  if (!getCaughtExceptionStackTraceStackFn) {
-    static bool logged = false;
-    if (!logged) {
-      LOG(WARNING)
-          << "Exception tracer library not linked, stack traces not available";
-      logged = true;
-    }
-  } else if ((traceStack = getCaughtExceptionStackTraceStackFn()) == nullptr) {
-    static bool logged = false;
-    if (!logged) {
-      LOG(WARNING)
-          << "Exception stack trace invalid, stack traces not available";
-      logged = true;
-    }
-  }
-
-  const StackTrace* trace = traceStack ? traceStack->top() : nullptr;
-  // Fallback: if the caught trace stack is empty but there are caught
-  // exceptions, the C++ runtime's internal __cxa_begin_catch call may have
-  // bypassed our hook (e.g., libc++abi calls __cxa_begin_catch from within
-  // __cxa_throw for uncaught exceptions, and that intra-DSO call is not
-  // intercepted by symbol interposition). Try the uncaught trace stack.
-  if (traceStack && !trace && currentException &&
-      getUncaughtExceptionStackTraceStackFn) {
-    if (auto uncaughtTraceStack = getUncaughtExceptionStackTraceStackFn()) {
-      if (uncaughtTraceStack->top()) {
-        traceStack = uncaughtTraceStack;
-        trace = traceStack->top();
-      }
-    }
-  }
-  while (currentException) {
-    ExceptionInfo info;
-    // Dependent exceptions (thrown via std::rethrow_exception) aren't
-    // standard ABI __cxa_exception objects, and are correctly labeled as
-    // such in the exception_class field.  We could try to extract the
-    // primary exception type in horribly hacky ways, but, for now, nullptr.
-    info.type = isAbiCppException(currentException)
-        ? currentException->exceptionType
-        : nullptr;
-
-    if (traceStack) {
-      LOG_IF(WARNING, !trace)
-          << "Invalid trace stack for exception of type: "
-          << (info.type ? folly::demangle(*info.type) : "null");
-
-      if (!trace) {
-        return {};
-      }
-
-      info.frames.assign(
-          trace->addresses, trace->addresses + trace->frameCount);
-      trace = traceStack->next(trace);
-    }
-    currentException = currentException->nextException;
-    exceptions.push_back(std::move(info));
-  }
-
-  LOG_IF(WARNING, trace) << "Invalid trace stack!";
-
-  return exceptions;
-}
+std::vector<ExceptionInfo> getCurrentExceptions() { __builtin_trap() /* STUB: not implemented */; }
 
 namespace {
 
 std::terminate_handler origTerminate = abort;
 
-void dumpExceptionStack(const char* prefix) {
-  auto exceptions = getCurrentExceptions();
-  if (exceptions.empty()) {
-    return;
-  }
-  LOG(ERROR) << prefix << ", exception stack follows";
-  for (auto& exc : exceptions) {
-    LOG(ERROR) << exc << "\n";
-  }
-  LOG(ERROR) << "exception stack complete";
-}
+void dumpExceptionStack(const char* prefix) { __builtin_trap() /* STUB: not implemented */; }
 
-void terminateHandler() {
-  dumpExceptionStack("terminate() called");
-  origTerminate();
-}
+void terminateHandler() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
-void installHandlers() {
-  struct Once {
-    Once() { origTerminate = std::set_terminate(terminateHandler); }
-  };
-  static Once once;
-}
+void installHandlers() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace exception_tracer
 } // namespace folly

@@ -75,13 +75,7 @@ struct MemoryIdler {
   static IdleTime getVariationTimeout(
       IdleTime const& idleTimeout =
           defaultIdleTimeout.load(std::memory_order_acquire),
-      float timeoutVariationFrac = (float)0.5) {
-    if (idleTimeout <= IdleTime::zero() || timeoutVariationFrac <= 0) {
-      return idleTimeout;
-    }
-    return IdleTime(getVariationTimeoutCount(
-        static_cast<uint64_t>(idleTimeout.count()), timeoutVariationFrac));
-  }
+      float timeoutVariationFrac = (float)0.5) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Equivalent to fut.futexWait(expected, waitMask), but calls
   /// flushLocalMallocCaches() and unmapUnusedStack(stackToRetain)
@@ -101,23 +95,7 @@ struct MemoryIdler {
       IdleTime const& idleTimeout =
           defaultIdleTimeout.load(std::memory_order_acquire),
       size_t stackToRetain = kDefaultStackToRetain,
-      float timeoutVariationFrac = (float)0.5) {
-    FutexResult pre;
-    if (futexWaitPreIdle(
-            pre,
-            fut,
-            expected,
-            std::chrono::steady_clock::time_point::max(),
-            waitMask,
-            idleTimeout,
-            stackToRetain,
-            timeoutVariationFrac)) {
-      return pre;
-    }
-
-    using folly::detail::futexWait;
-    return futexWait(&fut, expected, waitMask);
-  }
+      float timeoutVariationFrac = (float)0.5) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Equivalent to fut.futexWaitUntil(expected, deadline, waitMask), but
   /// calls flushLocalMallocCaches() and unmapUnusedStack(stackToRetain)
@@ -139,23 +117,7 @@ struct MemoryIdler {
       IdleTime const& idleTimeout =
           defaultIdleTimeout.load(std::memory_order_acquire),
       size_t stackToRetain = kDefaultStackToRetain,
-      float timeoutVariationFrac = (float)0.5) {
-    FutexResult pre;
-    if (futexWaitPreIdle(
-            pre,
-            fut,
-            expected,
-            deadline,
-            waitMask,
-            idleTimeout,
-            stackToRetain,
-            timeoutVariationFrac)) {
-      return pre;
-    }
-
-    using folly::detail::futexWaitUntil;
-    return futexWaitUntil(&fut, expected, deadline, waitMask);
-  }
+      float timeoutVariationFrac = (float)0.5) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   // Applies a uniform random variation in [0, timeoutVariationFrac] to a
@@ -172,48 +134,7 @@ struct MemoryIdler {
       uint32_t waitMask,
       IdleTime idleTimeout,
       size_t stackToRetain,
-      float timeoutVariationFrac) {
-    // idleTimeout < 0 means no flush behavior
-    if (idleTimeout < IdleTime::zero()) {
-      return false;
-    }
-
-    // idleTimeout == 0 means flush immediately, without variation
-    // idleTimeout > 0 means flush after delay, with variation
-    if (idleTimeout > IdleTime::zero()) {
-      idleTimeout = std::max(
-          IdleTime::zero(),
-          getVariationTimeout(idleTimeout, timeoutVariationFrac));
-    }
-    if (idleTimeout > IdleTime::zero()) {
-      auto idleDeadline = Deadline::clock::now() + idleTimeout;
-      if (idleDeadline < deadline) {
-        using folly::detail::futexWaitUntil;
-        auto rv = futexWaitUntil(&fut, expected, idleDeadline, waitMask);
-        if (rv != FutexResult::TIMEDOUT) {
-          // finished before timeout hit, no flush
-          _ret = rv;
-          return true;
-        }
-      } else {
-        // deadline is before the idle timeout, never flush in this case
-        return false;
-      }
-    }
-
-    // unmapUnusedStack() requires some initialization on each thread that may
-    // allocate and deallocate, so we need to run the initialization before
-    // flushing the malloc caches, but we need to unmap the stack last after
-    // having run any logic that could use stack space.
-    bool shouldUnmapUnusedStack = prepareUnmapUnusedStack();
-
-    // flush, then wait
-    flushLocalMallocCaches();
-    if (shouldUnmapUnusedStack) {
-      unmapUnusedStack(stackToRetain);
-    }
-    return false;
-  }
+      float timeoutVariationFrac) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail

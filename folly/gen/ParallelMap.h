@@ -39,9 +39,7 @@ class PMap;
  *       caller thread.
  */
 template <class Predicate, class PMap = detail::PMap<Predicate>>
-PMap pmap(Predicate pred = Predicate(), size_t nThreads = 0) {
-  return PMap(std::move(pred), nThreads);
-}
+PMap pmap(Predicate pred = Predicate(), size_t nThreads = 0) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace gen
 } // namespace folly
 

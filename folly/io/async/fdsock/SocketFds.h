@@ -70,41 +70,20 @@ class SocketFds final {
   SocketFds() = default;
   SocketFds(SocketFds&& other) = default;
   template <class T>
-  explicit SocketFds(T fds) {
-    // Representation invariant: when `SocketFds.empty()`, there's no backing
-    // allocation.
-    if (fds.size() > 0) {
-      ptr_ = std::make_unique<FdsVariant>(
-          std::make_pair(std::move(fds), kNoSeqNum));
-    }
-  }
+  explicit SocketFds(T fds) { __builtin_trap() /* STUB: not implemented */; }
 
   SocketFds& operator=(SocketFds&& other) = default;
 
-  bool empty() const { return !ptr_; }
+  bool empty() const { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t size() const {
-    if (!ptr_) {
-      return 0;
-    }
-    return std::visit([](auto&& v) { return v.first.size(); }, *ptr_);
-  }
+  size_t size() const { __builtin_trap() /* STUB: not implemented */; }
 
   // These methods help ensure the right kind of data is being plumbed or
   // overwritten:
   //   fds.dcheckEmpty() = otherFds.dcheck{Received,ToSend}();
-  SocketFds& dcheckEmpty() {
-    DCHECK(!ptr_);
-    return *this;
-  }
-  SocketFds& dcheckReceivedOrEmpty() {
-    DCHECK(!ptr_ || std::holds_alternative<ReceivedPair>(*ptr_));
-    return *this;
-  }
-  SocketFds& dcheckToSendOrEmpty() {
-    DCHECK(!ptr_ || std::holds_alternative<ToSendPair>(*ptr_));
-    return *this;
-  }
+  SocketFds& dcheckEmpty() { __builtin_trap() /* STUB: not implemented */; }
+  SocketFds& dcheckReceivedOrEmpty() { __builtin_trap() /* STUB: not implemented */; }
+  SocketFds& dcheckToSendOrEmpty() { __builtin_trap() /* STUB: not implemented */; }
 
   // Since ownership of `ToSend` FDs is shared, it is permissible to clone
   // `SocketFds` that are known to be in this state.

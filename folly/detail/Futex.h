@@ -96,7 +96,7 @@ template <typename T>
 struct EmulatedFutexAtomic : public std::atomic<T> {
   EmulatedFutexAtomic() noexcept = default;
   constexpr /* implicit */ EmulatedFutexAtomic(T init) noexcept
-      : std::atomic<T>(init) {}
+      : std::atomic<T>(init) { return {}; }
   // It doesn't copy or move
   EmulatedFutexAtomic(EmulatedFutexAtomic&& rhs) = delete;
 };

@@ -53,8 +53,6 @@ class AsyncTransportCertificate {
   virtual std::optional<std::string> getDER() const = 0;
 
   virtual const OpenSSLTransportCertificate* asOpenSSLTransportCertificate()
-      const {
-    return nullptr;
-  }
+      const { __builtin_trap() /* STUB: not implemented */; }
 };
 } // namespace folly

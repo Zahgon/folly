@@ -66,25 +66,17 @@ class LogCategory {
   /**
    * Get the name of this log category.
    */
-  const std::string& getName() const { return name_; }
+  const std::string& getName() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the level for this log category.
    */
-  LogLevel getLevel() const {
-    return static_cast<LogLevel>(
-        level_.load(std::memory_order_acquire) & ~FLAG_INHERIT);
-  }
+  LogLevel getLevel() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the log level and inheritance flag.
    */
-  std::pair<LogLevel, bool> getLevelInfo() const {
-    auto value = level_.load(std::memory_order_acquire);
-    return {
-        static_cast<LogLevel>(value & ~FLAG_INHERIT),
-        bool(value & FLAG_INHERIT)};
-  }
+  std::pair<LogLevel, bool> getLevelInfo() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the effective level for this log category.
@@ -94,9 +86,7 @@ class LogCategory {
    * above this level need to be processed by this category or one of its
    * parents.
    */
-  LogLevel getEffectiveLevel() const {
-    return effectiveLevel_.load(std::memory_order_acquire);
-  }
+  LogLevel getEffectiveLevel() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the effective log level using std::memory_order_relaxed.
@@ -105,26 +95,13 @@ class LogCategory {
    * use getEffectiveLevel() above to be more conservative with regards to
    * memory ordering.
    */
-  LogLevel getEffectiveLevelRelaxed() const {
-    return effectiveLevel_.load(std::memory_order_relaxed);
-  }
+  LogLevel getEffectiveLevelRelaxed() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Check whether this Logger or any of its parent Loggers would do anything
    * with a log message at the given level.
    */
-  bool logCheck(LogLevel level) const {
-    // We load the effective level using std::memory_order_relaxed.
-    //
-    // We want to make log checks as lightweight as possible.  It's fine if we
-    // don't immediately respond to changes made to the log level from other
-    // threads.  We can wait until some other operation triggers a memory
-    // barrier before we honor the new log level setting.  No other memory
-    // accesses depend on the log level value.  Callers should not rely on all
-    // other threads to immediately stop logging as soon as they decrease the
-    // log level for a given category.
-    return effectiveLevel_.load(std::memory_order_relaxed) <= level;
-  }
+  bool logCheck(LogLevel level) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set the log level for this LogCategory.
@@ -165,7 +142,7 @@ class LogCategory {
    * LoggerDB::get().  The logging unit tests are the main location that
    * creates alternative LoggerDB objects.
    */
-  LoggerDB* getDB() const { return db_; }
+  LoggerDB* getDB() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Attach a LogHandler to this category.

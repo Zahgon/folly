@@ -168,25 +168,10 @@ class LtHash {
    */
   LtHash<B, N>& operator+=(const LtHash<B, N>& rhs);
   friend LtHash<B, N> operator+(
-      const LtHash<B, N>& lhs, const LtHash<B, N>& rhs) {
-    LtHash<B, N> result = lhs;
-    result += rhs;
-    return result;
-  }
-  friend LtHash<B, N> operator+(LtHash<B, N>&& lhs, const LtHash<B, N>& rhs) {
-    LtHash<B, N> result = std::move(lhs);
-    result += rhs;
-    return result;
-  }
-  friend LtHash<B, N> operator+(const LtHash<B, N>& lhs, LtHash<B, N>&& rhs) {
-    // addition is commutative so we can just swap the two arguments
-    return std::move(rhs) + lhs;
-  }
-  friend LtHash<B, N> operator+(LtHash<B, N>&& lhs, LtHash<B, N>&& rhs) {
-    LtHash<B, N> result = std::move(lhs);
-    result += rhs;
-    return result;
-  }
+      const LtHash<B, N>& lhs, const LtHash<B, N>& rhs) { __builtin_trap() /* STUB: not implemented */; }
+  friend LtHash<B, N> operator+(LtHash<B, N>&& lhs, const LtHash<B, N>& rhs) { __builtin_trap() /* STUB: not implemented */; }
+  friend LtHash<B, N> operator+(const LtHash<B, N>& lhs, LtHash<B, N>&& rhs) { __builtin_trap() /* STUB: not implemented */; }
+  friend LtHash<B, N> operator+(LtHash<B, N>&& lhs, LtHash<B, N>&& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * The subtraction operator is provided for symmetry, but I'm not sure if
@@ -194,16 +179,8 @@ class LtHash {
    */
   LtHash<B, N>& operator-=(const LtHash<B, N>& rhs);
   friend LtHash<B, N> operator-(
-      const LtHash<B, N>& lhs, const LtHash<B, N>& rhs) {
-    LtHash<B, N> result = lhs;
-    result -= rhs;
-    return result;
-  }
-  friend LtHash<B, N> operator-(LtHash<B, N>&& lhs, const LtHash<B, N>& rhs) {
-    LtHash<B, N> result = std::move(lhs);
-    result -= rhs;
-    return result;
-  }
+      const LtHash<B, N>& lhs, const LtHash<B, N>& rhs) { __builtin_trap() /* STUB: not implemented */; }
+  friend LtHash<B, N> operator-(LtHash<B, N>&& lhs, const LtHash<B, N>& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Equality comparison operator, implemented in a data-independent way to

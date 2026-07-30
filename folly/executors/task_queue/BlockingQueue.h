@@ -37,7 +37,7 @@ class FOLLY_EXPORT QueueFullException : public std::runtime_error {
 };
 
 struct BlockingQueueAddResult {
-  BlockingQueueAddResult(bool reused = false) : reusedThread(reused) {}
+  BlockingQueueAddResult(bool reused = false) : reusedThread(reused) { __builtin_trap() /* STUB: not implemented */; }
   bool reusedThread;
 };
 
@@ -52,10 +52,8 @@ class BlockingQueue {
   // if this feature is not supported.
   virtual BlockingQueueAddResult add(T&& item) = 0;
   virtual BlockingQueueAddResult addWithPriority(
-      T&& item, int8_t /* priority */) {
-    return add(std::move(item));
-  }
-  virtual uint8_t getNumPriorities() { return 1; }
+      T&& item, int8_t /* priority */) { __builtin_trap() /* STUB: not implemented */; }
+  virtual uint8_t getNumPriorities() { __builtin_trap() /* STUB: not implemented */; }
   virtual T take() = 0;
   virtual folly::Optional<T> try_take_for(std::chrono::milliseconds time) = 0;
   virtual size_t size() = 0;

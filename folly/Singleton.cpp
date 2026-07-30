@@ -57,154 +57,49 @@ static void singleton_hs_init_weak(int* argc, char** argv[])
 } // namespace detail
 #endif
 
-SingletonVault::Type SingletonVault::defaultVaultType() {
-#if FOLLY_SINGLETON_HAVE_DLSYM
-  bool isPython = dlsym(RTLD_DEFAULT, "Py_Main");
-  bool isHaskell =
-      detail::singleton_hs_init_weak || dlsym(RTLD_DEFAULT, "hs_init");
-  bool isJVM = dlsym(RTLD_DEFAULT, "JNI_GetCreatedJavaVMs");
-  bool isD = dlsym(RTLD_DEFAULT, "_d_run_main");
-  bool isCgo = dlsym(RTLD_DEFAULT, "_cgo_topofstack") ||
-      dlsym(RTLD_DEFAULT, "_cgo_panic");
-
-  return isPython || isHaskell || isJVM || isD || isCgo
-      ? Type::Relaxed
-      : Type::Strict;
-#else
-  return Type::Relaxed;
-#endif
-}
+SingletonVault::Type SingletonVault::defaultVaultType() { __builtin_trap() /* STUB: not implemented */; }
 
 namespace detail {
 
-std::string TypeDescriptor::name() const {
-  auto ret = demangle(ti_.name());
-  if (tag_ti_ != std::type_index(typeid(DefaultTag))) {
-    ret += "/";
-    ret += demangle(tag_ti_.name());
-  }
-  return ret.toStdString();
-}
+std::string TypeDescriptor::name() const { __builtin_trap() /* STUB: not implemented */; }
 
 [[noreturn]] void singletonWarnDoubleRegistrationAndAbort(
-    const TypeDescriptor& type) {
-  FOLLY_SAFE_FATAL( // May happen before registrationComplete().
-      fmt::format(
-          fmt::runtime( //
-              "Double registration of singletons of the same "
-              "underlying type; check for multiple definitions "
-              "of type folly::Singleton<{}>"),
-          type.name())
-          .c_str());
-}
+    const TypeDescriptor& type) { __builtin_trap() /* STUB: not implemented */; }
 
 [[noreturn]] void singletonWarnLeakyDoubleRegistrationAndAbort(
-    const TypeDescriptor& type) {
-  FOLLY_SAFE_FATAL( // May happen before registrationComplete().
-      fmt::format(
-          fmt::runtime( //
-              "Double registration of singletons of the same "
-              "underlying type; check for multiple definitions "
-              "of type folly::LeakySingleton<{}>"),
-          type.name())
-          .c_str());
-}
+    const TypeDescriptor& type) { __builtin_trap() /* STUB: not implemented */; }
 
 [[noreturn]] void singletonWarnLeakyInstantiatingNotRegisteredAndAbort(
-    const TypeDescriptor& type) {
-  FOLLY_SAFE_FATAL( // May happen before registrationComplete().
-      "Creating instance for unregistered singleton: ",
-      type.name().c_str());
-}
+    const TypeDescriptor& type) { __builtin_trap() /* STUB: not implemented */; }
 
 [[noreturn]] void singletonWarnRegisterMockEarlyAndAbort(
-    const TypeDescriptor& type) {
-  FOLLY_SAFE_FATAL( // May happen before registrationComplete().
-      "Registering mock before singleton was registered: ",
-      type.name().c_str());
-}
+    const TypeDescriptor& type) { __builtin_trap() /* STUB: not implemented */; }
 
 void singletonWarnDestroyInstanceLeak(
-    const TypeDescriptor& type, const void* ptr) {
-  LOG(ERROR)
-      << "Singleton of type " << type.name() << " has a "
-      << "living reference at destroyInstances time; beware! Raw "
-      << "pointer is " << ptr << ". It is very likely "
-      << "that some other singleton is holding a shared_ptr to it. "
-      << "This singleton will be leaked (even if a shared_ptr to it "
-      << "is eventually released)."
-      << "Make sure dependencies between these singletons are "
-      << "properly defined.";
-}
+    const TypeDescriptor& type, const void* ptr) { __builtin_trap() /* STUB: not implemented */; }
 
 [[noreturn]] void singletonWarnCreateCircularDependencyAndAbort(
-    const TypeDescriptor& type) {
-  FOLLY_SAFE_FATAL("circular singleton dependency: ", type.name().c_str());
-}
+    const TypeDescriptor& type) { __builtin_trap() /* STUB: not implemented */; }
 
 [[noreturn]] void singletonWarnCreateUnregisteredAndAbort(
-    const TypeDescriptor& type) {
-  FOLLY_SAFE_FATAL( // May happen before registrationComplete().
-      "Creating instance for unregistered singleton: ",
-      type.name().c_str());
-}
+    const TypeDescriptor& type) { __builtin_trap() /* STUB: not implemented */; }
 
 [[noreturn]] void singletonWarnCreateBeforeRegistrationCompleteAndAbort(
-    const TypeDescriptor& type) {
-  FOLLY_SAFE_FATAL( // May happen before registrationComplete().
-      fmt::format(
-          fmt::runtime( //
-              "Singleton {} requested before "
-              "registrationComplete() call.\n"
-              "This usually means that either main() never called "
-              "folly::init, or singleton was requested before main() "
-              "(which is not allowed)"),
-          type.name())
-          .c_str());
-}
+    const TypeDescriptor& type) { __builtin_trap() /* STUB: not implemented */; }
 
-void singletonPrintDestructionStackTrace(const TypeDescriptor& type) {
-  auto trace = symbolizer::getStackTraceStr();
-  LOG(ERROR) << "Singleton " << type.name() << " was released.\n"
-             << "Stacktrace:\n"
-             << (!trace.empty() ? trace : "(not available)");
-}
+void singletonPrintDestructionStackTrace(const TypeDescriptor& type) { __builtin_trap() /* STUB: not implemented */; }
 
-[[noreturn]] void singletonThrowNullCreator(const std::type_info& type) {
-  auto const msg = fmt::format(
-      FOLLY_FMT_COMPILE(
-          "nullptr_t should be passed if you want {} to be default constructed"),
-      folly::StringPiece(demangle(type)));
-  throw std::logic_error(msg);
-}
+[[noreturn]] void singletonThrowNullCreator(const std::type_info& type) { __builtin_trap() /* STUB: not implemented */; }
 
 [[noreturn]] void singletonThrowGetInvokedAfterDestruction(
-    const TypeDescriptor& type) {
-  throw std::runtime_error(
-      "Raw pointer to a singleton requested after its destruction."
-      " Singleton type is: " +
-      type.name());
-}
+    const TypeDescriptor& type) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 
 namespace {
 
 struct FatalHelper {
-  ~FatalHelper() {
-    if (!leakedSingletons_.empty()) {
-      std::string leakedTypes;
-      for (const auto& singleton : leakedSingletons_) {
-        leakedTypes += "\t" + singleton.name() + "\n";
-      }
-      LOG(DFATAL)
-          << "Singletons of the following types had living references "
-          << "after destroyInstances was finished:\n"
-          << leakedTypes
-          << "beware! It is very likely that those singleton instances "
-          << "are leaked.";
-    }
-  }
+  ~FatalHelper() { __builtin_trap() /* STUB: not implemented */; }
 
   std::vector<detail::TypeDescriptor> leakedSingletons_;
 };
@@ -218,304 +113,41 @@ FatalHelper __attribute__((__init_priority__(101))) fatalHelper;
 
 } // namespace
 
-SingletonVault::SingletonVault(Type type) noexcept : type_(type) {
-  AtFork::registerHandler(
-      this,
-      /*prepare*/
-      [this]() {
-        auto singletons = singletons_.rlock();
-        auto creationOrder = creationOrder_.rlock();
+SingletonVault::SingletonVault(Type type) noexcept : type_(type) { __builtin_trap() /* STUB: not implemented */; }
 
-        CHECK_GE(singletons->size(), creationOrder->size());
+SingletonVault::~SingletonVault() { __builtin_trap() /* STUB: not implemented */; }
 
-        for (const auto& singletonType : *creationOrder) {
-          liveSingletonsPreFork_.insert(singletons->at(singletonType));
-        }
+void SingletonVault::registerSingleton(detail::SingletonHolderBase* entry) { __builtin_trap() /* STUB: not implemented */; }
 
-        return true;
-      },
-      /*parent*/ [this]() { liveSingletonsPreFork_.clear(); },
-      /*child*/
-      [this]() {
-        for (auto singleton : liveSingletonsPreFork_) {
-          singleton->inChildAfterFork();
-        }
-        liveSingletonsPreFork_.clear();
-      });
-}
-
-SingletonVault::~SingletonVault() {
-  AtFork::unregisterHandler(this);
-  destroyInstances();
-}
-
-void SingletonVault::registerSingleton(detail::SingletonHolderBase* entry) {
-  auto state = state_.rlock();
-  state->check(detail::SingletonVaultState::Type::Running);
-
-  if (FOLLY_UNLIKELY(state->registrationComplete) &&
-      type_.load(std::memory_order_relaxed) == Type::Strict) {
-    LOG(ERROR) << "Registering singleton after registrationComplete().";
-  }
-
-  auto singletons = singletons_.wlock();
-  CHECK_THROW(
-      singletons->emplace(entry->type(), entry).second, std::logic_error);
-}
-
-void SingletonVault::addEagerInitSingleton(detail::SingletonHolderBase* entry) {
-  auto state = state_.rlock();
-  state->check(detail::SingletonVaultState::Type::Running);
-
-  if (FOLLY_UNLIKELY(state->registrationComplete) &&
-      type_.load(std::memory_order_relaxed) == Type::Strict) {
-    LOG(ERROR) << "Registering for eager-load after registrationComplete().";
-  }
-
-  CHECK_THROW(singletons_.rlock()->count(entry->type()), std::logic_error);
-
-  auto eagerInitSingletons = eagerInitSingletons_.wlock();
-  eagerInitSingletons->insert(entry);
-}
+void SingletonVault::addEagerInitSingleton(detail::SingletonHolderBase* entry) { __builtin_trap() /* STUB: not implemented */; }
 
 void SingletonVault::addEagerInitOnReenableSingleton(
-    detail::SingletonHolderBase* entry) {
-  auto state = state_.rlock();
-  state->check(detail::SingletonVaultState::Type::Running);
+    detail::SingletonHolderBase* entry) { __builtin_trap() /* STUB: not implemented */; }
 
-  if (FOLLY_UNLIKELY(state->registrationComplete) &&
-      type_.load(std::memory_order_relaxed) == Type::Strict) {
-    LOG(ERROR)
-        << "Registering for eager-load on re-enable after registrationComplete().";
-  }
+void SingletonVault::registrationComplete() { __builtin_trap() /* STUB: not implemented */; }
 
-  CHECK_THROW(singletons_.rlock()->count(entry->type()), std::logic_error);
+void SingletonVault::doEagerInit() { __builtin_trap() /* STUB: not implemented */; }
 
-  auto eagerInitOnReenableSingletons = eagerInitOnReenableSingletons_.wlock();
-  eagerInitOnReenableSingletons->insert(entry);
-}
+void SingletonVault::doEagerInitVia(Executor& exe, folly::Baton<>* done) { __builtin_trap() /* STUB: not implemented */; }
 
-void SingletonVault::registrationComplete() {
-  scheduleDestroyInstances();
+void SingletonVault::destroyInstances() { __builtin_trap() /* STUB: not implemented */; }
 
-  auto state = state_.wlock();
-  state->check(detail::SingletonVaultState::Type::Running);
+void SingletonVault::reenableInstances() { __builtin_trap() /* STUB: not implemented */; }
 
-  if (state->registrationComplete) {
-    return;
-  }
+void SingletonVault::scheduleDestroyInstances() { __builtin_trap() /* STUB: not implemented */; }
 
-  auto singletons = singletons_.rlock();
-  if (type_.load(std::memory_order_relaxed) == Type::Strict) {
-    for (const auto& p : *singletons) {
-      if (p.second->hasLiveInstance()) {
-        throw std::runtime_error(
-            "Singleton " + p.first.name() +
-            " created before registration was complete.");
-      }
-    }
-  }
+void SingletonVault::destroyInstancesFinal() { __builtin_trap() /* STUB: not implemented */; }
 
-  state->registrationComplete = true;
-}
-
-void SingletonVault::doEagerInit() {
-  {
-    auto state = state_.rlock();
-    state->check(detail::SingletonVaultState::Type::Running);
-    if (FOLLY_UNLIKELY(!state->registrationComplete)) {
-      throw std::logic_error("registrationComplete() not yet called");
-    }
-  }
-
-  auto eagerInitSingletons = eagerInitSingletons_.rlock();
-  for (auto* single : *eagerInitSingletons) {
-    single->createInstance();
-  }
-}
-
-void SingletonVault::doEagerInitVia(Executor& exe, folly::Baton<>* done) {
-  {
-    auto state = state_.rlock();
-    state->check(detail::SingletonVaultState::Type::Running);
-    if (FOLLY_UNLIKELY(!state->registrationComplete)) {
-      throw std::logic_error("registrationComplete() not yet called");
-    }
-  }
-
-  auto eagerInitSingletons = eagerInitSingletons_.rlock();
-  auto countdown =
-      std::make_shared<std::atomic<size_t>>(eagerInitSingletons->size());
-  for (auto* single : *eagerInitSingletons) {
-    // countdown is retained by shared_ptr, and will be alive until last lambda
-    // is done.  notifyBaton is provided by the caller, and expected to remain
-    // present (if it's non-nullptr).  singletonSet can go out of scope but
-    // its values, which are SingletonHolderBase pointers, are alive as long as
-    // SingletonVault is not being destroyed.
-    exe.add([=] {
-      // decrement counter and notify if requested, whether initialization
-      // was successful, was skipped (already initialized), or exception thrown.
-      SCOPE_EXIT {
-        if (--(*countdown) == 0) {
-          if (done != nullptr) {
-            done->post();
-          }
-        }
-      };
-      // if initialization is in progress in another thread, don't try to init
-      // here.  Otherwise the current thread will block on 'createInstance'.
-      if (!single->creationStarted()) {
-        single->createInstance();
-      }
-    });
-  }
-}
-
-void SingletonVault::destroyInstances() {
-  cancellationSource_.wlock()->requestCancellation();
-
-  auto stateW = state_.wlock();
-  if (stateW->state == detail::SingletonVaultState::Type::Quiescing) {
-    return;
-  }
-  stateW->state = detail::SingletonVaultState::Type::Quiescing;
-
-  auto stateR = stateW.moveFromWriteToRead();
-  {
-    auto singletons = singletons_.rlock();
-    auto creationOrder = creationOrder_.rlock();
-
-    CHECK_GE(singletons->size(), creationOrder->size());
-
-    // Release all ReadMostlyMainPtrs at once
-    {
-      ReadMostlyMainPtrDeleter<> deleter;
-      for (auto& singleton_type : *creationOrder) {
-        singletons->at(singleton_type)->preDestroyInstance(deleter);
-      }
-    }
-
-    for (auto type_iter = creationOrder->rbegin();
-         type_iter != creationOrder->rend();
-         ++type_iter) {
-      singletons->at(*type_iter)->destroyInstance();
-    }
-
-    for (auto& singleton_type : *creationOrder) {
-      auto instance = singletons->at(singleton_type);
-      if (!instance->hasLiveInstance()) {
-        continue;
-      }
-
-      fatalHelper.leakedSingletons_.push_back(instance->type());
-    }
-  }
-
-  {
-    auto creationOrder = creationOrder_.wlock();
-    creationOrder->clear();
-  }
-}
-
-void SingletonVault::reenableInstances() {
-  CHECK(!shutdownTimerStarted_.load(std::memory_order_relaxed))
-      << "reenableInstances() called after destroyInstancesFinal()";
-  {
-    auto state = state_.wlock();
-
-    state->check(detail::SingletonVaultState::Type::Quiescing);
-
-    state->state = detail::SingletonVaultState::Type::Running;
-  }
-
-  // reset the cancellation source
-  cancellationSource_.withWLock([&](auto& cancellationSource) {
-    cancellationSource = folly::CancellationSource{};
-  });
-
-  auto eagerInitOnReenableSingletons = eagerInitOnReenableSingletons_.copy();
-  auto instantiatedAtLeastOnce = instantiatedAtLeastOnce_.copy();
-  for (auto* single : eagerInitOnReenableSingletons) {
-    if (!instantiatedAtLeastOnce.count(single->type())) {
-      continue;
-    }
-    single->createInstance();
-  }
-}
-
-void SingletonVault::scheduleDestroyInstances() {
-  // Add a dependency on folly::ThreadLocal to make sure all its static
-  // singletons are initialized first.
-  threadlocal_detail::StaticMeta<void, void>::instance();
-#if !defined(FOLLY_SINGLETON_SKIP_SCHEDULE_ATEXIT) || \
-    !FOLLY_SINGLETON_SKIP_SCHEDULE_ATEXIT
-  std::atexit([] { SingletonVault::singleton()->destroyInstancesFinal(); });
-#endif
-}
-
-void SingletonVault::destroyInstancesFinal() {
-  startShutdownTimer();
-  destroyInstances();
-}
-
-void SingletonVault::addToShutdownLog(std::string message) {
-  std::chrono::time_point<std::chrono::system_clock> now =
-      std::chrono::system_clock::now();
-  std::chrono::milliseconds millis =
-      std::chrono::duration_cast<std::chrono::milliseconds>(
-          now.time_since_epoch());
-  shutdownLog_.wlock()->push_back(fmt::format("{:%T} {}", millis, message));
-}
+void SingletonVault::addToShutdownLog(std::string message) { __builtin_trap() /* STUB: not implemented */; }
 
 #if FOLLY_HAVE_LIBRT
 namespace {
-[[noreturn]] void fireShutdownSignalHelper(sigval_t sigval) {
-  static_cast<SingletonVault*>(sigval.sival_ptr)->fireShutdownTimer();
-}
+[[noreturn]] void fireShutdownSignalHelper(sigval_t sigval) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace
 #endif
 
-void SingletonVault::startShutdownTimer() {
-#if FOLLY_HAVE_LIBRT
-  if (shutdownTimerStarted_.exchange(true)) {
-    return;
-  }
+void SingletonVault::startShutdownTimer() { __builtin_trap() /* STUB: not implemented */; }
 
-  if (!shutdownTimeout_.count()) {
-    return;
-  }
-
-  struct sigevent sig;
-  sig.sigev_notify = SIGEV_THREAD;
-  sig.sigev_notify_function = fireShutdownSignalHelper;
-  sig.sigev_value.sival_ptr = this;
-  sig.sigev_notify_attributes = nullptr;
-  timer_t timerId = nullptr;
-  PCHECK(timer_create(CLOCK_MONOTONIC, &sig, &timerId) == 0);
-
-  struct itimerspec newValue, oldValue;
-  newValue.it_value.tv_sec =
-      std::chrono::milliseconds(shutdownTimeout_).count() / 1000;
-  newValue.it_value.tv_nsec =
-      std::chrono::milliseconds(shutdownTimeout_).count() % 1000 * 1000000;
-  newValue.it_interval.tv_sec = 0;
-  newValue.it_interval.tv_nsec = 0;
-  PCHECK(timer_settime(timerId, 0, &newValue, &oldValue) == 0);
-#endif
-}
-
-[[noreturn]] void SingletonVault::fireShutdownTimer() {
-  std::string shutdownLog;
-  for (auto& logMessage : shutdownLog_.copy()) {
-    shutdownLog += logMessage + "\n";
-  }
-
-  auto msg = folly::to<std::string>(
-      "Failed to complete shutdown within ",
-      std::chrono::milliseconds(shutdownTimeout_).count(),
-      "ms. Shutdown log:\n",
-      shutdownLog);
-  folly::terminate_with<std::runtime_error>(msg);
-}
+[[noreturn]] void SingletonVault::fireShutdownTimer() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

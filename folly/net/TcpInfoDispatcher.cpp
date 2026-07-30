@@ -18,17 +18,12 @@
 
 namespace folly {
 
-TcpInfoDispatcher* TcpInfoDispatcher::getInstance() {
-  static TcpInfoDispatcher dispatcher = {};
-  return &dispatcher;
-}
+TcpInfoDispatcher* TcpInfoDispatcher::getInstance() { __builtin_trap() /* STUB: not implemented */; }
 
 Expected<TcpInfo, std::errc> TcpInfoDispatcher::initFromFd(
     const NetworkSocket& fd,
     const TcpInfo::LookupOptions& options,
     netops::Dispatcher& netopsDispatcher,
-    TcpInfo::IoctlDispatcher& ioctlDispatcher) {
-  return TcpInfo::initFromFd(fd, options, netopsDispatcher, ioctlDispatcher);
-}
+    TcpInfo::IoctlDispatcher& ioctlDispatcher) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

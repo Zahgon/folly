@@ -30,60 +30,23 @@ struct SSLOptionsCompatibility {
   /**
    * The group list for this options configuration.
    **/
-  static constexpr auto groups() {
-    return folly::make_array("X25519", "P-256", "P-384");
-  }
+  static constexpr auto groups() { return {}; }
 
   /**
    * The cipher list recommended for this options configuration.
    */
-  static constexpr auto ciphers() {
-    return folly::make_array(
-        "ECDHE-ECDSA-AES128-GCM-SHA256",
-        "ECDHE-RSA-AES128-GCM-SHA256",
-        "ECDHE-ECDSA-AES256-GCM-SHA384",
-        "ECDHE-RSA-AES256-GCM-SHA384",
-        "ECDHE-ECDSA-AES256-SHA",
-        "ECDHE-RSA-AES256-SHA",
-        "ECDHE-ECDSA-AES128-SHA",
-        "ECDHE-RSA-AES128-SHA",
-        "ECDHE-RSA-AES256-SHA384",
-        "AES128-GCM-SHA256",
-        "AES256-SHA",
-        "AES128-SHA");
-  }
+  static constexpr auto ciphers() { return {}; }
 
   /**
    * The TLS 1.3 ciphersuites recommended for this options configuration.
    */
-  static constexpr auto ciphersuites() {
-    return folly::make_array(
-        "TLS_AES_128_GCM_SHA256",
-        "TLS_AES_256_GCM_SHA384",
-        "TLS_CHACHA20_POLY1305_SHA256");
-  }
+  static constexpr auto ciphersuites() { return {}; }
 
   /**
    * The list of signature algorithms recommended for this options
    * configuration.
    */
-  static constexpr auto sigalgs() {
-    return folly::make_array(
-        "rsa_pss_pss_sha512",
-        "rsa_pss_rsae_sha512",
-        "RSA+SHA512",
-        "ECDSA+SHA512",
-        "rsa_pss_pss_sha384",
-        "rsa_pss_rsae_sha384",
-        "RSA+SHA384",
-        "ECDSA+SHA384",
-        "rsa_pss_pss_sha256",
-        "rsa_pss_rsae_sha256",
-        "RSA+SHA256",
-        "ECDSA+SHA256",
-        "RSA+SHA1",
-        "ECDSA+SHA1");
-  }
+  static constexpr auto sigalgs() { return {}; }
 
   /**
    * Set common parameters on a client SSL context, for example,
@@ -102,37 +65,16 @@ struct SSLServerOptionsCompatibility {
   /**
    * The group list for this options configuration.
    **/
-  static constexpr auto groups() {
-    return folly::make_array("X25519", "P-256", "P-384");
-  }
+  static constexpr auto groups() { return {}; }
   /**
    * The list of ciphers recommended for server use.
    */
-  static constexpr auto ciphers() {
-    return folly::make_array(
-        "ECDHE-ECDSA-AES128-GCM-SHA256",
-        "ECDHE-ECDSA-AES256-GCM-SHA384",
-        "ECDHE-ECDSA-AES128-SHA",
-        "ECDHE-ECDSA-AES256-SHA",
-        "ECDHE-RSA-AES128-GCM-SHA256",
-        "ECDHE-RSA-AES256-GCM-SHA384",
-        "ECDHE-RSA-AES128-SHA",
-        "ECDHE-RSA-AES256-SHA",
-        "AES128-GCM-SHA256",
-        "AES256-GCM-SHA384",
-        "AES128-SHA",
-        "AES256-SHA");
-  }
+  static constexpr auto ciphers() { return {}; }
 
   /**
    * The TLS 1.3 ciphersuites recommended for this options configuration.
    */
-  static constexpr auto ciphersuites() {
-    return folly::make_array(
-        "TLS_AES_128_GCM_SHA256",
-        "TLS_AES_256_GCM_SHA384",
-        "TLS_CHACHA20_POLY1305_SHA256");
-  }
+  static constexpr auto ciphersuites() { return {}; }
 };
 
 /**
@@ -146,38 +88,11 @@ struct SSLServerOptionsCompatibility {
  *
  **/
 struct SSLOptions2021 {
-  static constexpr auto ciphers() {
-    return folly::make_array(
-        "ECDHE-ECDSA-AES128-GCM-SHA256",
-        "ECDHE-RSA-AES128-GCM-SHA256",
-        "ECDHE-ECDSA-AES256-GCM-SHA384",
-        "ECDHE-RSA-AES256-GCM-SHA384",
-        "ECDHE-ECDSA-CHACHA20-POLY1305",
-        "ECDHE-RSA-CHACHA20-POLY1305");
-  }
+  static constexpr auto ciphers() { return {}; }
 
-  static constexpr auto ciphersuites() {
-    return folly::make_array(
-        "TLS_AES_128_GCM_SHA256",
-        "TLS_AES_256_GCM_SHA384",
-        "TLS_CHACHA20_POLY1305_SHA256");
-  }
+  static constexpr auto ciphersuites() { return {}; }
 
-  static constexpr auto sigalgs() {
-    return folly::make_array(
-        "rsa_pss_pss_sha512",
-        "rsa_pss_rsae_sha512",
-        "RSA+SHA512",
-        "ECDSA+SHA512",
-        "rsa_pss_pss_sha384",
-        "rsa_pss_rsae_sha384",
-        "RSA+SHA384",
-        "ECDSA+SHA384",
-        "rsa_pss_pss_sha256",
-        "rsa_pss_rsae_sha256",
-        "RSA+SHA256",
-        "ECDSA+SHA256");
-  }
+  static constexpr auto sigalgs() { return {}; }
 };
 
 using SSLCommonOptions = SSLOptionsCompatibility;
@@ -189,16 +104,7 @@ using SSLServerOptions = SSLOptions2021;
  * @param ctx The SSLContext to apply the desired SSL options to.
  */
 template <typename TSSLOptions>
-void setCipherSuites(SSLContext& ctx) {
-  try {
-    std::string ciphersuites;
-    folly::join(':', TSSLOptions::ciphersuites(), ciphersuites);
-    ctx.setCiphersuitesOrThrow(std::move(ciphersuites));
-    ctx.setCipherList(TSSLOptions::ciphers());
-  } catch (std::runtime_error const& e) {
-    ssl_options_detail::logDfatal(e);
-  }
-}
+void setCipherSuites(SSLContext& ctx) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Set the groups of ctx to that in TSSLOptions, and print any runtime
@@ -206,15 +112,7 @@ void setCipherSuites(SSLContext& ctx) {
  * @param ctx The SSLContext to apply the desired groups to.
  */
 template <typename TSSLOptions>
-void setGroups(SSLContext& ctx) {
-  try {
-    const auto& groups_arr = TSSLOptions::groups();
-    ctx.setSupportedGroups(
-        std::vector<std::string>(groups_arr.begin(), groups_arr.end()));
-  } catch (std::runtime_error const& e) {
-    ssl_options_detail::logDfatal(e);
-  }
-}
+void setGroups(SSLContext& ctx) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Set the cipher suite of ctx to the passed in  cipherList,
@@ -223,13 +121,7 @@ void setGroups(SSLContext& ctx) {
  * @param cipherList the list of ciphersuites to set
  */
 template <typename Container>
-void setCipherSuites(SSLContext& ctx, const Container& cipherList) {
-  try {
-    ctx.setCipherList(cipherList);
-  } catch (std::runtime_error const& e) {
-    ssl_options_detail::logDfatal(e);
-  }
-}
+void setCipherSuites(SSLContext& ctx, const Container& cipherList) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Set the signature algorithm list of ctx to that in TSSLOptions, and print
@@ -237,13 +129,7 @@ void setCipherSuites(SSLContext& ctx, const Container& cipherList) {
  * @param ctx The SSLContext to apply the desired SSL options to.
  */
 template <typename TSSLOptions>
-void setSignatureAlgorithms(SSLContext& ctx) {
-  try {
-    ctx.setSignatureAlgorithms(TSSLOptions::sigalgs());
-  } catch (std::runtime_error const& e) {
-    ssl_options_detail::logDfatal(e);
-  }
-}
+void setSignatureAlgorithms(SSLContext& ctx) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace ssl
 } // namespace folly

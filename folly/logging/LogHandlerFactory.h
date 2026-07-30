@@ -60,12 +60,7 @@ class LogHandlerFactory {
    */
   virtual std::shared_ptr<LogHandler> updateHandler(
       [[maybe_unused]] const std::shared_ptr<LogHandler>& existingHandler,
-      const Options& options) {
-    // Subclasses may override this with functionality to update an existing
-    // handler in-place.  However, provide a default implementation that simply
-    // calls createHandler() to always create a new handler object.
-    return createHandler(options);
-  }
+      const Options& options) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace folly

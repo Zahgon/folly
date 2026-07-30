@@ -53,19 +53,13 @@ class Codel {
  public:
   class Options {
    public:
-    std::chrono::milliseconds interval() const { return interval_; }
+    std::chrono::milliseconds interval() const { __builtin_trap() /* STUB: not implemented */; }
 
-    Options& setInterval(std::chrono::milliseconds value) {
-      interval_ = value;
-      return *this;
-    }
+    Options& setInterval(std::chrono::milliseconds value) { __builtin_trap() /* STUB: not implemented */; }
 
-    std::chrono::milliseconds targetDelay() const { return targetDelay_; }
+    std::chrono::milliseconds targetDelay() const { __builtin_trap() /* STUB: not implemented */; }
 
-    Options& setTargetDelay(std::chrono::milliseconds value) {
-      targetDelay_ = value;
-      return *this;
-    }
+    Options& setTargetDelay(std::chrono::milliseconds value) { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     std::chrono::milliseconds interval_;
@@ -83,9 +77,7 @@ class Codel {
   ///
   /// As you may guess, we observe the clock so this is time sensitive. Call
   /// it promptly after calculating queueing delay.
-  bool overloaded(std::chrono::nanoseconds delay) {
-    return overloaded_explicit_now(delay, std::chrono::steady_clock::now());
-  }
+  bool overloaded(std::chrono::nanoseconds delay) { __builtin_trap() /* STUB: not implemented */; }
   bool overloaded_explicit_now(
       std::chrono::nanoseconds delay,
       std::chrono::steady_clock::time_point now);

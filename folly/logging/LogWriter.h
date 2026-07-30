@@ -43,7 +43,7 @@ class LogWriter {
     NEVER_DISCARD = 0x01,
   };
 
-  virtual ~LogWriter() {}
+  virtual ~LogWriter() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Write a serialized log message.
@@ -60,9 +60,7 @@ class LogWriter {
    * writeMessage(), but subclasses may override this implementation if
    * desired.
    */
-  virtual void writeMessage(std::string&& buffer, uint32_t flags = 0) {
-    writeMessage(folly::StringPiece{buffer}, flags);
-  }
+  virtual void writeMessage(std::string&& buffer, uint32_t flags = 0) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Write a message synchronously.
@@ -71,10 +69,7 @@ class LogWriter {
    * by a flush(), but different async log handlers may override this to create
    * different synchronous write behaviours.
    */
-  virtual void writeMessageSync(std::string&& buffer, uint32_t flags = 0) {
-    writeMessage(buffer, flags);
-    flush();
-  }
+  virtual void writeMessageSync(std::string&& buffer, uint32_t flags = 0) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Block until all messages that have already been sent to this LogWriter

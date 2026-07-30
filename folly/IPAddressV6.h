@@ -139,9 +139,7 @@ class IPAddressV6 {
   /**
    * Returns the address as a ByteRange.
    */
-  ByteRange toBinary() const {
-    return ByteRange((const unsigned char*)&addr_.in6Addr_.s6_addr, 16);
-  }
+  ByteRange toBinary() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Default constructor for IPAddressV6.
@@ -195,12 +193,12 @@ class IPAddressV6 {
   /**
    * Return true if the address is a 6to4 address
    */
-  bool is6To4() const { return type() == IPAddressV6::Type::T6TO4; }
+  bool is6To4() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return true if the address is a Teredo address
    */
-  bool isTeredo() const { return type() == IPAddressV6::Type::TEREDO; }
+  bool isTeredo() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return true if the adddress is IPv4 mapped
@@ -219,7 +217,7 @@ class IPAddressV6 {
    *
    * @returns 128
    */
-  static constexpr size_t bitCount() { return 128; }
+  static constexpr size_t bitCount() { return {}; }
 
   /**
    * Get a json representation of the IP address.
@@ -259,9 +257,7 @@ class IPAddressV6 {
    * @param [in] cidr   CIDR for subnet (e.g. 24 for /24)
    * @return true if address is part of specified subnet with cidr
    */
-  bool inSubnet(const IPAddressV6& subnet, uint8_t cidr) const {
-    return inSubnetWithMask(subnet, fetchMask(cidr));
-  }
+  bool inSubnet(const IPAddressV6& subnet, uint8_t cidr) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Check if an IPAddress belongs to the subnet with the given mask.
@@ -285,7 +281,7 @@ class IPAddressV6 {
    * RFC 6890.
    *
    */
-  bool isNonroutable() const { return !isRoutable(); }
+  bool isNonroutable() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return true if this address is routable.
@@ -354,10 +350,7 @@ class IPAddressV6 {
   /**
    * Return true if the address is 0
    */
-  bool isZero() const {
-    constexpr auto zero = ByteArray16{{}};
-    return 0 == std::memcmp(bytes(), zero.data(), zero.size());
-  }
+  bool isZero() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return true if the IP address qualifies as broadcast.
@@ -378,7 +371,7 @@ class IPAddressV6 {
   /**
    * Return the underlying `in6_addr` structure
    */
-  in6_addr toAddr() const { return addr_.in6Addr_; }
+  in6_addr toAddr() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return the link-local scope id.
@@ -386,36 +379,25 @@ class IPAddressV6 {
    * This should always be 0 for IP addresses that are *not* link-local.
    *
    */
-  uint16_t getScopeId() const { return scope_; }
+  uint16_t getScopeId() const { __builtin_trap() /* STUB: not implemented */; }
   /**
    * Set the link-local scope id.
    *
    * This should always be 0 for IP addresses that are *not* link-local.
    *
    */
-  void setScopeId(uint16_t scope) { scope_ = scope; }
+  void setScopeId(uint16_t scope) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return the IP address represented as a `sockaddr_in6` struct
    *
    */
-  sockaddr_in6 toSockAddr() const {
-    sockaddr_in6 addr;
-    memset(&addr, 0, sizeof(sockaddr_in6));
-    addr.sin6_family = AF_INET6;
-    addr.sin6_scope_id = scope_;
-    memcpy(&addr.sin6_addr, &addr_.in6Addr_, sizeof(in6_addr));
-    return addr;
-  }
+  sockaddr_in6 toSockAddr() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return a ByteArray16 containing the bytes of the IP address.
    */
-  ByteArray16 toByteArray() const {
-    ByteArray16 ba{{0}};
-    std::memcpy(ba.data(), bytes(), 16);
-    return ba;
-  }
+  ByteArray16 toByteArray() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return the fully qualified string representation of the address.
@@ -449,7 +431,7 @@ class IPAddressV6 {
    *
    * @returns 6
    */
-  uint8_t version() const { return 6; }
+  uint8_t version() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return the solicited-node multicast address for this address.
@@ -480,15 +462,13 @@ class IPAddressV6 {
    *
    * @returns 16
    */
-  static constexpr size_t byteCount() { return 16; }
+  static constexpr size_t byteCount() { return {}; }
 
   /**
    * Get the nth most significant bit of the IP address (0-indexed).
    * @param bitIndex n
    */
-  bool getNthMSBit(size_t bitIndex) const {
-    return detail::getNthMSBitImpl(*this, bitIndex, AF_INET6);
-  }
+  bool getNthMSBit(size_t bitIndex) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the nth most significant byte of the IP address (0-indexed).
@@ -500,22 +480,18 @@ class IPAddressV6 {
    * Get the nth bit of the IP address (0-indexed).
    * @param bitIndex n
    */
-  bool getNthLSBit(size_t bitIndex) const {
-    return getNthMSBit(bitCount() - bitIndex - 1);
-  }
+  bool getNthLSBit(size_t bitIndex) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the nth byte of the IP address (0-indexed).
    * @param byteIndex n
    */
-  uint8_t getNthLSByte(size_t byteIndex) const {
-    return getNthMSByte(byteCount() - byteIndex - 1);
-  }
+  uint8_t getNthLSByte(size_t byteIndex) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns a pointer to the to IP address bytes, in network byte order.
    */
-  const unsigned char* bytes() const { return addr_.in6Addr_.s6_addr; }
+  const unsigned char* bytes() const { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   /**
@@ -525,38 +501,32 @@ class IPAddressV6 {
   bool inBinarySubnet(const std::array<uint8_t, 2> addr, size_t numBits) const;
 
  private:
-  auto tie() const { return std::tie(addr_.bytes_, scope_); }
+  auto tie() const { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   /**
    * Return true if the two addresses are equal.
    */
   friend inline bool operator==(
-      const IPAddressV6& addr1, const IPAddressV6& addr2) {
-    return addr1.tie() == addr2.tie();
-  }
+      const IPAddressV6& addr1, const IPAddressV6& addr2) { __builtin_trap() /* STUB: not implemented */; }
   /**
    * Return true if the two addresses are not equal.
    */
   friend inline bool operator!=(
-      const IPAddressV6& addr1, const IPAddressV6& addr2) {
-    return addr1.tie() != addr2.tie();
-  }
+      const IPAddressV6& addr1, const IPAddressV6& addr2) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Three-way comparison for IPAddressV6.
    */
-  friend auto operator<=>(const IPAddressV6& a, const IPAddressV6& b) noexcept {
-    return a.tie() <=> b.tie();
-  }
+  friend auto operator<=>(const IPAddressV6& a, const IPAddressV6& b) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   union AddressStorage {
     in6_addr in6Addr_;
     ByteArray16 bytes_;
-    AddressStorage() { std::memset(this, 0, sizeof(AddressStorage)); }
-    explicit AddressStorage(const ByteArray16& bytes) : bytes_(bytes) {}
-    explicit AddressStorage(const in6_addr& addr) : in6Addr_(addr) {}
+    AddressStorage() { __builtin_trap() /* STUB: not implemented */; }
+    explicit AddressStorage(const ByteArray16& bytes) : bytes_(bytes) { __builtin_trap() /* STUB: not implemented */; }
+    explicit AddressStorage(const in6_addr& addr) : in6Addr_(addr) { __builtin_trap() /* STUB: not implemented */; }
     explicit AddressStorage(MacAddress mac);
   } addr_;
 
@@ -596,8 +566,6 @@ void toAppend(IPAddressV6 addr, fbstring* result);
 namespace std {
 template <>
 struct hash<folly::IPAddressV6> {
-  size_t operator()(const folly::IPAddressV6& addr) const {
-    return addr.hash();
-  }
+  size_t operator()(const folly::IPAddressV6& addr) const { __builtin_trap() /* STUB: not implemented */; }
 };
 } // namespace std

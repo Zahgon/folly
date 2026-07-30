@@ -32,60 +32,45 @@ class EventBaseBackendBase;
 class EventBaseEvent {
  public:
   EventBaseEvent() = default;
-  ~EventBaseEvent() {
-    if (userData_ && freeFn_) {
-      freeFn_(userData_);
-    }
-  }
+  ~EventBaseEvent() { __builtin_trap() /* STUB: not implemented */; }
 
   EventBaseEvent(const EventBaseEvent&) = delete;
   EventBaseEvent& operator=(const EventBaseEvent&) = delete;
 
   using FreeFunction = void (*)(void* userData);
 
-  const struct event* getEvent() const { return &event_; }
+  const struct event* getEvent() const { __builtin_trap() /* STUB: not implemented */; }
 
-  struct event* getEvent() { return &event_; }
+  struct event* getEvent() { __builtin_trap() /* STUB: not implemented */; }
 
-  bool isEventRegistered() const {
-    return EventUtil::isEventRegistered(&event_);
-  }
+  bool isEventRegistered() const { __builtin_trap() /* STUB: not implemented */; }
 
-  libevent_fd_t eb_ev_fd() const { return event_.ev_fd; }
+  libevent_fd_t eb_ev_fd() const { __builtin_trap() /* STUB: not implemented */; }
 
-  short eb_ev_events() const { return event_.ev_events; }
+  short eb_ev_events() const { __builtin_trap() /* STUB: not implemented */; }
 
-  int eb_ev_res() const { return event_.ev_res; }
+  int eb_ev_res() const { __builtin_trap() /* STUB: not implemented */; }
 
-  void* getUserData() { return userData_; }
-  FreeFunction getFreeFunction() const { return freeFn_; }
+  void* getUserData() { __builtin_trap() /* STUB: not implemented */; }
+  FreeFunction getFreeFunction() const { __builtin_trap() /* STUB: not implemented */; }
 
-  void setUserData(void* userData) { userData_ = userData; }
+  void setUserData(void* userData) { __builtin_trap() /* STUB: not implemented */; }
 
-  void setUserData(void* userData, FreeFunction freeFn) {
-    userData_ = userData;
-    freeFn_ = freeFn;
-  }
+  void setUserData(void* userData, FreeFunction freeFn) { __builtin_trap() /* STUB: not implemented */; }
 
   void eb_event_set(
       libevent_fd_t fd,
       short events,
       void (*callback)(libevent_fd_t, short, void*),
-      void* arg) {
-    event_set(&event_, fd, events, callback, arg);
-  }
+      void* arg) { __builtin_trap() /* STUB: not implemented */; }
 
   void eb_signal_set(
-      int signum, void (*callback)(libevent_fd_t, short, void*), void* arg) {
-    event_set(&event_, signum, EV_SIGNAL | EV_PERSIST, callback, arg);
-  }
+      int signum, void (*callback)(libevent_fd_t, short, void*), void* arg) { __builtin_trap() /* STUB: not implemented */; }
 
-  void eb_timer_set(void (*callback)(libevent_fd_t, short, void*), void* arg) {
-    event_set(&event_, -1, 0, callback, arg);
-  }
+  void eb_timer_set(void (*callback)(libevent_fd_t, short, void*), void* arg) { __builtin_trap() /* STUB: not implemented */; }
 
   void eb_ev_base(EventBase* evb);
-  EventBase* eb_ev_base() const { return evb_; }
+  EventBase* eb_ev_base() const { __builtin_trap() /* STUB: not implemented */; }
 
   int eb_event_base_set(EventBase* evb);
 
@@ -137,18 +122,16 @@ class EventBaseBackendBase {
   EventBaseBackendBase(const EventBaseBackendBase&) = delete;
   EventBaseBackendBase& operator=(const EventBaseBackendBase&) = delete;
 
-  virtual int getPollableFd() const { return -1; }
+  virtual int getPollableFd() const { __builtin_trap() /* STUB: not implemented */; }
 
-  virtual int getNapiId() const { return -1; }
+  virtual int getNapiId() const { __builtin_trap() /* STUB: not implemented */; }
   virtual void queueRecvZc(
       int /*fd*/,
       void* /*buf*/,
       unsigned long /*nbytes*/,
-      RecvZcCallback&& /*callback*/) {}
+      RecvZcCallback&& /*callback*/) { __builtin_trap() /* STUB: not implemented */; }
 
-  void setPollLoopHook(PollLoopHook pollLoopHook) {
-    pollLoopHook_ = pollLoopHook;
-  }
+  void setPollLoopHook(PollLoopHook pollLoopHook) { __builtin_trap() /* STUB: not implemented */; }
 
   virtual event_base* getEventBase() = 0;
   virtual int eb_event_base_loop(int flags) = 0;
@@ -159,7 +142,7 @@ class EventBaseBackendBase {
 
   virtual bool eb_event_active(Event& event, int res) = 0;
 
-  virtual bool setEdgeTriggered(Event& /* event */) { return false; }
+  virtual bool setEdgeTriggered(Event& /* event */) { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   PollLoopHook pollLoopHook_;

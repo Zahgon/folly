@@ -223,11 +223,9 @@ Receiver<OutputValueType> resumableTransform(
 template <typename InitializeArg>
 struct ReinitializeException : public std::exception {
   explicit ReinitializeException(InitializeArg _initializeArg)
-      : initializeArg(std::move(_initializeArg)) {}
+      : initializeArg(std::move(_initializeArg)) { __builtin_trap() /* STUB: not implemented */; }
 
-  const char* what() const noexcept override {
-    return "This resumable transform should be re-initialized.";
-  }
+  const char* what() const noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
   InitializeArg initializeArg;
 };

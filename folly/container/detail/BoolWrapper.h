@@ -22,13 +22,11 @@ namespace detail {
 class BoolWrapper {
  public:
   constexpr /* implicit */ BoolWrapper(bool value = false) noexcept
-      : value_(value) {}
+      : value_(value) { return {}; }
 
-  constexpr /* implicit */ operator bool() const noexcept { return value_; }
+  constexpr /* implicit */ operator bool() const noexcept { return {}; }
 
-  constexpr BoolWrapper operator!() const noexcept {
-    return BoolWrapper(!value_);
-  }
+  constexpr BoolWrapper operator!() const noexcept { return {}; }
 
  private:
   bool value_;

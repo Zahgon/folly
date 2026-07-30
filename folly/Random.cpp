@@ -43,72 +43,22 @@ namespace folly {
 
 namespace {
 
-void readRandomDevice(void* data, size_t size) {
-#ifdef _WIN32
-  static auto const cryptoProv = [] {
-    HCRYPTPROV prov;
-    if (!CryptAcquireContext(
-            &prov, nullptr, nullptr, PROV_RSA_FULL, CRYPT_VERIFYCONTEXT)) {
-      if (GetLastError() == static_cast<DWORD>(NTE_BAD_KEYSET)) {
-        // Mostly likely cause of this is that no key container
-        // exists yet, so try to create one.
-        PCHECK(CryptAcquireContext(
-            &prov, nullptr, nullptr, PROV_RSA_FULL, CRYPT_NEWKEYSET));
-      } else {
-        LOG(FATAL) << "Failed to acquire the default crypto context.";
-      }
-    }
-    return prov;
-  }();
-  CHECK(size <= std::numeric_limits<DWORD>::max());
-  PCHECK(CryptGenRandom(cryptoProv, (DWORD)size, (BYTE*)data));
-#else
-  ssize_t bytesRead = 0;
-  auto gen = [](int, void* buf, size_t buflen) {
-#if FOLLY_HAVE_GETRANDOM
-    auto flags = 0u;
-    return ::getrandom(buf, buflen, flags);
-#else
-    [](...) {}(buf, buflen);
-    errno = ENOSYS;
-    return -1;
-#endif
-  };
-  bytesRead = fileutil_detail::wrapFull(gen, -1, data, size);
-  if (bytesRead == -1 && errno == ENOSYS) {
-    // Keep the random device open for the duration of the program.
-    static int randomFd = ::open("/dev/urandom", O_RDONLY | O_CLOEXEC);
-    PCHECK(randomFd >= 0);
-    bytesRead = fileutil_detail::wrapFull(::read, randomFd, data, size);
-  }
-  PCHECK(bytesRead >= 0);
-  CHECK_EQ(size_t(bytesRead), size);
-#endif
-}
+void readRandomDevice(void* data, size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
 class BufferedRandomDevice {
  public:
   static constexpr size_t kDefaultBufferSize = 128;
 
-  static void notifyNewGlobalEpoch() { ++globalEpoch_; }
+  static void notifyNewGlobalEpoch() { __builtin_trap() /* STUB: not implemented */; }
 
   explicit BufferedRandomDevice(size_t bufferSize = kDefaultBufferSize);
 
-  void get(void* data, size_t size) {
-    if (FOLLY_LIKELY(epoch_ == globalEpoch_ && size <= remaining())) {
-      memcpy(data, ptr_, size);
-      ptr_ += size;
-    } else {
-      getSlow(static_cast<unsigned char*>(data), size);
-    }
-  }
+  void get(void* data, size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   void getSlow(unsigned char* data, size_t size);
 
-  inline size_t remaining() const {
-    return size_t(buffer_.get() + bufferSize_ - ptr_);
-  }
+  inline size_t remaining() const { __builtin_trap() /* STUB: not implemented */; }
 
   static relaxed_atomic<size_t> globalEpoch_;
 
@@ -124,59 +74,13 @@ struct RandomTag {};
 BufferedRandomDevice::BufferedRandomDevice(size_t bufferSize)
     : bufferSize_(bufferSize),
       buffer_(new unsigned char[bufferSize]),
-      ptr_(buffer_.get() + bufferSize) { // refill on first use
-  [[maybe_unused]] static auto const init = [] {
-    AtFork::registerHandler(
-        nullptr,
-        /*prepare*/ []() { return true; },
-        /*parent*/ []() {},
-        /*child*/
-        []() {
-          // Ensure child and parent do not share same entropy pool.
-          BufferedRandomDevice::notifyNewGlobalEpoch();
-        });
-    return 0;
-  }();
-}
+      ptr_(buffer_.get() + bufferSize) { __builtin_trap() /* STUB: not implemented */; }
 
-void BufferedRandomDevice::getSlow(unsigned char* data, size_t size) {
-  if (epoch_ != globalEpoch_) {
-    epoch_ = globalEpoch_;
-    ptr_ = buffer_.get() + bufferSize_;
-  }
-
-  DCHECK_GT(size, remaining());
-  if (size >= bufferSize_) {
-    // Just read directly.
-    readRandomDevice(data, size);
-    return;
-  }
-
-  size_t copied = remaining();
-  memcpy(data, ptr_, copied);
-  data += copied;
-  size -= copied;
-
-  // refill
-  readRandomDevice(buffer_.get(), bufferSize_);
-  ptr_ = buffer_.get();
-
-  memcpy(data, ptr_, size);
-  ptr_ += size;
-}
+void BufferedRandomDevice::getSlow(unsigned char* data, size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
-void Random::secureRandom(void* data, size_t size) {
-  using Single = SingletonThreadLocal<BufferedRandomDevice, RandomTag>;
-  Single::get().get(data, size);
-}
+void Random::secureRandom(void* data, size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
-ThreadLocalPRNG::result_type ThreadLocalPRNG::operator()() {
-  struct Wrapper {
-    Generator object{Random::create()};
-  };
-  using Single = SingletonThreadLocal<Wrapper, RandomTag>;
-  return Single::get().object();
-}
+ThreadLocalPRNG::result_type ThreadLocalPRNG::operator()() { __builtin_trap() /* STUB: not implemented */; }
 } // namespace folly

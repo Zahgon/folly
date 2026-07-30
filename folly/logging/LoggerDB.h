@@ -220,10 +220,7 @@ class LoggerDB {
    */
   template <typename... Args>
   static void internalWarning(
-      folly::StringPiece file, int lineNumber, Args&&... args) noexcept {
-    internalWarningImpl(
-        file, lineNumber, folly::to<std::string>(std::forward<Args>(args)...));
-  }
+      folly::StringPiece file, int lineNumber, Args&&... args) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   using InternalWarningHandler =
       void (*)(folly::StringPiece file, int lineNumber, std::string&&);
@@ -360,25 +357,6 @@ class LoggerDB {
  */
 void initializeLoggerDB(LoggerDB& db);
 
-FOLLY_ALWAYS_INLINE LoggerDB& LoggerDB::get() {
-  struct Singleton : LoggerDB {
-    Singleton() {
-      initializeLoggerDB(*this);
-      // This allows log handlers to flush any buffered messages before
-      // the program exits.
-      /* library-local */ static auto guard = makeGuard([this] {
-        cleanupHandlers();
-      });
-    }
-  };
-
-  // We intentionally leak the LoggerDB singleton and all of the LogCategory
-  // objects it contains.
-  //
-  // We want Logger objects to remain valid for the entire lifetime of the
-  // program, without having to worry about destruction ordering issues, or
-  // making the Logger perform reference counting on the LoggerDB.
-  return detail::createGlobal<Singleton, void>();
-}
+FOLLY_ALWAYS_INLINE LoggerDB& LoggerDB::get() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

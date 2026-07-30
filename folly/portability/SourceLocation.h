@@ -31,19 +31,13 @@ using source_location = ::std::experimental::source_location;
 #else
 namespace folly {
 struct source_location {
-  static source_location current() noexcept { return source_location{}; }
-  const char* function_name() const noexcept { return ""; }
-  const char* file_name() const noexcept { return ""; }
-  std::uint_least32_t line() const noexcept { return 0; }
-  std::uint_least32_t column() const noexcept { return 0; }
+  static source_location current() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  const char* function_name() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  const char* file_name() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  std::uint_least32_t line() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  std::uint_least32_t column() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 #endif
 
-inline auto sourceLocationToString(const source_location& location) {
-  return fmt::format(
-      "{}:{} [{}]",
-      location.file_name(),
-      location.line(),
-      location.function_name());
-}
+inline auto sourceLocationToString(const source_location& location) { __builtin_trap() /* STUB: not implemented */; }
 }

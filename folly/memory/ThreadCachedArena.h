@@ -43,18 +43,9 @@ class ThreadCachedArena {
       size_t minBlockSize = SysArena::kDefaultMinBlockSize,
       size_t maxAlign = SysArena::kDefaultMaxAlign);
 
-  void* allocate(size_t size) {
-    SysArena* arena = arena_.get();
-    if (FOLLY_UNLIKELY(!arena)) {
-      arena = allocateThreadLocalArena();
-    }
+  void* allocate(size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
-    return arena->allocate(size);
-  }
-
-  void deallocate(void* /* p */, size_t = 0) {
-    // Deallocate? Never!
-  }
+  void deallocate(void* /* p */, size_t = 0) { __builtin_trap() /* STUB: not implemented */; }
 
   // Gets the total memory used by the arena
   size_t totalSize() const;

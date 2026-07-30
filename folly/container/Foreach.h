@@ -179,18 +179,14 @@ typename std::enable_if<
     (std::is_arithmetic<T>::value && std::is_arithmetic<U>::value) ||
         (std::is_pointer<T>::value && std::is_pointer<U>::value),
     bool>::type
-notThereYet(T& iter, const U& end) {
-  return iter < end;
-}
+notThereYet(T& iter, const U& end) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T, class U>
 typename std::enable_if<
     !((std::is_arithmetic<T>::value && std::is_arithmetic<U>::value) ||
       (std::is_pointer<T>::value && std::is_pointer<U>::value)),
     bool>::type
-notThereYet(T& iter, const U& end) {
-  return iter != end;
-}
+notThereYet(T& iter, const U& end) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 } // namespace folly

@@ -62,13 +62,9 @@ struct match_empty_function_protocol_fn {
 
  public:
   template <typename T, std::enable_if_t<!cx_matches_v<T>, int> = 0>
-  constexpr bool operator()(T const&) const noexcept {
-    return false;
-  }
+  constexpr bool operator()(T const&) const noexcept { return {}; }
   template <typename T, std::enable_if_t<cx_matches_v<T>, int> = 0>
-  constexpr bool operator()(T const& t) const noexcept {
-    return static_cast<bool>(t == nullptr);
-  }
+  constexpr bool operator()(T const& t) const noexcept { return {}; }
 };
 inline constexpr match_empty_function_protocol_fn
     match_empty_function_protocol{};

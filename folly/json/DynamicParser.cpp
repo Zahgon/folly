@@ -28,171 +28,30 @@ using namespace string_piece_literals;
 
 namespace {
 folly::dynamic& insertAtKey(
-    folly::dynamic* d, bool allow_non_string_keys, const folly::dynamic& key) {
-  if (key.isString()) {
-    return (*d)[key];
-  } else if (key.isNumber() || key.isBool()) {
-    // folly::dynamic allows non-null scalars for keys.
-    if (allow_non_string_keys) {
-      return (*d)[key];
-    } else {
-      auto keyc = key.asString();
-      auto keyv = StringPiece(keyc); // to evade MSVC C4866
-      return (*d)[keyv];
-    }
-  }
-  // One cause might be oddness like p.optional(dynamic::array(...), ...);
-  throw DynamicParserLogicError(
-      "Unsupported key type ",
-      key.typeName(),
-      " of ",
-      detail::toPseudoJson(key));
-}
+    folly::dynamic* d, bool allow_non_string_keys, const folly::dynamic& key) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace
 
 void DynamicParser::reportError(
-    const folly::dynamic* lookup_k, const std::exception& ex) {
-  // If descendants of this item, or other keys on it, already reported an
-  // error, the error object would already exist.
-  auto& e = stack_.errors(allowNonStringKeyErrors_);
+    const folly::dynamic* lookup_k, const std::exception& ex) { __builtin_trap() /* STUB: not implemented */; }
 
-  // Save the original, unparseable value of the item causing the error.
-  //
-  // value() can throw here, but if it does, it is due to programmer error,
-  // so we don't want to report it as a parse error anyway.
-  if (auto* e_val_ptr = e.get_ptr("value")) {
-    // Failing to access distinct keys on the same value can generate
-    // multiple errors, but the value should remain the same.
-    if (*e_val_ptr != value()) {
-      throw DynamicParserLogicError(
-          "Overwriting value: ",
-          detail::toPseudoJson(*e_val_ptr),
-          " with ",
-          detail::toPseudoJson(value()),
-          " for error ",
-          ex.what());
-    }
-  } else {
-    // The e["value"].isNull() trick cannot be used because value().type()
-    // *can* be folly::dynamic::Type::NULLT, so we must hash again.
-    e["value"_sp] = value();
-  }
-
-  // Differentiate between "parsing value" and "looking up key" errors.
-  auto& e_msg = [&]() -> folly::dynamic& {
-    if (lookup_k == nullptr) { // {object,array}Items, or post-key-lookup
-      return e["error"_sp];
-    }
-    // Multiple key lookups can report errors on the same collection.
-    auto& key_errors = e["key_errors"_sp];
-    if (key_errors.isNull()) {
-      // Treat arrays as integer-keyed objects.
-      key_errors = folly::dynamic::object();
-    }
-    return insertAtKey(&key_errors, allowNonStringKeyErrors_, *lookup_k);
-  }();
-  if (!e_msg.isNull()) {
-    throw DynamicParserLogicError(
-        "Overwriting error: ",
-        detail::toPseudoJson(e_msg),
-        " with: ",
-        ex.what());
-  }
-  e_msg = ex.what();
-
-  switch (onError_) {
-    case OnError::RECORD:
-      break; // Continue parsing
-    case OnError::THROW:
-      stack_.throwErrors(); // Package releaseErrors() into an exception.
-    default:
-      LOG(FATAL) << "Bad onError_: " << static_cast<int>(onError_);
-  }
-}
-
-void DynamicParser::ParserStack::Pop::operator()() noexcept {
-  stackPtr_->key_ = key_;
-  stackPtr_->value_ = value_;
-  if (stackPtr_->unmaterializedSubErrorKeys_.empty()) {
-    // There should be the current error, and the root.
-    CHECK_GE(stackPtr_->subErrors_.size(), 2u)
-        << "Internal bug: out of suberrors";
-    stackPtr_->subErrors_.pop_back();
-  } else {
-    // Errors were never materialized for this subtree, so errors_ only has
-    // ancestors of the item being processed.
-    stackPtr_->unmaterializedSubErrorKeys_.pop_back();
-    CHECK(!stackPtr_->subErrors_.empty()) << "Internal bug: out of suberrors";
-  }
-}
+void DynamicParser::ParserStack::Pop::operator()() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 DynamicParser::ParserStack::PopGuard DynamicParser::ParserStack::push(
-    const folly::dynamic& k, const folly::dynamic& v) noexcept {
-  // Save the previous state of the parser.
-  DynamicParser::ParserStack::PopGuard guard{this};
-  key_ = &k;
-  value_ = &v;
-  // We create errors_ sub-objects lazily to keep the result small.
-  unmaterializedSubErrorKeys_.emplace_back(key_);
-  return guard;
-}
+    const folly::dynamic& k, const folly::dynamic& v) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 // `noexcept` because if the materialization loop threw, we'd end up with
 // more suberrors than we started with.
 folly::dynamic& DynamicParser::ParserStack::errors(
-    bool allow_non_string_keys) noexcept {
-  // Materialize the lazy "key + parent's type" error objects we'll need.
-  CHECK(!subErrors_.empty()) << "Internal bug: out of suberrors";
-  for (const auto& suberror_key : unmaterializedSubErrorKeys_) {
-    auto& nested = (*subErrors_.back())["nested"_sp];
-    if (nested.isNull()) {
-      nested = folly::dynamic::object();
-    }
-    // Find, or insert a dummy entry for the current key
-    auto& my_errors =
-        insertAtKey(&nested, allow_non_string_keys, *suberror_key);
-    if (my_errors.isNull()) {
-      my_errors = folly::dynamic::object();
-    }
-    subErrors_.emplace_back(&my_errors);
-  }
-  unmaterializedSubErrorKeys_.clear();
-  return *subErrors_.back();
-}
+    bool allow_non_string_keys) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-folly::dynamic DynamicParser::ParserStack::releaseErrors() {
-  if (key_ || !unmaterializedSubErrorKeys_.empty() || subErrors_.size() != 1) {
-    throw DynamicParserLogicError(
-        "Do not releaseErrors() while parsing: ",
-        key_ != nullptr,
-        " / ",
-        unmaterializedSubErrorKeys_.size(),
-        " / ",
-        subErrors_.size());
-  }
-  return releaseErrorsImpl();
-}
+folly::dynamic DynamicParser::ParserStack::releaseErrors() { __builtin_trap() /* STUB: not implemented */; }
 
-[[noreturn]] void DynamicParser::ParserStack::throwErrors() {
-  throw DynamicParserParseError(releaseErrorsImpl());
-}
+[[noreturn]] void DynamicParser::ParserStack::throwErrors() { __builtin_trap() /* STUB: not implemented */; }
 
-folly::dynamic DynamicParser::ParserStack::releaseErrorsImpl() {
-  if (errors_.isNull()) {
-    throw DynamicParserLogicError("Do not releaseErrors() twice");
-  }
-  auto errors = std::move(errors_);
-  errors_ = nullptr; // Prevent a second release.
-  value_ = nullptr; // Break attempts to parse again.
-  return errors;
-}
+folly::dynamic DynamicParser::ParserStack::releaseErrorsImpl() { __builtin_trap() /* STUB: not implemented */; }
 
 namespace detail {
-std::string toPseudoJson(const folly::dynamic& d) {
-  std::stringstream ss;
-  ss << d;
-  return ss.str();
-}
+std::string toPseudoJson(const folly::dynamic& d) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace detail
 
 } // namespace folly

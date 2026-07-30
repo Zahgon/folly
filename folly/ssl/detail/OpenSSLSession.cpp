@@ -25,25 +25,9 @@ namespace folly {
 namespace ssl {
 namespace detail {
 
-void OpenSSLSession::setActiveSession(SSLSessionUniquePtr s) {
-  // OpenSSLSession is typically shared as a std::shared_ptr<SSLSession>,
-  // and setActiveSession() may be invoked in mulitple threads. Consequently,
-  // changing the `activeSession_ pointer needs to be synchronized,
-  // such that readers are able to fully acquire a reference count in
-  // getActiveSession().
+void OpenSSLSession::setActiveSession(SSLSessionUniquePtr s) { __builtin_trap() /* STUB: not implemented */; }
 
-  activeSession_.withWLock([&](auto& sessionPtr) { sessionPtr.swap(s); });
-}
-
-SSLSessionUniquePtr OpenSSLSession::getActiveSession() {
-  return activeSession_.withRLock([](auto& sessionPtr) {
-    SSL_SESSION* session = sessionPtr.get();
-    if (session) {
-      SSL_SESSION_up_ref(session);
-    }
-    return SSLSessionUniquePtr(session);
-  });
-}
+SSLSessionUniquePtr OpenSSLSession::getActiveSession() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 } // namespace ssl

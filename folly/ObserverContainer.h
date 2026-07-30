@@ -111,13 +111,7 @@ class ObserverContainerStoreBase {
    */
   virtual void invokeForEachObserver(
       folly::Function<void(Observer*)>&& fn,
-      const InvokeWhileIteratingPolicy policy) {
-    invokeForEachObserver(
-        [fnL = std::move(fn)](MaybeManagedObserverPointer& observer) mutable {
-          fnL(observer.get());
-        },
-        policy);
-  }
+      const InvokeWhileIteratingPolicy policy) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -149,7 +143,7 @@ class ObserverContainerStore : public ObserverContainerStoreBase<Observer> {
   /**
    * Construct a new store, reserving as configured.
    */
-  ObserverContainerStore() { observers_.reserve(Policy::reserve_elements); }
+  ObserverContainerStore() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Add an observer pointer to the store.
@@ -157,39 +151,7 @@ class ObserverContainerStore : public ObserverContainerStoreBase<Observer> {
    * @param observer     Observer to add.
    * @return             Whether observer was added (not already present).
    */
-  bool add(std::shared_ptr<Observer> observer) override {
-    // attempts to add the same observer multiple times are rejected
-    if (std::find(observers_.begin(), observers_.end(), observer) !=
-        observers_.end()) {
-      return false;
-    }
-
-    if (iterating_) {
-      CHECK(maybeCurrentIterationPolicy_.has_value());
-      const auto& policy = maybeCurrentIterationPolicy_.value();
-      FOLLY_EXHAUSTIVE_SWITCH({
-        switch (policy) {
-          case InvokeWhileIteratingPolicy::InvokeAdded:
-          case InvokeWhileIteratingPolicy::DoNotInvokeAdded:
-            break;
-          case InvokeWhileIteratingPolicy::CheckNoChange:
-            folly::terminate_with<std::runtime_error>(
-                "Cannot add observers while iterating "
-                "per current iteration policy (CheckNoChange)");
-            break;
-          case InvokeWhileIteratingPolicy::CheckNoAdded:
-            folly::terminate_with<std::runtime_error>(
-                "Cannot add observers while iterating "
-                "per current iteration policy (CheckNoAdded)");
-            break;
-          default:
-            folly::assume_unreachable();
-        }
-      });
-    }
-    observers_.insert(observers_.end(), observer);
-    return true;
-  }
+  bool add(std::shared_ptr<Observer> observer) override { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Remove an observer pointer from the store.
@@ -197,42 +159,7 @@ class ObserverContainerStore : public ObserverContainerStoreBase<Observer> {
    * @param observer     Observer to remove.
    * @return             Whether observer found and removed from store.
    */
-  bool remove(std::shared_ptr<Observer> observer) override {
-    const auto it = std::find(observers_.begin(), observers_.end(), observer);
-    if (it == observers_.end()) {
-      return false;
-    }
-
-    // if store is currently being iterated, set this element to nullptr and it
-    // will be cleaned up after iteration is completed, else erase immediately.
-    if (iterating_) {
-      CHECK(maybeCurrentIterationPolicy_.has_value());
-      const auto& policy = maybeCurrentIterationPolicy_.value();
-      FOLLY_EXHAUSTIVE_SWITCH({
-        switch (policy) {
-          case InvokeWhileIteratingPolicy::InvokeAdded:
-          case InvokeWhileIteratingPolicy::DoNotInvokeAdded:
-            break;
-          case InvokeWhileIteratingPolicy::CheckNoChange:
-            folly::terminate_with<std::runtime_error>(
-                "Cannot remove observers while iterating "
-                "per current iteration policy (CheckNoChange)");
-            break;
-          case InvokeWhileIteratingPolicy::CheckNoAdded:
-            break;
-          default:
-            folly::assume_unreachable();
-        }
-      });
-
-      *it = nullptr;
-      removalDuringIteration_ = true;
-    } else {
-      observers_.erase(it);
-    }
-
-    return true;
-  }
+  bool remove(std::shared_ptr<Observer> observer) override { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get number of observers in store.
@@ -243,7 +170,7 @@ class ObserverContainerStore : public ObserverContainerStoreBase<Observer> {
    *
    * @return             Number of observers in store.
    */
-  size_t size() const override { return observers_.size(); }
+  size_t size() const override { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Invoke function for each observer in the store.
@@ -254,50 +181,7 @@ class ObserverContainerStore : public ObserverContainerStoreBase<Observer> {
   void invokeForEachObserver(
       folly::Function<void(typename Base::MaybeManagedObserverPointer&)>&& fn,
       const typename Base::InvokeWhileIteratingPolicy policy) noexcept
-      override {
-    CHECK(!iterating_)
-        << "Nested iteration of ObserverContainer is prohibited.";
-    CHECK(!maybeCurrentIterationPolicy_.has_value())
-        << "Nested iteration of ObserverContainer is prohibited.";
-    iterating_ = true;
-    maybeCurrentIterationPolicy_ = policy;
-    SCOPE_EXIT {
-      if (removalDuringIteration_) {
-        // observers removed while we were iterating through container;
-        // remove elements for which the element value is null
-        observers_.erase(
-            std::remove_if(
-                observers_.begin(),
-                observers_.end(),
-                [](const auto& elem) { return elem == nullptr; }),
-            observers_.end());
-      }
-      iterating_ = false;
-      maybeCurrentIterationPolicy_ = folly::none;
-      removalDuringIteration_ = false;
-    };
-
-    const auto numObserversAtStart = observers_.size();
-
-    // iterate through the list using indexes, not iterators, so that the list
-    // can mutate during iteration...
-    for (typename container_type::size_type idx = 0;
-         // observers_.size() cannot decrease during iteration, so it should be
-         // insignificantly faster to check the single size in the common case.
-         idx < numObserversAtStart ||
-         (idx < observers_.size() &&
-          policy == InvokeWhileIteratingPolicy::InvokeAdded);
-         idx++) {
-      auto& observer = observers_.at(idx);
-      if (!observer) { // empty space in list caused by incomplete removal
-        continue;
-      }
-
-      fn(observer);
-    }
-  }
-
-  using Base::invokeForEachObserver;
+      override { __builtin_trap() /* STUB: not implemented */; }bserver;
 
  private:
   using container_type =
@@ -328,7 +212,7 @@ class ObserverContainerStore : public ObserverContainerStoreBase<Observer> {
  */
 template <typename EventEnum, size_t BitsetSize>
 struct ObserverContainerBasePolicyDefault {
-  static constexpr size_t bitset_size() { return BitsetSize; }
+  static constexpr size_t bitset_size() { return {}; }
   using event_enum = EventEnum;
 };
 
@@ -354,12 +238,12 @@ class ObserverContainerBase {
    */
   class ObserverEventSet {
    public:
-    ObserverEventSet() : bitset_(0) {}
+    ObserverEventSet() : bitset_(0) { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Enables all events.
      */
-    void enableAllEvents() { bitset_.set(); }
+    void enableAllEvents() { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Enables the events passed in the initializer list.
@@ -368,12 +252,7 @@ class ObserverContainerBase {
 
      */
     template <typename... EventEnums>
-    void enable(EventEnums... eventEnums) {
-      for (auto&& event : {eventEnums...}) {
-        const auto eventAsInt = static_cast<EventEnumIntT>(event);
-        bitset_.set(eventAsInt);
-      }
-    }
+    void enable(EventEnums... eventEnums) { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Returns whether the event passed in is enabled.
@@ -381,10 +260,7 @@ class ObserverContainerBase {
      * @param event        Event to check.
      * @return             Whether the passed event is enabled.
      */
-    bool isEnabled(const EventEnum event) const {
-      const auto eventAsInt = static_cast<EventEnumIntT>(event);
-      return bitset_.test(eventAsInt);
-    }
+    bool isEnabled(const EventEnum event) const { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Builder that makes it easier to pass EventSet to Observer constructor.
@@ -396,10 +272,7 @@ class ObserverContainerBase {
       /**
        * Enables all events.
        */
-      Builder&& enableAllEvents() {
-        set_.enableAllEvents();
-        return std::move(*this);
-      }
+      Builder&& enableAllEvents() { __builtin_trap() /* STUB: not implemented */; }
 
       /**
        * Enables the events passed in the intiailizer list.
@@ -407,15 +280,12 @@ class ObserverContainerBase {
        * @param events       Events to enable.
        */
       template <typename... EventEnums>
-      Builder&& enable(EventEnums... eventEnums) {
-        set_.enable(eventEnums...);
-        return std::move(*this);
-      }
+      Builder&& enable(EventEnums... eventEnums) { __builtin_trap() /* STUB: not implemented */; }
 
       /**
        * Returns the EventSet that has been built.
        */
-      ObserverEventSet build() && { return set_; }
+      ObserverEventSet build() && { __builtin_trap() /* STUB: not implemented */; }
 
      private:
       ObserverEventSet set_;
@@ -446,12 +316,12 @@ class ObserverContainerBase {
     /**
      * Construct a new observer with no event subscriptions.
      */
-    ObserverBase() {}
+    ObserverBase() { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Construct a new observer subscribed to events in the passed EventSet.
      */
-    explicit ObserverBase(EventSet eventSet) : eventSet_(eventSet) {}
+    explicit ObserverBase(EventSet eventSet) : eventSet_(eventSet) { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Base class that can be used to pass context about move operation.
@@ -468,14 +338,14 @@ class ObserverContainerBase {
      *
      * @param obj   Object that observer is now attached to.
      */
-    virtual void attached(Observed* /* obj */) noexcept {}
+    virtual void attached(Observed* /* obj */) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Invoked if this observer is detached from an object.
      *
      * @param obj   Object that observer is no longer attached to.
      */
-    virtual void detached(Observed* /* obj */) noexcept {}
+    virtual void detached(Observed* /* obj */) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Invoked when an observed object's destructor is invoked.
@@ -489,7 +359,7 @@ class ObserverContainerBase {
      *                      if not supported it is a nullptr.
      */
     virtual void destroyed(
-        Observed* /* obj */, DestroyContext* /* ctx */) noexcept {}
+        Observed* /* obj */, DestroyContext* /* ctx */) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Invoked when object being observed changes due to move construction.
@@ -503,7 +373,7 @@ class ObserverContainerBase {
     virtual void moved(
         Observed* /* oldObj */,
         Observed* /* newObj */,
-        MoveContext* /* ctx */) noexcept {}
+        MoveContext* /* ctx */) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Proxy function used to invoke a method defined in the observer interface.
@@ -525,9 +395,7 @@ class ObserverContainerBase {
     virtual void invokeInterfaceMethod(
         Observed* obj,
         folly::Function<void(ObserverBase*, Observed*)>& fn,
-        folly::Optional<EventEnum> /* maybeEvent */) noexcept {
-      fn(this, obj);
-    }
+        folly::Optional<EventEnum> /* maybeEvent */) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Invoked after invokeInterfaceMethod has completed for all observers.
@@ -540,12 +408,12 @@ class ObserverContainerBase {
      *
      * @param obj           Object associated with observer event.
      */
-    virtual void postInvokeInterfaceMethod(Observed* /* obj */) noexcept {}
+    virtual void postInvokeInterfaceMethod(Observed* /* obj */) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Returns the EventSet containing the events the observer wants.
      */
-    const EventSet& getEventSet() const noexcept { return eventSet_; }
+    const EventSet& getEventSet() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     const EventSet eventSet_;
@@ -579,12 +447,12 @@ class ObserverContainerBase {
     /**
      * Construct a new observer with no event subscriptions.
      */
-    Observer() : ObserverBase() {}
+    Observer() : ObserverBase() { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Construct a new observer subscribed to events in the passed EventSet.
      */
-    explicit Observer(EventSet eventSet) : ObserverBase(eventSet) {}
+    explicit Observer(EventSet eventSet) : ObserverBase(eventSet) { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Invoked when this observer has been added to an observer container.
@@ -649,12 +517,7 @@ class ObserverContainerBase {
    *
    * @param observer     Observer to add.
    */
-  virtual void addObserver(Observer* observer) {
-    // create a shared_ptr holding an unmanaged ptr
-    // this does not trigger control block allocation
-    return addObserver(
-        std::shared_ptr<Observer>(std::shared_ptr<void>(), observer));
-  }
+  virtual void addObserver(Observer* observer) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Removes an observer from the container.
@@ -670,19 +533,14 @@ class ObserverContainerBase {
    * @param observer     Observer to remove.
    * @return             Whether the observer was found and removed.
    */
-  virtual bool removeObserver(Observer* observer) {
-    // create a shared_ptr holding an unmanaged ptr
-    // this does not trigger control block allocation
-    return removeObserver(
-        std::shared_ptr<Observer>(std::shared_ptr<void>(), observer));
-  }
+  virtual bool removeObserver(Observer* observer) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get number of observers in container.
    *
    * @return             Number of observers in container.
    */
-  size_t numObservers() const { return getStoreConst().size(); }
+  size_t numObservers() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get a list of observers in the container of type T.
@@ -691,32 +549,14 @@ class ObserverContainerBase {
    * @return             List of observers in the container of type T.
    */
   template <typename T = Observer>
-  std::vector<T*> findObservers() {
-    static_assert(
-        std::is_base_of<Observer, T>::value,
-        "T must derive from ObserverContainer::Observer");
-
-    std::vector<T*> matchingObservers;
-    using InvokeWhileIteratingPolicy = typename ObserverContainerStoreBase<
-        Observer>::InvokeWhileIteratingPolicy;
-    getStore().invokeForEachObserver(
-        [&matchingObservers](Observer* observer) {
-          auto castPtr = dynamic_cast<T*>(observer);
-          if (castPtr) {
-            matchingObservers.emplace_back(castPtr);
-          }
-        },
-        InvokeWhileIteratingPolicy::CheckNoChange);
-
-    return matchingObservers;
-  }
+  std::vector<T*> findObservers() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get all observers.
    *
    * @return             List of observers in the container.
    */
-  std::vector<Observer*> getObservers() { return findObservers<Observer>(); }
+  std::vector<Observer*> getObservers() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns if any observer in the container is subscribed to a given event.
@@ -729,17 +569,7 @@ class ObserverContainerBase {
    * @return             If there are observers subscribed to the given event.
    */
   template <EventEnum event>
-  bool hasObserversForEvent() {
-    bool foundObserverWithEvent = false;
-    using InvokeWhileIteratingPolicy = typename ObserverContainerStoreBase<
-        Observer>::InvokeWhileIteratingPolicy;
-    getStore().invokeForEachObserver(
-        [&foundObserverWithEvent](Observer* observer) {
-          foundObserverWithEvent |= observer->getEventSet().isEnabled(event);
-        },
-        InvokeWhileIteratingPolicy::CheckNoChange);
-    return foundObserverWithEvent;
-  }
+  bool hasObserversForEvent() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Helper class for observers that attach to single object / container.
@@ -758,7 +588,7 @@ class ObserverContainerBase {
     using EventSet = typename Observer::EventSet;
     using EventSetBuilder = typename Observer::EventSetBuilder;
 
-    ~ManagedObserver() override { detach(); }
+    ~ManagedObserver() override { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Detach the observer (if currently attached).
@@ -767,54 +597,32 @@ class ObserverContainerBase {
      *
      * @return       If successfully detached.
      */
-    bool detach() {
-      if (!ctr_) {
-        return false;
-      }
-      return ctr_->removeObserver(this);
-    }
+    bool detach() { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Return if the observer is observing an object.
      *
      * @return       If observer is observing an object.
      */
-    bool isObserving() const {
-      return ctr_ != nullptr && ctr_->getObject() != nullptr;
-    }
+    bool isObserving() const { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Get the object that is being observed or nullptr.
      *
      * @return       Object being observed.
      */
-    Observed* getObservedObject() const {
-      if (!ctr_) {
-        return nullptr;
-      }
-      return ctr_->getObject();
-    }
+    Observed* getObservedObject() const { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     void addedToObserverContainer(
-        ObserverContainerBase* ctr) noexcept override {
-      CHECK(!ctr_);
-      ctr_ = ctr;
-    }
+        ObserverContainerBase* ctr) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
     void removedFromObserverContainer(
-        ObserverContainerBase* ctr) noexcept override {
-      CHECK_EQ(ctr_, ctr);
-      ctr_ = nullptr;
-    }
+        ObserverContainerBase* ctr) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
     void movedToObserverContainer(
         ObserverContainerBase* oldCtr,
-        ObserverContainerBase* newCtr) noexcept override {
-      CHECK_EQ(ctr_, oldCtr);
-      CHECK_NE(ctr_, newCtr);
-      ctr_ = newCtr;
-    }
+        ObserverContainerBase* newCtr) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
     // Container the observer is in (or nullptr).
     ObserverContainerBase* ctr_{nullptr};
@@ -828,26 +636,7 @@ class ObserverContainerBase {
   void invokeInterfaceMethodImpl(
       Observed* observed,
       folly::Function<void(ObserverBase*, Observed*)>&& fn,
-      const folly::Optional<EventEnum> maybeEvent = folly::none) noexcept {
-    using InvokeWhileIteratingPolicy = typename ObserverContainerStoreBase<
-        Observer>::InvokeWhileIteratingPolicy;
-    getStore().invokeForEachObserver(
-        [observed, maybeEvent, &fn](Observer* observer) {
-          if (!maybeEvent.has_value() ||
-              observer->getEventSet().isEnabled(maybeEvent.value())) {
-            observer->invokeInterfaceMethod(observed, fn, maybeEvent);
-          }
-        },
-        InvokeWhileIteratingPolicy::InvokeAdded);
-    getStore().invokeForEachObserver(
-        [observed, maybeEvent](ObserverBase* observer) {
-          if (!maybeEvent.has_value() ||
-              observer->getEventSet().isEnabled(maybeEvent.value())) {
-            observer->postInvokeInterfaceMethod(observed);
-          }
-        },
-        InvokeWhileIteratingPolicy::DoNotInvokeAdded);
-  }
+      const folly::Optional<EventEnum> maybeEvent = folly::none) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -874,56 +663,19 @@ class ObserverContainer
       ConstructorCallbackList<ObserverContainer, MaxConstructorCallbacks>;
 
   explicit ObserverContainer(Observed* obj)
-      : obj_(CHECK_NOTNULL(obj)), constructorCallbackList_(this) {}
+      : obj_(CHECK_NOTNULL(obj)), constructorCallbackList_(this) { __builtin_trap() /* STUB: not implemented */; }
 
   ObserverContainer(Observed* obj, ObserverContainer&& observerContainer)
-      : obj_(CHECK_NOTNULL(obj)), constructorCallbackList_(this) {
-    using InvokeWhileIteratingPolicy =
-        typename StoreBase::InvokeWhileIteratingPolicy;
-    observerContainer.getStore().invokeForEachObserver(
-        [this, &observerContainer](
-            typename StoreBase::MaybeManagedObserverPointer& observer) {
-          // observer may be a managed pointer (e.g., a shared_ptr), and
-          // invokeForEachObserver passes a reference, so we need to copy the
-          // observer object before calling remove so that it will not be
-          // destroyed upon removal from the old ObserverContainer
-          auto observerCopy = observer;
-          CHECK_NOTNULL(observerCopy.get());
+      : obj_(CHECK_NOTNULL(obj)), constructorCallbackList_(this) { __builtin_trap() /* STUB: not implemented */; }
 
-          // remove
-          const bool removed = observerContainer.getStore().remove(observer);
-          CHECK(removed);
-
-          // add to new, operating solely on observerCopy
-          const bool added = getStore().add(observerCopy);
-          CHECK(added);
-          observerCopy->movedToObserverContainer(&observerContainer, this);
-          observerCopy->moved(
-              observerContainer.getObject(), obj_, nullptr /* ctx */);
-        },
-        InvokeWhileIteratingPolicy::CheckNoAdded);
-  }
-
-  ~ObserverContainer() override {
-    using InvokeWhileIteratingPolicy =
-        typename StoreBase::InvokeWhileIteratingPolicy;
-    getStore().invokeForEachObserver(
-        [this](Observer* observer) {
-          DestructorCheck::Safety dc(*observer);
-          observer->destroyed(obj_, nullptr /* ctx */);
-          if (!dc.destroyed()) {
-            observer->removedFromObserverContainer(this);
-          }
-        },
-        InvokeWhileIteratingPolicy::CheckNoAdded);
-  }
+  ~ObserverContainer() override { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns the object associated with the container (e.g., observed object).
    *
    * @return             Return object associated with container or nullptr.
    */
-  Observed* getObject() const override { return obj_; }
+  Observed* getObject() const override { __builtin_trap() /* STUB: not implemented */; }
 
   using ContainerBase::addObserver;
   using ContainerBase::removeObserver;
@@ -935,16 +687,7 @@ class ObserverContainer
    *
    * @param observer     Observer to add.
    */
-  void addObserver(std::shared_ptr<Observer> observer) override {
-    CHECK_NOTNULL(observer.get());
-    if (getStore().add(observer)) {
-      DestructorCheck::Safety dc(*observer);
-      observer->addedToObserverContainer(this);
-      if (!dc.destroyed()) {
-        observer->attached(obj_);
-      }
-    }
-  }
+  void addObserver(std::shared_ptr<Observer> observer) override { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Removes an observer from the container.
@@ -952,18 +695,7 @@ class ObserverContainer
    * @param observer     Observer to remove.
    * @return             Whether the observer was found and removed.
    */
-  bool removeObserver(std::shared_ptr<Observer> observer) override {
-    CHECK_NOTNULL(observer.get());
-    if (getStore().remove(observer)) {
-      DestructorCheck::Safety dc(*observer);
-      observer->detached(obj_);
-      if (!dc.destroyed()) {
-        observer->removedFromObserverContainer(this);
-      }
-      return true;
-    }
-    return false;
-  }
+  bool removeObserver(std::shared_ptr<Observer> observer) override { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Add a callback fired each time obj of the observed type is constructed.
@@ -974,9 +706,7 @@ class ObserverContainer
    * @throw std::length_error() if installing callback would exceed max allowed
    */
   static void addConstructorCallback(
-      typename ContainerConstructorCallbackList::Callback cb) {
-    ContainerConstructorCallbackList::addCallback(std::move(cb));
-  }
+      typename ContainerConstructorCallbackList::Callback cb) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Invokes an observer interface method on observers subscribed to an event.
@@ -992,9 +722,7 @@ class ObserverContainer
    */
   template <EventEnum event>
   void invokeInterfaceMethod(
-      folly::Function<void(ObserverInterface*, Observed*)>&& fn) noexcept {
-    this->invokeInterfaceMethodImpl(obj_, std::move(fn), event);
-  }
+      folly::Function<void(ObserverInterface*, Observed*)>&& fn) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Invokes an observer interface method on all observers.
@@ -1003,9 +731,7 @@ class ObserverContainer
    *                     to the observer and invokes the interface method.
    */
   void invokeInterfaceMethodAllObservers(
-      folly::Function<void(ObserverInterface*, Observed*)>&& fn) noexcept {
-    this->invokeInterfaceMethodImpl(obj_, std::move(fn), folly::none);
-  }
+      folly::Function<void(ObserverInterface*, Observed*)>&& fn) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   ObserverContainer(const ObserverContainer&) = delete;
   ObserverContainer(ObserverContainer&&) = delete;
@@ -1013,8 +739,8 @@ class ObserverContainer
   ObserverContainer& operator=(ObserverContainer&& rhs) = delete;
 
  private:
-  StoreBase& getStore() override { return store_; }
-  const StoreBase& getStoreConst() const override { return store_; }
+  StoreBase& getStore() override { __builtin_trap() /* STUB: not implemented */; }
+  const StoreBase& getStoreConst() const override { __builtin_trap() /* STUB: not implemented */; }
 
   // Object being observed.
   Observed* obj_{nullptr};

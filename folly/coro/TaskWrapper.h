@@ -131,11 +131,7 @@ class TaskPromiseWrapperBase {
   //    static casts are special in that they discard offsets.  So, the below
   //    equality would always be true during constant evaluation.
   template <typename Me>
-  static consteval auto promise_at_offset0(Me me) {
-    return std::bool_constant<
-        static_cast<const void*>(&me) ==
-        static_cast<const void*>(&me.promise_)>{};
-  }
+  static consteval auto promise_at_offset0(Me me) { return {}; }
 
   // CRITICAL SAFETY CHECK: `&promise_` must be the same as `this`, and both
   // objects must have the same size.  This is required since some promise
@@ -146,11 +142,7 @@ class TaskPromiseWrapperBase {
   // technically UB, but it's practically safe so long as the layouts of
   // `Promise` and `TaskPromiseWrapperBase` are identical, which is what we
   // verify here.
-  static consteval bool is_promise_type_punning_safe() {
-    return require_sizeof<Promise> == require_sizeof<TaskPromiseWrapperBase> &&
-        decltype(promise_at_offset0(
-            FOLLY_DECLVAL(TaskPromiseWrapperBase)))::value;
-  }
+  static consteval bool is_promise_type_punning_safe() { return {}; }
 
  protected:
   static_assert(
@@ -168,45 +160,27 @@ class TaskPromiseWrapperBase {
  public:
   using TaskWrapperInnerPromise = Promise;
 
-  WrapperTask get_return_object() noexcept {
-    // CRITICAL: This assert justifies why it is practically safe to rely on
-    // the `from_promise` UB in `TaskPromiseCrtpBase::get_return_object`.
-    //
-    // PS The assert isn't at class scope, since the type would be incomplete.
-    static_assert(is_promise_type_punning_safe());
-    return WrapperTask{promise_.get_return_object()};
-  }
+  WrapperTask get_return_object() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  static void* operator new(std::size_t size) {
-    return ::folly_coro_async_malloc(size);
-  }
-  static void operator delete(void* ptr, std::size_t size) {
-    ::folly_coro_async_free(ptr, size);
-  }
+  static void* operator new(std::size_t size) { __builtin_trap() /* STUB: not implemented */; }
+  static void operator delete(void* ptr, std::size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
-  auto initial_suspend() noexcept { return promise_.initial_suspend(); }
-  auto final_suspend() noexcept { return promise_.final_suspend(); }
+  auto initial_suspend() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  auto final_suspend() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Awaitable>
     requires(!folly::ext::must_use_immediately_v<Awaitable>)
-  auto await_transform(Awaitable&& what) {
-    return promise_.await_transform(std::forward<Awaitable>(what));
-  }
+  auto await_transform(Awaitable&& what) { __builtin_trap() /* STUB: not implemented */; }
   template <typename Awaitable>
     requires folly::ext::must_use_immediately_v<Awaitable>
-  auto await_transform(Awaitable what) {
-    return promise_.await_transform(
-        folly::ext::must_use_immediately_unsafe_mover(std::move(what))());
-  }
+  auto await_transform(Awaitable what) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Value>
   auto yield_value(Value&& v)
     requires(
         !folly::ext::must_use_immediately_v<Value> &&
         requires { promise_.yield_value(std::forward<Value>(v)); })
-  {
-    return promise_.yield_value(std::forward<Value>(v));
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Value>
   auto yield_value(Value v)
@@ -216,25 +190,16 @@ class TaskPromiseWrapperBase {
           promise_.yield_value(
               folly::ext::must_use_immediately_unsafe_mover(std::move(v))());
         })
-  {
-    return promise_.yield_value(
-        folly::ext::must_use_immediately_unsafe_mover(std::move(v))());
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
 
-  void unhandled_exception() noexcept { promise_.unhandled_exception(); }
+  void unhandled_exception() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // These getters are all interposed for `TaskPromiseBase::FinalAwaiter`
-  decltype(auto) result() { return promise_.result(); }
-  decltype(auto) getAsyncFrame() { return promise_.getAsyncFrame(); }
-  auto& scopeExitRef(TaskPromisePrivate tag) {
-    return promise_.scopeExitRef(tag);
-  }
-  auto& continuationRef(TaskPromisePrivate tag) {
-    return promise_.continuationRef(tag);
-  }
-  auto& executorRef(TaskPromisePrivate tag) {
-    return promise_.executorRef(tag);
-  }
+  decltype(auto) result() { __builtin_trap() /* STUB: not implemented */; }
+  decltype(auto) getAsyncFrame() { __builtin_trap() /* STUB: not implemented */; }
+  auto& scopeExitRef(TaskPromisePrivate tag) { __builtin_trap() /* STUB: not implemented */; }
+  auto& continuationRef(TaskPromisePrivate tag) { __builtin_trap() /* STUB: not implemented */; }
+  auto& executorRef(TaskPromisePrivate tag) { __builtin_trap() /* STUB: not implemented */; }
 
   // These next two definitions forward `getErrorHandle` behavior to the
   // innermost promise object.  See `ExtendedCoroutineHandle` for docs.
@@ -242,9 +207,7 @@ class TaskPromiseWrapperBase {
   using use_extended_handle_concept = ExtendedCoroutineHandle::PrivateTag;
 
   static ExtendedCoroutineHandle::PromiseBase* getPromiseBase(
-      ExtendedCoroutineHandle::PrivateTag priv, TaskPromiseWrapperBase* me) {
-    return Promise::getPromiseBase(priv, &me->promise_);
-  }
+      ExtendedCoroutineHandle::PrivateTag priv, TaskPromiseWrapperBase* me) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename T, typename WrapperTask, typename Promise>
@@ -256,12 +219,7 @@ class TaskPromiseWrapper
 
  public:
   template <typename U = T> // see "`co_return` with implicit ctor" test
-  auto return_value(U&& value) {
-    static_assert( // See `is_promise_type_punning_safe` for rationale
-        require_sizeof<TaskPromiseWrapper> ==
-        require_sizeof<TaskPromiseWrapperBase<T, WrapperTask, Promise>>);
-    return this->promise_.return_value(std::forward<U>(value));
-  }
+  auto return_value(U&& value) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename WrapperTask, typename Promise>
@@ -272,20 +230,13 @@ class TaskPromiseWrapper<void, WrapperTask, Promise>
   ~TaskPromiseWrapper() = default;
 
  public:
-  void return_void() noexcept {
-    static_assert( // See `is_promise_type_punning_safe` for rationale
-        require_sizeof<TaskPromiseWrapper> ==
-        require_sizeof<TaskPromiseWrapperBase<void, WrapperTask, Promise>>);
-    this->promise_.return_void();
-  }
+  void return_void() noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // Mixin for TaskWrapper.h configs for `Task` & `TaskWithExecutor` types
 struct DoesNotWrapAwaitable {
   template <typename Awaitable>
-  static inline constexpr Awaitable&& wrapAwaitable(Awaitable&& awaitable) {
-    return static_cast<Awaitable&&>(awaitable);
-  }
+  static inline constexpr Awaitable&& wrapAwaitable(Awaitable&& awaitable) { return {}; }
 };
 
 } // namespace detail
@@ -300,27 +251,16 @@ class TaskWrapperCrtp {
 
   // Pass `tw` by-value, since `&&` would break immediately-awaitable types
   friend typename Cfg::TaskWithExecutorT co_withExecutor(
-      Executor::KeepAlive<> executor, Derived tw) noexcept {
-    return typename Cfg::TaskWithExecutorT{
-        co_withExecutor(std::move(executor), std::move(tw).unwrapTask())};
-  }
+      Executor::KeepAlive<> executor, Derived tw) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // Pass `tw` by-value, since `&&` would break immediately-awaitable types
   friend Derived co_withCancellation(
-      CancellationToken cancelToken, Derived tw) noexcept {
-    return Derived{co_withCancellation(
-        std::move(cancelToken), std::move(tw).unwrapTask())};
-  }
+      CancellationToken cancelToken, Derived tw) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // Pass `tw` by-value, since `&&` would break immediately-awaitable types
   // Has copy-pasta below in `TaskWithExecutorWrapperCrtp`.
   friend auto co_viaIfAsync(
-      Executor::KeepAlive<> executor, Derived tw) noexcept {
-    return Cfg::wrapAwaitable(co_viaIfAsync(
-        std::move(executor),
-        folly::ext::must_use_immediately_unsafe_mover(
-            std::move(tw).unwrapTask())()));
-  }
+      Executor::KeepAlive<> executor, Derived tw) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // No `cpo_t<co_withAsyncStack>` since a "Task" is not an awaitable.
 
@@ -350,20 +290,10 @@ class TaskWrapperCrtp {
 
   explicit TaskWrapperCrtp(Inner t) noexcept
       // NOLINTNEXTLINE(facebook-folly-coro-temporary-by-ref)
-      : inner_(folly::ext::must_use_immediately_unsafe_mover(std::move(t))()) {
-    static_assert(
-        folly::ext::must_use_immediately_v<Derived> ||
-            !folly::ext::must_use_immediately_v<
-                typename Cfg::TaskWithExecutorT>,
-        "`TaskWithExecutorT` must `ext::wrap_must_use_immediately_t` because the inner "
-        "task did");
-  }
+      : inner_(folly::ext::must_use_immediately_unsafe_mover(std::move(t))()) { __builtin_trap() /* STUB: not implemented */; }
 
   // See "A note on object slicing" in `MustUseImmediately.h`
-  Inner unwrapTask() && noexcept {
-    static_assert(sizeof(Inner) == sizeof(Derived));
-    return folly::ext::must_use_immediately_unsafe_mover(std::move(inner_))();
-  }
+  Inner unwrapTask() && noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   template <typename T>
@@ -379,13 +309,7 @@ class TaskWrapperCrtp {
         // See `wrap_must_use_immediately_t::unsafe_mover` for more context
         std::is_base_of_v<TaskWrapperCrtp, Me>)
   static my_curried_mover<Me> unsafe_mover(
-      folly::ext::must_use_immediately_private_t /*unused*/, Me&& me) noexcept {
-    return folly::ext::curried_unsafe_mover_from_bases_and_members<
-        TaskWrapperCrtp>(
-        folly::tag</*no bases*/>,
-        folly::vtag<&TaskWrapperCrtp::inner_>,
-        static_cast<Me&&>(me));
-  }
+      folly::ext::must_use_immediately_private_t /*unused*/, Me&& me) noexcept { __builtin_trap() /* STUB: not implemented */; }
   template <typename DerivedFromMe>
     requires(
         // Matches the SFINAE logic in our `unsafe_mover`
@@ -395,7 +319,7 @@ class TaskWrapperCrtp {
       my_curried_mover<DerivedFromMe>&& mover)
       // `must_use_immediately_unsafe_mover` has more `noexcept` assertions
       noexcept(noexcept(Inner{std::move(mover.template get<0>())()}))
-      : inner_{std::move(mover.template get<0>())()} {}
+      : inner_{std::move(mover.template get<0>())()} { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // IMPORTANT: Read "Do not blindly forward more APIs" in the file docblock.  In
@@ -409,17 +333,14 @@ class TaskWithExecutorWrapperCrtp {
 
  protected:
   // See "A note on object slicing" in `MustUseImmediately.h`
-  Inner unwrapTaskWithExecutor() && noexcept {
-    static_assert(sizeof(Inner) == sizeof(Derived));
-    return folly::ext::must_use_immediately_unsafe_mover(std::move(inner_))();
-  }
+  Inner unwrapTaskWithExecutor() && noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // Our task can construct us, and that logic lives in the CRTP base
   friend typename Cfg::WrapperTaskT::folly_private_task_wrapper_crtp_base;
 
   explicit TaskWithExecutorWrapperCrtp(Inner t) noexcept(noexcept(Inner{
       FOLLY_DECLVAL(Inner)}))
-      : inner_(folly::ext::must_use_immediately_unsafe_mover(std::move(t))()) {}
+      : inner_(folly::ext::must_use_immediately_unsafe_mover(std::move(t))()) { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   // This is a **deliberately undefined** declaration. It is provided so that
@@ -446,22 +367,12 @@ class TaskWithExecutorWrapperCrtp {
 
   // Pass `twe` by-value, since `&&` would break immediately-awaitable types
   friend Derived co_withCancellation(
-      CancellationToken cancelToken, Derived twe) noexcept {
-    return Derived{co_withCancellation(
-        std::move(cancelToken),
-        folly::ext::must_use_immediately_unsafe_mover(
-            std::move(twe.inner_))())};
-  }
+      CancellationToken cancelToken, Derived twe) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // Pass `twe` by-value, since `&&` would break immediately-awaitable types
   // Has copy-pasta above in `TaskWrapperCrtp`.
   friend auto co_viaIfAsync(
-      Executor::KeepAlive<> executor, Derived twe) noexcept {
-    return Cfg::wrapAwaitable(co_viaIfAsync(
-        std::move(executor),
-        folly::ext::must_use_immediately_unsafe_mover(
-            std::move(twe.inner_))()));
-  }
+      Executor::KeepAlive<> executor, Derived twe) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // `AsyncScope` requires an awaitable with an executor already attached, and
   // thus directly calls `co_withAsyncStack` instead of `co_viaIfAsync`.  But,
@@ -485,9 +396,7 @@ class TaskWithExecutorWrapperCrtp {
   // particular scenario is to test, see e.g. `NowTaskTest.blockingWait`.
   friend auto
   tag_invoke(cpo_t<co_withAsyncStack> /*unused*/, Derived&& twe) noexcept(
-      noexcept(co_withAsyncStack(FOLLY_DECLVAL(Inner)))) {
-    return Cfg::wrapAwaitable(co_withAsyncStack(std::move(twe.inner_)));
-  }
+      noexcept(co_withAsyncStack(FOLLY_DECLVAL(Inner)))) { __builtin_trap() /* STUB: not implemented */; }
 
   using folly_must_use_immediately_t = ext::must_use_immediately_t<Inner>;
   using folly_private_task_without_executor_t = typename Cfg::WrapperTaskT;
@@ -509,13 +418,7 @@ class TaskWithExecutorWrapperCrtp {
                          // context
     requires std::is_base_of_v<TaskWithExecutorWrapperCrtp, Me>
   static my_curried_mover<Me> unsafe_mover(
-      folly::ext::must_use_immediately_private_t /*unused*/, Me&& me) noexcept {
-    return folly::ext::curried_unsafe_mover_from_bases_and_members<
-        TaskWithExecutorWrapperCrtp>(
-        folly::tag</*no bases*/>,
-        folly::vtag<&TaskWithExecutorWrapperCrtp::inner_>,
-        static_cast<Me&&>(me));
-  }
+      folly::ext::must_use_immediately_private_t /*unused*/, Me&& me) noexcept { __builtin_trap() /* STUB: not implemented */; }
   template <typename DerivedFromMe>
   // Matches the requires clause in our `unsafe_mover`
     requires std::is_base_of_v<TaskWithExecutorWrapperCrtp, DerivedFromMe>
@@ -524,7 +427,7 @@ class TaskWithExecutorWrapperCrtp {
       my_curried_mover<DerivedFromMe>&& mover)
       // `must_use_immediately_unsafe_mover` has more `noexcept` assertions
       noexcept(noexcept(Inner{std::move(mover.template get<0>())()}))
-      : inner_{std::move(mover.template get<0>())()} {}
+      : inner_{std::move(mover.template get<0>())()} { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace folly::coro

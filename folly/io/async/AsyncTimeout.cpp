@@ -28,119 +28,47 @@ namespace folly {
 
 AsyncTimeout::AsyncTimeout(
     TimeoutManager* timeoutManager, InternalEnum internal)
-    : timeoutManager_(timeoutManager) {
-  event_.eb_event_set(
-      NetworkSocket::invalid_handle_value,
-      EV_TIMEOUT,
-      &AsyncTimeout::libeventCallback,
-      this);
-  event_.eb_ev_base(nullptr);
-  if (timeoutManager) {
-    timeoutManager_->attachTimeoutManager(this, internal);
-  }
-}
+    : timeoutManager_(timeoutManager) { __builtin_trap() /* STUB: not implemented */; }
 
 AsyncTimeout::AsyncTimeout(TimeoutManager* timeoutManager)
-    : AsyncTimeout(timeoutManager, TimeoutManager::InternalEnum::NORMAL) {}
+    : AsyncTimeout(timeoutManager, TimeoutManager::InternalEnum::NORMAL) { __builtin_trap() /* STUB: not implemented */; }
 
 AsyncTimeout::AsyncTimeout(EventBase* eventBase)
-    : AsyncTimeout(eventBase, TimeoutManager::InternalEnum::NORMAL) {}
+    : AsyncTimeout(eventBase, TimeoutManager::InternalEnum::NORMAL) { __builtin_trap() /* STUB: not implemented */; }
 
 AsyncTimeout::AsyncTimeout(EventBase* eventBase, InternalEnum internal)
-    : AsyncTimeout(static_cast<TimeoutManager*>(eventBase), internal) {}
+    : AsyncTimeout(static_cast<TimeoutManager*>(eventBase), internal) { __builtin_trap() /* STUB: not implemented */; }
 
 AsyncTimeout::AsyncTimeout()
-    : AsyncTimeout(static_cast<TimeoutManager*>(nullptr)) {}
+    : AsyncTimeout(static_cast<TimeoutManager*>(nullptr)) { __builtin_trap() /* STUB: not implemented */; }
 
-AsyncTimeout::~AsyncTimeout() {
-  cancelTimeout();
-}
+AsyncTimeout::~AsyncTimeout() { __builtin_trap() /* STUB: not implemented */; }
 
 bool AsyncTimeout::scheduleTimeout(
     TimeoutManager::timeout_type timeout,
-    std::shared_ptr<RequestContext>&& rctx) {
-  assert(timeoutManager_ != nullptr);
-  context_ = std::move(rctx);
-  return timeoutManager_->scheduleTimeout(this, timeout);
-}
+    std::shared_ptr<RequestContext>&& rctx) { __builtin_trap() /* STUB: not implemented */; }
 
 bool AsyncTimeout::scheduleTimeoutHighRes(
     TimeoutManager::timeout_type_high_res timeout,
-    std::shared_ptr<RequestContext>&& rctx) {
-  assert(timeoutManager_ != nullptr);
-  context_ = std::move(rctx);
-  return timeoutManager_->scheduleTimeoutHighRes(this, timeout);
-}
+    std::shared_ptr<RequestContext>&& rctx) { __builtin_trap() /* STUB: not implemented */; }
 
 bool AsyncTimeout::scheduleTimeout(
-    uint32_t milliseconds, std::shared_ptr<RequestContext>&& rctx) {
-  return scheduleTimeout(
-      TimeoutManager::timeout_type(milliseconds), std::move(rctx));
-}
+    uint32_t milliseconds, std::shared_ptr<RequestContext>&& rctx) { __builtin_trap() /* STUB: not implemented */; }
 
-void AsyncTimeout::cancelTimeout() {
-  if (isScheduled()) {
-    timeoutManager_->cancelTimeout(this);
-    context_.reset();
-  }
-}
+void AsyncTimeout::cancelTimeout() { __builtin_trap() /* STUB: not implemented */; }
 
-bool AsyncTimeout::isScheduled() const {
-  return event_.isEventRegistered();
-}
+bool AsyncTimeout::isScheduled() const { __builtin_trap() /* STUB: not implemented */; }
 
 void AsyncTimeout::attachTimeoutManager(
-    TimeoutManager* timeoutManager, InternalEnum internal) {
-  // This also implies no timeout is scheduled.
-  assert(timeoutManager_ == nullptr);
-  assert(timeoutManager->isInTimeoutManagerThread());
-  timeoutManager_ = timeoutManager;
-
-  timeoutManager_->attachTimeoutManager(this, internal);
-}
+    TimeoutManager* timeoutManager, InternalEnum internal) { __builtin_trap() /* STUB: not implemented */; }
 
 void AsyncTimeout::attachEventBase(
-    EventBase* eventBase, InternalEnum internal) {
-  attachTimeoutManager(eventBase, internal);
-}
+    EventBase* eventBase, InternalEnum internal) { __builtin_trap() /* STUB: not implemented */; }
 
-void AsyncTimeout::detachTimeoutManager() {
-  // Only allow the event base to be changed if the timeout is not
-  // currently installed.
-  if (isScheduled()) {
-    // Programmer bug.  Abort the program.
-    LOG(FATAL) << "detachEventBase() called on scheduled timeout; aborting";
-  }
+void AsyncTimeout::detachTimeoutManager() { __builtin_trap() /* STUB: not implemented */; }
 
-  if (timeoutManager_) {
-    timeoutManager_->detachTimeoutManager(this);
-    timeoutManager_ = nullptr;
-  }
-}
+void AsyncTimeout::detachEventBase() { __builtin_trap() /* STUB: not implemented */; }
 
-void AsyncTimeout::detachEventBase() {
-  detachTimeoutManager();
-}
-
-void AsyncTimeout::libeventCallback(libevent_fd_t fd, short events, void* arg) {
-  auto timeout = reinterpret_cast<AsyncTimeout*>(arg);
-  assert(fd == NetworkSocket::invalid_handle_value);
-  assert(events == EV_TIMEOUT);
-  // prevent unused variable warnings
-  (void)fd;
-  (void)events;
-
-  // double check that ev_flags gets reset when the timeout is not running
-  assert(
-      (event_ref_flags(timeout->event_.getEvent()) & ~EVLIST_INTERNAL) ==
-      EVLIST_INIT);
-
-  // this can't possibly fire if timeout->eventBase_ is nullptr
-  timeout->timeoutManager_->bumpHandlingTime();
-
-  RequestContextScopeGuard rctx(timeout->context_);
-
-  timeout->timeoutExpired();
-}
+void AsyncTimeout::libeventCallback(libevent_fd_t fd, short events, void* arg) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

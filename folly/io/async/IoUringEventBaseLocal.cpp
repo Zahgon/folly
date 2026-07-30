@@ -27,48 +27,14 @@ namespace {
 struct Tag {};
 Singleton<EventBaseLocal<std::unique_ptr<IoUringEvent>>, Tag> singleton;
 
-void detach(EventBase* evb) {
-  auto local = singleton.try_get();
-  if (!local) {
-    return;
-  }
-  local->erase(*evb);
-}
+void detach(EventBase* evb) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
-IoUringBackend* IoUringEventBaseLocal::try_get(EventBase* evb) {
-  auto local = singleton.try_get();
-  if (!local) {
-    throw std::runtime_error("EventBaseLocal is already destructed");
-  }
-  std::unique_ptr<IoUringEvent>* ptr = local->get(*evb);
-  if (!ptr) {
-    return nullptr;
-  }
-  return &ptr->get()->backend();
-}
+IoUringBackend* IoUringEventBaseLocal::try_get(EventBase* evb) { __builtin_trap() /* STUB: not implemented */; }
 
 void IoUringEventBaseLocal::attach(
-    EventBase* evb, IoUringBackend::Options options, bool use_eventfd) {
-  evb->dcheckIsInEventBaseThread();
-
-  // We tie into event base callbacks which need to be cleaned up earlier than
-  // locals are destroyed, so do this manually
-  evb->runOnDestruction([evb]() { detach(evb); });
-
-  auto local = singleton.try_get();
-  if (!local) {
-    throw std::runtime_error("EventBaseLocal is already destructed");
-  }
-  if (try_get(evb)) {
-    throw std::runtime_error(
-        "this event base already has a local io_uring attached");
-  }
-  local->emplace(
-      *evb,
-      std::make_unique<IoUringEvent>(evb, std::move(options), use_eventfd));
-}
+    EventBase* evb, IoUringBackend::Options options, bool use_eventfd) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly
 

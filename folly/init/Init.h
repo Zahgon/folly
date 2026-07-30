@@ -41,25 +41,13 @@ class InitOptions {
   // Defaults to all signal in `symbolizer::kAllFatalSignals`
   std::bitset<64> fatal_signals;
 
-  InitOptions& removeFlags(bool remove) {
-    remove_flags = remove;
-    return *this;
-  }
+  InitOptions& removeFlags(bool remove) { __builtin_trap() /* STUB: not implemented */; }
 
-  InitOptions& fatalSignals(unsigned long val) {
-    fatal_signals = val;
-    return *this;
-  }
+  InitOptions& fatalSignals(unsigned long val) { __builtin_trap() /* STUB: not implemented */; }
 
-  InitOptions& useGFlags(bool useGFlags) {
-    use_gflags = useGFlags;
-    return *this;
-  }
+  InitOptions& useGFlags(bool useGFlags) { __builtin_trap() /* STUB: not implemented */; }
 
-  InitOptions& installFatalSignalCallbacks(bool installFatalSignalCallbacks) {
-    install_fatal_signal_callbacks = installFatalSignalCallbacks;
-    return *this;
-  }
+  InitOptions& installFatalSignalCallbacks(bool installFatalSignalCallbacks) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /*
@@ -100,12 +88,8 @@ void unsafe_unscoped_init(int* argc, char*** argv, bool removeFlags = true);
 void unsafe_unscoped_init(int* argc, char*** argv, InitOptions options);
 
 [[deprecated("Use the RAII version Init")]] inline void init(
-    int* argc, char*** argv, bool removeFlags = true) {
-  unsafe_unscoped_init(argc, argv, removeFlags);
-}
+    int* argc, char*** argv, bool removeFlags = true) { __builtin_trap() /* STUB: not implemented */; }
 [[deprecated("Use the RAII version Init")]] inline void init(
-    int* argc, char*** argv, InitOptions options) {
-  unsafe_unscoped_init(argc, argv, std::move(options));
-}
+    int* argc, char*** argv, InitOptions options) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

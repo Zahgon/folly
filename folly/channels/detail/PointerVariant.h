@@ -30,70 +30,44 @@ template <typename FirstType, typename SecondType>
 class PointerVariant {
  public:
   template <typename T>
-  explicit PointerVariant(T* pointer) {
-    set(pointer);
-  }
+  explicit PointerVariant(T* pointer) { __builtin_trap() /* STUB: not implemented */; }
 
   PointerVariant(PointerVariant&& other) noexcept
-      : storage_(std::exchange(other.storage_, 0)) {}
+      : storage_(std::exchange(other.storage_, 0)) { __builtin_trap() /* STUB: not implemented */; }
 
-  PointerVariant& operator=(PointerVariant&& other) noexcept {
-    storage_ = std::exchange(other.storage_, 0);
-    return *this;
-  }
+  PointerVariant& operator=(PointerVariant&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns the zero-based index of the type that is currently held.
    */
-  size_t index() const { return static_cast<size_t>(storage_ & kTypeMask); }
+  size_t index() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns the pointer stored in the PointerVariant, if the type matches the
    * first type. If the stored type does not match the first type, an exception
    * will be thrown.
    */
-  inline FirstType* get(folly::tag_t<FirstType>) const {
-    ensureCorrectType(false /* secondType */);
-    return reinterpret_cast<FirstType*>(storage_ & kPointerMask);
-  }
+  inline FirstType* get(folly::tag_t<FirstType>) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns the pointer stored in the PointerVariant, if the type matches the
    * second type. If the stored type does not match the second type, an
    * exception will be thrown.
    */
-  inline SecondType* get(folly::tag_t<SecondType>) const {
-    ensureCorrectType(true /* secondType */);
-    return reinterpret_cast<SecondType*>(storage_ & kPointerMask);
-  }
+  inline SecondType* get(folly::tag_t<SecondType>) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Store a new pointer of type FirstType in the PointerVariant.
    */
-  void set(FirstType* pointer) {
-    storage_ = reinterpret_cast<intptr_t>(pointer);
-  }
+  void set(FirstType* pointer) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Store a new pointer of type SecondType in the PointerVariant.
    */
-  void set(SecondType* pointer) {
-    storage_ = reinterpret_cast<intptr_t>(pointer) | kTypeMask;
-  }
+  void set(SecondType* pointer) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  void ensureCorrectType(bool secondType) const {
-    if (secondType != !!(storage_ & kTypeMask)) {
-      throw std::runtime_error(
-          fmt::format(
-              "Incorrect type specified. Given: {}, Stored: {}",
-              secondType ? folly::demangle(typeid(SecondType).name())
-                         : folly::demangle(typeid(FirstType).name()),
-              storage_ & kTypeMask
-                  ? folly::demangle(typeid(SecondType).name())
-                  : folly::demangle(typeid(FirstType).name())));
-    }
-  }
+  void ensureCorrectType(bool secondType) const { __builtin_trap() /* STUB: not implemented */; }
 
   static constexpr intptr_t kTypeMask = 1;
   static constexpr intptr_t kPointerMask = ~kTypeMask;

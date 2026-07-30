@@ -26,9 +26,7 @@ namespace folly {
 enum class ordering : std::int8_t { lt = -1, eq = 0, gt = 1 };
 
 template <typename T>
-constexpr ordering to_ordering(T c) {
-  return ordering(int(c < T(0)) * -1 + int(c > T(0)));
-}
+constexpr ordering to_ordering(T c) { return {}; }
 
 namespace detail {
 
@@ -37,9 +35,7 @@ struct cmp_pred : private C {
   using C::C;
 
   template <typename A, typename B>
-  constexpr bool operator()(A&& a, B&& b) const {
-    return ne ^ (C::operator()(static_cast<A&&>(a), static_cast<B&&>(b)) == o);
-  }
+  constexpr bool operator()(A&& a, B&& b) const { return {}; }
 };
 
 } // namespace detail
@@ -112,25 +108,14 @@ class partial_ordering : private detail::partial_ordering_<partial_ordering> {
   using constants::less;
   using constants::unordered;
 
-  explicit constexpr partial_ordering(unordered_tag) noexcept : value_{undef} {}
+  explicit constexpr partial_ordering(unordered_tag) noexcept : value_{undef} { }
   /* implicit */ constexpr partial_ordering(ordering o) noexcept
-      : value_{int8_t(o)} {}
+      : value_{int8_t(o)} { }
 
-  explicit operator ordering() const noexcept(false) {
-    switch (value_) {
-      case undef:
-        throw_exception<std::out_of_range>("unordered");
-      default:
-        return ordering(value_);
-    }
-  }
+  explicit operator ordering() const noexcept(false) { __builtin_trap() /* STUB: not implemented */; }
 
-  friend bool operator==(partial_ordering a, partial_ordering b) noexcept {
-    return a.value_ == b.value_;
-  }
-  friend bool operator!=(partial_ordering a, partial_ordering b) noexcept {
-    return a.value_ != b.value_;
-  }
+  friend bool operator==(partial_ordering a, partial_ordering b) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  friend bool operator!=(partial_ordering a, partial_ordering b) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   static constexpr int8_t undef = 2;

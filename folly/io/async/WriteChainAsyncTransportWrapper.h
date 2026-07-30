@@ -35,19 +35,13 @@ class WriteChainAsyncTransportWrapper
       AsyncTransport::WriteCallback* callback,
       const void* buf,
       size_t bytes,
-      folly::WriteFlags flags = folly::WriteFlags::NONE) override {
-    auto ioBuf = folly::IOBuf::wrapBuffer(buf, bytes);
-    writeChain(callback, std::move(ioBuf), flags);
-  }
+      folly::WriteFlags flags = folly::WriteFlags::NONE) override { __builtin_trap() /* STUB: not implemented */; }
 
   void writev(
       AsyncTransport::WriteCallback* callback,
       const iovec* vec,
       size_t count,
-      folly::WriteFlags flags = folly::WriteFlags::NONE) override {
-    auto writeBuffer = folly::IOBuf::wrapIov(vec, count);
-    writeChain(callback, std::move(writeBuffer), flags);
-  }
+      folly::WriteFlags flags = folly::WriteFlags::NONE) override { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * It only makes sense to use this class if you override writeChain, so force

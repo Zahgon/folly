@@ -28,28 +28,14 @@ namespace detail {
 
 namespace {
 
-constexpr std::uint8_t selectInByte(std::size_t i, std::size_t j) {
-  auto r = std::uint8_t(0);
-  while (j--) {
-    auto const s = folly::constexpr_find_first_set(i);
-    r += s;
-    i >>= s;
-  }
-  return i == 0 ? 8 : r + folly::constexpr_find_first_set(i) - 1;
-}
+constexpr std::uint8_t selectInByte(std::size_t i, std::size_t j) { return {}; }
 
 template <std::size_t... I, std::size_t J>
 constexpr auto makeSelectInByteNestedArray(
-    std::index_sequence<I...>, index_constant<J>) {
-  return std::array<std::uint8_t, sizeof...(I)>{{selectInByte(I, J)...}};
-}
+    std::index_sequence<I...>, index_constant<J>) { return {}; }
 
 template <typename Is, std::size_t... J>
-constexpr auto makeSelectInByteArray(Is is, std::index_sequence<J...>) {
-  using inner = std::array<std::uint8_t, Is::size()>;
-  using outer = std::array<inner, sizeof...(J)>;
-  return outer{{makeSelectInByteNestedArray(is, index_constant<J>{})...}};
-}
+constexpr auto makeSelectInByteArray(Is is, std::index_sequence<J...>) { return {}; }
 
 } // namespace
 

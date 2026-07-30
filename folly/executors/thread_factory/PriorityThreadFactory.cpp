@@ -48,6 +48,6 @@ PriorityThreadFactory::PriorityThreadFactory(
           }
         };
         message(LOG(WARNING));
-      }) {}
+      }) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

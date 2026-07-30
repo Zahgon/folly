@@ -56,23 +56,7 @@ template <typename T>
 void bridgeFibers(
     folly::Function<T()>&& function,
     folly::Function<void(folly::Try<T>&&, PyObject*)> callback,
-    PyObject* userData) {
-  auto* fiberManager = getFiberManager();
-  // We are handing over a pointer to a python object to c++ and need
-  // to make sure it isn't removed by python in that time.
-  Py_IncRef(userData);
-  auto guard = folly::makeGuard([=] { Py_DecRef(userData); });
-  fiberManager->addTask(
-      [function = std::move(function),
-       callback = std::move(callback),
-       userData,
-       guard = std::move(guard)]() mutable {
-        // This will run from inside the gil, called by the asyncio add_reader
-        auto res = folly::makeTryWith([&] { return function(); });
-        callback(std::move(res), userData);
-        // guard goes out of scope here, and its stored function is called
-      });
-}
+    PyObject* userData) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace python
 } // namespace folly

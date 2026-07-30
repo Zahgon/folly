@@ -44,16 +44,7 @@ using std_range_value_t = typename std::iterator_traits<decltype(std::begin(
 // If we don't require this, we might silently get different semantics from
 // standard algorithms.
 template <typename From, typename To>
-constexpr bool convertible_with_no_loss() {
-  if (sizeof(From) > sizeof(To)) {
-    return false;
-  }
-  if (std::is_signed_v<From>) {
-    return std::is_signed_v<To>;
-  }
-
-  return std::is_unsigned_v<To> || sizeof(From) < sizeof(To);
-}
+constexpr bool convertible_with_no_loss() { return {}; }
 
 // All the requirements to call contains(haystack, needle);
 //  * both are simd friendly (contiguous range, primitive types)
@@ -61,18 +52,7 @@ constexpr bool convertible_with_no_loss() {
 //  * needle can be converted to the value_type of haystack and
 //    the result of equality comparison will be the same.
 template <typename R, typename T>
-constexpr bool contains_haystack_needle_test() {
-  if constexpr (!std::is_invocable_v<AsSimdFriendlyUintFn, R>) {
-    return false;
-  } else if constexpr (!has_integral_simd_friendly_equivalent_scalar_v<T>) {
-    return false;
-  } else {
-    using simd_haystack_value =
-        simd_friendly_equivalent_scalar_t<std_range_value_t<R>>;
-    using simd_needle = simd_friendly_equivalent_scalar_t<T>;
-    return convertible_with_no_loss<simd_needle, simd_haystack_value>();
-  }
-}
+constexpr bool contains_haystack_needle_test() { return {}; }
 
 } // namespace detail
 
@@ -92,25 +72,7 @@ struct contains_fn {
       typename T,
       typename =
           std::enable_if_t<detail::contains_haystack_needle_test<R, T>()>>
-  FOLLY_ERASE bool operator()(R&& r, T x) const {
-    auto castR = detail::asSimdFriendlyUint(std::span(r));
-    using value_type = detail::std_range_value_t<decltype(castR)>;
-
-    auto castX = static_cast<value_type>(detail::asSimdFriendlyUint(x));
-
-    if constexpr (std::is_same_v<value_type, std::uint8_t>) {
-      return detail::containsU8(castR, castX);
-    } else if constexpr (std::is_same_v<value_type, std::uint16_t>) {
-      return detail::containsU16(castR, castX);
-    } else if constexpr (std::is_same_v<value_type, std::uint32_t>) {
-      return detail::containsU32(castR, castX);
-    } else {
-      static_assert(
-          std::is_same_v<value_type, std::uint64_t>,
-          "internal error, unknown type");
-      return detail::containsU64(castR, castX);
-    }
-  }
+  FOLLY_ERASE bool operator()(R&& r, T x) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 inline constexpr contains_fn contains;

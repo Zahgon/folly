@@ -97,7 +97,7 @@ class EventHandler {
    *         always unregistered, even if it was already registered prior to
    *         this call to registerHandler().
    */
-  bool registerHandler(uint16_t events) { return registerImpl(events, false); }
+  bool registerHandler(uint16_t events) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Unregister the handler, if it is registered.
@@ -107,7 +107,7 @@ class EventHandler {
   /**
    * Returns true if the handler is currently registered.
    */
-  bool isHandlerRegistered() const { return event_.isEventRegistered(); }
+  bool isHandlerRegistered() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Attach the handler to a EventBase.
@@ -150,9 +150,7 @@ class EventHandler {
   /**
    * Return the set of events that we're currently registered for.
    */
-  uint16_t getRegisteredEvents() const {
-    return (isHandlerRegistered()) ? (uint16_t)(event_.eb_ev_events()) : 0u;
-  }
+  uint16_t getRegisteredEvents() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Register the handler as an internal event.
@@ -168,9 +166,7 @@ class EventHandler {
    * EventBase code.  This API is not guaranteed to remain stable or portable
    * in the future.
    */
-  bool registerInternalHandler(uint16_t events) {
-    return registerImpl(events, true);
-  }
+  bool registerInternalHandler(uint16_t events) { __builtin_trap() /* STUB: not implemented */; }
 
   bool isPending() const;
 
@@ -183,12 +179,12 @@ class EventHandler {
    * on the EventHandler may reset this flag.
    * This can be useful to avoid read calls with eventfds.
    */
-  bool setEdgeTriggered() { return event_.setEdgeTriggered(); }
+  bool setEdgeTriggered() { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Make an event active.
    */
-  bool activateEvent(int res) { return event_.eb_event_active(res); }
+  bool activateEvent(int res) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   bool registerImpl(uint16_t events, bool internal);

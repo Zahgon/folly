@@ -31,10 +31,10 @@ namespace channels {
 namespace detail {
 
 struct CloseResult {
-  CloseResult() {}
+  CloseResult() { __builtin_trap() /* STUB: not implemented */; }
 
   explicit CloseResult(exception_wrapper _exception)
-      : exception(std::move(_exception)) {}
+      : exception(std::move(_exception)) { __builtin_trap() /* STUB: not implemented */; }
 
   std::optional<exception_wrapper> exception;
 };
@@ -46,39 +46,12 @@ enum class ChannelState {
 };
 
 template <typename TSender>
-ChannelState getSenderState(TSender* sender) {
-  if (sender == nullptr) {
-    return ChannelState::CancellationProcessed;
-  } else if (sender->isSenderClosed()) {
-    return ChannelState::CancellationTriggered;
-  } else {
-    return ChannelState::Active;
-  }
-}
+ChannelState getSenderState(TSender* sender) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename TReceiver>
-ChannelState getReceiverState(TReceiver* receiver) {
-  if (receiver == nullptr) {
-    return ChannelState::CancellationProcessed;
-  } else if (receiver->isReceiverCancelled()) {
-    return ChannelState::CancellationTriggered;
-  } else {
-    return ChannelState::Active;
-  }
-}
+ChannelState getReceiverState(TReceiver* receiver) { __builtin_trap() /* STUB: not implemented */; }
 
-inline std::ostream& operator<<(std::ostream& os, ChannelState state) {
-  switch (state) {
-    case ChannelState::Active:
-      return os << "Active";
-    case ChannelState::CancellationTriggered:
-      return os << "CancellationTriggered";
-    case ChannelState::CancellationProcessed:
-      return os << "CancellationProcessed";
-    default:
-      return os << "Should never be hit";
-  }
-}
+inline std::ostream& operator<<(std::ostream& os, ChannelState state) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * A cancellation callback that wraps an existing channel callback. When the
@@ -95,99 +68,26 @@ class SenderCancellationCallback : public IChannelCallback {
       : sender_(sender),
         executor_(std::move(executor)),
         channelCallback_(channelCallback),
-        callbackToFire_(folly::coro::makePromiseContract<CallbackToFire>()) {
-    if (channelCallback_ == nullptr) {
-      // The sender was already canceled runOperationWithSenderCancellation was
-      // even called. This means the cancelled callback already was fired, so
-      // we will not set the callback to fire here.
-      cancelSource_.requestCancellation();
-      return;
-    }
-    CHECK(sender_);
-    if (!sender_->senderWait(this)) {
-      // The sender was cancelled after runOperationWithSenderCancellation was
-      // called, but before we had a chance to start the operation. This means
-      // that the cancelled callback was never called. We will therefore set it
-      // to fire here, when the operation is complete.
-      cancelSource_.requestCancellation();
-      callbackToFire_.first.setValue(CallbackToFire::Consume);
-    }
-  }
+        callbackToFire_(folly::coro::makePromiseContract<CallbackToFire>()) { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::coro::Task<void> onTaskCompleted() {
-    if (!channelCallback_) {
-      co_return;
-    }
-    auto callbackToFire = std::optional<CallbackToFire>();
-    bool promiseSet = false;
-    if (callbackToFire_.second.isReady()) {
-      // The callback was fired.
-      promiseSet = true;
-      callbackToFire = co_await std::move(callbackToFire_.second);
-    } else {
-      // The callback has not yet been fired.
-      if (!sender_->cancelSenderWait()) {
-        // The sender has been cancelled, but the callback has not been called
-        // yet. Wait for the callback to be called.
-        promiseSet = true;
-        callbackToFire = co_await std::move(callbackToFire_.second);
-      } else if (!sender_->senderWait(channelCallback_)) {
-        // The sender was cancelled between the call to cancelSenderWait and
-        // the call to senderWait. This means that the cancelled callback was
-        // never called. We will therefore set it to fire here.
-        callbackToFire = CallbackToFire::Consume;
-      }
-    }
-    if (!promiseSet) {
-      // Set a default value here, so we don't need to waste time constructing a
-      // broken promise exception when the promise is destructed. This value
-      // will not be read.
-      callbackToFire_.first.setValue(CallbackToFire::Consume);
-    }
-    if (callbackToFire.has_value()) {
-      switch (callbackToFire.value()) {
-        case CallbackToFire::Consume:
-          channelCallback_->consume(sender_.get());
-          co_return;
-        case CallbackToFire::Canceled:
-          channelCallback_->canceled(sender_.get());
-          co_return;
-      }
-    }
-    // The sender has not yet been cancelled, and we are now back in the state
-    // where the sender is waiting on the user-provided callback. We are done.
-  }
+  folly::coro::Task<void> onTaskCompleted() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns a cancellation token that will trigger when the sender
    */
-  folly::CancellationToken getCancellationToken() {
-    return cancelSource_.getToken();
-  }
+  folly::CancellationToken getCancellationToken() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Requests cancellation, and triggers the consume function on the callback
    * if the callback was not previously triggered.
    */
-  void consume(ChannelBridgeBase*) override {
-    cancelSource_.requestCancellation();
-    executor_->add([this]() {
-      CHECK(!callbackToFire_.first.isFulfilled());
-      callbackToFire_.first.setValue(CallbackToFire::Consume);
-    });
-  }
+  void consume(ChannelBridgeBase*) override { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Requests cancellation, and triggers the canceled function on the callback
    * if the callback was not previously triggered.
    */
-  void canceled(ChannelBridgeBase*) override {
-    cancelSource_.requestCancellation();
-    executor_->add([this]() {
-      CHECK(!callbackToFire_.first.isFulfilled());
-      callbackToFire_.first.setValue(CallbackToFire::Canceled);
-    });
-  }
+  void canceled(ChannelBridgeBase*) override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   enum class CallbackToFire { Consume, Canceled };
@@ -250,37 +150,7 @@ void runOperationWithSenderCancellation(
     bool alreadyStartedWaiting,
     IChannelCallback* channelCallbackToRestore,
     folly::coro::Task<void> operation,
-    std::unique_ptr<RateLimiter::Token> token) noexcept {
-  if (alreadyStartedWaiting && (!sender || !sender->cancelSenderWait())) {
-    // The output receiver was cancelled before starting this operation
-    // (indicating that the channel callback already ran).
-    channelCallbackToRestore = nullptr;
-  }
-  co_withExecutor(
-      executor,
-      folly::coro::co_invoke(
-          [&sender,
-           executor,
-           channelCallbackToRestore,
-           token = std::move(token),
-           operation =
-               std::move(operation)]() mutable -> folly::coro::Task<void> {
-            auto senderCancellationCallback = SenderCancellationCallback(
-                sender, executor, channelCallbackToRestore);
-            auto result = co_await folly::coro::co_awaitTry(
-                folly::coro::co_withCancellation(
-                    senderCancellationCallback.getCancellationToken(),
-                    std::move(operation)));
-            if (result.hasException()) {
-              LOG(FATAL) << fmt::format(
-                  "Unexpected exception when running coroutine operation with "
-                  "sender cancellation: {}",
-                  result.exception().what());
-            }
-            co_await senderCancellationCallback.onTaskCompleted();
-          }))
-      .start();
-}
+    std::unique_ptr<RateLimiter::Token> token) noexcept { __builtin_trap() /* STUB: not implemented */; }
 } // namespace detail
 } // namespace channels
 } // namespace folly

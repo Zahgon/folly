@@ -65,43 +65,18 @@ struct MicroSpinLock {
 
   // Initialize this MSL.  It is unnecessary to call this if you
   // zero-initialize the MicroSpinLock.
-  void init() noexcept { payload()->store(FREE); }
+  void init() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bool try_lock() noexcept {
-    bool ret = xchg(LOCKED) == FREE;
-    annotate_rwlock_try_acquired(
-        this, annotate_rwlock_level::wrlock, ret, __FILE__, __LINE__);
-    return ret;
-  }
+  bool try_lock() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void lock() noexcept {
-    detail::Sleeper sleeper;
-    while (xchg(LOCKED) != FREE) {
-      do {
-        sleeper.wait();
-      } while (payload()->load(std::memory_order_relaxed) == LOCKED);
-    }
-    assert(payload()->load() == LOCKED);
-    annotate_rwlock_acquired(
-        this, annotate_rwlock_level::wrlock, __FILE__, __LINE__);
-  }
+  void lock() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void unlock() noexcept {
-    assert(payload()->load() == LOCKED);
-    annotate_rwlock_released(
-        this, annotate_rwlock_level::wrlock, __FILE__, __LINE__);
-    payload()->store(FREE, std::memory_order_release);
-  }
+  void unlock() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  std::atomic<uint8_t>* payload() noexcept {
-    return reinterpret_cast<std::atomic<uint8_t>*>(&this->lock_);
-  }
+  std::atomic<uint8_t>* payload() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  uint8_t xchg(uint8_t newVal) noexcept {
-    return std::atomic_exchange_explicit(
-        payload(), newVal, std::memory_order_acq_rel);
-  }
+  uint8_t xchg(uint8_t newVal) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 static_assert(
     std::is_standard_layout<MicroSpinLock>::value &&
@@ -118,15 +93,15 @@ static_assert(
 
 template <class T, size_t N>
 struct alignas(max_align_v) SpinLockArray {
-  T& operator[](size_t i) noexcept { return data_[i].lock; }
+  T& operator[](size_t i) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  const T& operator[](size_t i) const noexcept { return data_[i].lock; }
+  const T& operator[](size_t i) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  constexpr size_t size() const noexcept { return N; }
+  constexpr size_t size() const noexcept { return {}; }
 
  private:
   struct PaddedSpinLock {
-    PaddedSpinLock() : lock() {}
+    PaddedSpinLock() : lock() { __builtin_trap() /* STUB: not implemented */; }
     T lock;
     char padding[hardware_destructive_interference_size - sizeof(T)];
   };

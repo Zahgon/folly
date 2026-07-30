@@ -79,10 +79,7 @@ struct ok_one_ {
   // instantiation of the function and, therefore, to force the
   // evaluation of she static-assert
   template <typename T>
-  static auto test(...) {
-    static_assert(pass_v<T>, "must be complete, cv-void, or unbounded-array");
-    return;
-  }
+  static auto test(...) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename T>
   using apply = decltype(test<T>(0));
@@ -395,16 +392,7 @@ struct invoke_first_match : private Invoker... {
   template <size_t Idx>
   using at = type_pack_element_t<Idx, Invoker...>;
   template <size_t... Idx, typename... A>
-  static constexpr size_t first_(std::index_sequence<Idx...>, tag_t<A...>) {
-    constexpr std::array<bool, sizeof...(Idx) + 1> r = {
-        {is_invocable_v<at<Idx> const&, A...>..., false}};
-    for (size_t i = 0; i < sizeof...(Invoker); ++i) {
-      if (r[i]) {
-        return i;
-      }
-    }
-    return sizeof...(Invoker);
-  }
+  static constexpr size_t first_(std::index_sequence<Idx...>, tag_t<A...>) { return {}; }
   template <typename... A>
   static constexpr size_t first = first_(iseq{}, tag<A...>);
 
@@ -412,9 +400,7 @@ struct invoke_first_match : private Invoker... {
   template <typename... A, typename Inv = at<first<A...>>>
   FOLLY_ERASE constexpr auto operator()(A&&... a) const
       noexcept(is_nothrow_invocable_v<Inv const&, A...>)
-          -> invoke_result_t<Inv const&, A...> {
-    return static_cast<Inv const&>(*this)(static_cast<A&&>(a)...);
-  }
+          -> invoke_result_t<Inv const&, A...> { return {}; }
 };
 
 } // namespace folly
@@ -634,7 +620,7 @@ struct invoke_member_wrapper_fn : private F {
   template <typename G, typename = decltype(F(FOLLY_DECLVAL(G&&)))>
   constexpr explicit invoke_member_wrapper_fn(G&& f) noexcept(
       noexcept(F(static_cast<G&&>(f))))
-      : F(static_cast<G&&>(f)) {}
+      : F(static_cast<G&&>(f)) { }
   using F::operator();
 };
 template <typename F>
@@ -777,9 +763,7 @@ struct tag_invoke_fn {
   constexpr auto operator()(Tag tag, Args&&... args) const noexcept(noexcept(
       tag_invoke(static_cast<Tag&&>(tag), static_cast<Args&&>(args)...)))
       -> decltype(tag_invoke(
-          static_cast<Tag&&>(tag), static_cast<Args&&>(args)...)) {
-    return tag_invoke(static_cast<Tag&&>(tag), static_cast<Args&&>(args)...);
-  }
+          static_cast<Tag&&>(tag), static_cast<Args&&>(args)...)) { return {}; }
 };
 
 // Manually implement the traits here rather than defining them in terms of

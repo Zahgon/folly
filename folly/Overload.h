@@ -62,7 +62,7 @@ struct FunctionClassType<Return (*)(
   using Ptr = Return (*)(Args...) FOLLY_DETAIL_NOEXCEPT_SPECIFICATION;
   struct type {
     /* implicit */ constexpr type(Ptr function) noexcept
-        : function_(function) {}
+        : function_(function) { }
     constexpr auto operator()(Args... args) const
         FOLLY_DETAIL_NOEXCEPT_SPECIFICATION->Return {
       return function_(std::forward<Args>(args)...);
@@ -88,7 +88,7 @@ struct FunctionClassType<Return (Self::*)(
   using Ptr = Return (Self::*)(Args...) FOLLY_DETAIL_NOEXCEPT_SPECIFICATION;
   struct type {
     /* implicit */ constexpr type(Ptr memberPointer) noexcept
-        : memberPointer_(memberPointer) {}
+        : memberPointer_(memberPointer) { }
     constexpr auto operator()(Self& self, Args... args) const
         FOLLY_DETAIL_NOEXCEPT_SPECIFICATION->Return {
       return (self.*memberPointer_)(std::forward<Args>(args)...);
@@ -113,7 +113,7 @@ struct FunctionClassType<Return (Self::*)(
       Return (Self::*)(Args...) const FOLLY_DETAIL_NOEXCEPT_SPECIFICATION;
   struct type {
     /* implicit */ constexpr type(Ptr memberPointer) noexcept
-        : memberPointer_(memberPointer) {}
+        : memberPointer_(memberPointer) { }
     constexpr auto operator()(const Self& self, Args... args) const
         FOLLY_DETAIL_NOEXCEPT_SPECIFICATION->Return {
       return (self.*memberPointer_)(std::forward<Args>(args)...);
@@ -133,7 +133,7 @@ struct FunctionClassType<
   using Ptr = Return (Self::*)(Args...) & FOLLY_DETAIL_NOEXCEPT_SPECIFICATION;
   struct type {
     /* implicit */ constexpr type(Ptr memberPointer) noexcept
-        : memberPointer_(memberPointer) {}
+        : memberPointer_(memberPointer) { }
     constexpr auto operator()(Self& self, Args&&... args) const
         FOLLY_DETAIL_NOEXCEPT_SPECIFICATION->Return {
       return (self.*memberPointer_)(std::forward<Args>(args)...);
@@ -154,7 +154,7 @@ struct FunctionClassType<
       Return (Self::*)(Args...) const& FOLLY_DETAIL_NOEXCEPT_SPECIFICATION;
   struct type {
     /* implicit */ constexpr type(Ptr memberPointer) noexcept
-        : memberPointer_(memberPointer) {}
+        : memberPointer_(memberPointer) { }
     constexpr auto operator()(const Self& self, Args... args) const
         FOLLY_DETAIL_NOEXCEPT_SPECIFICATION->Return {
       return (self.*memberPointer_)(std::forward<Args>(args)...);
@@ -174,7 +174,7 @@ struct FunctionClassType<
   using Ptr = Return (Self::*)(Args...) && FOLLY_DETAIL_NOEXCEPT_SPECIFICATION;
   struct type {
     /* implicit */ constexpr type(Ptr memberPointer) noexcept
-        : memberPointer_(memberPointer) {}
+        : memberPointer_(memberPointer) { }
     constexpr auto operator()(Self&& self, Args... args) const
         FOLLY_DETAIL_NOEXCEPT_SPECIFICATION->Return {
       return (std::move(self).*memberPointer_)(std::forward<Args>(args)...);
@@ -195,7 +195,7 @@ struct FunctionClassType<
       Return (Self::*)(Args...) const&& FOLLY_DETAIL_NOEXCEPT_SPECIFICATION;
   struct type {
     /* implicit */ constexpr type(Ptr memberPointer) noexcept
-        : memberPointer_(memberPointer) {}
+        : memberPointer_(memberPointer) { }
     constexpr auto operator()(const Self&& self, Args... args) const
         FOLLY_DETAIL_NOEXCEPT_SPECIFICATION->Return {
       return (std::move(self).*memberPointer_)(std::forward<Args>(args)...);
@@ -211,19 +211,11 @@ struct FunctionClassType<T Self::*> {
   using Ptr = T Self::*;
   struct type {
     /* implicit */ constexpr type(Ptr memberPointer) noexcept
-        : memberPointer_(memberPointer) {}
-    constexpr auto operator()(Self& self) const noexcept -> T& {
-      return self.*memberPointer_;
-    }
-    constexpr auto operator()(const Self& self) const noexcept -> const T& {
-      return self.*memberPointer_;
-    }
-    constexpr auto operator()(Self&& self) const noexcept -> T&& {
-      return std::move(self).*memberPointer_;
-    }
-    constexpr auto operator()(const Self&& self) const noexcept -> const T&& {
-      return std::move(self).*memberPointer_;
-    }
+        : memberPointer_(memberPointer) { }
+    constexpr auto operator()(Self& self) const noexcept -> T& { return {}; }
+    constexpr auto operator()(const Self& self) const noexcept -> const T& { return {}; }
+    constexpr auto operator()(Self&& self) const noexcept -> T&& { return {}; }
+    constexpr auto operator()(const Self&& self) const noexcept -> const T&& { return {}; }
 
    private:
     Ptr memberPointer_;
@@ -239,7 +231,7 @@ struct Overload {};
 template <typename Case, typename... Cases>
 struct Overload<Case, Cases...> : Overload<Cases...>, Case {
   explicit constexpr Overload(Case c, Cases... cs)
-      : Overload<Cases...>(std::move(cs)...), Case(std::move(c)) {}
+      : Overload<Cases...>(std::move(cs)...), Case(std::move(c)) { }
 
   using Case::operator();
   using Overload<Cases...>::operator();
@@ -247,7 +239,7 @@ struct Overload<Case, Cases...> : Overload<Cases...>, Case {
 
 template <typename Case>
 struct Overload<Case> : Case {
-  explicit constexpr Overload(Case c) : Case(std::move(c)) {}
+  explicit constexpr Overload(Case c) : Case(std::move(c)) { }
 
   using Case::operator();
 };
@@ -264,11 +256,7 @@ struct Overload<Case> : Case {
  * supported).
  */
 template <typename... Cases>
-constexpr decltype(auto) overload(Cases&&... cases) {
-  return detail::Overload<typename detail::FunctionClassType<
-      typename std::decay<Cases>::type>::type...>{
-      std::forward<Cases>(cases)...};
-}
+constexpr decltype(auto) overload(Cases&&... cases) { }
 
 namespace overload_detail {
 FOLLY_CREATE_MEMBER_INVOKER(valueless_by_exception, valueless_by_exception);
@@ -289,37 +277,9 @@ FOLLY_POP_WARNING
  * (e.g. `boost::variant`, `folly::DiscriminatedPtr`).
  */
 template <typename Variant, typename... Cases>
-decltype(auto) variant_match(Variant&& variant, Cases&&... cases) {
-  using invoker = std::conditional_t<
-      folly::Conjunction<
-          is_invocable<overload_detail::valueless_by_exception, Variant>,
-          is_invocable<
-              overload_detail::visit,
-              decltype(overload(std::forward<Cases>(cases)...)),
-              Variant>>::value,
-      overload_detail::visit,
-      overload_detail::apply_visitor>;
-  return invoker{}(
-      overload(std::forward<Cases>(cases)...), std::forward<Variant>(variant));
-}
+decltype(auto) variant_match(Variant&& variant, Cases&&... cases) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename R, typename Variant, typename... Cases>
-R variant_match(Variant&& variant, Cases&&... cases) {
-  auto f = [&](auto&& v) -> R {
-    if constexpr (std::is_void<R>::value) {
-      overload(std::forward<Cases>(cases)...)(std::forward<decltype(v)>(v));
-    } else {
-      return overload(std::forward<Cases>(cases)...)(
-          std::forward<decltype(v)>(v));
-    }
-  };
-  using invoker = std::conditional_t<
-      folly::Conjunction<
-          is_invocable<overload_detail::valueless_by_exception, Variant>,
-          is_invocable<overload_detail::visit, decltype(f), Variant>>::value,
-      overload_detail::visit,
-      overload_detail::apply_visitor>;
-  return invoker{}(f, std::forward<Variant>(variant));
-}
+R variant_match(Variant&& variant, Cases&&... cases) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

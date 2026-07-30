@@ -29,16 +29,12 @@ namespace folly {
 namespace {
 
 ThrottledLifoSem::Options throttledLifoSemOptions(
-    std::chrono::nanoseconds wakeUpInterval) {
-  ThrottledLifoSem::Options opts;
-  opts.wakeUpInterval = wakeUpInterval;
-  return opts;
-}
+    std::chrono::nanoseconds wakeUpInterval) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
 struct MuxIOThreadPoolExecutor::EvbState {
-  EvbState() : evb(evbOptions()) {}
+  EvbState() : evb(evbOptions()) { __builtin_trap() /* STUB: not implemented */; }
 
   EventBase evb;
   std::unique_ptr<EventBasePoller::Handle> handle;
@@ -46,16 +42,7 @@ struct MuxIOThreadPoolExecutor::EvbState {
   alignas(cacheline_align_v) std::atomic<size_t> pendingTasks = 0;
 
  private:
-  static const EventBase::Options& evbOptions() {
-#if FOLLY_HAS_EPOLL
-    static const auto options = EventBase::Options{}.setBackendFactory([] {
-      return std::make_unique<EpollBackend>(EpollBackend::Options{});
-    });
-    return options;
-#else
-    throw std::invalid_argument("EpollBackend not supported");
-#endif
-  }
+  static const EventBase::Options& evbOptions() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 MuxIOThreadPoolExecutor::MuxIOThreadPoolExecutor(
@@ -69,219 +56,43 @@ MuxIOThreadPoolExecutor::MuxIOThreadPoolExecutor(
       numEventBases_(
           options_.numEventBases == 0 ? numThreads : options_.numEventBases),
       eventBaseManager_(ebm),
-      readyQueueSem_(throttledLifoSemOptions(options.wakeUpInterval)) {
-  setNumThreads(numThreads);
+      readyQueueSem_(throttledLifoSemOptions(options.wakeUpInterval)) { __builtin_trap() /* STUB: not implemented */; }
 
-  fdGroup_ = EventBasePoller::get().makeFdGroup(
-      [this](Range<EventBasePoller::Handle**> readyHandles) noexcept {
-        for (auto* handle : readyHandles) {
-          readyQueue_.enqueue(handle);
-        }
-        readyQueueSem_.post(readyHandles.size());
-      });
+MuxIOThreadPoolExecutor::~MuxIOThreadPoolExecutor() { __builtin_trap() /* STUB: not implemented */; }
 
-  evbStates_.reserve(numEventBases_);
-  Latch allEvbsRunning(numEventBases_);
-  for (size_t i = 0; i < numEventBases_; ++i) {
-    auto& evbState = evbStates_.emplace_back(std::make_unique<EvbState>());
-    evbState->evb.setStrictLoopThread();
-    evbState->evb.runInEventBaseThread([&] { allEvbsRunning.count_down(); });
-    // Keep the loop running until shutdown.
-    keepAlives_.emplace_back(&evbState->evb);
-    auto fd = evbState->evb.getBackend()->getPollableFd();
-    CHECK_GE(fd, 0);
-    evbState->handle = fdGroup_->add(fd, evbState.get());
-  }
-  allEvbsRunning.wait();
-
-  registerThreadPoolExecutor(this);
-  if (options_.enableThreadIdCollection) {
-    threadIdCollector_ = std::make_unique<ThreadIdWorkerProvider>();
-  }
-}
-
-MuxIOThreadPoolExecutor::~MuxIOThreadPoolExecutor() {
-  deregisterThreadPoolExecutor(this);
-  stop();
-  destroyTaskObservers();
-}
-
-void MuxIOThreadPoolExecutor::add(Func func) {
-  add(std::move(func), std::chrono::milliseconds(0));
-}
+void MuxIOThreadPoolExecutor::add(Func func) { __builtin_trap() /* STUB: not implemented */; }
 
 void MuxIOThreadPoolExecutor::add(
-    Func func, std::chrono::milliseconds expiration, Func expireCallback) {
-  auto& evbState = pickEvbState();
-  auto task = Task(
-      std::move(func),
-      folly::RequestContext::saveContext(),
-      expiration,
-      std::move(expireCallback));
-  registerTaskEnqueue(task);
-  auto wrappedFunc = [this, &evbState, task = std::move(task)]() mutable {
-    const auto& ioThread = *thisThread_;
-    runTask(ioThread, std::move(task));
-    evbState.pendingTasks--;
-  };
+    Func func, std::chrono::milliseconds expiration, Func expireCallback) { __builtin_trap() /* STUB: not implemented */; }
 
-  evbState.pendingTasks++;
-  evbState.evb.runInEventBaseThread(std::move(wrappedFunc));
-}
-
-void MuxIOThreadPoolExecutor::validateNumThreads(size_t numThreads) {
-  if (numThreads == 0 || numThreads > numEventBases_) {
-    throw std::invalid_argument(
-        fmt::format(
-            "Unsupported number of threads: {} (with {} EventBases)",
-            numThreads,
-            numEventBases_));
-  }
-}
+void MuxIOThreadPoolExecutor::validateNumThreads(size_t numThreads) { __builtin_trap() /* STUB: not implemented */; }
 
 std::shared_ptr<ThreadPoolExecutor::Thread>
-MuxIOThreadPoolExecutor::makeThread() {
-  return std::make_shared<IOThread>();
-}
+MuxIOThreadPoolExecutor::makeThread() { __builtin_trap() /* STUB: not implemented */; }
 
-void MuxIOThreadPoolExecutor::threadRun(ThreadPtr thread) {
-  this->threadPoolHook_.registerThread();
+void MuxIOThreadPoolExecutor::threadRun(ThreadPtr thread) { __builtin_trap() /* STUB: not implemented */; }
 
-  const auto& ioThread = *thisThread_ =
-      std::static_pointer_cast<IOThread>(thread);
+MuxIOThreadPoolExecutor::EvbState& MuxIOThreadPoolExecutor::pickEvbState() { __builtin_trap() /* STUB: not implemented */; }
 
-  auto tid = folly::getOSThreadID();
-  if (threadIdCollector_) {
-    threadIdCollector_->addTid(tid);
-  }
-  SCOPE_EXIT {
-    if (threadIdCollector_) {
-      threadIdCollector_->removeTid(tid);
-    }
-  };
-  thread->initBaton.post();
-  thread->readyBaton.wait();
-  if (thread->cancelledBeforeReady) {
-    return;
-  }
+size_t MuxIOThreadPoolExecutor::getPendingTaskCountImpl() const { __builtin_trap() /* STUB: not implemented */; }
 
-  ExecutorBlockingGuard guard{
-      ExecutorBlockingGuard::TrackTag{}, this, getName()};
+void MuxIOThreadPoolExecutor::addObserver(std::shared_ptr<Observer> o) { __builtin_trap() /* STUB: not implemented */; }
 
-  while (true) {
-    readyQueueSem_.wait(WaitOptions{}.spin_max(options_.idleSpinMax));
-    auto handle = readyQueue_.dequeue();
-    if (handle == nullptr) {
-      break;
-    }
-    auto* evbState = handle->getUserData<EvbState>();
-    auto* evb = &evbState->evb;
+void MuxIOThreadPoolExecutor::maybeUnregisterEventBases(Observer* o) { __builtin_trap() /* STUB: not implemented */; }
 
-    ioThread->curEvbState = evbState;
-    eventBaseManager_->setEventBase(evb, false);
-
-    auto status = evb->loopWithSuspension();
-    CHECK(status != EventBase::LoopStatus::kError);
-
-    eventBaseManager_->clearEventBase();
-    ioThread->curEvbState = nullptr;
-
-    handle->handoff(status == EventBase::LoopStatus::kDone);
-  }
-
-  std::unique_lock w{threadListLock_};
-  for (auto& o : observers_) {
-    o->threadStopped(thread.get());
-  }
-  threadList_.remove(thread);
-  stoppedThreads_.add(std::move(thread));
-}
-
-MuxIOThreadPoolExecutor::EvbState& MuxIOThreadPoolExecutor::pickEvbState() {
-  if (auto ioThread = thisThread_.get_existing()) {
-    return *(*ioThread)->curEvbState;
-  }
-
-  return *evbStates_[nextEvb_++ % evbStates_.size()];
-}
-
-size_t MuxIOThreadPoolExecutor::getPendingTaskCountImpl() const {
-  size_t ret = 0;
-  for (const auto& evbState : evbStates_) {
-    ret += evbState->pendingTasks.load();
-  }
-  return ret;
-}
-
-void MuxIOThreadPoolExecutor::addObserver(std::shared_ptr<Observer> o) {
-  if (auto ioObserver = dynamic_cast<IOObserver*>(o.get())) {
-    // All EventBases are created at construction time.
-    for (const auto& evbState : evbStates_) {
-      ioObserver->registerEventBase(evbState->evb);
-    }
-  }
-  ThreadPoolExecutor::addObserver(std::move(o));
-}
-
-void MuxIOThreadPoolExecutor::maybeUnregisterEventBases(Observer* o) {
-  if (auto ioObserver = dynamic_cast<IOObserver*>(o)) {
-    for (const auto& evbState : evbStates_) {
-      ioObserver->unregisterEventBase(evbState->evb);
-    }
-  }
-}
-
-void MuxIOThreadPoolExecutor::removeObserver(std::shared_ptr<Observer> o) {
-  maybeUnregisterEventBases(o.get());
-  ThreadPoolExecutor::addObserver(std::move(o));
-}
+void MuxIOThreadPoolExecutor::removeObserver(std::shared_ptr<Observer> o) { __builtin_trap() /* STUB: not implemented */; }
 
 std::vector<folly::Executor::KeepAlive<folly::EventBase>>
-MuxIOThreadPoolExecutor::getAllEventBases() {
-  return keepAlives_;
-}
+MuxIOThreadPoolExecutor::getAllEventBases() { __builtin_trap() /* STUB: not implemented */; }
 
-folly::EventBaseManager* MuxIOThreadPoolExecutor::getEventBaseManager() {
-  return eventBaseManager_;
-}
+folly::EventBaseManager* MuxIOThreadPoolExecutor::getEventBaseManager() { __builtin_trap() /* STUB: not implemented */; }
 
-EventBase* MuxIOThreadPoolExecutor::getEventBase() {
-  return &pickEvbState().evb;
-}
+EventBase* MuxIOThreadPoolExecutor::getEventBase() { __builtin_trap() /* STUB: not implemented */; }
 
-void MuxIOThreadPoolExecutor::stopThreads(size_t n) {
-  for (size_t i = 0; i < n; i++) {
-    readyQueue_.enqueue(nullptr); // Poison.
-  }
-  readyQueueSem_.post(n);
-}
+void MuxIOThreadPoolExecutor::stopThreads(size_t n) { __builtin_trap() /* STUB: not implemented */; }
 
-void MuxIOThreadPoolExecutor::stop() {
-  join();
-}
+void MuxIOThreadPoolExecutor::stop() { __builtin_trap() /* STUB: not implemented */; }
 
-void MuxIOThreadPoolExecutor::join() {
-  if (!joinKeepAliveOnce()) {
-    return; // Already called.
-  }
-
-  {
-    std::shared_lock lock{threadListLock_};
-    for (const auto& o : observers_) {
-      maybeUnregisterEventBases(o.get());
-    }
-  }
-
-  for (auto&& [i, evbState] : folly::enumerate(evbStates_)) {
-    // Release the keepalive so the loop can complete and the handle be
-    // reclaimed.
-    keepAlives_[i].reset();
-    fdGroup_->reclaim(std::move(evbState->handle));
-  }
-  fdGroup_.reset();
-  evbStates_.clear();
-
-  stopAndJoinAllThreads(/* isJoin */ true);
-}
+void MuxIOThreadPoolExecutor::join() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

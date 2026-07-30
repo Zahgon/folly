@@ -39,42 +39,26 @@ class AsyncPipeReader
   using UniquePtr = folly::DelayedDestructionUniquePtr<AsyncPipeReader>;
 
   static UniquePtr newReader(
-      folly::EventBase* eventBase, NetworkSocket pipeFd) {
-    return UniquePtr(new AsyncPipeReader(eventBase, pipeFd));
-  }
+      folly::EventBase* eventBase, NetworkSocket pipeFd) { __builtin_trap() /* STUB: not implemented */; }
 
   AsyncPipeReader(folly::EventBase* eventBase, NetworkSocket pipeFd)
-      : EventHandler(eventBase, pipeFd), fd_(pipeFd) {}
+      : EventHandler(eventBase, pipeFd), fd_(pipeFd) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set the read callback and automatically install/uninstall the handler
    * for events.
    */
-  void setReadCB(AsyncReader::ReadCallback* callback) override {
-    if (callback == readCallback_) {
-      return;
-    }
-    readCallback_ = callback;
-    if (readCallback_ && !isHandlerRegistered()) {
-      registerHandler(EventHandler::READ | EventHandler::PERSIST);
-    } else if (!readCallback_ && isHandlerRegistered()) {
-      unregisterHandler();
-    }
-  }
+  void setReadCB(AsyncReader::ReadCallback* callback) override { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the read callback
    */
-  AsyncReader::ReadCallback* getReadCallback() const override {
-    return readCallback_;
-  }
+  AsyncReader::ReadCallback* getReadCallback() const override { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set a special hook to close the socket (otherwise, will call close())
    */
-  void setCloseCallback(std::function<void(NetworkSocket)> closeCb) {
-    closeCb_ = closeCb;
-  }
+  void setCloseCallback(std::function<void(NetworkSocket)> closeCb) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   ~AsyncPipeReader() override;
@@ -99,12 +83,10 @@ class AsyncPipeWriter
   using UniquePtr = folly::DelayedDestructionUniquePtr<AsyncPipeWriter>;
 
   static UniquePtr newWriter(
-      folly::EventBase* eventBase, NetworkSocket pipeFd) {
-    return UniquePtr(new AsyncPipeWriter(eventBase, pipeFd));
-  }
+      folly::EventBase* eventBase, NetworkSocket pipeFd) { __builtin_trap() /* STUB: not implemented */; }
 
   AsyncPipeWriter(folly::EventBase* eventBase, NetworkSocket pipeFd)
-      : EventHandler(eventBase, pipeFd), fd_(pipeFd) {}
+      : EventHandler(eventBase, pipeFd), fd_(pipeFd) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Asynchronously write the given iobuf to this pipe, and invoke the callback
@@ -117,14 +99,12 @@ class AsyncPipeWriter
   /**
    * Set a special hook to close the socket (otherwise, will call close())
    */
-  void setCloseCallback(std::function<void(NetworkSocket)> closeCb) {
-    closeCb_ = closeCb;
-  }
+  void setCloseCallback(std::function<void(NetworkSocket)> closeCb) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns true if the pipe is closed
    */
-  bool closed() const { return (fd_ == NetworkSocket() || closeOnEmpty_); }
+  bool closed() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Notify the pipe to close as soon as all pending writes complete
@@ -140,23 +120,19 @@ class AsyncPipeWriter
    * Return true if there are currently writes pending (eg: the pipe is blocked
    * for writing)
    */
-  bool hasPendingWrites() const { return !queue_.empty(); }
+  bool hasPendingWrites() const { __builtin_trap() /* STUB: not implemented */; }
 
   // AsyncWriter methods
   void write(
       folly::AsyncWriter::WriteCallback* callback,
       const void* buf,
       size_t bytes,
-      WriteFlags flags = WriteFlags::NONE) override {
-    writeChain(callback, IOBuf::wrapBuffer(buf, bytes), flags);
-  }
+      WriteFlags flags = WriteFlags::NONE) override { __builtin_trap() /* STUB: not implemented */; }
   void writev(
       folly::AsyncWriter::WriteCallback*,
       const iovec*,
       size_t,
-      WriteFlags = WriteFlags::NONE) override {
-    throw std::runtime_error("writev is not supported. Please use writeChain.");
-  }
+      WriteFlags = WriteFlags::NONE) override { __builtin_trap() /* STUB: not implemented */; }
   void writeChain(
       folly::AsyncWriter::WriteCallback* callback,
       std::unique_ptr<folly::IOBuf>&& buf,
@@ -172,7 +148,7 @@ class AsyncPipeWriter
   bool closeOnEmpty_{false};
   std::function<void(NetworkSocket)> closeCb_;
 
-  ~AsyncPipeWriter() override { closeNow(); }
+  ~AsyncPipeWriter() override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace folly

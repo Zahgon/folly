@@ -25,28 +25,13 @@
 namespace folly {
 
 ImmediateFileWriter::ImmediateFileWriter(StringPiece path)
-    : file_{path.str(), O_WRONLY | O_APPEND | O_CREAT | O_CLOEXEC} {}
+    : file_{path.str(), O_WRONLY | O_APPEND | O_CREAT | O_CLOEXEC} { __builtin_trap() /* STUB: not implemented */; }
 
 ImmediateFileWriter::ImmediateFileWriter(folly::File&& file)
-    : file_{std::move(file)} {}
+    : file_{std::move(file)} { __builtin_trap() /* STUB: not implemented */; }
 
 void ImmediateFileWriter::writeMessage(
-    StringPiece buffer, uint32_t /* flags */) {
-  // Write the data.
-  // We are doing direct file descriptor writes here, so there is no buffering
-  // of log message data.  Each message is immediately written to the output.
-  auto ret = folly::writeFull(file_.fd(), buffer.data(), buffer.size());
-  if (ret < 0) {
-    int errnum = errno;
-    LoggerDB::internalWarning(
-        __FILE__,
-        __LINE__,
-        "error writing to log file ",
-        file_.fd(),
-        ": ",
-        errnoStr(errnum));
-  }
-}
+    StringPiece buffer, uint32_t /* flags */) { __builtin_trap() /* STUB: not implemented */; }
 
-void ImmediateFileWriter::flush() {}
+void ImmediateFileWriter::flush() { __builtin_trap() /* STUB: not implemented */; }
 } // namespace folly

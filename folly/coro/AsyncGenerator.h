@@ -237,53 +237,32 @@ class [[nodiscard]] AsyncGenerator {
   using pointer = std::add_pointer_t<Reference>;
 
  public:
-  AsyncGenerator() noexcept : coro_() {}
+  AsyncGenerator() noexcept : coro_() { __builtin_trap() /* STUB: not implemented */; }
 
   AsyncGenerator(AsyncGenerator&& other) noexcept
-      : coro_(std::exchange(other.coro_, {})) {}
+      : coro_(std::exchange(other.coro_, {})) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~AsyncGenerator() {
-    if (coro_) {
-      if constexpr (RequiresCleanup) {
-        LOG(FATAL) << "cleanup() hasn't been called!";
-      }
-
-      coro_.destroy();
-    }
-  }
+  ~AsyncGenerator() { __builtin_trap() /* STUB: not implemented */; }
 
   class CleanupSemiAwaitable;
 
   class [[nodiscard]] CleanupAwaitable {
    public:
     struct Awaiter {
-      bool await_ready() noexcept { return !scopeExit_; }
+      bool await_ready() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
       template <typename Promise>
       FOLLY_NOINLINE auto await_suspend(
-          coroutine_handle<Promise> continuation) noexcept {
-        asyncFrame_.setReturnAddress();
-        scopeExit_.promise().setContext(
-            continuation, &asyncFrame_, executor_.get_alias());
-        if constexpr (detail::promiseHasAsyncFrame_v<Promise>) {
-          folly::pushAsyncStackFrameCallerCallee(
-              continuation.promise().getAsyncFrame(), asyncFrame_);
-          return scopeExit_;
-        } else {
-          folly::resumeCoroutineWithNewAsyncStackRoot(scopeExit_);
-        }
-      }
+          coroutine_handle<Promise> continuation) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-      void await_resume() noexcept {}
+      void await_resume() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
       coroutine_handle<detail::ScopeExitTaskPromiseBase> scopeExit_;
       folly::Executor::KeepAlive<> executor_;
       folly::AsyncStackFrame asyncFrame_;
     };
 
-    Awaiter operator co_await() && noexcept {
-      return Awaiter{scopeExit_, std::move(executor_), {}};
-    }
+    Awaiter operator co_await() && noexcept { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     friend CleanupSemiAwaitable;
@@ -291,12 +270,10 @@ class [[nodiscard]] AsyncGenerator {
     CleanupAwaitable(
         coroutine_handle<detail::ScopeExitTaskPromiseBase> scopeExit,
         folly::Executor::KeepAlive<> executor) noexcept
-        : scopeExit_{scopeExit}, executor_{std::move(executor)} {}
+        : scopeExit_{scopeExit}, executor_{std::move(executor)} { __builtin_trap() /* STUB: not implemented */; }
 
     friend CleanupAwaitable tag_invoke(
-        cpo_t<co_withAsyncStack>, CleanupAwaitable awaitable) noexcept {
-      return std::move(awaitable);
-    }
+        cpo_t<co_withAsyncStack>, CleanupAwaitable awaitable) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     coroutine_handle<detail::ScopeExitTaskPromiseBase> scopeExit_;
     folly::Executor::KeepAlive<> executor_;
@@ -304,9 +281,7 @@ class [[nodiscard]] AsyncGenerator {
 
   class [[nodiscard]] CleanupSemiAwaitable {
    public:
-    CleanupAwaitable viaIfAsync(Executor::KeepAlive<> executor) noexcept {
-      return CleanupAwaitable{scopeExit_, std::move(executor)};
-    }
+    CleanupAwaitable viaIfAsync(Executor::KeepAlive<> executor) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     template <safe_alias>
     using folly_private_safe_alias_t = safe_alias_constant<safe_alias::unsafe>;
@@ -316,117 +291,57 @@ class [[nodiscard]] AsyncGenerator {
 
     explicit CleanupSemiAwaitable(
         coroutine_handle<detail::ScopeExitTaskPromiseBase> scopeExit) noexcept
-        : scopeExit_{scopeExit} {}
+        : scopeExit_{scopeExit} { __builtin_trap() /* STUB: not implemented */; }
 
     coroutine_handle<detail::ScopeExitTaskPromiseBase> scopeExit_;
   };
 
-  CleanupSemiAwaitable cleanup() && {
-    static_assert(RequiresCleanup);
-    if (coro_) {
-      SCOPE_EXIT {
-        std::exchange(coro_, {}).destroy();
-      };
-      return CleanupSemiAwaitable{coro_.promise().scopeExit_};
-    } else {
-      return CleanupSemiAwaitable{{}};
-    }
-  }
+  CleanupSemiAwaitable cleanup() && { __builtin_trap() /* STUB: not implemented */; }
 
-  AsyncGenerator& operator=(AsyncGenerator&& other) noexcept {
-    auto oldCoro = std::exchange(coro_, std::exchange(other.coro_, {}));
-    if (oldCoro) {
-      CHECK(!RequiresCleanup) << "cleanup() hasn't been called!";
-      oldCoro.destroy();
-    }
-    return *this;
-  }
+  AsyncGenerator& operator=(AsyncGenerator&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void swap(AsyncGenerator& other) noexcept { std::swap(coro_, other.coro_); }
+  void swap(AsyncGenerator& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   class NextAwaitable;
   class NextSemiAwaitable;
 
   class NextResult {
    public:
-    NextResult() noexcept : hasValue_(false) {}
+    NextResult() noexcept : hasValue_(false) { __builtin_trap() /* STUB: not implemented */; }
 
-    NextResult(NextResult&& other) noexcept : hasValue_(other.hasValue_) {
-      if (hasValue_) {
-        value_.construct(std::move(other.value_).get());
-      }
-    }
+    NextResult(NextResult&& other) noexcept : hasValue_(other.hasValue_) { __builtin_trap() /* STUB: not implemented */; }
 
-    ~NextResult() {
-      if (hasValue_) {
-        value_.destruct();
-      }
-    }
+    ~NextResult() { __builtin_trap() /* STUB: not implemented */; }
 
-    NextResult& operator=(NextResult&& other) {
-      if (&other != this) {
-        if (has_value()) {
-          hasValue_ = false;
-          value_.destruct();
-        }
+    NextResult& operator=(NextResult&& other) { __builtin_trap() /* STUB: not implemented */; }
 
-        if (other.has_value()) {
-          value_.construct(std::move(other.value_).get());
-          hasValue_ = true;
-        }
-      }
-      return *this;
-    }
+    bool has_value() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    bool has_value() const noexcept { return hasValue_; }
+    explicit operator bool() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    explicit operator bool() const noexcept { return has_value(); }
+    decltype(auto) value() & { __builtin_trap() /* STUB: not implemented */; }
 
-    decltype(auto) value() & {
-      DCHECK(has_value());
-      return value_.get();
-    }
+    decltype(auto) value() && { __builtin_trap() /* STUB: not implemented */; }
 
-    decltype(auto) value() && {
-      DCHECK(has_value());
-      return std::move(value_).get();
-    }
+    decltype(auto) value() const& { __builtin_trap() /* STUB: not implemented */; }
 
-    decltype(auto) value() const& {
-      DCHECK(has_value());
-      return value_.get();
-    }
+    decltype(auto) value() const&& { __builtin_trap() /* STUB: not implemented */; }
 
-    decltype(auto) value() const&& {
-      DCHECK(has_value());
-      return std::move(value_).get();
-    }
+    decltype(auto) operator*() & { __builtin_trap() /* STUB: not implemented */; }
 
-    decltype(auto) operator*() & { return value(); }
+    decltype(auto) operator*() && { __builtin_trap() /* STUB: not implemented */; }
 
-    decltype(auto) operator*() && { return std::move(*this).value(); }
+    decltype(auto) operator*() const& { __builtin_trap() /* STUB: not implemented */; }
 
-    decltype(auto) operator*() const& { return value(); }
+    decltype(auto) operator*() const&& { __builtin_trap() /* STUB: not implemented */; }
 
-    decltype(auto) operator*() const&& { return std::move(*this).value(); }
+    decltype(auto) operator->() { __builtin_trap() /* STUB: not implemented */; }
 
-    decltype(auto) operator->() {
-      DCHECK(has_value());
-      auto&& x = value_.get();
-      return std::addressof(x);
-    }
-
-    decltype(auto) operator->() const {
-      DCHECK(has_value());
-      auto&& x = value_.get();
-      return std::addressof(x);
-    }
+    decltype(auto) operator->() const { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     friend NextAwaitable;
-    explicit NextResult(handle_t coro) noexcept : hasValue_(true) {
-      value_.construct(coro.promise().getRvalue());
-    }
+    explicit NextResult(handle_t coro) noexcept : hasValue_(true) { __builtin_trap() /* STUB: not implemented */; }
 
     detail::ManualLifetime<Reference> value_;
     bool hasValue_ = false;
@@ -434,79 +349,32 @@ class [[nodiscard]] AsyncGenerator {
 
   class NextAwaitable {
    public:
-    bool await_ready() noexcept { return !coro_; }
+    bool await_ready() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     template <typename Promise>
     FOLLY_NOINLINE auto await_suspend(
-        coroutine_handle<Promise> continuation) noexcept {
-      auto& promise = coro_.promise();
+        coroutine_handle<Promise> continuation) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-      promise.setContinuation(continuation);
-      promise.clearValue();
+    NextResult await_resume() { __builtin_trap() /* STUB: not implemented */; }
 
-      auto& asyncFrame = promise.getAsyncFrame();
-      asyncFrame.setReturnAddress();
-
-      if constexpr (detail::promiseHasAsyncFrame_v<Promise>) {
-        folly::pushAsyncStackFrameCallerCallee(
-            continuation.promise().getAsyncFrame(), asyncFrame);
-        return coro_;
-      } else {
-        folly::resumeCoroutineWithNewAsyncStackRoot(coro_);
-      }
-    }
-
-    NextResult await_resume() {
-      if (!coro_) {
-        return NextResult{};
-      } else if (!coro_.promise().hasValue()) {
-        coro_.promise().throwIfException();
-        return NextResult{};
-      } else {
-        return NextResult{coro_};
-      }
-    }
-
-    folly::Try<NextResult> await_resume_try() noexcept {
-      if (coro_) {
-        if (coro_.promise().hasValue()) {
-          return folly::Try<NextResult>(NextResult{coro_});
-        } else if (coro_.promise().hasException()) {
-          return folly::Try<NextResult>(
-              std::move(coro_.promise().getException()));
-        }
-      }
-      return folly::Try<NextResult>(NextResult{});
-    }
+    folly::Try<NextResult> await_resume_try() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     friend NextSemiAwaitable;
-    explicit NextAwaitable(handle_t coro) noexcept : coro_(coro) {}
+    explicit NextAwaitable(handle_t coro) noexcept : coro_(coro) { __builtin_trap() /* STUB: not implemented */; }
 
     friend NextAwaitable tag_invoke(
-        cpo_t<co_withAsyncStack>, NextAwaitable awaitable) noexcept {
-      return NextAwaitable{awaitable.coro_};
-    }
+        cpo_t<co_withAsyncStack>, NextAwaitable awaitable) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     handle_t coro_;
   };
 
   class NextSemiAwaitable {
    public:
-    NextAwaitable viaIfAsync(Executor::KeepAlive<> executor) noexcept {
-      if (coro_) {
-        coro_.promise().setExecutor(std::move(executor));
-      }
-      return NextAwaitable{coro_};
-    }
+    NextAwaitable viaIfAsync(Executor::KeepAlive<> executor) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     friend NextSemiAwaitable co_withCancellation(
-        CancellationToken cancelToken, NextSemiAwaitable&& awaitable) {
-      if (awaitable.coro_) {
-        awaitable.coro_.promise().setCancellationToken(std::move(cancelToken));
-      }
-      return NextSemiAwaitable{std::exchange(awaitable.coro_, {})};
-    }
+        CancellationToken cancelToken, NextSemiAwaitable&& awaitable) { __builtin_trap() /* STUB: not implemented */; }
 
     template <safe_alias>
     using folly_private_safe_alias_t = safe_alias_constant<safe_alias::unsafe>;
@@ -514,41 +382,22 @@ class [[nodiscard]] AsyncGenerator {
    private:
     friend AsyncGenerator;
 
-    explicit NextSemiAwaitable(handle_t coro) noexcept : coro_(coro) {}
+    explicit NextSemiAwaitable(handle_t coro) noexcept : coro_(coro) { __builtin_trap() /* STUB: not implemented */; }
 
     handle_t coro_;
   };
 
-  NextSemiAwaitable next() noexcept {
-    DCHECK(!coro_ || !coro_.done());
-    return NextSemiAwaitable{coro_};
-  }
+  NextSemiAwaitable next() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename F, typename... A, typename F_, typename... A_>
   friend AsyncGenerator tag_invoke(
-      tag_t<co_invoke_fn>, tag_t<AsyncGenerator, F, A...>, F_ f, A_... a) {
-    if constexpr (RequiresCleanup) {
-      auto&& [fScoped, r] = co_await co_scope_exit(
-          [](auto&&, auto&& gen) { return std::move(gen).cleanup(); },
-          static_cast<F&&>(f),
-          AsyncGenerator{});
-      r = std::invoke(static_cast<F&&>(fScoped), static_cast<A&&>(a)...);
-      while (true) {
-        co_yield co_result(co_await co_awaitTry(r.next()));
-      }
-    } else {
-      auto r = std::invoke(static_cast<F&&>(f), static_cast<A&&>(a)...);
-      while (true) {
-        co_yield co_result(co_await co_awaitTry(r.next()));
-      }
-    }
-  }
+      tag_t<co_invoke_fn>, tag_t<AsyncGenerator, F, A...>, F_ f, A_... a) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   friend promise_type;
 
   explicit AsyncGenerator(coroutine_handle<promise_type> coro) noexcept
-      : coro_(coro) {}
+      : coro_(coro) { __builtin_trap() /* STUB: not implemented */; }
 
   coroutine_handle<promise_type> coro_;
 };
@@ -585,83 +434,37 @@ class AsyncGeneratorPromise final
       public BasePromise<AsyncGeneratorPromiseState> {
   class YieldAwaiter {
    public:
-    bool await_ready() noexcept { return false; }
+    bool await_ready() noexcept { __builtin_trap() /* STUB: not implemented */; }
     coroutine_handle<> await_suspend_promise(
-        AsyncGeneratorPromise& promise) noexcept {
-      // Pop AsyncStackFrame first as clearContext() clears the frame state.
-      folly::popAsyncStackFrameCallee(promise.getAsyncFrame());
-      promise.clearContext();
-      if (promise.hasException()) {
-        auto [handle, frame] =
-            promise.continuation_.getErrorHandle(promise.getException());
-        return handle.getHandle();
-      }
-      return promise.continuation_.getHandle();
-    }
+        AsyncGeneratorPromise& promise) noexcept { __builtin_trap() /* STUB: not implemented */; }
     coroutine_handle<> await_suspend(
-        coroutine_handle<AsyncGeneratorPromise> h) noexcept {
-      return await_suspend_promise(h.promise());
-    }
-    void await_resume() noexcept {}
+        coroutine_handle<AsyncGeneratorPromise> h) noexcept { __builtin_trap() /* STUB: not implemented */; }
+    void await_resume() noexcept { __builtin_trap() /* STUB: not implemented */; }
   };
 
   using State = AsyncGeneratorPromiseState;
-  State state() const { return tailStorage_; }
-  void setState(State s) { tailStorage_ = s; }
+  State state() const { __builtin_trap() /* STUB: not implemented */; }
+  void setState(State s) { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   template <typename... Args>
-  AsyncGeneratorPromise(Args&... args) {
-    setState(State::INVALID);
-    if constexpr (RequiresCleanup) {
-      scheduleAutoCleanupIfNeeded(
-          coroutine_handle<AsyncGeneratorPromise>::from_promise(*this),
-          args...);
-    }
-  }
+  AsyncGeneratorPromise(Args&... args) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~AsyncGeneratorPromise() {
-    switch (state()) {
-      case State::VALUE:
-        folly::coro::detail::deactivate(value_);
-        break;
-      case State::EXCEPTION_WRAPPER:
-        folly::coro::detail::deactivate(exceptionWrapper_);
-        break;
-      case State::DONE:
-      case State::INVALID:
-        break;
-    }
-  }
+  ~AsyncGeneratorPromise() { __builtin_trap() /* STUB: not implemented */; }
 
-  static void* operator new(std::size_t size) {
-    return ::folly_coro_async_malloc(size);
-  }
+  static void* operator new(std::size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
-  static void operator delete(void* ptr, std::size_t size) {
-    ::folly_coro_async_free(ptr, size);
-  }
+  static void operator delete(void* ptr, std::size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
   AsyncGenerator<Reference, Value, RequiresCleanup>
-  get_return_object() noexcept {
-    return AsyncGenerator<Reference, Value, RequiresCleanup>{
-        coroutine_handle<AsyncGeneratorPromise>::from_promise(*this)};
-  }
+  get_return_object() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  suspend_always initial_suspend() noexcept { return {}; }
+  suspend_always initial_suspend() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  YieldAwaiter final_suspend() noexcept {
-    DCHECK(!hasValue());
-    return {};
-  }
+  YieldAwaiter final_suspend() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   YieldAwaiter yield_value(Reference&& value) noexcept(
-      std::is_nothrow_move_constructible<Reference>::value) {
-    DCHECK(state() == State::INVALID);
-    folly::coro::detail::activate(value_, static_cast<Reference&&>(value));
-    setState(State::VALUE);
-    return YieldAwaiter{};
-  }
+      std::is_nothrow_move_constructible<Reference>::value) { __builtin_trap() /* STUB: not implemented */; }
 
   /// In the case where 'Reference' is not actually a reference-type we
   /// allow implicit conversion from the co_yield argument to Reference.
@@ -675,146 +478,58 @@ class AsyncGeneratorPromise final
               std::is_convertible_v<U&&, Reference>,
           int> = 0>
   YieldAwaiter yield_value(U&& value) noexcept(
-      std::is_nothrow_constructible_v<Reference, U>) {
-    DCHECK(state() == State::INVALID);
-    folly::coro::detail::activate(value_, static_cast<U&&>(value));
-    setState(State::VALUE);
-    return {};
-  }
+      std::is_nothrow_constructible_v<Reference, U>) { __builtin_trap() /* STUB: not implemented */; }
 
-  YieldAwaiter yield_value(co_error&& error) noexcept {
-    DCHECK(state() == State::INVALID);
-    folly::coro::detail::activate(
-        exceptionWrapper_, std::move(error.exception()));
-    setState(State::EXCEPTION_WRAPPER);
-    return {};
-  }
+  YieldAwaiter yield_value(co_error&& error) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename ContainerRef>
-  YieldAwaiter yield_value(co_result<Value, ContainerRef> res) {
-    return std::move(res).consumeIntoGenerator(
-        [this](auto&& value) {
-          return this->yield_value(static_cast<decltype(value)&&>(value));
-        },
-        [this](exception_wrapper ex) {
-          return this->yield_value(co_error(std::move(ex)));
-        },
-        [this] {
-          this->return_void();
-          return YieldAwaiter{};
-        });
-  }
+  YieldAwaiter yield_value(co_result<Value, ContainerRef> res) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename ContainerRef>
   YieldAwaiter yield_value(
       co_result<
           typename AsyncGenerator<Reference, Value, RequiresCleanup>::
               NextResult,
-          ContainerRef> res) {
-    return std::move(res).consumeIntoGenerator(
-        [this](auto&& result) {
-          if (result.has_value()) {
-            return this->yield_value(std::move(result.value()));
-          } else {
-            this->return_void();
-            return YieldAwaiter{};
-          }
-        },
-        [this](exception_wrapper ex) {
-          return this->yield_value(co_error(std::move(ex)));
-        },
-        [this] {
-          return this->yield_value(co_error(UsingUninitializedTry{}));
-        });
-  }
+          ContainerRef> res) { __builtin_trap() /* STUB: not implemented */; }
 
   using BasePromise<AsyncGeneratorPromiseState>::await_transform;
 
   variant_awaitable<YieldAwaiter, ready_awaitable<>> await_transform(
-      co_safe_point_t) noexcept {
-    return do_safe_point<YieldAwaiter>(*this);
-  }
+      co_safe_point_t) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void unhandled_exception() noexcept {
-    DCHECK(state() == State::INVALID);
-    folly::coro::detail::activate(exceptionWrapper_, current_exception());
-    setState(State::EXCEPTION_WRAPPER);
-  }
+  void unhandled_exception() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void return_void() noexcept {
-    DCHECK(state() == State::INVALID);
-    setState(State::DONE);
-  }
+  void return_void() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void setExecutor(folly::Executor::KeepAlive<> executor) noexcept {
-    DCHECK(executor);
-    executor_ = std::move(executor);
-  }
+  void setExecutor(folly::Executor::KeepAlive<> executor) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void setContinuation(ExtendedCoroutineHandle continuation) noexcept {
-    continuation_ = continuation;
-  }
+  void setContinuation(ExtendedCoroutineHandle continuation) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bool hasException() const noexcept {
-    return state() == State::EXCEPTION_WRAPPER;
-  }
+  bool hasException() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::exception_wrapper& getException() noexcept {
-    DCHECK(hasException());
-    return exceptionWrapper_.get();
-  }
+  folly::exception_wrapper& getException() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void throwIfException() {
-    if (state() == State::EXCEPTION_WRAPPER) {
-      exceptionWrapper_.get().throw_exception();
-    }
-  }
+  void throwIfException() { __builtin_trap() /* STUB: not implemented */; }
 
-  decltype(auto) getRvalue() noexcept {
-    DCHECK(hasValue());
-    return std::move(value_).get();
-  }
+  decltype(auto) getRvalue() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void clearValue() noexcept {
-    if (hasValue()) {
-      setState(State::INVALID);
-      folly::coro::detail::deactivate(value_);
-    } else {
-      CHECK(state() != State::DONE)
-          << "Using generator after receiving completion.";
-      CHECK(state() != State::EXCEPTION_WRAPPER)
-          << "Using generator after receiving exception.";
-    }
-  }
+  void clearValue() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bool hasValue() const noexcept { return state() == State::VALUE; }
+  bool hasValue() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // Unlike `getErrorHandleUncheckedImpl`, checks the type of `me`.
   static std::optional<ExtendedCoroutineHandle::ErrorHandle> getErrorHandleImpl(
-      AsyncGeneratorPromise& me, exception_wrapper& ex) {
-    return getErrorHandleUncheckedImpl(me, ex);
-  }
+      AsyncGeneratorPromise& me, exception_wrapper& ex) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   friend AsyncGenerator<Reference, Value, RequiresCleanup>;
 
-  void clearContext() noexcept {
-    executor_ = {};
-    cancelToken_ = {};
-    hasCancelTokenOverride_ = false;
-    asyncFrame_.clear();
-  }
+  void clearContext() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   friend coroutine_handle<ScopeExitTaskPromiseBase> tag_invoke(
       cpo_t<co_attachScopeExit>,
       AsyncGeneratorPromise& p,
-      coroutine_handle<ScopeExitTaskPromiseBase> scopeExit) noexcept {
-    static_assert(
-        RequiresCleanup,
-        "Only CleanableAsyncGenerator (AsyncGenerator with RequiresCleanup"
-        " template parameter set to true) supports attaching co_scope_exit");
-    return std::exchange(p.scopeExit_, scopeExit);
-  }
+      coroutine_handle<ScopeExitTaskPromiseBase> scopeExit) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // From the base: continuation_, asyncFrame_, executor_, cancelToken_,
   // hasCancelTokenOverride_, tailStorage_ == state() / setState()
@@ -828,9 +543,7 @@ class AsyncGeneratorPromise final
 
 template <typename Reference, typename Value>
 auto tag_invoke(
-    cpo_t<co_cleanup>, CleanableAsyncGenerator<Reference, Value>&& gen) {
-  return std::move(gen).cleanup();
-}
+    cpo_t<co_cleanup>, CleanableAsyncGenerator<Reference, Value>&& gen) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace coro
 

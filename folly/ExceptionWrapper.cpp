@@ -21,15 +21,8 @@
 namespace folly {
 
 [[noreturn]] void exception_wrapper::onNoExceptionError(
-    char const* const name) {
-  std::ios_base::Init ioinit_; // ensure std::cerr is alive
-  std::cerr << "Cannot use `" << name
-            << "` with an empty folly::exception_wrapper" << std::endl;
-  std::terminate();
-}
+    char const* const name) { __builtin_trap() /* STUB: not implemented */; }
 
-fbstring exceptionStr(exception_wrapper const& ew) {
-  return ew.what();
-}
+fbstring exceptionStr(exception_wrapper const& ew) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

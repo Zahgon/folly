@@ -22,112 +22,39 @@ namespace fibers {
 
 template <typename T>
 TaskIterator<T>::TaskIterator(TaskIterator&& other) noexcept
-    : context_(std::move(other.context_)), id_(other.id_), fm_(other.fm_) {}
+    : context_(std::move(other.context_)), id_(other.id_), fm_(other.fm_) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-inline bool TaskIterator<T>::hasCompleted() const {
-  return context_->tasksConsumed < context_->results.size();
-}
+inline bool TaskIterator<T>::hasCompleted() const { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-inline bool TaskIterator<T>::hasPending() const {
-  return context_.use_count() > 1;
-}
+inline bool TaskIterator<T>::hasPending() const { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-inline bool TaskIterator<T>::hasNext() const {
-  return hasPending() || hasCompleted();
-}
+inline bool TaskIterator<T>::hasNext() const { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-folly::Try<T> TaskIterator<T>::awaitNextResult() {
-  assert(hasCompleted() || hasPending());
-  reserve(1);
-
-  size_t i = context_->tasksConsumed++;
-  id_ = context_->results[i].first;
-  return std::move(context_->results[i].second);
-}
+folly::Try<T> TaskIterator<T>::awaitNextResult() { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-inline T TaskIterator<T>::awaitNext() {
-  return std::move(awaitNextResult().value());
-}
+inline T TaskIterator<T>::awaitNext() { __builtin_trap() /* STUB: not implemented */; }
 
 template <>
-inline void TaskIterator<void>::awaitNext() {
-  awaitNextResult().value();
-}
+inline void TaskIterator<void>::awaitNext() { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-inline void TaskIterator<T>::reserve(size_t n) {
-  size_t tasksReady = context_->results.size() - context_->tasksConsumed;
-
-  // we don't need to do anything if there are already n or more tasks complete
-  // or if we have no tasks left to execute.
-  if (!hasPending() || tasksReady >= n) {
-    return;
-  }
-
-  n -= tasksReady;
-  size_t tasksLeft = context_->totalTasks - context_->results.size();
-  n = std::min(n, tasksLeft);
-
-  await_async([this, n](Promise<void> promise) {
-    context_->tasksToFulfillPromise = n;
-    context_->promise.assign(std::move(promise));
-  });
-}
+inline void TaskIterator<T>::reserve(size_t n) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-inline size_t TaskIterator<T>::getTaskID() const {
-  assert(id_ != static_cast<size_t>(-1));
-  return id_;
-}
+inline size_t TaskIterator<T>::getTaskID() const { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
 template <typename F>
-void TaskIterator<T>::addTask(F&& func) {
-  static_assert(
-      std::is_convertible<invoke_result_t<F>, T>::value,
-      "TaskIterator<T>: T must be convertible from func()'s return type");
-
-  auto taskId = context_->totalTasks++;
-
-  fm_.addTask(
-      [taskId, context = context_, func = std::forward<F>(func)]() mutable {
-        context->results.reserve(context->totalTasks);
-        context->results.emplace_back(
-            taskId, folly::makeTryWith(std::move(func)));
-
-        // Check for awaiting iterator.
-        if (context->promise.hasValue()) {
-          if (--context->tasksToFulfillPromise == 0) {
-            context->promise->setValue();
-            context->promise.clear();
-          }
-        }
-      });
-}
+void TaskIterator<T>::addTask(F&& func) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class InputIterator>
 TaskIterator<
     invoke_result_t<typename std::iterator_traits<InputIterator>::value_type>>
-addTasks(InputIterator first, InputIterator last) {
-  typedef invoke_result_t<
-      typename std::iterator_traits<InputIterator>::value_type>
-      ResultType;
-  typedef TaskIterator<ResultType> IteratorType;
-
-  IteratorType iterator;
-
-  for (; first != last; ++first) {
-    iterator.addTask(std::move(*first));
-  }
-
-  iterator.context_->results.reserve(iterator.context_->totalTasks);
-
-  return iterator;
-}
+addTasks(InputIterator first, InputIterator last) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace fibers
 } // namespace folly

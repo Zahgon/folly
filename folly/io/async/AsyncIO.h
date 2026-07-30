@@ -48,13 +48,13 @@ class AsyncIOOp : public AsyncBaseOp {
 
   void reset(NotificationCallback cb = NotificationCallback()) override;
 
-  AsyncIOOp* getAsyncIOOp() override { return this; }
+  AsyncIOOp* getAsyncIOOp() override { __builtin_trap() /* STUB: not implemented */; }
 
-  IoUringOp* getIoUringOp() override { return nullptr; }
+  IoUringOp* getIoUringOp() override { __builtin_trap() /* STUB: not implemented */; }
 
   void toStream(std::ostream& os) const override;
 
-  const iocb& getIocb() const { return iocb_; }
+  const iocb& getIocb() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   iocb iocb_;

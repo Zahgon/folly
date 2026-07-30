@@ -60,229 +60,81 @@ struct IoUringOptions {
   IoUringOptions& operator=(IoUringOptions&&) = default;
   ~IoUringOptions() = default;
 
-  IoUringOptions& setCapacity(uint32_t v) {
-    capacity = v;
-    return *this;
-  }
+  IoUringOptions& setCapacity(uint32_t v) { __builtin_trap() /* STUB: not implemented */; }
 
-  IoUringOptions& setMinCapacity(uint32_t v) {
-    minCapacity = v;
+  IoUringOptions& setMinCapacity(uint32_t v) { __builtin_trap() /* STUB: not implemented */; }
 
-    return *this;
-  }
+  IoUringOptions& setMaxSubmit(uint32_t v) { __builtin_trap() /* STUB: not implemented */; }
 
-  IoUringOptions& setMaxSubmit(uint32_t v) {
-    maxSubmit = v;
+  IoUringOptions& setSqeSize(int32_t v) { __builtin_trap() /* STUB: not implemented */; }
 
-    return *this;
-  }
+  IoUringOptions& setMaxGet(uint32_t v) { __builtin_trap() /* STUB: not implemented */; }
 
-  IoUringOptions& setSqeSize(int32_t v) {
-    sqeSize = v;
+  IoUringOptions& setUseRegisteredFds(uint32_t v) { __builtin_trap() /* STUB: not implemented */; }
 
-    return *this;
-  }
+  IoUringOptions& setFlags(uint32_t v) { __builtin_trap() /* STUB: not implemented */; }
 
-  IoUringOptions& setMaxGet(uint32_t v) {
-    maxGet = v;
+  IoUringOptions& setSQIdle(std::chrono::milliseconds v) { __builtin_trap() /* STUB: not implemented */; }
 
-    return *this;
-  }
-
-  IoUringOptions& setUseRegisteredFds(uint32_t v) {
-    registeredFds = v;
-    return *this;
-  }
-
-  IoUringOptions& setFlags(uint32_t v) {
-    flags = v;
-
-    return *this;
-  }
-
-  IoUringOptions& setSQIdle(std::chrono::milliseconds v) {
-    sqIdle = v;
-
-    return *this;
-  }
-
-  IoUringOptions& setCQIdle(std::chrono::milliseconds v) {
-    cqIdle = v;
-
-    return *this;
-  }
+  IoUringOptions& setCQIdle(std::chrono::milliseconds v) { __builtin_trap() /* STUB: not implemented */; }
 
   // Set the CPU as preferred for submission queue poll thread.
   //
   // This only has effect if POLL_SQ flag is specified.
   //
   // Can call multiple times to specify multiple CPUs.
-  IoUringOptions& setSQCpu(uint32_t v) {
-    sqCpus.insert(v);
-
-    return *this;
-  }
+  IoUringOptions& setSQCpu(uint32_t v) { __builtin_trap() /* STUB: not implemented */; }
 
   // Set the preferred CPUs for submission queue poll thread(s).
   //
   // This only has effect if POLL_SQ flag is specified.
-  IoUringOptions& setSQCpus(std::set<uint32_t> const& cpus) {
-    sqCpus.insert(cpus.begin(), cpus.end());
+  IoUringOptions& setSQCpus(std::set<uint32_t> const& cpus) { __builtin_trap() /* STUB: not implemented */; }
 
-    return *this;
-  }
+  IoUringOptions& setSQGroupName(const std::string& v) { __builtin_trap() /* STUB: not implemented */; }
 
-  IoUringOptions& setSQGroupName(const std::string& v) {
-    sqGroupName = v;
+  IoUringOptions& setSQGroupNumThreads(uint32_t v) { __builtin_trap() /* STUB: not implemented */; }
 
-    return *this;
-  }
+  IoUringOptions& setInitialProvidedBuffers(uint32_t eachSize, uint32_t count) { __builtin_trap() /* STUB: not implemented */; }
 
-  IoUringOptions& setSQGroupNumThreads(uint32_t v) {
-    sqGroupNumThreads = v;
+  IoUringOptions& setProvidedBufRings(uint32_t v) { __builtin_trap() /* STUB: not implemented */; }
 
-    return *this;
-  }
+  IoUringOptions& setProvidedBufUseBundles(bool v) { __builtin_trap() /* STUB: not implemented */; }
 
-  IoUringOptions& setInitialProvidedBuffers(uint32_t eachSize, uint32_t count) {
-    initialProvidedBuffersCount = count;
-    initialProvidedBuffersEachSize = eachSize;
-    return *this;
-  }
+  IoUringOptions& setRegisterRingFd(bool v) { __builtin_trap() /* STUB: not implemented */; }
 
-  IoUringOptions& setProvidedBufRings(uint32_t v) {
-    if (!folly::isPowTwo(v)) {
-      throw std::runtime_error(
-          folly::to<std::string>(
-              "number of provided buffer rings must be a power of 2"));
-    }
-    providedBufRings = v;
-    return *this;
-  }
+  IoUringOptions& setTaskRunCoop(bool v) { __builtin_trap() /* STUB: not implemented */; }
 
-  IoUringOptions& setProvidedBufUseBundles(bool v) {
-    providedBufUseBundles = v;
+  IoUringOptions& setDeferTaskRun(bool v) { __builtin_trap() /* STUB: not implemented */; }
 
-    return *this;
-  }
+  IoUringOptions& setDisableIoWait(bool v) { __builtin_trap() /* STUB: not implemented */; }
 
-  IoUringOptions& setRegisterRingFd(bool v) {
-    registerRingFd = v;
+  IoUringOptions& setTimeout(std::chrono::microseconds v) { __builtin_trap() /* STUB: not implemented */; }
 
-    return *this;
-  }
+  IoUringOptions& setBatchSize(int v) { __builtin_trap() /* STUB: not implemented */; }
 
-  IoUringOptions& setTaskRunCoop(bool v) {
-    taskRunCoop = v;
+  IoUringOptions& setZeroCopyRx(bool v) { __builtin_trap() /* STUB: not implemented */; }
 
-    return *this;
-  }
+  IoUringOptions& setZeroCopyImport(bool v) { __builtin_trap() /* STUB: not implemented */; }
 
-  IoUringOptions& setDeferTaskRun(bool v) {
-    deferTaskRun = v;
+  IoUringOptions& setZeroCopyRxInterface(std::string v) { __builtin_trap() /* STUB: not implemented */; }
 
-    return *this;
-  }
+  IoUringOptions& setZeroCopyRxQueue(int queueId) { __builtin_trap() /* STUB: not implemented */; }
 
-  IoUringOptions& setDisableIoWait(bool v) {
-    disableIoWait = v;
+  IoUringOptions& setResolveNapiCallback(ResolveNapiIdCallback&& v) { __builtin_trap() /* STUB: not implemented */; }
 
-    return *this;
-  }
+  IoUringOptions& setZcrxSrcPortCallback(SrcPortForQueueIdCallback&& v) { __builtin_trap() /* STUB: not implemented */; }
 
-  IoUringOptions& setTimeout(std::chrono::microseconds v) {
-    timeout = v;
+  IoUringOptions& setZeroCopyRxNumBuffers(int v) { __builtin_trap() /* STUB: not implemented */; }
 
-    return *this;
-  }
+  IoUringOptions& setZeroCopyRxRefillEntries(int v) { __builtin_trap() /* STUB: not implemented */; }
 
-  IoUringOptions& setBatchSize(int v) {
-    batchSize = v;
+  IoUringOptions& setZeroCopyRxBufferSizeHint(uint32_t v) { __builtin_trap() /* STUB: not implemented */; }
 
-    return *this;
-  }
+  IoUringOptions& setEnableIncrementalBuffers(bool v) { __builtin_trap() /* STUB: not implemented */; }
 
-  IoUringOptions& setZeroCopyRx(bool v) {
-    zeroCopyRx = v;
+  IoUringOptions& setNativeAsyncSocketSupport(bool v) { __builtin_trap() /* STUB: not implemented */; }
 
-    return *this;
-  }
-
-  IoUringOptions& setZeroCopyImport(bool v) {
-    zcRxImport = v;
-
-    return *this;
-  }
-
-  IoUringOptions& setZeroCopyRxInterface(std::string v) {
-    zcRxIfname = std::move(v);
-    zcRxIfindex = ::if_nametoindex(zcRxIfname.c_str());
-    if (zcRxIfindex == 0) {
-      throw std::runtime_error(
-          folly::to<std::string>(
-              "invalid network interface name: ",
-              zcRxIfname,
-              ", errno: ",
-              errno));
-    }
-
-    return *this;
-  }
-
-  IoUringOptions& setZeroCopyRxQueue(int queueId) {
-    zcRxQueueId = queueId;
-
-    return *this;
-  }
-
-  IoUringOptions& setResolveNapiCallback(ResolveNapiIdCallback&& v) {
-    resolveNapiId = std::move(v);
-
-    return *this;
-  }
-
-  IoUringOptions& setZcrxSrcPortCallback(SrcPortForQueueIdCallback&& v) {
-    srcPortQueueId = std::move(v);
-
-    return *this;
-  }
-
-  IoUringOptions& setZeroCopyRxNumBuffers(int v) {
-    zcRxNumBuffers = v;
-
-    return *this;
-  }
-
-  IoUringOptions& setZeroCopyRxRefillEntries(int v) {
-    zcRxRefillEntries = v;
-
-    return *this;
-  }
-
-  IoUringOptions& setZeroCopyRxBufferSizeHint(uint32_t v) {
-    zcRxBufferSizeHint = v;
-
-    return *this;
-  }
-
-  IoUringOptions& setEnableIncrementalBuffers(bool v) {
-    enableIncrementalBuffers = v;
-
-    return *this;
-  }
-
-  IoUringOptions& setNativeAsyncSocketSupport(bool v) {
-    nativeAsyncSocketSupport = v;
-
-    return *this;
-  }
-
-  IoUringOptions& setArenaRegion(void* base, size_t size, uint32_t index) {
-    arenaRegion.iov_base = base;
-    arenaRegion.iov_len = size;
-    arenaIndex = index;
-    return *this;
-  }
+  IoUringOptions& setArenaRegion(void* base, size_t size, uint32_t index) { __builtin_trap() /* STUB: not implemented */; }
 
   int32_t sqeSize{-1};
 

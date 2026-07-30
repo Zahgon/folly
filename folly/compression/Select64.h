@@ -66,44 +66,12 @@ extern std::array<std::array<std::uint8_t, 256>, 8> const kSelectInByte;
  * [3] Sebastiano Vigna. MG4J 5.2.1. http://mg4j.di.unimi.it/
  */
 template <class Instructions>
-inline uint64_t select64(uint64_t x, uint64_t k) {
-  DCHECK_LT(k, Instructions::popcount(x));
-
-  constexpr uint64_t kOnesStep4 = 0x1111111111111111ULL;
-  constexpr uint64_t kOnesStep8 = 0x0101010101010101ULL;
-  constexpr uint64_t kMSBsStep8 = 0x80ULL * kOnesStep8;
-
-  auto s = x;
-  s = s - ((s & 0xA * kOnesStep4) >> 1);
-  s = (s & 0x3 * kOnesStep4) + ((s >> 2) & 0x3 * kOnesStep4);
-  s = (s + (s >> 4)) & 0xF * kOnesStep8;
-  uint64_t byteSums = s * kOnesStep8;
-
-  uint64_t kStep8 = k * kOnesStep8;
-  uint64_t geqKStep8 = (((kStep8 | kMSBsStep8) - byteSums) & kMSBsStep8);
-  uint64_t place = Instructions::popcount(geqKStep8) * 8;
-  uint64_t byteRank = k - (((byteSums << 8) >> place) & uint64_t(0xFF));
-  return place + detail::kSelectInByte[byteRank][((x >> place) & 0xFF)];
-}
+inline uint64_t select64(uint64_t x, uint64_t k) { __builtin_trap() /* STUB: not implemented */; }
 
 #if FOLLY_X64 || defined(__i386)
 template <>
 FOLLY_ALWAYS_INLINE uint64_t
-select64<compression::instructions::Haswell>(uint64_t x, uint64_t k) {
-#if defined(__GNUC__)
-  // GCC and Clang won't inline the intrinsics.
-  uint64_t result = uint64_t(1) << k;
-
-  asm("pdep %1, %0, %0\n\t"
-      "tzcnt %0, %0"
-      : "+r"(result)
-      : "r"(x));
-
-  return result;
-#else
-  return _tzcnt_u64(_pdep_u64(1ULL << k, x));
-#endif
-}
+select64<compression::instructions::Haswell>(uint64_t x, uint64_t k) { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
 } // namespace folly

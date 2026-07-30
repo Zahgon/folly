@@ -45,12 +45,10 @@ class SimpleQuantileEstimator {
   void addValue(double value, TimePoint now = ClockT::now());
 
   /// Flush buffered values
-  void flush() { bufferedDigest_.flush(); }
+  void flush() { __builtin_trap() /* STUB: not implemented */; }
 
   // Get point-in-time TDigest
-  TDigest getDigest(TimePoint now = ClockT::now()) {
-    return bufferedDigest_.get(now);
-  }
+  TDigest getDigest(TimePoint now = ClockT::now()) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   detail::BufferedDigest<TDigest, ClockT> bufferedDigest_;
@@ -74,12 +72,10 @@ class SlidingWindowQuantileEstimator {
   void addValue(double value, TimePoint now = ClockT::now());
 
   /// Flush buffered values
-  void flush() { bufferedSlidingWindow_.flush(); }
+  void flush() { __builtin_trap() /* STUB: not implemented */; }
 
   // Get point-in-time TDigest
-  TDigest getDigest(TimePoint now = ClockT::now()) {
-    return TDigest::merge(bufferedSlidingWindow_.get(now));
-  }
+  TDigest getDigest(TimePoint now = ClockT::now()) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   detail::BufferedSlidingWindow<TDigest, ClockT> bufferedSlidingWindow_;
@@ -100,7 +96,7 @@ class MultiSlidingWindowQuantileEstimator {
 
   struct Digests {
     Digests(TDigest at, std::vector<TDigest> ws)
-        : allTime(std::move(at)), windows(std::move(ws)) {}
+        : allTime(std::move(at)), windows(std::move(ws)) { __builtin_trap() /* STUB: not implemented */; }
 
     TDigest allTime;
     std::vector<TDigest> windows;
@@ -119,7 +115,7 @@ class MultiSlidingWindowQuantileEstimator {
   void addValue(double value, TimePoint now = ClockT::now());
 
   /// Flush buffered values
-  void flush() { bufferedMultiSlidingWindow_.flush(); }
+  void flush() { __builtin_trap() /* STUB: not implemented */; }
 
   // Get point-in-time TDigests
   Digests getDigests(TimePoint now = ClockT::now());

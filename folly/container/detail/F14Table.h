@@ -115,17 +115,13 @@ struct F14TableStats {
 
  private:
   template <typename T>
-  static auto computeHelper(T const* m) -> decltype(m->computeStats()) {
-    return m->computeStats();
-  }
+  static auto computeHelper(T const* m) -> decltype(m->computeStats()) { __builtin_trap() /* STUB: not implemented */; }
 
-  static F14TableStats computeHelper(...) { return {}; }
+  static F14TableStats computeHelper(...) { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   template <typename T>
-  static F14TableStats compute(T const& m) {
-    return computeHelper(&m);
-  }
+  static F14TableStats compute(T const& m) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 namespace f14 {
@@ -192,16 +188,7 @@ struct StdNodeReplica {
 
 template <class Container, class Predicate>
 typename Container::size_type erase_if_impl(
-    Container& c, Predicate& predicate) {
-  auto const old_size = c.size();
-  for (auto i = c.begin(), last = c.end(); i != last;) {
-    auto prev = i++;
-    if (predicate(*prev)) {
-      c.erase(prev);
-    }
-  }
-  return old_size - c.size();
-}
+    Container& c, Predicate& predicate) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 } // namespace f14
@@ -219,19 +206,15 @@ class F14HashToken final {
   constexpr F14HashToken() = default;
 
   friend constexpr bool operator==(
-      F14HashToken const& a, F14HashToken const& b) noexcept {
-    return a.hp_.first == b.hp_.first; // processed hash but not tag
-  }
+      F14HashToken const& a, F14HashToken const& b) noexcept { return {}; }
   friend constexpr bool operator!=(
-      F14HashToken const& a, F14HashToken const& b) noexcept {
-    return !(a == b);
-  }
+      F14HashToken const& a, F14HashToken const& b) noexcept { return {}; }
 
  private:
   using HashPair = std::pair<std::size_t, std::size_t>;
 
-  constexpr explicit F14HashToken(HashPair hp) noexcept : hp_(hp) {}
-  constexpr explicit operator HashPair() const noexcept { return hp_; }
+  constexpr explicit F14HashToken(HashPair hp) noexcept : hp_(hp) { }
+  constexpr explicit operator HashPair() const noexcept { return {}; }
 
   HashPair hp_;
 
@@ -245,13 +228,9 @@ class F14HashToken final {
 #else
 class F14HashToken final {
   friend constexpr bool operator==(
-      F14HashToken const&, F14HashToken const&) noexcept {
-    return true;
-  }
+      F14HashToken const&, F14HashToken const&) noexcept { return {}; }
   friend constexpr bool operator!=(
-      F14HashToken const&, F14HashToken const&) noexcept {
-    return false;
-  }
+      F14HashToken const&, F14HashToken const&) noexcept { return {}; }
 };
 #endif
 
@@ -311,105 +290,11 @@ struct ShouldAssume32BitHash<
 #if FOLLY_X64 || FOLLY_AARCH64 || FOLLY_RISCV64 || FOLLY_WASM64
 // 64-bit
 template <typename Hasher, typename Key>
-std::pair<std::size_t, std::size_t> splitHashImpl(std::size_t hash) {
-  static_assert(sizeof(std::size_t) == sizeof(uint64_t));
-  std::size_t tag;
-  if (!IsAvalanchingHasher<Hasher, Key>::value) {
-#if FOLLY_F14_CRC_INTRINSIC_AVAILABLE
-#if FOLLY_SSE_PREREQ(4, 2)
-    // SSE4.2 CRC
-    std::size_t c = _mm_crc32_u64(0, hash);
-    tag = (c >> 24) | 0x80;
-    hash += c;
-#else
-    // CRC is optional on armv8 (-march=armv8-a+crc), standard on armv8.1
-    std::size_t c = __crc32cd(0, hash);
-    tag = (c >> 24) | 0x80;
-    hash += c;
-#endif
-#else
-    // The mixer below is not fully avalanching for all 64 bits of
-    // output, but looks quite good for bits 18..63 and puts plenty
-    // of entropy even lower when considering multiple bits together
-    // (like the tag).  Importantly, when under register pressure it
-    // uses fewer registers, instructions, and immediate constants
-    // than the alternatives, resulting in compact code that is more
-    // easily inlinable.  In one instantiation a modified Murmur mixer
-    // was 48 bytes of assembly (even after using the same multiplicand
-    // for both steps) and this one was 27 bytes, for example.
-    auto const kMul = 0xc4ceb9fe1a85ec53ULL;
-#ifdef _WIN32
-    __int64 signedHi;
-    __int64 signedLo = _mul128(
-        static_cast<__int64>(hash), static_cast<__int64>(kMul), &signedHi);
-    auto hi = static_cast<uint64_t>(signedHi);
-    auto lo = static_cast<uint64_t>(signedLo);
-#else
-    auto hi = static_cast<uint64_t>(
-        (static_cast<unsigned __int128>(hash) * kMul) >> 64);
-    auto lo = hash * kMul;
-#endif
-    hash = hi ^ lo;
-    hash *= kMul;
-    tag = ((hash >> 15) & 0x7f) | 0x80;
-    hash >>= 22;
-#endif
-  } else {
-    // F14 uses the bottom bits of the hash to form the index, so for maps
-    // with less than 16.7 million entries, it's safe to have a 32-bit hash,
-    // and use the bottom 24 bits for the index and leave the top 8 for the
-    // tag.
-    //
-    // | 0x80 sets the top bit in the tag.
-    // We need to avoid 0 tag for a non-empty value.
-    // In some places we also rely on the top bit
-    // being 1 for all non-empty values.
-    if (ShouldAssume32BitHash<Hasher>::value) {
-      tag = ((hash >> 24) | 0x80) & 0xFF;
-      // Explicitly mask off the top 32-bits so that the compiler can
-      // optimize away whatever is populating the top 32-bits, which is likely
-      // just the lower 32-bits duplicated.
-      hash = hash & 0xFFFF'FFFF;
-    } else {
-      tag = (hash >> 56) | 0x80;
-    }
-  }
-  return std::make_pair(hash, tag);
-}
+std::pair<std::size_t, std::size_t> splitHashImpl(std::size_t hash) { __builtin_trap() /* STUB: not implemented */; }
 #else
 // 32-bit
 template <typename Hasher, typename Key>
-std::pair<std::size_t, std::size_t> splitHashImpl(std::size_t hash) {
-  static_assert(sizeof(std::size_t) == sizeof(uint32_t));
-  uint8_t tag;
-  if (!IsAvalanchingHasher<Hasher, Key>::value) {
-#if FOLLY_F14_CRC_INTRINSIC_AVAILABLE
-#if FOLLY_SSE_PREREQ(4, 2)
-    // SSE4.2 CRC
-    auto c = _mm_crc32_u32(0, hash);
-    tag = static_cast<uint8_t>(~(c >> 25));
-    hash += c;
-#else
-    auto c = __crc32cw(0, hash);
-    tag = static_cast<uint8_t>(~(c >> 25));
-    hash += c;
-#endif
-#else
-    // finalizer for 32-bit murmur2
-    hash ^= hash >> 13;
-    hash *= 0x5bd1e995;
-    hash ^= hash >> 15;
-    tag = static_cast<uint8_t>(~(hash >> 25));
-#endif
-  } else {
-    // | 0x80 sets the top bit in the tag.
-    // We need to avoid 0 tag for a non-empty value.
-    // In some places we also rely on the top bit
-    // being 1 for all non-empty values.
-    tag = (hash >> 24) | 0x80;
-  }
-  return std::make_pair(hash, tag);
-}
+std::pair<std::size_t, std::size_t> splitHashImpl(std::size_t hash) { __builtin_trap() /* STUB: not implemented */; }
 #endif
 #endif
 } // namespace detail
@@ -429,38 +314,24 @@ class F14HashedKey final {
   using EnableHeterogeneousCompare =
       std::enable_if_t<EligibleForHeterogeneousCompare<K>::value, T>;
 
-  static constexpr void checkTemplateParamContract() {
-    static_assert(is_constexpr_default_constructible_v<Hasher>);
-    static_assert(is_constexpr_default_constructible_v<KeyEqual>);
-    static_assert(std::is_trivially_copyable_v<Hasher>);
-    static_assert(std::is_trivially_copyable_v<KeyEqual>);
-    static_assert(std::is_empty_v<Hasher>);
-    static_assert(std::is_empty_v<KeyEqual>);
-    // When `Hasher` or `KeyEqual` is not transparent, `F14HashedKey` will
-    // behave like `TKeyType` without any performance effect, it is most likely
-    // not what is expected.
-    static_assert(is_transparent_v<Hasher>);
-    static_assert(is_transparent_v<KeyEqual>);
-  }
+  static constexpr void checkTemplateParamContract() { }
 
  public:
 #if FOLLY_F14_VECTOR_INTRINSICS_AVAILABLE
   template <typename... Args>
   explicit F14HashedKey(Args&&... args)
       : key_(std::forward<Args>(args)...),
-        hash_(f14::detail::splitHashImpl<Hasher, TKeyType>(Hasher{}(key_))) {
-    checkTemplateParamContract();
-  }
+        hash_(f14::detail::splitHashImpl<Hasher, TKeyType>(Hasher{}(key_))) { __builtin_trap() /* STUB: not implemented */; }
 #else
   F14HashedKey() = delete;
 #endif
 
-  const TKeyType& getKey() const { return key_; }
-  const F14HashToken& getHashToken() const { return hash_; }
+  const TKeyType& getKey() const { __builtin_trap() /* STUB: not implemented */; }
+  const F14HashToken& getHashToken() const { __builtin_trap() /* STUB: not implemented */; }
   // We want the conversion to the key to be implicit - the hashed key should
   // seamlessly behave as the key itself.
-  /* implicit */ operator const TKeyType&() const { return key_; }
-  explicit operator const F14HashToken&() const { return hash_; }
+  /* implicit */ operator const TKeyType&() const { __builtin_trap() /* STUB: not implemented */; }
+  explicit operator const F14HashToken&() const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename T>
   using IsRangeConvertible =
@@ -472,48 +343,26 @@ class F14HashedKey final {
           T>::type const*>;
 
   template <typename K = TKeyType, typename Enable = IsRangeConvertible<K>>
-  constexpr explicit operator RangeT<K>() const {
-    return key_;
-  }
+  constexpr explicit operator RangeT<K>() const { return {}; }
 
-  friend bool operator==(const F14HashedKey& a, const F14HashedKey& b) {
-    return KeyEqual{}(a.key_, b.key_);
-  }
-  friend bool operator!=(const F14HashedKey& a, const F14HashedKey& b) {
-    return !(a == b);
-  }
-  friend bool operator==(const F14HashedKey& a, const TKeyType& b) {
-    return KeyEqual{}(a.key_, b);
-  }
-  friend bool operator!=(const F14HashedKey& a, const TKeyType& b) {
-    return !(a == b);
-  }
-  friend bool operator==(const TKeyType& a, const F14HashedKey& b) {
-    return KeyEqual{}(a, b.key_);
-  }
-  friend bool operator!=(const TKeyType& a, const F14HashedKey& b) {
-    return !(a == b);
-  }
+  friend bool operator==(const F14HashedKey& a, const F14HashedKey& b) { __builtin_trap() /* STUB: not implemented */; }
+  friend bool operator!=(const F14HashedKey& a, const F14HashedKey& b) { __builtin_trap() /* STUB: not implemented */; }
+  friend bool operator==(const F14HashedKey& a, const TKeyType& b) { __builtin_trap() /* STUB: not implemented */; }
+  friend bool operator!=(const F14HashedKey& a, const TKeyType& b) { __builtin_trap() /* STUB: not implemented */; }
+  friend bool operator==(const TKeyType& a, const F14HashedKey& b) { __builtin_trap() /* STUB: not implemented */; }
+  friend bool operator!=(const TKeyType& a, const F14HashedKey& b) { __builtin_trap() /* STUB: not implemented */; }
   template <typename K>
   friend EnableHeterogeneousCompare<K, bool> operator==(
-      const F14HashedKey& a, const K& b) {
-    return KeyEqual{}(a.key_, b);
-  }
+      const F14HashedKey& a, const K& b) { __builtin_trap() /* STUB: not implemented */; }
   template <typename K>
   friend EnableHeterogeneousCompare<K, bool> operator!=(
-      const F14HashedKey& a, const K& b) {
-    return !(a == b);
-  }
+      const F14HashedKey& a, const K& b) { __builtin_trap() /* STUB: not implemented */; }
   template <typename K>
   friend EnableHeterogeneousCompare<K, bool> operator==(
-      const K& a, const F14HashedKey& b) {
-    return KeyEqual{}(a, b.key_);
-  }
+      const K& a, const F14HashedKey& b) { __builtin_trap() /* STUB: not implemented */; }
   template <typename K>
   friend EnableHeterogeneousCompare<K, bool> operator!=(
-      const K& a, const F14HashedKey& b) {
-    return !(a == b);
-  }
+      const K& a, const F14HashedKey& b) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   TKeyType key_;
@@ -537,24 +386,7 @@ using Defaulted =
 
 /// Prefetch the first cache line of the object at ptr.
 template <typename T>
-FOLLY_ALWAYS_INLINE static void prefetchAddr(T const* ptr) {
-#ifndef _WIN32
-  FOLLY_PUSH_WARNING
-  FOLLY_GNU_DISABLE_WARNING("-Warray-bounds")
-  /// The argument ptr is permitted to be wild, since wild pointers are allowed
-  /// for prefetching on every architecture. While this behavior is technically
-  /// undefined (forbidden) in C and C++, we need this behavior in order to
-  /// avoid extra cost in the callers. Recent versions of GCC warn when they
-  /// detect uses of pointers which may be wild. So we suppress the warning.
-  __builtin_prefetch(static_cast<void const*>(ptr));
-  FOLLY_POP_WARNING
-#elif FOLLY_NEON
-  __prefetch(static_cast<void const*>(ptr));
-#elif FOLLY_SSE >= 2
-  _mm_prefetch(
-      static_cast<char const*>(static_cast<void const*>(ptr)), _MM_HINT_T0);
-#endif
-}
+FOLLY_ALWAYS_INLINE static void prefetchAddr(T const* ptr) { __builtin_trap() /* STUB: not implemented */; }
 
 #if FOLLY_NEON
 using TagVector = uint8x16_t;
@@ -575,16 +407,7 @@ struct alignas(kRequiredVectorAlignment) F14EmptyTagVector {
   uint8_t marker_{255}; // coincides with outboundOverflowCount_
 };
 
-FOLLY_EXPORT inline F14EmptyTagVector& getF14EmptyTagVector() noexcept {
-  static constexpr F14EmptyTagVector instance;
-  auto const raw = reinterpret_cast<uintptr_t>(&instance);
-  FOLLY_SAFE_DCHECK(
-      (raw % kRequiredVectorAlignment) == 0,
-      raw,
-      " not aligned to ",
-      kRequiredVectorAlignment);
-  return const_cast<F14EmptyTagVector&>(instance);
-}
+FOLLY_EXPORT inline F14EmptyTagVector& getF14EmptyTagVector() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename ItemType>
 struct alignas(constexpr_max(kRequiredVectorAlignment, alignof(ItemType)))
@@ -655,141 +478,59 @@ struct alignas(constexpr_max(kRequiredVectorAlignment, alignof(ItemType)))
   // Navigate between chunks using kChunkStride instead of sizeof(F14Chunk).
  private:
   template <typename ChunkType>
-  static ChunkType* chunkRawAtImpl(ChunkType* base, std::size_t i) {
-    auto* bytePtr = reinterpret_cast<char*>(base);
-    auto offset = static_cast<std::ptrdiff_t>(i) *
-        static_cast<std::ptrdiff_t>(kChunkStride);
-    return reinterpret_cast<ChunkType*>(bytePtr + offset);
-  }
+  static ChunkType* chunkRawAtImpl(ChunkType* base, std::size_t i) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename ChunkType>
-  static ChunkType* chunkRawOffsetImpl(ChunkType* c, std::ptrdiff_t delta) {
-    auto* bytePtr = reinterpret_cast<char*>(c);
-    auto offset = delta * static_cast<std::ptrdiff_t>(kChunkStride);
-    return reinterpret_cast<ChunkType*>(bytePtr + offset);
-  }
+  static ChunkType* chunkRawOffsetImpl(ChunkType* c, std::ptrdiff_t delta) { __builtin_trap() /* STUB: not implemented */; }
 
  public:
-  static F14Chunk* chunkRawAt(F14Chunk* base, std::size_t i) {
-    return chunkRawAtImpl(base, i);
-  }
-  static F14Chunk const* chunkRawAt(F14Chunk const* base, std::size_t i) {
-    return chunkRawAtImpl(base, i);
-  }
+  static F14Chunk* chunkRawAt(F14Chunk* base, std::size_t i) { __builtin_trap() /* STUB: not implemented */; }
+  static F14Chunk const* chunkRawAt(F14Chunk const* base, std::size_t i) { __builtin_trap() /* STUB: not implemented */; }
 
-  static F14Chunk* prevChunkRaw(F14Chunk* c) {
-    return chunkRawOffsetImpl(c, -1);
-  }
-  static F14Chunk const* prevChunkRaw(F14Chunk const* c) {
-    return chunkRawOffsetImpl(c, -1);
-  }
+  static F14Chunk* prevChunkRaw(F14Chunk* c) { __builtin_trap() /* STUB: not implemented */; }
+  static F14Chunk const* prevChunkRaw(F14Chunk const* c) { __builtin_trap() /* STUB: not implemented */; }
 
-  static F14Chunk* nextChunkRaw(F14Chunk* c) {
-    return chunkRawOffsetImpl(c, 1);
-  }
-  static F14Chunk const* nextChunkRaw(F14Chunk const* c) {
-    return chunkRawOffsetImpl(c, 1);
-  }
+  static F14Chunk* nextChunkRaw(F14Chunk* c) { __builtin_trap() /* STUB: not implemented */; }
+  static F14Chunk const* nextChunkRaw(F14Chunk const* c) { __builtin_trap() /* STUB: not implemented */; }
 
   static std::size_t chunkRawIndex(
-      F14Chunk const* base, F14Chunk const* target) {
-    auto const* baseBytes = reinterpret_cast<char const*>(base);
-    auto const* targetBytes = reinterpret_cast<char const*>(target);
-    auto const byteOffset = targetBytes - baseBytes;
-    return static_cast<std::size_t>(byteOffset) / kChunkStride;
-  }
+      F14Chunk const* base, F14Chunk const* target) { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_EXPORT static F14Chunk* getSomeEmptyInstance() noexcept {
-    return reinterpret_cast<F14Chunk*>(&getF14EmptyTagVector());
-  }
+  FOLLY_EXPORT static F14Chunk* getSomeEmptyInstance() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  static bool isEmptyInstance(F14Chunk const* const chunk) noexcept {
-    auto const empty = reinterpret_cast<F14EmptyTagVector const*>(chunk);
-    return empty->marker_ == kOutboundOverflowEmpty;
-  }
+  static bool isEmptyInstance(F14Chunk const* const chunk) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void clear() {
-    // tags_ = {}; control_ = 0; outboundOverflowCount_ = 0;
+  void clear() { __builtin_trap() /* STUB: not implemented */; }
 
-    // gcc < 6 doesn't exploit chunk alignment to generate the optimal
-    // SSE clear from memset.  This is very hot code, so it is worth
-    // handling that case specially.
-    std::memset(&tags_[0], '\0', 16);
-  }
+  void copyOverflowInfoFrom(F14Chunk const& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
-  void copyOverflowInfoFrom(F14Chunk const& rhs) {
-    FOLLY_SAFE_DCHECK(!isEmptyInstance(&rhs));
-    FOLLY_SAFE_DCHECK(hostedOverflowCount() == 0, "");
-    control_ += static_cast<uint8_t>(rhs.control_ & 0xf0);
-    outboundOverflowCount_ = rhs.outboundOverflowCount_;
-  }
-
-  unsigned hostedOverflowCount() const { return control_ >> 4; }
+  unsigned hostedOverflowCount() const { __builtin_trap() /* STUB: not implemented */; }
 
   static constexpr uint8_t kIncrHostedOverflowCount = 0x10;
   static constexpr uint8_t kDecrHostedOverflowCount =
       static_cast<uint8_t>(-0x10);
 
-  void adjustHostedOverflowCount(uint8_t op) { control_ += op; }
+  void adjustHostedOverflowCount(uint8_t op) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool eof() const { return capacityScale(this) != 0; }
+  bool eof() const { __builtin_trap() /* STUB: not implemented */; }
 
-  static std::size_t capacityScale(F14Chunk const* const chunk) {
-    auto const empty = reinterpret_cast<F14EmptyTagVector const*>(chunk);
-    if constexpr (kCapacityScaleBits == 4) {
-      return empty->bytes_[offsetof(F14Chunk, control_)] & 0xf;
-    } else {
-      uint16_t v;
-      std::memcpy(&v, &empty->bytes_[12], 2);
-      return v;
-    }
-  }
+  static std::size_t capacityScale(F14Chunk const* const chunk) { __builtin_trap() /* STUB: not implemented */; }
 
-  void setCapacityScale(std::size_t scale) {
-    FOLLY_SAFE_DCHECK(
-        !isEmptyInstance(this) && scale > 0 &&
-            scale < (std::size_t{1} << kCapacityScaleBits),
-        "");
-    if constexpr (kCapacityScaleBits == 4) {
-      control_ = static_cast<uint8_t>((control_ & ~0xf) | scale);
-    } else {
-      uint16_t v = static_cast<uint16_t>(scale);
-      std::memcpy(&tags_[12], &v, 2);
-    }
-  }
+  void setCapacityScale(std::size_t scale) { __builtin_trap() /* STUB: not implemented */; }
 
-  void markEof(std::size_t scale) {
-    folly::assume(control_ == 0);
-    setCapacityScale(scale);
-  }
+  void markEof(std::size_t scale) { __builtin_trap() /* STUB: not implemented */; }
 
-  unsigned outboundOverflowCount() const { return outboundOverflowCount_; }
+  unsigned outboundOverflowCount() const { __builtin_trap() /* STUB: not implemented */; }
 
-  void incrOutboundOverflowCount() {
-    if (outboundOverflowCount_ != kOutboundOverflowMax) {
-      ++outboundOverflowCount_;
-    }
-  }
+  void incrOutboundOverflowCount() { __builtin_trap() /* STUB: not implemented */; }
 
-  void decrOutboundOverflowCount() {
-    FOLLY_SAFE_DCHECK(outboundOverflowCount_ != 0);
-    if (outboundOverflowCount_ != kOutboundOverflowMax) {
-      --outboundOverflowCount_;
-    }
-  }
+  void decrOutboundOverflowCount() { __builtin_trap() /* STUB: not implemented */; }
 
-  std::size_t tag(std::size_t index) const { return tags_[index]; }
+  std::size_t tag(std::size_t index) const { __builtin_trap() /* STUB: not implemented */; }
 
-  void setTag(std::size_t index, std::size_t tag) {
-    FOLLY_SAFE_DCHECK(!isEmptyInstance(this) && tag >= 0x80 && tag <= 0xff, "");
-    FOLLY_SAFE_CHECK(tags_[index] == 0, "");
-    tags_[index] = static_cast<uint8_t>(tag);
-  }
+  void setTag(std::size_t index, std::size_t tag) { __builtin_trap() /* STUB: not implemented */; }
 
-  void clearTag(std::size_t index) {
-    FOLLY_SAFE_CHECK((tags_[index] & 0x80) != 0, "");
-    tags_[index] = 0;
-  }
+  void clearTag(std::size_t index) { __builtin_trap() /* STUB: not implemented */; }
 
 #if FOLLY_NEON
 
@@ -799,146 +540,54 @@ struct alignas(constexpr_max(kRequiredVectorAlignment, alignof(ItemType)))
 #if FOLLY_ARM_FEATURE_NEON_SVE_BRIDGE
 
   SparseMaskIter tagMatchIter(
-      uint8x16_t needleV, svbool_t inPred, svbool_t& outPred) const {
-    svuint8_t tagV = svld1_u8(inPred, &tags_[0]);
-    // test if any match is found
-    outPred = svmatch_u8(inPred, tagV, svset_neonq_u8(svundef_u8(), needleV));
-    // get info from every byte into the bottom half of every uint16_t
-    // by shifting right 4, then round to get it into a 64-bit vector
-    uint8x8_t maskV = vshrn_n_u16(
-        vreinterpretq_u16_u8(svget_neonq(svdup_n_u8_z(outPred, 17))), 4);
-    uint64_t mask = vreinterpret_u64_u8(maskV)[0];
-    return SparseMaskIter(mask);
-  }
+      uint8x16_t needleV, svbool_t inPred, svbool_t& outPred) const { __builtin_trap() /* STUB: not implemented */; }
 
 #else
 
-  SparseMaskIter tagMatchIter(uint8x16_t needleV) const {
-    uint8x16_t tagV = vld1q_u8(&tags_[0]);
-    auto eqV = vceqq_u8(tagV, needleV);
-    // get info from every byte into the bottom half of every uint16_t
-    // by shifting right 4, then round to get it into a 64-bit vector
-    uint8x8_t maskV = vshrn_n_u16(vreinterpretq_u16_u8(eqV), 4);
-    uint64_t mask = vget_lane_u64(vreinterpret_u64_u8(maskV), 0) & kFullMask;
-    return SparseMaskIter(mask);
-  }
+  SparseMaskIter tagMatchIter(uint8x16_t needleV) const { __builtin_trap() /* STUB: not implemented */; }
 
 #endif
 
-  MaskType occupiedMask() const {
-    uint8x16_t tagV = vld1q_u8(&tags_[0]);
-    // signed shift extends top bit to all bits
-    auto occupiedV =
-        vreinterpretq_u8_s8(vshrq_n_s8(vreinterpretq_s8_u8(tagV), 7));
-    uint8x8_t maskV = vshrn_n_u16(vreinterpretq_u16_u8(occupiedV), 4);
-    return vget_lane_u64(vreinterpret_u64_u8(maskV), 0) & kFullMask;
-  }
+  MaskType occupiedMask() const { __builtin_trap() /* STUB: not implemented */; }
 #elif FOLLY_SSE >= 2
   ////////
   // Tag filtering using SSE2 intrinsics
 
-  TagVector const* tagVector() const {
-    return static_cast<TagVector const*>(static_cast<void const*>(&tags_[0]));
-  }
+  TagVector const* tagVector() const { __builtin_trap() /* STUB: not implemented */; }
 
-  auto tagMatchIter(__m128i needleV) const {
-    auto tagV = _mm_load_si128(tagVector());
+  auto tagMatchIter(__m128i needleV) const { __builtin_trap() /* STUB: not implemented */; }
 
-    auto eqV = _mm_cmpeq_epi8(tagV, needleV);
-    uint32_t mask = _mm_movemask_epi8(eqV);
-    if constexpr (kIsArchAmd64) {
-      return BoundedMaskIter<kCapacity>{mask};
-    } else {
-      return SparseMaskIter{mask & kFullMask};
-    }
-  }
-
-  MaskType occupiedMask() const {
-    auto tagV = _mm_load_si128(tagVector());
-    return _mm_movemask_epi8(tagV) & kFullMask;
-  }
+  MaskType occupiedMask() const { __builtin_trap() /* STUB: not implemented */; }
 #elif FOLLY_HAVE_INT128_T
   ////////
   // Tag filtering using plain C/C++
 
-  SparseMaskIter tagMatchIter(std::size_t needle) const {
-    FOLLY_SAFE_DCHECK(needle >= 0x80 && needle < 0x100, "");
-    auto tagV = static_cast<uint8_t const*>(&tags_[0]);
-    MaskType mask = 0;
-    FOLLY_PRAGMA_UNROLL_N(16)
-    for (auto i = 0u; i < kCapacity; i++) {
-      mask |= ((tagV[i] == static_cast<uint8_t>(needle)) ? 1 : 0) << i;
-    }
-    return SparseMaskIter{mask & kFullMask};
-  }
+  SparseMaskIter tagMatchIter(std::size_t needle) const { __builtin_trap() /* STUB: not implemented */; }
 
-  MaskType occupiedMask() const {
-    auto tagV = static_cast<uint8_t const*>(&tags_[0]);
-    MaskType mask = 0;
-    FOLLY_PRAGMA_UNROLL_N(16)
-    for (auto i = 0u; i < kCapacity; i++) {
-      mask |= ((tagV[i] & 0x80) ? 1 : 0) << i;
-    }
-    return mask & kFullMask;
-  }
+  MaskType occupiedMask() const { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
-  auto occupiedIter() const {
-    if constexpr (kIsArchAArch64) {
-      return SparseMaskIter{this->occupiedMask()};
-    } else {
-      return DenseMaskIter{&tags_[0], this->occupiedMask()};
-    }
-  }
-  MaskRangeIter occupiedRangeIter() const {
-    return MaskRangeIter{this->occupiedMask()};
-  }
+  auto occupiedIter() const { __builtin_trap() /* STUB: not implemented */; }
+  MaskRangeIter occupiedRangeIter() const { __builtin_trap() /* STUB: not implemented */; }
 
-  LastOccupiedInMask lastOccupied() const {
-    return LastOccupiedInMask{this->occupiedMask()};
-  }
+  LastOccupiedInMask lastOccupied() const { __builtin_trap() /* STUB: not implemented */; }
 
-  FirstEmptyInMask firstEmpty() const {
-    return FirstEmptyInMask{this->occupiedMask() ^ kFullMask};
-  }
+  FirstEmptyInMask firstEmpty() const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool occupied(std::size_t index) const {
-    FOLLY_SAFE_DCHECK(tags_[index] == 0 || (tags_[index] & 0x80) != 0, "");
-    return tags_[index] != 0;
-  }
+  bool occupied(std::size_t index) const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Permitted to return a wild pointer, which is allowed for prefetching on
   /// every architecture. This behavior is technically undefined (forbidden) in
   /// C and C++, but we violate the rule in order to avoid extra cost in the
   /// prefetch paths. The wild pointer that may be returned is whatever follows
   /// any empty-instance global in the memory of any DSO.
-  Item* itemAddr(std::size_t i) const {
-    auto const* chunkBytes = reinterpret_cast<unsigned char const*>(this);
-    auto const itemOffset = kItemsOffset + i * sizeof(Item);
-    auto const* itemBytes = chunkBytes + itemOffset;
-    return static_cast<Item*>(
-        const_cast<void*>(static_cast<void const*>(itemBytes)));
-  }
+  Item* itemAddr(std::size_t i) const { __builtin_trap() /* STUB: not implemented */; }
 
-  Item& item(std::size_t i) {
-    FOLLY_SAFE_DCHECK(this->occupied(i), "");
-    compiler_may_unsafely_assume(this != getSomeEmptyInstance());
-    return *std::launder(itemAddr(i));
-  }
+  Item& item(std::size_t i) { __builtin_trap() /* STUB: not implemented */; }
 
-  Item const& citem(std::size_t i) const {
-    FOLLY_SAFE_DCHECK(this->occupied(i), "");
-    return *std::launder(itemAddr(i));
-  }
+  Item const& citem(std::size_t i) const { __builtin_trap() /* STUB: not implemented */; }
 
-  static F14Chunk& owner(Item& item, std::size_t index) {
-    auto rawAddr =
-        static_cast<uint8_t*>(static_cast<void*>(std::addressof(item))) -
-        kItemsOffset - index * sizeof(Item);
-    auto chunkAddr = static_cast<F14Chunk*>(static_cast<void*>(rawAddr));
-    FOLLY_SAFE_DCHECK(std::addressof(item) == chunkAddr->itemAddr(index), "");
-    return *chunkAddr;
-  }
+  static F14Chunk& owner(Item& item, std::size_t index) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 ////////////////
@@ -951,27 +600,17 @@ struct alignas(constexpr_max(kRequiredVectorAlignment, alignof(ItemType)))
 template <typename Ptr>
 class PackedChunkItemPtr {
  public:
-  PackedChunkItemPtr(Ptr p, std::size_t i) noexcept : ptr_{p}, index_{i} {
-    FOLLY_SAFE_DCHECK(ptr_ != nullptr || index_ == 0, "");
-  }
+  PackedChunkItemPtr(Ptr p, std::size_t i) noexcept : ptr_{p}, index_{i} { __builtin_trap() /* STUB: not implemented */; }
 
-  Ptr ptr() const { return ptr_; }
+  Ptr ptr() const { __builtin_trap() /* STUB: not implemented */; }
 
-  std::size_t index() const { return index_; }
+  std::size_t index() const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool operator<(PackedChunkItemPtr const& rhs) const {
-    FOLLY_SAFE_DCHECK(ptr_ != rhs.ptr_ || index_ == rhs.index_, "");
-    return ptr_ < rhs.ptr_;
-  }
+  bool operator<(PackedChunkItemPtr const& rhs) const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool operator==(PackedChunkItemPtr const& rhs) const {
-    FOLLY_SAFE_DCHECK(ptr_ != rhs.ptr_ || index_ == rhs.index_, "");
-    return ptr_ == rhs.ptr_;
-  }
+  bool operator==(PackedChunkItemPtr const& rhs) const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool operator!=(PackedChunkItemPtr const& rhs) const {
-    return !(*this == rhs);
-  }
+  bool operator!=(PackedChunkItemPtr const& rhs) const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   Ptr ptr_;
@@ -1029,9 +668,7 @@ class PackedChunkItemPtr<T*> {
   // is 4-byte aligned kSizeInverse will be either 1 or 3.
 
   // returns pow(x, y) % m
-  static constexpr uintptr_t powerMod(uintptr_t x, uintptr_t y, uintptr_t m) {
-    return y == 0 ? 1 : (x * powerMod(x, y - 1, m)) % m;
-  }
+  static constexpr uintptr_t powerMod(uintptr_t x, uintptr_t y, uintptr_t m) { return {}; }
 
   static constexpr uintptr_t kIndexBits = 4;
   static constexpr uintptr_t kIndexMask = (uintptr_t{1} << kIndexBits) - 1;
@@ -1047,32 +684,15 @@ class PackedChunkItemPtr<T*> {
       powerMod(sizeof(T) >> kAlignBits, kModulus - 1, kModulus);
 
  public:
-  PackedChunkItemPtr(T* p, std::size_t i) noexcept {
-    uintptr_t encoded = i >> (kIndexBits - kAlignBits);
-    assume((encoded & ~kAlignMask) == 0);
-    raw_ = reinterpret_cast<uintptr_t>(p) | encoded;
-    FOLLY_SAFE_DCHECK(p == ptr(), "");
-    FOLLY_SAFE_DCHECK(i == index(), "");
-  }
+  PackedChunkItemPtr(T* p, std::size_t i) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  T* ptr() const { return reinterpret_cast<T*>(raw_ & ~kAlignMask); }
+  T* ptr() const { __builtin_trap() /* STUB: not implemented */; }
 
-  std::size_t index() const {
-    auto encoded = (raw_ & kAlignMask) << (kIndexBits - kAlignBits);
-    auto deduced =
-        ((raw_ >> kAlignBits) * kSizeInverse) & (kIndexMask >> kAlignBits);
-    return encoded | deduced;
-  }
+  std::size_t index() const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool operator<(PackedChunkItemPtr const& rhs) const {
-    return raw_ < rhs.raw_;
-  }
-  bool operator==(PackedChunkItemPtr const& rhs) const {
-    return raw_ == rhs.raw_;
-  }
-  bool operator!=(PackedChunkItemPtr const& rhs) const {
-    return !(*this == rhs);
-  }
+  bool operator<(PackedChunkItemPtr const& rhs) const { __builtin_trap() /* STUB: not implemented */; }
+  bool operator==(PackedChunkItemPtr const& rhs) const { __builtin_trap() /* STUB: not implemented */; }
+  bool operator!=(PackedChunkItemPtr const& rhs) const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   uintptr_t raw_;
@@ -1093,108 +713,40 @@ class F14ItemIter {
 
   //// PUBLIC
 
-  F14ItemIter() noexcept : itemPtr_{nullptr}, index_{0} {}
+  F14ItemIter() noexcept : itemPtr_{nullptr}, index_{0} { __builtin_trap() /* STUB: not implemented */; }
 
   // default copy and move constructors and assignment operators are correct
 
   explicit F14ItemIter(Packed const& packed)
-      : itemPtr_{packed.ptr()}, index_{packed.index()} {}
+      : itemPtr_{packed.ptr()}, index_{packed.index()} { __builtin_trap() /* STUB: not implemented */; }
 
   F14ItemIter(ChunkPtr chunk, std::size_t index)
       : itemPtr_{std::pointer_traits<ItemPtr>::pointer_to(chunk->item(index))},
-        index_{index} {
-    FOLLY_SAFE_DCHECK(index < Chunk::kCapacity, "");
-    assume(
-        std::pointer_traits<ItemPtr>::pointer_to(chunk->item(index)) !=
-        nullptr);
-    assume(itemPtr_ != nullptr);
-  }
+        index_{index} { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE void advanceImpl(bool checkEof, bool likelyDead) {
-    auto c = chunk();
+  FOLLY_ALWAYS_INLINE void advanceImpl(bool checkEof, bool likelyDead) { __builtin_trap() /* STUB: not implemented */; }
 
-    // common case is packed entries
-    while (index_ > 0) {
-      --index_;
-      --itemPtr_;
-      if (FOLLY_LIKELY(c->occupied(index_))) {
-        return;
-      }
-    }
+  void precheckedAdvance() { __builtin_trap() /* STUB: not implemented */; }
 
-    // It's fairly common for an iterator to be advanced and then become
-    // dead, for example in the return value from erase(iter) or in
-    // the last step of a loop.  We'd like to make sure that the entire
-    // advance() method can be eliminated by the compiler's dead code
-    // elimination pass.  To do that it must eliminate the loops, which
-    // requires it to prove that they have no side effects.  It's easy
-    // to show that there are no escaping stores, but at the moment
-    // compilers also consider an infinite loop to be a side effect.
-    // (There are parts of the standard that would allow them to treat
-    // this as undefined behavior, but at the moment they don't exploit
-    // those clauses.)
-    //
-    // The following loop should really be a while loop, which would
-    // save a register, some instructions, and a conditional branch,
-    // but by writing it as a for loop the compiler can prove to itself
-    // that it will eventually terminate.  (No matter that even if the
-    // loop executed in a single cycle it would take about 200 years to
-    // run all 2^64 iterations.)
-    //
-    // https://gcc.gnu.org/bugzilla/show_bug.cgi?id=82776 has the bug we
-    // filed about the issue.  while (true) {
-    for (std::size_t i = 1; !likelyDead || i != 0; ++i) {
-      if (checkEof) {
-        // exhausted the current chunk
-        if (FOLLY_UNLIKELY(c->eof())) {
-          FOLLY_SAFE_DCHECK(index_ == 0, "");
-          itemPtr_ = nullptr;
-          return;
-        }
-      } else {
-        FOLLY_SAFE_DCHECK(!c->eof(), "");
-      }
-      c = std::pointer_traits<ChunkPtr>::pointer_to(*Chunk::prevChunkRaw(&*c));
-      auto last = c->lastOccupied();
-      if (checkEof && !likelyDead) {
-        prefetchAddr(Chunk::prevChunkRaw(&*c));
-      }
-      if (FOLLY_LIKELY(last.hasIndex())) {
-        index_ = last.index();
-        itemPtr_ = std::pointer_traits<ItemPtr>::pointer_to(c->item(index_));
-        return;
-      }
-    }
-  }
+  FOLLY_ALWAYS_INLINE void advance() { __builtin_trap() /* STUB: not implemented */; }
 
-  void precheckedAdvance() { advanceImpl(false, false); }
+  FOLLY_ALWAYS_INLINE void advanceLikelyDead() { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE void advance() { advanceImpl(true, false); }
+  ChunkPtr chunk() const { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE void advanceLikelyDead() { advanceImpl(true, true); }
+  std::size_t index() const { __builtin_trap() /* STUB: not implemented */; }
 
-  ChunkPtr chunk() const {
-    return std::pointer_traits<ChunkPtr>::pointer_to(
-        Chunk::owner(*itemPtr_, index_));
-  }
+  Item* itemAddr() const { __builtin_trap() /* STUB: not implemented */; }
+  Item& item() const { __builtin_trap() /* STUB: not implemented */; }
+  Item const& citem() const { __builtin_trap() /* STUB: not implemented */; }
 
-  std::size_t index() const { return index_; }
+  bool atEnd() const { __builtin_trap() /* STUB: not implemented */; }
 
-  Item* itemAddr() const { return std::addressof(*itemPtr_); }
-  Item& item() const { return *itemPtr_; }
-  Item const& citem() const { return *itemPtr_; }
+  Packed pack() const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool atEnd() const { return itemPtr_ == nullptr; }
+  bool operator==(F14ItemIter const& rhs) const { __builtin_trap() /* STUB: not implemented */; }
 
-  Packed pack() const { return Packed{itemPtr_, static_cast<uint8_t>(index_)}; }
-
-  bool operator==(F14ItemIter const& rhs) const {
-    // this form makes iter == end() into a single null check after inlining
-    // and constant propagation
-    return itemPtr_ == rhs.itemPtr_;
-  }
-
-  bool operator!=(F14ItemIter const& rhs) const { return !(*this == rhs); }
+  bool operator!=(F14ItemIter const& rhs) const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   ItemPtr itemPtr_;
@@ -1228,36 +780,17 @@ struct PackedSizeAndChunkShift {
       (size_t(1) << (std::numeric_limits<std::size_t>::digits - kSizeShift)) -
       1;
 
-  uint64_t size() const noexcept {
-    return packedSizeAndChunkShift_ >> kSizeShift;
-  }
+  uint64_t size() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  uint8_t chunkShift() const noexcept {
-    return packedSizeAndChunkShift_ & kChunkCountShiftMask;
-  }
+  uint8_t chunkShift() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  std::size_t chunkCount() const noexcept {
-    const auto chunkCountShift = chunkShift();
-    return std::size_t(1) << chunkCountShift;
-  }
+  std::size_t chunkCount() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void setSize(std::size_t sz) noexcept {
-    packedSizeAndChunkShift_ =
-        chunkShift() | (static_cast<uint64_t>(sz) << kSizeShift);
-  }
+  void setSize(std::size_t sz) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void setChunkCount(std::size_t newCount) {
-    FOLLY_SAFE_DCHECK(
-        folly::isPowTwo(newCount), newCount); // note that this forbids 0!
-    const auto shift = findFirstSet(newCount) - 1; // firstSet is 1-based.
-    packedSizeAndChunkShift_ =
-        (static_cast<uint64_t>(size()) << kSizeShift) | shift;
-    FOLLY_SAFE_DCHECK(chunkCount() == newCount, "");
-  }
+  void setChunkCount(std::size_t newCount) { __builtin_trap() /* STUB: not implemented */; }
 
-  void swap(PackedSizeAndChunkShift& rhs) noexcept {
-    std::swap(packedSizeAndChunkShift_, rhs.packedSizeAndChunkShift_);
-  }
+  void swap(PackedSizeAndChunkShift& rhs) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct UnpackedSizeAndChunkShift {
@@ -1274,30 +807,17 @@ struct UnpackedSizeAndChunkShift {
   static constexpr std::size_t kMaxSize =
       std::numeric_limits<std::size_t>::max();
 
-  uint64_t size() const noexcept { return size_; }
+  uint64_t size() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  uint8_t chunkShift() const noexcept { return chunkShift_; }
+  uint8_t chunkShift() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  std::size_t chunkCount() const noexcept {
-    const auto chunkCountShift = chunkShift();
-    return std::size_t(1) << chunkCountShift;
-  }
+  std::size_t chunkCount() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void setSize(std::size_t sz) noexcept { size_ = sz; }
+  void setSize(std::size_t sz) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void setChunkCount(std::size_t newCount) {
-    FOLLY_SAFE_DCHECK(
-        folly::isPowTwo(newCount), newCount); // note that this forbids 0!
-    const auto shift = findFirstSet(newCount) - 1; // firstSet is 1-based.
-    FOLLY_SAFE_DCHECK(shift <= std::numeric_limits<uint8_t>::max(), "");
-    chunkShift_ = static_cast<uint8_t>(shift);
-    FOLLY_SAFE_DCHECK(chunkCount() == newCount, "");
-  }
+  void setChunkCount(std::size_t newCount) { __builtin_trap() /* STUB: not implemented */; }
 
-  void swap(UnpackedSizeAndChunkShift& rhs) noexcept {
-    std::swap(size_, rhs.size_);
-    std::swap(chunkShift_, rhs.chunkShift_);
-  }
+  void swap(UnpackedSizeAndChunkShift& rhs) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 using SizeAndChunkShift = std::conditional_t<
@@ -1313,30 +833,25 @@ struct SizeAndChunkShiftAndPackedBegin {
   typename ItemIter::Packed packedBegin_{ItemIter{}.pack()};
 
  public:
-  auto size() const { return sizeAndChunkShift_.size(); }
+  auto size() const { __builtin_trap() /* STUB: not implemented */; }
 
-  auto chunkShift() const { return sizeAndChunkShift_.chunkShift(); }
+  auto chunkShift() const { __builtin_trap() /* STUB: not implemented */; }
 
-  auto chunkCount() const { return sizeAndChunkShift_.chunkCount(); }
+  auto chunkCount() const { __builtin_trap() /* STUB: not implemented */; }
 
-  void setSize(uint64_t sz) { sizeAndChunkShift_.setSize(sz); }
+  void setSize(uint64_t sz) { __builtin_trap() /* STUB: not implemented */; }
 
-  void incrementSize() { sizeAndChunkShift_.setSize(size() + 1); }
+  void incrementSize() { __builtin_trap() /* STUB: not implemented */; }
 
-  void decrementSize() { sizeAndChunkShift_.setSize(size() - 1); }
+  void decrementSize() { __builtin_trap() /* STUB: not implemented */; }
 
-  void setChunkCount(std::size_t count) {
-    sizeAndChunkShift_.setChunkCount(count);
-  }
+  void setChunkCount(std::size_t count) { __builtin_trap() /* STUB: not implemented */; }
 
-  typename ItemIter::Packed& packedBegin() { return packedBegin_; }
+  typename ItemIter::Packed& packedBegin() { __builtin_trap() /* STUB: not implemented */; }
 
-  typename ItemIter::Packed const& packedBegin() const { return packedBegin_; }
+  typename ItemIter::Packed const& packedBegin() const { __builtin_trap() /* STUB: not implemented */; }
 
-  void swap(SizeAndChunkShiftAndPackedBegin& rhs) noexcept {
-    sizeAndChunkShift_.swap(rhs.sizeAndChunkShift_);
-    std::swap(packedBegin_, rhs.packedBegin_);
-  }
+  void swap(SizeAndChunkShiftAndPackedBegin& rhs) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename ItemIter>
@@ -1345,29 +860,23 @@ struct SizeAndChunkShiftAndPackedBegin<ItemIter, false> {
   SizeAndChunkShift sizeAndChunkShift_;
 
  public:
-  auto size() const { return sizeAndChunkShift_.size(); }
+  auto size() const { __builtin_trap() /* STUB: not implemented */; }
 
-  auto chunkShift() const { return sizeAndChunkShift_.chunkShift(); }
+  auto chunkShift() const { __builtin_trap() /* STUB: not implemented */; }
 
-  auto chunkCount() const { return sizeAndChunkShift_.chunkCount(); }
+  auto chunkCount() const { __builtin_trap() /* STUB: not implemented */; }
 
-  void setSize(uint64_t sz) { sizeAndChunkShift_.setSize(sz); }
+  void setSize(uint64_t sz) { __builtin_trap() /* STUB: not implemented */; }
 
-  void incrementSize() { sizeAndChunkShift_.setSize(size() + 1); }
+  void incrementSize() { __builtin_trap() /* STUB: not implemented */; }
 
-  void decrementSize() { sizeAndChunkShift_.setSize(size() - 1); }
+  void decrementSize() { __builtin_trap() /* STUB: not implemented */; }
 
-  void setChunkCount(std::size_t count) {
-    sizeAndChunkShift_.setChunkCount(count);
-  }
+  void setChunkCount(std::size_t count) { __builtin_trap() /* STUB: not implemented */; }
 
-  [[noreturn]] typename ItemIter::Packed& packedBegin() {
-    assume_unreachable();
-  }
+  [[noreturn]] typename ItemIter::Packed& packedBegin() { __builtin_trap() /* STUB: not implemented */; }
 
-  [[noreturn]] typename ItemIter::Packed const& packedBegin() const {
-    assume_unreachable();
-  }
+  [[noreturn]] typename ItemIter::Packed const& packedBegin() const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename Policy>
@@ -2509,146 +2018,39 @@ class F14Table : public Policy {
   // Randomization to help expose bugs when running tests in debug or
   // sanitizer builds
 
-  FOLLY_ALWAYS_INLINE void debugModeOnReserve(std::size_t capacity) {
-    if constexpr (kIsLibrarySanitizeAddress || kIsDebug) {
-      if (capacity > size()) {
-        tlsPendingSafeInserts(static_cast<std::ptrdiff_t>(capacity - size()));
-      }
-    }
-  }
+  FOLLY_ALWAYS_INLINE void debugModeOnReserve(std::size_t capacity) { return {}; }
 
-  void debugModeSpuriousRehash() {
-    auto cc = chunkCount();
-    auto ss = Chunk::capacityScale(access::to_address(chunks_));
-    rehashImpl(size(), cc, ss, cc, ss);
-  }
+  void debugModeSpuriousRehash() { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE void debugModeBeforeInsert() {
-    // When running under ASAN, we add a spurious rehash with 1/size()
-    // probability before every insert.  This means that finding reference
-    // stability problems for F14Value and F14Vector is much more likely.
-    // The most common pattern that causes this is
-    //
-    //   auto& ref = map[k1]; map[k2] = foo(ref);
-    //
-    // One way to fix this is to call map.reserve(N) before such a
-    // sequence, where N is the number of keys that might be inserted
-    // within the section that retains references plus the existing size.
-    if constexpr (kIsLibrarySanitizeAddress) {
-      if (!tlsPendingSafeInserts() && size() > 0 &&
-          tlsMinstdRand(size()) == 0) {
-        debugModeSpuriousRehash();
-      }
-    }
-  }
+  FOLLY_ALWAYS_INLINE void debugModeBeforeInsert() { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE void debugModeAfterInsert() {
-    if constexpr (kIsLibrarySanitizeAddress || kIsDebug) {
-      tlsPendingSafeInserts(-1);
-    }
-  }
+  FOLLY_ALWAYS_INLINE void debugModeAfterInsert() { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_ALWAYS_INLINE void debugModePerturbSlotInsertOrder(
-      ChunkPtr chunk, std::size_t& itemIndex) {
-    FOLLY_SAFE_DCHECK(!chunk->occupied(itemIndex), "");
-    constexpr bool perturbSlot = FOLLY_F14_PERTURB_INSERTION_ORDER;
-    if (perturbSlot && !tlsPendingSafeInserts()) {
-      std::size_t e = chunkShift() == 0 ? bucket_count() : Chunk::kCapacity;
-      std::size_t i = itemIndex + tlsMinstdRand(e - itemIndex);
-      if (!chunk->occupied(i)) {
-        itemIndex = i;
-      }
-    }
-  }
+      ChunkPtr chunk, std::size_t& itemIndex) { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   // user has no control over max_load_factor
 
   void rehash(std::size_t capacity) { reserve(capacity); }
 
-  void reserve(std::size_t capacity) {
-    // We want to support the pattern
-    //   map.reserve(map.size() + 2); auto& r1 = map[k1]; auto& r2 = map[k2];
-    debugModeOnReserve(capacity);
-    FOLLY_SAFE_DCHECK(!!chunks_);
-    if (Chunk::isEmptyInstance(access::to_address(chunks_))) {
-      initialReserve(capacity);
-    } else {
-      reserveImpl(capacity);
-    }
-  }
+  void reserve(std::size_t capacity) { __builtin_trap() /* STUB: not implemented */; }
 
-  void reserveForInsert(size_t incoming = 1) {
-    FOLLY_SAFE_DCHECK(incoming > 0, "");
-
-    auto needed = size() + incoming;
-    auto chunkCount_ = chunkCount();
-    auto scale = Chunk::capacityScale(access::to_address(chunks_));
-    auto existing = computeCapacity(chunkCount_, scale);
-    if (needed - 1 >= existing) {
-      reserveForInsertImpl(needed - 1, chunkCount_, scale, existing);
-    }
-  }
+  void reserveForInsert(size_t incoming = 1) { __builtin_trap() /* STUB: not implemented */; }
 
   // Returns pos,true if construct, pos,false if found.  key is only used
   // during the search; all constructor args for an inserted value come
   // from args...  key won't be accessed after args are touched.
   template <typename K, typename... Args>
-  std::pair<ItemIter, bool> tryEmplaceValue(K const& key, Args&&... args) {
-    const auto hp = computeHash(key);
-    return tryEmplaceValueImpl(hp, key, std::forward<Args>(args)...);
-  }
+  std::pair<ItemIter, bool> tryEmplaceValue(K const& key, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K, typename... Args>
   std::pair<ItemIter, bool> tryEmplaceValueWithToken(
-      F14HashToken const& token, K const& key, Args&&... args) {
-    FOLLY_SAFE_DCHECK(computeHash(key) == static_cast<HashPair>(token), "");
-    return tryEmplaceValueImpl(
-        static_cast<HashPair>(token), key, std::forward<Args>(args)...);
-  }
+      F14HashToken const& token, K const& key, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K, typename... Args>
   std::pair<ItemIter, bool> tryEmplaceValueImpl(
-      HashPair hp, K const& key, Args&&... args) {
-    if (size() > 0) {
-      auto existing = findImpl(hp, key, Prefetch::ENABLED);
-      if (!existing.atEnd()) {
-        return std::make_pair(existing, false);
-      }
-    }
-
-    debugModeBeforeInsert();
-
-    reserveForInsert();
-
-    std::size_t index = hp.first;
-    ChunkPtr chunk = chunkAt(moduloByChunkCount(index));
-    auto firstEmpty = chunk->firstEmpty();
-
-    if (!firstEmpty.hasIndex()) {
-      std::size_t delta = probeDelta(hp);
-      do {
-        chunk->incrOutboundOverflowCount();
-        index += delta;
-        chunk = chunkAt(moduloByChunkCount(index));
-        firstEmpty = chunk->firstEmpty();
-      } while (!firstEmpty.hasIndex());
-      chunk->adjustHostedOverflowCount(Chunk::kIncrHostedOverflowCount);
-    }
-    std::size_t itemIndex = firstEmpty.index();
-
-    debugModePerturbSlotInsertOrder(chunk, itemIndex);
-
-    chunk->setTag(itemIndex, hp.second);
-    ItemIter iter{chunk, itemIndex};
-
-    // insertAtBlank will clear the tag if the constructor throws
-    insertAtBlank(iter, hp, std::forward<Args>(args)...);
-
-    debugModeAfterInsert();
-
-    return std::make_pair(iter, true);
-  }
+      HashPair hp, K const& key, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   template <bool Reset>
@@ -2717,67 +2119,26 @@ class F14Table : public Policy {
     }
   }
 
-  void eraseImpl(ItemIter pos, HashPair hp) {
-    this->destroyItem(pos.item());
-    adjustSizeAndBeginBeforeErase(pos);
-    eraseBlank(pos, hp);
-  }
+  void eraseImpl(ItemIter pos, HashPair hp) { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   // The item needs to still be hashable during this call.  If you want
   // to intercept the value before it is destroyed (to extract it, for
   // example), do so in the beforeDestroy callback.
   template <typename BeforeDestroy>
-  void eraseIterInto(ItemIter pos, BeforeDestroy&& beforeDestroy) {
-    HashPair hp{};
-    if (pos.chunk()->hostedOverflowCount() != 0) {
-      hp = splitHash(this->computeItemHash(pos.citem()));
-    }
-    beforeDestroy(this->valueAtItemForExtract(pos.item()));
-    eraseImpl(pos, hp);
-  }
+  void eraseIterInto(ItemIter pos, BeforeDestroy&& beforeDestroy) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K, typename BeforeDestroy>
-  std::size_t eraseKeyInto(K const& key, BeforeDestroy&& beforeDestroy) {
-    if (FOLLY_UNLIKELY(size() == 0)) {
-      return 0;
-    }
-    auto hp = computeHash(key);
-    auto iter = findImpl(hp, key, Prefetch::ENABLED);
-    if (!iter.atEnd()) {
-      beforeDestroy(this->valueAtItemForExtract(iter.item()));
-      eraseImpl(iter, hp);
-      return 1;
-    } else {
-      return 0;
-    }
-  }
+  std::size_t eraseKeyInto(K const& key, BeforeDestroy&& beforeDestroy) { __builtin_trap() /* STUB: not implemented */; }
 
-  void clear() noexcept {
-    if constexpr (kIsLibrarySanitizeAddress) {
-      // force recycling of heap memory
-      auto bc = bucket_count();
-      reset();
-      catch_exception<std::bad_alloc const&>(
-          [this, bc]() { reserveImpl(bc); },
-          &folly::detail::thunk::noop<std::bad_alloc const&>);
-    } else {
-      clearImpl<false>();
-    }
-  }
+  void clear() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // Like clear(), but always frees all dynamic storage allocated
   // by the table.
-  void reset() noexcept { clearImpl<true>(); }
+  void reset() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // Get memory footprint, not including sizeof(*this).
-  std::size_t getAllocatedMemorySize() const {
-    std::size_t sum = 0;
-    visitAllocationClasses([&sum](std::size_t bytes, std::size_t n) {
-      sum += bytes * n;
-    });
-    return sum;
-  }
+  std::size_t getAllocatedMemorySize() const { __builtin_trap() /* STUB: not implemented */; }
 
   // Enumerates classes of allocated memory blocks currently owned
   // by this table, calling visitor(allocationSize, allocationCount).
@@ -2789,56 +2150,15 @@ class F14Table : public Policy {
   // 2) as for two calls to visitor(8, 1), for example.  The visitor may
   // be called with a zero allocationCount.
   template <typename V>
-  void visitAllocationClasses(V&& visitor) const {
-    auto scale = Chunk::capacityScale(access::to_address(chunks_));
-    this->visitPolicyAllocationClasses(
-        scale == 0 ? 0 : chunkAllocSize(chunkCount(), scale),
-        size(),
-        bucket_count(),
-        visitor);
-  }
+  void visitAllocationClasses(V&& visitor) const { __builtin_trap() /* STUB: not implemented */; }
 
   // visitor should take an Item const&
   template <typename V>
-  void visitItems(V&& visitor) const {
-    if (empty()) {
-      return;
-    }
-    std::size_t maxChunkIndex = chunkIndex(&*lastOccupiedChunk());
-    auto* chunk = access::to_address(chunks_);
-    for (std::size_t i = 0; i <= maxChunkIndex;
-         ++i, chunk = Chunk::nextChunkRaw(chunk)) {
-      auto iter = chunk->occupiedIter();
-      if (prefetchBeforeCopy()) {
-        for (auto piter = iter; piter.hasNext();) {
-          this->prefetchValue(chunk->citem(piter.next()));
-        }
-      }
-      while (iter.hasNext()) {
-        visitor(chunk->citem(iter.next()));
-      }
-    }
-  }
+  void visitItems(V&& visitor) const { __builtin_trap() /* STUB: not implemented */; }
 
   // visitor should take two Item const*
   template <typename V>
-  void visitContiguousItemRanges(V&& visitor) const {
-    if (empty()) {
-      return;
-    }
-    std::size_t maxChunkIndex = chunkIndex(&*lastOccupiedChunk());
-    auto* chunk = access::to_address(chunks_);
-    for (std::size_t i = 0; i <= maxChunkIndex;
-         ++i, chunk = Chunk::nextChunkRaw(chunk)) {
-      for (auto iter = chunk->occupiedRangeIter(); iter.hasNext();) {
-        auto be = iter.next();
-        FOLLY_SAFE_DCHECK(
-            chunk->occupied(be.first) && chunk->occupied(be.second - 1), "");
-        Item const* b = chunk->itemAddr(be.first);
-        visitor(b, b + (be.second - be.first));
-      }
-    }
-  }
+  void visitContiguousItemRanges(V&& visitor) const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   static std::size_t& histoAt(
@@ -2954,13 +2274,7 @@ class F14Table : public Policy {
 
 namespace f14 {
 namespace test {
-inline void disableInsertOrderRandomization() {
-  if constexpr (kIsLibrarySanitizeAddress || kIsDebug) {
-    detail::tlsPendingSafeInserts(
-        static_cast<std::ptrdiff_t>(
-            (std::numeric_limits<std::size_t>::max)() / 2));
-  }
-}
+inline void disableInsertOrderRandomization() { __builtin_trap() /* STUB: not implemented */; }
 } // namespace test
 } // namespace f14
 } // namespace folly

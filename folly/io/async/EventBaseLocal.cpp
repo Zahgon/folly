@@ -24,69 +24,16 @@
 namespace folly {
 namespace detail {
 
-EventBaseLocalBase::~EventBaseLocalBase() {
-  // Remove self from all registered EventBase instances.
-  // Notice that we could be racing with EventBase dtor similarly
-  // deregistering itself from all registered EventBaseLocal instances. Because
-  // both sides need to acquire two locks, but in inverse order, we retry if
-  // inner lock acquisition fails to prevent lock inversion deadlock.
-  while (true) {
-    auto locked = eventBases_.wlock();
-    if (locked->empty()) {
-      break;
-    }
-    auto* evb = *locked->begin();
-    if (evb->tryDeregister(*this)) {
-      locked->erase(evb);
-    }
-  }
-}
+EventBaseLocalBase::~EventBaseLocalBase() { __builtin_trap() /* STUB: not implemented */; }
 
-void* EventBaseLocalBase::getVoid(EventBase& evb) {
-  evb.dcheckIsInEventBaseThread();
+void* EventBaseLocalBase::getVoid(EventBase& evb) { __builtin_trap() /* STUB: not implemented */; }
 
-  if (auto it = evb.localStorage_.find(keyToken_, key_);
-      it != evb.localStorage_.end()) {
-    return it->second.get();
-  }
-  return nullptr;
-}
+void EventBaseLocalBase::erase(EventBase& evb) { __builtin_trap() /* STUB: not implemented */; }
 
-void EventBaseLocalBase::erase(EventBase& evb) {
-  evb.dcheckIsInEventBaseThread();
-
-  evb.localStorage_.erase(key_);
-  evb.localStorageToDtor_.wlock()->erase(this);
-
-  eventBases_.wlock()->erase(&evb);
-}
-
-bool EventBaseLocalBase::tryDeregister(EventBase& evb) {
-  evb.dcheckIsInEventBaseThread();
-
-  if (auto locked = eventBases_.tryWLock()) {
-    locked->erase(&evb);
-    return true;
-  }
-  return false;
-}
+bool EventBaseLocalBase::tryDeregister(EventBase& evb) { __builtin_trap() /* STUB: not implemented */; }
 
 void EventBaseLocalBase::setVoid(
-    EventBase& evb, void* ptr, void (*dtor)(void*)) {
-  // construct the unique-ptr eagerly, just in case anything between this and
-  // the emplace below could throw
-  auto erased = erased_unique_ptr{ptr, dtor};
-
-  evb.dcheckIsInEventBaseThread();
-
-  bool inserted =
-      evb.localStorage_.try_emplace_token(keyToken_, key_, std::move(erased))
-          .second;
-  if (inserted) {
-    eventBases_.wlock()->insert(&evb);
-    evb.localStorageToDtor_.wlock()->insert(this);
-  }
-}
+    EventBase& evb, void* ptr, void (*dtor)(void*)) { __builtin_trap() /* STUB: not implemented */; }
 
 std::atomic<std::size_t> EventBaseLocalBase::keyCounter_{0};
 } // namespace detail

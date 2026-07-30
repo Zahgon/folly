@@ -27,8 +27,6 @@ namespace folly {
 // as a shared library.  This is required to help ensure that any
 // getBaseLoggingConfig() provided by the main binary is preferred over this
 // symbol.
-FOLLY_ATTR_WEAK const char* getBaseLoggingConfig() {
-  return nullptr;
-}
+FOLLY_ATTR_WEAK const char* getBaseLoggingConfig() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

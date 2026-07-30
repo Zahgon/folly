@@ -35,35 +35,27 @@ class FileWriter;
  * to hold each value).
  */
 template <class S = detail::FileReader>
-S fromFile(File file, size_t bufferSize = 4096) {
-  return S(std::move(file), IOBuf::create(bufferSize));
-}
+S fromFile(File file, size_t bufferSize = 4096) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Generator that reads from a file using a given buffer.
  */
 template <class S = detail::FileReader>
-S fromFile(File file, std::unique_ptr<IOBuf> buffer) {
-  return S(std::move(file), std::move(buffer));
-}
+S fromFile(File file, std::unique_ptr<IOBuf> buffer) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Sink that writes to a file with a buffer of the given size.
  * If bufferSize is 0, writes will be unbuffered.
  */
 template <class S = detail::FileWriter>
-S toFile(File file, size_t bufferSize = 4096) {
-  return S(std::move(file), bufferSize ? nullptr : IOBuf::create(bufferSize));
-}
+S toFile(File file, size_t bufferSize = 4096) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Sink that writes to a file using a given buffer.
  * If the buffer is nullptr, writes will be unbuffered.
  */
 template <class S = detail::FileWriter>
-S toFile(File file, std::unique_ptr<IOBuf> buffer) {
-  return S(std::move(file), std::move(buffer));
-}
+S toFile(File file, std::unique_ptr<IOBuf> buffer) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace gen
 } // namespace folly
 

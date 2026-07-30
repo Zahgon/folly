@@ -90,9 +90,7 @@ class Blake2xb {
       ByteRange key = {},
       ByteRange salt = {},
       ByteRange personalization = {})
-      : Blake2xb() {
-    init(outputLength, key, salt, personalization);
-  }
+      : Blake2xb() { __builtin_trap() /* STUB: not implemented */; }
 
   ~Blake2xb();
 
@@ -136,12 +134,7 @@ class Blake2xb {
       ByteRange data,
       ByteRange key = {},
       ByteRange salt = {},
-      ByteRange personalization = {}) {
-    Blake2xb d;
-    d.init(out.size(), key, salt, personalization);
-    d.update(data);
-    d.finish(out);
-  }
+      ByteRange personalization = {}) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   static constexpr size_t kUnknownOutputLengthMagic = 0xffffffffULL;

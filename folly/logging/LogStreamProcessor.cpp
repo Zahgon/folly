@@ -35,7 +35,7 @@ LogStreamProcessor::LogStreamProcessor(
           lineNumber,
           functionName,
           INTERNAL,
-          std::string()) {}
+          std::string()) { __builtin_trap() /* STUB: not implemented */; }
 
 LogStreamProcessor::LogStreamProcessor(
     XlogCategoryInfo<true>* categoryInfo,
@@ -55,7 +55,7 @@ LogStreamProcessor::LogStreamProcessor(
           lineNumber,
           functionName,
           INTERNAL,
-          std::string()) {}
+          std::string()) { __builtin_trap() /* STUB: not implemented */; }
 
 LogStreamProcessor::LogStreamProcessor(
     const LogCategory* category,
@@ -71,18 +71,13 @@ LogStreamProcessor::LogStreamProcessor(
       lineNumber_{lineNumber},
       functionName_{functionName},
       message_{std::move(msg)},
-      stream_{this} {}
+      stream_{this} { __builtin_trap() /* STUB: not implemented */; }
 
 namespace {
 LogCategory* getXlogCategory(
     XlogCategoryInfo<true>* categoryInfo,
     folly::StringPiece categoryName,
-    bool isCategoryNameOverridden) {
-  if (!categoryInfo->isInitialized()) {
-    return categoryInfo->init(categoryName, isCategoryNameOverridden);
-  }
-  return categoryInfo->getCategory(&detail::custom::xlogFileScopeInfo);
-}
+    bool isCategoryNameOverridden) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace
 
 /**
@@ -109,15 +104,10 @@ LogStreamProcessor::LogStreamProcessor(
       lineNumber_{lineNumber},
       functionName_{functionName},
       message_{std::move(msg)},
-      stream_{this} {}
+      stream_{this} { __builtin_trap() /* STUB: not implemented */; }
 
 namespace {
-LogCategory* getXlogCategory(XlogFileScopeInfo* fileScopeInfo) {
-  // By the time a LogStreamProcessor is created, the XlogFileScopeInfo object
-  // should have already been initialized to perform the log level check.
-  // Therefore we never need to check if it is initialized here.
-  return fileScopeInfo->category;
-}
+LogCategory* getXlogCategory(XlogFileScopeInfo* fileScopeInfo) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace
 
 /**
@@ -147,7 +137,7 @@ LogStreamProcessor::LogStreamProcessor(
       lineNumber_{lineNumber},
       functionName_{functionName},
       message_{std::move(msg)},
-      stream_{this} {}
+      stream_{this} { __builtin_trap() /* STUB: not implemented */; }
 
 LogStreamProcessor::LogStreamProcessor(
     XlogFileScopeInfo* fileScopeInfo,
@@ -163,7 +153,7 @@ LogStreamProcessor::LogStreamProcessor(
           lineNumber,
           functionName,
           INTERNAL,
-          std::string()) {}
+          std::string()) { __builtin_trap() /* STUB: not implemented */; }
 
 /*
  * We intentionally define the LogStreamProcessor destructor in
@@ -171,64 +161,14 @@ LogStreamProcessor::LogStreamProcessor(
  * emitted inline at every log statement site.  This helps reduce the emitted
  * code size for each log statement.
  */
-LogStreamProcessor::~LogStreamProcessor() noexcept {
-  // The LogStreamProcessor destructor is responsible for logging the message.
-  // Doing this in the destructor avoids an separate function call to log the
-  // message being emitted inline at every log statement site.
-  logNow();
-}
+LogStreamProcessor::~LogStreamProcessor() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void LogStreamProcessor::logNow() noexcept {
-  // Note that admitMessage() is not noexcept and theoretically may throw.
-  // However, the only exception that should be possible is std::bad_alloc if
-  // we fail to allocate memory.  We intentionally let our noexcept specifier
-  // crash in that case, since the program likely won't be able to continue
-  // anyway.
-  //
-  // Any other error here is unexpected and we also want to fail hard
-  // in that situation too.
-  category_->admitMessage(
-      LogMessage{
-          category_,
-          level_,
-          filename_,
-          lineNumber_,
-          functionName_,
-          extractMessageString(stream_)});
-}
+void LogStreamProcessor::logNow() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 std::string LogStreamProcessor::extractMessageString(
-    LogStream& stream) noexcept {
-  if (stream.empty()) {
-    return std::move(message_);
-  }
+    LogStream& stream) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  if (message_.empty()) {
-    return stream.extractString();
-  }
-  message_.append(stream.extractString());
-  return std::move(message_);
-}
+void LogStreamVoidify<true>::operator&(std::ostream& stream) { __builtin_trap() /* STUB: not implemented */; }
 
-void LogStreamVoidify<true>::operator&(std::ostream& stream) {
-  // Non-fatal log messages wait until the LogStreamProcessor destructor to log
-  // the message.  However for fatal messages we log immediately in the &
-  // operator, since it is marked noreturn.
-  //
-  // This does result in slightly larger emitted code for fatal log messages
-  // (since the operator & call cannot be completely omitted).  However, fatal
-  // log messages should typically be much more rare than non-fatal messages,
-  // so the small amount of extra overhead shouldn't be a big deal.
-  auto& logStream = static_cast<LogStream&>(stream);
-  logStream.getProcessor()->logNow();
-  abort();
-}
-
-void logDisabledHelper(std::true_type) noexcept {
-  // This function can only be reached if we had a disabled fatal log message.
-  // This should never happen: LogCategory::setLevelLocked() does not allow
-  // setting the threshold for a category lower than FATAL (in production
-  // builds) or DFATAL (in debug builds).
-  abort();
-}
+void logDisabledHelper(std::true_type) noexcept { __builtin_trap() /* STUB: not implemented */; }
 } // namespace folly

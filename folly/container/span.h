@@ -47,13 +47,11 @@ template <std::size_t N>
 struct span_extent {
   constexpr span_extent() = default;
   explicit constexpr span_extent(
-      [[maybe_unused]] std::size_t const e) noexcept {
-    assert(e == N);
-  }
+      [[maybe_unused]] std::size_t const e) noexcept { }
   constexpr span_extent(span_extent const&) = default;
   constexpr span_extent& operator=(span_extent const&) = default;
 
-  /* implicit */ constexpr operator std::size_t() const noexcept { return N; }
+  /* implicit */ constexpr operator std::size_t() const noexcept { return {}; }
 };
 
 template <>
@@ -61,13 +59,11 @@ struct span_extent<dynamic_extent> {
   std::size_t extent{};
 
   constexpr span_extent() = default;
-  explicit constexpr span_extent(std::size_t const e) noexcept : extent{e} {}
+  explicit constexpr span_extent(std::size_t const e) noexcept : extent{e} { }
   constexpr span_extent(span_extent const&) = default;
   constexpr span_extent& operator=(span_extent const&) = default;
 
-  /* implicit */ constexpr operator std::size_t() const noexcept {
-    return extent;
-  }
+  /* implicit */ constexpr operator std::size_t() const noexcept { return {}; }
 };
 
 /// span
@@ -110,14 +106,7 @@ class span {
       std::is_pointer_v<Data> && array_element_match_v<U>;
 
   static constexpr size_type subspan_extent(
-      size_type const offset, size_type const count) {
-    // clang-format off
-    return
-        count != dynamic_extent ? count :
-        extent != dynamic_extent ? extent - offset :
-        dynamic_extent;
-    // clang-format on
-  }
+      size_type const offset, size_type const count) { return {}; }
 
   pointer data_;
   [[FOLLY_ATTR_NO_UNIQUE_ADDRESS]] span_extent<extent> extent_;
@@ -125,116 +114,71 @@ class span {
  public:
   template <size_type E = extent>
     requires(E == dynamic_extent || E == 0)
-  constexpr span() noexcept : data_{}, extent_{} {}
+  constexpr span() noexcept : data_{}, extent_{} { }
 
   constexpr span(pointer const first, size_type const count)
-      : data_{first}, extent_{count} {}
+      : data_{first}, extent_{count} { }
 
   constexpr span(pointer const first, pointer const last)
-      : data_{first}, extent_{to_unsigned(last - first)} {
-    assert(!(last < first));
-  }
+      : data_{first}, extent_{to_unsigned(last - first)} { }
 
   template <std::size_t N, std::size_t E = extent>
     requires(E == dynamic_extent || E == N)
   /* implicit */ constexpr span(type_t<element_type> (&arr)[N]) noexcept
-      : data_{arr}, extent_{N} {}
+      : data_{arr}, extent_{N} { }
 
   template <typename U, std::size_t N, std::size_t E = extent>
     requires((E == dynamic_extent || E == N) && array_element_match_v<U>)
   /* implicit */ constexpr span(std::array<U, N>& arr) noexcept
-      : data_{arr.data()}, extent_{N} {}
+      : data_{arr.data()}, extent_{N} { }
 
   template <typename U, std::size_t N, std::size_t E = extent>
     requires((E == dynamic_extent || E == N) && array_element_match_v<U const>)
   /* implicit */ constexpr span(std::array<U, N> const& arr) noexcept
-      : data_{arr.data()}, extent_{N} {}
+      : data_{arr.data()}, extent_{N} { }
 
   template <typename Rng>
     requires is_range_v<Rng&>
   /* implicit */ constexpr span(Rng&& range)
-      : data_{access::data(range)}, extent_{access::size(range)} {}
+      : data_{access::data(range)}, extent_{access::size(range)} { }
 
   constexpr span(span const&) = default;
 
   constexpr span& operator=(span const&) = default;
 
-  constexpr pointer data() const noexcept { return data_; }
-  constexpr size_type size() const noexcept { return extent_; }
-  constexpr size_type size_bytes() const noexcept {
-    return size() * sizeof(element_type);
-  }
-  constexpr bool empty() const noexcept { return size() == 0; }
+  constexpr pointer data() const noexcept { return {}; }
+  constexpr size_type size() const noexcept { return {}; }
+  constexpr size_type size_bytes() const noexcept { return {}; }
+  constexpr bool empty() const noexcept { return {}; }
 
-  constexpr iterator begin() const noexcept { return data_; }
-  constexpr iterator end() const noexcept { return data_ + size(); }
-  constexpr reverse_iterator rbegin() const noexcept {
-    return std::make_reverse_iterator(end());
-  }
-  constexpr reverse_iterator rend() const noexcept {
-    return std::make_reverse_iterator(begin());
-  }
+  constexpr iterator begin() const noexcept { return {}; }
+  constexpr iterator end() const noexcept { return {}; }
+  constexpr reverse_iterator rbegin() const noexcept { return {}; }
+  constexpr reverse_iterator rend() const noexcept { return {}; }
 
-  constexpr reference front() const {
-    assert(!empty());
-    return data_[0];
-  }
-  constexpr reference back() const {
-    assert(!empty());
-    return data_[size() - 1];
-  }
-  constexpr reference operator[](size_type const idx) const {
-    assert(idx < size());
-    return data_[idx];
-  }
+  constexpr reference front() const { return {}; }
+  constexpr reference back() const { return {}; }
+  constexpr reference operator[](size_type const idx) const { return {}; }
 
   template <
       size_type Offset,
       size_type Count = dynamic_extent,
       typename...,
       size_type E = subspan_extent(Offset, Count)>
-  constexpr span<element_type, E> subspan() const {
-    static_assert(!(Extent < Offset));
-    static_assert(Count == dynamic_extent || !(extent - Offset < Count));
-    assert(!(size() < Offset));
-    assert(Count == dynamic_extent || !(size() - Offset < Count));
-    return {data_ + Offset, Count == dynamic_extent ? size() - Offset : Count};
-  }
+  constexpr span<element_type, E> subspan() const { return {}; }
 
   constexpr span<element_type, dynamic_extent> subspan(
-      size_type const offset, size_type const count = dynamic_extent) const {
-    assert(!(extent < offset));
-    assert(count == dynamic_extent || !(extent - offset < count));
-    assert(!(size() < offset));
-    assert(count == dynamic_extent || !(size() - offset < count));
-    return {data_ + offset, count == dynamic_extent ? size() - offset : count};
-  }
+      size_type const offset, size_type const count = dynamic_extent) const { return {}; }
 
   template <size_type Count>
-  constexpr span<element_type, Count> first() const {
-    static_assert(!(extent < Count));
-    assert(!(size() < Count));
-    return {data_, Count};
-  }
+  constexpr span<element_type, Count> first() const { return {}; }
   constexpr span<element_type, dynamic_extent> first(
-      size_type const count) const {
-    assert(!(extent < count));
-    assert(!(size() < count));
-    return {data_, count};
-  }
+      size_type const count) const { return {}; }
 
   template <size_type Count>
-  constexpr span<element_type, Count> last() const {
-    static_assert(!(extent < Count));
-    assert(!(size() < Count));
-    return {data_ + size() - Count, Count};
-  }
+  constexpr span<element_type, Count> last() const { return {}; }
   constexpr span<element_type, dynamic_extent> last(
-      size_type const count) const {
-    assert(!(extent < count));
-    assert(!(size() < count));
-    return {data_ + size() - count, count};
-  }
+      size_type const count) const { return {}; }
 };
 
 template <typename T, typename EndOrSize>
@@ -277,26 +221,7 @@ struct span_cast_impl_fn {
       typename U,
       typename T,
       std::size_t Extent>
-  constexpr auto operator()(Span<T, Extent> in, U* castData) const {
-    assert(
-        static_cast<void const*>(in.data()) ==
-        static_cast<void const*>(castData));
-
-    // check alignment
-    if (!folly::is_constant_evaluated_or(true)) {
-      assert(reinterpret_cast<std::uintptr_t>(in.data()) % sizeof(U) == 0);
-    }
-
-    if constexpr (Extent == dynamic_extent) {
-      assert(in.size() * sizeof(T) % sizeof(U) == 0);
-      return Span<U, dynamic_extent>(
-          castData, in.size() * sizeof(T) / sizeof(U));
-    } else {
-      static_assert(Extent * sizeof(T) % sizeof(U) == 0);
-      constexpr std::size_t kResSize = Extent * sizeof(T) / sizeof(U);
-      return Span<U, kResSize>(castData, kResSize);
-    }
-  }
+  constexpr auto operator()(Span<T, Extent> in, U* castData) const { return {}; }
 };
 
 inline constexpr span_cast_impl_fn span_cast_impl;
@@ -321,14 +246,10 @@ inline constexpr span_cast_impl_fn span_cast_impl;
 template <typename U>
 struct static_span_cast_fn {
   template <typename T, std::size_t Extent>
-  constexpr auto operator()(detail::fallback_span::span<T, Extent> in) const {
-    return detail::span_cast_impl(in, static_cast<U*>(in.data()));
-  }
+  constexpr auto operator()(detail::fallback_span::span<T, Extent> in) const { return {}; }
 #if __cpp_lib_span >= 202002L
   template <typename T, std::size_t Extent>
-  constexpr auto operator()(std::span<T, Extent> in) const {
-    return detail::span_cast_impl(in, static_cast<U*>(in.data()));
-  }
+  constexpr auto operator()(std::span<T, Extent> in) const { return {}; }
 #endif
 };
 template <typename U>
@@ -337,14 +258,10 @@ inline constexpr static_span_cast_fn<U> static_span_cast;
 template <typename U>
 struct reinterpret_span_cast_fn {
   template <typename T, std::size_t Extent>
-  constexpr auto operator()(detail::fallback_span::span<T, Extent> in) const {
-    return detail::span_cast_impl(in, reinterpret_cast<U*>(in.data()));
-  }
+  constexpr auto operator()(detail::fallback_span::span<T, Extent> in) const { return {}; }
 #if __cpp_lib_span >= 202002L
   template <typename T, std::size_t Extent>
-  constexpr auto operator()(std::span<T, Extent> in) const {
-    return detail::span_cast_impl(in, reinterpret_cast<U*>(in.data()));
-  }
+  constexpr auto operator()(std::span<T, Extent> in) const { return {}; }
 #endif
 };
 template <typename U>
@@ -353,14 +270,10 @@ inline constexpr reinterpret_span_cast_fn<U> reinterpret_span_cast;
 template <typename U>
 struct const_span_cast_fn {
   template <typename T, std::size_t Extent>
-  constexpr auto operator()(detail::fallback_span::span<T, Extent> in) const {
-    return detail::span_cast_impl(in, const_cast<U*>(in.data()));
-  }
+  constexpr auto operator()(detail::fallback_span::span<T, Extent> in) const { return {}; }
 #if __cpp_lib_span >= 202002L
   template <typename T, std::size_t Extent>
-  constexpr auto operator()(std::span<T, Extent> in) const {
-    return detail::span_cast_impl(in, const_cast<U*>(in.data()));
-  }
+  constexpr auto operator()(std::span<T, Extent> in) const { return {}; }
 #endif
 };
 template <typename U>
@@ -374,18 +287,14 @@ namespace fallback_span {
 ///
 /// mimic: std::as_bytes, C++20
 template <typename T, std::size_t Extent>
-auto as_bytes(span<T, Extent> s) noexcept {
-  return reinterpret_span_cast<std::byte const>(s);
-}
+auto as_bytes(span<T, Extent> s) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /// as_writable_bytes
 ///
 /// mimic: std::as_writable_bytes, C++20
 template <typename T, std::size_t Extent>
   requires(!std::is_const_v<T>)
-auto as_writable_bytes(span<T, Extent> s) noexcept {
-  return reinterpret_span_cast<std::byte>(s);
-}
+auto as_writable_bytes(span<T, Extent> s) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace fallback_span
 

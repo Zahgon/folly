@@ -18,16 +18,6 @@
 
 namespace folly {
 
-std::string shellQuote(StringPiece argument) {
-  std::string quoted = "'";
-  for (auto c : argument) {
-    if (c == '\'') {
-      quoted += "'\\''";
-    } else {
-      quoted += c;
-    }
-  }
-  return quoted + "'";
-}
+std::string shellQuote(StringPiece argument) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

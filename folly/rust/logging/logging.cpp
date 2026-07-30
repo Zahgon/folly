@@ -22,10 +22,6 @@
 
 namespace facebook::rust {
 
-void updateLoggingConfig(rust::Str str) {
-  folly::StringPiece config = {str.data(), str.length()};
-  folly::LogConfig logConfig = folly::parseLogConfig(config);
-  folly::LoggerDB::get().updateConfig(logConfig);
-}
+void updateLoggingConfig(rust::Str str) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace facebook::rust

@@ -44,9 +44,7 @@ struct to_ascii_alphabet {
   //  Translates a single digit to 0-9,a-z or 0-9,A-Z.
   //
   //  async-signal-safe
-  constexpr char operator()(uint8_t b) const {
-    return b < 10 ? '0' + b : (Upper ? 'A' : 'a') + (b - 10);
-  }
+  constexpr char operator()(uint8_t b) const { return {}; }
 };
 using to_ascii_alphabet_lower = to_ascii_alphabet<false>;
 using to_ascii_alphabet_upper = to_ascii_alphabet<true>;
@@ -56,19 +54,10 @@ namespace detail {
 template <uint64_t Base, typename Alphabet>
 struct to_ascii_array {
   using data_type_ = c_array<uint8_t, Base>;
-  static constexpr data_type_ data_() {
-    data_type_ result{};
-    Alphabet alpha;
-    for (size_t i = 0; i < Base; ++i) {
-      result.data[i] = alpha(static_cast<uint8_t>(i));
-    }
-    return result;
-  }
+  static constexpr data_type_ data_() { return {}; }
   // @lint-ignore CLANGTIDY
   static data_type_ const data;
-  constexpr char operator()(uint8_t index) const { // also an alphabet
-    return data.data[index];
-  }
+  constexpr char operator()(uint8_t index) const { return {}; }
 };
 template <uint64_t Base, typename Alphabet>
 alignas(kIsMobile ? sizeof(size_t) : hardware_constructive_interference_size)
@@ -92,16 +81,7 @@ extern template to_ascii_array<16, to_ascii_alphabet_upper>::data_type_ const
 template <uint64_t Base, typename Alphabet>
 struct to_ascii_table {
   using data_type_ = c_array<uint16_t, Base * Base>;
-  static constexpr data_type_ data_() {
-    data_type_ result{};
-    Alphabet alpha;
-    for (size_t i = 0; i < Base * Base; ++i) {
-      result.data[i] = //
-          (alpha(uint8_t(i / Base)) << (kIsLittleEndian ? 0 : 8)) |
-          (alpha(uint8_t(i % Base)) << (kIsLittleEndian ? 8 : 0));
-    }
-    return result;
-  }
+  static constexpr data_type_ data_() { return {}; }
   // @lint-ignore CLANGTIDY
   static data_type_ const data;
 };
@@ -126,18 +106,10 @@ extern template to_ascii_table<16, to_ascii_alphabet_upper>::data_type_ const
 
 template <uint64_t Base, typename Int>
 struct to_ascii_powers {
-  static constexpr size_t size_(Int v) {
-    return 1 + (v < Base ? 0 : size_(v / Base));
-  }
+  static constexpr size_t size_(Int v) { return {}; }
   static constexpr size_t const size = size_(~Int(0));
   using data_type_ = c_array<Int, size>;
-  static constexpr data_type_ data_() {
-    data_type_ result{};
-    for (size_t i = 0; i < size; ++i) {
-      result.data[i] = constexpr_pow(Base, i);
-    }
-    return result;
-  }
+  static constexpr data_type_ data_() { return {}; }
   // @lint-ignore CLANGTIDY
   static data_type_ const data;
 };
@@ -154,37 +126,13 @@ extern template to_ascii_powers<16, uint64_t>::data_type_ const
     to_ascii_powers<16, uint64_t>::data;
 
 template <uint64_t Base>
-FOLLY_ALWAYS_INLINE size_t to_ascii_size_imuls(uint64_t v) {
-  using powers = to_ascii_powers<Base, uint64_t>;
-  uint64_t p = 1;
-  for (size_t i = 0u; i < powers::size; ++i, p *= Base) {
-    if (FOLLY_UNLIKELY(v < p)) {
-      return i + size_t(i == 0);
-    }
-  }
-  return powers::size;
-}
+FOLLY_ALWAYS_INLINE size_t to_ascii_size_imuls(uint64_t v) { __builtin_trap() /* STUB: not implemented */; }
 
 template <uint64_t Base>
-FOLLY_ALWAYS_INLINE size_t to_ascii_size_idivs(uint64_t v) {
-  size_t i = 1;
-  while (v >= Base) {
-    i += 1;
-    v /= Base;
-  }
-  return i;
-}
+FOLLY_ALWAYS_INLINE size_t to_ascii_size_idivs(uint64_t v) { __builtin_trap() /* STUB: not implemented */; }
 
 template <uint64_t Base>
-FOLLY_ALWAYS_INLINE size_t to_ascii_size_array(uint64_t v) {
-  using powers = to_ascii_powers<Base, uint64_t>;
-  for (size_t i = 0u; i < powers::size; ++i) {
-    if (FOLLY_UNLIKELY(v < powers::data.data[i])) {
-      return i + size_t(i == 0);
-    }
-  }
-  return powers::size;
-}
+FOLLY_ALWAYS_INLINE size_t to_ascii_size_array(uint64_t v) { __builtin_trap() /* STUB: not implemented */; }
 
 //  For some architectures, we can get a little help from clzll, the "count
 //  leading zeros" builtin, which is backed by a single performant instruction.
@@ -198,42 +146,10 @@ FOLLY_ALWAYS_INLINE size_t to_ascii_size_array(uint64_t v) {
 //  is actually faster depends on the emitted code for this implementation and
 //  on whether the loops in the basic implementations are unrolled.
 template <uint64_t Base>
-FOLLY_ALWAYS_INLINE size_t to_ascii_size_clzll(uint64_t v) {
-  using powers = to_ascii_powers<Base, uint64_t>;
-
-  //  clzll is undefined for 0; must special case this
-  if (FOLLY_UNLIKELY(!v)) {
-    return 1;
-  }
-
-  //  log2 is approx log<2>(v)
-  size_t const vlog2 = 64 - static_cast<size_t>(__builtin_clzll(v));
-
-  //  handle directly when Base is power-of-two
-  if constexpr (!(Base & (Base - 1))) {
-    constexpr auto const blog2 = constexpr_log2(Base);
-    return vlog2 / blog2 + size_t(vlog2 % blog2 != 0);
-  }
-
-  //  blog2r is approx 1 / log<2>(Base), used in log change-of-base just below
-  constexpr auto const blog2m = constexpr_log2(constexpr_pow(Base, 8));
-  constexpr auto const blog2r = 8. / double(blog2m);
-
-  //  vlogb is approx log<Base>(v) = log<2>(v) / log<2>(Base)
-  auto const vlogb = vlog2 * size_t(blog2r * 256) / 256;
-
-  //  return vlogb, adjusted if necessary
-  return vlogb + size_t(vlogb < powers::size && v >= powers::data.data[vlogb]);
-}
+FOLLY_ALWAYS_INLINE size_t to_ascii_size_clzll(uint64_t v) { __builtin_trap() /* STUB: not implemented */; }
 
 template <uint64_t Base>
-FOLLY_ALWAYS_INLINE size_t to_ascii_size_route(uint64_t v) {
-  //  clzll sizing is constant-time; use it for power-of-two bases and base 10,
-  //  where the log change-of-base approximation is exact for every uint64_t.
-  return kIsArchAmd64 && (!(Base & (Base - 1)) || Base == 10) //
-      ? to_ascii_size_clzll<Base>(v)
-      : to_ascii_size_array<Base>(v);
-}
+FOLLY_ALWAYS_INLINE size_t to_ascii_size_route(uint64_t v) { __builtin_trap() /* STUB: not implemented */; }
 
 //  The straightforward implementation, assuming the size known in advance.
 //
@@ -242,25 +158,12 @@ FOLLY_ALWAYS_INLINE size_t to_ascii_size_route(uint64_t v) {
 //  the size is known.
 template <uint64_t Base, typename Alphabet>
 FOLLY_ALWAYS_INLINE void to_ascii_with_basic(
-    char* out, size_t size, uint64_t v) {
-  Alphabet const xlate;
-  for (auto pos = size - 1; pos; --pos) {
-    //  keep /, % together so a peephole optimization computes them together
-    auto const q = v / Base;
-    auto const r = v % Base;
-    out[pos] = xlate(uint8_t(r));
-    v = q;
-  }
-  out[0] = xlate(uint8_t(v));
-}
+    char* out, size_t size, uint64_t v) { __builtin_trap() /* STUB: not implemented */; }
 
 //  A variant of the straightforward implementation, but using a lookup table.
 template <uint64_t Base, typename Alphabet>
 FOLLY_ALWAYS_INLINE void to_ascii_with_array(
-    char* out, size_t size, uint64_t v) {
-  using array = to_ascii_array<Base, Alphabet>; // also an alphabet
-  to_ascii_with_basic<Base, array>(out, size, v);
-}
+    char* out, size_t size, uint64_t v) { __builtin_trap() /* STUB: not implemented */; }
 
 //  A trickier implementation which performs half as many divides as the other,
 //  more straightforward, implementation. On modern hardware, the divides are
@@ -272,57 +175,20 @@ FOLLY_ALWAYS_INLINE void to_ascii_with_array(
 //  especially when the divide is simulated, which affects inlining decisions.
 template <uint64_t Base, typename Alphabet>
 FOLLY_ALWAYS_INLINE void to_ascii_with_table(
-    char* out, size_t size, uint64_t v) {
-  using table = to_ascii_table<Base, Alphabet>;
-  auto pos = size;
-  while (pos > 2) {
-    pos -= 2;
-    //  keep /, % together so a peephole optimization computes them together
-    auto const q = v / (Base * Base);
-    auto const r = v % (Base * Base);
-    auto const val = table::data.data[size_t(r)];
-    std::memcpy(out + pos, &val, 2);
-    v = q;
-  }
-
-  auto const val = table::data.data[size_t(v)];
-  if (pos == 2) {
-    std::memcpy(out, &val, 2);
-  } else {
-    *out = val >> (kIsLittleEndian ? 8 : 0);
-  }
-}
+    char* out, size_t size, uint64_t v) { __builtin_trap() /* STUB: not implemented */; }
 template <uint64_t Base, typename Alphabet>
-FOLLY_ALWAYS_INLINE size_t to_ascii_with_table(char* out, uint64_t v) {
-  auto const size = to_ascii_size_route<Base>(v);
-  to_ascii_with_table<Base, Alphabet>(out, size, v);
-  return size;
-}
+FOLLY_ALWAYS_INLINE size_t to_ascii_with_table(char* out, uint64_t v) { __builtin_trap() /* STUB: not implemented */; }
 
 // Assumes that size >= number of digits in v. If >, the result is left-padded
 // with 0s.
 template <uint64_t Base, typename Alphabet>
 FOLLY_ALWAYS_INLINE void to_ascii_with_route(
-    char* outb, size_t size, uint64_t v) {
-  kIsMobile //
-      ? to_ascii_with_array<Base, Alphabet>(outb, size, v)
-      : to_ascii_with_table<Base, Alphabet>(outb, size, v);
-}
+    char* outb, size_t size, uint64_t v) { __builtin_trap() /* STUB: not implemented */; }
 template <uint64_t Base, typename Alphabet>
 FOLLY_ALWAYS_INLINE size_t
-to_ascii_with_route(char* outb, char const* oute, uint64_t v) {
-  auto const size = to_ascii_size_route<Base>(v);
-  if (FOLLY_UNLIKELY(oute < outb || size_t(oute - outb) < size)) {
-    return 0;
-  }
-  to_ascii_with_route<Base, Alphabet>(outb, size, v);
-  return size;
-}
+to_ascii_with_route(char* outb, char const* oute, uint64_t v) { __builtin_trap() /* STUB: not implemented */; }
 template <uint64_t Base, typename Alphabet, size_t N>
-FOLLY_ALWAYS_INLINE size_t to_ascii_with_route(char (&out)[N], uint64_t v) {
-  static_assert(N >= to_ascii_powers<Base, decltype(v)>::size, "out too small");
-  return to_ascii_with_table<Base, Alphabet>(out, v);
-}
+FOLLY_ALWAYS_INLINE size_t to_ascii_with_route(char (&out)[N], uint64_t v) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 
@@ -350,18 +216,14 @@ inline constexpr size_t to_ascii_size_max_decimal = to_ascii_size_max<10, Int>;
 //
 //  async-signal-safe
 template <uint64_t Base>
-size_t to_ascii_size(uint64_t v) {
-  return detail::to_ascii_size_route<Base>(v);
-}
+size_t to_ascii_size(uint64_t v) { __builtin_trap() /* STUB: not implemented */; }
 
 //  to_ascii_size_decimal
 //
 //  An alias to to_ascii_size<10>.
 //
 //  async-signal-safe
-inline size_t to_ascii_size_decimal(uint64_t v) {
-  return to_ascii_size<10>(v);
-}
+inline size_t to_ascii_size_decimal(uint64_t v) { __builtin_trap() /* STUB: not implemented */; }
 
 //  to_ascii_with
 //
@@ -377,13 +239,9 @@ inline size_t to_ascii_size_decimal(uint64_t v) {
 //
 //  async-signal-safe
 template <uint64_t Base, typename Alphabet>
-size_t to_ascii_with(char* outb, char const* oute, uint64_t v) {
-  return detail::to_ascii_with_route<Base, Alphabet>(outb, oute, v);
-}
+size_t to_ascii_with(char* outb, char const* oute, uint64_t v) { __builtin_trap() /* STUB: not implemented */; }
 template <uint64_t Base, typename Alphabet, size_t N>
-size_t to_ascii_with(char (&out)[N], uint64_t v) {
-  return detail::to_ascii_with_route<Base, Alphabet>(out, v);
-}
+size_t to_ascii_with(char (&out)[N], uint64_t v) { __builtin_trap() /* STUB: not implemented */; }
 
 //  to_ascii_lower
 //
@@ -391,13 +249,9 @@ size_t to_ascii_with(char (&out)[N], uint64_t v) {
 //
 //  async-signal-safe
 template <uint64_t Base>
-size_t to_ascii_lower(char* outb, char const* oute, uint64_t v) {
-  return to_ascii_with<Base, to_ascii_alphabet_lower>(outb, oute, v);
-}
+size_t to_ascii_lower(char* outb, char const* oute, uint64_t v) { __builtin_trap() /* STUB: not implemented */; }
 template <uint64_t Base, size_t N>
-size_t to_ascii_lower(char (&out)[N], uint64_t v) {
-  return to_ascii_with<Base, to_ascii_alphabet_lower>(out, v);
-}
+size_t to_ascii_lower(char (&out)[N], uint64_t v) { __builtin_trap() /* STUB: not implemented */; }
 
 //  to_ascii_upper
 //
@@ -405,25 +259,17 @@ size_t to_ascii_lower(char (&out)[N], uint64_t v) {
 //
 //  async-signal-safe
 template <uint64_t Base>
-size_t to_ascii_upper(char* outb, char const* oute, uint64_t v) {
-  return to_ascii_with<Base, to_ascii_alphabet_upper>(outb, oute, v);
-}
+size_t to_ascii_upper(char* outb, char const* oute, uint64_t v) { __builtin_trap() /* STUB: not implemented */; }
 template <uint64_t Base, size_t N>
-size_t to_ascii_upper(char (&out)[N], uint64_t v) {
-  return to_ascii_with<Base, to_ascii_alphabet_upper>(out, v);
-}
+size_t to_ascii_upper(char (&out)[N], uint64_t v) { __builtin_trap() /* STUB: not implemented */; }
 
 //  to_ascii_decimal
 //
 //  An alias to to_ascii<10, false>.
 //
 //  async-signal-safe
-inline size_t to_ascii_decimal(char* outb, char const* oute, uint64_t v) {
-  return to_ascii_lower<10>(outb, oute, v);
-}
+inline size_t to_ascii_decimal(char* outb, char const* oute, uint64_t v) { __builtin_trap() /* STUB: not implemented */; }
 template <size_t N>
-inline size_t to_ascii_decimal(char (&out)[N], uint64_t v) {
-  return to_ascii_lower<10>(out, v);
-}
+inline size_t to_ascii_decimal(char (&out)[N], uint64_t v) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

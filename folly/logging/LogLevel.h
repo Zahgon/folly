@@ -108,24 +108,10 @@ constexpr LogLevel kMinFatalLogLevel =
  * Support adding and subtracting integers from LogLevels, to create slightly
  * adjusted log level values.
  */
-inline constexpr LogLevel operator+(LogLevel level, uint32_t value) {
-  // Cap the result at LogLevel::MAX_LEVEL
-  return ((static_cast<uint32_t>(level) + value) >
-          static_cast<uint32_t>(LogLevel::MAX_LEVEL))
-      ? LogLevel::MAX_LEVEL
-      : static_cast<LogLevel>(static_cast<uint32_t>(level) + value);
-}
-inline LogLevel& operator+=(LogLevel& level, uint32_t value) {
-  level = level + value;
-  return level;
-}
-inline constexpr LogLevel operator-(LogLevel level, uint32_t value) {
-  return static_cast<LogLevel>(static_cast<uint32_t>(level) - value);
-}
-inline LogLevel& operator-=(LogLevel& level, uint32_t value) {
-  level = level - value;
-  return level;
-}
+inline constexpr LogLevel operator+(LogLevel level, uint32_t value) { return {}; }
+inline LogLevel& operator+=(LogLevel& level, uint32_t value) { __builtin_trap() /* STUB: not implemented */; }
+inline constexpr LogLevel operator-(LogLevel level, uint32_t value) { return {}; }
+inline LogLevel& operator-=(LogLevel& level, uint32_t value) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Construct a LogLevel from a string name.
@@ -145,9 +131,5 @@ std::ostream& operator<<(std::ostream& os, LogLevel level);
 /**
  * Returns true if and only if a LogLevel is fatal.
  */
-inline constexpr bool isLogLevelFatal(LogLevel level) {
-  return folly::kIsDebug
-      ? (level >= LogLevel::DFATAL)
-      : (level >= LogLevel::FATAL);
-}
+inline constexpr bool isLogLevelFatal(LogLevel level) { return {}; }
 } // namespace folly

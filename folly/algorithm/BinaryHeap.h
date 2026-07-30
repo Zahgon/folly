@@ -29,41 +29,9 @@ namespace folly {
  * top is modified.
  */
 template <class RandomIt, class Compare>
-void down_heap(RandomIt first, RandomIt last, Compare comp) {
-  size_t size = last - first;
-  if (size == 0) {
-    return;
-  }
-
-  auto heap_top = std::move(first[0]);
-  size_t parent = 0;
-  size_t child;
-  // Iterate while both left and right children exist.
-  while ((child = 2 * parent + 2) < size) {
-    // Find the max among the two children.
-    child = FOLLY_BUILTIN_UNPREDICTABLE(comp(first[child], first[child - 1]))
-        ? child - 1
-        : child;
-    if (comp(heap_top, first[child])) {
-      first[parent] = std::move(first[child]);
-      parent = child;
-    } else {
-      first[parent] = std::move(heap_top);
-      return;
-    }
-  }
-
-  // Now parent can have either no children or only a left child.
-  if (--child < size && comp(heap_top, first[child])) {
-    first[parent] = std::move(first[child]);
-    parent = child;
-  }
-  first[parent] = std::move(heap_top);
-}
+void down_heap(RandomIt first, RandomIt last, Compare comp) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class RandomIt>
-void down_heap(RandomIt first, RandomIt last) {
-  down_heap(first, last, std::less<>{});
-}
+void down_heap(RandomIt first, RandomIt last) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

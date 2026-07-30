@@ -47,13 +47,6 @@ bool setupIoUringBufferPoolSharing(
 
 template <typename T>
 bool setupIoUringBufferPoolSharing(
-    std::vector<T>& eventBases, size_t numHwQueues) {
-  std::vector<folly::EventBase*> evbPtrs;
-  evbPtrs.reserve(eventBases.size());
-  for (auto& eb : eventBases) {
-    evbPtrs.push_back(eb.get());
-  }
-  return setupIoUringBufferPoolSharing(evbPtrs, numHwQueues);
-}
+    std::vector<T>& eventBases, size_t numHwQueues) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

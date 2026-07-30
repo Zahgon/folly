@@ -38,9 +38,7 @@ namespace detail {
 class shared_ptr_internals {
  public:
   template <typename T, typename... Args>
-  static std::shared_ptr<T> make_ptr(Args&&... args) {
-    return std::make_shared<T>(std::forward<Args...>(args...));
-  }
+  static std::shared_ptr<T> make_ptr(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
   using shared_count = std::__shared_count<std::_S_atomic>;
   using counted_base = std::_Sp_counted_base<std::_S_atomic>;
   template <typename T>
@@ -104,7 +102,7 @@ class shared_ptr_internals {
 
   template <typename Tag, typename Tag::type M>
   struct Rob {
-    friend typename Tag::type fieldPtr(Tag) { return M; }
+    friend typename Tag::type fieldPtr(Tag) { __builtin_trap() /* STUB: not implemented */; }
   };
 };
 
@@ -132,83 +130,25 @@ template struct shared_ptr_internals::Rob<
 
 template <typename T>
 inline shared_ptr_internals::counted_base*
-shared_ptr_internals::get_counted_base(const std::shared_ptr<T>& bar) {
-  // reinterpret_pointer_cast<const void>
-  // Not quite C++ legal, but explicit template instantiation access to
-  // private members requires full type name (i.e. shared_ptr<const void>, not
-  // shared_ptr<T>)
-  const std::shared_ptr<const void>& ptr(
-      reinterpret_cast<const std::shared_ptr<const void>&>(bar));
-  return (ptr.*fieldPtr(access_shared_ptr{})).*fieldPtr(access_base{});
-}
+shared_ptr_internals::get_counted_base(const std::shared_ptr<T>& bar) { __builtin_trap() /* STUB: not implemented */; }
 
 inline void shared_ptr_internals::inc_shared_count(
-    counted_base* base, long count) {
-  // Check that we don't exceed the maximum number of atomic_shared_ptrs.
-  // Consider setting EXTERNAL_COUNT lower if this CHECK is hit.
-  FOLLY_SAFE_CHECK(
-      base->_M_get_use_count() + count < INT_MAX, "atomic_shared_ptr overflow");
-  __gnu_cxx::__atomic_add_dispatch(
-      &(base->*fieldPtr(access_use_count{})), static_cast<int>(count));
-}
+    counted_base* base, long count) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
 inline void shared_ptr_internals::release_shared(
-    counted_base* base, long count) {
-  // If count == 1, this is equivalent to base->_M_release()
-  if (__gnu_cxx::__exchange_and_add_dispatch(
-          &(base->*fieldPtr(access_use_count{})), -static_cast<int>(count)) ==
-      count) {
-    base->_M_dispose();
-
-    if (__gnu_cxx::__exchange_and_add_dispatch(
-            &(base->*fieldPtr(access_weak_count{})), -1) == 1) {
-      base->_M_destroy();
-    }
-  }
-}
+    counted_base* base, long count) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-inline T* shared_ptr_internals::get_shared_ptr(counted_base* base) {
-  // See if this was a make_shared allocation
-  auto inplace = base->_M_get_deleter(typeid(std::_Sp_make_shared_tag));
-  if (inplace) {
-    return (T*)inplace;
-  }
-  // Could also be a _Sp_counted_deleter, but the layout is the same
-  using derived_type = std::_Sp_counted_ptr<const void*, std::_S_atomic>;
-  auto ptr = reinterpret_cast<derived_type*>(base);
-  return (T*)(ptr->*fieldPtr(access_counted_ptr_ptr{}));
-}
+inline T* shared_ptr_internals::get_shared_ptr(counted_base* base) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-inline T* shared_ptr_internals::release_ptr(std::shared_ptr<T>& p) {
-  auto res = p.get();
-  std::shared_ptr<const void>& ptr(
-      reinterpret_cast<std::shared_ptr<const void>&>(p));
-  ptr.*fieldPtr(access_shared_ptr_ptr{}) = nullptr;
-  (ptr.*fieldPtr(access_refcount{})).*fieldPtr(access_base{}) = nullptr;
-  return res;
-}
+inline T* shared_ptr_internals::release_ptr(std::shared_ptr<T>& p) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
 inline std::shared_ptr<T>
 shared_ptr_internals::get_shared_ptr_from_counted_base(
-    counted_base* base, bool inc) {
-  if (!base) {
-    return nullptr;
-  }
-  std::shared_ptr<const void> newp;
-  if (inc) {
-    inc_shared_count(base, 1);
-  }
-  newp.*fieldPtr(access_shared_ptr_ptr{}) =
-      get_shared_ptr<const void>(base); // _M_ptr
-  (newp.*fieldPtr(access_refcount{})).*fieldPtr(access_base{}) = base;
-  // reinterpret_pointer_cast<T>
-  auto res = reinterpret_cast<std::shared_ptr<T>*>(&newp);
-  return std::move(*res);
-}
+    counted_base* base, bool inc) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 } // namespace folly

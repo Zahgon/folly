@@ -47,100 +47,23 @@ struct Bytes {
   // mask the values from two byte arrays, returning a new byte array
   template <std::size_t N>
   static std::array<uint8_t, N> mask(
-      const std::array<uint8_t, N>& a, const std::array<uint8_t, N>& b) {
-    static_assert(N > 0, "Can't mask an empty ByteArray");
-    std::size_t asize = a.size();
-    std::array<uint8_t, N> ba{{0}};
-    for (std::size_t i = 0; i < asize; i++) {
-      ba[i] = uint8_t(a[i] & b[i]);
-    }
-    return ba;
-  }
+      const std::array<uint8_t, N>& a, const std::array<uint8_t, N>& b) { __builtin_trap() /* STUB: not implemented */; }
 
   template <std::size_t N>
   static std::pair<std::array<uint8_t, N>, uint8_t> longestCommonPrefix(
       const std::array<uint8_t, N>& one,
       uint8_t oneMask,
       const std::array<uint8_t, N>& two,
-      uint8_t twoMask) {
-    static constexpr auto kBitCount = N * 8;
-    static constexpr std::array<uint8_t, 8> kMasks{{
-        0x80, // /1
-        0xc0, // /2
-        0xe0, // /3
-        0xf0, // /4
-        0xf8, // /5
-        0xfc, // /6
-        0xfe, // /7
-        0xff // /8
-    }};
-    if (oneMask > kBitCount || twoMask > kBitCount) {
-      throw std::invalid_argument(
-          fmt::format(
-              "Invalid mask length: {}. Mask length must be <= {}",
-              std::max(oneMask, twoMask),
-              kBitCount));
-    }
-
-    auto mask = std::min(oneMask, twoMask);
-    uint8_t byteIndex = 0;
-    std::array<uint8_t, N> ba{{0}};
-    // Compare a byte at a time. Note - I measured compared this with
-    // going multiple bytes at a time (8, 4, 2 and 1). It turns out
-    // to be 20 - 25% slower for 4 and 16 byte arrays.
-    while (byteIndex * 8 < mask && one[byteIndex] == two[byteIndex]) {
-      ba[byteIndex] = one[byteIndex];
-      ++byteIndex;
-    }
-    auto bitIndex = std::min(mask, uint8_t(byteIndex * 8));
-    uint8_t bI = uint8_t(bitIndex / 8);
-    uint8_t bM = uint8_t(bitIndex % 8);
-    // Compute the bit up to which the two byte arrays match in the
-    // unmatched byte.
-    // Here the check is bitIndex < mask since the 0th mask entry in
-    // kMasks array holds the mask for masking the MSb in this byte.
-    // We could instead make it hold so that no 0th entry masks no
-    // bits but thats a useless iteration.
-    while (
-        bitIndex < mask && ((one[bI] & kMasks[bM]) == (two[bI] & kMasks[bM]))) {
-      ba[bI] = uint8_t(one[bI] & kMasks[bM]);
-      ++bitIndex;
-      bI = uint8_t(bitIndex / 8);
-      bM = uint8_t(bitIndex % 8);
-    }
-    return {ba, bitIndex};
-  }
+      uint8_t twoMask) { __builtin_trap() /* STUB: not implemented */; }
 
   // create an in_addr from an uint8_t*
-  static inline in_addr mkAddress4(const uint8_t* src) {
-    union {
-      in_addr addr;
-      uint8_t bytes[4];
-    } addr;
-    std::memset(&addr, 0, 4);
-    std::memcpy(addr.bytes, src, 4);
-    return addr.addr;
-  }
+  static inline in_addr mkAddress4(const uint8_t* src) { __builtin_trap() /* STUB: not implemented */; }
 
   // create an in6_addr from an uint8_t*
-  static inline in6_addr mkAddress6(const uint8_t* src) {
-    in6_addr addr;
-    std::memset(&addr, 0, 16);
-    std::memcpy(addr.s6_addr, src, 16);
-    return addr;
-  }
+  static inline in6_addr mkAddress6(const uint8_t* src) { __builtin_trap() /* STUB: not implemented */; }
 
   // convert an uint8_t* to its hex value
-  static std::string toHex(const uint8_t* src, std::size_t len) {
-    static const char* const lut = "0123456789abcdef";
-    std::string out(len * 2, 0);
-    for (std::size_t i = 0; i < len; i++) {
-      const unsigned char c = src[i];
-      out[i * 2 + 0] = lut[c >> 4];
-      out[i * 2 + 1] = lut[c & 15];
-    }
-    return out;
-  }
+  static std::string toHex(const uint8_t* src, std::size_t len) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   Bytes() = delete;
@@ -184,96 +107,18 @@ template <
         std::is_integral<IntegralType>::value &&
             std::is_unsigned<IntegralType>::value,
         bool>::type>
-inline void writeIntegerString(IntegralType val, char** buffer) {
-  char* buf = *buffer;
+inline void writeIntegerString(IntegralType val, char** buffer) { __builtin_trap() /* STUB: not implemented */; }
 
-  if (!PrintAllDigits && val == 0) {
-    *(buf++) = '0';
-    *buffer = buf;
-    return;
-  }
+inline size_t fastIpV4ToBufferUnsafe(const in_addr& inAddr, char* str) { __builtin_trap() /* STUB: not implemented */; }
 
-  IntegralType powerToPrint = 1;
-  for (IntegralType i = 1; i < DigitCount; ++i) {
-    powerToPrint *= Base;
-  }
+inline std::string fastIpv4ToString(const in_addr& inAddr) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool found = PrintAllDigits;
-  while (powerToPrint) {
-    if (found || powerToPrint <= val) {
-      IntegralType value = IntegralType(val / powerToPrint);
-      if (Base == 10 || value < 10) {
-        value += '0';
-      } else {
-        value += ('a' - 10);
-      }
-      *(buf++) = char(value);
-      val %= powerToPrint;
-      found = true;
-    }
+inline void fastIpv4AppendToString(const in_addr& inAddr, std::string& out) { __builtin_trap() /* STUB: not implemented */; }
 
-    powerToPrint /= Base;
-  }
+inline size_t fastIpv6ToBufferUnsafe(const in6_addr& in6Addr, char* str) { __builtin_trap() /* STUB: not implemented */; }
 
-  *buffer = buf;
-}
+inline std::string fastIpv6ToString(const in6_addr& in6Addr) { __builtin_trap() /* STUB: not implemented */; }
 
-inline size_t fastIpV4ToBufferUnsafe(const in_addr& inAddr, char* str) {
-  const uint8_t* octets = reinterpret_cast<const uint8_t*>(&inAddr.s_addr);
-  char* buf = str;
-
-  writeIntegerString<uint8_t, 3>(octets[0], &buf);
-  *(buf++) = '.';
-  writeIntegerString<uint8_t, 3>(octets[1], &buf);
-  *(buf++) = '.';
-  writeIntegerString<uint8_t, 3>(octets[2], &buf);
-  *(buf++) = '.';
-  writeIntegerString<uint8_t, 3>(octets[3], &buf);
-
-  return buf - str;
-}
-
-inline std::string fastIpv4ToString(const in_addr& inAddr) {
-  char str[sizeof("255.255.255.255")];
-  return std::string(str, fastIpV4ToBufferUnsafe(inAddr, str));
-}
-
-inline void fastIpv4AppendToString(const in_addr& inAddr, std::string& out) {
-  char str[sizeof("255.255.255.255")];
-  out.append(str, fastIpV4ToBufferUnsafe(inAddr, str));
-}
-
-inline size_t fastIpv6ToBufferUnsafe(const in6_addr& in6Addr, char* str) {
-#ifdef _MSC_VER
-  const uint16_t* bytes = reinterpret_cast<const uint16_t*>(&in6Addr.u.Word);
-#else
-  const uint16_t* bytes = reinterpret_cast<const uint16_t*>(&in6Addr.s6_addr16);
-#endif
-  char* buf = str;
-
-  for (int i = 0; i < 8; ++i) {
-    writeIntegerString<
-        uint16_t,
-        4, // at most 4 hex digits per ushort
-        16, // base 16 (hex)
-        true>(htons(bytes[i]), &buf);
-
-    if (i != 7) {
-      *(buf++) = ':';
-    }
-  }
-
-  return buf - str;
-}
-
-inline std::string fastIpv6ToString(const in6_addr& in6Addr) {
-  char str[sizeof("2001:0db8:0000:0000:0000:ff00:0042:8329")];
-  return std::string(str, fastIpv6ToBufferUnsafe(in6Addr, str));
-}
-
-inline void fastIpv6AppendToString(const in6_addr& in6Addr, std::string& out) {
-  char str[sizeof("2001:0db8:0000:0000:0000:ff00:0042:8329")];
-  out.append(str, fastIpv6ToBufferUnsafe(in6Addr, str));
-}
+inline void fastIpv6AppendToString(const in6_addr& in6Addr, std::string& out) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace detail
 } // namespace folly

@@ -30,48 +30,12 @@ using namespace folly;
 
 namespace {
 
-[[noreturn]] void usage(const char* name) {
-  fmt::print(
-      stderr,
-      "Usage: {0}\n"
-      "         list all huge page sizes and their mount points\n"
-      "       {0} -cp <src_file> <dest_nameprefix>\n"
-      "         copy src_file to a huge page file\n",
-      name);
-  exit(1);
-}
+[[noreturn]] void usage(const char* name) { __builtin_trap() /* STUB: not implemented */; }
 
-void copy(const char* srcFile, const char* dest) {
-  fs::path destPath(dest);
-  if (!destPath.is_absolute()) {
-    auto hp = getHugePageSize();
-    CHECK(hp) << "no huge pages available";
-    destPath = fs::canonical_parent(destPath, hp->mountPoint);
-  }
+void copy(const char* srcFile, const char* dest) { __builtin_trap() /* STUB: not implemented */; }
 
-  mmapFileCopy(srcFile, destPath.c_str());
-}
-
-void list() {
-  for (const auto& p : getHugePageSizes()) {
-    std::cout << p.size << " " << p.mountPoint << "\n";
-  }
-}
+void list() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
-int main(int argc, char* argv[]) {
-  folly::gflags::ParseCommandLineFlags(&argc, &argv, true);
-  if (FLAGS_cp) {
-    if (argc != 3) {
-      usage(argv[0]);
-    }
-    copy(argv[1], argv[2]);
-  } else {
-    if (argc != 1) {
-      usage(argv[0]);
-    }
-    list();
-  }
-  return 0;
-}
+int main(int argc, char* argv[]) { __builtin_trap() /* STUB: not implemented */; }

@@ -27,41 +27,7 @@
 
 namespace folly::detail {
 
-uint32_t crc32_hw(const uint8_t* buf, size_t len, uint32_t crc) {
-#if defined(__aarch64__)
-  // AArch64 has __crc32d for 8-byte chunks; 
-  // AArch32 does not (no 64-bit GPRs), so it falls through to the 4-byte loop below.
-  while (len >= 8) {
-    uint64_t val = 0;
-    std::memcpy(&val, buf, 8);
-    crc = __crc32d(crc, val);
-    len -= 8;
-    buf += 8;
-  }
-#endif
-
-  while (len >= 4) {
-    uint32_t val = 0;
-    std::memcpy(&val, buf, 4);
-    crc = __crc32w(crc, val);
-    len -= 4;
-    buf += 4;
-  }
-
-  if (len >= 2) {
-    uint16_t val = 0;
-    std::memcpy(&val, buf, 2);
-    crc = __crc32h(crc, val);
-    len -= 2;
-    buf += 2;
-  }
-
-  if (len >= 1) {
-    crc = __crc32b(crc, *buf);
-  }
-
-  return crc;
-}
+uint32_t crc32_hw(const uint8_t* buf, size_t len, uint32_t crc) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly::detail
 

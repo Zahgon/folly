@@ -39,104 +39,30 @@ class ClosableMPMCQueue {
   folly::EventCount wakeConsumer_;
 
  public:
-  explicit ClosableMPMCQueue(size_t capacity) : queue_(capacity) {}
+  explicit ClosableMPMCQueue(size_t capacity) : queue_(capacity) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~ClosableMPMCQueue() {
-    CHECK(!producers());
-    CHECK(!consumers());
-  }
+  ~ClosableMPMCQueue() { __builtin_trap() /* STUB: not implemented */; }
 
-  void openProducer() { ++producers_; }
-  void openConsumer() { ++consumers_; }
+  void openProducer() { __builtin_trap() /* STUB: not implemented */; }
+  void openConsumer() { __builtin_trap() /* STUB: not implemented */; }
 
-  void closeInputProducer() {
-    size_t producers = producers_--;
-    CHECK(producers);
-    if (producers == 1) { // last producer
-      wakeConsumer_.notifyAll();
-    }
-  }
+  void closeInputProducer() { __builtin_trap() /* STUB: not implemented */; }
 
-  void closeOutputConsumer() {
-    size_t consumers = consumers_--;
-    CHECK(consumers);
-    if (consumers == 1) { // last consumer
-      wakeProducer_.notifyAll();
-    }
-  }
+  void closeOutputConsumer() { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t producers() const {
-    return producers_.load(std::memory_order_acquire);
-  }
+  size_t producers() const { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t consumers() const {
-    return consumers_.load(std::memory_order_acquire);
-  }
+  size_t consumers() const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename... Args>
-  bool writeUnlessFull(Args&&... args) noexcept {
-    if (queue_.write(std::forward<Args>(args)...)) {
-      // wake consumers to pick up new value
-      wakeConsumer_.notify();
-      return true;
-    }
-    return false;
-  }
+  bool writeUnlessFull(Args&&... args) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename... Args>
-  bool writeUnlessClosed(Args&&... args) {
-    // write if there's room
-    if (!queue_.writeIfNotFull(std::forward<Args>(args)...)) {
-      while (true) {
-        auto key = wakeProducer_.prepareWait();
-        // if write fails, check if there are still consumers listening
-        if (!consumers()) {
-          // no consumers left; bail out
-          wakeProducer_.cancelWait();
-          return false;
-        }
-        if (queue_.writeIfNotFull(std::forward<Args>(args)...)) {
-          wakeProducer_.cancelWait();
-          break;
-        }
-        wakeProducer_.wait(key);
-      }
-    }
-    // wake consumers to pick up new value
-    wakeConsumer_.notify();
-    return true;
-  }
+  bool writeUnlessClosed(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool readUnlessEmpty(T& out) {
-    if (queue_.read(out)) {
-      // wake producers to fill empty space
-      wakeProducer_.notify();
-      return true;
-    }
-    return false;
-  }
+  bool readUnlessEmpty(T& out) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool readUnlessClosed(T& out) {
-    if (!queue_.readIfNotEmpty(out)) {
-      while (true) {
-        auto key = wakeConsumer_.prepareWait();
-        if (queue_.readIfNotEmpty(out)) {
-          wakeConsumer_.cancelWait();
-          break;
-        }
-        if (!producers()) {
-          wakeConsumer_.cancelWait();
-          // wake producers to fill empty space
-          wakeProducer_.notify();
-          return false;
-        }
-        wakeConsumer_.wait(key);
-      }
-    }
-    // wake writers blocked by full queue
-    wakeProducer_.notify();
-    return true;
-  }
+  bool readUnlessClosed(T& out) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <class Sink>
@@ -144,7 +70,7 @@ class Sub : public Operator<Sub<Sink>> {
   Sink sink_;
 
  public:
-  explicit Sub(Sink sink) : sink_(sink) {}
+  explicit Sub(Sink sink) : sink_(sink) { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       class Value,
@@ -152,9 +78,7 @@ class Sub : public Operator<Sub<Sink>> {
       class Result =
           decltype(std::declval<Sink>().compose(std::declval<Source>())),
       class Just = SingleCopy<typename std::decay<Result>::type>>
-  Just compose(const GenImpl<Value, Source>& source) const {
-    return Just(source | sink_);
-  }
+  Just compose(const GenImpl<Value, Source>& source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <class Ops>
@@ -163,7 +87,7 @@ class Parallel : public Operator<Parallel<Ops>> {
   size_t threads_;
 
  public:
-  Parallel(Ops ops, size_t threads) : ops_(std::move(ops)), threads_(threads) {}
+  Parallel(Ops ops, size_t threads) : ops_(std::move(ops)), threads_(threads) { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       class Input,
@@ -194,26 +118,13 @@ class Parallel : public Operator<Parallel<Ops>> {
       InQueue* queue_;
 
      public:
-      explicit Puller(InQueue* queue) : queue_(queue) {}
+      explicit Puller(InQueue* queue) : queue_(queue) { __builtin_trap() /* STUB: not implemented */; }
 
       template <class Handler>
-      bool apply(Handler&& handler) const {
-        InputDecayed input;
-        while (queue_->readUnlessClosed(input)) {
-          if (!handler(std::move(input))) {
-            return false;
-          }
-        }
-        return true;
-      }
+      bool apply(Handler&& handler) const { __builtin_trap() /* STUB: not implemented */; }
 
       template <class Body>
-      void foreach(Body&& body) const {
-        InputDecayed input;
-        while (queue_->readUnlessClosed(input)) {
-          body(std::move(input));
-        }
-      }
+      void foreach(Body&& body) const { __builtin_trap() /* STUB: not implemented */; }
     };
 
     template <bool all = false>
@@ -221,20 +132,10 @@ class Parallel : public Operator<Parallel<Ops>> {
       OutQueue* queue_;
 
      public:
-      explicit Pusher(OutQueue* queue) : queue_(queue) {}
+      explicit Pusher(OutQueue* queue) : queue_(queue) { __builtin_trap() /* STUB: not implemented */; }
 
       template <class Value, class InnerSource>
-      void compose(const GenImpl<Value, InnerSource>& source) const {
-        if (all) {
-          source.self().foreach([&](Value value) {
-            queue_->writeUnlessClosed(std::forward<Value>(value));
-          });
-        } else {
-          source.self().apply([&](Value value) {
-            return queue_->writeUnlessClosed(std::forward<Value>(value));
-          });
-        }
-      }
+      void compose(const GenImpl<Value, InnerSource>& source) const { __builtin_trap() /* STUB: not implemented */; }
     };
 
     template <bool all = false>
@@ -270,40 +171,19 @@ class Parallel : public Operator<Parallel<Ops>> {
         }
       }
 
-      ~Executor() {
-        if (inQueue_.producers()) {
-          inQueue_.closeInputProducer();
-        }
-        if (outQueue_.consumers()) {
-          outQueue_.closeOutputConsumer();
-        }
-        while (!workers_.empty()) {
-          workers_.back().join();
-          workers_.pop_back();
-        }
-        CHECK(!inQueue_.consumers());
-        CHECK(!outQueue_.producers());
-      }
+      ~Executor() { __builtin_trap() /* STUB: not implemented */; }
 
-      void closeInputProducer() { inQueue_.closeInputProducer(); }
+      void closeInputProducer() { __builtin_trap() /* STUB: not implemented */; }
 
-      void closeOutputConsumer() { outQueue_.closeOutputConsumer(); }
+      void closeOutputConsumer() { __builtin_trap() /* STUB: not implemented */; }
 
-      bool writeUnlessClosed(Input&& input) {
-        return inQueue_.writeUnlessClosed(std::forward<Input>(input));
-      }
+      bool writeUnlessClosed(Input&& input) { __builtin_trap() /* STUB: not implemented */; }
 
-      bool writeUnlessFull(Input&& input) {
-        return inQueue_.writeUnlessFull(std::forward<Input>(input));
-      }
+      bool writeUnlessFull(Input&& input) { __builtin_trap() /* STUB: not implemented */; }
 
-      bool readUnlessClosed(OutputDecayed& output) {
-        return outQueue_.readUnlessClosed(output);
-      }
+      bool readUnlessClosed(OutputDecayed& output) { __builtin_trap() /* STUB: not implemented */; }
 
-      bool readUnlessEmpty(OutputDecayed& output) {
-        return outQueue_.readUnlessEmpty(output);
-      }
+      bool readUnlessEmpty(OutputDecayed& output) { __builtin_trap() /* STUB: not implemented */; }
     };
 
    public:
@@ -313,76 +193,20 @@ class Parallel : public Operator<Parallel<Ops>> {
           threads_(
               threads
                   ? threads
-                  : size_t(std::max<long>(1, sysconf(_SC_NPROCESSORS_CONF)))) {}
+                  : size_t(std::max<long>(1, sysconf(_SC_NPROCESSORS_CONF)))) { __builtin_trap() /* STUB: not implemented */; }
 
     template <class Handler>
-    bool apply(Handler&& handler) const {
-      Executor<false> executor(threads_, &ops_);
-      bool more = true;
-      source_.apply([&](Input input) {
-        if (executor.writeUnlessFull(std::forward<Input>(input))) {
-          return true;
-        }
-        OutputDecayed output;
-        while (executor.readUnlessEmpty(output)) {
-          if (!handler(std::move(output))) {
-            more = false;
-            return false;
-          }
-        }
-        if (!executor.writeUnlessClosed(std::forward<Input>(input))) {
-          return false;
-        }
-        return true;
-      });
-      executor.closeInputProducer();
-
-      if (more) {
-        OutputDecayed output;
-        while (executor.readUnlessClosed(output)) {
-          if (!handler(std::move(output))) {
-            more = false;
-            break;
-          }
-        }
-      }
-      executor.closeOutputConsumer();
-
-      return more;
-    }
+    bool apply(Handler&& handler) const { __builtin_trap() /* STUB: not implemented */; }
 
     template <class Body>
-    void foreach(Body&& body) const {
-      Executor<true> executor(threads_, &ops_);
-      source_.foreach([&](Input input) {
-        if (executor.writeUnlessFull(std::forward<Input>(input))) {
-          return;
-        }
-        OutputDecayed output;
-        while (executor.readUnlessEmpty(output)) {
-          body(std::move(output));
-        }
-        CHECK(executor.writeUnlessClosed(std::forward<Input>(input)));
-      });
-      executor.closeInputProducer();
-
-      OutputDecayed output;
-      while (executor.readUnlessClosed(output)) {
-        body(std::move(output));
-      }
-      executor.closeOutputConsumer();
-    }
+    void foreach(Body&& body) const { __builtin_trap() /* STUB: not implemented */; }
   };
 
   template <class Value, class Source>
-  Generator<Value, Source> compose(const GenImpl<Value, Source>& source) const {
-    return Generator<Value, Source>(source.self(), ops_, threads_);
-  }
+  Generator<Value, Source> compose(const GenImpl<Value, Source>& source) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Value, class Source>
-  Generator<Value, Source> compose(GenImpl<Value, Source>&& source) const {
-    return Generator<Value, Source>(std::move(source.self()), ops_, threads_);
-  }
+  Generator<Value, Source> compose(GenImpl<Value, Source>&& source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -407,21 +231,10 @@ class ChunkedRangeSource
  public:
   ChunkedRangeSource() = default;
   ChunkedRangeSource(int chunkSize, Range<Iterator> range)
-      : chunkSize_(chunkSize), range_(std::move(range)) {}
+      : chunkSize_(chunkSize), range_(std::move(range)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Handler>
-  bool apply(Handler&& handler) const {
-    auto remaining = range_;
-    while (!remaining.empty()) {
-      auto chunk = remaining.subpiece(0, chunkSize_);
-      remaining.advance(chunk.size());
-      auto gen = RangeSource<Iterator>(chunk);
-      if (!handler(std::move(gen))) {
-        return false;
-      }
-    }
-    return true;
-  }
+  bool apply(Handler&& handler) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail

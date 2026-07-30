@@ -64,12 +64,7 @@ class compact_once_flag;
  * mimic: std::call_once
  */
 template <typename OnceFlag, typename F, typename... Args>
-FOLLY_ALWAYS_INLINE void call_once(OnceFlag& flag, F&& f, Args&&... args) {
-  if (FOLLY_LIKELY(flag.test_once())) {
-    return;
-  }
-  flag.call_once_slow(std::forward<F>(f), std::forward<Args>(args)...);
-}
+FOLLY_ALWAYS_INLINE void call_once(OnceFlag& flag, F&& f, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Like call_once, but using a boolean return type to signal pass/fail rather
@@ -84,14 +79,7 @@ FOLLY_ALWAYS_INLINE void call_once(OnceFlag& flag, F&& f, Args&&... args) {
  */
 template <typename OnceFlag, typename F, typename... Args>
 [[nodiscard]] FOLLY_ALWAYS_INLINE bool try_call_once(
-    OnceFlag& flag, F&& f, Args&&... args) noexcept {
-  static_assert(is_nothrow_invocable_v<F, Args...>, "must be noexcept");
-  if (FOLLY_LIKELY(flag.test_once())) {
-    return true;
-  }
-  return flag.try_call_once_slow(
-      std::forward<F>(f), std::forward<Args>(args)...);
-}
+    OnceFlag& flag, F&& f, Args&&... args) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Tests whether any invocation to call_once with the given flag has succeeded.
@@ -102,9 +90,7 @@ template <typename OnceFlag, typename F, typename... Args>
  * Note: This has no parallel in the std::once_flag interface.
  */
 template <typename OnceFlag>
-FOLLY_ALWAYS_INLINE bool test_once(OnceFlag const& flag) noexcept {
-  return flag.test_once();
-}
+FOLLY_ALWAYS_INLINE bool test_once(OnceFlag const& flag) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Resets a flag.
@@ -112,9 +98,7 @@ FOLLY_ALWAYS_INLINE bool test_once(OnceFlag const& flag) noexcept {
  * Warning: unsafe to call concurrently with any other flag operations.
  */
 template <typename OnceFlag>
-FOLLY_ALWAYS_INLINE void reset_once(OnceFlag& flag) noexcept {
-  return flag.reset_once();
-}
+FOLLY_ALWAYS_INLINE void reset_once(OnceFlag& flag) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Sets a flag, as if call_once(flag, [] {}) was called.
@@ -122,9 +106,7 @@ FOLLY_ALWAYS_INLINE void reset_once(OnceFlag& flag) noexcept {
  * Warning: unsafe to call concurrently with any other flag operations.
  */
 template <typename OnceFlag>
-FOLLY_ALWAYS_INLINE void set_once(OnceFlag& flag) noexcept {
-  return flag.set_once();
-}
+FOLLY_ALWAYS_INLINE void set_once(OnceFlag& flag) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Mutex, template <typename> class Atom>
 class basic_once_flag {
@@ -147,41 +129,19 @@ class basic_once_flag {
   friend void set_once(OnceFlag&) noexcept;
 
   template <typename F, typename... Args>
-  FOLLY_NOINLINE void call_once_slow(F&& f, Args&&... args) {
-    std::lock_guard lock(mutex_);
-    if (called_.load(std::memory_order_relaxed)) {
-      return;
-    }
-    std::invoke(std::forward<F>(f), std::forward<Args>(args)...);
-    called_.store(true, std::memory_order_release);
-  }
+  FOLLY_NOINLINE void call_once_slow(F&& f, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename OnceFlag, typename F, typename... Args>
   friend bool try_call_once(OnceFlag&, F&&, Args&&...) noexcept;
 
   template <typename F, typename... Args>
-  FOLLY_NOINLINE bool try_call_once_slow(F&& f, Args&&... args) noexcept {
-    std::lock_guard lock(mutex_);
-    if (called_.load(std::memory_order_relaxed)) {
-      return true;
-    }
-    auto const pass =
-        std::invoke(std::forward<F>(f), std::forward<Args>(args)...);
-    called_.store(pass, std::memory_order_release);
-    return pass;
-  }
+  FOLLY_NOINLINE bool try_call_once_slow(F&& f, Args&&... args) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE bool test_once() const noexcept {
-    return called_.load(std::memory_order_acquire);
-  }
+  FOLLY_ALWAYS_INLINE bool test_once() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE void reset_once() noexcept {
-    called_.store(false, std::memory_order_relaxed);
-  }
+  FOLLY_ALWAYS_INLINE void reset_once() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE void set_once() noexcept {
-    called_.store(true, std::memory_order_relaxed);
-  }
+  FOLLY_ALWAYS_INLINE void set_once() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   Atom<bool> called_{false};
   Mutex mutex_;
@@ -212,25 +172,7 @@ class compact_once_flag {
   friend void set_once(OnceFlag&) noexcept;
 
   template <typename F>
-  FOLLY_ALWAYS_INLINE bool call_once_impl(F&& f) {
-    while (true) {
-      uint8_t expected = kInit;
-      if (state_.compare_exchange_weak(
-              expected, kActive, std::memory_order_acquire)) {
-        bool pass = false;
-        SCOPE_EXIT {
-          state_.store(pass ? kDone : kInit, std::memory_order_release);
-          folly::atomic_notify_all(&state_);
-        };
-        pass = f();
-        return pass;
-      }
-      if (expected == kDone) {
-        return true;
-      }
-      folly::atomic_wait(&state_, kActive);
-    }
-  }
+  FOLLY_ALWAYS_INLINE bool call_once_impl(F&& f) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename F, typename... Args>
   FOLLY_NOINLINE void call_once_slow(F&& f, Args&&... args) {
@@ -244,24 +186,13 @@ class compact_once_flag {
   friend bool try_call_once(OnceFlag&, F&&, Args&&...) noexcept;
 
   template <typename F, typename... Args>
-  FOLLY_NOINLINE bool try_call_once_slow(F&& f, Args&&... args) noexcept {
-    return call_once_impl([&]() noexcept -> bool {
-      return static_cast<bool>(
-          std::invoke(std::forward<F>(f), std::forward<Args>(args)...));
-    });
-  }
+  FOLLY_NOINLINE bool try_call_once_slow(F&& f, Args&&... args) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE bool test_once() const noexcept {
-    return state_.load(std::memory_order_acquire) == kDone;
-  }
+  FOLLY_ALWAYS_INLINE bool test_once() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE void reset_once() noexcept {
-    state_.store(kInit, std::memory_order_relaxed);
-  }
+  FOLLY_ALWAYS_INLINE void reset_once() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE void set_once() noexcept {
-    state_.store(kDone, std::memory_order_relaxed);
-  }
+  FOLLY_ALWAYS_INLINE void set_once() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   std::atomic<uint8_t> state_{kInit};
 };

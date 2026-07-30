@@ -36,58 +36,16 @@ namespace folly::simd::detail {
 
 template <typename T>
 FOLLY_ALWAYS_INLINE bool containsImplStd(
-    std::span<const T> haystack, T needle) {
-  static_assert(
-      std::is_unsigned_v<T>, "we should only get here for uint8/16/32/64");
-  if constexpr (sizeof(T) == 1) {
-    auto* ptr = reinterpret_cast<const char*>(haystack.data());
-    auto castNeedle = static_cast<char>(needle);
-    if (haystack.empty()) { // memchr requires not null
-      return false;
-    }
-    return std::memchr(ptr, castNeedle, haystack.size()) != nullptr;
-  } else if constexpr (sizeof(T) == sizeof(wchar_t)) {
-    auto* ptr = reinterpret_cast<const wchar_t*>(haystack.data());
-    auto castNeedle = static_cast<wchar_t>(needle);
-    if (haystack.empty()) { // wmemchr requires not null
-      return false;
-    }
-    return std::wmemchr(ptr, castNeedle, haystack.size()) != nullptr;
-  } else {
-    // Using find instead of any_of on an off chance that the standard library
-    // will add some custom vectorization.
-    // That wouldn't be possible for any_of because of the predicates.
-    return std::find(haystack.begin(), haystack.end(), needle) !=
-        haystack.end();
-  }
-}
+    std::span<const T> haystack, T needle) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-constexpr bool hasHandwrittenContains() {
-  return !std::is_same_v<SimdPlatform<T>, void> &&
-      (std::is_same_v<std::uint8_t, T> || std::is_same_v<std::uint16_t, T> ||
-       std::is_same_v<std::uint32_t, T> || std::is_same_v<std::uint64_t, T>);
-}
+constexpr bool hasHandwrittenContains() { return {}; }
 
 template <typename T, typename Platform = SimdPlatform<T>>
 FOLLY_ALWAYS_INLINE bool containsImplHandwritten(
-    std::span<const T> haystack, T needle) {
-  static_assert(!std::is_same_v<Platform, void>);
-  return simdAnyOf<Platform, 4>(
-      haystack.data(),
-      haystack.data() + haystack.size(),
-      [&](typename Platform::reg_t x) {
-        return Platform::equal(x, static_cast<T>(needle));
-      });
-}
+    std::span<const T> haystack, T needle) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-FOLLY_ALWAYS_INLINE bool containsImpl(std::span<const T> haystack, T needle) {
-  if constexpr (hasHandwrittenContains<T>()) {
-    return containsImplHandwritten(haystack, needle);
-  } else {
-    return containsImplStd(haystack, needle);
-  }
-}
+FOLLY_ALWAYS_INLINE bool containsImpl(std::span<const T> haystack, T needle) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly::simd::detail

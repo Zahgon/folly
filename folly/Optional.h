@@ -97,8 +97,8 @@ struct OptionalStorageTriviallyDestructible {
   bool hasValue;
 
   constexpr OptionalStorageTriviallyDestructible()
-      : emptyState(unsafe_default_initialized), hasValue{false} {}
-  void clear() { hasValue = false; }
+      : emptyState(unsafe_default_initialized), hasValue{false} { }
+  void clear() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <class Value>
@@ -109,8 +109,8 @@ struct OptionalStorageNonTriviallyDestructible {
   };
   bool hasValue;
 
-  constexpr OptionalStorageNonTriviallyDestructible() : hasValue{false} {}
-  ~OptionalStorageNonTriviallyDestructible() { clear(); }
+  constexpr OptionalStorageNonTriviallyDestructible() : hasValue{false} { }
+  ~OptionalStorageNonTriviallyDestructible() { __builtin_trap() /* STUB: not implemented */; }
   OptionalStorageNonTriviallyDestructible(
       const OptionalStorageNonTriviallyDestructible&) = delete;
   OptionalStorageNonTriviallyDestructible& operator=(
@@ -120,15 +120,7 @@ struct OptionalStorageNonTriviallyDestructible {
   OptionalStorageNonTriviallyDestructible& operator=(
       OptionalStorageNonTriviallyDestructible&&) = delete;
 
-  void clear() {
-    if (hasValue) {
-      hasValue = false;
-      FOLLY_PUSH_WARNING
-      FOLLY_GCC_DISABLE_WARNING("-Wmaybe-uninitialized")
-      value.~Value();
-      FOLLY_POP_WARNING
-    }
-  }
+  void clear() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // Base class holding the storage member and construct helper.
@@ -144,11 +136,7 @@ struct OptionalStorage {
   constexpr OptionalStorage() noexcept = default;
 
   template <class... Args>
-  void construct(Args&&... args) {
-    const void* ptr = &storage_.value;
-    new (const_cast<void*>(ptr)) Value(std::forward<Args>(args)...);
-    storage_.hasValue = true;
-  }
+  void construct(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // Trivial case: when Value is trivially copy constructible AND trivially
@@ -167,11 +155,7 @@ struct OptionalCopyBase<Value, false> : OptionalStorage<Value> {
   using OptionalStorage<Value>::OptionalStorage;
   OptionalCopyBase() = default;
   OptionalCopyBase(const OptionalCopyBase& src) noexcept(
-      std::is_nothrow_copy_constructible_v<Value>) {
-    if (src.storage_.hasValue) {
-      this->construct(src.storage_.value);
-    }
-  }
+      std::is_nothrow_copy_constructible_v<Value>) { __builtin_trap() /* STUB: not implemented */; }
   OptionalCopyBase(OptionalCopyBase&&) noexcept = default;
   OptionalCopyBase& operator=(const OptionalCopyBase&) = default;
   OptionalCopyBase& operator=(OptionalCopyBase&&) noexcept = default;
@@ -202,16 +186,7 @@ struct OptionalCopyAssignBase<Value, false> : OptionalCopyBase<Value> {
       default;
   OptionalCopyAssignBase& operator=(const OptionalCopyAssignBase& src) noexcept(
       std::is_nothrow_copy_constructible_v<Value> &&
-      std::is_nothrow_copy_assignable_v<Value>) {
-    if (this->storage_.hasValue && src.storage_.hasValue) {
-      this->storage_.value = src.storage_.value;
-    } else if (src.storage_.hasValue) {
-      this->construct(src.storage_.value);
-    } else {
-      this->storage_.clear();
-    }
-    return *this;
-  }
+      std::is_nothrow_copy_assignable_v<Value>) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail
@@ -223,7 +198,7 @@ struct None {
    * No default constructor to support both `op = {}` and `op = none`
    * as syntax for clearing an Optional, just like std::nullopt_t.
    */
-  explicit constexpr None(_secret) {}
+  explicit constexpr None(_secret) { }
 };
 constexpr None none{None::_secret::_token};
 
@@ -254,29 +229,20 @@ class Optional : private detail::OptionalCopyAssignBase<Value> {
       "Optional may not be used with abstract types");
 
   /// Default-constructed Optionals are None.
-  constexpr Optional() noexcept {}
+  constexpr Optional() noexcept { }
 
   Optional(const Optional&) = default;
 
   Optional(Optional&& src) noexcept(
-      std::is_nothrow_move_constructible<Value>::value) {
-    if (src.hasValue()) {
-      this->construct(std::move(src.value()));
-      src.reset();
-    }
-  }
+      std::is_nothrow_move_constructible<Value>::value) { __builtin_trap() /* STUB: not implemented */; }
 
-  constexpr /* implicit */ Optional(const None&) noexcept {}
+  constexpr /* implicit */ Optional(const None&) noexcept { return {}; }
 
   constexpr /* implicit */ Optional(Value&& newValue) noexcept(
-      std::is_nothrow_move_constructible<Value>::value) {
-    this->construct(std::move(newValue));
-  }
+      std::is_nothrow_move_constructible<Value>::value) { return {}; }
 
   constexpr /* implicit */ Optional(const Value& newValue) noexcept(
-      std::is_nothrow_copy_constructible<Value>::value) {
-    this->construct(newValue);
-  }
+      std::is_nothrow_copy_constructible<Value>::value) { return {}; }
 
   /**
    * Creates an Optional with a value, where that value is constructed in-place.
@@ -288,7 +254,7 @@ class Optional : private detail::OptionalCopyAssignBase<Value> {
   template <typename... Args>
   constexpr explicit Optional(std::in_place_t, Args&&... args) noexcept(
       std::is_nothrow_constructible<Value, Args...>::value)
-      : Optional{PrivateConstructor{}, std::forward<Args>(args)...} {}
+      : Optional{PrivateConstructor{}, std::forward<Args>(args)...} { }
 
   template <typename U, typename... Args>
   constexpr explicit Optional(
@@ -299,13 +265,11 @@ class Optional : private detail::OptionalCopyAssignBase<Value> {
                                        Value,
                                        std::initializer_list<U>,
                                        Args...>::value)
-      : Optional{PrivateConstructor{}, il, std::forward<Args>(args)...} {}
+      : Optional{PrivateConstructor{}, il, std::forward<Args>(args)...} { }
 
   // Used only when an Optional is used with coroutines on MSVC
   /* implicit */ Optional(const detail::OptionalPromiseReturn<Value>& p)
-      : Optional{} {
-    p.promise_->value_ = this;
-  }
+      : Optional{} { __builtin_trap() /* STUB: not implemented */; }
 
   // Conversions to ease migration to std::optional
 
@@ -313,158 +277,66 @@ class Optional : private detail::OptionalCopyAssignBase<Value> {
   template <typename U>
     requires std::same_as<U, std::optional<Value>>
   explicit Optional(U&& newValue) noexcept(
-      std::is_nothrow_move_constructible<Value>::value) {
-    if (newValue.has_value()) {
-      this->construct(std::move(*newValue));
-      newValue.reset();
-    }
-  }
+      std::is_nothrow_move_constructible<Value>::value) { __builtin_trap() /* STUB: not implemented */; }
   template <typename U>
     requires std::same_as<U, std::optional<Value>>
   explicit Optional(const U& newValue) noexcept(
-      std::is_nothrow_copy_constructible<Value>::value) {
-    if (newValue.has_value()) {
-      this->construct(*newValue);
-    }
-  }
+      std::is_nothrow_copy_constructible<Value>::value) { __builtin_trap() /* STUB: not implemented */; }
   /// Allow explicit cast to std::optional
   /// @methodset Migration
   explicit operator std::optional<Value>() && noexcept(
-      std::is_nothrow_move_constructible<Value>::value) {
-    std::optional<Value> ret = this->storage_.hasValue
-        ? std::optional<Value>(std::move(this->storage_.value))
-        : std::nullopt;
-    reset();
-    return ret;
-  }
+      std::is_nothrow_move_constructible<Value>::value) { __builtin_trap() /* STUB: not implemented */; }
   explicit operator std::optional<Value>() const& noexcept(
-      std::is_nothrow_copy_constructible<Value>::value) {
-    return this->storage_.hasValue
-        ? std::optional<Value>(this->storage_.value)
-        : std::nullopt;
-  }
+      std::is_nothrow_copy_constructible<Value>::value) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::optional<Value> toStdOptional() && noexcept {
-    if (has_value()) {
-      auto opt = std::optional<Value>(std::move(value()));
-      reset();
-      return opt;
-    }
-    return std::nullopt;
-  }
+  std::optional<Value> toStdOptional() && noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  std::optional<Value> toStdOptional() const& noexcept {
-    if (has_value()) {
-      return std::optional<Value>(value());
-    }
-    return std::nullopt;
-  }
+  std::optional<Value> toStdOptional() const& noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Set the Optional
   /// @methodset Modifiers
-  void assign(const None&) { reset(); }
+  void assign(const None&) { __builtin_trap() /* STUB: not implemented */; }
 
-  void assign(Optional&& src) {
-    if (this != &src) {
-      if (src.hasValue()) {
-        assign(std::move(src.value()));
-        src.reset();
-      } else {
-        reset();
-      }
-    }
-  }
+  void assign(Optional&& src) { __builtin_trap() /* STUB: not implemented */; }
 
-  void assign(const Optional& src) {
-    if (src.hasValue()) {
-      assign(src.value());
-    } else {
-      reset();
-    }
-  }
+  void assign(const Optional& src) { __builtin_trap() /* STUB: not implemented */; }
 
-  void assign(Value&& newValue) {
-    if (hasValue()) {
-      FOLLY_PUSH_WARNING
-      FOLLY_GCC_DISABLE_WARNING("-Wmaybe-uninitialized")
-      this->storage_.value = std::move(newValue);
-      FOLLY_POP_WARNING
-    } else {
-      this->construct(std::move(newValue));
-    }
-  }
+  void assign(Value&& newValue) { __builtin_trap() /* STUB: not implemented */; }
 
-  void assign(const Value& newValue) {
-    if (hasValue()) {
-      FOLLY_PUSH_WARNING
-      FOLLY_GCC_DISABLE_WARNING("-Wmaybe-uninitialized")
-      this->storage_.value = newValue;
-      FOLLY_POP_WARNING
-    } else {
-      this->construct(newValue);
-    }
-  }
+  void assign(const Value& newValue) { __builtin_trap() /* STUB: not implemented */; }
 
   /// @methodset Modifiers
-  Optional& operator=(None) noexcept {
-    reset();
-    return *this;
-  }
+  Optional& operator=(None) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Arg>
-  Optional& operator=(Arg&& arg) {
-    assign(std::forward<Arg>(arg));
-    return *this;
-  }
+  Optional& operator=(Arg&& arg) { __builtin_trap() /* STUB: not implemented */; }
 
   Optional& operator=(Optional&& other) noexcept(
-      std::is_nothrow_move_assignable<Value>::value) {
-    assign(std::move(other));
-    return *this;
-  }
+      std::is_nothrow_move_assignable<Value>::value) { __builtin_trap() /* STUB: not implemented */; }
 
   Optional& operator=(const Optional&) = default;
 
   /// Construct a new value in the Optional, in-place.
   /// @methodset Modifiers
   template <class... Args>
-  Value& emplace(Args&&... args) {
-    reset();
-    this->construct(std::forward<Args>(args)...);
-    return value();
-  }
+  Value& emplace(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class U, class... Args>
   typename std::enable_if<
       std::is_constructible<Value, std::initializer_list<U>&, Args&&...>::value,
       Value&>::type
-  emplace(std::initializer_list<U> ilist, Args&&... args) {
-    reset();
-    this->construct(ilist, std::forward<Args>(args)...);
-    return value();
-  }
+  emplace(std::initializer_list<U> ilist, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Set the Optional to None
   /// @methodset Modifiers
-  void reset() noexcept { this->storage_.clear(); }
+  void reset() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Set the Optional to None
   /// @methodset Modifiers
-  void clear() noexcept { reset(); }
+  void clear() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @methodset Modifiers
-  void swap(Optional& that) noexcept(std::is_nothrow_swappable_v<Value>) {
-    if (hasValue() && that.hasValue()) {
-      using std::swap;
-      swap(value(), that.value());
-    } else if (hasValue()) {
-      that.emplace(std::move(value()));
-      reset();
-    } else if (that.hasValue()) {
-      emplace(std::move(that.value()));
-      that.reset();
-    }
-  }
+  void swap(Optional& that) noexcept(std::is_nothrow_swappable_v<Value>) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Get the value. Must have value.
   /// @methodset Getters
@@ -490,25 +362,21 @@ class Optional : private detail::OptionalCopyAssignBase<Value> {
 
   /// Get the value by pointer; nullptr if None.
   /// @methodset Getters
-  const Value* get_pointer() const& {
-    return this->storage_.hasValue ? &this->storage_.value : nullptr;
-  }
-  Value* get_pointer() & {
-    return this->storage_.hasValue ? &this->storage_.value : nullptr;
-  }
+  const Value* get_pointer() const& { __builtin_trap() /* STUB: not implemented */; }
+  Value* get_pointer() & { __builtin_trap() /* STUB: not implemented */; }
   Value* get_pointer() && = delete;
 
   /// Does this Optional have a value.
   /// @methodset Observers
-  constexpr bool has_value() const noexcept { return this->storage_.hasValue; }
+  constexpr bool has_value() const noexcept { return {}; }
 
   /// Does this Optional have a value.
   /// @methodset Observers
-  constexpr bool hasValue() const noexcept { return has_value(); }
+  constexpr bool hasValue() const noexcept { return {}; }
 
   /// Does this Optional have a value.
   /// @methodset Observers
-  constexpr explicit operator bool() const noexcept { return has_value(); }
+  constexpr explicit operator bool() const noexcept { return {}; }
 
   /// Get the value. Must have value.
   /// @methodset Getters
@@ -538,22 +406,10 @@ class Optional : private detail::OptionalCopyAssignBase<Value> {
   /// Return a copy of the value if set, or a given default if not.
   /// @methodset Getters
   template <class U>
-  constexpr Value value_or(U&& dflt) const& {
-    if (this->storage_.hasValue) {
-      return this->storage_.value;
-    }
-
-    return std::forward<U>(dflt);
-  }
+  constexpr Value value_or(U&& dflt) const& { return {}; }
 
   template <class U>
-  constexpr Value value_or(U&& dflt) && {
-    if (this->storage_.hasValue) {
-      return std::move(this->storage_.value);
-    }
-
-    return std::forward<U>(dflt);
-  }
+  constexpr Value value_or(U&& dflt) && { return {}; }
 
  private:
   friend struct detail::OptionalPromiseReturn<Value>;
@@ -578,120 +434,64 @@ class Optional : private detail::OptionalCopyAssignBase<Value> {
   };
   template <typename... Args>
   constexpr Optional(PrivateConstructor, Args&&... args) noexcept(
-      std::is_nothrow_constructible<Value, Args&&...>::value) {
-    this->construct(std::forward<Args>(args)...);
-  }
+      std::is_nothrow_constructible<Value, Args&&...>::value) { }
   // for when coroutine promise return-object conversion is eager
-  explicit Optional(detail::OptionalEmptyTag, Optional*& pointer) noexcept {
-    pointer = this;
-  }
+  explicit Optional(detail::OptionalEmptyTag, Optional*& pointer) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void require_value() const {
-    if (!this->storage_.hasValue) {
-      throw_exception<OptionalEmptyException>();
-    }
-  }
+  void require_value() const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <class T>
-const T* get_pointer(const Optional<T>& opt) {
-  return opt.get_pointer();
-}
+const T* get_pointer(const Optional<T>& opt) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-T* get_pointer(Optional<T>& opt) {
-  return opt.get_pointer();
-}
+T* get_pointer(Optional<T>& opt) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-void swap(Optional<T>& a, Optional<T>& b) noexcept(noexcept(a.swap(b))) {
-  a.swap(b);
-}
+void swap(Optional<T>& a, Optional<T>& b) noexcept(noexcept(a.swap(b))) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-constexpr Optional<std::decay_t<T>> make_optional(T&& v) {
-  using PrivateConstructor =
-      typename folly::Optional<std::decay_t<T>>::PrivateConstructor;
-  return {PrivateConstructor{}, std::forward<T>(v)};
-}
+constexpr Optional<std::decay_t<T>> make_optional(T&& v) { return {}; }
 
 template <class T, class... Args>
-constexpr folly::Optional<T> make_optional(Args&&... args) {
-  using PrivateConstructor = typename folly::Optional<T>::PrivateConstructor;
-  return {PrivateConstructor{}, std::forward<Args>(args)...};
-}
+constexpr folly::Optional<T> make_optional(Args&&... args) { return {}; }
 
 template <class T, class U, class... Args>
 constexpr folly::Optional<T> make_optional(
-    std::initializer_list<U> il, Args&&... args) {
-  using PrivateConstructor = typename folly::Optional<T>::PrivateConstructor;
-  return {PrivateConstructor{}, il, std::forward<Args>(args)...};
-}
+    std::initializer_list<U> il, Args&&... args) { return {}; }
 
 ///////////////////////////////////////////////////////////////////////////////
 // Comparisons.
 
 template <class U, class V>
-constexpr bool operator==(const Optional<U>& a, const V& b) {
-  return a.hasValue() && a.value() == b;
-}
+constexpr bool operator==(const Optional<U>& a, const V& b) { return {}; }
 
 template <class U, class V>
-constexpr bool operator!=(const Optional<U>& a, const V& b) {
-  return !(a == b);
-}
+constexpr bool operator!=(const Optional<U>& a, const V& b) { return {}; }
 
 template <class U, class V>
-constexpr bool operator==(const U& a, const Optional<V>& b) {
-  return b.hasValue() && b.value() == a;
-}
+constexpr bool operator==(const U& a, const Optional<V>& b) { return {}; }
 
 template <class U, class V>
-constexpr bool operator!=(const U& a, const Optional<V>& b) {
-  return !(a == b);
-}
+constexpr bool operator!=(const U& a, const Optional<V>& b) { return {}; }
 
 template <class U, class V>
-constexpr bool operator==(const Optional<U>& a, const Optional<V>& b) {
-  if (a.hasValue() != b.hasValue()) {
-    return false;
-  }
-  if (a.hasValue()) {
-    return a.value() == b.value();
-  }
-  return true;
-}
+constexpr bool operator==(const Optional<U>& a, const Optional<V>& b) { return {}; }
 
 template <class U, class V>
-constexpr bool operator!=(const Optional<U>& a, const Optional<V>& b) {
-  return !(a == b);
-}
+constexpr bool operator!=(const Optional<U>& a, const Optional<V>& b) { return {}; }
 
 template <class U, class V>
-constexpr bool operator<(const Optional<U>& a, const Optional<V>& b) {
-  if (a.hasValue() != b.hasValue()) {
-    return a.hasValue() < b.hasValue();
-  }
-  if (a.hasValue()) {
-    return a.value() < b.value();
-  }
-  return false;
-}
+constexpr bool operator<(const Optional<U>& a, const Optional<V>& b) { return {}; }
 
 template <class U, class V>
-constexpr bool operator>(const Optional<U>& a, const Optional<V>& b) {
-  return b < a;
-}
+constexpr bool operator>(const Optional<U>& a, const Optional<V>& b) { return {}; }
 
 template <class U, class V>
-constexpr bool operator<=(const Optional<U>& a, const Optional<V>& b) {
-  return !(b < a);
-}
+constexpr bool operator<=(const Optional<U>& a, const Optional<V>& b) { return {}; }
 
 template <class U, class V>
-constexpr bool operator>=(const Optional<U>& a, const Optional<V>& b) {
-  return !(a < b);
-}
+constexpr bool operator>=(const Optional<U>& a, const Optional<V>& b) { return {}; }
 
 // Suppress comparability of Optional<T> with T, despite implicit conversion.
 template <class V>
@@ -713,45 +513,25 @@ bool operator>(const V& other, const Optional<V>&) = delete;
 
 // Comparisons with none
 template <class V>
-constexpr bool operator==(const Optional<V>& a, None) noexcept {
-  return !a.hasValue();
-}
+constexpr bool operator==(const Optional<V>& a, None) noexcept { return {}; }
 template <class V>
-constexpr bool operator==(None, const Optional<V>& a) noexcept {
-  return !a.hasValue();
-}
+constexpr bool operator==(None, const Optional<V>& a) noexcept { return {}; }
 template <class V>
-constexpr bool operator<(const Optional<V>&, None) noexcept {
-  return false;
-}
+constexpr bool operator<(const Optional<V>&, None) noexcept { return {}; }
 template <class V>
-constexpr bool operator<(None, const Optional<V>& a) noexcept {
-  return a.hasValue();
-}
+constexpr bool operator<(None, const Optional<V>& a) noexcept { return {}; }
 template <class V>
-constexpr bool operator>(const Optional<V>& a, None) noexcept {
-  return a.hasValue();
-}
+constexpr bool operator>(const Optional<V>& a, None) noexcept { return {}; }
 template <class V>
-constexpr bool operator>(None, const Optional<V>&) noexcept {
-  return false;
-}
+constexpr bool operator>(None, const Optional<V>&) noexcept { return {}; }
 template <class V>
-constexpr bool operator<=(None, const Optional<V>&) noexcept {
-  return true;
-}
+constexpr bool operator<=(None, const Optional<V>&) noexcept { return {}; }
 template <class V>
-constexpr bool operator<=(const Optional<V>& a, None) noexcept {
-  return !a.hasValue();
-}
+constexpr bool operator<=(const Optional<V>& a, None) noexcept { return {}; }
 template <class V>
-constexpr bool operator>=(const Optional<V>&, None) noexcept {
-  return true;
-}
+constexpr bool operator>=(const Optional<V>&, None) noexcept { return {}; }
 template <class V>
-constexpr bool operator>=(None, const Optional<V>& a) noexcept {
-  return !a.hasValue();
-}
+constexpr bool operator>=(None, const Optional<V>& a) noexcept { return {}; }
 
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -762,9 +542,7 @@ FOLLY_NAMESPACE_STD_BEGIN
 template <class T>
 struct hash<
     folly::enable_std_hash_helper<folly::Optional<T>, remove_const_t<T>>> {
-  size_t operator()(folly::Optional<T> const& obj) const {
-    return static_cast<bool>(obj) ? hash<remove_const_t<T>>()(*obj) : 0;
-  }
+  size_t operator()(folly::Optional<T> const& obj) const { __builtin_trap() /* STUB: not implemented */; }
 };
 FOLLY_NAMESPACE_STD_END
 
@@ -784,23 +562,12 @@ struct OptionalPromiseReturn {
   Optional<Value>*& pointer_;
 
   /* implicit */ OptionalPromiseReturn(OptionalPromise<Value>& p) noexcept
-      : pointer_{p.value_} {
-    pointer_ = &storage_;
-  }
+      : pointer_{p.value_} { __builtin_trap() /* STUB: not implemented */; }
   OptionalPromiseReturn(OptionalPromiseReturn const&) = delete;
   // letting dtor be trivial makes the coroutine crash
   // TODO: fix clang/llvm codegen
-  ~OptionalPromiseReturn() {}
-  /* implicit */ operator Optional<Value>() {
-    // handle both deferred and eager return-object conversion behaviors
-    // see docs for detect_promise_return_object_eager_conversion
-    if (folly::coro::detect_promise_return_object_eager_conversion()) {
-      assert(!storage_.has_value());
-      return Optional{OptionalEmptyTag{}, pointer_}; // eager
-    } else {
-      return std::move(storage_); // deferred
-    }
-  }
+  ~OptionalPromiseReturn() { __builtin_trap() /* STUB: not implemented */; }
+  /* implicit */ operator Optional<Value>() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename Value>
@@ -808,41 +575,30 @@ struct OptionalPromise {
   Optional<Value>* value_ = nullptr;
   OptionalPromise() = default;
   OptionalPromise(OptionalPromise const&) = delete;
-  OptionalPromiseReturn<Value> get_return_object() noexcept { return *this; }
-  coro::suspend_never initial_suspend() const noexcept { return {}; }
-  coro::suspend_never final_suspend() const noexcept { return {}; }
+  OptionalPromiseReturn<Value> get_return_object() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  coro::suspend_never initial_suspend() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  coro::suspend_never final_suspend() const noexcept { __builtin_trap() /* STUB: not implemented */; }
   template <typename U = Value>
-  void return_value(U&& u) {
-    *value_ = static_cast<U&&>(u);
-  }
-  void unhandled_exception() {
-    // Technically, throwing from unhandled_exception is underspecified:
-    // https://github.com/GorNishanov/CoroutineWording/issues/17
-    rethrow_current_exception();
-  }
+  void return_value(U&& u) { __builtin_trap() /* STUB: not implemented */; }
+  void unhandled_exception() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename Value>
 struct OptionalAwaitable {
   Optional<Value> o_;
-  bool await_ready() const noexcept { return o_.hasValue(); }
-  Value await_resume() { return std::move(o_.value()); }
+  bool await_ready() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  Value await_resume() { __builtin_trap() /* STUB: not implemented */; }
 
   // Explicitly only allow suspension into an OptionalPromise
   template <typename U>
   void await_suspend(
-      coro::coroutine_handle<OptionalPromise<U>> h) const noexcept {
-    // Abort the rest of the coroutine. resume() is not going to be called
-    h.destroy();
-  }
+      coro::coroutine_handle<OptionalPromise<U>> h) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 } // namespace detail
 
 template <typename Value>
 detail::OptionalAwaitable<Value>
-/* implicit */ operator co_await(Optional<Value> o) {
-  return {std::move(o)};
-}
+/* implicit */ operator co_await(Optional<Value> o) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace folly
 
 #endif // FOLLY_HAS_COROUTINES

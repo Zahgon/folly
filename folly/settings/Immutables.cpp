@@ -22,35 +22,19 @@
 namespace folly {
 namespace settings {
 namespace {
-Synchronized<F14FastSet<std::string>>& globalFrozenSettingProjects() {
-  static Indestructible<Synchronized<F14FastSet<std::string>>> projects;
-  return *projects;
-}
+Synchronized<F14FastSet<std::string>>& globalFrozenSettingProjects() { __builtin_trap() /* STUB: not implemented */; }
 } // namespace
 
-void freezeImmutables(F14FastSet<std::string> projects) {
-  globalFrozenSettingProjects().withWLock([&](auto& frozenProjects) {
-    projects.eraseInto(projects.begin(), projects.end(), [&](auto&& project) {
-      frozenProjects.insert(std::move(project));
-    });
-  });
-}
+void freezeImmutables(F14FastSet<std::string> projects) { __builtin_trap() /* STUB: not implemented */; }
 
-bool immutablesFrozen(std::string_view project) {
-  return globalFrozenSettingProjects().rlock()->contains(project);
-}
+bool immutablesFrozen(std::string_view project) { __builtin_trap() /* STUB: not implemented */; }
 
 FrozenSettingProjects::FrozenSettingProjects(F14FastSet<std::string> projects)
-    : projects_(std::move(projects)) {}
+    : projects_(std::move(projects)) { __builtin_trap() /* STUB: not implemented */; }
 
-bool FrozenSettingProjects::contains(std::string_view project) const {
-  return projects_.contains(project);
-}
+bool FrozenSettingProjects::contains(std::string_view project) const { __builtin_trap() /* STUB: not implemented */; }
 
-FrozenSettingProjects frozenSettingProjects() {
-  auto projects = globalFrozenSettingProjects().copy();
-  return FrozenSettingProjects(std::move(projects));
-}
+FrozenSettingProjects frozenSettingProjects() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace settings
 } // namespace folly

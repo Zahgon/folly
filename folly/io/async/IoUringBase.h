@@ -42,8 +42,8 @@ struct IoSqeBase
     Cancel,
   };
 
-  IoSqeBase() : IoSqeBase(Type::Unknown) {}
-  explicit IoSqeBase(Type type) : type_(type) {}
+  IoSqeBase() : IoSqeBase(Type::Unknown) { __builtin_trap() /* STUB: not implemented */; }
+  explicit IoSqeBase(Type type) : type_(type) { __builtin_trap() /* STUB: not implemented */; }
   // use raw addresses, so disallow copy/move
   IoSqeBase(IoSqeBase&&) = delete;
   IoSqeBase(const IoSqeBase&) = delete;
@@ -54,18 +54,18 @@ struct IoSqeBase
   virtual void processSubmit(struct io_uring_sqe* sqe) noexcept = 0;
   virtual void callback(const io_uring_cqe* cqe) noexcept = 0;
   virtual void callbackCancelled(const io_uring_cqe* cqe) noexcept = 0;
-  IoSqeBase::Type type() const { return type_; }
-  bool inFlight() const { return inFlight_; }
-  bool cancelled() const { return cancelled_; }
-  void markCancelled() { cancelled_ = true; }
-  void setEventBase(EventBase* evb) { evb_ = evb; }
+  IoSqeBase::Type type() const { __builtin_trap() /* STUB: not implemented */; }
+  bool inFlight() const { __builtin_trap() /* STUB: not implemented */; }
+  bool cancelled() const { __builtin_trap() /* STUB: not implemented */; }
+  void markCancelled() { __builtin_trap() /* STUB: not implemented */; }
+  void setEventBase(EventBase* evb) { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   // This is used if you want to prepare this sqe for reuse, but will manage the
   // lifetime. For example for zerocopy send, you might want to reuse the sqe
   // but still have a notification inbound.
-  void prepareForReuse() { internalMarkInflight(false); }
-  void internalMarkInflight(bool val) { inFlight_ = val; }
+  void prepareForReuse() { __builtin_trap() /* STUB: not implemented */; }
+  void internalMarkInflight(bool val) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   friend class IoUringBackend;

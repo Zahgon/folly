@@ -141,9 +141,7 @@ class AsyncLogWriter : public LogWriter {
     size_t numDiscarded{0};
     std::thread ioThread;
 
-    std::vector<std::string>* getCurrentQueue() {
-      return &queues[ioThreadCounter & 0x1];
-    }
+    std::vector<std::string>* getCurrentQueue() { __builtin_trap() /* STUB: not implemented */; }
   };
 
   /**

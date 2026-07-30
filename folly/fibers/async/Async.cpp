@@ -23,9 +23,7 @@ namespace fibers {
 namespace async {
 namespace detail {
 
-bool onFiber() {
-  return folly::fibers::onFiber();
-}
+bool onFiber() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 } // namespace async

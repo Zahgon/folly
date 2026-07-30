@@ -90,147 +90,66 @@ class atomic_shared_ptr {
   using PackedPtr = folly::PackedSyncPtr<BasePtr>;
 
  public:
-  atomic_shared_ptr() noexcept { init(); }
+  atomic_shared_ptr() noexcept { __builtin_trap() /* STUB: not implemented */; }
   explicit atomic_shared_ptr(SharedPtr foo) /* noexcept */
-      : atomic_shared_ptr() {
-    store(std::move(foo));
-  }
+      : atomic_shared_ptr() { __builtin_trap() /* STUB: not implemented */; }
   atomic_shared_ptr(const atomic_shared_ptr<T>&) = delete;
 
-  ~atomic_shared_ptr() { store(SharedPtr(nullptr)); }
-  void operator=(SharedPtr desired) /* noexcept */ {
-    store(std::move(desired));
-  }
+  ~atomic_shared_ptr() { __builtin_trap() /* STUB: not implemented */; }
+  void operator=(SharedPtr desired) /* noexcept */ { __builtin_trap() /* STUB: not implemented */; }
   void operator=(const atomic_shared_ptr<T>&) = delete;
 
-  bool is_lock_free() const noexcept {
-    // lock free unless more than EXTERNAL_OFFSET threads are
-    // contending and they all get unlucky and scheduled out during
-    // load().
-    //
-    // TODO: Could use a lock-free external map to fix this
-    // corner case.
-    return true;
-  }
+  bool is_lock_free() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   SharedPtr load(
-      std::memory_order order = std::memory_order_seq_cst) const noexcept {
-    auto local = takeOwnedBase(order);
-    return get_shared_ptr(local, false);
-  }
+      std::memory_order order = std::memory_order_seq_cst) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  /* implicit */ operator SharedPtr() const { return load(); }
+  /* implicit */ operator SharedPtr() const { __builtin_trap() /* STUB: not implemented */; }
 
   void store(
       SharedPtr n,
-      std::memory_order order = std::memory_order_seq_cst) /* noexcept */ {
-    auto newptr = get_newptr(std::move(n));
-    auto old = ptr_.exchange(newptr, order);
-    release_external(old);
-  }
+      std::memory_order order = std::memory_order_seq_cst) /* noexcept */ { __builtin_trap() /* STUB: not implemented */; }
 
   SharedPtr exchange(
       SharedPtr n,
-      std::memory_order order = std::memory_order_seq_cst) /* noexcept */ {
-    auto newptr = get_newptr(std::move(n));
-    auto old = ptr_.exchange(newptr, order);
-
-    SharedPtr old_ptr;
-
-    if (old.get()) {
-      old_ptr = get_shared_ptr(old);
-      release_external(old);
-    }
-
-    return old_ptr;
-  }
+      std::memory_order order = std::memory_order_seq_cst) /* noexcept */ { __builtin_trap() /* STUB: not implemented */; }
 
   bool compare_exchange_weak(
       SharedPtr& expected,
       const SharedPtr& n,
-      std::memory_order mo = std::memory_order_seq_cst) noexcept {
-    return compare_exchange_weak(
-        expected, n, mo, detail::default_failure_memory_order(mo));
-  }
+      std::memory_order mo = std::memory_order_seq_cst) noexcept { __builtin_trap() /* STUB: not implemented */; }
   bool compare_exchange_weak(
       SharedPtr& expected,
       const SharedPtr& n,
       std::memory_order success,
-      std::memory_order failure) /* noexcept */ {
-    auto newptr = get_newptr(n);
-    PackedPtr oldptr, expectedptr;
-
-    oldptr = takeOwnedBase(success);
-    if (!owners_eq(oldptr, CountedDetail::get_counted_base(expected))) {
-      expected = get_shared_ptr(oldptr, false);
-      release_external(newptr);
-      return false;
-    }
-    expectedptr = oldptr; // Need oldptr to release if failed
-    if (ptr_.compare_exchange_weak(expectedptr, newptr, success, failure)) {
-      if (oldptr.get()) {
-        release_external(oldptr, -1);
-      }
-      return true;
-    } else {
-      if (oldptr.get()) {
-        expected = get_shared_ptr(oldptr, false);
-      } else {
-        expected = SharedPtr(nullptr);
-      }
-      release_external(newptr);
-      return false;
-    }
-  }
+      std::memory_order failure) /* noexcept */ { __builtin_trap() /* STUB: not implemented */; }
   bool compare_exchange_weak(
       SharedPtr& expected,
       SharedPtr&& desired,
-      std::memory_order mo = std::memory_order_seq_cst) noexcept {
-    return compare_exchange_weak(
-        expected, desired, mo, detail::default_failure_memory_order(mo));
-  }
+      std::memory_order mo = std::memory_order_seq_cst) noexcept { __builtin_trap() /* STUB: not implemented */; }
   bool compare_exchange_weak(
       SharedPtr& expected,
       SharedPtr&& desired,
       std::memory_order success,
-      std::memory_order failure) /* noexcept */ {
-    return compare_exchange_weak(expected, desired, success, failure);
-  }
+      std::memory_order failure) /* noexcept */ { __builtin_trap() /* STUB: not implemented */; }
   bool compare_exchange_strong(
       SharedPtr& expected,
       const SharedPtr& n,
-      std::memory_order mo = std::memory_order_seq_cst) noexcept {
-    return compare_exchange_strong(
-        expected, n, mo, detail::default_failure_memory_order(mo));
-  }
+      std::memory_order mo = std::memory_order_seq_cst) noexcept { __builtin_trap() /* STUB: not implemented */; }
   bool compare_exchange_strong(
       SharedPtr& expected,
       const SharedPtr& n,
       std::memory_order success,
-      std::memory_order failure) /* noexcept */ {
-    auto local_expected = expected;
-    do {
-      if (compare_exchange_weak(expected, n, success, failure)) {
-        return true;
-      }
-    } while (local_expected == expected);
-
-    return false;
-  }
+      std::memory_order failure) /* noexcept */ { __builtin_trap() /* STUB: not implemented */; }
   bool compare_exchange_strong(
       SharedPtr& expected,
       SharedPtr&& desired,
-      std::memory_order mo = std::memory_order_seq_cst) noexcept {
-    return compare_exchange_strong(
-        expected, desired, mo, detail::default_failure_memory_order(mo));
-  }
+      std::memory_order mo = std::memory_order_seq_cst) noexcept { __builtin_trap() /* STUB: not implemented */; }
   bool compare_exchange_strong(
       SharedPtr& expected,
       SharedPtr&& desired,
       std::memory_order success,
-      std::memory_order failure) /* noexcept */ {
-    return compare_exchange_strong(expected, desired, success, failure);
-  }
+      std::memory_order failure) /* noexcept */ { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   // Matches packed_sync_pointer.  Must be > max number of local
@@ -240,92 +159,22 @@ class atomic_shared_ptr {
   // Bit signifying aliased constructor
   static constexpr std::uint16_t ALIASED_PTR{0x4000};
 
-  static std::uint16_t get_local_count(const PackedPtr& p) {
-    return p.extra() & ~ALIASED_PTR;
-  }
+  static std::uint16_t get_local_count(const PackedPtr& p) { __builtin_trap() /* STUB: not implemented */; }
 
-  static void add_external(BasePtr* res, int64_t c = 0) {
-    assert(res);
-    CountedDetail::inc_shared_count(res, EXTERNAL_OFFSET + c);
-    annotate_object_leaked(res);
-  }
-  static void release_external(PackedPtr& res, int64_t c = 0) {
-    if (!res.get()) {
-      return;
-    }
-    annotate_object_collected(res.get());
-    int64_t count = get_local_count(res) + c;
-    int64_t diff = EXTERNAL_OFFSET - count;
-    assert(diff >= 0);
-    CountedDetail::template release_shared<T>(res.get(), diff);
-  }
+  static void add_external(BasePtr* res, int64_t c = 0) { __builtin_trap() /* STUB: not implemented */; }
+  static void release_external(PackedPtr& res, int64_t c = 0) { __builtin_trap() /* STUB: not implemented */; }
 
-  static PackedPtr get_newptr(const SharedPtr& n) {
-    return get_newptr_impl<false>(n);
-  }
-  static PackedPtr get_newptr(SharedPtr&& n) {
-    return get_newptr_impl<true>(std::move(n));
-  }
+  static PackedPtr get_newptr(const SharedPtr& n) { __builtin_trap() /* STUB: not implemented */; }
+  static PackedPtr get_newptr(SharedPtr&& n) { __builtin_trap() /* STUB: not implemented */; }
   template <bool kOwn, class S>
-  static PackedPtr get_newptr_impl(S&& n) {
-    std::uint16_t count = 0;
-    BasePtr* newval = CountedDetail::get_counted_base(n);
-    if (!n && newval == nullptr) {
-      // n is default-constructed, nothing to do.
-    } else if (
-        newval == nullptr ||
-        n.get() != CountedDetail::template get_shared_ptr<T>(newval)) {
-      // This is an aliased sharedptr.  Make an un-aliased one by wrapping in
-      // *another* shared_ptr.
-      auto data =
-          CountedDetail::template make_ptr<SharedPtr>(std::forward<S>(n));
-      newval = CountedDetail::get_counted_base(data);
-      count = ALIASED_PTR;
-      CountedDetail::release_ptr(data);
-      add_external(newval, -1);
-    } else {
-      if constexpr (kOwn) {
-        CountedDetail::release_ptr(n);
-      }
-      add_external(newval, kOwn ? -1 : 0);
-    }
+  static PackedPtr get_newptr_impl(S&& n) { __builtin_trap() /* STUB: not implemented */; }
 
-    PackedPtr newptr;
-    newptr.init(newval, count);
-
-    return newptr;
-  }
-
-  void init() {
-    PackedPtr data;
-    data.init();
-    ptr_.store(data);
-  }
+  void init() { __builtin_trap() /* STUB: not implemented */; }
 
   // Check pointer equality considering wrapped aliased pointers.
-  bool owners_eq(PackedPtr& p1, BasePtr* p2) {
-    bool aliased1 = p1.extra() & ALIASED_PTR;
-    if (aliased1) {
-      auto p1a = CountedDetail::template get_shared_ptr_from_counted_base<T>(
-          p1.get(), false);
-      return CountedDetail::get_counted_base(p1a) == p2;
-    }
-    return p1.get() == p2;
-  }
+  bool owners_eq(PackedPtr& p1, BasePtr* p2) { __builtin_trap() /* STUB: not implemented */; }
 
-  SharedPtr get_shared_ptr(const PackedPtr& p, bool inc = true) const {
-    bool aliased = p.extra() & ALIASED_PTR;
-
-    auto res = CountedDetail::template get_shared_ptr_from_counted_base<T>(
-        p.get(), inc);
-    if (aliased) {
-      auto aliasedp =
-          CountedDetail::template get_shared_ptr_from_counted_base<SharedPtr>(
-              p.get());
-      res = *aliasedp;
-    }
-    return res;
-  }
+  SharedPtr get_shared_ptr(const PackedPtr& p, bool inc = true) const { __builtin_trap() /* STUB: not implemented */; }
 
   /* Get a reference to the pointer, either from the local batch or
    * from the global count.
@@ -333,63 +182,10 @@ class atomic_shared_ptr {
    * return is the base ptr, and the previous local count, if it is
    * needed for compare_and_swap later.
    */
-  PackedPtr takeOwnedBase(std::memory_order order) const noexcept {
-    PackedPtr local, newlocal;
-    local = ptr_.load(std::memory_order_acquire);
-    while (true) {
-      if (!local.get()) {
-        return local;
-      }
-      newlocal = local;
-      if (get_local_count(newlocal) + 1 > EXTERNAL_OFFSET) {
-        // spinlock in the rare case we have more than
-        // EXTERNAL_OFFSET threads trying to access at once.
-        std::this_thread::yield();
-        // Force DeterministicSchedule to choose a different thread
-        local = ptr_.load(std::memory_order_acquire);
-      } else {
-        newlocal.setExtra(newlocal.extra() + 1);
-        assert(get_local_count(newlocal) > 0);
-        if (ptr_.compare_exchange_weak(local, newlocal, order)) {
-          break;
-        }
-      }
-    }
-
-    // Check if we need to push a batch from local -> global
-    std::uint16_t batchcount = EXTERNAL_OFFSET / 2;
-    if (get_local_count(newlocal) > batchcount) {
-      CountedDetail::inc_shared_count(newlocal.get(), batchcount);
-      putOwnedBase(newlocal.get(), batchcount, order);
-    }
-
-    return newlocal;
-  }
+  PackedPtr takeOwnedBase(std::memory_order order) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   void putOwnedBase(
-      BasePtr* p, std::uint16_t count, std::memory_order mo) const noexcept {
-    PackedPtr local = ptr_.load(std::memory_order_acquire);
-    while (true) {
-      if (local.get() != p) {
-        break;
-      }
-      auto newlocal = local;
-      if (get_local_count(local) > count) {
-        newlocal.setExtra(local.extra() - count);
-      } else {
-        // Otherwise it may be the same pointer, but someone else won
-        // the compare_exchange below, local count was already made
-        // global.  We decrement the global count directly instead of
-        // the local one.
-        break;
-      }
-      if (ptr_.compare_exchange_weak(local, newlocal, mo)) {
-        return;
-      }
-    }
-
-    CountedDetail::template release_shared<T>(p, count);
-  }
+      BasePtr* p, std::uint16_t count, std::memory_order mo) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   mutable AtomicStruct<PackedPtr, Atom> ptr_;
 };
@@ -405,75 +201,55 @@ class atomic_shared_ptr {
   using value_type = std::shared_ptr<T>;
 
   atomic_shared_ptr() = default;
-  atomic_shared_ptr(std::nullptr_t) noexcept {}
+  atomic_shared_ptr(std::nullptr_t) noexcept { __builtin_trap() /* STUB: not implemented */; }
   atomic_shared_ptr(std::shared_ptr<T> desired) noexcept
-      : rep_{std::move(desired)} {}
+      : rep_{std::move(desired)} { __builtin_trap() /* STUB: not implemented */; }
 
   atomic_shared_ptr(atomic_shared_ptr const&) = delete;
   atomic_shared_ptr(atomic_shared_ptr&&) = delete;
 
-  void operator=(std::nullptr_t) noexcept { store(nullptr); }
-  void operator=(std::shared_ptr<T> desired) noexcept {
-    store(std::move(desired));
-  }
+  void operator=(std::nullptr_t) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  void operator=(std::shared_ptr<T> desired) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   void operator=(atomic_shared_ptr const&) = delete;
   void operator=(atomic_shared_ptr&&) = delete;
 
-  /* implicit */ operator std::shared_ptr<T>() const noexcept { return load(); }
+  /* implicit */ operator std::shared_ptr<T>() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bool is_lock_free() const noexcept { return atomic_is_lock_free(&rep_); }
+  bool is_lock_free() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   std::shared_ptr<T> load(
-      std::memory_order order = std::memory_order_seq_cst) const noexcept {
-    return atomic_load_explicit(&rep_, order);
-  }
+      std::memory_order order = std::memory_order_seq_cst) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   void store(
       std::shared_ptr<T> desired,
-      std::memory_order order = std::memory_order_seq_cst) noexcept {
-    atomic_store_explicit(&rep_, std::move(desired), order);
-  }
+      std::memory_order order = std::memory_order_seq_cst) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   std::shared_ptr<T> exchange(
       std::shared_ptr<T> desired,
-      std::memory_order order = std::memory_order_seq_cst) noexcept {
-    return atomic_exchange_explicit(&rep_, std::move(desired), order);
-  }
+      std::memory_order order = std::memory_order_seq_cst) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   bool compare_exchange_weak(
       std::shared_ptr<T>& expected,
       std::shared_ptr<T> desired,
       std::memory_order success,
-      std::memory_order failure) noexcept {
-    return atomic_compare_exchange_weak_explicit(
-        &rep_, &expected, std::move(desired), success, failure);
-  }
+      std::memory_order failure) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   bool compare_exchange_weak(
       std::shared_ptr<T>& expected,
       std::shared_ptr<T> desired,
-      std::memory_order order = std::memory_order_seq_cst) noexcept {
-    return atomic_compare_exchange_weak_explicit(
-        &rep_, &expected, std::move(desired), order, memory_order_load(order));
-  }
+      std::memory_order order = std::memory_order_seq_cst) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   bool compare_exchange_strong(
       std::shared_ptr<T>& expected,
       std::shared_ptr<T> desired,
       std::memory_order success,
-      std::memory_order failure) noexcept {
-    return atomic_compare_exchange_strong_explicit(
-        &rep_, &expected, std::move(desired), success, failure);
-  }
+      std::memory_order failure) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   bool compare_exchange_strong(
       std::shared_ptr<T>& expected,
       std::shared_ptr<T> desired,
-      std::memory_order order = std::memory_order_seq_cst) noexcept {
-    return atomic_compare_exchange_strong_explicit(
-        &rep_, &expected, std::move(desired), order, memory_order_load(order));
-  }
+      std::memory_order order = std::memory_order_seq_cst) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 #endif // FOLLY_HAS_ATOMIC_SHARED_PTR_HOOKED

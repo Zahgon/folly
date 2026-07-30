@@ -22,170 +22,26 @@
 namespace folly {
 namespace observer_detail {
 
-Core::VersionedData Core::getData() {
-  if (!ObserverManager::DependencyRecorder::isActive()) {
-    return data_.copy();
-  }
+Core::VersionedData Core::getData() { __builtin_trap() /* STUB: not implemented */; }
 
-  ObserverManager::DependencyRecorder::markDependency(shared_from_this());
+size_t Core::refresh(size_t version) { __builtin_trap() /* STUB: not implemented */; }
 
-  auto version = ObserverManager::getVersion();
-
-  if (version_ >= version) {
-    return data_.copy();
-  }
-
-  refresh(version);
-
-  DCHECK_GE(version_, version);
-  return data_.copy();
-}
-
-size_t Core::refresh(size_t version) {
-  CHECK(ObserverManager::inManagerThread());
-
-  ObserverManager::DependencyRecorder::markRefreshDependency(*this);
-  SCOPE_EXIT {
-    ObserverManager::DependencyRecorder::unmarkRefreshDependency(*this);
-  };
-
-  if (version_ >= version) {
-    return versionLastChange_;
-  }
-
-  {
-    std::lock_guard lgRefresh(refreshMutex_);
-
-    // Recheck in case this code was already refreshed
-    if (version_ >= version) {
-      return versionLastChange_;
-    }
-
-    bool needRefresh = std::exchange(forceRefresh_, false) || version_ == 0;
-
-    ObserverManager::DependencyRecorder dependencyRecorder(*this);
-
-    // This can be run in parallel, but we expect most updates to propagate
-    // bottom to top.
-    dependencies_.withRLock([&](const Dependencies& dependencies) {
-      for (const auto& dependency : dependencies) {
-        try {
-          if (dependency->refresh(version) > version_) {
-            needRefresh = true;
-            break;
-          }
-        } catch (...) {
-          LOG(ERROR) << "Exception while checking dependencies for updates: "
-                     << exceptionStr(current_exception());
-
-          needRefresh = true;
-          break;
-        }
-      }
-    });
-
-    if (!needRefresh) {
-      version_ = version;
-      return versionLastChange_;
-    }
-
-    try {
-      VersionedData newData{
-          creator_(), version, std::chrono::system_clock::now()};
-      if (!newData.data) {
-        throw std::logic_error("Observer creator returned nullptr.");
-      }
-      if (data_.copy().data != newData.data) {
-        data_.swap(newData);
-        versionLastChange_ = version;
-      }
-    } catch (...) {
-      LOG(ERROR) << "Exception while refreshing Observer: "
-                 << exceptionStr(current_exception());
-
-      if (version_ == 0) {
-        // Re-throw exception if this is the first time we run creator
-        throw;
-      }
-    }
-
-    version_ = version;
-
-    if (versionLastChange_ != version) {
-      return versionLastChange_;
-    }
-
-    auto newDependencies = dependencyRecorder.release();
-    dependencies_.withWLock([&](Dependencies& dependencies) {
-      for (const auto& dependency : newDependencies) {
-        if (!dependencies.count(dependency)) {
-          dependency->addDependent(this->shared_from_this());
-        }
-      }
-
-      for (const auto& dependency : dependencies) {
-        if (!newDependencies.count(dependency)) {
-          dependency->maybeRemoveStaleDependents();
-        }
-      }
-
-      dependencies = std::move(newDependencies);
-    });
-  }
-
-  auto dstate = dependents_.copy();
-
-  for (const auto& dependentWeak : dstate.deps) {
-    if (auto dependent = dependentWeak.lock()) {
-      ObserverManager::scheduleRefresh(std::move(dependent), version);
-    }
-  }
-
-  return versionLastChange_;
-}
-
-void Core::setForceRefresh() {
-  forceRefresh_ = true;
-}
+void Core::setForceRefresh() { __builtin_trap() /* STUB: not implemented */; }
 
 Core::Core(
     folly::Function<std::shared_ptr<const void>()> creator,
     CreatorContext creatorContext)
     : creator_(std::move(creator)),
-      creatorContext_(std::move(creatorContext)) {}
+      creatorContext_(std::move(creatorContext)) { __builtin_trap() /* STUB: not implemented */; }
 
-Core::~Core() {
-  dependencies_.withWLock([](const Dependencies& dependencies) {
-    for (const auto& dependecy : dependencies) {
-      dependecy->maybeRemoveStaleDependents();
-    }
-  });
-}
+Core::~Core() { __builtin_trap() /* STUB: not implemented */; }
 
 Core::Ptr Core::create(
     folly::Function<std::shared_ptr<const void>()> creator,
-    CreatorContext creatorContext) {
-  auto core =
-      Core::Ptr(new Core(std::move(creator), std::move(creatorContext)));
-  return core;
-}
+    CreatorContext creatorContext) { __builtin_trap() /* STUB: not implemented */; }
 
-void Core::addDependent(Core::WeakPtr dependent) {
-  dependents_.withWLock([&](Dependents& dstate) {
-    dstate.deps.push_back(std::move(dependent));
-  });
-}
+void Core::addDependent(Core::WeakPtr dependent) { __builtin_trap() /* STUB: not implemented */; }
 
-void Core::maybeRemoveStaleDependents() {
-  dependents_.withWLock([](Dependents& dstate) {
-    auto& deps = dstate.deps;
-    if (++dstate.numPotentiallyExpiredDependents < deps.size() / 4) {
-      return;
-    }
-    auto const pred = [](auto const& d) { return d.expired(); };
-    deps.erase(std::remove_if(deps.begin(), deps.end(), pred), deps.end());
-    dstate.numPotentiallyExpiredDependents = 0;
-  });
-}
+void Core::maybeRemoveStaleDependents() { __builtin_trap() /* STUB: not implemented */; }
 } // namespace observer_detail
 } // namespace folly

@@ -29,11 +29,11 @@ namespace coro {
 namespace detail {
 template <bool UseMutex>
 struct SmallUnboundedQueueBase {
-  auto co_scoped_lock() { return ready_awaitable(true); }
+  auto co_scoped_lock() { __builtin_trap() /* STUB: not implemented */; }
 };
 template <>
 struct SmallUnboundedQueueBase<true> {
-  auto co_scoped_lock() { return mutex_.co_scoped_lock(); }
+  auto co_scoped_lock() { __builtin_trap() /* STUB: not implemented */; }
   folly::coro::Mutex mutex_;
 };
 } // namespace detail
@@ -46,44 +46,18 @@ struct SmallUnboundedQueueBase<true> {
 template <typename T, bool SingleProducer = false, bool SingleConsumer = false>
 class SmallUnboundedQueue : detail::SmallUnboundedQueueBase<!SingleConsumer> {
   struct Consumer {
-    void consume() { baton.post(); }
-    void canceled() { std::terminate(); }
+    void consume() { __builtin_trap() /* STUB: not implemented */; }
+    void canceled() { __builtin_trap() /* STUB: not implemented */; }
     folly::coro::Baton baton;
   };
 
  public:
-  ~SmallUnboundedQueue() { queue_.close(); }
+  ~SmallUnboundedQueue() { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename U = T>
-  void enqueue(U&& val) {
-    queue_.push(T(std::forward<U>(val)));
-  }
+  void enqueue(U&& val) { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::coro::Task<T> dequeue() {
-    [[maybe_unused]] auto maybeLock = co_await this->co_scoped_lock();
-    if (buffer_.empty()) {
-      Consumer c;
-      if (queue_.wait(&c)) {
-        bool cancelled = false;
-        CancellationCallback cb(co_await co_current_cancellation_token, [&] {
-          if (queue_.cancelCallback()) {
-            cancelled = true;
-            c.baton.post();
-          }
-        });
-        co_await c.baton;
-        if (cancelled) {
-          co_yield co_stopped_may_throw;
-        }
-      }
-      buffer_ = queue_.getMessages();
-      DCHECK(!buffer_.empty());
-    }
-    SCOPE_EXIT {
-      buffer_.pop();
-    };
-    co_return std::move(buffer_.front());
-  }
+  folly::coro::Task<T> dequeue() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   folly::channels::detail::AtomicQueue<Consumer, T> queue_;

@@ -34,12 +34,9 @@ class InlineLikeExecutor : public Executor {
 /// QueuedImmediateExecutor.
 class InlineExecutor : public InlineLikeExecutor {
  public:
-  FOLLY_ERASE static InlineExecutor& instance() noexcept {
-    auto const value = cache.load(std::memory_order_acquire);
-    return value ? *value : instance_slow();
-  }
+  FOLLY_ERASE static InlineExecutor& instance() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void add(Func f) override { f(); }
+  void add(Func f) override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   [[FOLLY_ATTR_GNU_COLD]] static InlineExecutor& instance_slow() noexcept;

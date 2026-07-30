@@ -35,57 +35,12 @@ namespace {
 // swapped out, and (2) when the protection on a resident page is downgraded.
 // We cannot force (1) and we cannot force (2). But we can force at least one of
 // the outcomes (1) or (2) to happen!
-void mprotectMembarrier() {
-  // This function is required to be safe to call on shutdown,
-  // so we must leak the mutex.
-  static Indestructible<std::mutex> mprotectMutex;
-  std::lock_guard lg(*mprotectMutex);
+void mprotectMembarrier() { __builtin_trap() /* STUB: not implemented */; }
 
-  // Ensure that we have a dummy page. The page is not used to store data;
-  // rather, it is used only for the side-effects of page operations.
-  static void* dummyPage = nullptr;
-  if (dummyPage == nullptr) {
-    dummyPage = mmap(nullptr, 1, PROT_READ, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
-    FOLLY_SAFE_PCHECK(MAP_FAILED != dummyPage);
-  }
-
-  // We want to downgrade the page while it is resident. To do that, it must
-  // first be upgraded and forced to be resident.
-  FOLLY_SAFE_PCHECK(-1 != mprotect(dummyPage, 1, PROT_READ | PROT_WRITE));
-
-  // Force the page to be resident. If it is already resident, almost no-op.
-  *static_cast<char volatile*>(dummyPage) = 0;
-
-  // Downgrade the page. Forces a memory barrier in every core running any
-  // of the process's threads, if the page is resident. On a sane platform.
-  // If the page has been swapped out and is no longer resident, then the
-  // memory barrier has already occurred.
-  FOLLY_SAFE_PCHECK(-1 != mprotect(dummyPage, 1, PROT_READ));
-}
-
-bool sysMembarrierAvailableCached() {
-  // Optimistic concurrency variation on static local variable
-  static relaxed_atomic<char> cache{0};
-  char value = cache;
-  if (value == 0) {
-    value = detail::sysMembarrierPrivateExpeditedAvailable() ? 1 : -1;
-    cache = value;
-  }
-  return value == 1;
-}
+bool sysMembarrierAvailableCached() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
-void asymmetric_thread_fence_heavy_fn::impl_(std::memory_order order) noexcept {
-  if (kIsLinux) {
-    if (sysMembarrierAvailableCached()) {
-      FOLLY_SAFE_PCHECK(-1 != detail::sysMembarrierPrivateExpedited());
-    } else {
-      mprotectMembarrier();
-    }
-  } else {
-    std::atomic_thread_fence(order);
-  }
-}
+void asymmetric_thread_fence_heavy_fn::impl_(std::memory_order order) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

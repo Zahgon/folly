@@ -38,17 +38,13 @@ class IoUringOp : public AsyncBaseOp {
 
  public:
   struct Options {
-    Options() : sqe128(false), cqe32(false) {}
+    Options() : sqe128(false), cqe32(false) { __builtin_trap() /* STUB: not implemented */; }
     bool sqe128;
     bool cqe32;
 
-    bool operator==(const Options& options) const {
-      return sqe128 == options.sqe128 && cqe32 == options.cqe32;
-    }
+    bool operator==(const Options& options) const { __builtin_trap() /* STUB: not implemented */; }
 
-    bool operator!=(const Options& options) const {
-      return !operator==(options);
-    }
+    bool operator!=(const Options& options) const { __builtin_trap() /* STUB: not implemented */; }
   };
 
   IoUringOp(
@@ -76,33 +72,25 @@ class IoUringOp : public AsyncBaseOp {
 
   void reset(NotificationCallback cb = NotificationCallback()) override;
 
-  AsyncIOOp* getAsyncIOOp() override { return nullptr; }
+  AsyncIOOp* getAsyncIOOp() override { __builtin_trap() /* STUB: not implemented */; }
 
-  IoUringOp* getIoUringOp() override { return this; }
+  IoUringOp* getIoUringOp() override { __builtin_trap() /* STUB: not implemented */; }
 
   void toStream(std::ostream& os) const override;
 
-  void initBase() { init(); }
+  void initBase() { __builtin_trap() /* STUB: not implemented */; }
 
-  struct io_uring_sqe& getSqe() { return sqe_.sqe; }
+  struct io_uring_sqe& getSqe() { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t getSqeSize() const {
-    return options_.sqe128 ? 128 : sizeof(struct io_uring_sqe);
-  }
+  size_t getSqeSize() const { __builtin_trap() /* STUB: not implemented */; }
 
-  const struct io_uring_cqe& getCqe() const {
-    return *reinterpret_cast<const struct io_uring_cqe*>(&cqe_);
-  }
+  const struct io_uring_cqe& getCqe() const { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t getCqeSize() const {
-    return options_.cqe32 ? 32 : sizeof(struct io_uring_cqe);
-  }
+  size_t getCqeSize() const { __builtin_trap() /* STUB: not implemented */; }
 
-  void setCqe(const struct io_uring_cqe* cqe) {
-    ::memcpy(&cqe_, cqe, getCqeSize());
-  }
+  void setCqe(const struct io_uring_cqe* cqe) { __builtin_trap() /* STUB: not implemented */; }
 
-  const Options& getOptions() const { return options_; }
+  const Options& getOptions() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   Options options_;
@@ -149,7 +137,7 @@ class IoUring : public AsyncBase {
 
   static bool isAvailable();
 
-  const IoUringOp::Options& getOptions() const { return options_; }
+  const IoUringOp::Options& getOptions() const { __builtin_trap() /* STUB: not implemented */; }
 
   int register_buffers(const struct iovec* iovecs, unsigned int nr_iovecs);
 

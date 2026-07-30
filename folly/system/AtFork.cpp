@@ -30,87 +30,24 @@ namespace folly {
 // prepare() acquires mutex; parent()/child() release it — the analysis cannot
 // track this cross-function lock hand-off.
 [[FOLLY_ATTR_CLANG_NO_THREAD_SAFETY_ANALYSIS]]
-void AtForkList::prepare() noexcept {
-  mutex.lock();
-  while (true) {
-    auto task = tasks.rbegin();
-    for (; task != tasks.rend(); ++task) {
-      if (auto& f = task->prepare) {
-        if (!f()) {
-          break;
-        }
-      }
-    }
-    if (task == tasks.rend()) {
-      return;
-    }
-    for (auto untask = tasks.rbegin(); untask != task; ++untask) {
-      if (auto& f = untask->parent) {
-        f();
-      }
-    }
-  }
-}
+void AtForkList::prepare() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 [[FOLLY_ATTR_CLANG_NO_THREAD_SAFETY_ANALYSIS]]
-void AtForkList::parent() noexcept {
-  for (auto& task : tasks) {
-    if (auto& f = task.parent) {
-      f();
-    }
-  }
-  mutex.unlock();
-}
+void AtForkList::parent() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 [[FOLLY_ATTR_CLANG_NO_THREAD_SAFETY_ANALYSIS]]
-void AtForkList::child() noexcept {
-  for (auto& task : tasks) {
-    if (auto& f = task.child) {
-      f();
-    }
-  }
-  mutex.unlock();
-}
+void AtForkList::child() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void AtForkList::append(
     void const* handle,
     Function<bool()> prepare,
     Function<void()> parent,
-    Function<void()> child) {
-  std::unique_lock lg{mutex};
-  if (handle && index.count(handle)) {
-    throw_exception<std::invalid_argument>("at-fork: append: duplicate");
-  }
-  auto task =
-      Task{handle, std::move(prepare), std::move(parent), std::move(child)};
-  auto inserted = tasks.insert(tasks.end(), std::move(task));
-  if (handle) {
-    index.emplace(handle, inserted);
-  }
-}
+    Function<void()> child) { __builtin_trap() /* STUB: not implemented */; }
 
-void AtForkList::remove(void const* handle) {
-  if (!handle) {
-    return;
-  }
-  std::unique_lock lg{mutex};
-  auto i1 = index.find(handle);
-  if (i1 == index.end()) {
-    throw_exception<std::out_of_range>("at-fork: remove: missing");
-  }
-  auto i2 = i1->second;
-  index.erase(i1);
-  tasks.erase(i2);
-}
+void AtForkList::remove(void const* handle) { __builtin_trap() /* STUB: not implemented */; }
 
 bool AtForkList::contains( //
-    void const* handle) {
-  if (!handle) {
-    return false;
-  }
-  std::unique_lock lg{mutex};
-  return index.count(handle) != 0;
-}
+    void const* handle) { __builtin_trap() /* STUB: not implemented */; }
 
 namespace {
 
@@ -119,8 +56,8 @@ struct SkipAtForkHandlers {
 
   struct Guard {
     bool saved = value;
-    Guard() { value = true; }
-    ~Guard() { value = saved; }
+    Guard() { __builtin_trap() /* STUB: not implemented */; }
+    ~Guard() { __builtin_trap() /* STUB: not implemented */; }
   };
 };
 thread_local bool SkipAtForkHandlers::value;
@@ -128,86 +65,33 @@ thread_local bool SkipAtForkHandlers::value;
 void invoke_pthread_atfork(
     [[maybe_unused]] void (*prepare)(),
     [[maybe_unused]] void (*parent)(),
-    [[maybe_unused]] void (*child)()) {
-  int ret = 0;
-#if defined(FOLLY_HAVE_PTHREAD_ATFORK) && \
-    FOLLY_HAVE_PTHREAD_ATFORK // if no pthread_atfork, probably no fork either
-  ret = pthread_atfork(prepare, parent, child);
-#endif
-  if (ret != 0) {
-    throw_exception<std::system_error>(
-        ret, std::generic_category(), "pthread_atfork failed");
-  }
-}
+    [[maybe_unused]] void (*child)()) { __builtin_trap() /* STUB: not implemented */; }
 
 struct AtForkListSingleton {
-  static void init() {
-    static int reg = (get(), invoke_pthread_atfork(prepare, parent, child), 0);
-    (void)reg;
-  }
+  static void init() { __builtin_trap() /* STUB: not implemented */; }
 
-  static AtForkList& get() {
-    static auto& instance = *new AtForkList();
-    return instance;
-  }
+  static AtForkList& get() { __builtin_trap() /* STUB: not implemented */; }
 
-  static void prepare() {
-    if (!SkipAtForkHandlers::value) {
-      get().prepare();
-    }
-  }
+  static void prepare() { __builtin_trap() /* STUB: not implemented */; }
 
-  static void parent() {
-    if (!SkipAtForkHandlers::value) {
-      get().parent();
-    }
-  }
+  static void parent() { __builtin_trap() /* STUB: not implemented */; }
 
-  static void child() {
-    if (!SkipAtForkHandlers::value) {
-      // if we fork a multithreaded process
-      // some of the TSAN mutexes might be locked
-      // so we just enable ignores for everything
-      // while handling the child callbacks
-      // This might still be an issue if we do not exec right away
-      annotate_ignore_thread_sanitizer_guard g(__FILE__, __LINE__);
-      get().child();
-    }
-  }
+  static void child() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace
 
-void AtFork::init() {
-  AtForkListSingleton::init();
-}
+void AtFork::init() { __builtin_trap() /* STUB: not implemented */; }
 
 void AtFork::registerHandler(
     void const* handle,
     Function<bool()> prepare,
     Function<void()> parent,
-    Function<void()> child) {
-  (void)init_; // force the object not to be thrown out as unused
-  AtFork::init();
-  auto& list = AtForkListSingleton::get();
-  list.append(handle, std::move(prepare), std::move(parent), std::move(child));
-}
+    Function<void()> child) { __builtin_trap() /* STUB: not implemented */; }
 
-void AtFork::unregisterHandler(void const* handle) {
-  auto& list = AtForkListSingleton::get();
-  list.remove(handle);
-}
+void AtFork::unregisterHandler(void const* handle) { __builtin_trap() /* STUB: not implemented */; }
 
-pid_t AtFork::forkInstrumented(fork_t forkFn) {
-  if (SkipAtForkHandlers::value) {
-    return forkFn();
-  }
-  auto& list = AtForkListSingleton::get();
-  list.prepare();
-  auto ret = (SkipAtForkHandlers::Guard(), forkFn());
-  ret ? list.parent() : list.child();
-  return ret;
-}
+pid_t AtFork::forkInstrumented(fork_t forkFn) { __builtin_trap() /* STUB: not implemented */; }
 
 bool AtFork::init_ = (AtFork::init(), false);
 

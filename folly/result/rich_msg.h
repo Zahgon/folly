@@ -63,33 +63,17 @@ class format_string_and_location {
  public:
   /* implicit */ consteval format_string_and_location(
       const char* str, source_location loc = source_location::current())
-      : loc_{std::move(loc)}, fmt_str_{str}, lit_str_{str} {}
+      : loc_{std::move(loc)}, fmt_str_{str}, lit_str_{str} { }
 
-  constexpr source_location location() const { return loc_; }
+  constexpr source_location location() const { return {}; }
 
   constexpr exception_shared_string as_exception_shared_string(Args const&...)
     requires(sizeof...(Args) == 0)
-  {
-    return exception_shared_string{lit_str_};
-  }
+  { return {}; }
 
   exception_shared_string as_exception_shared_string(Args const&... args)
     requires(sizeof...(Args) > 0)
-  {
-    // `fmt::runtime` is safe since our ctor checked the string/args combo
-    //
-    // Future: If this code shows up in your benchmark, check out the test
-    // `exception_shared_string_format` for a possible micro-optimization that
-    // involves customizing the type given to `fmt` based on
-    // `is_register_pass_v`.
-    return {
-        fmt::formatted_size(fmt::runtime(fmt_str_), args...),
-        [&](auto buf, auto len) {
-          auto res =
-              fmt::format_to_n(buf, len, fmt::runtime(fmt_str_), args...);
-          FOLLY_SAFE_DCHECK(len == res.size);
-        }};
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace ext
@@ -112,7 +96,7 @@ class rich_msg {
       ext::format_string_and_location<std::type_identity_t<As>...> snl,
       As const&... args)
       : msg_{snl.as_exception_shared_string(args...)},
-        loc_{std::move(snl.loc_)} {}
+        loc_{std::move(snl.loc_)} { __builtin_trap() /* STUB: not implemented */; }
 
   // This overload exists specifically for use in `immortal_rich_error`, which
   // passes all of the error's constructor arguments as template parameters.
@@ -128,16 +112,14 @@ class rich_msg {
   // Implicitly converting from a `"foo"_litv` is about as good as this can get.
   template <literal_string Str>
   /* implicit */ consteval rich_msg(vtag_t<Str>)
-      : msg_{literal_c_str{Str.c_str()}}, loc_{} {}
+      : msg_{literal_c_str{Str.c_str()}}, loc_{} { }
 
   rich_msg(exception_shared_string msg, source_location loc)
-      : msg_{std::move(msg)}, loc_{std::move(loc)} {}
+      : msg_{std::move(msg)}, loc_{std::move(loc)} { __builtin_trap() /* STUB: not implemented */; }
 
-  constexpr const source_location& location() const noexcept { return loc_; }
-  constexpr const char* message() const noexcept { return msg_.what(); }
-  exception_shared_string&& shared_string() && noexcept {
-    return std::move(msg_);
-  }
+  constexpr const source_location& location() const noexcept { return {}; }
+  constexpr const char* message() const noexcept { return {}; }
+  exception_shared_string&& shared_string() && noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace folly

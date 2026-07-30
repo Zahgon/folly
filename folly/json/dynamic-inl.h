@@ -33,22 +33,17 @@ struct DynamicHasher {
   using is_transparent = void;
   using folly_is_avalanching = std::true_type;
 
-  size_t operator()(dynamic const& d) const { return d.hash(); }
+  size_t operator()(dynamic const& d) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename T>
   std::enable_if_t<std::is_convertible<T, StringPiece>::value, size_t>
-  operator()(T const& val) const {
-    // keep consistent with dynamic::hash() for strings
-    return Hash()(static_cast<StringPiece>(val));
-  }
+  operator()(T const& val) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct DynamicKeyEqual {
   using is_transparent = void;
 
-  bool operator()(const dynamic& lhs, const dynamic& rhs) const {
-    return std::equal_to<dynamic>()(lhs, rhs);
-  }
+  bool operator()(const dynamic& lhs, const dynamic& rhs) const { __builtin_trap() /* STUB: not implemented */; }
 
   // Dynamic objects contains a map<dynamic, dynamic>. At least one of the
   // operands should be a dynamic. Hence, an operator() where both operands are
@@ -62,17 +57,11 @@ struct DynamicKeyEqual {
 
   template <typename A>
   std::enable_if_t<std::is_convertible<A, StringPiece>::value, bool> operator()(
-      A const& lhs, dynamic const& rhs) const {
-    return FOLLY_LIKELY(rhs.type() == dynamic::Type::STRING) &&
-        std::equal_to<StringPiece>()(lhs, rhs.stringPiece());
-  }
+      A const& lhs, dynamic const& rhs) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename B>
   std::enable_if_t<std::is_convertible<B, StringPiece>::value, bool> operator()(
-      dynamic const& lhs, B const& rhs) const {
-    return FOLLY_LIKELY(lhs.type() == dynamic::Type::STRING) &&
-        std::equal_to<StringPiece>()(lhs.stringPiece(), rhs);
-  }
+      dynamic const& lhs, B const& rhs) const { __builtin_trap() /* STUB: not implemented */; }
 };
 } // namespace detail
 } // namespace folly
@@ -136,15 +125,7 @@ namespace detail {
  * double, or throws if either is not a numeric type.
  */
 template <template <class> class Op>
-dynamic numericOp(dynamic const& a, dynamic const& b) {
-  if (!a.isNumber() || !b.isNumber()) {
-    throw_exception<TypeError>("numeric", a.type(), b.type());
-  }
-  if (a.isDouble() || b.isDouble()) {
-    return Op<double>()(a.asDouble(), b.asDouble());
-  }
-  return Op<int64_t>()(a.asInt(), b.asInt());
-}
+dynamic numericOp(dynamic const& a, dynamic const& b) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 
@@ -172,10 +153,8 @@ struct dynamic::ObjectImpl
 struct dynamic::ObjectMaker {
   friend struct dynamic;
 
-  explicit ObjectMaker() : val_(dynamic::object) {}
-  explicit ObjectMaker(dynamic key, dynamic val) : val_(dynamic::object) {
-    val_.insert(std::move(key), std::move(val));
-  }
+  explicit ObjectMaker() : val_(dynamic::object) { __builtin_trap() /* STUB: not implemented */; }
+  explicit ObjectMaker(dynamic key, dynamic val) : val_(dynamic::object) { __builtin_trap() /* STUB: not implemented */; }
 
   // Make sure no one tries to save one of these into an lvalue with
   // auto or anything like that.
@@ -187,28 +166,19 @@ struct dynamic::ObjectMaker {
   // This returns an rvalue-reference instead of an lvalue-reference
   // to allow constructs like this to moved instead of copied:
   //  dynamic a = dynamic::object("a", "b")("c", "d")
-  ObjectMaker&& operator()(dynamic key, dynamic val) {
-    val_.insert(std::move(key), std::move(val));
-    return std::move(*this);
-  }
+  ObjectMaker&& operator()(dynamic key, dynamic val) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   dynamic val_;
 };
 
-inline void dynamic::array(EmptyArrayTag) {}
+inline void dynamic::array(EmptyArrayTag) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class... Args>
-inline dynamic dynamic::array(Args&&... args) {
-  return dynamic(Array{std::forward<Args>(args)...});
-}
+inline dynamic dynamic::array(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
-inline dynamic::ObjectMaker dynamic::object() {
-  return ObjectMaker();
-}
-inline dynamic::ObjectMaker dynamic::object(dynamic a, dynamic b) {
-  return ObjectMaker(std::move(a), std::move(b));
-}
+inline dynamic::ObjectMaker dynamic::object() { __builtin_trap() /* STUB: not implemented */; }
+inline dynamic::ObjectMaker dynamic::object(dynamic a, dynamic b) { __builtin_trap() /* STUB: not implemented */; }
 
 //////////////////////////////////////////////////////////////////////
 
@@ -224,7 +194,7 @@ struct dynamic::item_iterator
       std::pair<dynamic const, dynamic>,
       std::forward_iterator_tag>;
   item_iterator() = default;
-  /* implicit */ item_iterator(dynamic::ObjectImpl::iterator b) : Super(b) {}
+  /* implicit */ item_iterator(dynamic::ObjectImpl::iterator b) : Super(b) { __builtin_trap() /* STUB: not implemented */; }
 
   using object_type = dynamic::ObjectImpl;
 };
@@ -241,11 +211,11 @@ struct dynamic::value_iterator
       dynamic,
       std::forward_iterator_tag>;
   value_iterator() = default;
-  /* implicit */ value_iterator(dynamic::ObjectImpl::iterator b) : Super(b) {}
+  /* implicit */ value_iterator(dynamic::ObjectImpl::iterator b) : Super(b) { __builtin_trap() /* STUB: not implemented */; }
 
   using object_type = dynamic::ObjectImpl;
 
-  dynamic& dereference() const { return base()->second; }
+  dynamic& dereference() const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct dynamic::const_item_iterator
@@ -261,8 +231,8 @@ struct dynamic::const_item_iterator
       std::forward_iterator_tag>;
   const_item_iterator() = default;
   /* implicit */ const_item_iterator(dynamic::ObjectImpl::const_iterator b)
-      : Super(b) {}
-  /* implicit */ const_item_iterator(item_iterator i) : Super(i.base()) {}
+      : Super(b) { __builtin_trap() /* STUB: not implemented */; }
+  /* implicit */ const_item_iterator(item_iterator i) : Super(i.base()) { __builtin_trap() /* STUB: not implemented */; }
 
   using object_type = dynamic::ObjectImpl const;
 };
@@ -280,11 +250,11 @@ struct dynamic::const_key_iterator
       std::forward_iterator_tag>;
   const_key_iterator() = default;
   /* implicit */ const_key_iterator(dynamic::ObjectImpl::const_iterator b)
-      : Super(b) {}
+      : Super(b) { __builtin_trap() /* STUB: not implemented */; }
 
   using object_type = dynamic::ObjectImpl const;
 
-  dynamic const& dereference() const { return base()->first; }
+  dynamic const& dereference() const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct dynamic::const_value_iterator
@@ -300,51 +270,36 @@ struct dynamic::const_value_iterator
       std::forward_iterator_tag>;
   const_value_iterator() = default;
   /* implicit */ const_value_iterator(dynamic::ObjectImpl::const_iterator b)
-      : Super(b) {}
-  /* implicit */ const_value_iterator(value_iterator i) : Super(i.base()) {}
+      : Super(b) { __builtin_trap() /* STUB: not implemented */; }
+  /* implicit */ const_value_iterator(value_iterator i) : Super(i.base()) { __builtin_trap() /* STUB: not implemented */; }
   /* implicit */ const_value_iterator(dynamic::ObjectImpl::iterator i)
-      : Super(i) {}
+      : Super(i) { __builtin_trap() /* STUB: not implemented */; }
 
   using object_type = dynamic::ObjectImpl const;
 
-  dynamic const& dereference() const { return base()->second; }
+  dynamic const& dereference() const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 //////////////////////////////////////////////////////////////////////
 
-inline dynamic::dynamic() : dynamic(nullptr) {}
+inline dynamic::dynamic() : dynamic(nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
-inline dynamic::dynamic(std::nullptr_t) : type_(NULLT) {}
+inline dynamic::dynamic(std::nullptr_t) : type_(NULLT) { __builtin_trap() /* STUB: not implemented */; }
 
-inline dynamic::dynamic(void (*)(EmptyArrayTag)) : type_(ARRAY) {
-  new (&u_.array) Array();
-}
+inline dynamic::dynamic(void (*)(EmptyArrayTag)) : type_(ARRAY) { __builtin_trap() /* STUB: not implemented */; }
 
-inline dynamic::dynamic(ObjectMaker (*)()) : type_(OBJECT) {
-  new (getAddress<ObjectImpl>()) ObjectImpl();
-}
+inline dynamic::dynamic(ObjectMaker (*)()) : type_(OBJECT) { __builtin_trap() /* STUB: not implemented */; }
 
-inline dynamic::dynamic(char const* s) : type_(STRING) {
-  new (&u_.string) std::string(s);
-}
+inline dynamic::dynamic(char const* s) : type_(STRING) { __builtin_trap() /* STUB: not implemented */; }
 
-inline dynamic::dynamic(std::string s) : type_(STRING) {
-  new (&u_.string) std::string(std::move(s));
-}
+inline dynamic::dynamic(std::string s) : type_(STRING) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Stringish, typename>
-inline dynamic::dynamic(Stringish&& s) : type_(STRING) {
-  new (&u_.string) std::string(s.data(), s.size());
-}
+inline dynamic::dynamic(Stringish&& s) : type_(STRING) { __builtin_trap() /* STUB: not implemented */; }
 
-inline dynamic::dynamic(ObjectMaker&& maker) : type_(OBJECT) {
-  new (getAddress<ObjectImpl>())
-      ObjectImpl(std::move(*maker.val_.getAddress<ObjectImpl>()));
-}
+inline dynamic::dynamic(ObjectMaker&& maker) : type_(OBJECT) { __builtin_trap() /* STUB: not implemented */; }
 
-inline dynamic::~dynamic() noexcept {
-  destroy();
-}
+inline dynamic::~dynamic() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 // Integral types except bool convert to int64_t, float types to double.
 template <class T>
@@ -370,53 +325,30 @@ struct dynamic::NumericTypeHelper<double> {
 };
 
 inline dynamic::dynamic(std::vector<bool>::reference b)
-    : dynamic(static_cast<bool>(b)) {}
+    : dynamic(static_cast<bool>(b)) { __builtin_trap() /* STUB: not implemented */; }
 inline dynamic::dynamic(VectorBoolConstRefCtorType b)
-    : dynamic(static_cast<bool>(b)) {}
+    : dynamic(static_cast<bool>(b)) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class T,
     class NumericType /* = typename NumericTypeHelper<T>::type */>
-dynamic::dynamic(T t) {
-  type_ = TypeInfo<NumericType>::type;
-  new (getAddress<NumericType>()) NumericType(NumericType(t));
-}
+dynamic::dynamic(T t) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Iterator>
 dynamic::dynamic(array_range_construct_t, Iterator first, Iterator last)
-    : type_(ARRAY) {
-  new (&u_.array) Array(first, last);
-}
+    : type_(ARRAY) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class T,
     class NumericType /* = typename NumericTypeHelper<T>::type */>
-dynamic& dynamic::operator=(T t) {
-  const auto newType = TypeInfo<NumericType>::type;
-  if (type_ == newType) {
-    *getAddress<NumericType>() = t;
-  } else {
-    destroy();
-    new (getAddress<NumericType>()) NumericType(t);
-    type_ = newType;
-  }
-  return *this;
-}
+dynamic& dynamic::operator=(T t) { __builtin_trap() /* STUB: not implemented */; }
 //////////////////////////////////////////////////////////////////////
 
-inline dynamic::const_iterator dynamic::begin() const {
-  return get<Array>().begin();
-}
-inline dynamic::const_iterator dynamic::end() const {
-  return get<Array>().end();
-}
+inline dynamic::const_iterator dynamic::begin() const { __builtin_trap() /* STUB: not implemented */; }
+inline dynamic::const_iterator dynamic::end() const { __builtin_trap() /* STUB: not implemented */; }
 
-inline dynamic::iterator dynamic::begin() {
-  return get<Array>().begin();
-}
-inline dynamic::iterator dynamic::end() {
-  return get<Array>().end();
-}
+inline dynamic::iterator dynamic::begin() { __builtin_trap() /* STUB: not implemented */; }
+inline dynamic::iterator dynamic::end() { __builtin_trap() /* STUB: not implemented */; }
 
 template <class It>
 struct dynamic::IterableProxy {
@@ -424,168 +356,83 @@ struct dynamic::IterableProxy {
   typedef typename It::value_type value_type;
   typedef typename It::object_type object_type;
 
-  /* implicit */ IterableProxy(object_type* o) : o_(o) {}
+  /* implicit */ IterableProxy(object_type* o) : o_(o) { __builtin_trap() /* STUB: not implemented */; }
 
-  It begin() const { return o_->begin(); }
+  It begin() const { __builtin_trap() /* STUB: not implemented */; }
 
-  It end() const { return o_->end(); }
+  It end() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   object_type* o_;
 };
 
 inline dynamic::IterableProxy<dynamic::const_key_iterator> dynamic::keys()
-    const {
-  return &(get<ObjectImpl>());
-}
+    const { __builtin_trap() /* STUB: not implemented */; }
 
 inline dynamic::IterableProxy<dynamic::const_value_iterator> dynamic::values()
-    const {
-  return &(get<ObjectImpl>());
-}
+    const { __builtin_trap() /* STUB: not implemented */; }
 
 inline dynamic::IterableProxy<dynamic::const_item_iterator> dynamic::items()
-    const {
-  return &(get<ObjectImpl>());
-}
+    const { __builtin_trap() /* STUB: not implemented */; }
 
-inline dynamic::IterableProxy<dynamic::value_iterator> dynamic::values() {
-  return &(get<ObjectImpl>());
-}
+inline dynamic::IterableProxy<dynamic::value_iterator> dynamic::values() { __builtin_trap() /* STUB: not implemented */; }
 
-inline dynamic::IterableProxy<dynamic::item_iterator> dynamic::items() {
-  return &(get<ObjectImpl>());
-}
+inline dynamic::IterableProxy<dynamic::item_iterator> dynamic::items() { __builtin_trap() /* STUB: not implemented */; }
 
-inline bool dynamic::isString() const {
-  return get_nothrow<std::string>() != nullptr;
-}
-inline bool dynamic::isObject() const {
-  return get_nothrow<ObjectImpl>() != nullptr;
-}
-inline bool dynamic::isBool() const {
-  return get_nothrow<bool>() != nullptr;
-}
-inline bool dynamic::isArray() const {
-  return get_nothrow<Array>() != nullptr;
-}
-inline bool dynamic::isDouble() const {
-  return get_nothrow<double>() != nullptr;
-}
-inline bool dynamic::isInt() const {
-  return get_nothrow<int64_t>() != nullptr;
-}
-inline bool dynamic::isNull() const {
-  return get_nothrow<std::nullptr_t>() != nullptr;
-}
-inline bool dynamic::isNumber() const {
-  return isInt() || isDouble();
-}
+inline bool dynamic::isString() const { __builtin_trap() /* STUB: not implemented */; }
+inline bool dynamic::isObject() const { __builtin_trap() /* STUB: not implemented */; }
+inline bool dynamic::isBool() const { __builtin_trap() /* STUB: not implemented */; }
+inline bool dynamic::isArray() const { __builtin_trap() /* STUB: not implemented */; }
+inline bool dynamic::isDouble() const { __builtin_trap() /* STUB: not implemented */; }
+inline bool dynamic::isInt() const { __builtin_trap() /* STUB: not implemented */; }
+inline bool dynamic::isNull() const { __builtin_trap() /* STUB: not implemented */; }
+inline bool dynamic::isNumber() const { __builtin_trap() /* STUB: not implemented */; }
 
-inline dynamic::Type dynamic::type() const {
-  return type_;
-}
+inline dynamic::Type dynamic::type() const { __builtin_trap() /* STUB: not implemented */; }
 
-inline std::string dynamic::asString() const {
-  return asImpl<std::string>();
-}
-inline double dynamic::asDouble() const {
-  return asImpl<double>();
-}
-inline int64_t dynamic::asInt() const {
-  return asImpl<int64_t>();
-}
-inline bool dynamic::asBool() const {
-  return asImpl<bool>();
-}
+inline std::string dynamic::asString() const { __builtin_trap() /* STUB: not implemented */; }
+inline double dynamic::asDouble() const { __builtin_trap() /* STUB: not implemented */; }
+inline int64_t dynamic::asInt() const { __builtin_trap() /* STUB: not implemented */; }
+inline bool dynamic::asBool() const { __builtin_trap() /* STUB: not implemented */; }
 
-inline const std::string& dynamic::getString() const& {
-  return get<std::string>();
-}
-inline double dynamic::getDouble() const& {
-  return get<double>();
-}
-inline int64_t dynamic::getInt() const& {
-  return get<int64_t>();
-}
-inline bool dynamic::getBool() const& {
-  return get<bool>();
-}
+inline const std::string& dynamic::getString() const& { __builtin_trap() /* STUB: not implemented */; }
+inline double dynamic::getDouble() const& { __builtin_trap() /* STUB: not implemented */; }
+inline int64_t dynamic::getInt() const& { __builtin_trap() /* STUB: not implemented */; }
+inline bool dynamic::getBool() const& { __builtin_trap() /* STUB: not implemented */; }
 
-inline std::string& dynamic::getString() & {
-  return get<std::string>();
-}
-inline double& dynamic::getDouble() & {
-  return get<double>();
-}
-inline int64_t& dynamic::getInt() & {
-  return get<int64_t>();
-}
-inline bool& dynamic::getBool() & {
-  return get<bool>();
-}
+inline std::string& dynamic::getString() & { __builtin_trap() /* STUB: not implemented */; }
+inline double& dynamic::getDouble() & { __builtin_trap() /* STUB: not implemented */; }
+inline int64_t& dynamic::getInt() & { __builtin_trap() /* STUB: not implemented */; }
+inline bool& dynamic::getBool() & { __builtin_trap() /* STUB: not implemented */; }
 
-inline std::string&& dynamic::getString() && {
-  return std::move(get<std::string>());
-}
-inline double dynamic::getDouble() && {
-  return get<double>();
-}
-inline int64_t dynamic::getInt() && {
-  return get<int64_t>();
-}
-inline bool dynamic::getBool() && {
-  return get<bool>();
-}
+inline std::string&& dynamic::getString() && { __builtin_trap() /* STUB: not implemented */; }
+inline double dynamic::getDouble() && { __builtin_trap() /* STUB: not implemented */; }
+inline int64_t dynamic::getInt() && { __builtin_trap() /* STUB: not implemented */; }
+inline bool dynamic::getBool() && { __builtin_trap() /* STUB: not implemented */; }
 
-inline const char* dynamic::c_str() const& {
-  return get<std::string>().c_str();
-}
-inline StringPiece dynamic::stringPiece() const {
-  return get<std::string>();
-}
+inline const char* dynamic::c_str() const& { __builtin_trap() /* STUB: not implemented */; }
+inline StringPiece dynamic::stringPiece() const { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
 struct dynamic::CompareOp {
-  static bool comp(T const& a, T const& b) { return a < b; }
+  static bool comp(T const& a, T const& b) { __builtin_trap() /* STUB: not implemented */; }
 };
 template <>
 struct dynamic::CompareOp<dynamic::ObjectImpl> {
-  static bool comp(ObjectImpl const&, ObjectImpl const&) {
-    // This code never executes; it is just here for the compiler.
-    return false;
-  }
+  static bool comp(ObjectImpl const&, ObjectImpl const&) { __builtin_trap() /* STUB: not implemented */; }
 };
 template <>
 struct dynamic::CompareOp<std::nullptr_t> {
-  static bool comp(std::nullptr_t const&, std::nullptr_t const&) {
-    return false;
-  }
+  static bool comp(std::nullptr_t const&, std::nullptr_t const&) { __builtin_trap() /* STUB: not implemented */; }
 };
 
-inline dynamic& dynamic::operator+=(dynamic const& o) {
-  if (type() == STRING && o.type() == STRING) {
-    *getAddress<std::string>() += *o.getAddress<std::string>();
-    return *this;
-  }
-  *this = detail::numericOp<std::plus>(*this, o);
-  return *this;
-}
+inline dynamic& dynamic::operator+=(dynamic const& o) { __builtin_trap() /* STUB: not implemented */; }
 
-inline dynamic& dynamic::operator-=(dynamic const& o) {
-  *this = detail::numericOp<std::minus>(*this, o);
-  return *this;
-}
+inline dynamic& dynamic::operator-=(dynamic const& o) { __builtin_trap() /* STUB: not implemented */; }
 
-inline dynamic& dynamic::operator*=(dynamic const& o) {
-  *this = detail::numericOp<std::multiplies>(*this, o);
-  return *this;
-}
+inline dynamic& dynamic::operator*=(dynamic const& o) { __builtin_trap() /* STUB: not implemented */; }
 
-inline dynamic& dynamic::operator/=(dynamic const& o) {
-  *this = detail::numericOp<std::divides>(*this, o);
-  return *this;
-}
+inline dynamic& dynamic::operator/=(dynamic const& o) { __builtin_trap() /* STUB: not implemented */; }
 
 #define FB_DYNAMIC_INTEGER_OP(op)                            \
   inline dynamic& dynamic::operator op(dynamic const& o) {   \
@@ -603,430 +450,185 @@ FB_DYNAMIC_INTEGER_OP(^=)
 
 #undef FB_DYNAMIC_INTEGER_OP
 
-inline dynamic& dynamic::operator++() {
-  ++get<int64_t>();
-  return *this;
-}
+inline dynamic& dynamic::operator++() { __builtin_trap() /* STUB: not implemented */; }
 
-inline dynamic& dynamic::operator--() {
-  --get<int64_t>();
-  return *this;
-}
+inline dynamic& dynamic::operator--() { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K>
 dynamic::IfIsNonStringDynamicConvertible<K, dynamic const&> dynamic::operator[](
-    K&& idx) const& {
-  return at(std::forward<K>(idx));
-}
+    K&& idx) const& { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K>
 dynamic::IfIsNonStringDynamicConvertible<K, dynamic&> dynamic::operator[](
-    K&& idx) & {
-  if (!isObject() && !isArray()) {
-    throw_exception<TypeError>("object/array", type());
-  }
-  if (isArray()) {
-    return at(std::forward<K>(idx));
-  }
-  auto& obj = get<ObjectImpl>();
-  auto ret = obj.emplace(std::forward<K>(idx), nullptr);
-  return ret.first->second;
-}
+    K&& idx) & { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K>
 dynamic::IfIsNonStringDynamicConvertible<K, dynamic&&> dynamic::operator[](
-    K&& idx) && {
-  return std::move((*this)[std::forward<K>(idx)]);
-}
+    K&& idx) && { __builtin_trap() /* STUB: not implemented */; }
 
-inline dynamic const& dynamic::operator[](StringPiece k) const& {
-  return at(k);
-}
+inline dynamic const& dynamic::operator[](StringPiece k) const& { __builtin_trap() /* STUB: not implemented */; }
 
-inline dynamic&& dynamic::operator[](StringPiece k) && {
-  return std::move((*this)[k]);
-}
+inline dynamic&& dynamic::operator[](StringPiece k) && { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K>
 dynamic::IfIsNonStringDynamicConvertible<K, dynamic> dynamic::getDefault(
-    K&& k, const dynamic& v) const& {
-  auto& obj = get<ObjectImpl>();
-  auto it = obj.find(std::forward<K>(k));
-  return it == obj.end() ? v : it->second;
-}
+    K&& k, const dynamic& v) const& { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K>
 dynamic::IfIsNonStringDynamicConvertible<K, dynamic> dynamic::getDefault(
-    K&& k, dynamic&& v) const& {
-  auto& obj = get<ObjectImpl>();
-  auto it = obj.find(std::forward<K>(k));
-  // Avoid clang bug with ternary
-  if (it == obj.end()) {
-    return std::move(v);
-  } else {
-    return it->second;
-  }
-}
+    K&& k, dynamic&& v) const& { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K>
 dynamic::IfIsNonStringDynamicConvertible<K, dynamic> dynamic::getDefault(
-    K&& k, const dynamic& v) && {
-  auto& obj = get<ObjectImpl>();
-  auto it = obj.find(std::forward<K>(k));
-  // Avoid clang bug with ternary
-  if (it == obj.end()) {
-    return v;
-  } else {
-    return std::move(it->second);
-  }
-}
+    K&& k, const dynamic& v) && { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K>
 dynamic::IfIsNonStringDynamicConvertible<K, dynamic> dynamic::getDefault(
-    K&& k, dynamic&& v) && {
-  auto& obj = get<ObjectImpl>();
-  auto it = obj.find(std::forward<K>(k));
-  return std::move(it == obj.end() ? v : it->second);
-}
+    K&& k, dynamic&& v) && { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K, typename V>
 dynamic::IfIsNonStringDynamicConvertible<K, dynamic&> dynamic::setDefault(
-    K&& k, V&& v) {
-  auto& obj = get<ObjectImpl>();
-  return obj.emplace(std::forward<K>(k), std::forward<V>(v)).first->second;
-}
+    K&& k, V&& v) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K>
 dynamic::IfIsNonStringDynamicConvertible<K, dynamic&> dynamic::setDefault(
-    K&& k, dynamic&& v) {
-  auto& obj = get<ObjectImpl>();
-  return obj.emplace(std::forward<K>(k), std::move(v)).first->second;
-}
+    K&& k, dynamic&& v) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K>
 dynamic::IfIsNonStringDynamicConvertible<K, dynamic&> dynamic::setDefault(
-    K&& k, const dynamic& v) {
-  auto& obj = get<ObjectImpl>();
-  return obj.emplace(std::forward<K>(k), v).first->second;
-}
+    K&& k, const dynamic& v) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename V>
-dynamic& dynamic::setDefault(StringPiece k, V&& v) {
-  auto& obj = get<ObjectImpl>();
-  return obj.emplace(k, std::forward<V>(v)).first->second;
-}
+dynamic& dynamic::setDefault(StringPiece k, V&& v) { __builtin_trap() /* STUB: not implemented */; }
 
-inline dynamic& dynamic::setDefault(StringPiece k, dynamic&& v) {
-  auto& obj = get<ObjectImpl>();
-  return obj.emplace(k, std::move(v)).first->second;
-}
+inline dynamic& dynamic::setDefault(StringPiece k, dynamic&& v) { __builtin_trap() /* STUB: not implemented */; }
 
-inline dynamic& dynamic::setDefault(StringPiece k, const dynamic& v) {
-  auto& obj = get<ObjectImpl>();
-  return obj.emplace(k, v).first->second;
-}
+inline dynamic& dynamic::setDefault(StringPiece k, const dynamic& v) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K>
 dynamic::IfIsNonStringDynamicConvertible<K, dynamic const*> dynamic::get_ptr(
-    K&& k) const& {
-  return get_ptrImpl(std::forward<K>(k));
-}
+    K&& k) const& { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K>
 dynamic::IfIsNonStringDynamicConvertible<K, dynamic*> dynamic::get_ptr(
-    K&& idx) & {
-  return const_cast<dynamic*>(const_cast<dynamic const*>(this)->get_ptr(idx));
-}
+    K&& idx) & { __builtin_trap() /* STUB: not implemented */; }
 
-inline dynamic* dynamic::get_ptr(StringPiece idx) & {
-  return const_cast<dynamic*>(const_cast<dynamic const*>(this)->get_ptr(idx));
-}
+inline dynamic* dynamic::get_ptr(StringPiece idx) & { __builtin_trap() /* STUB: not implemented */; }
 
 // clang-format off
 inline
 dynamic::resolved_json_pointer<dynamic>
-dynamic::try_get_ptr(json_pointer const& jsonPtr) & {
-  auto ret = const_cast<dynamic const*>(this)->try_get_ptr(jsonPtr);
-  if (ret.hasValue()) {
-    return json_pointer_resolved_value<dynamic>{
-        const_cast<dynamic*>(ret.value().parent),
-        const_cast<dynamic*>(ret.value().value),
-        ret.value().parent_key, ret.value().parent_index};
-  } else {
-    return makeUnexpected(
-        json_pointer_resolution_error<dynamic>{
-            ret.error().error_code,
-            ret.error().index,
-            const_cast<dynamic*>(ret.error().context)}
-        );
-  }
-}
+dynamic::try_get_ptr(json_pointer const& jsonPtr) & { __builtin_trap() /* STUB: not implemented */; }
 // clang-format on
 
-inline dynamic* dynamic::get_ptr(json_pointer const& jsonPtr) & {
-  return const_cast<dynamic*>(
-      const_cast<dynamic const*>(this)->get_ptr(jsonPtr));
-}
+inline dynamic* dynamic::get_ptr(json_pointer const& jsonPtr) & { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K>
 dynamic::IfIsNonStringDynamicConvertible<K, dynamic const&> dynamic::at(
-    K&& k) const& {
-  return atImpl(std::forward<K>(k));
-}
+    K&& k) const& { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K>
-dynamic::IfIsNonStringDynamicConvertible<K, dynamic&> dynamic::at(K&& idx) & {
-  return const_cast<dynamic&>(const_cast<dynamic const*>(this)->at(idx));
-}
+dynamic::IfIsNonStringDynamicConvertible<K, dynamic&> dynamic::at(K&& idx) & { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K>
-dynamic::IfIsNonStringDynamicConvertible<K, dynamic&&> dynamic::at(K&& idx) && {
-  return std::move(at(idx));
-}
+dynamic::IfIsNonStringDynamicConvertible<K, dynamic&&> dynamic::at(K&& idx) && { __builtin_trap() /* STUB: not implemented */; }
 
-inline dynamic& dynamic::at(StringPiece idx) & {
-  return const_cast<dynamic&>(const_cast<dynamic const*>(this)->at(idx));
-}
+inline dynamic& dynamic::at(StringPiece idx) & { __builtin_trap() /* STUB: not implemented */; }
 
-inline dynamic&& dynamic::at(StringPiece idx) && {
-  return std::move(at(idx));
-}
+inline dynamic&& dynamic::at(StringPiece idx) && { __builtin_trap() /* STUB: not implemented */; }
 
-inline bool dynamic::empty() const {
-  if (isNull()) {
-    return true;
-  }
-  return !size();
-}
+inline bool dynamic::empty() const { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K>
 dynamic::IfIsNonStringDynamicConvertible<K, dynamic::const_item_iterator>
-dynamic::find(K&& key) const {
-  return get<ObjectImpl>().find(std::forward<K>(key));
-}
+dynamic::find(K&& key) const { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K>
 dynamic::IfIsNonStringDynamicConvertible<K, dynamic::item_iterator>
-dynamic::find(K&& key) {
-  return get<ObjectImpl>().find(std::forward<K>(key));
-}
+dynamic::find(K&& key) { __builtin_trap() /* STUB: not implemented */; }
 
-inline dynamic::const_item_iterator dynamic::find(StringPiece key) const {
-  return get<ObjectImpl>().find(key);
-}
+inline dynamic::const_item_iterator dynamic::find(StringPiece key) const { __builtin_trap() /* STUB: not implemented */; }
 
-inline dynamic::item_iterator dynamic::find(StringPiece key) {
-  return get<ObjectImpl>().find(key);
-}
+inline dynamic::item_iterator dynamic::find(StringPiece key) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K>
 dynamic::IfIsNonStringDynamicConvertible<K, std::size_t> dynamic::count(
-    K&& key) const {
-  if (const auto* as_array = get_nothrow<Array>()) {
-    return std::count(as_array->begin(), as_array->end(), std::forward<K>(key));
-  }
-  return find(std::forward<K>(key)) != items().end() ? 1u : 0u;
-}
+    K&& key) const { __builtin_trap() /* STUB: not implemented */; }
 
-inline std::size_t dynamic::count(StringPiece key) const {
-  if (const auto* as_array = get_nothrow<Array>()) {
-    return std::count(as_array->begin(), as_array->end(), key);
-  }
-  return find(key) != items().end() ? 1u : 0u;
-}
+inline std::size_t dynamic::count(StringPiece key) const { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K>
 dynamic::IfIsNonStringDynamicConvertible<K, bool> dynamic::contains(
-    K&& key) const {
-  if (const auto* as_array = get_nothrow<Array>()) {
-    return std::find(
-               as_array->begin(), as_array->end(), std::forward<K>(key)) !=
-        as_array->end();
-  }
-  return find(std::forward<K>(key)) != items().end();
-}
+    K&& key) const { __builtin_trap() /* STUB: not implemented */; }
 
-inline bool dynamic::contains(StringPiece key) const {
-  if (const auto* as_array = get_nothrow<Array>()) {
-    return std::find(as_array->begin(), as_array->end(), key) !=
-        as_array->end();
-  }
-  return find(key) != items().end();
-}
+inline bool dynamic::contains(StringPiece key) const { __builtin_trap() /* STUB: not implemented */; }
 
 template <class K, class V>
-inline dynamic::IfNotIterator<K, void> dynamic::insert(K&& key, V&& val) {
-  auto& obj = get<ObjectImpl>();
-  obj[std::forward<K>(key)] = std::forward<V>(val);
-}
+inline dynamic::IfNotIterator<K, void> dynamic::insert(K&& key, V&& val) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class... Args>
 inline std::pair<dynamic::item_iterator, bool> dynamic::emplace(
-    Args&&... args) {
-  auto& obj = get<ObjectImpl>();
-  return obj.emplace(std::forward<Args>(args)...);
-}
+    Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class K, class... Args>
 inline std::pair<dynamic::item_iterator, bool> dynamic::try_emplace(
-    K&& key, Args&&... args) {
-  auto& obj = get<ObjectImpl>();
-  return obj.try_emplace(std::forward<K>(key), std::forward<Args>(args)...);
-}
+    K&& key, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-inline dynamic::iterator dynamic::insert(const_iterator pos, T&& value) {
-  auto& arr = get<Array>();
-  return arr.insert(pos, std::forward<T>(value));
-}
+inline dynamic::iterator dynamic::insert(const_iterator pos, T&& value) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class InputIt>
 inline dynamic::iterator dynamic::insert(
-    const_iterator pos, InputIt first, InputIt last) {
-  auto& arr = get<Array>();
-  return arr.insert(pos, first, last);
-}
+    const_iterator pos, InputIt first, InputIt last) { __builtin_trap() /* STUB: not implemented */; }
 
-inline void dynamic::update(const dynamic& mergeObj) {
-  if (!isObject() || !mergeObj.isObject()) {
-    throw_exception<TypeError>("object", type(), mergeObj.type());
-  }
+inline void dynamic::update(const dynamic& mergeObj) { __builtin_trap() /* STUB: not implemented */; }
 
-  for (const auto& pair : mergeObj.items()) {
-    (*this)[pair.first] = pair.second;
-  }
-}
+inline void dynamic::update_missing(const dynamic& mergeObj1) { __builtin_trap() /* STUB: not implemented */; }
 
-inline void dynamic::update_missing(const dynamic& mergeObj1) {
-  if (!isObject() || !mergeObj1.isObject()) {
-    throw_exception<TypeError>("object", type(), mergeObj1.type());
-  }
-
-  // Only add if not already there
-  for (const auto& pair : mergeObj1.items()) {
-    if ((*this).find(pair.first) == (*this).items().end()) {
-      (*this)[pair.first] = pair.second;
-    }
-  }
-}
-
-inline void dynamic::merge_patch(const dynamic& patch) {
-  auto& self = *this;
-  if (!patch.isObject()) {
-    self = patch;
-    return;
-  }
-  // if we are not an object, erase all contents, reset to object
-  if (!isObject()) {
-    self = object;
-  }
-  for (const auto& pair : patch.items()) {
-    if (pair.second.isNull()) {
-      // if name could be found in current object, remove it
-      auto it = self.find(pair.first);
-      if (it != self.items().end()) {
-        self.erase(it);
-      }
-    } else {
-      self[pair.first].merge_patch(pair.second);
-    }
-  }
-}
+inline void dynamic::merge_patch(const dynamic& patch) { __builtin_trap() /* STUB: not implemented */; }
 
 inline dynamic dynamic::merge(
-    const dynamic& mergeObj1, const dynamic& mergeObj2) {
-  // No checks on type needed here because they are done in update_missing
-  // Note that we do update_missing here instead of update() because
-  // it will prevent the extra writes that would occur with update()
-  auto ret = mergeObj2;
-  ret.update_missing(mergeObj1);
-  return ret;
-}
+    const dynamic& mergeObj1, const dynamic& mergeObj2) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K>
 dynamic::IfIsNonStringDynamicConvertible<K, std::size_t> dynamic::erase(
-    K&& key) {
-  auto& obj = get<ObjectImpl>();
-  return obj.erase(std::forward<K>(key));
-}
-inline std::size_t dynamic::erase(StringPiece key) {
-  auto& obj = get<ObjectImpl>();
-  return obj.erase(key);
-}
+    K&& key) { __builtin_trap() /* STUB: not implemented */; }
+inline std::size_t dynamic::erase(StringPiece key) { __builtin_trap() /* STUB: not implemented */; }
 
-inline dynamic::iterator dynamic::erase(const_iterator it) {
-  auto& arr = get<Array>();
-  // std::vector doesn't have an erase method that works on const iterators,
-  // even though the standard says it should, so this hack converts to a
-  // non-const iterator before calling erase.
-  return get<Array>().erase(arr.begin() + (it - arr.begin()));
-}
+inline dynamic::iterator dynamic::erase(const_iterator it) { __builtin_trap() /* STUB: not implemented */; }
 
-inline dynamic::const_key_iterator dynamic::erase(const_key_iterator it) {
-  return const_key_iterator(get<ObjectImpl>().erase(it.base()));
-}
+inline dynamic::const_key_iterator dynamic::erase(const_key_iterator it) { __builtin_trap() /* STUB: not implemented */; }
 
 inline dynamic::const_key_iterator dynamic::erase(
-    const_key_iterator first, const_key_iterator last) {
-  return const_key_iterator(get<ObjectImpl>().erase(first.base(), last.base()));
-}
+    const_key_iterator first, const_key_iterator last) { __builtin_trap() /* STUB: not implemented */; }
 
-inline dynamic::value_iterator dynamic::erase(const_value_iterator it) {
-  return value_iterator(get<ObjectImpl>().erase(it.base()));
-}
+inline dynamic::value_iterator dynamic::erase(const_value_iterator it) { __builtin_trap() /* STUB: not implemented */; }
 
 inline dynamic::value_iterator dynamic::erase(
-    const_value_iterator first, const_value_iterator last) {
-  return value_iterator(get<ObjectImpl>().erase(first.base(), last.base()));
-}
+    const_value_iterator first, const_value_iterator last) { __builtin_trap() /* STUB: not implemented */; }
 
-inline dynamic::item_iterator dynamic::erase(const_item_iterator it) {
-  return item_iterator(get<ObjectImpl>().erase(it.base()));
-}
+inline dynamic::item_iterator dynamic::erase(const_item_iterator it) { __builtin_trap() /* STUB: not implemented */; }
 
 inline dynamic::item_iterator dynamic::erase(
-    const_item_iterator first, const_item_iterator last) {
-  return item_iterator(get<ObjectImpl>().erase(first.base(), last.base()));
-}
+    const_item_iterator first, const_item_iterator last) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename BeforeDestroy>
 inline dynamic::item_iterator dynamic::eraseInto(
-    const_item_iterator it, BeforeDestroy&& beforeDestroy) {
-  return item_iterator(
-      get<ObjectImpl>().eraseInto(
-          it.base(), std::forward<BeforeDestroy>(beforeDestroy)));
-}
+    const_item_iterator it, BeforeDestroy&& beforeDestroy) { __builtin_trap() /* STUB: not implemented */; }
 
-inline void dynamic::resize(std::size_t sz, dynamic const& c) {
-  auto& arr = get<Array>();
-  arr.resize(sz, c);
-}
+inline void dynamic::resize(std::size_t sz, dynamic const& c) { __builtin_trap() /* STUB: not implemented */; }
 
-inline void dynamic::push_back(dynamic const& v) {
-  auto& arr = get<Array>();
-  arr.push_back(v);
-}
+inline void dynamic::push_back(dynamic const& v) { __builtin_trap() /* STUB: not implemented */; }
 
-inline void dynamic::push_back(dynamic&& v) {
-  auto& arr = get<Array>();
-  arr.push_back(std::move(v));
-}
+inline void dynamic::push_back(dynamic&& v) { __builtin_trap() /* STUB: not implemented */; }
 
-inline void dynamic::pop_back() {
-  auto& arr = get<Array>();
-  arr.pop_back();
-}
+inline void dynamic::pop_back() { __builtin_trap() /* STUB: not implemented */; }
 
-inline const dynamic& dynamic::back() const {
-  auto& arr = get<Array>();
-  return arr.back();
-}
+inline const dynamic& dynamic::back() const { __builtin_trap() /* STUB: not implemented */; }
 
 //////////////////////////////////////////////////////////////////////
 
-inline dynamic::dynamic(Array&& r) : type_(ARRAY) {
-  new (&u_.array) Array(std::move(r));
-}
+inline dynamic::dynamic(Array&& r) : type_(ARRAY) { __builtin_trap() /* STUB: not implemented */; }
 
 #define FOLLY_DYNAMIC_DEC_TYPEINFO(T, val)     \
   template <>                                  \
@@ -1047,78 +649,48 @@ FOLLY_DYNAMIC_DEC_TYPEINFO(dynamic::ObjectImpl, dynamic::OBJECT)
 #undef FOLLY_DYNAMIC_DEC_TYPEINFO
 
 template <class T>
-T dynamic::asImpl() const {
-  FOLLY_PUSH_WARNING
-  FOLLY_CLANG_DISABLE_WARNING("-Wcovered-switch-default")
-  switch (type()) {
-    case INT64:
-      return to<T>(*get_nothrow<int64_t>());
-    case DOUBLE:
-      return to<T>(*get_nothrow<double>());
-    case BOOL:
-      return to<T>(*get_nothrow<bool>());
-    case STRING:
-      return to<T>(*get_nothrow<std::string>());
-    case NULLT:
-    case ARRAY:
-    case OBJECT:
-    default:
-      throw_exception<TypeError>("int/double/bool/string", type());
-  }
-  FOLLY_POP_WARNING
-}
+T dynamic::asImpl() const { __builtin_trap() /* STUB: not implemented */; }
 
 // Return a T* to our type, or null if we're not that type.
 template <class T>
-T* dynamic::get_nothrow() & noexcept {
-  if (type_ != TypeInfo<T>::type) {
-    return nullptr;
-  }
-  return getAddress<T>();
-}
+T* dynamic::get_nothrow() & noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-T const* dynamic::get_nothrow() const& noexcept {
-  return const_cast<dynamic*>(this)->get_nothrow<T>();
-}
+T const* dynamic::get_nothrow() const& noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 // Return T* for where we can put a T, without type checking.  (Memory
 // might be uninitialized, even.)
 template <class T>
-T* dynamic::getAddress() noexcept {
-  return GetAddrImpl<T>::get(u_);
-}
+T* dynamic::getAddress() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-T const* dynamic::getAddress() const noexcept {
-  return const_cast<dynamic*>(this)->getAddress<T>();
-}
+T const* dynamic::getAddress() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
 struct dynamic::GetAddrImpl {};
 template <>
 struct dynamic::GetAddrImpl<std::nullptr_t> {
-  static std::nullptr_t* get(Data& d) noexcept { return &d.nul; }
+  static std::nullptr_t* get(Data& d) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 template <>
 struct dynamic::GetAddrImpl<dynamic::Array> {
-  static Array* get(Data& d) noexcept { return &d.array; }
+  static Array* get(Data& d) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 template <>
 struct dynamic::GetAddrImpl<bool> {
-  static bool* get(Data& d) noexcept { return &d.boolean; }
+  static bool* get(Data& d) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 template <>
 struct dynamic::GetAddrImpl<int64_t> {
-  static int64_t* get(Data& d) noexcept { return &d.integer; }
+  static int64_t* get(Data& d) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 template <>
 struct dynamic::GetAddrImpl<double> {
-  static double* get(Data& d) noexcept { return &d.doubl; }
+  static double* get(Data& d) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 template <>
 struct dynamic::GetAddrImpl<std::string> {
-  static std::string* get(Data& d) noexcept { return &d.string; }
+  static std::string* get(Data& d) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 template <>
 struct dynamic::GetAddrImpl<dynamic::ObjectImpl> {
@@ -1128,24 +700,14 @@ struct dynamic::GetAddrImpl<dynamic::ObjectImpl> {
       " amount of space depending on its template parameters.  This is "
       "weird.  Make objectBuffer bigger if you want to compile dynamic.");
 
-  static ObjectImpl* get(Data& d) noexcept {
-    void* data = &d.objectBuffer;
-    return static_cast<ObjectImpl*>(data);
-  }
+  static ObjectImpl* get(Data& d) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <class T>
-T& dynamic::get() {
-  if (auto* p = get_nothrow<T>()) {
-    return *p;
-  }
-  throw_exception<TypeError>(TypeInfo<T>::name, type());
-}
+T& dynamic::get() { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-T const& dynamic::get() const {
-  return const_cast<dynamic*>(this)->get<T>();
-}
+T const& dynamic::get() const { __builtin_trap() /* STUB: not implemented */; }
 
 //////////////////////////////////////////////////////////////////////
 
@@ -1155,235 +717,107 @@ T const& dynamic::get() const {
  */
 template <class T>
 struct dynamic::PrintImpl {
-  static void print(dynamic const&, std::ostream& out, T const& t) { out << t; }
+  static void print(dynamic const&, std::ostream& out, T const& t) { __builtin_trap() /* STUB: not implemented */; }
 };
 // Otherwise, null, being (void*)0, would print as 0.
 template <>
 struct dynamic::PrintImpl<std::nullptr_t> {
   static void print(
-      dynamic const& /* d */, std::ostream& out, std::nullptr_t const&) {
-    out << "null";
-  }
+      dynamic const& /* d */, std::ostream& out, std::nullptr_t const&) { __builtin_trap() /* STUB: not implemented */; }
 };
 template <>
 struct dynamic::PrintImpl<dynamic::ObjectImpl> {
   static void print(
-      dynamic const& d, std::ostream& out, dynamic::ObjectImpl const&) {
-    d.print_as_pseudo_json(out);
-  }
+      dynamic const& d, std::ostream& out, dynamic::ObjectImpl const&) { __builtin_trap() /* STUB: not implemented */; }
 };
 template <>
 struct dynamic::PrintImpl<dynamic::Array> {
   static void print(
-      dynamic const& d, std::ostream& out, dynamic::Array const&) {
-    d.print_as_pseudo_json(out);
-  }
+      dynamic const& d, std::ostream& out, dynamic::Array const&) { __builtin_trap() /* STUB: not implemented */; }
 };
 
-inline void dynamic::print(std::ostream& out) const {
-#define FB_X(T) PrintImpl<T>::print(*this, out, *getAddress<T>())
-  FB_DYNAMIC_APPLY(type_, FB_X);
-#undef FB_X
-}
+inline void dynamic::print(std::ostream& out) const { __builtin_trap() /* STUB: not implemented */; }
 
-inline std::ostream& operator<<(std::ostream& out, dynamic const& d) {
-  d.print(out);
-  return out;
-}
+inline std::ostream& operator<<(std::ostream& out, dynamic const& d) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Val>
-size_t erase(folly::dynamic& dyn, Val const& val) {
-  return erase_if(dyn, [&](dynamic const& d) { return d == val; });
-}
+size_t erase(folly::dynamic& dyn, Val const& val) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Pred>
-size_t erase_if(dynamic& dyn, Pred pred) {
-  if (dyn.isArray()) {
-    using item_type = dynamic;
-    if constexpr (std::is_invocable_v<Pred&, item_type const&>) {
-      auto b = dyn.begin();
-      auto e = dyn.end();
-      auto f = std::remove_if(b, e, std::ref(pred));
-      auto c = e - f;
-      dyn.erase(f, e);
-      return c;
-    }
-  }
-  if (dyn.isObject()) {
-    using item_type = std::pair<dynamic const, dynamic>;
-    if constexpr (std::is_invocable_v<Pred&, item_type const&>) {
-      size_t c = 0;
-      auto view = dyn.items();
-      auto b = view.begin();
-      auto e = view.end();
-      while (b != e) {
-        b = pred(std::as_const(*b)) ? (++c, dyn.erase(b)) : std::next(b);
-      }
-      return c;
-    }
-  }
-  throw_exception<TypeError>("container", dyn.type());
-}
+size_t erase_if(dynamic& dyn, Pred pred) { __builtin_trap() /* STUB: not implemented */; }
 
 //////////////////////////////////////////////////////////////////////
 
 inline const_dynamic_view::const_dynamic_view(dynamic const& d) noexcept
-    : d_(&d) {}
+    : d_(&d) { __builtin_trap() /* STUB: not implemented */; }
 
 inline const_dynamic_view::const_dynamic_view(dynamic const* d) noexcept
-    : d_(d) {}
+    : d_(d) { __builtin_trap() /* STUB: not implemented */; }
 
-inline const_dynamic_view::operator bool() const noexcept {
-  return !empty();
-}
+inline const_dynamic_view::operator bool() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline bool const_dynamic_view::empty() const noexcept {
-  return d_ == nullptr;
-}
+inline bool const_dynamic_view::empty() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline void const_dynamic_view::reset() noexcept {
-  d_ = nullptr;
-}
+inline void const_dynamic_view::reset() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Key, typename... Keys>
 inline const_dynamic_view const_dynamic_view::descend(
-    Key const& key, Keys const&... keys) const noexcept {
-  return descend_(key, keys...);
-}
+    Key const& key, Keys const&... keys) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Key1, typename Key2, typename... Keys>
 inline dynamic const* const_dynamic_view::descend_(
-    Key1 const& key1, Key2 const& key2, Keys const&... keys) const noexcept {
-  if (!d_) {
-    return nullptr;
-  }
-  return const_dynamic_view{descend_unchecked_(key1)}.descend_(key2, keys...);
-}
+    Key1 const& key1, Key2 const& key2, Keys const&... keys) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Key>
 inline dynamic const* const_dynamic_view::descend_(
-    Key const& key) const noexcept {
-  if (!d_) {
-    return nullptr;
-  }
-  return descend_unchecked_(key);
-}
+    Key const& key) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Key>
 inline dynamic::IfIsNonStringDynamicConvertible<Key, dynamic const*>
-const_dynamic_view::descend_unchecked_(Key const& key) const noexcept {
-  if (auto* parray = d_->get_nothrow<dynamic::Array>()) {
-    if constexpr (!std::is_integral<Key>::value) {
-      return nullptr;
-    }
-    if (key < 0 || folly::to_unsigned(key) >= parray->size()) {
-      return nullptr;
-    }
-    return &(*parray)[size_t(key)];
-  } else if (auto* pobject = d_->get_nothrow<dynamic::ObjectImpl>()) {
-    auto it = pobject->find(key);
-    if (it == pobject->end()) {
-      return nullptr;
-    }
-    return &it->second;
-  }
-  return nullptr;
-}
+const_dynamic_view::descend_unchecked_(Key const& key) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 inline dynamic const* const_dynamic_view::descend_unchecked_(
-    folly::StringPiece key) const noexcept {
-  if (auto* pobject = d_->get_nothrow<dynamic::ObjectImpl>()) {
-    auto it = pobject->find(key);
-    if (it == pobject->end()) {
-      return nullptr;
-    }
-    return &it->second;
-  }
-  return nullptr;
-}
+    folly::StringPiece key) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline dynamic const_dynamic_view::value_or(dynamic&& val) const {
-  if (d_) {
-    return *d_;
-  }
-  return std::move(val);
-}
+inline dynamic const_dynamic_view::value_or(dynamic&& val) const { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T, typename... Args>
-inline T const_dynamic_view::get_copy(Args&&... args) const {
-  if (auto* v = (d_ ? d_->get_nothrow<T>() : nullptr)) {
-    return *v;
-  }
-  return T(std::forward<Args>(args)...);
-}
+inline T const_dynamic_view::get_copy(Args&&... args) const { __builtin_trap() /* STUB: not implemented */; }
 
-inline std::string const_dynamic_view::string_or(char const* val) const {
-  return get_copy<std::string>(val);
-}
+inline std::string const_dynamic_view::string_or(char const* val) const { __builtin_trap() /* STUB: not implemented */; }
 
-inline std::string const_dynamic_view::string_or(std::string val) const {
-  return get_copy<std::string>(std::move(val));
-}
+inline std::string const_dynamic_view::string_or(std::string val) const { __builtin_trap() /* STUB: not implemented */; }
 
 // Specialized version for StringPiece, FixedString, and other types which are
 // not convertible to std::string, but can construct one from .data and .size
 // to std::string. Will not trigger a copy unless data and size require it.
 template <typename Stringish, typename>
-inline std::string const_dynamic_view::string_or(Stringish&& val) const {
-  return get_copy(val.data(), val.size());
-}
+inline std::string const_dynamic_view::string_or(Stringish&& val) const { __builtin_trap() /* STUB: not implemented */; }
 
-inline double const_dynamic_view::double_or(double val) const noexcept {
-  return get_copy<double>(val);
-}
+inline double const_dynamic_view::double_or(double val) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline int64_t const_dynamic_view::int_or(int64_t val) const noexcept {
-  return get_copy<int64_t>(val);
-}
+inline int64_t const_dynamic_view::int_or(int64_t val) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline bool const_dynamic_view::bool_or(bool val) const noexcept {
-  return get_copy<bool>(val);
-}
+inline bool const_dynamic_view::bool_or(bool val) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 inline dynamic_view::dynamic_view(dynamic& d) noexcept
-    : const_dynamic_view(d) {}
+    : const_dynamic_view(d) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Key, typename... Keys>
 inline dynamic_view dynamic_view::descend(
-    Key const& key, Keys const&... keys) const noexcept {
-  if (auto* child = const_dynamic_view::descend_(key, keys...)) {
-    return *const_cast<dynamic*>(child);
-  }
-  return {};
-}
+    Key const& key, Keys const&... keys) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline dynamic dynamic_view::move_value_or(dynamic&& val) noexcept {
-  if (d_) {
-    return std::move(*const_cast<dynamic*>(d_));
-  }
-  return std::move(val);
-}
+inline dynamic dynamic_view::move_value_or(dynamic&& val) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T, typename... Args>
-inline T dynamic_view::get_move(Args&&... args) {
-  if (auto* v = (d_ ? const_cast<dynamic*>(d_)->get_nothrow<T>() : nullptr)) {
-    return std::move(*v);
-  }
-  return T(std::forward<Args>(args)...);
-}
+inline T dynamic_view::get_move(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
-inline std::string dynamic_view::move_string_or(char const* val) {
-  return get_move<std::string>(val);
-}
+inline std::string dynamic_view::move_string_or(char const* val) { __builtin_trap() /* STUB: not implemented */; }
 
-inline std::string dynamic_view::move_string_or(std::string val) noexcept {
-  return get_move<std::string>(std::move(val));
-}
+inline std::string dynamic_view::move_string_or(std::string val) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Stringish, typename>
-inline std::string dynamic_view::move_string_or(Stringish&& val) {
-  return get_move<std::string>(val.begin(), val.end());
-}
+inline std::string dynamic_view::move_string_or(Stringish&& val) { __builtin_trap() /* STUB: not implemented */; }
 
 //////////////////////////////////////////////////////////////////////
 
@@ -1391,36 +825,10 @@ inline std::string dynamic_view::move_string_or(Stringish&& val) {
 template <>
 class FormatValue<dynamic> {
  public:
-  explicit FormatValue(const dynamic& val) : val_(val) {}
+  explicit FormatValue(const dynamic& val) : val_(val) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class FormatCallback>
-  void format(FormatArg& arg, FormatCallback& cb) const {
-    switch (val_.type()) {
-      case dynamic::NULLT:
-        FormatValue<std::nullptr_t>(nullptr).format(arg, cb);
-        break;
-      case dynamic::BOOL:
-        FormatValue<bool>(val_.asBool()).format(arg, cb);
-        break;
-      case dynamic::INT64:
-        FormatValue<int64_t>(val_.asInt()).format(arg, cb);
-        break;
-      case dynamic::STRING:
-        FormatValue<std::string>(val_.asString()).format(arg, cb);
-        break;
-      case dynamic::DOUBLE:
-        FormatValue<double>(val_.asDouble()).format(arg, cb);
-        break;
-      case dynamic::ARRAY:
-        FormatValue(val_.at(arg.splitIntKey())).format(arg, cb);
-        break;
-      case dynamic::OBJECT:
-        FormatValue(val_.at(arg.splitKey().toString())).format(arg, cb);
-        break;
-      default:
-        folly::assume_unreachable();
-    }
-  }
+  void format(FormatArg& arg, FormatCallback& cb) const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   const dynamic& val_;
@@ -1430,39 +838,10 @@ template <class V>
 class FormatValue<detail::DefaultValueWrapper<dynamic, V>> {
  public:
   explicit FormatValue(const detail::DefaultValueWrapper<dynamic, V>& val)
-      : val_(val) {}
+      : val_(val) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class FormatCallback>
-  void format(FormatArg& arg, FormatCallback& cb) const {
-    auto& c = val_.container;
-    switch (c.type()) {
-      case dynamic::NULLT:
-      case dynamic::BOOL:
-      case dynamic::INT64:
-      case dynamic::STRING:
-      case dynamic::DOUBLE:
-        FormatValue<dynamic>(c).format(arg, cb);
-        break;
-      case dynamic::ARRAY: {
-        int key = arg.splitIntKey();
-        if (key >= 0 && size_t(key) < c.size()) {
-          FormatValue<dynamic>(c.at(key)).format(arg, cb);
-        } else {
-          FormatValue<V>(val_.defaultValue).format(arg, cb);
-        }
-        break;
-      }
-      case dynamic::OBJECT: {
-        auto pos = c.find(arg.splitKey());
-        if (pos != c.items().end()) {
-          FormatValue<dynamic>(pos->second).format(arg, cb);
-        } else {
-          FormatValue<V>(val_.defaultValue).format(arg, cb);
-        }
-        break;
-      }
-    }
-  }
+  void format(FormatArg& arg, FormatCallback& cb) const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   const detail::DefaultValueWrapper<dynamic, V>& val_;

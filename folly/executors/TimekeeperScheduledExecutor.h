@@ -59,9 +59,9 @@ class TimekeeperScheduledExecutor : public ScheduledExecutor {
   TimekeeperScheduledExecutor(
       KeepAlive<Executor>&& parent,
       Function<std::shared_ptr<Timekeeper>()> getTimekeeper)
-      : parent_(std::move(parent)), getTimekeeper_(std::move(getTimekeeper)) {}
+      : parent_(std::move(parent)), getTimekeeper_(std::move(getTimekeeper)) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~TimekeeperScheduledExecutor() override { DCHECK(!keepAliveCounter_); }
+  ~TimekeeperScheduledExecutor() override { __builtin_trap() /* STUB: not implemented */; }
 
   void run(Func);
 

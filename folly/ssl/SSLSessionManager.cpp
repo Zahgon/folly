@@ -27,84 +27,28 @@ using std::shared_ptr;
 
 namespace {
 
-int getSSLExDataIndex() {
-  static auto index =
-      SSL_get_ex_new_index(0, nullptr, nullptr, nullptr, nullptr);
-  return index;
-}
+int getSSLExDataIndex() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
 namespace folly {
 namespace ssl {
 
-SSLSessionManager::SSLSessionManager() {
-  session_ = std::make_shared<OpenSSLSession>();
-}
+SSLSessionManager::SSLSessionManager() { __builtin_trap() /* STUB: not implemented */; }
 
-void SSLSessionManager::setSession(shared_ptr<SSLSession> session) {
-  if (session == nullptr) {
-    session_ = std::shared_ptr<OpenSSLSession>(nullptr);
-    return;
-  }
+void SSLSessionManager::setSession(shared_ptr<SSLSession> session) { __builtin_trap() /* STUB: not implemented */; }
 
-  auto openSSLSession = std::dynamic_pointer_cast<OpenSSLSession>(session);
-  if (openSSLSession) {
-    session_ = openSSLSession;
-  }
-}
+void SSLSessionManager::setRawSession(SSLSessionUniquePtr session) { __builtin_trap() /* STUB: not implemented */; }
 
-void SSLSessionManager::setRawSession(SSLSessionUniquePtr session) {
-  session_ = std::move(session);
-}
+SSLSessionUniquePtr SSLSessionManager::getRawSession() const { __builtin_trap() /* STUB: not implemented */; }
 
-SSLSessionUniquePtr SSLSessionManager::getRawSession() const {
-  return folly::variant_match(
-      session_,
-      [](const SSLSessionUniquePtr& sessionPtr) {
-        SSL_SESSION* session = sessionPtr.get();
-        if (session) {
-          SSL_SESSION_up_ref(session);
-        }
-        return SSLSessionUniquePtr(session);
-      },
-      [](const shared_ptr<OpenSSLSession>& session) {
-        if (!session) {
-          return SSLSessionUniquePtr();
-        }
+shared_ptr<SSLSession> SSLSessionManager::getSession() const { __builtin_trap() /* STUB: not implemented */; }
 
-        return session->getActiveSession();
-      });
-}
+void SSLSessionManager::attachToSSL(SSL* ssl) { __builtin_trap() /* STUB: not implemented */; }
 
-shared_ptr<SSLSession> SSLSessionManager::getSession() const {
-  return folly::variant_match(
-      session_,
-      [](const SSLSessionUniquePtr&) {
-        return shared_ptr<OpenSSLSession>(nullptr);
-      },
-      [](const shared_ptr<OpenSSLSession>& session) { return session; });
-}
+SSLSessionManager* SSLSessionManager::getFromSSL(const SSL* ssl) { __builtin_trap() /* STUB: not implemented */; }
 
-void SSLSessionManager::attachToSSL(SSL* ssl) {
-  SSL_set_ex_data(ssl, getSSLExDataIndex(), this);
-}
-
-SSLSessionManager* SSLSessionManager::getFromSSL(const SSL* ssl) {
-  return static_cast<SSLSessionManager*>(
-      SSL_get_ex_data(ssl, getSSLExDataIndex()));
-}
-
-void SSLSessionManager::onNewSession(SSLSessionUniquePtr session) {
-  folly::variant_match(
-      session_,
-      [](const SSLSessionUniquePtr&) {},
-      [&session](const shared_ptr<OpenSSLSession>& sessionArg) {
-        if (sessionArg) {
-          sessionArg->setActiveSession(std::move(session));
-        }
-      });
-}
+void SSLSessionManager::onNewSession(SSLSessionUniquePtr session) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace ssl
 } // namespace folly

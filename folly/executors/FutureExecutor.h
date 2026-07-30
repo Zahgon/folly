@@ -26,7 +26,7 @@ class FutureExecutor : public ExecutorImpl {
  public:
   template <typename... Args>
   explicit FutureExecutor(Args&&... args)
-      : ExecutorImpl(std::forward<Args>(args)...) {}
+      : ExecutorImpl(std::forward<Args>(args)...) { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Given a function func that returns a Future<T>, adds that function to the
@@ -41,18 +41,7 @@ class FutureExecutor : public ExecutorImpl {
   typename std::enable_if<
       folly::isFuture<invoke_result_t<F>>::value,
       invoke_result_t<F>>::type
-  addFuture(F func) {
-    using T = typename invoke_result_t<F>::value_type;
-    folly::Promise<T> promise;
-    auto future = promise.getFuture();
-    ExecutorImpl::add([promise = std::move(promise),
-                       func = std::move(func)]() mutable {
-      func().then([promise = std::move(promise)](folly::Try<T>&& t) mutable {
-        promise.setTry(std::move(t));
-      });
-    });
-    return future;
-  }
+  addFuture(F func) { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Similar to addFuture above, but takes a func that returns some non-Future
@@ -66,16 +55,7 @@ class FutureExecutor : public ExecutorImpl {
   typename std::enable_if<
       !folly::isFuture<invoke_result_t<F>>::value,
       folly::Future<folly::lift_unit_t<invoke_result_t<F>>>>::type
-  addFuture(F func) {
-    using T = folly::lift_unit_t<invoke_result_t<F>>;
-    folly::Promise<T> promise;
-    auto future = promise.getFuture();
-    ExecutorImpl::add(
-        [promise = std::move(promise), func = std::move(func)]() mutable {
-          promise.setWith(std::move(func));
-        });
-    return future;
-  }
+  addFuture(F func) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace folly

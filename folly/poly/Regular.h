@@ -26,9 +26,7 @@ namespace poly {
 struct IEqualityComparable : PolyExtends<> {
   template <class T>
   static auto isEqual_(T const& _this, T const& that)
-      -> decltype(std::declval<bool (&)(bool)>()(_this == that)) {
-    return _this == that;
-  }
+      -> decltype(std::declval<bool (&)(bool)>()(_this == that)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class T>
   using Members = FOLLY_POLY_MEMBERS(&isEqual_<T>);
@@ -40,9 +38,7 @@ struct IEqualityComparable : PolyExtends<> {
 struct IStrictlyOrderable : PolyExtends<> {
   template <class T>
   static auto isLess_(T const& _this, T const& that)
-      -> decltype(std::declval<bool (&)(bool)>()(_this < that)) {
-    return _this < that;
-  }
+      -> decltype(std::declval<bool (&)(bool)>()(_this < that)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class T>
   using Members = FOLLY_POLY_MEMBERS(&isLess_<T>);
@@ -68,63 +64,37 @@ template <
     class I1,
     class I2,
     std::enable_if_t<detail::Comparable<I1, I2>::value, int> = 0>
-bool operator==(Poly<I1> const& _this, Poly<I2> const& that) {
-  if (poly_empty(_this) != poly_empty(that)) {
-    return false;
-  } else if (poly_empty(_this)) {
-    return true;
-  } else if (poly_type(_this) != poly_type(that)) {
-    throw BadPolyCast();
-  }
-  return ::folly::poly_call<0, poly::IEqualityComparable>(_this, that);
-}
+bool operator==(Poly<I1> const& _this, Poly<I2> const& that) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class I1,
     class I2,
     std::enable_if_t<detail::Comparable<I1, I2>::value, int> = 0>
-bool operator!=(Poly<I1> const& _this, Poly<I2> const& that) {
-  return !(_this == that);
-}
+bool operator!=(Poly<I1> const& _this, Poly<I2> const& that) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class I1,
     class I2,
     std::enable_if_t<detail::Orderable<I1, I2>::value, int> = 0>
-bool operator<(Poly<I1> const& _this, Poly<I2> const& that) {
-  if (poly_empty(that)) {
-    return false;
-  } else if (poly_empty(_this)) {
-    return true;
-  } else if (poly_type(_this) != poly_type(that)) {
-    throw BadPolyCast{};
-  }
-  return ::folly::poly_call<0, poly::IStrictlyOrderable>(_this, that);
-}
+bool operator<(Poly<I1> const& _this, Poly<I2> const& that) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class I1,
     class I2,
     std::enable_if_t<detail::Orderable<I1, I2>::value, int> = 0>
-bool operator>(Poly<I1> const& _this, Poly<I2> const& that) {
-  return that < _this;
-}
+bool operator>(Poly<I1> const& _this, Poly<I2> const& that) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class I1,
     class I2,
     std::enable_if_t<detail::Orderable<I1, I2>::value, int> = 0>
-bool operator<=(Poly<I1> const& _this, Poly<I2> const& that) {
-  return !(that < _this);
-}
+bool operator<=(Poly<I1> const& _this, Poly<I2> const& that) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class I1,
     class I2,
     std::enable_if_t<detail::Orderable<I1, I2>::value, int> = 0>
-bool operator>=(Poly<I1> const& _this, Poly<I2> const& that) {
-  return !(_this < that);
-}
+bool operator>=(Poly<I1> const& _this, Poly<I2> const& that) { __builtin_trap() /* STUB: not implemented */; }
 
 namespace poly {
 /**

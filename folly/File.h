@@ -46,7 +46,7 @@ class File {
   /**
    * Creates an empty File object, for late initialization.
    */
-  constexpr File() noexcept : fd_(-1), ownsFd_(false) {}
+  constexpr File() noexcept : fd_(-1), ownsFd_(false) { }
 
   /**
    * Create a File object from an existing file descriptor.
@@ -71,13 +71,7 @@ class File {
    * to something else you want to do with the open fd.
    */
   template <typename... Args>
-  static Expected<File, exception_wrapper> makeFile(Args&&... args) noexcept {
-    try {
-      return File(std::forward<Args>(args)...);
-    } catch (const std::system_error&) {
-      return makeUnexpected(exception_wrapper(current_exception()));
-    }
-  }
+  static Expected<File, exception_wrapper> makeFile(Args&&... args) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   ~File();
 
@@ -89,12 +83,12 @@ class File {
   /**
    * Return the file descriptor, or -1 if the file was closed.
    */
-  int fd() const { return fd_; }
+  int fd() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns 'true' iff the file was successfully opened.
    */
-  explicit operator bool() const { return fd_ != -1; }
+  explicit operator bool() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Duplicate file descriptor and return File that owns it.

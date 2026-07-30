@@ -54,15 +54,13 @@ struct capture_bind_info_t : folly::bind::ext::bind_info_t {
       // Using a constraint prevents object slicing
       std::same_as<folly::bind::ext::bind_info_t> auto bi,
       capture_kind ap)
-      : folly::bind::ext::bind_info_t(std::move(bi)), captureKind_(ap) {}
+      : folly::bind::ext::bind_info_t(std::move(bi)), captureKind_(ap) { }
 };
 
 template <capture_kind Kind, typename UpdateBI = std::identity>
 struct capture_bind_info {
   // Using `auto` prevents object slicing
-  constexpr auto operator()(auto bi) {
-    return capture_bind_info_t{UpdateBI{}(std::move(bi)), Kind};
-  }
+  constexpr auto operator()(auto bi) { return {}; }
 };
 
 } // namespace detail
@@ -143,16 +141,10 @@ capture_mut_ref(Ts&&...)
 
 // Sugar for `capture{in_place<T>(...)}`
 template <typename T>
-auto capture_in_place(auto&&... as [[clang::lifetimebound]]) {
-  return capture(bind::in_place<T>(static_cast<decltype(as)>(as)...));
-}
+auto capture_in_place(auto&&... as [[clang::lifetimebound]]) { __builtin_trap() /* STUB: not implemented */; }
 // Sugar for `capture{in_place_with(fn, ...)}`
 auto capture_in_place_with(
-    auto make_fn, auto&&... as [[clang::lifetimebound]]) {
-  return capture(
-      bind::in_place_with(
-          std::move(make_fn), static_cast<decltype(as)>(as)...));
-}
+    auto make_fn, auto&&... as [[clang::lifetimebound]]) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly::bind
 

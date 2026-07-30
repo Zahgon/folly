@@ -76,35 +76,19 @@ class LockFreeRingBuffer {
   /// Opaque pointer to a past or future write.
   /// Can be moved relative to its current location but not in absolute terms.
   struct Cursor : boost::totally_ordered<Cursor> {
-    explicit Cursor(uint64_t initialTicket) noexcept : ticket(initialTicket) {}
+    explicit Cursor(uint64_t initialTicket) noexcept : ticket(initialTicket) { __builtin_trap() /* STUB: not implemented */; }
 
     /// Returns true if this cursor now points to a different
     /// write, false otherwise.
-    bool moveForward(uint64_t steps = 1) noexcept {
-      uint64_t prevTicket = ticket;
-      ticket += steps;
-      return prevTicket != ticket;
-    }
+    bool moveForward(uint64_t steps = 1) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     /// Returns true if this cursor now points to a previous
     /// write, false otherwise.
-    bool moveBackward(uint64_t steps = 1) noexcept {
-      uint64_t prevTicket = ticket;
-      if (steps > ticket) {
-        ticket = 0;
-      } else {
-        ticket -= steps;
-      }
-      return prevTicket != ticket;
-    }
+    bool moveBackward(uint64_t steps = 1) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    bool operator==(const Cursor& that) const noexcept {
-      return ticket == that.ticket;
-    }
+    bool operator==(const Cursor& that) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    bool operator<(const Cursor& that) const noexcept {
-      return ticket < that.ticket;
-    }
+    bool operator<(const Cursor& that) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
    protected: // for test visibility reasons
     uint64_t ticket;
@@ -112,73 +96,52 @@ class LockFreeRingBuffer {
   };
 
   explicit LockFreeRingBuffer(uint32_t capacity) noexcept
-      : capacity_(capacity), slots_(new Slot[capacity]), ticket_(0) {}
+      : capacity_(capacity), slots_(new Slot[capacity]), ticket_(0) { __builtin_trap() /* STUB: not implemented */; }
 
   LockFreeRingBuffer(const LockFreeRingBuffer&) = delete;
   LockFreeRingBuffer& operator=(const LockFreeRingBuffer&) = delete;
 
-  uint32_t capacity() const noexcept { return capacity_; }
+  uint32_t capacity() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Perform a single write of an object of type T.
   /// Writes can block iff a previous writer has not yet completed a write
   /// for the same slot (before the most recent wrap-around).
   template <typename V>
-  void write(const V& value) noexcept {
-    uint64_t ticket = ticket_.fetch_add(1);
-    slots_[idx(ticket)].write(turn(ticket), value);
-  }
+  void write(const V& value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Perform a single write of an object of type T.
   /// Writes can block iff a previous writer has not yet completed a write
   /// for the same slot (before the most recent wrap-around).
   /// Returns a Cursor pointing to the just-written T.
   template <typename V>
-  Cursor writeAndGetCursor(const V& value) noexcept {
-    uint64_t ticket = ticket_.fetch_add(1);
-    slots_[idx(ticket)].write(turn(ticket), value);
-    return Cursor(ticket);
-  }
+  Cursor writeAndGetCursor(const V& value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Read the value at the cursor.
   /// Returns true if the read succeeded, false otherwise. If the return
   /// value is false, dest is to be considered partially read and in an
   /// inconsistent state. Readers are advised to discard it.
   template <typename V>
-  bool tryRead(V& dest, const Cursor& cursor) const noexcept {
-    return slots_[idx(cursor.ticket)].tryRead(dest, turn(cursor.ticket));
-  }
+  bool tryRead(V& dest, const Cursor& cursor) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Read the value at the cursor or block if the write has not occurred yet.
   /// Returns true if the read succeeded, false otherwise. If the return
   /// value is false, dest is to be considered partially read and in an
   /// inconsistent state. Readers are advised to discard it.
   template <typename V>
-  bool waitAndTryRead(V& dest, const Cursor& cursor) noexcept {
-    return slots_[idx(cursor.ticket)].waitAndTryRead(dest, turn(cursor.ticket));
-  }
+  bool waitAndTryRead(V& dest, const Cursor& cursor) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns a Cursor pointing to the first write that has not occurred yet.
-  Cursor currentHead() const noexcept { return Cursor(ticket_.load()); }
+  Cursor currentHead() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns a Cursor pointing to the earliest readable write.
-  Cursor currentTail() const noexcept {
-    uint64_t ticket = ticket_.load();
-
-    // can't go back more steps than we've taken
-    uint64_t backStep = std::min<uint64_t>(ticket, capacity_);
-
-    return Cursor(ticket - backStep);
-  }
+  Cursor currentTail() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the address and length of the internal buffer.
   /// Unsafe to inspect this region at runtime. And not useful.
   /// Useful when using LockFreeRingBuffer to store data which must be retrieved
   /// from a core dump after a crash if the given region is added to the list of
   /// dumped memory regions.
-  std::pair<void const*, size_t> internalBufferLocation() const {
-    return std::make_pair(
-        static_cast<void const*>(slots_.get()), capacity_ * sizeof(Slot));
-  }
+  std::pair<void const*, size_t> internalBufferLocation() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   using Slot = detail::RingBufferSlot<T, Atom, Storage>;
@@ -189,11 +152,9 @@ class LockFreeRingBuffer {
 
   Atom<uint64_t> ticket_;
 
-  uint32_t idx(uint64_t ticket) const noexcept { return ticket % capacity_; }
+  uint32_t idx(uint64_t ticket) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  uint32_t turn(uint64_t ticket) const noexcept {
-    return (uint32_t)(ticket / capacity_);
-  }
+  uint32_t turn(uint64_t ticket) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 }; // LockFreeRingBuffer
 
 namespace detail {
@@ -203,46 +164,16 @@ template <
     template <typename> class Storage>
 class RingBufferSlot {
  public:
-  explicit RingBufferSlot() noexcept {}
+  explicit RingBufferSlot() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename V>
-  void write(const uint32_t turn, const V& value) noexcept {
-    Atom<uint32_t> cutoff(0);
-    sequencer_.waitForTurn(turn * 2, cutoff, false);
-
-    // Change to an odd-numbered turn to indicate write in process
-    sequencer_.completeTurn(turn * 2);
-
-    storage_.store(value);
-    sequencer_.completeTurn(turn * 2 + 1);
-    // At (turn + 1) * 2
-  }
+  void write(const uint32_t turn, const V& value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename V>
-  bool waitAndTryRead(V& dest, uint32_t turn) noexcept {
-    uint32_t desired_turn = (turn + 1) * 2;
-    Atom<uint32_t> cutoff(0);
-    if (sequencer_.tryWaitForTurn(desired_turn, cutoff, false) !=
-        TurnSequencer<Atom>::TryWaitResult::SUCCESS) {
-      return false;
-    }
-    storage_.load(dest);
-
-    // if it's still the same turn, we read the value successfully
-    return sequencer_.isTurn(desired_turn);
-  }
+  bool waitAndTryRead(V& dest, uint32_t turn) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename V>
-  bool tryRead(V& dest, uint32_t turn) const noexcept {
-    // The write that started at turn 0 ended at turn 2
-    if (!sequencer_.isTurn((turn + 1) * 2)) {
-      return false;
-    }
-    storage_.load(dest);
-
-    // if it's still the same turn, we read the value successfully
-    return sequencer_.isTurn((turn + 1) * 2);
-  }
+  bool tryRead(V& dest, uint32_t turn) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   TurnSequencer<Atom> sequencer_;
@@ -256,28 +187,11 @@ class RingBufferTrivialStorage {
   // Note: If T fits in 8 bytes, folly::AtomicStruct could be used instead.
 
  public:
-  RingBufferTrivialStorage() noexcept {
-    annotate_benign_race_sized(
-        &data_,
-        sizeof(T),
-        "T is trivial and sequencer is checked to determine validity",
-        __FILE__,
-        __LINE__);
-  }
+  RingBufferTrivialStorage() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void store(const T& src) {
-    // technically undefined behavior: once p1478 is accepted in a future c++,
-    // this memcpy may be replaced with atomic_store_per_byte_memcpy
-    std::memcpy(&data_, &src, sizeof(T));
-    // The sequencer protects this store with its own state_ store-release
-  }
+  void store(const T& src) { __builtin_trap() /* STUB: not implemented */; }
 
-  void load(T& dest) const {
-    // the sequencer protects this load with its own state_ load-acquire
-    // technically undefined behavior: once p1478 is accepted in a future c++,
-    // this memcpy may be replaced with atomic_store_per_byte_memcpy
-    std::memcpy(&dest, &data_, sizeof(T));
-  }
+  void load(T& dest) const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   // No initialization is necessary because the sequencer is checked before data
@@ -290,9 +204,9 @@ class [[deprecated(
     "It is UB to race loads and stores across multiple threads. "
     "Use RingBufferTrivialStorage.")]] RingBufferBrokenStorage {
  public:
-  void store(const T& src) { data_ = src; }
+  void store(const T& src) { __builtin_trap() /* STUB: not implemented */; }
 
-  void load(T& dest) const { dest = data_; }
+  void load(T& dest) const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   T data_{};

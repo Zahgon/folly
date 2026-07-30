@@ -40,10 +40,10 @@ struct SocketFileDescriptorMap {
   static int fdToSocket(int fd) noexcept;
   static int socketToFd(int sock) noexcept;
 #else
-  static int close(int fd) noexcept { return ::close(fd); }
+  static int close(int fd) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  static int fdToSocket(int fd) noexcept { return fd; }
-  static int socketToFd(int sock) noexcept { return sock; }
+  static int fdToSocket(int fd) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  static int socketToFd(int sock) noexcept { __builtin_trap() /* STUB: not implemented */; }
 #endif
 };
 } // namespace detail

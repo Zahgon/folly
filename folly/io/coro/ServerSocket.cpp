@@ -29,7 +29,7 @@ class AcceptCallback : public folly::AsyncServerSocket::AcceptCallback {
  public:
   explicit AcceptCallback(
       Baton& baton, std::shared_ptr<folly::AsyncServerSocket> socket)
-      : baton_{baton}, socket_(std::move(socket)) {}
+      : baton_{baton}, socket_(std::move(socket)) { __builtin_trap() /* STUB: not implemented */; }
 
   ~AcceptCallback() override = default;
 
@@ -51,28 +51,13 @@ class AcceptCallback : public folly::AsyncServerSocket::AcceptCallback {
   void connectionAccepted(
       folly::NetworkSocket fdNetworkSocket,
       const folly::SocketAddress& clientAddr,
-      AcceptInfo /* info */) noexcept override {
-    VLOG(5) << "Connection accepted from: " << clientAddr.describe();
-    // unregister handlers while in the callback
-    socket_->pauseAccepting();
-    socket_->removeAcceptCallback(this, nullptr);
-    acceptFd = fdNetworkSocket.toFd();
-    baton_.post();
-  }
+      AcceptInfo /* info */) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  void acceptError(folly::exception_wrapper ex) noexcept override {
-    VLOG(5) << "acceptError";
-    // unregister handlers while in the callback
-    socket_->pauseAccepting();
-    socket_->removeAcceptCallback(this, nullptr);
-    error = std::move(ex);
-    acceptFd = -1;
-    baton_.post();
-  }
+  void acceptError(folly::exception_wrapper ex) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  void acceptStarted() noexcept override { VLOG(5) << "acceptStarted"; }
+  void acceptStarted() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  void acceptStopped() noexcept override { VLOG(5) << "acceptStopped"; }
+  void acceptStopped() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace
@@ -84,43 +69,9 @@ ServerSocket::ServerSocket(
     std::shared_ptr<AsyncServerSocket> socket,
     std::optional<SocketAddress> bindAddr,
     uint32_t listenQueueDepth)
-    : socket_{socket} {
-  socket_->setReusePortEnabled(true);
-  if (bindAddr.has_value()) {
-    VLOG(1) << "ServerSocket binds on IP: " << bindAddr->describe();
-    socket_->bind(*bindAddr);
-  } else {
-    VLOG(1) << "ServerSocket binds on any addr, random port";
-    socket_->bind(0);
-  }
-  socket_->listen(listenQueueDepth);
-}
+    : socket_{socket} { __builtin_trap() /* STUB: not implemented */; }
 
-Task<std::unique_ptr<Transport>> ServerSocket::accept() {
-  VLOG(5) << "accept() called";
-  co_await folly::coro::co_safe_point;
-
-  Baton baton;
-  AcceptCallback cb(baton, socket_);
-  socket_->addAcceptCallback(&cb, nullptr);
-  socket_->startAccepting();
-  auto cancelToken = co_await folly::coro::co_current_cancellation_token;
-  CancellationCallback cancellationCallback{
-      cancelToken, [&baton] { baton.post(); }};
-
-  co_await baton;
-  if (cancelToken.isCancellationRequested()) {
-    socket_->stopAccepting();
-    co_yield co_stopped_may_throw;
-  }
-  if (cb.error) {
-    co_yield co_error(std::move(cb.error));
-  }
-  co_return std::make_unique<Transport>(
-      socket_->getEventBase(),
-      AsyncSocket::newSocket(
-          socket_->getEventBase(), NetworkSocket::fromFd(cb.acceptFd)));
-}
+Task<std::unique_ptr<Transport>> ServerSocket::accept() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace coro
 } // namespace folly

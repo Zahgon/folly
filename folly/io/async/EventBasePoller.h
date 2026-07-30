@@ -74,9 +74,7 @@ class EventBasePoller {
     virtual ~Handle();
 
     template <class T>
-    T* getUserData() const {
-      return reinterpret_cast<T*>(userData_);
-    }
+    T* getUserData() const { __builtin_trap() /* STUB: not implemented */; }
 
     // If done is set to true, the handle is not re-armed and can be reclaimed
     // with reclaim().
@@ -85,7 +83,7 @@ class EventBasePoller {
    protected:
     friend class EventBasePoller;
 
-    explicit Handle(void* userData) : userData_(userData) {}
+    explicit Handle(void* userData) : userData_(userData) { __builtin_trap() /* STUB: not implemented */; }
 
     void* userData_;
   };
@@ -110,7 +108,7 @@ class EventBasePoller {
 
   virtual std::unique_ptr<FdGroup> makeFdGroup(ReadyCallback readyCallback) = 0;
 
-  Stats getStats() { return stats_.copy(); }
+  Stats getStats() { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   folly::Synchronized<Stats> stats_;

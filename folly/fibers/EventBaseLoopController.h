@@ -38,25 +38,21 @@ class EventBaseLoopController : public ExecutorBasedLoopController {
   void attachEventBase(EventBase& eventBase);
   void attachEventBase(VirtualEventBase& eventBase);
 
-  VirtualEventBase* getEventBase() { return eventBase_; }
+  VirtualEventBase* getEventBase() { __builtin_trap() /* STUB: not implemented */; }
 
-  void setLoopRunner(InlineFunctionRunner* loopRunner) {
-    loopRunner_ = loopRunner;
-  }
+  void setLoopRunner(InlineFunctionRunner* loopRunner) { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::Executor* executor() const override { return eventBase_; }
+  folly::Executor* executor() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  bool isInLoopThread() override {
-    return eventBase_->getEventBase().inRunningEventBaseThread();
-  }
+  bool isInLoopThread() override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   class ControllerCallback : public folly::EventBase::LoopCallback {
    public:
     explicit ControllerCallback(EventBaseLoopController& controller)
-        : controller_(controller) {}
+        : controller_(controller) { __builtin_trap() /* STUB: not implemented */; }
 
-    void runLoopCallback() noexcept override { controller_.runLoop(); }
+    void runLoopCallback() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     EventBaseLoopController& controller_;

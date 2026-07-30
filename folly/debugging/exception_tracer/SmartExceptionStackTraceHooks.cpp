@@ -26,69 +26,16 @@ namespace folly::exception_tracer {
 
 namespace {
 
-void metaDeleter(void* ex) noexcept {
-  auto meta = detail::getMetaMap().withWLock([ex](auto& locked) noexcept {
-    auto iter = locked.find(ex);
-    CHECK(iter != locked.end());
-    auto ret = std::move(iter->second);
-    locked.erase(iter);
-    return ret;
-  });
-
-  // If the thrown object was allocated statically it may not have a deleter.
-  CHECK(meta);
-  if (meta->deleter) {
-    meta->deleter(ex);
-  }
-}
+void metaDeleter(void* ex) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 // This callback runs when an exception is thrown so we can grab the stack
 // trace. To manage the lifetime of the stack trace we override the deleter with
 // our own wrapper.
 void throwCallback(
-    void* ex, std::type_info*, void (**deleter)(void*)) noexcept {
-  // Make this code reentrant safe in case we throw an exception while
-  // handling an exception. Thread local variables are zero initialized.
-  static thread_local bool handlingThrow;
-  if (handlingThrow) {
-    return;
-  }
-  SCOPE_EXIT {
-    handlingThrow = false;
-  };
-  handlingThrow = true;
-
-  try {
-    // This can allocate memory potentially causing problems in an OOM
-    // situation so we catch and short circuit.
-    auto meta = std::make_shared<detail::ExceptionMeta>();
-
-    // Override the deleter with our custom one and capture the old one.
-    meta->deleter = std::exchange(*deleter, metaDeleter);
-
-    ssize_t n =
-        folly::symbolizer::getStackTrace(meta->trace.addresses, kMaxFrames);
-    if (n != -1) {
-      meta->trace.frameCount = n;
-    }
-    ssize_t nAsync = folly::symbolizer::getAsyncStackTraceSafe(
-        meta->traceAsync.addresses, kMaxFrames);
-    if (nAsync != -1) {
-      meta->traceAsync.frameCount = nAsync;
-    }
-
-    detail::getMetaMap().withWLock([&](auto& wlock) {
-      CHECK(wlock.try_emplace(ex, std::move(meta)).second);
-    });
-  } catch (const std::bad_alloc&) {
-  }
-}
+    void* ex, std::type_info*, void (**deleter)(void*)) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 struct Initialize {
-  Initialize() {
-    registerCxaThrowCallback(throwCallback);
-    detail::setSmartExceptionTracerHookEnabled(true);
-  }
+  Initialize() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 Initialize initialize;

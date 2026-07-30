@@ -37,95 +37,44 @@ class ThreadCachedInt {
 
  public:
   explicit ThreadCachedInt(IntT initialVal = 0, uint32_t cacheSize = 1000)
-      : target_(initialVal), cacheSize_(cacheSize) {}
+      : target_(initialVal), cacheSize_(cacheSize) { __builtin_trap() /* STUB: not implemented */; }
 
   ThreadCachedInt(const ThreadCachedInt&) = delete;
   ThreadCachedInt& operator=(const ThreadCachedInt&) = delete;
 
-  void increment(IntT inc) {
-    auto cache = cache_.get();
-    if (FOLLY_UNLIKELY(cache == nullptr)) {
-      cache = new IntCache(*this);
-      cache_.reset(cache);
-    }
-    cache->increment(inc);
-  }
+  void increment(IntT inc) { __builtin_trap() /* STUB: not implemented */; }
 
   // Quickly grabs the current value which may not include some cached
   // increments.
-  IntT readFast() const { return target_.load(std::memory_order_relaxed); }
+  IntT readFast() const { __builtin_trap() /* STUB: not implemented */; }
 
   // Reads the current value plus all the cached increments.  Requires grabbing
   // a lock, so this is significantly slower than readFast().
-  IntT readFull() const {
-    // This could race with thread destruction and so the access lock should be
-    // acquired before reading the current value
-    const auto accessor = cache_.accessAllThreads();
-    IntT ret = readFast();
-    for (const auto& cache : accessor) {
-      if (!cache.reset_.load(std::memory_order_acquire)) {
-        ret += cache.val_.load(std::memory_order_relaxed);
-      }
-    }
-    return ret;
-  }
+  IntT readFull() const { __builtin_trap() /* STUB: not implemented */; }
 
   // Quickly reads and resets current value (doesn't reset cached increments).
-  IntT readFastAndReset() {
-    return target_.exchange(0, std::memory_order_release);
-  }
+  IntT readFastAndReset() { __builtin_trap() /* STUB: not implemented */; }
 
   // This function is designed for accumulating into another counter, where you
   // only want to count each increment once.  It can still get the count a
   // little off, however, but it should be much better than calling readFull()
   // and set(0) sequentially.
-  IntT readFullAndReset() {
-    // This could race with thread destruction and so the access lock should be
-    // acquired before reading the current value
-    auto accessor = cache_.accessAllThreads();
-    IntT ret = readFastAndReset();
-    for (auto& cache : accessor) {
-      if (!cache.reset_.load(std::memory_order_acquire)) {
-        ret += cache.val_.load(std::memory_order_relaxed);
-        cache.reset_.store(true, std::memory_order_release);
-      }
-    }
-    return ret;
-  }
+  IntT readFullAndReset() { __builtin_trap() /* STUB: not implemented */; }
 
-  void setCacheSize(uint32_t newSize) {
-    cacheSize_.store(newSize, std::memory_order_release);
-  }
+  void setCacheSize(uint32_t newSize) { __builtin_trap() /* STUB: not implemented */; }
 
-  uint32_t getCacheSize() const { return cacheSize_.load(); }
+  uint32_t getCacheSize() const { __builtin_trap() /* STUB: not implemented */; }
 
-  ThreadCachedInt& operator+=(IntT inc) {
-    increment(inc);
-    return *this;
-  }
-  ThreadCachedInt& operator-=(IntT inc) {
-    increment(-inc);
-    return *this;
-  }
+  ThreadCachedInt& operator+=(IntT inc) { __builtin_trap() /* STUB: not implemented */; }
+  ThreadCachedInt& operator-=(IntT inc) { __builtin_trap() /* STUB: not implemented */; }
   // pre-increment (we don't support post-increment)
-  ThreadCachedInt& operator++() {
-    increment(1);
-    return *this;
-  }
-  ThreadCachedInt& operator--() {
-    increment(IntT(-1));
-    return *this;
-  }
+  ThreadCachedInt& operator++() { __builtin_trap() /* STUB: not implemented */; }
+  ThreadCachedInt& operator--() { __builtin_trap() /* STUB: not implemented */; }
 
   // Thread-safe set function.
   // This is a best effort implementation. In some edge cases, there could be
   // data loss (missing counts)
-  void set(IntT newVal) {
-    for (auto& cache : cache_.accessAllThreads()) {
-      cache.reset_.store(true, std::memory_order_release);
-    }
-    target_.store(newVal, std::memory_order_release);
-  }
+  void set(IntT newVal) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   std::atomic<IntT> target_;
@@ -141,34 +90,13 @@ class ThreadCachedInt {
     std::atomic<bool> reset_;
 
     explicit IntCache(ThreadCachedInt& parent)
-        : parent_(&parent), val_(0), numUpdates_(0), reset_(false) {}
+        : parent_(&parent), val_(0), numUpdates_(0), reset_(false) { __builtin_trap() /* STUB: not implemented */; }
 
-    void increment(IntT inc) {
-      if (FOLLY_LIKELY(!reset_.load(std::memory_order_acquire))) {
-        // This thread is the only writer to val_, so it's fine do do
-        // a relaxed load and do the addition non-atomically.
-        val_.store(
-            val_.load(std::memory_order_relaxed) + inc,
-            std::memory_order_release);
-      } else {
-        val_.store(inc, std::memory_order_relaxed);
-        reset_.store(false, std::memory_order_release);
-      }
-      ++numUpdates_;
-      if (FOLLY_UNLIKELY(
-              numUpdates_ >
-              parent_->cacheSize_.load(std::memory_order_acquire))) {
-        flush();
-      }
-    }
+    void increment(IntT inc) { __builtin_trap() /* STUB: not implemented */; }
 
-    void flush() const {
-      parent_->target_.fetch_add(val_, std::memory_order_release);
-      val_.store(0, std::memory_order_release);
-      numUpdates_ = 0;
-    }
+    void flush() const { __builtin_trap() /* STUB: not implemented */; }
 
-    ~IntCache() { flush(); }
+    ~IntCache() { __builtin_trap() /* STUB: not implemented */; }
   };
 };
 

@@ -21,13 +21,7 @@
 namespace fmt {
 
 fmt::appender formatter<folly::detail::errc_format_as>::format(
-    folly::detail::errc_format_as ec, format_context& ctx) const {
-  return fmt::format_to(
-      ctx.out(),
-      "{} ({})",
-      static_cast<int>(ec.code),
-      std::make_error_code(ec.code).message());
-}
+    folly::detail::errc_format_as ec, format_context& ctx) const { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace fmt
 

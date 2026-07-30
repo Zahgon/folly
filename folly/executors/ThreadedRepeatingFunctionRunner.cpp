@@ -26,65 +26,19 @@ namespace folly {
 
 ThreadedRepeatingFunctionRunner::ThreadedRepeatingFunctionRunner() = default;
 
-ThreadedRepeatingFunctionRunner::~ThreadedRepeatingFunctionRunner() {
-  if (stopImpl()) {
-    LOG(ERROR)
-        << "ThreadedRepeatingFunctionRunner::stop() should already have been "
-        << "called, since we are now in the Runner's destructor. This is "
-        << "because it means that its threads may be accessing object state "
-        << "that was already destroyed -- e.g. members that were declared "
-        << "after the ThreadedRepeatingFunctionRunner.";
-  }
-}
+ThreadedRepeatingFunctionRunner::~ThreadedRepeatingFunctionRunner() { __builtin_trap() /* STUB: not implemented */; }
 
-void ThreadedRepeatingFunctionRunner::stop() {
-  stopImpl();
-}
+void ThreadedRepeatingFunctionRunner::stop() { __builtin_trap() /* STUB: not implemented */; }
 
-bool ThreadedRepeatingFunctionRunner::stopImpl() {
-  {
-    std::unique_lock lock(stopMutex_);
-    if (stopping_) {
-      return false; // Do nothing if stop() is called twice.
-    }
-    stopping_ = true;
-  }
-  stopCv_.notify_all();
-  for (auto& t : threads_) {
-    t.join();
-  }
-  return true;
-}
+bool ThreadedRepeatingFunctionRunner::stopImpl() { __builtin_trap() /* STUB: not implemented */; }
 
 void ThreadedRepeatingFunctionRunner::add(
-    std::string name, RepeatingFn fn, std::chrono::milliseconds initialSleep) {
-  threads_.emplace_back(
-      [name = std::move(name),
-       fn = std::move(fn),
-       initialSleep,
-       this]() mutable {
-        setThreadName(name);
-        executeInLoop(std::move(fn), initialSleep);
-      });
-}
+    std::string name, RepeatingFn fn, std::chrono::milliseconds initialSleep) { __builtin_trap() /* STUB: not implemented */; }
 
 bool ThreadedRepeatingFunctionRunner::waitFor(
-    std::chrono::milliseconds duration) noexcept {
-  using clock = std::chrono::steady_clock;
-  const auto deadline = clock::now() + duration;
-  std::unique_lock lock(stopMutex_);
-  stopCv_.wait_until(lock, deadline, [&] {
-    return stopping_ || clock::now() > deadline;
-  });
-  return !stopping_;
-}
+    std::chrono::milliseconds duration) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void ThreadedRepeatingFunctionRunner::executeInLoop(
-    RepeatingFn fn, std::chrono::milliseconds initialSleep) noexcept {
-  auto duration = initialSleep;
-  while (waitFor(duration)) {
-    duration = fn();
-  }
-}
+    RepeatingFn fn, std::chrono::milliseconds initialSleep) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

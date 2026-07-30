@@ -24,78 +24,17 @@
 
 namespace folly::coro {
 
-void SerialQueueRunner::add(Work task) {
-  std::unique_lock lock{mut_};
-  if (done_) {
-    throw std::runtime_error("add after done");
-  }
-  tasks_.push_back(std::move(task));
-  if (baton_) {
-    baton_->post();
-  }
-}
+void SerialQueueRunner::add(Work task) { __builtin_trap() /* STUB: not implemented */; }
 
-void SerialQueueRunner::done() {
-  std::unique_lock lock{mut_};
-  if (done_) {
-    throw std::runtime_error("add after done");
-  }
-  done_ = true;
-  if (baton_) {
-    baton_->post();
-  }
-}
+void SerialQueueRunner::done() { __builtin_trap() /* STUB: not implemented */; }
 
-Task<> SerialQueueRunner::run() {
-  if (running_.exchange(true, std::memory_order_relaxed)) {
-    co_yield co_error{
-        make_exception_wrapper<std::runtime_error>("multiple calls to run")};
-  }
-  while (true) {
-    auto [done, tasks] = co_await pull();
-    for (auto& task : tasks) {
-      auto res = co_await co_awaitTry(std::move(task));
-      exception_wrapper exn =
-          res.hasException() ? std::move(res.exception()) : exception_wrapper();
-      if (!exn_ && exn && !exn.get_exception<OperationCancelled>()) {
-        exn_ = std::move(exn);
-      }
-    }
-    if (done) {
-      break;
-    }
-  }
-  if (exn_) {
-    co_yield co_error{std::move(exn_)};
-  }
-}
+Task<> SerialQueueRunner::run() { __builtin_trap() /* STUB: not implemented */; }
 
-void SerialQueueRunner::cancel() {
-  std::unique_lock lock{mut_};
-  if (!done_) {
-    done();
-  }
-}
+void SerialQueueRunner::cancel() { __builtin_trap() /* STUB: not implemented */; }
 
-Task<> SerialQueueRunner::await() {
-  CancellationCallback cb{
-      co_await co_current_cancellation_token,
-      std::bind(&SerialQueueRunner::cancel, this)};
-  co_await *baton_;
-}
+Task<> SerialQueueRunner::await() { __builtin_trap() /* STUB: not implemented */; }
 
-Task<SerialQueueRunner::PullResult> SerialQueueRunner::pull() {
-  std::unique_lock lock{mut_};
-  if (!done_ && tasks_.empty()) {
-    folly::coro::Baton baton;
-    baton_ = &baton;
-    lock.unlock();
-    co_await await();
-    lock.lock();
-    baton_ = nullptr;
-  }
-  co_return std::pair{done_, std::move(tasks_)};
-}
+Task<SerialQueueRunner::PullResult> SerialQueueRunner::pull() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly::coro
 

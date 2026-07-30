@@ -114,97 +114,28 @@ struct ElementWrapper {
   //  must be noinline and must launder: https://godbolt.org/z/bo6f7f6v6
   FOLLY_NOINLINE static uintptr_t castForgetAlign(DeleterFunType*) noexcept;
 
-  bool dispose(TLPDestructionMode mode) noexcept {
-    if (ptr == nullptr) {
-      return false;
-    }
+  bool dispose(TLPDestructionMode mode) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    DCHECK_NE(0, deleter);
-    auto const deleter_masked = deleter & ~deleter_all_mask;
-    if (deleter & deleter_obj_mask) {
-      auto& obj = *reinterpret_cast<DeleterObjType*>(deleter_masked);
-      obj(ptr, mode);
-    } else {
-      auto& fun = *reinterpret_cast<DeleterFunType*>(deleter_masked);
-      fun(ptr, mode);
-    }
-    return true;
-  }
-
-  void* release() {
-    auto retPtr = ptr;
-
-    if (ptr != nullptr) {
-      cleanup();
-    }
-
-    return retPtr;
-  }
+  void* release() { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Ptr>
-  void set(Ptr p) {
-    DCHECK_EQ(static_cast<void*>(nullptr), ptr);
-    DCHECK_EQ(0, deleter);
-
-    if (!p) {
-      return;
-    }
-    auto const fun = +[](void* pt, TLPDestructionMode) {
-      delete static_cast<Ptr>(pt);
-    };
-    auto const raw = castForgetAlign(fun);
-    if (raw & deleter_all_mask) {
-      return set(p, std::ref(*fun));
-    }
-    DCHECK_EQ(0, raw & deleter_all_mask);
-    deleter = raw;
-    ptr = p;
-  }
+  void set(Ptr p) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Ptr, typename Deleter>
-  static auto makeDeleter(const Deleter& d) {
-    return [d](void* pt, TLPDestructionMode mode) {
-      d(static_cast<Ptr>(pt), mode);
-    };
-  }
+  static auto makeDeleter(const Deleter& d) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Ptr>
-  static decltype(auto) makeDeleter(const SharedPtrDeleter& d) {
-    return d;
-  }
+  static decltype(auto) makeDeleter(const SharedPtrDeleter& d) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Ptr, class Deleter>
-  void set(Ptr p, const Deleter& d) {
-    DCHECK_EQ(static_cast<void*>(nullptr), ptr);
-    DCHECK_EQ(0, deleter);
+  void set(Ptr p, const Deleter& d) { __builtin_trap() /* STUB: not implemented */; }
 
-    if (!p) {
-      return;
-    }
-
-    auto guard = makeGuard([&] { d(p, TLPDestructionMode::THIS_THREAD); });
-    auto const obj = new DeleterObjType(makeDeleter<Ptr>(d));
-    guard.dismiss();
-    auto const raw = reinterpret_cast<uintptr_t>(obj);
-    DCHECK_EQ(0, raw & deleter_all_mask);
-    deleter = raw | deleter_obj_mask;
-    ptr = p;
-  }
-
-  void cleanup() noexcept {
-    if (deleter & deleter_obj_mask) {
-      auto const deleter_masked = deleter & ~deleter_all_mask;
-      auto const obj = reinterpret_cast<DeleterObjType*>(deleter_masked);
-      delete obj;
-    }
-    ptr = nullptr;
-    deleter = 0;
-  }
+  void cleanup() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   void* ptr;
   uintptr_t deleter;
 
-  ElementWrapper() : ptr(nullptr), deleter(0) {}
+  ElementWrapper() : ptr(nullptr), deleter(0) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -223,17 +154,11 @@ struct ThreadEntry {
   uint64_t tid_os{};
   aligned_storage_for_t<std::thread::id> tid_data{};
 
-  size_t getElementsCapacity() const noexcept {
-    return elementsCapacity.load(std::memory_order_relaxed);
-  }
+  size_t getElementsCapacity() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void setElementsCapacity(size_t capacity) noexcept {
-    elementsCapacity.store(capacity, std::memory_order_relaxed);
-  }
+  void setElementsCapacity(size_t capacity) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  std::thread::id& tid() {
-    return *reinterpret_cast<std::thread::id*>(&tid_data);
-  }
+  std::thread::id& tid() { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Releases element from ThreadEntry::elements at index @id.
@@ -283,7 +208,7 @@ struct ThreadEntrySet {
     ElementDisposeInfo wrapper;
     ThreadEntry* threadEntry;
 
-    /* implicit */ Element(ThreadEntry* entry = nullptr) : threadEntry(entry) {}
+    /* implicit */ Element(ThreadEntry* entry = nullptr) : threadEntry(entry) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   // Vector of ThreadEntry for fast iteration during accessAllThreads.
@@ -344,33 +269,18 @@ struct StaticMetaBase {
    public:
     std::atomic<uint32_t> value;
 
-    constexpr EntryID() : value(kEntryIDInvalid) {}
+    constexpr EntryID() : value(kEntryIDInvalid) { }
 
-    EntryID(EntryID&& other) noexcept : value(other.value.load()) {
-      other.value = kEntryIDInvalid;
-    }
+    EntryID(EntryID&& other) noexcept : value(other.value.load()) { __builtin_trap() /* STUB: not implemented */; }
 
-    EntryID& operator=(EntryID&& other) noexcept {
-      assert(this != &other);
-      DCHECK(value.load() == kEntryIDInvalid);
-      value = other.value.load();
-      other.value = kEntryIDInvalid;
-      return *this;
-    }
+    EntryID& operator=(EntryID&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     EntryID(const EntryID& other) = delete;
     EntryID& operator=(const EntryID& other) = delete;
 
-    uint32_t getOrInvalid() { return value.load(std::memory_order_acquire); }
+    uint32_t getOrInvalid() { __builtin_trap() /* STUB: not implemented */; }
 
-    uint32_t getOrAllocate(StaticMetaBase& meta) {
-      uint32_t id = getOrInvalid();
-      if (id != kEntryIDInvalid) {
-        return id;
-      }
-      // The lock inside allocate ensures that a single value is allocated
-      return meta.allocate(this);
-    }
+    uint32_t getOrAllocate(StaticMetaBase& meta) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   StaticMetaBase(ThreadEntry* (*threadEntry)(), bool strict);
@@ -414,9 +324,7 @@ struct StaticMetaBase {
    * Return true if given ThreadEntry is already present in the ThreadEntrySet
    * for the given id.
    */
-  FOLLY_ALWAYS_INLINE bool isThreadEntryInSet(ThreadEntry* te, uint32_t id) {
-    return allId2ThreadEntrySets_[id].rlock()->contains(te);
-  }
+  FOLLY_ALWAYS_INLINE bool isThreadEntryInSet(ThreadEntry* te, uint32_t id) { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Ensure the given ThreadEntry* is present in the tracking set for the
@@ -439,12 +347,7 @@ struct StaticMetaBase {
    * used. This is essentially clearing out a ThreadEntry entirely
    * from the allId2ThreadEntrySets_.
    */
-  FOLLY_ALWAYS_INLINE void removeThreadEntryFromAllInMap(ThreadEntry* te) {
-    for (const auto ptr : getThreadEntrySetsPtrSpan()) {
-      auto& set = *ptr;
-      set.wlock()->erase(te);
-    }
-  }
+  FOLLY_ALWAYS_INLINE void removeThreadEntryFromAllInMap(ThreadEntry* te) { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Pop current ThreadEntrySet and for each ThreadEntry in it, clear its
@@ -458,19 +361,7 @@ struct StaticMetaBase {
    * Check if ThreadEntry* is present in the map for all slots of @ids.
    */
   FOLLY_ALWAYS_INLINE bool isThreadEntryRemovedFromAllInMap(
-      ThreadEntry* te, bool needForkLock) {
-    std::shared_lock rlocked(forkHandlerLock_, std::defer_lock);
-    if (needForkLock) {
-      rlocked.lock();
-    }
-    for (const auto ptr : getThreadEntrySetsPtrSpan()) {
-      auto& set = *ptr;
-      if (set.rlock()->contains(te)) {
-        return false;
-      }
-    }
-    return true;
-  }
+      ThreadEntry* te, bool needForkLock) { __builtin_trap() /* STUB: not implemented */; }
 
   // static helper method to reallocate the ThreadEntry::elements
   // returns != nullptr if the ThreadEntry::elements was reallocated
@@ -479,9 +370,7 @@ struct StaticMetaBase {
   static ElementWrapper* reallocate(
       ThreadEntry* threadEntry, uint32_t idval, size_t& newCapacity);
 
-  span<SynchronizedThreadEntrySet* const> getThreadEntrySetsPtrSpan() {
-    return allId2ThreadEntrySets_.as_view().as_ptr_span(nextId_.load());
-  }
+  span<SynchronizedThreadEntrySet* const> getThreadEntrySetsPtrSpan() { __builtin_trap() /* STUB: not implemented */; }
 
   relaxed_atomic_uint32_t nextId_;
   std::vector<uint32_t> freeIds_;
@@ -531,7 +420,7 @@ struct StaticMetaBase {
 struct FakeUniqueInstance {
   template <template <typename...> class Z, typename... Key, typename... Mapped>
   FOLLY_ERASE constexpr explicit FakeUniqueInstance(
-      tag_t<Z<Key..., Mapped...>>, tag_t<Key...>, tag_t<Mapped...>) noexcept {}
+      tag_t<Z<Key..., Mapped...>>, tag_t<Key...>, tag_t<Mapped...>) noexcept { return {}; }
 };
 
 /*
@@ -540,11 +429,7 @@ struct FakeUniqueInstance {
  * This is a templated method for when a deleter is not provided.
  */
 template <class Ptr>
-void ThreadEntry::resetElement(Ptr p, uint32_t id) {
-  ElementWrapper element;
-  element.set(p);
-  resetElementImplAfterSet(element, id);
-}
+void ThreadEntry::resetElement(Ptr p, uint32_t id) { __builtin_trap() /* STUB: not implemented */; }
 
 /*
  * Resets element from ThreadEntry::elements at index @id.
@@ -552,11 +437,7 @@ void ThreadEntry::resetElement(Ptr p, uint32_t id) {
  * This is a templated method for when a deleter is provided.
  */
 template <class Ptr, class Deleter>
-void ThreadEntry::resetElement(Ptr p, Deleter& d, uint32_t id) {
-  ElementWrapper element;
-  element.set(p, d);
-  resetElementImplAfterSet(element, id);
-}
+void ThreadEntry::resetElement(Ptr p, Deleter& d, uint32_t id) { __builtin_trap() /* STUB: not implemented */; }
 
 // Held in a singleton to track our global instances.
 // We have one of these per "Tag", by default one for the whole system

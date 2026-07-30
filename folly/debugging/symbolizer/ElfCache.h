@@ -81,13 +81,11 @@ class SignalSafeElfCache : public ElfCacheBase {
     Path(Path&&) = delete;
     Path& operator=(Path&&) = delete;
 
-    /* implicit */ operator StringPiece() const noexcept { return data_; }
+    /* implicit */ operator StringPiece() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    char const* c_str() const noexcept { return data_.data(); }
+    char const* c_str() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    friend bool operator<(Path const& a, Path const& b) noexcept {
-      return a.data_ < b.data_;
-    }
+    friend bool operator<(Path const& a, Path const& b) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     std::vector<char, reentrant_allocator<char>> data_;
@@ -100,16 +98,14 @@ class SignalSafeElfCache : public ElfCacheBase {
 
     explicit Entry(StringPiece p, reentrant_allocator<char> alloc) noexcept
         : path{p.data(), p.size(), alloc},
-          file{std::allocate_shared<ElfFile>(alloc)} {}
+          file{std::allocate_shared<ElfFile>(alloc)} { __builtin_trap() /* STUB: not implemented */; }
     ~Entry() = default;
     Entry(Entry const&) = delete;
     Entry& operator=(Entry const& that) = delete;
     Entry(Entry&&) = delete;
     Entry& operator=(Entry&&) = delete;
 
-    friend bool operator<(Entry const& a, Entry const& b) noexcept {
-      return a.path < b.path;
-    }
+    friend bool operator<(Entry const& a, Entry const& b) noexcept { __builtin_trap() /* STUB: not implemented */; }
   };
 
   struct State {

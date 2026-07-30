@@ -17,5 +17,5 @@
 #include <folly/io/async/DelayedDestruction.h>
 
 namespace folly {
-DelayedDestruction::~DelayedDestruction() {}
+DelayedDestruction::~DelayedDestruction() { __builtin_trap() /* STUB: not implemented */; }
 } // namespace folly

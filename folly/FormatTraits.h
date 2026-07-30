@@ -39,11 +39,9 @@ struct IndexableTraitsSeq : public FormatTraitsBase {
   using container_type = C;
   using value_type = typename C::value_type;
 
-  static const value_type& at(const C& c, int idx) { return c.at(idx); }
+  static const value_type& at(const C& c, int idx) { __builtin_trap() /* STUB: not implemented */; }
 
-  static const value_type& at(const C& c, int idx, const value_type& dflt) {
-    return (idx >= 0 && size_t(idx) < c.size()) ? c.at(idx) : dflt;
-  }
+  static const value_type& at(const C& c, int idx, const value_type& dflt) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // Base class for associative types (maps)
@@ -51,14 +49,9 @@ template <class C>
 struct IndexableTraitsAssoc : public FormatTraitsBase {
   using value_type = typename C::value_type::second_type;
 
-  static const value_type& at(const C& c, int idx) {
-    return c.at(static_cast<typename C::key_type>(idx));
-  }
+  static const value_type& at(const C& c, int idx) { __builtin_trap() /* STUB: not implemented */; }
 
-  static const value_type& at(const C& c, int idx, const value_type& dflt) {
-    auto pos = c.find(static_cast<typename C::key_type>(idx));
-    return pos != c.end() ? pos->second : dflt;
-  }
+  static const value_type& at(const C& c, int idx, const value_type& dflt) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail

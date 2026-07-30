@@ -41,20 +41,12 @@ std::string shellQuote(StringPiece argument);
 namespace detail {
 template <typename... Arguments>
 std::vector<std::string> shellify(
-    StringPiece format, Arguments&&... arguments) {
-  auto command = sformat(
-      format,
-      shellQuote(to<std::string>(std::forward<Arguments>(arguments)))...);
-  return {"/bin/sh", "-c", command};
-}
+    StringPiece format, Arguments&&... arguments) { __builtin_trap() /* STUB: not implemented */; }
 
 struct ShellCmdFormat {
   StringPiece format;
   template <typename... Arguments>
-  std::vector<std::string> operator()(Arguments&&... arguments) const {
-    return ::folly::detail::shellify(
-        format, std::forward<Arguments>(arguments)...);
-  }
+  std::vector<std::string> operator()(Arguments&&... arguments) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail
@@ -62,9 +54,7 @@ struct ShellCmdFormat {
 inline namespace literals {
 inline namespace shell_literals {
 constexpr detail::ShellCmdFormat operator""_shellify(
-    char const* name, std::size_t length) {
-  return {folly::StringPiece(name, length)};
-}
+    char const* name, std::size_t length) { return {}; }
 } // namespace shell_literals
 } // namespace literals
 
@@ -85,9 +75,7 @@ template <typename... Arguments>
     "namespace `folly::literals::shell_literals`")]]
 std::vector<std::string> shellify(
     StringPiece format,
-    Arguments&&... arguments) {
-  return detail::shellify(format, std::forward<Arguments>(arguments)...);
-}
+    Arguments&&... arguments) { __builtin_trap() /* STUB: not implemented */; }
 // clang-format on
 
 } // namespace folly

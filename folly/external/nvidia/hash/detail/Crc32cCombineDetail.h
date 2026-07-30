@@ -25,35 +25,9 @@
 
 namespace folly::detail {
 
-inline uint32_t gf_multiply_crc32c_hw(uint64_t crc1, uint64_t crc2, uint32_t) {
-  const uint64x2_t count = vsetq_lane_u64(0, vdupq_n_u64(1), 1);
+inline uint32_t gf_multiply_crc32c_hw(uint64_t crc1, uint64_t crc2, uint32_t) { __builtin_trap() /* STUB: not implemented */; }
 
-  const poly128_t res0 = vmull_p64(crc2, crc1);
-  const uint64x2_t res1 =
-      vshlq_u64(vreinterpretq_u64_p128(res0), vreinterpretq_s64_u64(count));
-
-  // Use hardware crc32c to do reduction from 64 -> 32 bytes
-  const uint64_t res2 = vgetq_lane_u64(res1, 0);
-  const uint32_t res3 = __crc32cw(0, res2);
-  const uint32_t res4 = vgetq_lane_u32(vreinterpretq_u32_u64(res1), 1);
-
-  return res3 ^ res4;
-}
-
-inline uint32_t gf_multiply_crc32_hw(uint64_t crc1, uint64_t crc2, uint32_t) {
-  const uint64x2_t count = vsetq_lane_u64(0, vdupq_n_u64(1), 1);
-
-  const poly128_t res0 = vmull_p64(crc2, crc1);
-  const uint64x2_t res1 =
-      vshlq_u64(vreinterpretq_u64_p128(res0), vreinterpretq_s64_u64(count));
-
-  // Use hardware crc32 to do reduction from 64 -> 32 bytes
-  const uint64_t res2 = vgetq_lane_u64(res1, 0);
-  const uint32_t res3 = __crc32w(0, res2);
-  const uint32_t res4 = vgetq_lane_u32(vreinterpretq_u32_u64(res1), 1);
-
-  return res3 ^ res4;
-}
+inline uint32_t gf_multiply_crc32_hw(uint64_t crc1, uint64_t crc2, uint32_t) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly
 

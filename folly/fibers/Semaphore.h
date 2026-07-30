@@ -39,7 +39,7 @@ namespace fibers {
 class Semaphore {
  public:
   explicit Semaphore(size_t tokenCount)
-      : capacity_(tokenCount), tokens_(int64_t(capacity_)) {}
+      : capacity_(tokenCount), tokens_(int64_t(capacity_)) { __builtin_trap() /* STUB: not implemented */; }
 
   Semaphore(const Semaphore&) = delete;
   Semaphore(Semaphore&&) = delete;
@@ -57,7 +57,7 @@ class Semaphore {
   void wait();
 
   struct Waiter {
-    Waiter() noexcept {}
+    Waiter() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     // The baton will be signalled when this waiter acquires the semaphore.
     Baton baton;
@@ -114,9 +114,7 @@ class Semaphore {
    * return as if no cancellation or timeout happened.
    */
   template <typename Duration>
-  coro::Task<void> co_try_wait_for(Duration timeout) {
-    return folly::coro::timeoutNoDiscard(co_wait(), timeout);
-  }
+  coro::Task<void> co_try_wait_for(Duration timeout) { __builtin_trap() /* STUB: not implemented */; }
 
 #endif
 

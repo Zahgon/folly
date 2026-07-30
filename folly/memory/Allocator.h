@@ -52,19 +52,13 @@ class SysAllocator {
   constexpr SysAllocator(SysAllocator const&) = default;
 
   template <typename U, std::enable_if_t<!std::is_same<U, T>::value, int> = 0>
-  constexpr SysAllocator(SysAllocator<U> const&) noexcept {}
+  constexpr SysAllocator(SysAllocator<U> const&) noexcept { }
 
-  T* allocate(size_t count) {
-    auto const p = std::malloc(sizeof(T) * count);
-    if (!p) {
-      throw_exception<std::bad_alloc>();
-    }
-    return static_cast<T*>(p);
-  }
-  void deallocate(T* p, size_t count) { sizedFree(p, count * sizeof(T)); }
+  T* allocate(size_t count) { __builtin_trap() /* STUB: not implemented */; }
+  void deallocate(T* p, size_t count) { __builtin_trap() /* STUB: not implemented */; }
 
-  friend bool operator==(Self const&, Self const&) noexcept { return true; }
-  friend bool operator!=(Self const&, Self const&) noexcept { return false; }
+  friend bool operator==(Self const&, Self const&) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  friend bool operator!=(Self const&, Self const&) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 class DefaultAlign {
@@ -73,18 +67,11 @@ class DefaultAlign {
   std::size_t align_;
 
  public:
-  explicit DefaultAlign(std::size_t align) noexcept : align_(align) {
-    assert(!(align_ < sizeof(void*)) && bool("bad align: too small"));
-    assert(!(align_ & (align_ - 1)) && bool("bad align: not power-of-two"));
-  }
-  std::size_t operator()() const noexcept { return align_; }
+  explicit DefaultAlign(std::size_t align) noexcept : align_(align) { __builtin_trap() /* STUB: not implemented */; }
+  std::size_t operator()() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  friend bool operator==(Self const& a, Self const& b) noexcept {
-    return a.align_ == b.align_;
-  }
-  friend bool operator!=(Self const& a, Self const& b) noexcept {
-    return a.align_ != b.align_;
-  }
+  friend bool operator==(Self const& a, Self const& b) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  friend bool operator!=(Self const& a, Self const& b) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <std::size_t Align>
@@ -95,10 +82,10 @@ class FixedAlign {
   using Self = FixedAlign<Align>;
 
  public:
-  constexpr std::size_t operator()() const noexcept { return Align; }
+  constexpr std::size_t operator()() const noexcept { return {}; }
 
-  friend bool operator==(Self const&, Self const&) noexcept { return true; }
-  friend bool operator!=(Self const&, Self const&) noexcept { return false; }
+  friend bool operator==(Self const&, Self const&) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  friend bool operator!=(Self const&, Self const&) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -125,7 +112,7 @@ class AlignedSysAllocator : private Align {
   template <typename, typename>
   friend class AlignedSysAllocator;
 
-  constexpr Align const& align() const { return *this; }
+  constexpr Align const& align() const { return {}; }
 
  public:
   static_assert(std::is_nothrow_copy_constructible<Align>::value);
@@ -143,34 +130,20 @@ class AlignedSysAllocator : private Align {
   template <
       typename S = Align,
       std::enable_if_t<std::is_default_constructible<S>::value, int> = 0>
-  constexpr AlignedSysAllocator() noexcept(noexcept(Align())) : Align() {}
+  constexpr AlignedSysAllocator() noexcept(noexcept(Align())) : Align() { }
 
   constexpr AlignedSysAllocator(AlignedSysAllocator const&) = default;
 
   template <typename U, std::enable_if_t<!std::is_same<U, T>::value, int> = 0>
   constexpr AlignedSysAllocator(
       AlignedSysAllocator<U, Align> const& other) noexcept
-      : Align(other.align()) {}
+      : Align(other.align()) { }
 
-  T* allocate(size_t count) {
-    auto const a = align()() < alignof(T) ? alignof(T) : align()();
-    auto const p = aligned_malloc(sizeof(T) * count, a);
-    if (!p) {
-      if (FOLLY_UNLIKELY(errno != ENOMEM)) {
-        std::terminate();
-      }
-      throw_exception<std::bad_alloc>();
-    }
-    return static_cast<T*>(p);
-  }
-  void deallocate(T* p, size_t /* count */) { aligned_free(p); }
+  T* allocate(size_t count) { __builtin_trap() /* STUB: not implemented */; }
+  void deallocate(T* p, size_t /* count */) { __builtin_trap() /* STUB: not implemented */; }
 
-  friend bool operator==(Self const& a, Self const& b) noexcept {
-    return a.align() == b.align();
-  }
-  friend bool operator!=(Self const& a, Self const& b) noexcept {
-    return a.align() != b.align();
-  }
+  friend bool operator==(Self const& a, Self const& b) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  friend bool operator!=(Self const& a, Self const& b) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -202,48 +175,29 @@ class CxxAllocatorAdaptor : private std::allocator<T> {
   using propagate_on_container_swap = std::true_type;
 
   template <bool X = FallbackToStdAlloc, std::enable_if_t<X, int> = 0>
-  constexpr explicit CxxAllocatorAdaptor() {}
+  constexpr explicit CxxAllocatorAdaptor() { }
 
-  constexpr explicit CxxAllocatorAdaptor(Inner& ref) : inner_(&ref) {}
+  constexpr explicit CxxAllocatorAdaptor(Inner& ref) : inner_(&ref) { }
 
   constexpr CxxAllocatorAdaptor(CxxAllocatorAdaptor const&) = default;
 
   template <typename U, std::enable_if_t<!std::is_same<U, T>::value, int> = 0>
   constexpr CxxAllocatorAdaptor(
       CxxAllocatorAdaptor<U, Inner, FallbackToStdAlloc> const& other)
-      : inner_(other.inner_) {}
+      : inner_(other.inner_) { }
 
   CxxAllocatorAdaptor& operator=(CxxAllocatorAdaptor const& other) = default;
 
   template <typename U, std::enable_if_t<!std::is_same<U, T>::value, int> = 0>
   CxxAllocatorAdaptor& operator=(
-      CxxAllocatorAdaptor<U, Inner, FallbackToStdAlloc> const& other) noexcept {
-    inner_ = other.inner_;
-    return *this;
-  }
+      CxxAllocatorAdaptor<U, Inner, FallbackToStdAlloc> const& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  T* allocate(std::size_t n) {
-    if (FallbackToStdAlloc && inner_ == nullptr) {
-      return std::allocator<T>::allocate(n);
-    }
-    return static_cast<T*>(inner_->allocate(sizeof(T) * n));
-  }
+  T* allocate(std::size_t n) { __builtin_trap() /* STUB: not implemented */; }
 
-  void deallocate(T* p, std::size_t n) {
-    if (inner_ != nullptr) {
-      inner_->deallocate(p, sizeof(T) * n);
-    } else {
-      assert(FallbackToStdAlloc);
-      std::allocator<T>::deallocate(p, n);
-    }
-  }
+  void deallocate(T* p, std::size_t n) { __builtin_trap() /* STUB: not implemented */; }
 
-  friend bool operator==(Self const& a, Self const& b) noexcept {
-    return a.inner_ == b.inner_;
-  }
-  friend bool operator!=(Self const& a, Self const& b) noexcept {
-    return a.inner_ != b.inner_;
-  }
+  friend bool operator==(Self const& a, Self const& b) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  friend bool operator!=(Self const& a, Self const& b) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename U>
   struct rebind {

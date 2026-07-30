@@ -31,48 +31,27 @@ static void run(
     EventBaseManager* ebm,
     EventBase* eb,
     folly::Baton<>* stop,
-    const StringPiece name) {
-  if (!name.empty()) {
-    folly::setThreadName(name);
-  }
-
-  ebm->setEventBase(eb, false);
-  eb->loopForever();
-
-  // must destruct in io thread for on-destruction callbacks
-  eb->runOnDestruction([=] { ebm->clearEventBase(); });
-  // wait until terminateLoopSoon() is complete
-  stop->wait(folly::Baton<>::wait_options().logging_enabled(false));
-  eb->~EventBase();
-}
+    const StringPiece name) { __builtin_trap() /* STUB: not implemented */; }
 
 ScopedEventBaseThread::ScopedEventBaseThread()
-    : ScopedEventBaseThread(nullptr, "") {}
+    : ScopedEventBaseThread(nullptr, "") { __builtin_trap() /* STUB: not implemented */; }
 
 ScopedEventBaseThread::ScopedEventBaseThread(StringPiece name)
-    : ScopedEventBaseThread(nullptr, name) {}
+    : ScopedEventBaseThread(nullptr, name) { __builtin_trap() /* STUB: not implemented */; }
 
 ScopedEventBaseThread::ScopedEventBaseThread(EventBaseManager* ebm)
-    : ScopedEventBaseThread(ebm, "") {}
+    : ScopedEventBaseThread(ebm, "") { __builtin_trap() /* STUB: not implemented */; }
 
 ScopedEventBaseThread::ScopedEventBaseThread(
     EventBaseManager* ebm, StringPiece name)
-    : ScopedEventBaseThread(EventBase::Options(), ebm, name) {}
+    : ScopedEventBaseThread(EventBase::Options(), ebm, name) { __builtin_trap() /* STUB: not implemented */; }
 
 ScopedEventBaseThread::ScopedEventBaseThread(
     EventBase::Options eventBaseOptions,
     EventBaseManager* ebm,
     StringPiece name)
-    : ebm_(ebm ? ebm : EventBaseManager::get()) {
-  new (&eb_) EventBase(std::move(eventBaseOptions));
-  th_ = thread(run, ebm_, &eb_, &stop_, name);
-  eb_.waitUntilRunning();
-}
+    : ebm_(ebm ? ebm : EventBaseManager::get()) { __builtin_trap() /* STUB: not implemented */; }
 
-ScopedEventBaseThread::~ScopedEventBaseThread() {
-  eb_.terminateLoopSoon();
-  stop_.post();
-  th_.join();
-}
+ScopedEventBaseThread::~ScopedEventBaseThread() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

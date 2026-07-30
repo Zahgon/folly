@@ -31,9 +31,9 @@
 
 extern "C" {
 // Do nothing for the system log for now.
-inline void openlog(const char*, int, int) {}
-inline void closelog() {}
-inline void syslog(int, const char*, ...) {}
+inline void openlog(const char*, int, int) { __builtin_trap() /* STUB: not implemented */; }
+inline void closelog() { __builtin_trap() /* STUB: not implemented */; }
+inline void syslog(int, const char*, ...) { __builtin_trap() /* STUB: not implemented */; }
 }
 
 #endif

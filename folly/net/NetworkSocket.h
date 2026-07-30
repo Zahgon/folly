@@ -40,8 +40,8 @@ struct NetworkSocket {
 
   native_handle_type data;
 
-  constexpr NetworkSocket() : data(invalid_handle_value) {}
-  constexpr explicit NetworkSocket(native_handle_type d) : data(d) {}
+  constexpr NetworkSocket() : data(invalid_handle_value) { }
+  constexpr explicit NetworkSocket(native_handle_type d) : data(d) { }
 
   template <typename T>
   static NetworkSocket fromFd(T) = delete;
@@ -53,44 +53,30 @@ struct NetworkSocket {
    * @return Underlying platform specific NetworkSocket handle for the file
    * descriptor
    */
-  static NetworkSocket fromFd(int fd) {
-    return NetworkSocket(
-        netops::detail::SocketFileDescriptorMap::fdToSocket(fd));
-  }
+  static NetworkSocket fromFd(int fd) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return the file descriptor associated with this NetworkSocket.
    *
    * @return The file descriptor associated with this NetworkSocket
    */
-  int toFd() const {
-    return netops::detail::SocketFileDescriptorMap::socketToFd(data);
-  }
+  int toFd() const { __builtin_trap() /* STUB: not implemented */; }
 
   friend constexpr bool operator==(
-      const NetworkSocket& a, const NetworkSocket& b) noexcept {
-    return a.data == b.data;
-  }
+      const NetworkSocket& a, const NetworkSocket& b) noexcept { return {}; }
 
   friend constexpr bool operator!=(
-      const NetworkSocket& a, const NetworkSocket& b) noexcept {
-    return !(a == b);
-  }
+      const NetworkSocket& a, const NetworkSocket& b) noexcept { return {}; }
 };
 
 template <class CharT, class Traits>
 inline std::basic_ostream<CharT, Traits>& operator<<(
-    std::basic_ostream<CharT, Traits>& os, const NetworkSocket& addr) {
-  os << "folly::NetworkSocket(" << addr.data << ")";
-  return os;
-}
+    std::basic_ostream<CharT, Traits>& os, const NetworkSocket& addr) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace folly
 
 namespace std {
 template <>
 struct hash<folly::NetworkSocket> {
-  size_t operator()(const folly::NetworkSocket& s) const noexcept {
-    return std::hash<folly::NetworkSocket::native_handle_type>()(s.data);
-  }
+  size_t operator()(const folly::NetworkSocket& s) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 } // namespace std

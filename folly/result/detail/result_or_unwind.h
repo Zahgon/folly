@@ -71,22 +71,18 @@ class result_or_unwind_ref_base
   struct my_mover {
     StorageRef storage_;
     explicit my_mover(StorageRef&& s) noexcept
-        : storage_(static_cast<StorageRef&&>(s)) {}
-    Derived operator()() && noexcept {
-      return Derived{static_cast<StorageRef&&>(storage_)};
-    }
+        : storage_(static_cast<StorageRef&&>(s)) { __builtin_trap() /* STUB: not implemented */; }
+    Derived operator()() && noexcept { __builtin_trap() /* STUB: not implemented */; }
   };
 
  protected:
-  StorageRef&& storage() && noexcept {
-    return static_cast<StorageRef&&>(storage_);
-  }
-  const auto& storage() const& noexcept { return storage_; }
+  StorageRef&& storage() && noexcept { __builtin_trap() /* STUB: not implemented */; }
+  const auto& storage() const& noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   explicit result_or_unwind_ref_base(
       StorageRef&& r [[FOLLY_ATTR_CLANG_LIFETIMEBOUND]]) noexcept
-      : storage_(static_cast<StorageRef&&>(r)) {}
+      : storage_(static_cast<StorageRef&&>(r)) { __builtin_trap() /* STUB: not implemented */; }
 
   [[nodiscard]] decltype(auto) await_resume() noexcept
       [[FOLLY_ATTR_CLANG_LIFETIMEBOUND]] {
@@ -101,9 +97,7 @@ class result_or_unwind_ref_base
 
   // unsafe_mover protocol for must-use-immediately types
   static my_mover unsafe_mover(
-      ext::must_use_immediately_private_t, Derived&& me) noexcept {
-    return my_mover{static_cast<StorageRef&&>(me.storage_)};
-  }
+      ext::must_use_immediately_private_t, Derived&& me) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // Base class for `or_unwind_owning` types that own the result-like values.
@@ -118,35 +112,20 @@ class result_or_unwind_value_base {
   static constexpr bool kIsErrorOrStopped =
       std::is_same_v<StorageVal, error_or_stopped>;
 
-  StorageVal&& storage() && noexcept { return std::move(storage_); }
-  const StorageVal& storage() const& noexcept { return storage_; }
+  StorageVal&& storage() && noexcept { __builtin_trap() /* STUB: not implemented */; }
+  const StorageVal& storage() const& noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   explicit result_or_unwind_value_base(StorageVal s) noexcept
-      : storage_(std::move(s)) {
-    // It is unexpected for `or_unwind` to throw, so ban this usage until we
-    // encounter a use-case requiring more nuance.
-    static_assert(std::is_nothrow_move_constructible_v<StorageVal>);
-  }
+      : storage_(std::move(s)) { __builtin_trap() /* STUB: not implemented */; }
 
   explicit result_or_unwind_value_base(stopped_result_t s) noexcept
       // Can remove -- this just communicates that `or_unwind{stopped_result}
       // constructs `or_unwind<error_or_stopped>`, not `or_unwind<result<T>>`.
     requires kIsErrorOrStopped
-      : storage_(s) {}
+      : storage_(s) { __builtin_trap() /* STUB: not implemented */; }
 
-  [[nodiscard]] decltype(auto) await_resume() noexcept {
-    if constexpr (kIsErrorOrStopped) {
-      // `await_ready()` is false, the coro gets destroyed in `await_suspend()`
-      compiler_may_unsafely_assume_unreachable();
-    } else if constexpr (std::is_reference_v<typename StorageVal::value_type>) {
-      return std::move(storage_).value_or_throw(); // Return ref into result.
-    } else {
-      // Owning result types: return by value to avoid dangling refs.
-      return
-          typename StorageVal::value_type(std::move(storage_).value_or_throw());
-    }
-  }
+  [[nodiscard]] decltype(auto) await_resume() noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // Helper to select ref vs value base class.
@@ -182,36 +161,11 @@ class result_or_unwind_crtp : public result_or_unwind_base<Derived, Storage> {
   // `return_value()` would then write into already-freed `*value_`.
   using or_unwind_awaitable = void;
 
-  [[nodiscard]] bool await_ready() const noexcept {
-    if constexpr (Base::kIsErrorOrStopped) {
-      return false;
-    } else {
-      return this->storage().has_value();
-    }
-  }
+  [[nodiscard]] bool await_ready() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // Suspend into a `result<U>` coroutine.
   template <typename U>
-  void await_suspend(result_promise_handle<U> h) noexcept {
-    auto toResult = [&](auto&& eos) {
-      auto& v = *h.promise().value_;
-      // For lvalue `Storage` (e.g. `result<T>&`), `storage()` returns a ref,
-      // and `result::error_or_stopped() const&` returns `const
-      // error_or_stopped&`, which gets copied into `eos_` -- preserving the
-      // original result.  This is intentional: users don't expect `co_await
-      // or_unwind(r)` to mutate `r`, since `r` might outlive the current coro.
-      v.eos_ = static_cast<decltype(eos)>(eos);
-      h.destroy(); // Abort the rest of the coroutine, resume() won't be called
-    };
-    if constexpr (Base::kIsErrorOrStopped) {
-      toResult(std::move(*this).storage());
-    } else if constexpr (kHasErrorOrStopped) {
-      toResult(std::move(*this).storage().error_or_stopped());
-    } else {
-      // `value_only_result`: not reached since `await_ready()` is always true.
-      compiler_may_unsafely_assume_unreachable();
-    }
-  }
+  void await_suspend(result_promise_handle<U> h) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // Suspend into a task-like coroutine (`now_task`, `Task`, etc.).
   //
@@ -221,40 +175,15 @@ class result_or_unwind_crtp : public result_or_unwind_base<Derived, Storage> {
     requires requires(Promise p, coro::detail::TaskPromisePrivate priv) {
       p.continuationRef(priv);
     }
-  auto await_suspend(std::coroutine_handle<Promise> h) noexcept {
-    // Uses the legacy `co_error` API because `folly::coro` models cancellation
-    // as an exception, and checking for `OperationCancelled` costs 50-100ns+.
-    auto toTask = [&](error_or_stopped&& eos) {
-      return h.promise()
-          .yield_value(
-              coro::co_error(
-                  std::move(eos).get_legacy_error_or_cancellation_slow(
-                      result_private_t{})))
-          .await_suspend(h);
-    };
-    if constexpr (Base::kIsErrorOrStopped) {
-      return toTask(std::move(*this).storage());
-    } else if constexpr (kHasErrorOrStopped) {
-      // `copy` since `get_legacy_error_or_cancellation_slow` lacks `const&`.
-      return toTask(
-          ::folly::copy(std::move(*this).storage().error_or_stopped()));
-    } else {
-      // `value_only_result`: not reached since `await_ready()` is always true.
-      compiler_may_unsafely_assume_unreachable();
-    }
-  }
+  auto await_suspend(std::coroutine_handle<Promise> h) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // Bypass `co_viaIfAsync` / `withAsyncStack`: `or_unwind` is synchronous.
   friend auto co_viaIfAsync(
-      const ExecutorKeepAlive<Executor>&, Derived r) noexcept {
-    return ext::must_use_immediately_unsafe_mover(std::move(r))();
-  }
+      const ExecutorKeepAlive<Executor>&, Derived r) noexcept { __builtin_trap() /* STUB: not implemented */; }
   // Conventionally, the first arg would be `cpo_t<co_withAsyncStack>`, but
   // that cannot be forward-declared.
   friend auto tag_invoke(
-      const coro::detail::WithAsyncStackFunction&, Derived&& r) noexcept {
-    return ext::must_use_immediately_unsafe_mover(std::move(r))();
-  }
+      const coro::detail::WithAsyncStackFunction&, Derived&& r) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // Aliases to reduce CRTP boilerplate in `or_unwind` specializations.

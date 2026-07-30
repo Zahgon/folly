@@ -28,53 +28,16 @@ namespace {
 using folly::LogLevel;
 using folly::StringPiece;
 
-StringPiece getGlogLevelName(LogLevel level) {
-  if (level < LogLevel::INFO) {
-    return "VERBOSE";
-  } else if (level < LogLevel::WARN) {
-    return "INFO";
-  } else if (level < LogLevel::ERR) {
-    return "WARNING";
-  } else if (level < LogLevel::CRITICAL) {
-    return "ERROR";
-  } else if (level < LogLevel::DFATAL) {
-    return "CRITICAL";
-  }
-  return "FATAL";
-}
+StringPiece getGlogLevelName(LogLevel level) { __builtin_trap() /* STUB: not implemented */; }
 
-StringPiece getResetSequence(LogLevel level) {
-  if (level < LogLevel::INFO || level >= LogLevel::WARN) {
-    return "\033[0m";
-  } else {
-    return "";
-  }
-}
+StringPiece getResetSequence(LogLevel level) { __builtin_trap() /* STUB: not implemented */; }
 
-StringPiece getColorSequence(LogLevel level) {
-  if (level < LogLevel::INFO) {
-    return "\033[1;30m"; // BOLD/BRIGHT BLACK ~ GREY
-  } else if (level < LogLevel::WARN) {
-    return ""; // NO COLOR
-  } else if (level < LogLevel::ERR) {
-    return "\033[33m"; // YELLOW
-  } else if (level < LogLevel::CRITICAL) {
-    return "\033[31m"; // RED
-  }
-  return "\033[1;41m"; // BOLD ON RED BACKGROUND
-}
+StringPiece getColorSequence(LogLevel level) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Get base file name without extension.
  */
-StringPiece getBaseNameNoExt(StringPiece baseName) {
-  auto extPos = baseName.rfind('.');
-  if (extPos == StringPiece::npos) {
-    extPos = baseName.size();
-  }
-
-  return baseName.subpiece(0, extPos);
-}
+StringPiece getBaseNameNoExt(StringPiece baseName) { __builtin_trap() /* STUB: not implemented */; }
 
 struct FormatKeys {
   const StringPiece key;
@@ -83,7 +46,7 @@ struct FormatKeys {
 
   constexpr FormatKeys(
       StringPiece key_, std::size_t argIndex_, std::size_t width_ = 0)
-      : key(key_), argIndex(argIndex_), width(width_) {}
+      : key(key_), argIndex(argIndex_), width(width_) { }
 };
 
 /**
@@ -117,250 +80,10 @@ constexpr size_t messageIndex = formatKeys.size();
 namespace folly {
 
 CustomLogFormatter::CustomLogFormatter(StringPiece format, bool colored)
-    : colored_(colored) {
-  parseFormatString(format);
-}
+    : colored_(colored) { __builtin_trap() /* STUB: not implemented */; }
 
-void CustomLogFormatter::parseFormatString(StringPiece input) {
-  std::size_t estimatedWidth = 0;
-  functionNameCount_ = 0;
-  fileNameCount_ = 0;
-  fileNameNoExtCount_ = 0;
-  // Replace all format keys to numbers to improve performance.
-  std::string output;
-  output.reserve(input.size());
-  const char* varNameStart = nullptr;
-
-  enum StateEnum {
-    LITERAL,
-    FMT_NAME,
-    FMT_MODIFIERS,
-  } state = LITERAL;
-
-  for (const char* p = input.begin(); p < input.end(); ++p) {
-    switch (state) {
-      case LITERAL:
-        output.append(p, 1);
-        // In case of `{{` or `}}`, copy it as it is and only increment the
-        // estimatedWidth once as it will result to a single character in
-        // output.
-        if ((p + 1) != input.end() /* ensure not last character */ &&
-            (0 == memcmp(p, "}}", 2) || 0 == memcmp(p, "{{", 2))) {
-          output.append(p + 1, 1);
-          estimatedWidth++;
-          p++;
-        }
-        // If we see a single open curly brace, it denotes a start of a format
-        // name and so we change the state to FMT_NAME and do not increment
-        // estimatedWidth as it won't be in the output.
-        else if (*p == '{') {
-          varNameStart = p + 1;
-          state = FMT_NAME;
-        }
-        // In case it is just a regular literal, just increment estimatedWidth
-        // by one and move on to the next character.
-        else {
-          estimatedWidth++;
-        }
-        break;
-      // In case we have started processing a format name/key
-      case FMT_NAME:
-        // Unless it is the end of the format name/key, do nothing and scan over
-        // the name/key. When it is the end of the format name/key, look up
-        // the argIndex for it and replace the name/key with that index.
-        if (*p == ':' || *p == '}') {
-          StringPiece varName(varNameStart, p);
-          auto item = std::lower_bound(
-              formatKeys.begin(),
-              formatKeys.end(),
-              varName,
-              [](const auto& a, const auto& b) { return a.key < b; });
-
-          if (FOLLY_UNLIKELY(
-                  item == formatKeys.end() || item->key != varName)) {
-            throw std::runtime_error(
-                folly::to<std::string>(
-                    "unknown format argument \"", varName, "\""));
-          }
-          output.append(folly::to<std::string>(item->argIndex));
-          output.append(p, 1);
-
-          // Based on the format key, increment estimatedWidth with the
-          // estimate of how many characters long the value of the format key
-          // will be. If it is a FILE or a FUN, the width will be variable
-          // depending on the values of those fields.
-          estimatedWidth += item->width;
-          if (item->key == "FILE") {
-            fileNameCount_++;
-          } else if (item->key == "FUN") {
-            functionNameCount_++;
-          } else if (item->key == "FIL") {
-            fileNameNoExtCount_++;
-          }
-
-          // Figure out if there are modifiers that follow the key or if we
-          // continue processing literals.
-          if (*p == ':') {
-            state = FMT_MODIFIERS;
-          } else {
-            state = LITERAL;
-          }
-        }
-        break;
-      // In case we have started processing a format modifier (after :)
-      case FMT_MODIFIERS:
-        // Modifiers are just copied as is and are not considered to determine
-        // the estimatedWidth.
-        output.append(p, 1);
-        if (*p == '}') {
-          state = LITERAL;
-        }
-        break;
-    }
-  }
-  if (state != LITERAL) {
-    throw std::runtime_error("unterminated format string");
-  }
-  // Append a single space after the header format if header is not empty.
-  if (!output.empty()) {
-    output.append(" ");
-    estimatedWidth++;
-  }
-  logFormat_ = output;
-  staticEstimatedWidth_ = estimatedWidth;
-
-  // populate singleLineLogFormat_ with the padded line format.
-  if (colored_) {
-    singleLineLogFormat_ = folly::to<std::string>(
-        "{",
-        messageIndex + 1,
-        "}",
-        logFormat_,
-        "{",
-        messageIndex,
-        "}{",
-        messageIndex + 2,
-        "}\n");
-  } else {
-    singleLineLogFormat_ =
-        folly::to<std::string>(logFormat_, "{", messageIndex, "}\n");
-  }
-}
+void CustomLogFormatter::parseFormatString(StringPiece input) { __builtin_trap() /* STUB: not implemented */; }
 
 std::string CustomLogFormatter::formatMessage(
-    const LogMessage& message, const LogCategory* /* handlerCategory */) {
-  // Get the local time info
-  struct tm ltime;
-  auto timeSinceEpoch = message.getTimestamp().time_since_epoch();
-  auto epochSeconds =
-      std::chrono::duration_cast<std::chrono::seconds>(timeSinceEpoch);
-  std::chrono::microseconds usecs =
-      std::chrono::duration_cast<std::chrono::microseconds>(timeSinceEpoch) -
-      epochSeconds;
-  time_t unixTimestamp = epochSeconds.count();
-  if (!localtime_r(&unixTimestamp, &ltime)) {
-    memset(&ltime, 0, sizeof(ltime));
-  }
-
-  auto basename = message.getFileBaseName();
-  StringPiece baseNameNoExt;
-  if (fileNameNoExtCount_) {
-    baseNameNoExt = getBaseNameNoExt(basename);
-  }
-
-  // Most common logs will be single line logs and so we can format the entire
-  // log string including the message at once.
-  if (!message.containsNewlines()) {
-    return fmt::format(
-        fmt::runtime(singleLineLogFormat_),
-        getGlogLevelName(message.getLevel())[0],
-        ltime.tm_mon + 1,
-        ltime.tm_mday,
-        ltime.tm_hour,
-        ltime.tm_min,
-        ltime.tm_sec,
-        usecs.count(),
-        message.getThreadID(),
-        basename,
-        message.getFunctionName(),
-        message.getLineNumber(),
-        message.getContextString(),
-        baseNameNoExt,
-        // NOTE: THE FOLLOWING ARGUMENTS ALWAYS NEED TO BE THE LAST 3:
-        message.getMessage(),
-        // If colored logs are enabled, the singleLineLogFormat_ will contain
-        // placeholders for the color and the reset sequences. If not, then
-        // the following params will just be ignored by the folly::sformat().
-        getColorSequence(message.getLevel()),
-        getResetSequence(message.getLevel()));
-  }
-  // If the message contains multiple lines, ensure that the log header is
-  // prepended before each message line.
-  else {
-    const auto header = fmt::format(
-        fmt::runtime(logFormat_),
-        getGlogLevelName(message.getLevel())[0],
-        ltime.tm_mon + 1,
-        ltime.tm_mday,
-        ltime.tm_hour,
-        ltime.tm_min,
-        ltime.tm_sec,
-        usecs.count(),
-        message.getThreadID(),
-        basename,
-        message.getFunctionName(),
-        message.getLineNumber(),
-        message.getContextString(),
-        baseNameNoExt);
-
-    // Estimate header length. If this still isn't long enough the string will
-    // grow as necessary, so the code will still be correct, but just slightly
-    // less efficient than if we had allocated a large enough buffer the first
-    // time around.
-    size_t headerLengthGuess = staticEstimatedWidth_ +
-        (fileNameCount_ * basename.size()) +
-        (fileNameNoExtCount_ * baseNameNoExt.size()) +
-        (functionNameCount_ * message.getFunctionName().size());
-
-    // Format the data into a buffer.
-    std::string buffer;
-    // If colored logging is supported, then process the color based on
-    // the level of the message.
-    if (colored_) {
-      buffer.append(getColorSequence(message.getLevel()).toString());
-    }
-    StringPiece msgData{message.getMessage()};
-
-    // Make a guess at how many lines will be in the message, just to make an
-    // initial buffer allocation.  If the guess is too small then the string
-    // will reallocate and grow as necessary, it will just be slightly less
-    // efficient than if we had guessed enough space.
-    size_t numLinesGuess = 4;
-    buffer.reserve((headerLengthGuess * numLinesGuess) + msgData.size());
-
-    size_t idx = 0;
-    while (true) {
-      auto end = msgData.find('\n', idx);
-      if (end == StringPiece::npos) {
-        end = msgData.size();
-      }
-
-      auto line = msgData.subpiece(idx, end - idx);
-      buffer += header;
-      buffer.append(line.data(), line.size());
-      buffer.push_back('\n');
-
-      if (end == msgData.size()) {
-        break;
-      }
-      idx = end + 1;
-    }
-    // If colored logging is supported and the current message is a color other
-    // than the default, then RESET colors after printing message.
-    if (colored_) {
-      buffer.append(getResetSequence(message.getLevel()).toString());
-    }
-    return buffer;
-  }
-}
+    const LogMessage& message, const LogCategory* /* handlerCategory */) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace folly

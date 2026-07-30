@@ -22,40 +22,12 @@
 namespace folly {
 namespace portability {
 namespace sysstat {
-int fchmod(int fd, mode_t mode) {
-  HANDLE h = (HANDLE)_get_osfhandle(fd);
-  if (h == INVALID_HANDLE_VALUE) {
-    return -1;
-  }
-
-  FILE_ATTRIBUTE_TAG_INFO attr{};
-  if (!GetFileInformationByHandleEx(
-          h, FileAttributeTagInfo, &attr, sizeof(attr))) {
-    return -1;
-  }
-
-  if (mode & _S_IWRITE) {
-    attr.FileAttributes &= ~FILE_ATTRIBUTE_READONLY;
-  } else {
-    attr.FileAttributes |= FILE_ATTRIBUTE_READONLY;
-  }
-
-  if (!SetFileInformationByHandle(
-          h, FileAttributeTagInfo, &attr, sizeof(attr))) {
-    return -1;
-  }
-
-  return 0;
-}
+int fchmod(int fd, mode_t mode) { __builtin_trap() /* STUB: not implemented */; }
 
 // Just return the result of a normal stat for now
-int lstat(const char* path, struct stat* st) {
-  return stat(path, st);
-}
+int lstat(const char* path, struct stat* st) { __builtin_trap() /* STUB: not implemented */; }
 
-int mkdir(const char* fn, int /* mode */) {
-  return _mkdir(fn);
-}
+int mkdir(const char* fn, int /* mode */) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace sysstat
 } // namespace portability
 } // namespace folly

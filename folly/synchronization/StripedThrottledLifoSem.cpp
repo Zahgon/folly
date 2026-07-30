@@ -39,46 +39,11 @@ namespace folly {
 class StripedThrottledLifoSemBalancer::Worker {
  public:
   explicit Worker(StripedThrottledLifoSemBalancer& parent)
-      : parent_(parent), thread_{[this] { loop(); }} {}
+      : parent_(parent), thread_{[this] { loop(); }} { __builtin_trap() /* STUB: not implemented */; }
 
-  ~Worker() {
-    {
-      std::lock_guard g(parent_.mutex_);
-      shutdown_ = true;
-    }
-    parent_.cv_.notify_all();
-    thread_.join();
-  }
+  ~Worker() { __builtin_trap() /* STUB: not implemented */; }
 
-  void loop() {
-    setThreadName("STLSBalancer");
-    // Run this thread at the lowest priority. The purpose is to ensure that
-    // there are no underutilized threads, so if the CPU is already
-    // oversubscribed it is fine to delay the iteration. This is best effort,
-    // not checking success.
-    setpriority(PRIO_PROCESS, 0, 19);
-
-    bool didTransfer = false;
-    while (true) {
-      std::unique_lock g(parent_.mutex_);
-      std::chrono::microseconds waitTime{
-          didTransfer
-              ? FLAGS_folly_striped_throttled_lifo_sem_balancer_backoff_us
-              : FLAGS_folly_striped_throttled_lifo_sem_balancer_period_us};
-      if (parent_.cv_.wait_for(g, waitTime, [this] { return shutdown_; })) {
-        break;
-      }
-
-      didTransfer = false;
-      for (const auto& [semPtr, balanceStep] : parent_.sems_) {
-        auto transfers = balanceStep();
-        FOLLY_SDT(
-            folly, striped_throttled_lifo_sem_balancer_step, semPtr, transfers);
-        didTransfer = didTransfer || transfers > 0;
-        parent_.totalTransfers_ += transfers;
-      }
-    }
-  }
+  void loop() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   Worker(const Worker&) = delete;
@@ -93,14 +58,8 @@ class StripedThrottledLifoSemBalancer::Worker {
 };
 
 /* static */ StripedThrottledLifoSemBalancer&
-StripedThrottledLifoSemBalancer::instance() {
-  static folly::Indestructible<StripedThrottledLifoSemBalancer> ret{
-      PrivateTag{}};
-  return ret;
-}
+StripedThrottledLifoSemBalancer::instance() { __builtin_trap() /* STUB: not implemented */; }
 
-/* static */ void StripedThrottledLifoSemBalancer::ensureWorker() {
-  static Worker worker{instance()};
-}
+/* static */ void StripedThrottledLifoSemBalancer::ensureWorker() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

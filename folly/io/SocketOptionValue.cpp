@@ -20,81 +20,30 @@
 
 namespace folly {
 
-int SocketOptionValue::asInt() const {
-  return std::get<int>(val_);
-}
+int SocketOptionValue::asInt() const { __builtin_trap() /* STUB: not implemented */; }
 
-const std::string& SocketOptionValue::asString() const {
-  return std::get<std::string>(val_);
-}
+const std::string& SocketOptionValue::asString() const { __builtin_trap() /* STUB: not implemented */; }
 
-bool SocketOptionValue::hasInt() const {
-  return std::holds_alternative<int>(val_);
-}
+bool SocketOptionValue::hasInt() const { __builtin_trap() /* STUB: not implemented */; }
 
-bool SocketOptionValue::hasString() const {
-  return std::holds_alternative<std::string>(val_);
-}
+bool SocketOptionValue::hasString() const { __builtin_trap() /* STUB: not implemented */; }
 
-std::string SocketOptionValue::toString() const {
-  if (hasInt()) {
-    char sval[20];
-    int written = snprintf(sval, sizeof(sval), "%d", asInt());
-    if (written > 0 && written < static_cast<int>(sizeof(sval))) {
-      return std::string(sval, written);
-    } else {
-      return std::string();
-    }
-  } else {
-    return asString();
-  }
-}
+std::string SocketOptionValue::toString() const { __builtin_trap() /* STUB: not implemented */; }
 
-bool operator==(const SocketOptionValue& lhs, const SocketOptionValue& rhs) {
-  if (lhs.hasInt() && !rhs.hasInt()) {
-    return false;
-  } else if (lhs.hasInt() && rhs.hasInt()) {
-    return lhs.asInt() == rhs.asInt();
-  } else if (lhs.hasString() && rhs.hasString()) {
-    return lhs.asString() == rhs.asString();
-  } else {
-    return false;
-  }
-}
+bool operator==(const SocketOptionValue& lhs, const SocketOptionValue& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
-bool operator==(const SocketOptionValue& lhs, int rhs) {
-  if (!lhs.hasInt()) {
-    return false;
-  }
-  return (lhs.asInt() == rhs);
-}
+bool operator==(const SocketOptionValue& lhs, int rhs) { __builtin_trap() /* STUB: not implemented */; }
 
-bool operator==(const SocketOptionValue& lhs, const std::string& rhs) {
-  if (!lhs.hasString()) {
-    return false;
-  }
-  return (lhs.asString() == rhs);
-}
+bool operator==(const SocketOptionValue& lhs, const std::string& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
-bool operator!=(const SocketOptionValue& lhs, const SocketOptionValue& rhs) {
-  return !(lhs == rhs);
-}
+bool operator!=(const SocketOptionValue& lhs, const SocketOptionValue& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
-bool operator!=(const SocketOptionValue& lhs, int rhs) {
-  return !(lhs == rhs);
-}
+bool operator!=(const SocketOptionValue& lhs, int rhs) { __builtin_trap() /* STUB: not implemented */; }
 
-bool operator!=(const SocketOptionValue& lhs, const std::string& rhs) {
-  return !(lhs == rhs);
-}
+bool operator!=(const SocketOptionValue& lhs, const std::string& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
-void toAppend(const SocketOptionValue& val, std::string* result) {
-  result->append(val.toString());
-}
+void toAppend(const SocketOptionValue& val, std::string* result) { __builtin_trap() /* STUB: not implemented */; }
 
-std::ostream& operator<<(std::ostream& os, const SocketOptionValue& val) {
-  os << val.toString();
-  return os;
-}
+std::ostream& operator<<(std::ostream& os, const SocketOptionValue& val) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

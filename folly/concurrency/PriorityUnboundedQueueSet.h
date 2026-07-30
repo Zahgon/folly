@@ -73,7 +73,7 @@ class PriorityUnboundedQueueSet {
       LgAlign,
       Atom>;
 
-  explicit PriorityUnboundedQueueSet(size_t priorities) : queues_(priorities) {}
+  explicit PriorityUnboundedQueueSet(size_t priorities) : queues_(priorities) { __builtin_trap() /* STUB: not implemented */; }
 
   PriorityUnboundedQueueSet(PriorityUnboundedQueueSet const&) = delete;
   PriorityUnboundedQueueSet(PriorityUnboundedQueueSet&&) = delete;
@@ -81,58 +81,21 @@ class PriorityUnboundedQueueSet {
       delete;
   PriorityUnboundedQueueSet& operator=(PriorityUnboundedQueueSet&&) = delete;
 
-  queue& at_priority(size_t priority) { return queues_.at(priority); }
+  queue& at_priority(size_t priority) { __builtin_trap() /* STUB: not implemented */; }
 
-  queue const& at_priority(size_t priority) const {
-    return queues_.at(priority);
-  }
+  queue const& at_priority(size_t priority) const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool try_dequeue(T& item) noexcept {
-    for (auto& q : queues_) {
-      if (q.try_dequeue(item)) {
-        return true;
-      }
-    }
-    return false;
-  }
+  bool try_dequeue(T& item) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  Optional<T> try_dequeue() noexcept {
-    for (auto& q : queues_) {
-      if (auto item = q.try_dequeue()) {
-        return item;
-      }
-    }
-    return none;
-  }
+  Optional<T> try_dequeue() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  T const* try_peek() noexcept {
-    DCHECK(SingleConsumer);
-    for (auto& q : queues_) {
-      if (auto ptr = q.try_peek()) {
-        return ptr;
-      }
-    }
-    return nullptr;
-  }
+  T const* try_peek() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t size() const noexcept {
-    size_t size = 0;
-    for (auto& q : queues_) {
-      size += q.size();
-    }
-    return size;
-  }
+  size_t size() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bool empty() const noexcept {
-    for (auto& q : queues_) {
-      if (!q.empty()) {
-        return false;
-      }
-    }
-    return true;
-  }
+  bool empty() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t priorities() const noexcept { return queues_.size(); }
+  size_t priorities() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   //  queue_alloc custom allocator is necessary until C++17

@@ -38,21 +38,7 @@ extern "C" void _mm_lfence();
 
 namespace folly {
 
-inline std::uint64_t hardware_timestamp() {
-#if defined(_MSC_VER) && (defined(_M_IX86) || defined(_M_X64))
-  return __rdtsc();
-#elif defined(__GNUC__) && (defined(__i386__) || FOLLY_X64)
-  return __builtin_ia32_rdtsc();
-#elif FOLLY_AARCH64 && !FOLLY_MOBILE
-  uint64_t cval;
-  asm volatile("mrs %0, cntvct_el0" : "=r"(cval));
-  return cval;
-#else
-  // use steady_clock::now() as an approximation for the timestamp counter on
-  // non-x86 systems
-  return std::chrono::steady_clock::now().time_since_epoch().count();
-#endif
-}
+inline std::uint64_t hardware_timestamp() { __builtin_trap() /* STUB: not implemented */; }
 
 /// hardware_timestamp_measurement_start
 /// hardware_timestamp_measurement_stop

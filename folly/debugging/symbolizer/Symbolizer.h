@@ -44,18 +44,7 @@ namespace symbolizer {
  */
 namespace detail {
 template <size_t N>
-bool fixFrameArray(FrameArray<N>& fa, ssize_t n) {
-  if (n != -1) {
-    fa.frameCount = n;
-    for (size_t i = 0; i < fa.frameCount; ++i) {
-      fa.frames[i].found = false;
-    }
-    return true;
-  } else {
-    fa.frameCount = 0;
-    return false;
-  }
-}
+bool fixFrameArray(FrameArray<N>& fa, ssize_t n) { __builtin_trap() /* STUB: not implemented */; }
 
 std::string getStackTraceStr(
     const uintptr_t* addresses,
@@ -71,32 +60,24 @@ template <size_t N>
 FOLLY_ALWAYS_INLINE bool getStackTrace(FrameArray<N>& fa);
 
 template <size_t N>
-inline bool getStackTrace(FrameArray<N>& fa) {
-  return detail::fixFrameArray(fa, getStackTrace(fa.addresses, N));
-}
+inline bool getStackTrace(FrameArray<N>& fa) { __builtin_trap() /* STUB: not implemented */; }
 template <size_t N>
 FOLLY_ALWAYS_INLINE bool getStackTraceSafe(FrameArray<N>& fa);
 
 template <size_t N>
-inline bool getStackTraceSafe(FrameArray<N>& fa) {
-  return detail::fixFrameArray(fa, getStackTraceSafe(fa.addresses, N));
-}
+inline bool getStackTraceSafe(FrameArray<N>& fa) { __builtin_trap() /* STUB: not implemented */; }
 
 template <size_t N>
 FOLLY_ALWAYS_INLINE bool getStackTraceHeap(FrameArray<N>& fa);
 
 template <size_t N>
-inline bool getStackTraceHeap(FrameArray<N>& fa) {
-  return detail::fixFrameArray(fa, getStackTraceHeap(fa.addresses, N));
-}
+inline bool getStackTraceHeap(FrameArray<N>& fa) { __builtin_trap() /* STUB: not implemented */; }
 
 template <size_t N>
 FOLLY_ALWAYS_INLINE bool getAsyncStackTraceSafe(FrameArray<N>& fa);
 
 template <size_t N>
-inline bool getAsyncStackTraceSafe(FrameArray<N>& fa) {
-  return detail::fixFrameArray(fa, getAsyncStackTraceSafe(fa.addresses, N));
-}
+inline bool getAsyncStackTraceSafe(FrameArray<N>& fa) { __builtin_trap() /* STUB: not implemented */; }
 
 #if FOLLY_HAVE_ELF && FOLLY_HAVE_DWARF
 
@@ -107,7 +88,7 @@ class Symbolizer {
   static bool isAvailable();
 
   explicit Symbolizer(LocationInfoMode mode = kDefaultLocationInfoMode)
-      : Symbolizer(nullptr, mode) {}
+      : Symbolizer(nullptr, mode) { __builtin_trap() /* STUB: not implemented */; }
 
   explicit Symbolizer(
       ElfCacheBase* cache,
@@ -133,28 +114,15 @@ class Symbolizer {
       folly::Range<SymbolizedFrame*> frames);
 
   size_t symbolize(
-      const uintptr_t* addresses, SymbolizedFrame* frames, size_t frameCount) {
-    return symbolize(
-        folly::Range<const uintptr_t*>(addresses, frameCount),
-        folly::Range<SymbolizedFrame*>(frames, frameCount));
-  }
+      const uintptr_t* addresses, SymbolizedFrame* frames, size_t frameCount) { __builtin_trap() /* STUB: not implemented */; }
 
   template <size_t N>
-  size_t symbolize(FrameArray<N>& fa) {
-    return symbolize(
-        folly::Range<const uintptr_t*>(fa.addresses, fa.frameCount),
-        folly::Range<SymbolizedFrame*>(fa.frames, N));
-  }
+  size_t symbolize(FrameArray<N>& fa) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Shortcut to symbolize one address.
    */
-  bool symbolize(uintptr_t address, SymbolizedFrame& frame) {
-    symbolize(
-        folly::Range<const uintptr_t*>(&address, 1),
-        folly::Range<SymbolizedFrame*>(&frame, 1));
-    return frame.found;
-  }
+  bool symbolize(uintptr_t address, SymbolizedFrame& frame) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   ElfCacheBase* const cache_;
@@ -244,7 +212,7 @@ class SafeStackTracePrinter {
  public:
   explicit SafeStackTracePrinter(int fd = STDERR_FILENO);
 
-  virtual ~SafeStackTracePrinter() {}
+  virtual ~SafeStackTracePrinter() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Only allocates on the stack and is signal-safe but not thread-safe. Don't
@@ -256,7 +224,7 @@ class SafeStackTracePrinter {
    */
   FOLLY_NOINLINE void printStackTrace(bool symbolize);
 
-  void print(StringPiece sp) { printer_.print(sp); }
+  void print(StringPiece sp) { __builtin_trap() /* STUB: not implemented */; }
 
   // Flush printer_, also fsync, in case we're about to crash again...
   void flush();
@@ -312,17 +280,11 @@ std::vector<std::string> getSuspendedStackTraces();
 // platforms can link against the symbolizer library cpp sources.
 
 inline std::string getStackTraceStr(
-    bool /*showFullInfo*/ = false, size_t /*skip*/ = 0) {
-  return "";
-}
+    bool /*showFullInfo*/ = false, size_t /*skip*/ = 0) { __builtin_trap() /* STUB: not implemented */; }
 
-inline std::string getAsyncStackTraceStr(size_t /*skip*/ = 0) {
-  return "";
-}
+inline std::string getAsyncStackTraceStr(size_t /*skip*/ = 0) { __builtin_trap() /* STUB: not implemented */; }
 
-inline std::vector<std::string> getSuspendedStackTraces() {
-  return {};
-}
+inline std::vector<std::string> getSuspendedStackTraces() { __builtin_trap() /* STUB: not implemented */; }
 
 namespace detail {
 inline std::string getStackTraceStr(
@@ -330,9 +292,7 @@ inline std::string getStackTraceStr(
     SymbolizedFrame* /*frames*/,
     size_t /*frameCount*/,
     bool /*showFullInfo*/,
-    size_t /*skip*/) {
-  return "";
-}
+    size_t /*skip*/) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace detail
 #endif // FOLLY_HAVE_ELF && FOLLY_HAVE_DWARF
 
@@ -346,10 +306,7 @@ FOLLY_ALWAYS_INLINE std::string getStackTraceStr(
 
 template <size_t N>
 inline std::string getStackTraceStr(
-    FrameArray<N>& fa, bool showFullInfo, size_t skip) {
-  return detail::getStackTraceStr(
-      fa.addresses, fa.frames, fa.frameCount, showFullInfo, skip);
-}
+    FrameArray<N>& fa, bool showFullInfo, size_t skip) { __builtin_trap() /* STUB: not implemented */; }
 
 #if FOLLY_HAVE_SWAPCONTEXT
 

@@ -87,19 +87,19 @@ class EvictingCacheMap {
             Value,
             boost::bidirectional_traversal_tag> {
    public:
-    iterator_base() {}
+    iterator_base() { __builtin_trap() /* STUB: not implemented */; }
 
     explicit iterator_base(TIterator it)
-        : iterator_base::iterator_adaptor_(it) {}
+        : iterator_base::iterator_adaptor_(it) { __builtin_trap() /* STUB: not implemented */; }
 
     template <typename V, typename I>
       requires(
           std::is_same<V const, Value>::value &&
           std::is_convertible<I, TIterator>::value)
     /* implicit */ iterator_base(iterator_base<V, I> const& other)
-        : iterator_base::iterator_adaptor_(other.base()) {}
+        : iterator_base::iterator_adaptor_(other.base()) { __builtin_trap() /* STUB: not implemented */; }
 
-    Value& dereference() const { return this->base_reference()->pr; }
+    Value& dereference() const { __builtin_trap() /* STUB: not implemented */; }
   };
 
   // iterators
@@ -164,14 +164,14 @@ class EvictingCacheMap {
         keyEqual_(keyEqual),
         index_(maxSize + /*transient*/ 1, keyHash_, keyEqual_),
         maxSize_(maxSize),
-        clearSize_(clampClearSize(clearSize)) {}
+        clearSize_(clampClearSize(clearSize)) { __builtin_trap() /* STUB: not implemented */; }
 
   EvictingCacheMap(const EvictingCacheMap&) = delete;
   EvictingCacheMap& operator=(const EvictingCacheMap&) = delete;
   EvictingCacheMap(EvictingCacheMap&&) = default;
   EvictingCacheMap& operator=(EvictingCacheMap&&) = default;
 
-  ~EvictingCacheMap() { assert(lru_.size() == index_.size()); }
+  ~EvictingCacheMap() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Adjust the max size of EvictingCacheMap, evicting as needed to ensure the
@@ -183,19 +183,11 @@ class EvictingCacheMap {
    * @param maxSize new maximum size of the cache map.
    * @param pruneHook eviction callback to use INSTEAD OF the configured one
    */
-  void setMaxSize(size_t maxSize, PruneHookCall pruneHook = nullptr) {
-    if (maxSize != 0 && maxSize < size()) {
-      // Prune the excess elements with our new constraints.
-      prune(std::max(size() - maxSize, clearSize_), pruneHook);
-    }
-    maxSize_ = maxSize;
-  }
+  void setMaxSize(size_t maxSize, PruneHookCall pruneHook = nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::size_t getMaxSize() const { return maxSize_; }
+  std::size_t getMaxSize() const { __builtin_trap() /* STUB: not implemented */; }
 
-  void setClearSize(std::size_t clearSize) {
-    clearSize_ = clampClearSize(clearSize);
-  }
+  void setClearSize(std::size_t clearSize) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Check for existence of a specific key in the map.  This operation has
@@ -203,13 +195,11 @@ class EvictingCacheMap {
    * @param key key to search for
    * @return true if exists, false otherwise
    */
-  bool exists(const TKey& key) const { return existsImpl(key); }
+  bool exists(const TKey& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
     requires kEligibleForHeterogeneousFind<K>
-  bool exists(const K& key) const {
-    return existsImpl(key);
-  }
+  bool exists(const K& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the value associated with a specific key.  This function always
@@ -282,25 +272,17 @@ class EvictingCacheMap {
    * @return the iterator of the object (a std::pair of const TKey, TValue) or
    *     end() if it does not exist
    */
-  const_iterator findWithoutPromotion(const TKey& key) const {
-    return findWithoutPromotionImpl(*this, key);
-  }
+  const_iterator findWithoutPromotion(const TKey& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
     requires kEligibleForHeterogeneousFind<K>
-  const_iterator findWithoutPromotion(const K& key) const {
-    return findWithoutPromotionImpl(*this, key);
-  }
+  const_iterator findWithoutPromotion(const K& key) const { __builtin_trap() /* STUB: not implemented */; }
 
-  iterator findWithoutPromotion(const TKey& key) {
-    return findWithoutPromotionImpl(*this, key);
-  }
+  iterator findWithoutPromotion(const TKey& key) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
     requires kEligibleForHeterogeneousFind<K>
-  iterator findWithoutPromotion(const K& key) {
-    return findWithoutPromotionImpl(*this, key);
-  }
+  iterator findWithoutPromotion(const K& key) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Erase the key-value pair associated with key if it exists. Prune hook
@@ -310,15 +292,11 @@ class EvictingCacheMap {
    * hook)
    * @return true if the key existed and was erased, else false
    */
-  bool erase(const TKey& key, PruneHookCall eraseHook = nullptr) {
-    return eraseKeyImpl(key, eraseHook);
-  }
+  bool erase(const TKey& key, PruneHookCall eraseHook = nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
     requires kEligibleForHeterogeneousErase<K>
-  bool erase(const K& key, PruneHookCall eraseHook = nullptr) {
-    return eraseKeyImpl(key, eraseHook);
-  }
+  bool erase(const K& key, PruneHookCall eraseHook = nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Erase the key-value pair associated with pos. Prune hook is not called
@@ -329,10 +307,7 @@ class EvictingCacheMap {
    * @return iterator to the following element or end() if pos was the last
    *     element
    */
-  iterator erase(const_iterator pos, PruneHookCall eraseHook = nullptr) {
-    return iterator(
-        eraseImpl(const_cast<Node*>(&(*pos.base())), pos.base(), eraseHook));
-  }
+  iterator erase(const_iterator pos, PruneHookCall eraseHook = nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set a key-value pair in the dictionary
@@ -347,18 +322,13 @@ class EvictingCacheMap {
       const TKey& key,
       TValue&& value,
       bool promote = true,
-      PruneHookCall pruneHook = nullptr) {
-    setImpl(key, std::move(value), promote, pruneHook);
-  }
+      PruneHookCall pruneHook = nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
   void set(
       const TKey& key,
       const TValue& value,
       bool promote = true,
-      PruneHookCall pruneHook = nullptr) {
-    TValue tmp{value}; // can't yet rely on temporary materialization
-    setImpl(key, std::move(tmp), promote, pruneHook);
-  }
+      PruneHookCall pruneHook = nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
     requires kEligibleForHeterogeneousInsert<K>
@@ -366,9 +336,7 @@ class EvictingCacheMap {
       const K& key,
       TValue&& value,
       bool promote = true,
-      PruneHookCall pruneHook = nullptr) {
-    setImpl(key, std::move(value), promote, pruneHook);
-  }
+      PruneHookCall pruneHook = nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
     requires kEligibleForHeterogeneousInsert<K>
@@ -376,10 +344,7 @@ class EvictingCacheMap {
       const K& key,
       const TValue& value,
       bool promote = true,
-      PruneHookCall pruneHook = nullptr) {
-    TValue tmp{value}; // can't yet rely on temporary materialization
-    setImpl(key, std::move(tmp), promote, pruneHook);
-  }
+      PruneHookCall pruneHook = nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Insert a new key-value pair in the dictionary if no element exists for key
@@ -391,30 +356,20 @@ class EvictingCacheMap {
    *     insertion took place.
    */
   std::pair<iterator, bool> insert(
-      const TKey& key, TValue&& value, PruneHookCall pruneHook = nullptr) {
-    return insertImpl(key, std::move(value), pruneHook);
-  }
+      const TKey& key, TValue&& value, PruneHookCall pruneHook = nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
   std::pair<iterator, bool> insert(
-      const TKey& key, const TValue& value, PruneHookCall pruneHook = nullptr) {
-    TValue tmp{value}; // can't yet rely on temporary materialization
-    return insertImpl(key, std::move(tmp), pruneHook);
-  }
+      const TKey& key, const TValue& value, PruneHookCall pruneHook = nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
     requires kEligibleForHeterogeneousInsert<K>
   std::pair<iterator, bool> insert(
-      const K& key, TValue&& value, PruneHookCall pruneHook = nullptr) {
-    return insertImpl(key, std::move(value), pruneHook);
-  }
+      const K& key, TValue&& value, PruneHookCall pruneHook = nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
     requires kEligibleForHeterogeneousInsert<K>
   std::pair<iterator, bool> insert(
-      const K& key, const TValue& value, PruneHookCall pruneHook = nullptr) {
-    TValue tmp{value}; // can't yet rely on temporary materialization
-    return insertImpl(key, std::move(tmp), pruneHook);
-  }
+      const K& key, const TValue& value, PruneHookCall pruneHook = nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Emplace a new key-value pair in the dictionary if no element exists for
@@ -426,10 +381,7 @@ class EvictingCacheMap {
    *     insertion took place.
    */
   template <typename K, typename... Args>
-  std::pair<iterator, bool> try_emplace(const K& key, Args&&... args) {
-    return emplaceWithPruneHook<K, Args...>(
-        key, std::forward<Args>(args)..., nullptr);
-  }
+  std::pair<iterator, bool> try_emplace(const K& key, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Emplace a new key-value pair in the dictionary if no element exists for key
@@ -442,33 +394,25 @@ class EvictingCacheMap {
    */
   template <typename K, typename... Args>
   std::pair<iterator, bool> emplaceWithPruneHook(
-      const K& key, Args&&... args, PruneHookCall pruneHook) {
-    return insertImpl<K>(
-        std::make_unique<Node>(
-            std::piecewise_construct, key, std::forward<Args>(args)...),
-        pruneHook);
-  }
+      const K& key, Args&&... args, PruneHookCall pruneHook) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the number of elements in the dictionary
    * @return the size of the dictionary
    */
-  std::size_t size() const {
-    assert(index_.size() == lru_.size());
-    return index_.size();
-  }
+  std::size_t size() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Typical empty function
    * @return true if empty, false otherwise
    */
-  bool empty() const { return index_.empty(); }
+  bool empty() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Remove all entries (as if all evicted)
    * @param pruneHook eviction callback to use INSTEAD OF the configured one
    */
-  void clear(PruneHookCall pruneHook = nullptr) { prune(size(), pruneHook); }
+  void clear(PruneHookCall pruneHook = nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set the prune hook, which is the function invoked on the key and value
@@ -477,9 +421,9 @@ class EvictingCacheMap {
    *     explicitly erase()ed nor on remaining entries at destruction time.
    * @param pruneHook eviction callback to set as default, or nullptr to clear
    */
-  void setPruneHook(PruneHookCall pruneHook) { pruneHook_ = pruneHook; }
+  void setPruneHook(PruneHookCall pruneHook) { __builtin_trap() /* STUB: not implemented */; }
 
-  PruneHookCall getPruneHook() { return pruneHook_; }
+  PruneHookCall getPruneHook() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Prune the minimum of pruneSize and size() from the back of the LRU.
@@ -487,21 +431,7 @@ class EvictingCacheMap {
    * @param pruneSize minimum number of elements to prune
    * @param pruneHook eviction callback to use INSTEAD OF the configured one
    */
-  void prune(std::size_t pruneSize, PruneHookCall pruneHook = nullptr) {
-    auto& ph = (nullptr == pruneHook) ? pruneHook_ : pruneHook;
-
-    for (std::size_t i = 0; i < pruneSize && !lru_.empty(); i++) {
-      auto* node = &(*lru_.rbegin());
-      std::unique_ptr<Node> node_owner(node);
-
-      lru_.erase(lru_.iterator_to(*node));
-      index_.erase(node);
-      if (ph) {
-        // NOTE: might throw, so we are in an exception-safe state
-        ph(node->pr.first, std::move(node->pr.second));
-      }
-    }
-  }
+  void prune(std::size_t pruneSize, PruneHookCall pruneHook = nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
   // Iterators and such
   iterator begin() [[FOLLY_ATTR_CLANG_LIFETIMEBOUND]] {
@@ -550,13 +480,13 @@ class EvictingCacheMap {
       : public boost::intrusive::list_base_hook<
             boost::intrusive::link_mode<boost::intrusive::safe_link>> {
     template <typename K>
-    Node(const K& key, TValue&& value) : pr(key, std::move(value)) {}
+    Node(const K& key, TValue&& value) : pr(key, std::move(value)) { __builtin_trap() /* STUB: not implemented */; }
 
     template <typename Key, typename... Args>
     explicit Node(std::piecewise_construct_t, Key&& k, Args&&... args)
         : pr(std::piecewise_construct,
              std::forward_as_tuple(std::forward<Key>(k)),
-             std::forward_as_tuple(std::forward<Args>(args)...)) {}
+             std::forward_as_tuple(std::forward<Args>(args)...)) { __builtin_trap() /* STUB: not implemented */; }
     TPair pr;
   };
   using NodePtr = Node*;
@@ -565,28 +495,13 @@ class EvictingCacheMap {
   // simply an alternative to an ugly explicit move operator for
   // EvictingCacheMap. Change to that if this derivation proves problematic.
   struct NodeList : public boost::intrusive::list<Node> {
-    NodeList() {}
-    NodeList& operator=(NodeList&& that) noexcept {
-      // Clear the moved-from rather than swap, for consistency with NodeMap
-      clear_nodes();
-      // Now invoke base class move operator without using static_cast
-      boost::intrusive::list<Node>& this_parent = *this;
-      boost::intrusive::list<Node>&& that_parent = std::move(that);
-      this_parent = std::move(that_parent);
-      return *this;
-    }
-    NodeList(NodeList&& that) noexcept { *this = std::move(that); }
-    ~NodeList() {
-      // Adds leak-free final destruction to the intrusive container
-      clear_nodes();
-    }
+    NodeList() { __builtin_trap() /* STUB: not implemented */; }
+    NodeList& operator=(NodeList&& that) noexcept { __builtin_trap() /* STUB: not implemented */; }
+    NodeList(NodeList&& that) noexcept { __builtin_trap() /* STUB: not implemented */; }
+    ~NodeList() { __builtin_trap() /* STUB: not implemented */; }
 
    private:
-    void clear_nodes() {
-      boost::intrusive::list<Node>::clear_and_dispose([](Node* ptr) {
-        delete ptr;
-      });
-    }
+    void clear_nodes() { __builtin_trap() /* STUB: not implemented */; }
   };
 
   struct KeyHasher : THash {
@@ -600,15 +515,11 @@ class EvictingCacheMap {
 
     using THash::THash;
 
-    explicit KeyHasher(THash const& that) noexcept : THash(that) {}
+    explicit KeyHasher(THash const& that) noexcept : THash(that) { __builtin_trap() /* STUB: not implemented */; }
 
     template <typename K>
-    std::size_t operator()(const K& key) const noexcept(nx<K>) {
-      return THash::operator()(key);
-    }
-    std::size_t operator()(const NodePtr& node) const noexcept(nx<TKey>) {
-      return THash::operator()(node->pr.first);
-    }
+    std::size_t operator()(const K& key) const noexcept(nx<K>) { __builtin_trap() /* STUB: not implemented */; }
+    std::size_t operator()(const NodePtr& node) const noexcept(nx<TKey>) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   struct KeyValueEqual : private TKeyEqual {
@@ -621,160 +532,61 @@ class EvictingCacheMap {
 
     using TKeyEqual::TKeyEqual;
 
-    explicit KeyValueEqual(TKeyEqual const& that) noexcept : TKeyEqual(that) {}
+    explicit KeyValueEqual(TKeyEqual const& that) noexcept : TKeyEqual(that) { __builtin_trap() /* STUB: not implemented */; }
 
     template <typename K>
     bool operator()(const K& lhs, const NodePtr& rhs) const
-        noexcept(nx<K, TKey>) {
-      return TKeyEqual::operator()(lhs, rhs->pr.first);
-    }
+        noexcept(nx<K, TKey>) { __builtin_trap() /* STUB: not implemented */; }
     template <typename K>
     bool operator()(const NodePtr& lhs, const K& rhs) const
-        noexcept(nx<TKey, K>) {
-      return TKeyEqual::operator()(lhs->pr.first, rhs);
-    }
+        noexcept(nx<TKey, K>) { __builtin_trap() /* STUB: not implemented */; }
     bool operator()(const NodePtr& lhs, const NodePtr& rhs) const
-        noexcept(nx<TKey, TKey>) {
-      return TKeyEqual::operator()(lhs->pr.first, rhs->pr.first);
-    }
+        noexcept(nx<TKey, TKey>) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   template <typename K>
-  bool existsImpl(const K& key) const {
-    return findInIndex(key) != nullptr;
-  }
+  bool existsImpl(const K& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
-  TValue& getImpl(const K& key) {
-    auto it = findImpl(*this, key);
-    if (it == end()) {
-      throw_exception<std::out_of_range>("Key does not exist");
-    }
-    return it->second;
-  }
+  TValue& getImpl(const K& key) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Self>
   using self_iterator_t =
       std::conditional_t<std::is_const<Self>::value, const_iterator, iterator>;
 
   template <typename Self, typename K>
-  static auto findImpl(Self& self, const K& key) {
-    Node* ptr = self.findInIndex(key);
-    if (!ptr) {
-      return self.end();
-    }
-    self.lru_.splice(self.lru_.begin(), self.lru_, self.lru_.iterator_to(*ptr));
-    return self_iterator_t<Self>(self.lru_.iterator_to(*ptr));
-  }
+  static auto findImpl(Self& self, const K& key) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Self, typename K>
-  static auto& getWithoutPromotionImpl(Self& self, const K& key) {
-    auto it = self.findWithoutPromotion(key);
-    if (it == self.end()) {
-      throw_exception<std::out_of_range>("Key does not exist");
-    }
-    return it->second;
-  }
+  static auto& getWithoutPromotionImpl(Self& self, const K& key) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Self, typename K>
-  static auto findWithoutPromotionImpl(Self& self, const K& key) {
-    Node* ptr = self.findInIndex(key);
-    return ptr
-        ? self_iterator_t<Self>(self.lru_.iterator_to(*ptr))
-        : self.end();
-  }
+  static auto findWithoutPromotionImpl(Self& self, const K& key) { __builtin_trap() /* STUB: not implemented */; }
 
   typename NodeList::iterator eraseImpl(
       Node* ptr,
       typename NodeList::const_iterator base_iter,
-      PruneHookCall eraseHook) {
-    std::unique_ptr<Node> node_owner(ptr);
-    index_.erase(ptr);
-    auto next_base_iter = lru_.erase(base_iter);
-    if (eraseHook) {
-      // NOTE: might throw, so we are in an exception-safe state
-      eraseHook(ptr->pr.first, std::move(ptr->pr.second));
-    }
-    return next_base_iter;
-  }
+      PruneHookCall eraseHook) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
-  bool eraseKeyImpl(const K& key, PruneHookCall eraseHook) {
-    Node* ptr = findInIndex(key);
-    if (ptr) {
-      eraseImpl(ptr, lru_.iterator_to(*ptr), eraseHook);
-      return true;
-    }
-    return false;
-  }
+  bool eraseKeyImpl(const K& key, PruneHookCall eraseHook) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
   void setImpl(
-      const K& key, TValue&& value, bool promote, PruneHookCall pruneHook) {
-    Node* ptr = findInIndex(key);
-    if (ptr) {
-      ptr->pr.second = std::move(value);
-      if (promote) {
-        lru_.splice(lru_.begin(), lru_, lru_.iterator_to(*ptr));
-      }
-    } else {
-      auto node = new Node(key, std::move(value));
-      index_.insert(node);
-      lru_.push_front(*node);
-
-      // no evictions if maxSize_ is 0 i.e. unlimited capacity
-      if (maxSize_ > 0 && size() > maxSize_) {
-        prune(clearSize_, pruneHook);
-      }
-    }
-  }
+      const K& key, TValue&& value, bool promote, PruneHookCall pruneHook) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
-  auto insertImpl(const K& key, TValue&& value, PruneHookCall pruneHook) {
-    auto node_owner = std::make_unique<Node>(key, std::move(value));
-    return insertImpl<K>(std::move(node_owner), std::move(pruneHook));
-  }
+  auto insertImpl(const K& key, TValue&& value, PruneHookCall pruneHook) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
-  auto insertImpl(std::unique_ptr<Node> nodeOwner, PruneHookCall pruneHook) {
-    Node* node = nodeOwner.get();
-    {
-      auto pair = index_.insert(node);
-      if (!pair.second) {
-        // No change. Abandon/destroy new node.
-        return std::pair<iterator, bool>(lru_.iterator_to(**pair.first), false);
-      }
-
-      // upcoming prune might invalidate iterator
-      assert(*pair.first == node);
-    }
-
-    // Complete insertion
-    lru_.push_front(*nodeOwner.release());
-
-    // no evictions if maxSize_ is 0 i.e. unlimited capacity
-    if (maxSize_ > 0 && size() > maxSize_) {
-      prune(clearSize_, pruneHook);
-    }
-
-    return std::pair<iterator, bool>(lru_.iterator_to(*node), true);
-  }
+  auto insertImpl(std::unique_ptr<Node> nodeOwner, PruneHookCall pruneHook) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
-  Node* findInIndex(const K& key) const {
-    auto it = index_.find(key);
-    if (it != index_.end()) {
-      return *it;
-    } else {
-      return nullptr;
-    }
-  }
+  Node* findInIndex(const K& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   // A zero clear size doesn't make sense. If you want to disable clearing, set
   // maxSize to 0.
-  static std::size_t clampClearSize(std::size_t clearSize) {
-    return std::max(clearSize, std::size_t{1});
-  }
+  static std::size_t clampClearSize(std::size_t clearSize) { __builtin_trap() /* STUB: not implemented */; }
 
   PruneHookCall pruneHook_;
   KeyHasher keyHash_;

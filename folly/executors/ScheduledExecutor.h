@@ -37,21 +37,17 @@ class ScheduledExecutor : public virtual Executor {
   void add(Func) override = 0;
 
   /// Alias for add() (for Rx consistency)
-  void schedule(Func&& a) { add(std::move(a)); }
+  void schedule(Func&& a) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Schedule a Func to be executed after dur time has elapsed
   /// Expect millisecond resolution at best.
-  void schedule(Func&& a, Duration const& dur) {
-    scheduleAt(std::move(a), now() + dur);
-  }
+  void schedule(Func&& a, Duration const& dur) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Schedule a Func to be executed at time t, or as soon afterward as
   /// possible. Expect millisecond resolution at best. Must be threadsafe.
-  virtual void scheduleAt(Func&& /* a */, TimePoint const& /* t */) {
-    throw_exception<std::logic_error>("unimplemented");
-  }
+  virtual void scheduleAt(Func&& /* a */, TimePoint const& /* t */) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Get this executor's notion of time. Must be threadsafe.
-  virtual TimePoint now() { return std::chrono::steady_clock::now(); }
+  virtual TimePoint now() { __builtin_trap() /* STUB: not implemented */; }
 };
 } // namespace folly

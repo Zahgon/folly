@@ -41,10 +41,8 @@ struct atomic_grow_array_policy_default {
   using atom = Atom<V>;
 
   std::size_t grow(
-      std::size_t /* const curr */, std::size_t const index) const noexcept {
-    return nextPowTwo(index + 1);
-  }
-  Item make() const noexcept(noexcept(Item())) { return Item(); }
+      std::size_t /* const curr */, std::size_t const index) const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  Item make() const noexcept(noexcept(Item())) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /// atomic_grow_array
@@ -149,9 +147,9 @@ class atomic_grow_array : private Policy {
     size_type index_{};
 
     basic_iterator(array const* const a, size_type const i) noexcept
-        : array_{a}, index_{i} {}
+        : array_{a}, index_{i} { __builtin_trap() /* STUB: not implemented */; }
     basic_iterator(array const* const a, end_tag) noexcept
-        : array_{a}, index_{a ? a->size : 0} {}
+        : array_{a}, index_{a ? a->size : 0} { __builtin_trap() /* STUB: not implemented */; }
 
     template <
         bool ThatC,
@@ -159,12 +157,10 @@ class atomic_grow_array : private Policy {
         bool ThisC = Const,
         typename = std::enable_if_t<!ThatC && ThisC>>
     explicit basic_iterator(basic_iterator<ThatC, ThatDown> that) noexcept
-        : array_{that.array_}, index_{that.index_} {}
+        : array_{that.array_}, index_{that.index_} { __builtin_trap() /* STUB: not implemented */; }
 
-    down& as_down() noexcept { return static_cast<down&>(*this); }
-    down const& as_down() const noexcept {
-      return static_cast<down const&>(*this);
-    }
+    down& as_down() noexcept { __builtin_trap() /* STUB: not implemented */; }
+    down const& as_down() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
    public:
     using iterator_category = std::random_access_iterator_tag;
@@ -175,43 +171,21 @@ class atomic_grow_array : private Policy {
 
     basic_iterator() = default; // produces an invalid iterator
 
-    down& operator++() noexcept { return ++index_, as_down(); }
-    down operator++(int) noexcept { return down{array_, index_++}; }
-    down& operator+=(difference_type const n) noexcept {
-      return index_ += n, as_down();
-    }
-    down operator+(difference_type const n) noexcept {
-      return down{as_down()} += n;
-    }
-    down& operator-=(difference_type const n) noexcept {
-      return index_ -= n, as_down();
-    }
-    down operator-(difference_type const n) noexcept {
-      return down{as_down()} -= n;
-    }
-    friend difference_type operator-(down const lhs, down const rhs) noexcept {
-      return lhs.index_ - rhs.index_;
-    }
-    friend bool operator==(down const lhs, down const rhs) noexcept {
-      return lhs.index_ == rhs.index_;
-    }
-    friend bool operator!=(down const lhs, down const rhs) noexcept {
-      return lhs.index_ != rhs.index_;
-    }
-    friend bool operator<(down const lhs, down const rhs) noexcept {
-      return lhs.index < rhs.index_;
-    }
-    friend bool operator<=(down const lhs, down const rhs) noexcept {
-      return lhs.index <= rhs.index_;
-    }
-    friend bool operator>(down const lhs, down const rhs) noexcept {
-      return lhs.index > rhs.index_;
-    }
-    friend bool operator>=(down const lhs, down const rhs) noexcept {
-      return lhs.index >= rhs.index_;
-    }
-    reference operator*() noexcept { return *array_->list[index_]; }
-    reference operator[](difference_type const n) { return *(*this + n); }
+    down& operator++() noexcept { __builtin_trap() /* STUB: not implemented */; }
+    down operator++(int) noexcept { __builtin_trap() /* STUB: not implemented */; }
+    down& operator+=(difference_type const n) noexcept { __builtin_trap() /* STUB: not implemented */; }
+    down operator+(difference_type const n) noexcept { __builtin_trap() /* STUB: not implemented */; }
+    down& operator-=(difference_type const n) noexcept { __builtin_trap() /* STUB: not implemented */; }
+    down operator-(difference_type const n) noexcept { __builtin_trap() /* STUB: not implemented */; }
+    friend difference_type operator-(down const lhs, down const rhs) noexcept { __builtin_trap() /* STUB: not implemented */; }
+    friend bool operator==(down const lhs, down const rhs) noexcept { __builtin_trap() /* STUB: not implemented */; }
+    friend bool operator!=(down const lhs, down const rhs) noexcept { __builtin_trap() /* STUB: not implemented */; }
+    friend bool operator<(down const lhs, down const rhs) noexcept { __builtin_trap() /* STUB: not implemented */; }
+    friend bool operator<=(down const lhs, down const rhs) noexcept { __builtin_trap() /* STUB: not implemented */; }
+    friend bool operator>(down const lhs, down const rhs) noexcept { __builtin_trap() /* STUB: not implemented */; }
+    friend bool operator>=(down const lhs, down const rhs) noexcept { __builtin_trap() /* STUB: not implemented */; }
+    reference operator*() noexcept { __builtin_trap() /* STUB: not implemented */; }
+    reference operator[](difference_type const n) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   template <bool Const>
@@ -226,14 +200,14 @@ class atomic_grow_array : private Policy {
 
     array const* array_{};
 
-    explicit basic_view(array const* arr) noexcept : array_{arr} {}
+    explicit basic_view(array const* arr) noexcept : array_{arr} { __builtin_trap() /* STUB: not implemented */; }
 
     template <
         bool ThatC,
         bool ThisC = Const,
         typename = std::enable_if_t<!ThatC && ThisC>>
     explicit basic_view(basic_view<ThatC> that) noexcept
-        : array_{that.array_} {}
+        : array_{that.array_} { __builtin_trap() /* STUB: not implemented */; }
 
    public:
     using value_type = typename atomic_grow_array::value_type;
@@ -247,52 +221,34 @@ class atomic_grow_array : private Policy {
 
     basic_view() = default; // produces an invalid view
 
-    iterator begin() noexcept { return iterator{array_, 0}; }
-    const_iterator begin() const noexcept { return iterator{array_, 0}; }
-    const_iterator cbegin() const noexcept { return iterator{array_, 0}; }
-    iterator end() noexcept { return iterator{array_, end_tag{}}; }
-    const_iterator end() const noexcept { return iterator{array_, end_tag{}}; }
-    const_iterator cend() const noexcept { return iterator{array_, end_tag{}}; }
+    iterator begin() noexcept { __builtin_trap() /* STUB: not implemented */; }
+    const_iterator begin() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+    const_iterator cbegin() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+    iterator end() noexcept { __builtin_trap() /* STUB: not implemented */; }
+    const_iterator end() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+    const_iterator cend() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    size_type size() const noexcept { return array_ ? array_->size : 0; }
-    bool empty() const noexcept { return !size(); }
+    size_type size() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+    bool empty() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    reference operator[](size_type index) noexcept {
-      return *array_->list[index];
-    }
-    const_reference operator[](size_type index) const noexcept {
-      return *array_->list[index];
-    }
+    reference operator[](size_type index) noexcept { __builtin_trap() /* STUB: not implemented */; }
+    const_reference operator[](size_type index) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    span<pointer const> as_ptr_span() noexcept {
-      using type = span<pointer const>;
-      return array_ ? type{array_->list, array_->size} : type{};
-    }
-    span<const_pointer const> as_ptr_span() const noexcept {
-      using type = span<const_pointer const>;
-      return array_ ? type{array_->list, array_->size} : type{};
-    }
+    span<pointer const> as_ptr_span() noexcept { __builtin_trap() /* STUB: not implemented */; }
+    span<const_pointer const> as_ptr_span() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    span<pointer const> as_ptr_span(size_type const sz) noexcept {
-      auto ptrs = as_ptr_span();
-      return ptrs.subspan(0, std::min(ptrs.size(), sz));
-    }
-    span<const_pointer const> as_ptr_span(size_type const sz) const noexcept {
-      auto ptrs = as_ptr_span();
-      return ptrs.subspan(0, std::min(ptrs.size(), sz));
-    }
+    span<pointer const> as_ptr_span(size_type const sz) noexcept { __builtin_trap() /* STUB: not implemented */; }
+    span<const_pointer const> as_ptr_span(size_type const sz) const noexcept { __builtin_trap() /* STUB: not implemented */; }
   };
 
  public:
   atomic_grow_array() = default;
   explicit atomic_grow_array(Policy const& policy_) //
       noexcept(noexcept(Policy{policy_}))
-      : Policy{policy_} {}
-  ~atomic_grow_array() { reset(); }
+      : Policy{policy_} { __builtin_trap() /* STUB: not implemented */; }
+  ~atomic_grow_array() { __builtin_trap() /* STUB: not implemented */; }
 
-  Policy const& policy() const noexcept {
-    return static_cast<Policy const&>(*this);
-  }
+  Policy const& policy() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// size
   ///
@@ -306,12 +262,12 @@ class atomic_grow_array : private Policy {
   ///   for (size_t i = 0; i < array.size(); ++i) {
   ///     do_something_with(array[i]);
   ///   }
-  size_t size() const noexcept { return size_.load(mo_acquire); }
+  size_t size() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// empty
   ///
   /// Equivalent to size() == 0.
-  bool empty() const noexcept { return size() == 0; }
+  bool empty() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// operator[]
   ///
@@ -335,11 +291,7 @@ class atomic_grow_array : private Policy {
   /// Indexed access during element construction is forbidden but undiagnosed.
   /// One likely scenario is stack overflow; another is memory exhaustion.
   FOLLY_ALWAYS_INLINE value_type& operator[](size_type const index) //
-      noexcept(is_nothrow_grow_v) {
-    auto const x = index < size_.load(mo_acquire);
-    auto const p = FOLLY_LIKELY(x) ? array_.load(mo_acquire) : at_slow(index);
-    return *p->list[index];
-  }
+      noexcept(is_nothrow_grow_v) { __builtin_trap() /* STUB: not implemented */; }
 
   /// iterator
   ///
@@ -393,7 +345,7 @@ class atomic_grow_array : private Policy {
     using base::operator*;
     using base::operator[];
 
-    /* implicit */ const_iterator(iterator that) noexcept : base{that} {}
+    /* implicit */ const_iterator(iterator that) noexcept : base{that} { __builtin_trap() /* STUB: not implemented */; }
   };
 
   /// view
@@ -455,7 +407,7 @@ class atomic_grow_array : private Policy {
     using base::size;
     using base::operator[];
 
-    /* implicit */ const_view(view that) noexcept : base{that} {}
+    /* implicit */ const_view(view that) noexcept : base{that} { __builtin_trap() /* STUB: not implemented */; }
   };
 
   /// as_view
@@ -478,22 +430,16 @@ class atomic_grow_array : private Policy {
   ///     (array.begin() == array.end()) == (array.begin() == array.end())
   /// * May be more performant than repeatedly indexing with operator[] up until
   ///   size(), even when size() is gotten once and then cached.
-  view as_view() noexcept { return view{array_.load(mo_acquire)}; }
-  const_view as_view() const noexcept { return view{array_.load(mo_acquire)}; }
+  view as_view() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  const_view as_view() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// as_ptr_span
   ///
   /// Convenience wrapper for view::as_ptr_span.
-  pointer_span as_ptr_span() noexcept { return as_view().as_ptr_span(); }
-  const_pointer_span as_ptr_span() const noexcept {
-    return as_view().as_ptr_span();
-  }
-  pointer_span as_ptr_span(size_type const sz) noexcept {
-    return as_view().as_ptr_span(sz);
-  }
-  const_pointer_span as_ptr_span(size_type const sz) const noexcept {
-    return as_view().as_ptr_span(sz);
-  }
+  pointer_span as_ptr_span() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  const_pointer_span as_ptr_span() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  pointer_span as_ptr_span(size_type const sz) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  const_pointer_span as_ptr_span(size_type const sz) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   static constexpr auto mo_acquire = std::memory_order_acquire;
@@ -512,121 +458,17 @@ class atomic_grow_array : private Policy {
   };
 
   FOLLY_NOINLINE array* at_slow(size_type const index) //
-      noexcept(is_nothrow_grow_v) {
-    //  uses optimistic concurrency in order to avoid the space cost of any
-    //  embedded mutex or the possible contention or deadlock from any global
-    //  mutex or global mutex slab
-    //
-    //  deadlock from a global mutex or global mutex slab may occur if the
-    //  value_type type constructor may also access the global mutex or global
-    //  mutex slab, whether directly or indirectly
-    array* p = array_.load(mo_acquire);
-    array* q = nullptr;
-    size_type const size = policy().grow(p ? p->size : 0, index);
-    assert(index < size);
-    do {
-      if (p && index < p->size) {
-        return p;
-      }
-      //  the race begins here
-      q = new_array(size, p);
-      if (!q) {
-        //  the race is lost early
-        continue;
-      }
-      //  this c/x only need success-release/failure-acquire, but c++
-      //  implementations have trouble with that; so, success-acq-rel
-      //  see: folly::atomic_compare_exchange_strong_explicit
-      if (array_.compare_exchange_strong(p, q, mo_acq_rel, mo_acquire)) {
-        //  the race is won
-        size_.store(size, mo_release);
-        return q;
-      }
-      //  the race is lost
-      del_array(q);
-    } while (1);
-  }
+      noexcept(is_nothrow_grow_v) { __builtin_trap() /* STUB: not implemented */; }
 
-  static constexpr size_type array_align() {
-    return folly::constexpr_max(folly::max_align_v, alignof(value_type));
-  }
-  static size_type array_size(size_type const size, size_type const base) {
-    constexpr auto a = array_align();
-    return //
-        folly::constexpr_ceil(sizeof(array) + size * sizeof(value_type*), a) +
-        folly::constexpr_ceil((size - base) * sizeof(value_type), a);
-  }
-  static value_type* array_slab(array* const curr) {
-    return reinterpret_cast<value_type*>(folly::constexpr_ceil(
-        reinterpret_cast<uintptr_t>(&curr->list[curr->size]),
-        static_cast<uintptr_t>(array_align())));
-  }
+  static constexpr size_type array_align() { return {}; }
+  static size_type array_size(size_type const size, size_type const base) { __builtin_trap() /* STUB: not implemented */; }
+  static value_type* array_slab(array* const curr) { __builtin_trap() /* STUB: not implemented */; }
 
-  array* new_array(size_type const size, array*& next) {
-    auto const base = next ? next->size : 0;
-    assert(size > base);
-    array* curr = static_cast<array*>(
-        operator_new(array_size(size, base), std::align_val_t{array_align()}));
-    auto rollback =
-        folly::makeGuard(std::bind(&atomic_grow_array::del_array, this, curr));
-    curr->size = size;
-    curr->next = next;
-    auto const slab = array_slab(curr);
-    //  copy pointers to all pre-existing elements; cannot throw
-    for (size_type i = 0; i < base; ++i) {
-      curr->list[i] = next->list[i];
-    }
-    //  zero-initialize to new elements; cannot throw
-    for (size_type i = base; i < size; ++i) {
-      curr->list[i] = nullptr;
-    }
-    //  initialize new elements and the pointers to them; may throw
-    for (size_type i = base; i < size; ++i) {
-      //  detect race losses early
-      //  just need release, but acquire for consistency with c/x in at_slow
-      if (auto const p = array_.load(std::memory_order_acquire); p != next) {
-        next = p;
-        return nullptr;
-      }
-      //  no race loss yet
-      curr->list[i] = ::new (&slab[i - base]) value_type(policy().make());
-    }
-    rollback.dismiss();
-    return curr;
-  }
+  array* new_array(size_type const size, array*& next) { __builtin_trap() /* STUB: not implemented */; }
 
-  void del_array(array* const curr) {
-    assert(curr);
-    auto size = curr->size;
-    auto const next = curr->next;
-    auto const base = next ? next->size : 0;
-    assert(size > base);
-    //  skip past zero-initialized pointers at the end since their corresponding
-    //  elements were never created - this situation arises when initialization
-    //  of an element fails within new_array and the rollback calls del_array
-    while (size > base && !curr->list[size - 1]) {
-      --size;
-    }
-    //  destroy elements owned by this array only, and not elements owned by any
-    //  other arrays - those elements will be destroyed by del_array calls on
-    //  their owning arrays
-    for (size_type i = 0; i < size - base; ++i) {
-      curr->list[size - 1 - i]->~value_type();
-    }
-    operator_delete(
-        static_cast<void*>(curr),
-        array_size(curr->size, base),
-        std::align_val_t{array_align()});
-  }
+  void del_array(array* const curr) { __builtin_trap() /* STUB: not implemented */; }
 
-  void reset() {
-    auto curr = array_.load(mo_acquire);
-    while (curr) {
-      auto const next = curr->next;
-      del_array(curr);
-      curr = next;
-    }
-  }
+  void reset() { __builtin_trap() /* STUB: not implemented */; }
 
   typename Policy::template atom<size_type> size_{0};
   typename Policy::template atom<array*> array_{nullptr};

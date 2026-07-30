@@ -18,22 +18,8 @@
 
 namespace folly {
 
-const SocketAddress& AsyncSocketTransport::anyAddress() {
-  static const folly::Indestructible<SocketAddress> anyAddress =
-      SocketAddress("0.0.0.0", 0);
-  return anyAddress;
-}
+const SocketAddress& AsyncSocketTransport::anyAddress() { __builtin_trap() /* STUB: not implemented */; }
 
-int AsyncSocketTransport::getNapiId() const {
-#if defined(__linux__)
-  int id = -1;
-  socklen_t len = sizeof(id);
-  auto ret = ::getsockopt(
-      getNetworkSocket().toFd(), SOL_SOCKET, SO_INCOMING_NAPI_ID, &id, &len);
-  return ret < 0 || id < 1 ? -1 : id;
-#else
-  return -1;
-#endif
-}
+int AsyncSocketTransport::getNapiId() const { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

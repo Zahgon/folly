@@ -48,19 +48,10 @@ class ChannelProcessorImpl {
                 -> folly::coro::Task<bool> {
               // Do nothing
               co_return true;
-            })) {}
+            })) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename ReceiverType, typename OnUpdateFunc>
-  void addChannel(KeyType key, ReceiverType receiver, OnUpdateFunc onUpdate) {
-    using InputValueType = typename ReceiverType::ValueType;
-    channels_.removeReceiver(key);
-    channels_.addNewReceiver(
-        std::move(key),
-        transform(
-            std::move(receiver),
-            Transformer<InputValueType, OnUpdateFunc>(
-                implState_, std::move(onUpdate))));
-  }
+  void addChannel(KeyType key, ReceiverType receiver, OnUpdateFunc onUpdate) { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       typename InitializeArg,
@@ -70,14 +61,7 @@ class ChannelProcessorImpl {
       KeyType key,
       InitializeArg initializeArg,
       InitializeFunc initialize,
-      OnUpdateFunc onUpdate) {
-    addResumableChannelWithState(
-        std::move(key),
-        std::move(initializeArg),
-        std::move(initialize),
-        std::move(onUpdate),
-        NoChannelState());
-  }
+      OnUpdateFunc onUpdate) { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       typename InitializeArg,
@@ -89,30 +73,9 @@ class ChannelProcessorImpl {
       InitializeArg initializeArg,
       InitializeFunc initialize,
       OnUpdateFunc onUpdate,
-      ChannelState channelState) {
-    using ReceiverType = typename decltype(initialize(
-        std::move(initializeArg), channelState))::StorageType;
-    using InputValueType = typename ReceiverType::ValueType;
-    channels_.removeReceiver(key);
-    channels_.addNewReceiver(
-        std::move(key),
-        resumableTransform(
-            std::move(initializeArg),
-            ResumableTransformer<
-                InitializeArg,
-                InputValueType,
-                InitializeFunc,
-                OnUpdateFunc,
-                ChannelState>(
-                implState_,
-                std::move(initialize),
-                std::move(onUpdate),
-                std::move(channelState))));
-  }
+      ChannelState channelState) { __builtin_trap() /* STUB: not implemented */; }
 
-  void removeChannel(const KeyType& keyType) {
-    channels_.removeReceiver(keyType);
-  }
+  void removeChannel(const KeyType& keyType) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   struct NoChannelState {};
@@ -120,15 +83,7 @@ class ChannelProcessorImpl {
   template <
       typename Function,
       typename ReturnType = typename invoke_result_t<Function>::StorageType>
-  static folly::coro::Task<ReturnType> catchNonCoroException(Function func) {
-    auto result = folly::makeTryWith(std::move(func));
-    if (result.hasException()) {
-      return folly::coro::makeErrorTask<ReturnType>(
-          std::move(result.exception()));
-    } else {
-      return std::move(result.value());
-    }
-  }
+  static folly::coro::Task<ReturnType> catchNonCoroException(Function func) { __builtin_trap() /* STUB: not implemented */; }
 
   struct ImplState : public IntrusivePtrBase<ImplState> {
     ImplState(
@@ -136,7 +91,7 @@ class ChannelProcessorImpl {
             _executors,
         std::shared_ptr<folly::channels::RateLimiter> _rateLimiter)
         : executors(std::move(_executors)),
-          rateLimiter(std::move(_rateLimiter)) {}
+          rateLimiter(std::move(_rateLimiter)) { __builtin_trap() /* STUB: not implemented */; }
 
     std::vector<folly::Executor::KeepAlive<folly::SequencedExecutor>> executors;
     std::shared_ptr<folly::channels::RateLimiter> rateLimiter;
@@ -147,32 +102,14 @@ class ChannelProcessorImpl {
    public:
     Transformer(intrusive_ptr<ImplState> implState, OnUpdateFunc onUpdate)
         : std::tuple<OnUpdateFunc>(std::move(onUpdate)),
-          implState_(std::move(implState)) {}
+          implState_(std::move(implState)) { __builtin_trap() /* STUB: not implemented */; }
 
-    folly::Executor::KeepAlive<folly::SequencedExecutor> getExecutor() {
-      return implState_->executors
-          [std::hash<decltype(this)>()(this) % implState_->executors.size()];
-    }
+    folly::Executor::KeepAlive<folly::SequencedExecutor> getExecutor() { __builtin_trap() /* STUB: not implemented */; }
 
-    std::shared_ptr<folly::channels::RateLimiter> getRateLimiter() {
-      return implState_->rateLimiter;
-    }
+    std::shared_ptr<folly::channels::RateLimiter> getRateLimiter() { __builtin_trap() /* STUB: not implemented */; }
 
     folly::coro::AsyncGenerator<Unit&&> transformValue(
-        Try<InputValueType> value) {
-      auto result = co_await folly::coro::co_awaitTry(catchNonCoroException(
-          [&] { return std::get<OnUpdateFunc>(*this)(std::move(value)); }));
-      if (result.template hasException<folly::OperationCancelled>() ||
-          result.template hasException<OnClosedException>()) {
-        co_yield folly::coro::co_error(OnClosedException());
-      } else if (result.hasException()) {
-        LOG(FATAL) << fmt::format(
-            "Encountered exception from callback when consuming channel of "
-            "type {}: {}",
-            typeid(InputValueType).name(),
-            result.exception().what());
-      }
-    }
+        Try<InputValueType> value) { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     intrusive_ptr<ImplState> implState_;
@@ -196,81 +133,23 @@ class ChannelProcessorImpl {
               std::move(initialize),
               std::move(onUpdate),
               std::move(channelState)),
-          implState_(std::move(implState)) {}
+          implState_(std::move(implState)) { __builtin_trap() /* STUB: not implemented */; }
 
-    folly::Executor::KeepAlive<folly::SequencedExecutor> getExecutor() {
-      return implState_->executors
-          [std::hash<decltype(this)>()(this) % implState_->executors.size()];
-    }
+    folly::Executor::KeepAlive<folly::SequencedExecutor> getExecutor() { __builtin_trap() /* STUB: not implemented */; }
 
-    std::shared_ptr<folly::channels::RateLimiter> getRateLimiter() {
-      return implState_->rateLimiter;
-    }
+    std::shared_ptr<folly::channels::RateLimiter> getRateLimiter() { __builtin_trap() /* STUB: not implemented */; }
 
     folly::coro::Task<std::pair<std::vector<Unit>, Receiver<InputValueType>>>
-    initializeTransform(InitializeArg initializeArg) {
-      auto result = co_await folly::coro::co_awaitTry(
-          initialize(std::move(initializeArg)));
-      if (result.template hasException<folly::OperationCancelled>() ||
-          result.template hasException<OnClosedException>()) {
-        co_yield folly::coro::co_error(OnClosedException());
-      } else if (result.hasException()) {
-        LOG(FATAL) << fmt::format(
-            "Encountered exception from callback when consuming channel of "
-            "type {}: {}",
-            typeid(InputValueType).name(),
-            result.exception().what());
-      }
-      co_return std::make_pair(std::vector<Unit>(), std::move(result.value()));
-    }
+    initializeTransform(InitializeArg initializeArg) { __builtin_trap() /* STUB: not implemented */; }
 
     folly::coro::AsyncGenerator<Unit&&> transformValue(
-        Try<InputValueType> value) {
-      auto result =
-          co_await folly::coro::co_awaitTry(onUpdate(std::move(value)));
-      if (result
-              .template hasException<ReinitializeException<InitializeArg>>()) {
-        co_yield folly::coro::co_error(std::move(result.exception()));
-      } else if (
-          result.template hasException<folly::OperationCancelled>() ||
-          result.template hasException<OnClosedException>()) {
-        co_yield folly::coro::co_error(OnClosedException());
-      } else if (result.hasException()) {
-        LOG(FATAL) << fmt::format(
-            "Encountered exception from callback when consuming channel of "
-            "type {}: {}",
-            typeid(InputValueType).name(),
-            result.exception().what());
-      }
-    }
+        Try<InputValueType> value) { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     folly::coro::Task<Receiver<InputValueType>> initialize(
-        InitializeArg initializeArg) {
-      if constexpr (std::is_same_v<ChannelState, NoChannelState>) {
-        co_return co_await catchNonCoroException([&] {
-          return std::get<InitializeFunc>(*this)(std::move(initializeArg));
-        });
-      } else {
-        co_return co_await catchNonCoroException([&] {
-          return std::get<InitializeFunc>(*this)(
-              std::move(initializeArg), std::get<ChannelState>(*this));
-        });
-      }
-    }
+        InitializeArg initializeArg) { __builtin_trap() /* STUB: not implemented */; }
 
-    folly::coro::Task<void> onUpdate(Try<InputValueType> value) {
-      if constexpr (std::is_same_v<ChannelState, NoChannelState>) {
-        co_await catchNonCoroException([&] {
-          return std::get<OnUpdateFunc>(*this)(std::move(value));
-        });
-      } else {
-        co_await catchNonCoroException([&] {
-          return std::get<OnUpdateFunc>(*this)(
-              std::move(value), std::get<ChannelState>(*this));
-        });
-      }
-    }
+    folly::coro::Task<void> onUpdate(Try<InputValueType> value) { __builtin_trap() /* STUB: not implemented */; }
 
     intrusive_ptr<ImplState> implState_;
   };
@@ -284,19 +163,15 @@ class ChannelProcessorImpl {
 template <typename KeyType>
 ChannelProcessor<KeyType>::ChannelProcessor(
     std::unique_ptr<detail::ChannelProcessorImpl<KeyType>> impl)
-    : impl_(std::move(impl)) {}
+    : impl_(std::move(impl)) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename KeyType>
-ChannelProcessor<KeyType>::operator bool() const {
-  return impl_ != nullptr;
-}
+ChannelProcessor<KeyType>::operator bool() const { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename KeyType>
 template <typename ReceiverType, typename OnUpdateFunc>
 void ChannelProcessor<KeyType>::addChannel(
-    KeyType key, ReceiverType receiver, OnUpdateFunc onUpdate) {
-  impl_->addChannel(std::move(key), std::move(receiver), std::move(onUpdate));
-}
+    KeyType key, ReceiverType receiver, OnUpdateFunc onUpdate) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename KeyType>
 template <
@@ -307,13 +182,7 @@ void ChannelProcessor<KeyType>::addResumableChannel(
     KeyType key,
     InitializeArg initializeArg,
     InitializeFunc initialize,
-    OnUpdateFunc onUpdate) {
-  impl_->addResumableChannel(
-      std::move(key),
-      std::move(initializeArg),
-      std::move(initialize),
-      std::move(onUpdate));
-}
+    OnUpdateFunc onUpdate) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename KeyType>
 template <
@@ -326,53 +195,23 @@ void ChannelProcessor<KeyType>::addResumableChannelWithState(
     InitializeArg initializeArg,
     InitializeFunc initialize,
     OnUpdateFunc onUpdate,
-    ChannelState channelState) {
-  impl_->addResumableChannelWithState(
-      std::move(key),
-      std::move(initializeArg),
-      std::move(initialize),
-      std::move(onUpdate),
-      std::move(channelState));
-}
+    ChannelState channelState) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename KeyType>
-void ChannelProcessor<KeyType>::removeChannel(const KeyType& keyType) {
-  impl_->removeChannel(keyType);
-}
+void ChannelProcessor<KeyType>::removeChannel(const KeyType& keyType) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename KeyType>
-void ChannelProcessor<KeyType>::close() && {
-  impl_.reset();
-}
+void ChannelProcessor<KeyType>::close() && { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename KeyType>
 ChannelProcessor<KeyType> createChannelProcessor(
     std::vector<folly::Executor::KeepAlive<folly::SequencedExecutor>> executors,
-    std::shared_ptr<RateLimiter> rateLimiter) {
-  CHECK_GT(executors.size(), 0);
-  auto [mergeChannelReceiver, mergeChannel] =
-      createMergeChannel<KeyType, Unit>(executors[0]);
-  return ChannelProcessor<KeyType>(
-      std::make_unique<detail::ChannelProcessorImpl<KeyType>>(
-          std::move(executors),
-          std::move(rateLimiter),
-          std::move(mergeChannel),
-          std::move(mergeChannelReceiver)));
-}
+    std::shared_ptr<RateLimiter> rateLimiter) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename KeyType>
 ChannelProcessor<KeyType> createChannelProcessor(
     folly::Executor::KeepAlive<> executor,
     std::shared_ptr<RateLimiter> rateLimiter,
-    size_t numSequencedExecutors) {
-  CHECK_GT(numSequencedExecutors, 0);
-  auto executors =
-      std::vector<folly::Executor::KeepAlive<folly::SequencedExecutor>>();
-  for (size_t i = 0; i < numSequencedExecutors; i++) {
-    executors.push_back(folly::SerialExecutor::create(executor));
-  }
-  return createChannelProcessor<KeyType>(
-      std::move(executors), std::move(rateLimiter));
-}
+    size_t numSequencedExecutors) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace channels
 } // namespace folly

@@ -64,7 +64,7 @@ class TryBase {
   /*
    * Construct an empty Try
    */
-  TryBase() noexcept : contains_(Contains::NOTHING) {}
+  TryBase() noexcept : contains_(Contains::NOTHING) { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Construct a Try with a value by copy
@@ -73,7 +73,7 @@ class TryBase {
    */
   explicit TryBase(const T& v) noexcept(
       std::is_nothrow_copy_constructible<T>::value)
-      : contains_(Contains::VALUE), value_(v) {}
+      : contains_(Contains::VALUE), value_(v) { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Construct a Try with a value by move
@@ -81,12 +81,12 @@ class TryBase {
    * @param v The value to move in
    */
   explicit TryBase(T&& v) noexcept(std::is_nothrow_move_constructible<T>::value)
-      : contains_(Contains::VALUE), value_(std::move(v)) {}
+      : contains_(Contains::VALUE), value_(std::move(v)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename... Args>
   explicit TryBase(std::in_place_t, Args&&... args) noexcept(
       std::is_nothrow_constructible<T, Args&&...>::value)
-      : contains_(Contains::VALUE), value_(static_cast<Args&&>(args)...) {}
+      : contains_(Contains::VALUE), value_(static_cast<Args&&>(args)...) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Implicit conversion from Try<void> to Try<Unit>
   template <class T2 = T>
@@ -100,7 +100,7 @@ class TryBase {
    * @param e The exception_wrapper
    */
   explicit TryBase(exception_wrapper e) noexcept
-      : contains_(Contains::EXCEPTION), e_(std::move(e)) {}
+      : contains_(Contains::EXCEPTION), e_(std::move(e)) { __builtin_trap() /* STUB: not implemented */; }
 
   ~TryBase();
 
@@ -249,14 +249,14 @@ class Try
    *
    * @returns rvalue reference to the contained value
    */
-  T&& operator*() && { return std::move(value()); }
+  T&& operator*() && { __builtin_trap() /* STUB: not implemented */; }
   /*
    * Const rvalue dereference operator.  If the Try contains an exception it
    * will be rethrown.
    *
    * @returns rvalue reference to the contained value
    */
-  const T&& operator*() const&& { return std::move(value()); }
+  const T&& operator*() const&& { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Const arrow operator.
@@ -277,57 +277,31 @@ class Try
   /*
    * @returns True if the Try contains a value, false otherwise
    */
-  bool hasValue() const noexcept { return this->contains_ == Contains::VALUE; }
+  bool hasValue() const noexcept { __builtin_trap() /* STUB: not implemented */; }
   /*
    * @returns True if the Try contains an exception, false otherwise
    */
-  bool hasException() const noexcept {
-    return this->contains_ == Contains::EXCEPTION;
-  }
+  bool hasException() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * @returns True if the Try contains an exception of type Ex, false otherwise
    */
   template <class Ex>
-  bool hasException() const noexcept {
-    return hasException() && this->e_.template is_compatible_with<Ex>();
-  }
+  bool hasException() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  exception_wrapper& exception() & {
-    if (!hasException()) {
-      throw_exception<TryException>("Try does not contain an exception");
-    }
-    return this->e_;
-  }
+  exception_wrapper& exception() & { __builtin_trap() /* STUB: not implemented */; }
 
-  exception_wrapper&& exception() && {
-    if (!hasException()) {
-      throw_exception<TryException>("Try does not contain an exception");
-    }
-    return std::move(this->e_);
-  }
+  exception_wrapper&& exception() && { __builtin_trap() /* STUB: not implemented */; }
 
-  const exception_wrapper& exception() const& {
-    if (!hasException()) {
-      throw_exception<TryException>("Try does not contain an exception");
-    }
-    return this->e_;
-  }
+  const exception_wrapper& exception() const& { __builtin_trap() /* STUB: not implemented */; }
 
-  const exception_wrapper&& exception() const&& {
-    if (!hasException()) {
-      throw_exception<TryException>("Try does not contain an exception");
-    }
-    return std::move(this->e_);
-  }
+  const exception_wrapper&& exception() const&& { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * @returns a pointer to the `std::exception` held by `*this`, if one is held;
    *          otherwise, returns `nullptr`.
    */
-  std::exception const* tryGetExceptionObject() const noexcept {
-    return hasException() ? this->e_.get_exception() : nullptr;
-  }
+  std::exception const* tryGetExceptionObject() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * @returns a pointer to the `Ex` held by `*this`, if it holds an object whose
@@ -335,9 +309,7 @@ class Try
    *          returns `nullptr`.
    */
   template <class Ex>
-  Ex const* tryGetExceptionObject() const noexcept {
-    return hasException() ? this->e_.template get_exception<Ex>() : nullptr;
-  }
+  Ex const* tryGetExceptionObject() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * If the Try contains an exception and it is of type Ex, execute func(Ex)
@@ -347,19 +319,9 @@ class Try
    * @returns True if the Try held an Ex and func was executed, false otherwise
    */
   template <class Ex, class F>
-  bool withException(F func) {
-    if (!hasException()) {
-      return false;
-    }
-    return this->e_.template with_exception<Ex>(std::move(func));
-  }
+  bool withException(F func) { __builtin_trap() /* STUB: not implemented */; }
   template <class Ex, class F>
-  bool withException(F func) const {
-    if (!hasException()) {
-      return false;
-    }
-    return this->e_.template with_exception<Ex>(std::move(func));
-  }
+  bool withException(F func) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * If the Try contains an exception and it is of type compatible with Ex as
@@ -370,29 +332,15 @@ class Try
    * @returns True if the Try held an Ex and func was executed, false otherwise
    */
   template <class F>
-  bool withException(F func) {
-    if (!hasException()) {
-      return false;
-    }
-    return this->e_.with_exception(std::move(func));
-  }
+  bool withException(F func) { __builtin_trap() /* STUB: not implemented */; }
   template <class F>
-  bool withException(F func) const {
-    if (!hasException()) {
-      return false;
-    }
-    return this->e_.with_exception(std::move(func));
-  }
+  bool withException(F func) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <bool isTry, typename R>
-  typename std::enable_if<isTry, R>::type get() {
-    return std::forward<R>(*this);
-  }
+  typename std::enable_if<isTry, R>::type get() { __builtin_trap() /* STUB: not implemented */; }
 
   template <bool isTry, typename R>
-  typename std::enable_if<!isTry, R>::type get() {
-    return std::forward<R>(value());
-  }
+  typename std::enable_if<!isTry, R>::type get() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /*
@@ -408,7 +356,7 @@ class Try<void> {
   using element_type = void;
 
   // Construct a Try holding a successful and void result
-  Try() noexcept : hasValue_(true) {}
+  Try() noexcept : hasValue_(true) { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Construct a Try with an exception_wrapper
@@ -416,7 +364,7 @@ class Try<void> {
    * @param e The exception_wrapper
    */
   explicit Try(exception_wrapper e) noexcept
-      : hasValue_(false), e_(std::move(e)) {}
+      : hasValue_(false), e_(std::move(e)) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Implicit conversion from Try<Unit> to Try<void>
   /* implicit */ inline Try(const Try<Unit>& t) noexcept;
@@ -425,17 +373,9 @@ class Try<void> {
   inline Try& operator=(const Try<void>& t) noexcept;
 
   // Copy constructor
-  Try(const Try<void>& t) noexcept : hasValue_(t.hasValue_) {
-    if (t.hasException()) {
-      new (&e_) exception_wrapper(t.e_);
-    }
-  }
+  Try(const Try<void>& t) noexcept : hasValue_(t.hasValue_) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~Try() {
-    if (hasException()) {
-      e_.~exception_wrapper();
-    }
-  }
+  ~Try() { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * In-place construct a 'void' value into this Try object.
@@ -443,12 +383,7 @@ class Try<void> {
    * This has the effect of clearing any existing exception stored in the
    * Try object.
    */
-  void emplace() noexcept {
-    if (hasException()) {
-      e_.~exception_wrapper();
-      hasValue_ = true;
-    }
-  }
+  void emplace() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * In-place construct an exception in the Try object.
@@ -467,65 +402,41 @@ class Try<void> {
       std::is_nothrow_constructible<exception_wrapper, Args&&...>::value);
 
   // If the Try contains an exception, throws it
-  void value() const { throwIfFailed(); }
+  void value() const { __builtin_trap() /* STUB: not implemented */; }
   // Dereference operator. If the Try contains an exception, throws it
-  void operator*() const { return value(); }
+  void operator*() const { __builtin_trap() /* STUB: not implemented */; }
 
   // If the Try contains an exception, throws it
   inline void throwIfFailed() const;
   inline void throwUnlessValue() const;
 
   // @returns False if the Try contains an exception, true otherwise
-  bool hasValue() const noexcept { return hasValue_; }
+  bool hasValue() const noexcept { __builtin_trap() /* STUB: not implemented */; }
   // @returns True if the Try contains an exception, false otherwise
-  bool hasException() const noexcept { return !hasValue_; }
+  bool hasException() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // @returns True if the Try contains an exception of type Ex, false otherwise
   template <class Ex>
-  bool hasException() const noexcept {
-    return hasException() && e_.is_compatible_with<Ex>();
-  }
+  bool hasException() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * @throws TryException if the Try doesn't contain an exception
    *
    * @returns mutable reference to the exception contained by this Try
    */
-  exception_wrapper& exception() & {
-    if (!hasException()) {
-      throw_exception<TryException>("Try does not contain an exception");
-    }
-    return e_;
-  }
+  exception_wrapper& exception() & { __builtin_trap() /* STUB: not implemented */; }
 
-  exception_wrapper&& exception() && {
-    if (!hasException()) {
-      throw_exception<TryException>("Try does not contain an exception");
-    }
-    return std::move(e_);
-  }
+  exception_wrapper&& exception() && { __builtin_trap() /* STUB: not implemented */; }
 
-  const exception_wrapper& exception() const& {
-    if (!hasException()) {
-      throw_exception<TryException>("Try does not contain an exception");
-    }
-    return e_;
-  }
+  const exception_wrapper& exception() const& { __builtin_trap() /* STUB: not implemented */; }
 
-  const exception_wrapper&& exception() const&& {
-    if (!hasException()) {
-      throw_exception<TryException>("Try does not contain an exception");
-    }
-    return std::move(e_);
-  }
+  const exception_wrapper&& exception() const&& { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * @returns a pointer to the `std::exception` held by `*this`, if one is held;
    *          otherwise, returns `nullptr`.
    */
-  std::exception const* tryGetExceptionObject() const noexcept {
-    return hasException() ? e_.get_exception() : nullptr;
-  }
+  std::exception const* tryGetExceptionObject() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * @returns a pointer to the `Ex` held by `*this`, if it holds an object whose
@@ -533,9 +444,7 @@ class Try<void> {
    *          returns `nullptr`.
    */
   template <class E>
-  E const* tryGetExceptionObject() const noexcept {
-    return hasException() ? e_.get_exception<E>() : nullptr;
-  }
+  E const* tryGetExceptionObject() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * If the Try contains an exception and it is of type Ex, execute func(Ex)
@@ -545,19 +454,9 @@ class Try<void> {
    * @returns True if the Try held an Ex and func was executed, false otherwise
    */
   template <class Ex, class F>
-  bool withException(F func) {
-    if (!hasException()) {
-      return false;
-    }
-    return e_.with_exception<Ex>(std::move(func));
-  }
+  bool withException(F func) { __builtin_trap() /* STUB: not implemented */; }
   template <class Ex, class F>
-  bool withException(F func) const {
-    if (!hasException()) {
-      return false;
-    }
-    return e_.with_exception<Ex>(std::move(func));
-  }
+  bool withException(F func) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * If the Try contains an exception and it is of type compatible with Ex as
@@ -568,24 +467,12 @@ class Try<void> {
    * @returns True if the Try held an Ex and func was executed, false otherwise
    */
   template <class F>
-  bool withException(F func) {
-    if (!hasException()) {
-      return false;
-    }
-    return e_.with_exception(std::move(func));
-  }
+  bool withException(F func) { __builtin_trap() /* STUB: not implemented */; }
   template <class F>
-  bool withException(F func) const {
-    if (!hasException()) {
-      return false;
-    }
-    return e_.with_exception(std::move(func));
-  }
+  bool withException(F func) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <bool, typename R>
-  R get() {
-    return std::forward<R>(*this);
-  }
+  R get() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   bool hasValue_;

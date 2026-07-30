@@ -75,17 +75,9 @@ class GlobalThreadPoolListImpl {
     // property
     std::vector<PoolInfo> poolsInfo_;
 
-    PoolInfo* FOLLY_NULLABLE getPool(void* threadPoolId) {
-      for (auto& elem : vector()) {
-        if (elem.addr == threadPoolId) {
-          return &elem;
-        }
-      }
+    PoolInfo* FOLLY_NULLABLE getPool(void* threadPoolId) { __builtin_trap() /* STUB: not implemented */; }
 
-      return nullptr;
-    }
-
-    std::vector<PoolInfo>& vector() { return poolsInfo_; }
+    std::vector<PoolInfo>& vector() { __builtin_trap() /* STUB: not implemented */; }
   };
 
   Pools pools_;
@@ -93,7 +85,7 @@ class GlobalThreadPoolListImpl {
 
 class GlobalThreadPoolList {
  public:
-  GlobalThreadPoolList() noexcept { debug = this; }
+  GlobalThreadPoolList() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   static GlobalThreadPoolList& instance();
 
@@ -122,120 +114,47 @@ class GlobalThreadPoolList {
 
 GlobalThreadPoolList* GlobalThreadPoolList::debug;
 
-GlobalThreadPoolList& GlobalThreadPoolList::instance() {
-  static folly::Indestructible<GlobalThreadPoolList> ret;
-  return *ret;
-}
+GlobalThreadPoolList& GlobalThreadPoolList::instance() { __builtin_trap() /* STUB: not implemented */; }
 
 void GlobalThreadPoolList::registerThreadPool(
-    ThreadPoolListHook* threadPoolId, std::string name) {
-  globalListImpl_.wlock()->registerThreadPool(threadPoolId, std::move(name));
-}
+    ThreadPoolListHook* threadPoolId, std::string name) { __builtin_trap() /* STUB: not implemented */; }
 
 void GlobalThreadPoolList::unregisterThreadPool(
-    ThreadPoolListHook* threadPoolId) {
-  globalListImpl_.wlock()->unregisterThreadPool(threadPoolId);
-}
+    ThreadPoolListHook* threadPoolId) { __builtin_trap() /* STUB: not implemented */; }
 
 void GlobalThreadPoolList::registerThreadPoolThread(
     ThreadPoolListHook* threadPoolId,
     std::thread::id threadId,
-    uint64_t osThreadId) {
-  DCHECK(!threadHook_);
-  threadHook_.reset(
-      std::make_unique<ThreadListHook>(threadPoolId, threadId, osThreadId));
-
-  globalListImpl_.wlock()->registerThreadPoolThread(
-      threadPoolId, threadId, osThreadId);
-}
+    uint64_t osThreadId) { __builtin_trap() /* STUB: not implemented */; }
 
 void GlobalThreadPoolList::unregisterThreadPoolThread(
-    ThreadPoolListHook* threadPoolId, std::thread::id threadId) {
-  (void)threadPoolId;
-  (void)threadId;
-  globalListImpl_.wlock()->unregisterThreadPoolThread(threadPoolId, threadId);
-}
+    ThreadPoolListHook* threadPoolId, std::thread::id threadId) { __builtin_trap() /* STUB: not implemented */; }
 
 void GlobalThreadPoolListImpl::registerThreadPool(
-    ThreadPoolListHook* threadPoolId, std::string name) {
-  PoolInfo info;
-  info.name = std::move(name);
-  info.addr = threadPoolId;
-  pools_.vector().push_back(std::move(info));
-}
+    ThreadPoolListHook* threadPoolId, std::string name) { __builtin_trap() /* STUB: not implemented */; }
 
 void GlobalThreadPoolListImpl::unregisterThreadPool(
-    ThreadPoolListHook* threadPoolId) {
-  auto& vector = pools_.vector();
-  vector.erase(
-      std::remove_if(
-          vector.begin(),
-          vector.end(),
-          [=](PoolInfo& i) { return i.addr == threadPoolId; }),
-      vector.end());
-}
+    ThreadPoolListHook* threadPoolId) { __builtin_trap() /* STUB: not implemented */; }
 
 void GlobalThreadPoolListImpl::registerThreadPoolThread(
     ThreadPoolListHook* threadPoolId,
     std::thread::id threadId,
-    uint64_t osThreadId) {
-  auto* pool = pools_.getPool(threadPoolId);
-  if (pool == nullptr) {
-    return;
-  }
-
-  auto& threads = pool->threads;
-  auto& osids = pool->osThreadIds;
-  threads.push_back(threadId);
-  osids.push_back(osThreadId);
-}
+    uint64_t osThreadId) { __builtin_trap() /* STUB: not implemented */; }
 
 void GlobalThreadPoolListImpl::unregisterThreadPoolThread(
-    ThreadPoolListHook* threadPoolId, std::thread::id threadId) {
-  auto* pool = pools_.getPool(threadPoolId);
-  if (pool == nullptr) {
-    return;
-  }
-
-  auto& threads = pool->threads;
-  auto& osids = pool->osThreadIds;
-  DCHECK_EQ(threads.size(), osids.size());
-  for (unsigned i = 0; i < threads.size(); ++i) {
-    if (threads[i] == threadId) {
-      threads.erase(threads.begin() + i);
-      osids.erase(osids.begin() + i);
-      break;
-    }
-  }
-}
+    ThreadPoolListHook* threadPoolId, std::thread::id threadId) { __builtin_trap() /* STUB: not implemented */; }
 
 ThreadListHook::ThreadListHook(
-    ThreadPoolListHook* poolId, std::thread::id threadId, uint64_t osThreadId) {
-  poolId_ = poolId;
-  threadId_ = threadId;
-  osThreadId_ = osThreadId;
-}
+    ThreadPoolListHook* poolId, std::thread::id threadId, uint64_t osThreadId) { __builtin_trap() /* STUB: not implemented */; }
 
-ThreadListHook::~ThreadListHook() {
-  GlobalThreadPoolList::instance().unregisterThreadPoolThread(
-      poolId_, threadId_);
-}
+ThreadListHook::~ThreadListHook() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace debugger_detail
 
-ThreadPoolListHook::ThreadPoolListHook(std::string name) {
-  debugger_detail::GlobalThreadPoolList::instance().registerThreadPool(
-      this, std::move(name));
-}
+ThreadPoolListHook::ThreadPoolListHook(std::string name) { __builtin_trap() /* STUB: not implemented */; }
 
-ThreadPoolListHook::~ThreadPoolListHook() {
-  debugger_detail::GlobalThreadPoolList::instance().unregisterThreadPool(this);
-}
+ThreadPoolListHook::~ThreadPoolListHook() { __builtin_trap() /* STUB: not implemented */; }
 
-void ThreadPoolListHook::registerThread() {
-  uint64_t ostid = folly::getOSThreadID();
-  debugger_detail::GlobalThreadPoolList::instance().registerThreadPoolThread(
-      this, std::this_thread::get_id(), ostid);
-}
+void ThreadPoolListHook::registerThread() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

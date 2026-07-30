@@ -27,16 +27,7 @@ namespace folly {
 namespace detail {
 
 template <typename Cond>
-void atomic_hash_spin_wait(Cond condition) {
-  constexpr size_t kPauseLimit = 10000;
-  for (size_t i = 0; condition(); ++i) {
-    if (i < kPauseLimit) {
-      folly::asm_volatile_pause();
-    } else {
-      std::this_thread::yield();
-    }
-  }
-}
+void atomic_hash_spin_wait(Cond condition) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 } // namespace folly

@@ -29,307 +29,114 @@ namespace detail {
 template <class T>
 TryBase<T>::TryBase(TryBase<T>&& t) noexcept(
     std::is_nothrow_move_constructible<T>::value)
-    : contains_(t.contains_) {
-  if (contains_ == Contains::VALUE) {
-    ::new (static_cast<void*>(std::addressof(value_))) T(std::move(t.value_));
-  } else if (contains_ == Contains::EXCEPTION) {
-    new (&e_) exception_wrapper(std::move(t.e_));
-  }
-}
+    : contains_(t.contains_) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
 TryBase<T>& TryBase<T>::operator=(TryBase<T>&& t) noexcept(
-    std::is_nothrow_move_constructible<T>::value) {
-  if (this == &t) {
-    return *this;
-  }
-
-  destroy();
-
-  if (t.contains_ == Contains::VALUE) {
-    ::new (static_cast<void*>(std::addressof(value_))) T(std::move(t.value_));
-  } else if (t.contains_ == Contains::EXCEPTION) {
-    new (&e_) exception_wrapper(std::move(t.e_));
-  }
-
-  contains_ = t.contains_;
-
-  return *this;
-}
+    std::is_nothrow_move_constructible<T>::value) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
 TryBase<T>::TryBase(const TryBase<T>& t) noexcept(
-    std::is_nothrow_copy_constructible<T>::value) {
-  contains_ = t.contains_;
-  if (contains_ == Contains::VALUE) {
-    ::new (static_cast<void*>(std::addressof(value_))) T(t.value_);
-  } else if (contains_ == Contains::EXCEPTION) {
-    new (&e_) exception_wrapper(t.e_);
-  }
-}
+    std::is_nothrow_copy_constructible<T>::value) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
 TryBase<T>& TryBase<T>::operator=(const TryBase<T>& t) noexcept(
-    std::is_nothrow_copy_constructible<T>::value) {
-  if (this == &t) {
-    return *this;
-  }
-
-  destroy();
-
-  if (t.contains_ == Contains::VALUE) {
-    ::new (static_cast<void*>(std::addressof(value_))) T(t.value_);
-  } else if (t.contains_ == Contains::EXCEPTION) {
-    new (&e_) exception_wrapper(t.e_);
-  }
-
-  contains_ = t.contains_;
-
-  return *this;
-}
+    std::is_nothrow_copy_constructible<T>::value) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-void TryBase<T>::destroy() noexcept {
-  auto oldContains = std::exchange(contains_, Contains::NOTHING);
-  if (FOLLY_LIKELY(oldContains == Contains::VALUE)) {
-    value_.~T();
-  } else if (FOLLY_UNLIKELY(oldContains == Contains::EXCEPTION)) {
-    e_.~exception_wrapper();
-  }
-}
+void TryBase<T>::destroy() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
 template <class T2>
 TryBase<T>::TryBase(
     typename std::enable_if<std::is_same<Unit, T2>::value, Try<void> const&>::
         type t) noexcept
-    : contains_(Contains::NOTHING) {
-  if (t.hasValue()) {
-    contains_ = Contains::VALUE;
-    ::new (static_cast<void*>(std::addressof(value_))) T();
-  } else if (t.hasException()) {
-    contains_ = Contains::EXCEPTION;
-    new (&e_) exception_wrapper(t.exception());
-  }
-}
+    : contains_(Contains::NOTHING) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-TryBase<T>::~TryBase() {
-  if (FOLLY_LIKELY(contains_ == Contains::VALUE)) {
-    value_.~T();
-  } else if (FOLLY_UNLIKELY(contains_ == Contains::EXCEPTION)) {
-    e_.~exception_wrapper();
-  }
-}
+TryBase<T>::~TryBase() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 
-Try<void>::Try(const Try<Unit>& t) noexcept : hasValue_(!t.hasException()) {
-  if (t.hasException()) {
-    new (&this->e_) exception_wrapper(t.exception());
-  }
-}
+Try<void>::Try(const Try<Unit>& t) noexcept : hasValue_(!t.hasException()) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
 template <typename... Args>
 T& Try<T>::emplace(Args&&... args) noexcept(
-    std::is_nothrow_constructible<T, Args&&...>::value) {
-  this->destroy();
-  ::new (static_cast<void*>(std::addressof(this->value_)))
-      T(static_cast<Args&&>(args)...);
-  this->contains_ = Contains::VALUE;
-  return this->value_;
-}
+    std::is_nothrow_constructible<T, Args&&...>::value) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
 template <typename... Args>
 exception_wrapper& Try<T>::emplaceException(Args&&... args) noexcept(
-    std::is_nothrow_constructible<exception_wrapper, Args&&...>::value) {
-  this->destroy();
-  new (&this->e_) exception_wrapper(static_cast<Args&&>(args)...);
-  this->contains_ = Contains::EXCEPTION;
-  return this->e_;
-}
+    std::is_nothrow_constructible<exception_wrapper, Args&&...>::value) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-T& Try<T>::value() & {
-  throwUnlessValue();
-  return this->value_;
-}
+T& Try<T>::value() & { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-T&& Try<T>::value() && {
-  throwUnlessValue();
-  return std::move(this->value_);
-}
+T&& Try<T>::value() && { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-const T& Try<T>::value() const& {
-  throwUnlessValue();
-  return this->value_;
-}
+const T& Try<T>::value() const& { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-const T&& Try<T>::value() const&& {
-  throwUnlessValue();
-  return std::move(this->value_);
-}
+const T&& Try<T>::value() const&& { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
 template <class U>
-T Try<T>::value_or(U&& defaultValue) const& {
-  return hasValue() ? **this : static_cast<T>(static_cast<U&&>(defaultValue));
-}
+T Try<T>::value_or(U&& defaultValue) const& { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
 template <class U>
-T Try<T>::value_or(U&& defaultValue) && {
-  return hasValue()
-      ? std::move(**this)
-      : static_cast<T>(static_cast<U&&>(defaultValue));
-}
+T Try<T>::value_or(U&& defaultValue) && { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-void Try<T>::throwUnlessValue() const {
-  switch (this->contains_) {
-    case Contains::VALUE:
-      return;
-    case Contains::EXCEPTION:
-      this->e_.throw_exception();
-    case Contains::NOTHING:
-    default:
-      throw_exception<UsingUninitializedTry>();
-  }
-}
+void Try<T>::throwUnlessValue() const { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-void Try<T>::throwIfFailed() const {
-  throwUnlessValue();
-}
+void Try<T>::throwIfFailed() const { __builtin_trap() /* STUB: not implemented */; }
 
-Try<void>& Try<void>::operator=(const Try<void>& t) noexcept {
-  if (t.hasException()) {
-    if (hasException()) {
-      this->e_ = t.e_;
-    } else {
-      new (&this->e_) exception_wrapper(t.e_);
-      hasValue_ = false;
-    }
-  } else {
-    if (hasException()) {
-      this->e_.~exception_wrapper();
-      hasValue_ = true;
-    }
-  }
-  return *this;
-}
+Try<void>& Try<void>::operator=(const Try<void>& t) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename... Args>
 exception_wrapper& Try<void>::emplaceException(Args&&... args) noexcept(
-    std::is_nothrow_constructible<exception_wrapper, Args&&...>::value) {
-  if (hasException()) {
-    this->e_.~exception_wrapper();
-  }
-  new (&this->e_) exception_wrapper(static_cast<Args&&>(args)...);
-  hasValue_ = false;
-  return this->e_;
-}
+    std::is_nothrow_constructible<exception_wrapper, Args&&...>::value) { __builtin_trap() /* STUB: not implemented */; }
 
-void Try<void>::throwIfFailed() const {
-  if (hasException()) {
-    this->e_.throw_exception();
-  }
-}
+void Try<void>::throwIfFailed() const { __builtin_trap() /* STUB: not implemented */; }
 
-void Try<void>::throwUnlessValue() const {
-  throwIfFailed();
-}
+void Try<void>::throwUnlessValue() const { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename F>
 typename std::enable_if<
     !std::is_same<invoke_result_t<F>, void>::value,
     Try<invoke_result_t<F>>>::type
-makeTryWithNoUnwrap(F&& f) noexcept {
-  using ResultType = invoke_result_t<F>;
-  try {
-    return Try<ResultType>(f());
-  } catch (...) {
-    return Try<ResultType>(exception_wrapper(current_exception()));
-  }
-}
+makeTryWithNoUnwrap(F&& f) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename F>
 typename std::
     enable_if<std::is_same<invoke_result_t<F>, void>::value, Try<void>>::type
-    makeTryWithNoUnwrap(F&& f) noexcept {
-  try {
-    f();
-    return Try<void>();
-  } catch (...) {
-    return Try<void>(exception_wrapper(current_exception()));
-  }
-}
+    makeTryWithNoUnwrap(F&& f) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename F>
 typename std::
     enable_if<!isTry<invoke_result_t<F>>::value, Try<invoke_result_t<F>>>::type
-    makeTryWith(F&& f) noexcept {
-  return makeTryWithNoUnwrap(std::forward<F>(f));
-}
+    makeTryWith(F&& f) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename F>
 typename std::enable_if<isTry<invoke_result_t<F>>::value, invoke_result_t<F>>::
     type
-    makeTryWith(F&& f) noexcept {
-  using ResultType = invoke_result_t<F>;
-  try {
-    return f();
-  } catch (...) {
-    return ResultType(exception_wrapper(current_exception()));
-  }
-}
+    makeTryWith(F&& f) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T, typename... Args>
-T* tryEmplace(Try<T>& t, Args&&... args) noexcept {
-  try {
-    return std::addressof(t.emplace(static_cast<Args&&>(args)...));
-  } catch (...) {
-    t.emplaceException(current_exception());
-    return nullptr;
-  }
-}
+T* tryEmplace(Try<T>& t, Args&&... args) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void tryEmplace(Try<void>& t) noexcept {
-  t.emplace();
-}
+void tryEmplace(Try<void>& t) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T, typename Func>
-T* tryEmplaceWith(Try<T>& t, Func&& func) noexcept {
-  static_assert(
-      std::is_constructible<T, folly::invoke_result_t<Func>>::value,
-      "Unable to initialise a value of type T with the result of 'func'");
-  try {
-    return std::addressof(t.emplace(static_cast<Func&&>(func)()));
-  } catch (...) {
-    t.emplaceException(current_exception());
-    return nullptr;
-  }
-}
+T* tryEmplaceWith(Try<T>& t, Func&& func) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Func>
-bool tryEmplaceWith(Try<void>& t, Func&& func) noexcept {
-  static_assert(
-      std::is_void<folly::invoke_result_t<Func>>::value,
-      "Func returns non-void. Cannot be used to emplace Try<void>");
-  try {
-    static_cast<Func&&>(func)();
-    t.emplace();
-    return true;
-  } catch (...) {
-    t.emplaceException(current_exception());
-    return false;
-  }
-}
+bool tryEmplaceWith(Try<void>& t, Func&& func) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 namespace try_detail {
 
@@ -344,28 +151,14 @@ struct RemoveTry<TupleType<folly::Try<Types>...>> {
 };
 
 template <std::size_t... Indices, typename Tuple>
-auto unwrapTryTupleImpl(std::index_sequence<Indices...>, Tuple&& instance) {
-  using std::get;
-  using ReturnType = typename RemoveTry<typename std::decay<Tuple>::type>::type;
-  return ReturnType{(get<Indices>(std::forward<Tuple>(instance)).value())...};
-}
+auto unwrapTryTupleImpl(std::index_sequence<Indices...>, Tuple&& instance) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace try_detail
 
 template <typename Tuple>
-auto unwrapTryTuple(Tuple&& instance) {
-  using TupleDecayed = typename std::decay<Tuple>::type;
-  using Seq = std::make_index_sequence<std::tuple_size<TupleDecayed>::value>;
-  return try_detail::unwrapTryTupleImpl(Seq{}, std::forward<Tuple>(instance));
-}
+auto unwrapTryTuple(Tuple&& instance) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-void tryAssign(Try<T>& t, Try<T>&& other) noexcept {
-  try {
-    t = std::move(other);
-  } catch (...) {
-    t.emplaceException(current_exception());
-  }
-}
+void tryAssign(Try<T>& t, Try<T>&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 // limited to the instances unconditionally forced by the futures library
 extern template class Try<Unit>;

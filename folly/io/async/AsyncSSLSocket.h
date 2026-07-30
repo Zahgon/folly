@@ -99,9 +99,7 @@ class AsyncSSLSocket : public AsyncSocket {
     virtual bool handshakeVer(
         AsyncSSLSocket* /*sock*/,
         bool preverifyOk,
-        X509_STORE_CTX* /*ctx*/) noexcept {
-      return preverifyOk;
-    }
+        X509_STORE_CTX* /*ctx*/) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * handshakeSuc() is called when a new SSL connection is
@@ -131,22 +129,15 @@ class AsyncSSLSocket : public AsyncSocket {
   class Timeout : public AsyncTimeout {
    public:
     Timeout(AsyncSSLSocket* sslSocket, EventBase* eventBase)
-        : AsyncTimeout(eventBase), sslSocket_(sslSocket) {}
+        : AsyncTimeout(eventBase), sslSocket_(sslSocket) { __builtin_trap() /* STUB: not implemented */; }
 
-    bool scheduleTimeout(TimeoutManager::timeout_type timeout) {
-      timeout_ = timeout;
-      return AsyncTimeout::scheduleTimeout(timeout);
-    }
+    bool scheduleTimeout(TimeoutManager::timeout_type timeout) { __builtin_trap() /* STUB: not implemented */; }
 
-    bool scheduleTimeout(uint32_t timeoutMs) {
-      return scheduleTimeout(std::chrono::milliseconds{timeoutMs});
-    }
+    bool scheduleTimeout(uint32_t timeoutMs) { __builtin_trap() /* STUB: not implemented */; }
 
-    TimeoutManager::timeout_type getTimeout() { return timeout_; }
+    TimeoutManager::timeout_type getTimeout() { __builtin_trap() /* STUB: not implemented */; }
 
-    void timeoutExpired() noexcept override {
-      sslSocket_->timeoutExpired(timeout_);
-    }
+    void timeoutExpired() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     AsyncSSLSocket* sslSocket_;
@@ -164,28 +155,17 @@ class AsyncSSLSocket : public AsyncSocket {
         DestructorGuard dg)
         : pipeReader_(std::move(reader)),
           sslSocket_(sslSocket),
-          dg_(std::move(dg)) {}
+          dg_(std::move(dg)) { __builtin_trap() /* STUB: not implemented */; }
 
-    ~DefaultOpenSSLAsyncFinishCallback() override {
-      pipeReader_->setReadCB(nullptr);
-      sslSocket_->setAsyncOperationFinishCallback(nullptr);
-    }
+    ~DefaultOpenSSLAsyncFinishCallback() override { __builtin_trap() /* STUB: not implemented */; }
 
-    void readDataAvailable(size_t len) noexcept override {
-      CHECK_EQ(len, 1u);
-      sslSocket_->restartSSLAccept();
-      pipeReader_->setReadCB(nullptr);
-      sslSocket_->setAsyncOperationFinishCallback(nullptr);
-    }
+    void readDataAvailable(size_t len) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-    void getReadBuffer(void** bufReturn, size_t* lenReturn) noexcept override {
-      *bufReturn = &byte_;
-      *lenReturn = 1;
-    }
+    void getReadBuffer(void** bufReturn, size_t* lenReturn) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-    void readEOF() noexcept override {}
+    void readEOF() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-    void readErr(const folly::AsyncSocketException&) noexcept override {}
+    void readErr(const folly::AsyncSocketException&) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     uint8_t byte_{0};
@@ -293,10 +273,7 @@ class AsyncSSLSocket : public AsyncSocket {
   static UniquePtr newSocket(
       std::shared_ptr<const folly::SSLContext> ctx,
       EventBase* evb,
-      Options&& options) {
-    return AsyncSSLSocket::UniquePtr(
-        new AsyncSSLSocket(std::move(ctx), evb, std::move(options)));
-  }
+      Options&& options) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Helper function to create a server/client shared_ptr<AsyncSSLSocket>.
@@ -307,10 +284,7 @@ class AsyncSSLSocket : public AsyncSocket {
       NetworkSocket fd,
       bool server = true,
       bool deferSecurityNegotiation = false,
-      const folly::SocketAddress* peerAddress = nullptr) {
-    return AsyncSSLSocket::UniquePtr(new AsyncSSLSocket(
-        ctx, evb, fd, server, deferSecurityNegotiation, peerAddress));
-  }
+      const folly::SocketAddress* peerAddress = nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Helper function to create a client shared_ptr<AsyncSSLSocket>.
@@ -318,10 +292,7 @@ class AsyncSSLSocket : public AsyncSocket {
   static UniquePtr newSocket(
       const std::shared_ptr<const folly::SSLContext>& ctx,
       EventBase* evb,
-      bool deferSecurityNegotiation = false) {
-    return AsyncSSLSocket::UniquePtr(
-        new AsyncSSLSocket(ctx, evb, deferSecurityNegotiation));
-  }
+      bool deferSecurityNegotiation = false) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Create a client AsyncSSLSocket with tlsext_servername in
@@ -365,10 +336,7 @@ class AsyncSSLSocket : public AsyncSocket {
       const std::shared_ptr<const folly::SSLContext>& ctx,
       EventBase* evb,
       const std::string& serverName,
-      bool deferSecurityNegotiation = false) {
-    return AsyncSSLSocket::UniquePtr(
-        new AsyncSSLSocket(ctx, evb, serverName, deferSecurityNegotiation));
-  }
+      bool deferSecurityNegotiation = false) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * TODO: implement support for SSL renegotiation.
@@ -398,12 +366,7 @@ class AsyncSSLSocket : public AsyncSocket {
   void setSupportedApplicationProtocols(
       const std::vector<std::string>& supportedProtocols);
 
-  std::string getSecurityProtocol() const override {
-    if (sslState_ == SSLStateEnum::STATE_UNENCRYPTED) {
-      return "";
-    }
-    return "TLS";
-  }
+  std::string getSecurityProtocol() const override { __builtin_trap() /* STUB: not implemented */; }
 
   std::unique_ptr<folly::IOBuf> getExportedKeyingMaterial(
       folly::StringPiece label,
@@ -539,7 +502,7 @@ class AsyncSSLSocket : public AsyncSocket {
     STATE_ERROR
   };
 
-  SSLStateEnum getSSLState() const { return sslState_; }
+  SSLStateEnum getSSLState() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Retrieve the SSL session associated with this established connection.
@@ -615,9 +578,9 @@ class AsyncSSLSocket : public AsyncSocket {
   /**
    * true if the session was resumed using session ID
    */
-  bool sessionIDResumed() const { return sessionIDResumed_; }
+  bool sessionIDResumed() const { __builtin_trap() /* STUB: not implemented */; }
 
-  void setSessionIDResumed(bool resumed) { sessionIDResumed_ = resumed; }
+  void setSessionIDResumed(bool resumed) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the negociated cipher name for this SSL connection.
@@ -663,29 +626,15 @@ class AsyncSSLSocket : public AsyncSocket {
    */
   int getSSLCertSize() const;
 
-  void attachEventBase(EventBase* eventBase) override {
-    AsyncSocket::attachEventBase(eventBase);
-    handshakeTimeout_.attachEventBase(eventBase);
-    connectionTimeout_.attachEventBase(eventBase);
-  }
+  void attachEventBase(EventBase* eventBase) override { __builtin_trap() /* STUB: not implemented */; }
 
-  void detachEventBase() override {
-    AsyncSocket::detachEventBase();
-    handshakeTimeout_.detachEventBase();
-    connectionTimeout_.detachEventBase();
-  }
+  void detachEventBase() override { __builtin_trap() /* STUB: not implemented */; }
 
-  bool isDetachable() const override {
-    return AsyncSocket::isDetachable() && !handshakeTimeout_.isScheduled();
-  }
+  bool isDetachable() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  virtual void attachTimeoutManager(TimeoutManager* manager) {
-    handshakeTimeout_.attachTimeoutManager(manager);
-  }
+  virtual void attachTimeoutManager(TimeoutManager* manager) { __builtin_trap() /* STUB: not implemented */; }
 
-  virtual void detachTimeoutManager() {
-    handshakeTimeout_.detachTimeoutManager();
-  }
+  virtual void detachTimeoutManager() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * This function will set the SSL context for this socket to the
@@ -707,9 +656,7 @@ class AsyncSSLSocket : public AsyncSocket {
    *
    * switchServerSSLContext() does not affect this return value.
    */
-  const std::shared_ptr<const folly::SSLContext>& getSSLContext() const {
-    return ctx_;
-  }
+  const std::shared_ptr<const folly::SSLContext>& getSSLContext() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Switch the SSLContext to continue the SSL handshake.
@@ -816,20 +763,16 @@ class AsyncSSLSocket : public AsyncSocket {
   static const char* getSSLServerNameFromSSL(SSL* ssl);
 
   // For unit-tests
-  ssl::ClientHelloInfo* getClientHelloInfo() const {
-    return clientHelloInfo_.get();
-  }
+  ssl::ClientHelloInfo* getClientHelloInfo() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns the time taken to complete a handshake.
    */
-  virtual std::chrono::nanoseconds getHandshakeTime() const {
-    return handshakeEndTime_ - handshakeStartTime_;
-  }
+  virtual std::chrono::nanoseconds getHandshakeTime() const { __builtin_trap() /* STUB: not implemented */; }
 
-  void setMinWriteSize(size_t minWriteSize) { minWriteSize_ = minWriteSize; }
+  void setMinWriteSize(size_t minWriteSize) { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t getMinWriteSize() const { return minWriteSize_; }
+  size_t getMinWriteSize() const { __builtin_trap() /* STUB: not implemented */; }
 
   const AsyncTransportCertificate* getPeerCertificate() const override;
   const AsyncTransportCertificate* getSelfCertificate() const override;
@@ -841,21 +784,17 @@ class AsyncSSLSocket : public AsyncSocket {
    * through getLocalAddress()/getPeerAddress() methods even after the socket is
    * closed.
    */
-  void forceCacheAddrOnFailure(bool force) { cacheAddrOnFailure_ = force; }
+  void forceCacheAddrOnFailure(bool force) { __builtin_trap() /* STUB: not implemented */; }
 
-  const std::string& getSessionKey() const { return sessionKey_; }
+  const std::string& getSessionKey() const { __builtin_trap() /* STUB: not implemented */; }
 
-  void setSessionKey(std::string sessionKey) {
-    sessionKey_ = std::move(sessionKey);
-  }
+  void setSessionKey(std::string sessionKey) { __builtin_trap() /* STUB: not implemented */; }
 
-  void setCertCacheHit(bool hit) { certCacheHit_ = hit; }
+  void setCertCacheHit(bool hit) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool getCertCacheHit() const { return certCacheHit_; }
+  bool getCertCacheHit() const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool sessionResumptionAttempted() const {
-    return sessionResumptionAttempted_;
-  }
+  bool sessionResumptionAttempted() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * If the SSL socket was used to connect as well
@@ -863,23 +802,14 @@ class AsyncSSLSocket : public AsyncSocket {
    * timeout for the connect + SSL connection that was
    * set.
    */
-  std::chrono::milliseconds getTotalConnectTimeout() const {
-    return totalConnectTimeout_;
-  }
+  std::chrono::milliseconds getTotalConnectTimeout() const { __builtin_trap() /* STUB: not implemented */; }
 
   // This can be called for OpenSSL 1.1.0 async operation finishes
-  void setAsyncOperationFinishCallback(std::unique_ptr<ReadCallback> cb) {
-    asyncOperationFinishCallback_ = std::move(cb);
-  }
+  void setAsyncOperationFinishCallback(std::unique_ptr<ReadCallback> cb) { __builtin_trap() /* STUB: not implemented */; }
 
   // Only enable if security negotiation is deferred
   // zero copy is not supported by openssl.
-  bool setZeroCopy(bool enable) override {
-    if (sslState_ == SSLStateEnum::STATE_UNENCRYPTED) {
-      return AsyncSocket::setZeroCopy(enable);
-    }
-    return false;
-  }
+  bool setZeroCopy(bool enable) override { __builtin_trap() /* STUB: not implemented */; }
 
   const char* getNegotiatedGroup() const;
 
@@ -921,7 +851,7 @@ class AsyncSSLSocket : public AsyncSocket {
 
   void checkForImmediateRead() noexcept override;
   // AsyncSocket calls this at the wrong time for SSL
-  void handleInitialReadWrite() noexcept override {}
+  void handleInitialReadWrite() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
   WriteResult interpretSSLError(int rc, int error);
   ReadResult performReadMsg(
@@ -942,14 +872,10 @@ class AsyncSSLSocket : public AsyncSocket {
       uint32_t* partialWritten);
 
   // Virtual wrapper around SSL_write, solely for testing/mockability
-  virtual int sslWriteImpl(SSL* ssl, const void* buf, int n) {
-    return SSL_write(ssl, buf, n);
-  }
+  virtual int sslWriteImpl(SSL* ssl, const void* buf, int n) { __builtin_trap() /* STUB: not implemented */; }
 
   // Virtual wrapper around SSL_get_error, solely for testing/mockability
-  virtual int sslGetErrorImpl(const SSL* s, int ret_code) {
-    return SSL_get_error(s, ret_code);
-  }
+  virtual int sslGetErrorImpl(const SSL* s, int ret_code) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Apply verification options passed to sslConn/sslAccept or those set

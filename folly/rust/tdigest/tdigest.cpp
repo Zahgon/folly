@@ -19,18 +19,11 @@
 namespace facebook::folly_rust::tdigest {
 using folly::TDigest;
 
-std::unique_ptr<TDigest> new_tdigest(size_t max_size) noexcept {
-  return std::make_unique<TDigest>(max_size);
-}
+std::unique_ptr<TDigest> new_tdigest(size_t max_size) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-std::unique_ptr<std::vector<TDigest>> new_tdigest_vec() noexcept {
-  return std::make_unique<std::vector<TDigest>>();
-}
+std::unique_ptr<std::vector<TDigest>> new_tdigest_vec() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-bool add_tdigest(std::vector<TDigest>& vector, const TDigest& tdigest) {
-  vector.push_back(tdigest);
-  return true;
-}
+bool add_tdigest(std::vector<TDigest>& vector, const TDigest& tdigest) { __builtin_trap() /* STUB: not implemented */; }
 
 std::unique_ptr<TDigest> new_tdigest_with_centroids(
     const rust::Vec<double>& centroidMeans,
@@ -39,54 +32,15 @@ std::unique_ptr<TDigest> new_tdigest_with_centroids(
     double count,
     double maxVal,
     double minVal,
-    size_t max_size) noexcept {
-  assert(centroidMeans.size() == centroidWeights.size());
-
-  std::vector<TDigest::Centroid> tdigestCentroids;
-  tdigestCentroids.reserve(centroidMeans.size());
-  for (size_t index = 0; index < centroidMeans.size(); index++) {
-    tdigestCentroids.emplace_back(
-        centroidMeans.at(index), centroidWeights.at(index));
-  }
-  return std::make_unique<TDigest>(
-      std::move(tdigestCentroids), sum, count, maxVal, minVal, max_size);
-}
+    size_t max_size) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 std::unique_ptr<TDigest> new_tdigest_with_unsorted_values(
-    size_t maxSize, const rust::Vec<double>& unsortedValues) noexcept {
-  TDigest digest(maxSize);
-  std::vector<double> stdUnsortedValues;
-  std::copy(
-      unsortedValues.begin(),
-      unsortedValues.end(),
-      std::back_inserter(stdUnsortedValues));
-  return std::make_unique<TDigest>(digest.merge(stdUnsortedValues));
-}
+    size_t maxSize, const rust::Vec<double>& unsortedValues) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-std::unique_ptr<TDigest> merge(const std::vector<TDigest>& tdigestVec) {
-  return std::make_unique<TDigest>(TDigest::merge(tdigestVec));
-}
+std::unique_ptr<TDigest> merge(const std::vector<TDigest>& tdigestVec) { __builtin_trap() /* STUB: not implemented */; }
 
-rust::Vec<double> extract_centroid_means(const TDigest& tdigest) {
-  auto& centroids = tdigest.getCentroids();
-  rust::Vec<double> centroidMeans;
-  centroidMeans.reserve(centroids.size());
-  for (auto& centroid : centroids) {
-    centroidMeans.push_back(centroid.mean());
-  }
+rust::Vec<double> extract_centroid_means(const TDigest& tdigest) { __builtin_trap() /* STUB: not implemented */; }
 
-  return centroidMeans;
-}
-
-rust::Vec<double> extract_centroid_weights(const TDigest& tdigest) {
-  auto& centroids = tdigest.getCentroids();
-  rust::Vec<double> centroidWeights;
-  centroidWeights.reserve(centroids.size());
-  for (auto& centroid : centroids) {
-    centroidWeights.push_back(centroid.weight());
-  }
-
-  return centroidWeights;
-}
+rust::Vec<double> extract_centroid_weights(const TDigest& tdigest) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace facebook::folly_rust::tdigest

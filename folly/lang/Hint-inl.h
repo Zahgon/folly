@@ -18,43 +18,13 @@
 
 namespace folly {
 
-FOLLY_ALWAYS_INLINE void compiler_may_unsafely_assume(bool cond) {
-  FOLLY_SAFE_DCHECK(cond, "compiler-hint assumption fails at runtime");
-#if defined(__clang__)
-  __builtin_assume(cond);
-#elif defined(__GNUC__)
-  if (!cond) {
-    __builtin_unreachable();
-  }
-#elif defined(_MSC_VER)
-  __assume(cond);
-#else
-  while (!cond)
-    ;
-#endif
-}
+FOLLY_ALWAYS_INLINE void compiler_may_unsafely_assume(bool cond) { __builtin_trap() /* STUB: not implemented */; }
 
 [[noreturn]] FOLLY_ALWAYS_INLINE void
-compiler_may_unsafely_assume_unreachable() {
-  FOLLY_SAFE_DCHECK(false, "compiler-hint unreachability reached at runtime");
-#if defined(__GNUC__)
-  __builtin_unreachable();
-#elif defined(_MSC_VER)
-  __assume(0);
-#else
-  while (!0)
-    ;
-#endif
-}
+compiler_may_unsafely_assume_unreachable() { __builtin_trap() /* STUB: not implemented */; }
 
 FOLLY_ALWAYS_INLINE void compiler_may_unsafely_assume_separate_storage(
-    void const* const a, void const* const b) {
-  FOLLY_SAFE_DCHECK(
-      a != b, "compiler-hint separate storage assumption fails at runtime");
-#if FOLLY_HAS_BUILTIN(__builtin_assume_separate_storage) && !defined(__CUDACC__)
-  __builtin_assume_separate_storage(a, b);
-#endif
-}
+    void const* const a, void const* const b) { __builtin_trap() /* STUB: not implemented */; }
 
 #if defined(_MSC_VER) && !defined(__clang__)
 
@@ -62,7 +32,7 @@ namespace detail {
 
 #pragma optimize("", off)
 
-inline void compiler_must_force_sink(void const*) {}
+inline void compiler_must_force_sink(void const*) { __builtin_trap() /* STUB: not implemented */; }
 
 #pragma optimize("", on)
 
@@ -70,15 +40,11 @@ inline void compiler_must_force_sink(void const*) {}
 
 template <typename T>
 FOLLY_ALWAYS_INLINE void compiler_must_not_elide_fn::operator()(
-    T const& t) const noexcept {
-  detail::compiler_must_force_sink(&t);
-}
+    T const& t) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
 FOLLY_ALWAYS_INLINE void compiler_must_not_predict_fn::operator()(
-    T& t) const noexcept {
-  detail::compiler_must_force_sink(&t);
-}
+    T& t) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 #else
 
@@ -92,53 +58,26 @@ using compiler_must_force_indirect = std::bool_constant<
     std::is_pointer<D>::value>;
 
 template <typename T>
-FOLLY_ALWAYS_INLINE void compiler_must_not_elide(T const& t, std::false_type) {
-  // the "r" constraint forces the compiler to make the value available in a
-  // register to the asm block, which means that it must first have been
-  // computed or loaded
-  //
-  // used for small trivial values which the compiler will put into registers
-  //
-  // avoided for pointers to avoid fallout in calling code which mistakenly
-  // applies the hint to the address of a value but not to the value itself
-  asm volatile("" : : "r"(t));
-}
+FOLLY_ALWAYS_INLINE void compiler_must_not_elide(T const& t, std::false_type) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-FOLLY_ALWAYS_INLINE void compiler_must_not_elide(T const& t, std::true_type) {
-  // tells the compiler that the asm block will read the value from memory,
-  // and that in addition it might read or write from any memory location
-  //
-  // if the memory clobber could be split into input and output, that would be
-  // preferrable
-  asm volatile("" : : "m"(t) : "memory");
-}
+FOLLY_ALWAYS_INLINE void compiler_must_not_elide(T const& t, std::true_type) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-FOLLY_ALWAYS_INLINE void compiler_must_not_predict(T& t, std::false_type) {
-  asm volatile("" : "+r"(t));
-}
+FOLLY_ALWAYS_INLINE void compiler_must_not_predict(T& t, std::false_type) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-FOLLY_ALWAYS_INLINE void compiler_must_not_predict(T& t, std::true_type) {
-  asm volatile("" : : "m"(t) : "memory");
-}
+FOLLY_ALWAYS_INLINE void compiler_must_not_predict(T& t, std::true_type) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 
 template <typename T>
 FOLLY_ALWAYS_INLINE void compiler_must_not_elide_fn::operator()(
-    T const& t) const noexcept {
-  using i = detail::compiler_must_force_indirect<T>;
-  detail::compiler_must_not_elide(t, i{});
-}
+    T const& t) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
 FOLLY_ALWAYS_INLINE void compiler_must_not_predict_fn::operator()(
-    T& t) const noexcept {
-  using i = detail::compiler_must_force_indirect<T>;
-  detail::compiler_must_not_predict(t, i{});
-}
+    T& t) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 #endif
 

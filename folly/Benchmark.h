@@ -59,12 +59,7 @@ void runBenchmarks();
  * Runs all benchmarks defined if and only if the --benchmark flag has
  * been passed to the program. Usually put in main().
  */
-inline bool runBenchmarksOnFlag() {
-  if (FLAGS_benchmark) {
-    runBenchmarks();
-  }
-  return FLAGS_benchmark;
-}
+inline bool runBenchmarksOnFlag() { __builtin_trap() /* STUB: not implemented */; }
 
 class UserMetric {
  public:
@@ -74,23 +69,19 @@ class UserMetric {
 
   UserMetric() = default;
   /* implicit */ UserMetric(int64_t val, Type typ = Type::CUSTOM)
-      : value(val), type(typ) {}
+      : value(val), type(typ) { __builtin_trap() /* STUB: not implemented */; }
 
   // Allow users to provide precision values
   template <typename T>
     requires std::floating_point<T>
   explicit UserMetric(T precision_val, Type typ = Type::CUSTOM)
-      : value(convert_helper(precision_val)), type(typ) {}
+      : value(convert_helper(precision_val)), type(typ) { __builtin_trap() /* STUB: not implemented */; }
 
-  friend bool operator==(const UserMetric& x, const UserMetric& y) {
-    return x.value == y.value && x.type == y.type;
-  }
-  friend bool operator!=(const UserMetric& x, const UserMetric& y) {
-    return !(x == y);
-  }
+  friend bool operator==(const UserMetric& x, const UserMetric& y) { __builtin_trap() /* STUB: not implemented */; }
+  friend bool operator!=(const UserMetric& x, const UserMetric& y) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  double convert_helper(double val) { return val; }
+  double convert_helper(double val) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 using UserCounters = std::unordered_map<std::string, UserMetric>;
@@ -121,9 +112,7 @@ struct BenchmarkResult {
   friend std::ostream& operator<<(std::ostream&, const BenchmarkResult&);
 
   friend bool operator==(const BenchmarkResult&, const BenchmarkResult&);
-  friend bool operator!=(const BenchmarkResult& x, const BenchmarkResult& y) {
-    return !(x == y);
-  }
+  friend bool operator!=(const BenchmarkResult& x, const BenchmarkResult& y) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct BenchmarkSuspenderBase {
@@ -151,65 +140,33 @@ struct BenchmarkSuspender : BenchmarkSuspenderBase {
   struct DismissedTag {};
   static inline constexpr DismissedTag Dismissed{};
 
-  BenchmarkSuspender() : start(Clock::now()) {}
+  BenchmarkSuspender() : start(Clock::now()) { __builtin_trap() /* STUB: not implemented */; }
 
-  explicit BenchmarkSuspender(DismissedTag) : start(TimePoint{}) {}
+  explicit BenchmarkSuspender(DismissedTag) : start(TimePoint{}) { __builtin_trap() /* STUB: not implemented */; }
 
   BenchmarkSuspender(const BenchmarkSuspender&) = delete;
-  BenchmarkSuspender(BenchmarkSuspender&& rhs) noexcept {
-    start = rhs.start;
-    rhs.start = {};
-  }
+  BenchmarkSuspender(BenchmarkSuspender&& rhs) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   BenchmarkSuspender& operator=(const BenchmarkSuspender&) = delete;
-  BenchmarkSuspender& operator=(BenchmarkSuspender&& rhs) noexcept {
-    if (start != TimePoint{}) {
-      tally();
-    }
-    start = rhs.start;
-    rhs.start = {};
-    return *this;
-  }
+  BenchmarkSuspender& operator=(BenchmarkSuspender&& rhs) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  ~BenchmarkSuspender() {
-    if (start != TimePoint{}) {
-      tally();
-    }
-  }
+  ~BenchmarkSuspender() { __builtin_trap() /* STUB: not implemented */; }
 
-  void dismiss() {
-    assert(start != TimePoint{});
-    tally();
-    start = {};
-  }
+  void dismiss() { __builtin_trap() /* STUB: not implemented */; }
 
-  void rehire() {
-    assert(start == TimePoint{});
-    start = Clock::now();
-  }
+  void rehire() { __builtin_trap() /* STUB: not implemented */; }
 
   template <class F>
-  auto dismissing(F f) -> invoke_result_t<F> {
-    SCOPE_EXIT {
-      rehire();
-    };
-    dismiss();
-    return f();
-  }
+  auto dismissing(F f) -> invoke_result_t<F> { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * This is for use inside of if-conditions, used in BENCHMARK macros.
    * If-conditions bypass the explicit on operator bool.
    */
-  explicit operator bool() const { return false; }
+  explicit operator bool() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  void tally() {
-    auto end = Clock::now();
-    timeSpent += (end - start) + suspenderOverhead;
-    ++suspensionCount;
-    start = end;
-  }
+  void tally() { __builtin_trap() /* STUB: not implemented */; }
 
   TimePoint start;
 };
@@ -253,83 +210,20 @@ class BenchmarkingState : public BenchmarkingStateBase {
  public:
   template <typename Lambda>
   typename std::enable_if<folly::is_invocable_v<Lambda, unsigned>>::type
-  addBenchmark(std::string file, std::string name, Lambda&& lambda) {
-    auto execute = [=](unsigned int times) {
-      BenchmarkSuspender<Clock>::timeSpent = {};
-      BenchmarkSuspender<Clock>::suspensionCount = 0;
-      unsigned int niter;
-
-      // CORE MEASUREMENT STARTS
-      auto start = Clock::now();
-      niter = lambda(times);
-      auto end = Clock::now();
-      // CORE MEASUREMENT ENDS
-      return detail::TimeIterData{
-          (end - start) - BenchmarkSuspender<Clock>::timeSpent,
-          niter,
-          UserCounters{},
-          BenchmarkSuspender<Clock>::suspensionCount};
-    };
-
-    this->addBenchmarkImpl(
-        std::move(file), std::move(name), detail::BenchmarkFun(execute), false);
-  }
+  addBenchmark(std::string file, std::string name, Lambda&& lambda) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Lambda>
   typename std::enable_if<folly::is_invocable_v<Lambda>>::type addBenchmark(
-      std::string file, std::string name, Lambda&& lambda) {
-    addBenchmark(std::move(file), std::move(name), [=](unsigned int times) {
-      unsigned int niter = 0;
-      while (times-- > 0) {
-        niter += lambda();
-      }
-      return niter;
-    });
-  }
+      std::string file, std::string name, Lambda&& lambda) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Lambda>
   typename std::enable_if<
       folly::is_invocable_v<Lambda, UserCounters&, unsigned>>::type
-  addBenchmark(std::string file, std::string name, Lambda&& lambda) {
-    auto execute = [=](unsigned int times) {
-      BenchmarkSuspender<Clock>::timeSpent = {};
-      BenchmarkSuspender<Clock>::suspensionCount = 0;
-      unsigned int niter;
-
-      // CORE MEASUREMENT STARTS
-      auto start = std::chrono::high_resolution_clock::now();
-      UserCounters counters;
-      niter = lambda(counters, times);
-      auto end = std::chrono::high_resolution_clock::now();
-      // CORE MEASUREMENT ENDS
-      return detail::TimeIterData{
-          (end - start) - BenchmarkSuspender<Clock>::timeSpent,
-          niter,
-          counters,
-          BenchmarkSuspender<Clock>::suspensionCount};
-    };
-
-    this->addBenchmarkImpl(
-        std::move(file),
-        std::move(name),
-        std::function<detail::TimeIterData(unsigned int)>(execute),
-        true);
-  }
+  addBenchmark(std::string file, std::string name, Lambda&& lambda) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Lambda>
   typename std::enable_if<folly::is_invocable_v<Lambda, UserCounters&>>::type
-  addBenchmark(std::string file, std::string name, Lambda&& lambda) {
-    addBenchmark(
-        std::move(file),
-        std::move(name),
-        [=](UserCounters& counters, unsigned int times) {
-          unsigned int niter = 0;
-          while (times-- > 0) {
-            niter += lambda(counters);
-          }
-          return niter;
-        });
-  }
+  addBenchmark(std::string file, std::string name, Lambda&& lambda) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 BenchmarkingState<std::chrono::high_resolution_clock>& globalBenchmarkState();
@@ -357,10 +251,7 @@ std::string readableTime(double n, unsigned int decimals);
  * is not.
  */
 inline void addBenchmarkImpl(
-    std::string file, std::string name, BenchmarkFun f, bool useCounter) {
-  globalBenchmarkState().addBenchmarkImpl(
-      std::move(file), std::move(name), std::move(f), useCounter);
-}
+    std::string file, std::string name, BenchmarkFun f, bool useCounter) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 
@@ -385,10 +276,7 @@ struct BenchmarkSuspender
  *    as their first parameter.
  */
 template <typename Lambda>
-void addBenchmark(std::string file, std::string name, Lambda&& lambda) {
-  detail::globalBenchmarkState().addBenchmark(
-      std::move(file), std::move(name), lambda);
-}
+void addBenchmark(std::string file, std::string name, Lambda&& lambda) { __builtin_trap() /* STUB: not implemented */; }
 
 struct dynamic;
 

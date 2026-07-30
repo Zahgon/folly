@@ -40,114 +40,46 @@ class Generator {
         : m_value(nullptr),
           m_exception(nullptr),
           m_root(this),
-          m_parentOrLeaf(this) {}
+          m_parentOrLeaf(this) { __builtin_trap() /* STUB: not implemented */; }
 
     promise_type(const promise_type&) = delete;
     promise_type(promise_type&&) = delete;
 
-    auto get_return_object() noexcept { return Generator<T>{*this}; }
+    auto get_return_object() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    suspend_always initial_suspend() noexcept { return {}; }
+    suspend_always initial_suspend() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    suspend_always final_suspend() noexcept { return {}; }
+    suspend_always final_suspend() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    void unhandled_exception() noexcept { m_exception = current_exception(); }
+    void unhandled_exception() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    void return_void() noexcept {}
+    void return_void() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    suspend_always yield_value(T& value) noexcept {
-      m_value = std::addressof(value);
-      return {};
-    }
+    suspend_always yield_value(T& value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    suspend_always yield_value(T&& value) noexcept {
-      m_value = std::addressof(value);
-      return {};
-    }
+    suspend_always yield_value(T&& value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    auto yield_value(Generator&& generator) noexcept {
-      return yield_value(generator);
-    }
+    auto yield_value(Generator&& generator) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    auto yield_value(Generator& generator) noexcept {
-      struct awaitable {
-        awaitable(promise_type* childPromise) : m_childPromise(childPromise) {}
-
-        bool await_ready() noexcept { return this->m_childPromise == nullptr; }
-
-        void await_suspend(coroutine_handle<promise_type>) noexcept {}
-
-        void await_resume() {
-          if (this->m_childPromise != nullptr) {
-            this->m_childPromise->throw_if_exception();
-          }
-        }
-
-       private:
-        promise_type* m_childPromise;
-      };
-
-      if (generator.m_promise != nullptr) {
-        m_root->m_parentOrLeaf = generator.m_promise;
-        generator.m_promise->m_root = m_root;
-        generator.m_promise->m_parentOrLeaf = this;
-        generator.m_promise->resume();
-
-        // NB: This branch looks like a (premature?) optimization for empty
-        // generators, and until proven otherwise in benchmarks, it may be
-        // advantageous to simply return `awaitable{generator.m_promise}`.
-        if (!generator.m_promise->is_complete() ||
-            generator.m_promise->m_exception != nullptr) {
-          return awaitable{generator.m_promise};
-        }
-
-        m_root->m_parentOrLeaf = this;
-      }
-
-      return awaitable{nullptr};
-    }
+    auto yield_value(Generator& generator) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     // Don't allow any use of 'co_await' inside the Generator
     // coroutine.
     template <typename U>
     void await_transform(U&& value) = delete;
 
-    void destroy() noexcept {
-      coroutine_handle<promise_type>::from_promise(*this).destroy();
-    }
+    void destroy() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    void throw_if_exception() {
-      if (m_exception != nullptr) {
-        std::rethrow_exception(std::move(m_exception));
-      }
-    }
+    void throw_if_exception() { __builtin_trap() /* STUB: not implemented */; }
 
-    bool is_complete() noexcept {
-      return coroutine_handle<promise_type>::from_promise(*this).done();
-    }
+    bool is_complete() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    T& value() noexcept {
-      assert(this == m_root);
-      assert(!is_complete());
-      return *(m_parentOrLeaf->m_value);
-    }
+    T& value() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    void pull() noexcept {
-      assert(this == m_root);
-      assert(!m_parentOrLeaf->is_complete());
-
-      m_parentOrLeaf->resume();
-
-      while (m_parentOrLeaf != this && m_parentOrLeaf->is_complete()) {
-        m_parentOrLeaf = m_parentOrLeaf->m_parentOrLeaf;
-        m_parentOrLeaf->resume();
-      }
-    }
+    void pull() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
    private:
-    void resume() noexcept {
-      coroutine_handle<promise_type>::from_promise(*this).resume();
-    }
+    void resume() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     std::add_pointer_t<T> m_value;
     std::exception_ptr m_exception;
@@ -160,35 +92,18 @@ class Generator {
     promise_type* m_parentOrLeaf;
   };
 
-  Generator() noexcept : m_promise(nullptr) {}
+  Generator() noexcept : m_promise(nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
-  Generator(promise_type& promise) noexcept : m_promise(&promise) {}
+  Generator(promise_type& promise) noexcept : m_promise(&promise) { __builtin_trap() /* STUB: not implemented */; }
 
-  Generator(Generator&& other) noexcept : m_promise(other.m_promise) {
-    other.m_promise = nullptr;
-  }
+  Generator(Generator&& other) noexcept : m_promise(other.m_promise) { __builtin_trap() /* STUB: not implemented */; }
 
   Generator(const Generator& other) = delete;
   Generator& operator=(const Generator& other) = delete;
 
-  ~Generator() {
-    if (m_promise != nullptr) {
-      m_promise->destroy();
-    }
-  }
+  ~Generator() { __builtin_trap() /* STUB: not implemented */; }
 
-  Generator& operator=(Generator&& other) noexcept {
-    if (this != &other) {
-      if (m_promise != nullptr) {
-        m_promise->destroy();
-      }
-
-      m_promise = other.m_promise;
-      other.m_promise = nullptr;
-    }
-
-    return *this;
-  }
+  Generator& operator=(Generator&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   class iterator {
    public:
@@ -200,72 +115,35 @@ class Generator {
     using reference = std::conditional_t<std::is_reference_v<T>, T, T&>;
     using pointer = std::add_pointer_t<T>;
 
-    iterator() noexcept : m_promise(nullptr) {}
+    iterator() noexcept : m_promise(nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
-    explicit iterator(promise_type* promise) noexcept : m_promise(promise) {}
+    explicit iterator(promise_type* promise) noexcept : m_promise(promise) { __builtin_trap() /* STUB: not implemented */; }
 
-    bool operator==(const iterator& other) const noexcept {
-      return m_promise == other.m_promise;
-    }
+    bool operator==(const iterator& other) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    bool operator!=(const iterator& other) const noexcept {
-      return m_promise != other.m_promise;
-    }
+    bool operator!=(const iterator& other) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    iterator& operator++() {
-      assert(m_promise != nullptr);
-      assert(!m_promise->is_complete());
+    iterator& operator++() { __builtin_trap() /* STUB: not implemented */; }
 
-      m_promise->pull();
-      if (m_promise->is_complete()) {
-        auto* temp = m_promise;
-        m_promise = nullptr;
-        temp->throw_if_exception();
-      }
+    void operator++(int) { __builtin_trap() /* STUB: not implemented */; }
 
-      return *this;
-    }
+    reference operator*() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    void operator++(int) { (void)operator++(); }
-
-    reference operator*() const noexcept {
-      assert(m_promise != nullptr);
-      return static_cast<reference>(m_promise->value());
-    }
-
-    pointer operator->() const noexcept { return std::addressof(operator*()); }
+    pointer operator->() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     promise_type* m_promise;
   };
 
-  iterator begin() {
-    if (m_promise != nullptr) {
-      m_promise->pull();
-      if (!m_promise->is_complete()) {
-        return iterator(m_promise);
-      }
+  iterator begin() { __builtin_trap() /* STUB: not implemented */; }
 
-      m_promise->throw_if_exception();
-    }
+  iterator end() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    return iterator(nullptr);
-  }
-
-  iterator end() noexcept { return iterator(nullptr); }
-
-  void swap(Generator& other) noexcept {
-    std::swap(m_promise, other.m_promise);
-  }
+  void swap(Generator& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename F, typename... A, typename F_, typename... A_>
   friend Generator tag_invoke(
-      tag_t<co_invoke_fn>, tag_t<Generator, F, A...>, F_ f, A_... a) {
-    auto&& r = std::invoke(static_cast<F&&>(f), static_cast<A&&>(a)...);
-    for (auto&& v : r) {
-      co_yield std::move(v);
-    }
-  }
+      tag_t<co_invoke_fn>, tag_t<Generator, F, A...>, F_ f, A_... a) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   friend class promise_type;
@@ -274,9 +152,7 @@ class Generator {
 };
 
 template <typename T>
-void swap(Generator<T>& a, Generator<T>& b) noexcept {
-  a.swap(b);
-}
+void swap(Generator<T>& a, Generator<T>& b) noexcept { __builtin_trap() /* STUB: not implemented */; }
 } // namespace coro
 } // namespace folly
 

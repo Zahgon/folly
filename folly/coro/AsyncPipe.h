@@ -62,91 +62,23 @@ template <
     template <typename, bool, bool> typename QueueType = SmallUnboundedQueue>
 class AsyncPipe {
  public:
-  ~AsyncPipe() {
-    CHECK(!onClosed_ || onClosed_->wasInvokeRequested())
-        << "If an onClosed callback is specified and the generator still "
-        << "exists, the publisher must explicitly close the pipe prior to "
-        << "destruction.";
-    std::move(*this).close();
-  }
+  ~AsyncPipe() { __builtin_trap() /* STUB: not implemented */; }
 
-  AsyncPipe(AsyncPipe&& pipe) noexcept {
-    queue_ = std::move(pipe.queue_);
-    onClosed_ = std::move(pipe.onClosed_);
-  }
+  AsyncPipe(AsyncPipe&& pipe) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  AsyncPipe& operator=(AsyncPipe&& pipe) {
-    if (this != &pipe) {
-      CHECK(!onClosed_ || onClosed_->wasInvokeRequested())
-          << "If an onClosed callback is specified and the generator still "
-          << "exists, the publisher must explicitly close the pipe prior to "
-          << "destruction.";
-      std::move(*this).close();
-      queue_ = std::move(pipe.queue_);
-      onClosed_ = std::move(pipe.onClosed_);
-    }
-    return *this;
-  }
+  AsyncPipe& operator=(AsyncPipe&& pipe) { __builtin_trap() /* STUB: not implemented */; }
 
   static std::pair<folly::coro::AsyncGenerator<T&&>, AsyncPipe> create(
-      folly::Function<void()> onClosed = nullptr) {
-    auto queue = std::make_shared<Queue>();
-    auto cancellationSource = std::optional<folly::CancellationSource>();
-    auto onClosedCallback = std::unique_ptr<OnClosedCallback>();
-    if (onClosed != nullptr) {
-      cancellationSource.emplace();
-      onClosedCallback = std::make_unique<OnClosedCallback>(
-          *cancellationSource, std::move(onClosed));
-    }
-    auto guard =
-        folly::makeGuard([cancellationSource = std::move(cancellationSource)] {
-          if (cancellationSource) {
-            cancellationSource->requestCancellation();
-          }
-        });
-    return {
-        folly::coro::co_invoke(
-            [queue,
-             guard = std::move(guard)]() -> folly::coro::AsyncGenerator<T&&> {
-              while (true) {
-                co_yield co_result(co_await co_nothrow(queue->dequeue()));
-              }
-            }),
-        AsyncPipe(queue, std::move(onClosedCallback))};
-  }
+      folly::Function<void()> onClosed = nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename U = T>
-  bool write(U&& val) {
-    if (auto queue = queue_.lock()) {
-      queue->enqueue(folly::Try<T>(std::forward<U>(val)));
-      return true;
-    }
-    return false;
-  }
+  bool write(U&& val) { __builtin_trap() /* STUB: not implemented */; }
 
-  void close(folly::exception_wrapper ew) && {
-    if (auto queue = queue_.lock()) {
-      queue->enqueue(folly::Try<T>(std::move(ew)));
-      queue_.reset();
-    }
-    if (onClosed_ != nullptr) {
-      onClosed_->requestInvoke();
-      onClosed_.reset();
-    }
-  }
+  void close(folly::exception_wrapper ew) && { __builtin_trap() /* STUB: not implemented */; }
 
-  void close() && {
-    if (auto queue = queue_.lock()) {
-      queue->enqueue(folly::Try<T>());
-      queue_.reset();
-    }
-    if (onClosed_ != nullptr) {
-      onClosed_->requestInvoke();
-      onClosed_.reset();
-    }
-  }
+  void close() && { __builtin_trap() /* STUB: not implemented */; }
 
-  bool isClosed() const { return queue_.expired(); }
+  bool isClosed() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   using Queue = QueueType<folly::Try<T>, SingleProducer, true>;
@@ -158,13 +90,11 @@ class AsyncPipe {
         folly::Function<void()> onClosedFunc)
         : cancellationSource_(std::move(cancellationSource)),
           cancellationCallback_(
-              cancellationSource_.getToken(), std::move(onClosedFunc)) {}
+              cancellationSource_.getToken(), std::move(onClosedFunc)) { __builtin_trap() /* STUB: not implemented */; }
 
-    void requestInvoke() { cancellationSource_.requestCancellation(); }
+    void requestInvoke() { __builtin_trap() /* STUB: not implemented */; }
 
-    bool wasInvokeRequested() {
-      return cancellationSource_.isCancellationRequested();
-    }
+    bool wasInvokeRequested() { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     folly::CancellationSource cancellationSource_;
@@ -173,7 +103,7 @@ class AsyncPipe {
 
   explicit AsyncPipe(
       std::weak_ptr<Queue> queue, std::unique_ptr<OnClosedCallback> onClosed)
-      : queue_(std::move(queue)), onClosed_(std::move(onClosed)) {}
+      : queue_(std::move(queue)), onClosed_(std::move(onClosed)) { __builtin_trap() /* STUB: not implemented */; }
 
   std::weak_ptr<Queue> queue_;
   std::unique_ptr<OnClosedCallback> onClosed_;
@@ -207,75 +137,22 @@ class BoundedAsyncPipe {
   using Pipe = AsyncPipe<T, SingleProducer, QueueType>;
 
   static std::pair<AsyncGenerator<T&&>, BoundedAsyncPipe> create(
-      size_t tokens, folly::Function<void()> onClosed = nullptr) {
-    auto [generator, pipe] = Pipe::create(std::move(onClosed));
-
-    auto semaphore = std::make_shared<folly::fibers::Semaphore>(tokens);
-
-    folly::CancellationSource cancellationSource;
-    auto cancellationToken = cancellationSource.getToken();
-    auto guard = folly::makeGuard(
-        [cancellationSource = std::move(cancellationSource)]() {
-          cancellationSource.requestCancellation();
-        });
-
-    auto signalingGenerator = co_invoke(
-        [generator_2 = std::move(generator),
-         guard = std::move(guard),
-         semaphore]() mutable -> folly::coro::AsyncGenerator<T&&> {
-          while (true) {
-            auto itemTry = co_await co_awaitTry(generator_2.next());
-            semaphore->signal();
-            co_yield co_result(std::move(itemTry));
-          }
-        });
-    return std::pair<AsyncGenerator<T&&>, BoundedAsyncPipe>(
-        std::move(signalingGenerator),
-        BoundedAsyncPipe(
-            std::move(pipe),
-            std::move(semaphore),
-            std::move(cancellationToken)));
-  }
+      size_t tokens, folly::Function<void()> onClosed = nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename U = T>
-  folly::coro::Task<bool> write(U&& u) {
-    auto parentToken = co_await co_current_cancellation_token;
-
-    auto waitResult = co_await co_awaitTry(co_withCancellation(
-        folly::cancellation_token_merge(
-            std::move(parentToken), cancellationToken_),
-        semaphore_->co_wait()));
-    if (cancellationToken_.isCancellationRequested()) {
-      // eagerly return false if the read-end was destroyed instead of throwing
-      // OperationCanceled, to have uniform behavior when the generator is
-      // destroyed
-      co_return false;
-    } else if (waitResult.hasException()) {
-      co_yield co_error(std::move(waitResult).exception());
-    }
-
-    co_return pipe_.write(std::forward<U>(u));
-  }
+  folly::coro::Task<bool> write(U&& u) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename U = T>
-  bool try_write(U&& u) {
-    bool available = semaphore_->try_wait();
-    if (!available) {
-      return false;
-    }
-    return pipe_.write(std::forward<U>(u));
-  }
+  bool try_write(U&& u) { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t getAvailableSpace() { return semaphore_->getAvailableTokens(); }
+  size_t getAvailableSpace() { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t getOccupiedSpace() {
-    return semaphore_->getCapacity() - getAvailableSpace();
-  }
+  size_t getOccupiedSpace() { __builtin_trap() /* STUB: not implemented */; }
 
-  void close(exception_wrapper&& w) && { std::move(pipe_).close(std::move(w)); }
-  void close() && { std::move(pipe_).close(); }
+  void close(exception_wrapper&& w) && { __builtin_trap() /* STUB: not implemented */; }
+  void close() && { __builtin_trap() /* STUB: not implemented */; }
 
-  bool isClosed() const { return pipe_.isClosed(); }
+  bool isClosed() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   BoundedAsyncPipe(
@@ -284,7 +161,7 @@ class BoundedAsyncPipe {
       folly::CancellationToken cancellationToken)
       : pipe_(std::move(pipe)),
         semaphore_(std::move(semaphore)),
-        cancellationToken_(std::move(cancellationToken)) {}
+        cancellationToken_(std::move(cancellationToken)) { __builtin_trap() /* STUB: not implemented */; }
 
   Pipe pipe_;
   std::shared_ptr<folly::fibers::Semaphore> semaphore_;

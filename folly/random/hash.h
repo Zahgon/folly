@@ -38,16 +38,7 @@ namespace folly {
 template <typename Hash, typename State>
 class hash_counter_engine : private Hash {
  private:
-  static auto call(Hash& hash, State state) {
-    if constexpr (is_invocable_v<Hash&, State>) {
-      return hash(state);
-    } else if constexpr (std::is_invocable_v<Hash&, uint8_t const*, size_t>) {
-      auto const ptr = reinterpret_cast<uint8_t const*>(std::addressof(state));
-      return hash(ptr, sizeof(state));
-    } else {
-      static_assert(always_false<Hash, State>);
-    }
-  }
+  static auto call(Hash& hash, State state) { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   using state_type = State;
@@ -56,14 +47,14 @@ class hash_counter_engine : private Hash {
   static_assert(std::is_integral_v<result_type>);
   static_assert(!std::is_signed_v<result_type>);
 
-  static constexpr result_type min() { return result_type(); }
-  static constexpr result_type max() { return ~result_type(); }
+  static constexpr result_type min() { return {}; }
+  static constexpr result_type max() { return {}; }
 
-  explicit hash_counter_engine(state_type state) noexcept : state_{state} {}
+  explicit hash_counter_engine(state_type state) noexcept : state_{state} { __builtin_trap() /* STUB: not implemented */; }
   hash_counter_engine(Hash const& hash, state_type state) noexcept
-      : Hash{hash}, state_{state} {}
+      : Hash{hash}, state_{state} { __builtin_trap() /* STUB: not implemented */; }
 
-  result_type operator()() { return call(*this, state_++); }
+  result_type operator()() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   state_type state_;

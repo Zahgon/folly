@@ -27,15 +27,6 @@ namespace folly {
 long linux_syscall_openat2(
     int const dirfd,
     char const* const pathname,
-    struct open_how const* const how) {
-#if defined(__linux__) && defined(SYS_openat2)
-  constexpr long no_openat2 = SYS_openat2;
-  constexpr size_t sz_how = sizeof(struct open_how);
-#else
-  constexpr long no_openat2 = -1;
-  constexpr size_t sz_how = 0;
-#endif
-  return detail::linux_syscall(no_openat2, dirfd, pathname, how, sz_how);
-}
+    struct open_how const* const how) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

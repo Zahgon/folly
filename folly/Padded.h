@@ -66,26 +66,22 @@ class Node {
   static constexpr size_t kElementCount = NS / sizeof(T);
   static constexpr size_t kPaddingBytes = NS % sizeof(T);
 
-  T* data() { return storage_.data; }
-  const T* data() const { return storage_.data; }
+  T* data() { __builtin_trap() /* STUB: not implemented */; }
+  const T* data() const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool operator==(const Node& other) const {
-    return memcmp(data(), other.data(), sizeof(T) * kElementCount) == 0;
-  }
-  bool operator!=(const Node& other) const { return !(*this == other); }
+  bool operator==(const Node& other) const { __builtin_trap() /* STUB: not implemented */; }
+  bool operator!=(const Node& other) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return the number of nodes needed to represent n values.  Rounds up.
    */
-  static constexpr size_t nodeCount(size_t n) {
-    return (n + kElementCount - 1) / kElementCount;
-  }
+  static constexpr size_t nodeCount(size_t n) { return {}; }
 
   /**
    * Return the total byte size needed to represent n values, rounded up
    * to the nearest full node.
    */
-  static constexpr size_t paddedByteSize(size_t n) { return nodeCount(n) * NS; }
+  static constexpr size_t paddedByteSize(size_t n) { return {}; }
 
   /**
    * Return the number of bytes used for padding n values.
@@ -93,12 +89,7 @@ class Node {
    * return non-zero if kPaddingBytes != 0, as the padding at the end of
    * the last node is not included in the result.
    */
-  static constexpr size_t paddingBytes(size_t n) {
-    return (
-        n ? (kPaddingBytes +
-             (kElementCount - 1 - (n - 1) % kElementCount) * sizeof(T))
-          : 0);
-  }
+  static constexpr size_t paddingBytes(size_t n) { return {}; }
 
   /**
    * Return the minimum byte size needed to represent n values.
@@ -107,9 +98,7 @@ class Node {
    * the padding at the end of the last node is not included in the result.
    * Note that the calculation below works for n=0 correctly (returns 0).
    */
-  static constexpr size_t unpaddedByteSize(size_t n) {
-    return paddedByteSize(n) - paddingBytes(n);
-  }
+  static constexpr size_t unpaddedByteSize(size_t n) { return {}; }
 
  private:
   union Storage {
@@ -153,61 +142,26 @@ class Iterator : public detail::IteratorBase<Iterator, Iter> {
  public:
   using Node = typename std::iterator_traits<Iter>::value_type;
 
-  Iterator() : pos_(0) {}
+  Iterator() : pos_(0) { __builtin_trap() /* STUB: not implemented */; }
 
-  explicit Iterator(Iter base) : Super(base), pos_(0) {}
+  explicit Iterator(Iter base) : Super(base), pos_(0) { __builtin_trap() /* STUB: not implemented */; }
 
   // Return the current node and the position inside the node
-  const Node& node() const { return *this->base_reference(); }
-  size_t pos() const { return pos_; }
+  const Node& node() const { __builtin_trap() /* STUB: not implemented */; }
+  size_t pos() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  typename Super::reference dereference() const {
-    return (*this->base_reference()).data()[pos_];
-  }
+  typename Super::reference dereference() const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool equal(const Iterator& other) const {
-    return (
-        this->base_reference() == other.base_reference() && pos_ == other.pos_);
-  }
+  bool equal(const Iterator& other) const { __builtin_trap() /* STUB: not implemented */; }
 
-  void advance(typename Super::difference_type n) {
-    constexpr ssize_t elementCount = Node::kElementCount; // signed!
-    ssize_t newPos = pos_ + n;
-    if (newPos >= 0 && newPos < elementCount) {
-      pos_ = newPos;
-      return;
-    }
-    ssize_t nblocks = newPos / elementCount;
-    newPos %= elementCount;
-    if (newPos < 0) {
-      --nblocks; // negative
-      newPos += elementCount;
-    }
-    this->base_reference() += nblocks;
-    pos_ = newPos;
-  }
+  void advance(typename Super::difference_type n) { __builtin_trap() /* STUB: not implemented */; }
 
-  void increment() {
-    if (++pos_ == Node::kElementCount) {
-      ++this->base_reference();
-      pos_ = 0;
-    }
-  }
+  void increment() { __builtin_trap() /* STUB: not implemented */; }
 
-  void decrement() {
-    if (--pos_ == -1) {
-      --this->base_reference();
-      pos_ = Node::kElementCount - 1;
-    }
-  }
+  void decrement() { __builtin_trap() /* STUB: not implemented */; }
 
-  typename Super::difference_type distance_to(const Iterator& other) const {
-    constexpr ssize_t elementCount = Node::kElementCount; // signed!
-    ssize_t nblocks =
-        std::distance(this->base_reference(), other.base_reference());
-    return nblocks * elementCount + (other.pos_ - pos_);
-  }
+  typename Super::difference_type distance_to(const Iterator& other) const { __builtin_trap() /* STUB: not implemented */; }
 
   friend class boost::iterator_core_access;
   ssize_t pos_; // signed for easier advance() implementation
@@ -221,34 +175,22 @@ class Iterator : public detail::IteratorBase<Iterator, Iter> {
  */
 
 template <class Container>
-Iterator<typename Container::const_iterator> cbegin(const Container& c) {
-  return Iterator<typename Container::const_iterator>(std::begin(c));
-}
+Iterator<typename Container::const_iterator> cbegin(const Container& c) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Container>
-Iterator<typename Container::const_iterator> cend(const Container& c) {
-  return Iterator<typename Container::const_iterator>(std::end(c));
-}
+Iterator<typename Container::const_iterator> cend(const Container& c) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Container>
-Iterator<typename Container::const_iterator> begin(const Container& c) {
-  return cbegin(c);
-}
+Iterator<typename Container::const_iterator> begin(const Container& c) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Container>
-Iterator<typename Container::const_iterator> end(const Container& c) {
-  return cend(c);
-}
+Iterator<typename Container::const_iterator> end(const Container& c) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Container>
-Iterator<typename Container::iterator> begin(Container& c) {
-  return Iterator<typename Container::iterator>(std::begin(c));
-}
+Iterator<typename Container::iterator> begin(Container& c) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Container>
-Iterator<typename Container::iterator> end(Container& c) {
-  return Iterator<typename Container::iterator>(std::end(c));
-}
+Iterator<typename Container::iterator> end(Container& c) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Adaptor around a STL sequence container.
@@ -287,165 +229,71 @@ class Adaptor {
 
   static constexpr size_t kElementsPerNode = Node::kElementCount;
   // Constructors
-  Adaptor() : lastCount_(Node::kElementCount) {}
+  Adaptor() : lastCount_(Node::kElementCount) { __builtin_trap() /* STUB: not implemented */; }
   explicit Adaptor(Container c, size_t lastCount = Node::kElementCount)
-      : c_(std::move(c)), lastCount_(lastCount) {}
+      : c_(std::move(c)), lastCount_(lastCount) { __builtin_trap() /* STUB: not implemented */; }
   explicit Adaptor(size_t n, const value_type& value = value_type())
-      : c_(Node::nodeCount(n), fullNode(value)) {
-    const auto count = n % Node::kElementCount;
-    lastCount_ = count != 0 ? count : Node::kElementCount;
-  }
+      : c_(Node::nodeCount(n), fullNode(value)) { __builtin_trap() /* STUB: not implemented */; }
 
   Adaptor(const Adaptor&) = default;
   Adaptor& operator=(const Adaptor&) = default;
   Adaptor(Adaptor&& other) noexcept
-      : c_(std::move(other.c_)), lastCount_(other.lastCount_) {
-    other.lastCount_ = Node::kElementCount;
-  }
-  Adaptor& operator=(Adaptor&& other) {
-    if (this != &other) {
-      c_ = std::move(other.c_);
-      lastCount_ = other.lastCount_;
-      other.lastCount_ = Node::kElementCount;
-    }
-    return *this;
-  }
+      : c_(std::move(other.c_)), lastCount_(other.lastCount_) { __builtin_trap() /* STUB: not implemented */; }
+  Adaptor& operator=(Adaptor&& other) { __builtin_trap() /* STUB: not implemented */; }
 
   // Iterators
-  const_iterator cbegin() const { return const_iterator(c_.begin()); }
-  const_iterator cend() const {
-    auto it = const_iterator(c_.end());
-    if (lastCount_ != Node::kElementCount) {
-      it -= (Node::kElementCount - lastCount_);
-    }
-    return it;
-  }
-  const_iterator begin() const { return cbegin(); }
-  const_iterator end() const { return cend(); }
-  iterator begin() { return iterator(c_.begin()); }
-  iterator end() {
-    auto it = iterator(c_.end());
-    if (lastCount_ != Node::kElementCount) {
-      it -= difference_type(Node::kElementCount - lastCount_);
-    }
-    return it;
-  }
-  void swap(Adaptor& other) {
-    using std::swap;
-    swap(c_, other.c_);
-    swap(lastCount_, other.lastCount_);
-  }
-  bool empty() const { return c_.empty(); }
-  size_type size() const {
-    return (
-        c_.empty() ? 0 : (c_.size() - 1) * Node::kElementCount + lastCount_);
-  }
-  size_type max_size() const {
-    return (
-        (c_.max_size() <=
-         std::numeric_limits<size_type>::max() / Node::kElementCount)
-            ? c_.max_size() * Node::kElementCount
-            : std::numeric_limits<size_type>::max());
-  }
+  const_iterator cbegin() const { __builtin_trap() /* STUB: not implemented */; }
+  const_iterator cend() const { __builtin_trap() /* STUB: not implemented */; }
+  const_iterator begin() const { __builtin_trap() /* STUB: not implemented */; }
+  const_iterator end() const { __builtin_trap() /* STUB: not implemented */; }
+  iterator begin() { __builtin_trap() /* STUB: not implemented */; }
+  iterator end() { __builtin_trap() /* STUB: not implemented */; }
+  void swap(Adaptor& other) { __builtin_trap() /* STUB: not implemented */; }
+  bool empty() const { __builtin_trap() /* STUB: not implemented */; }
+  size_type size() const { __builtin_trap() /* STUB: not implemented */; }
+  size_type max_size() const { __builtin_trap() /* STUB: not implemented */; }
 
-  const value_type& front() const {
-    assert(!empty());
-    return c_.front().data()[0];
-  }
-  value_type& front() {
-    assert(!empty());
-    return c_.front().data()[0];
-  }
+  const value_type& front() const { __builtin_trap() /* STUB: not implemented */; }
+  value_type& front() { __builtin_trap() /* STUB: not implemented */; }
 
-  const value_type& back() const {
-    assert(!empty());
-    return c_.back().data()[lastCount_ - 1];
-  }
-  value_type& back() {
-    assert(!empty());
-    return c_.back().data()[lastCount_ - 1];
-  }
+  const value_type& back() const { __builtin_trap() /* STUB: not implemented */; }
+  value_type& back() { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename... Args>
-  void emplace_back(Args&&... args) {
-    new (allocate_back()) value_type(std::forward<Args>(args)...);
-  }
+  void emplace_back(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
-  void push_back(value_type x) { emplace_back(std::move(x)); }
+  void push_back(value_type x) { __builtin_trap() /* STUB: not implemented */; }
 
-  void pop_back() {
-    assert(!empty());
-    if (--lastCount_ == 0) {
-      c_.pop_back();
-      lastCount_ = Node::kElementCount;
-    }
-  }
+  void pop_back() { __builtin_trap() /* STUB: not implemented */; }
 
-  void clear() {
-    c_.clear();
-    lastCount_ = Node::kElementCount;
-  }
+  void clear() { __builtin_trap() /* STUB: not implemented */; }
 
-  void reserve(size_type n) {
-    assert(n >= 0);
-    c_.reserve(Node::nodeCount(n));
-  }
+  void reserve(size_type n) { __builtin_trap() /* STUB: not implemented */; }
 
-  size_type capacity() const { return c_.capacity() * Node::kElementCount; }
+  size_type capacity() const { __builtin_trap() /* STUB: not implemented */; }
 
-  const value_type& operator[](size_type idx) const {
-    return c_[idx / Node::kElementCount].data()[idx % Node::kElementCount];
-  }
-  value_type& operator[](size_type idx) {
-    return c_[idx / Node::kElementCount].data()[idx % Node::kElementCount];
-  }
+  const value_type& operator[](size_type idx) const { __builtin_trap() /* STUB: not implemented */; }
+  value_type& operator[](size_type idx) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return the underlying container and number of elements in the last block,
    * and clear *this.  Useful when you want to process the data as Nodes
    * (again) and want to avoid copies.
    */
-  std::pair<Container, size_t> move() {
-    std::pair<Container, size_t> p(std::move(c_), lastCount_);
-    lastCount_ = Node::kElementCount;
-    return p;
-  }
+  std::pair<Container, size_t> move() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return a const reference to the underlying container and the current
    * number of elements in the last block.
    */
-  std::pair<const Container&, size_t> peek() const {
-    return std::make_pair(std::cref(c_), lastCount_);
-  }
+  std::pair<const Container&, size_t> peek() const { __builtin_trap() /* STUB: not implemented */; }
 
-  void padToFullNode(const value_type& padValue) {
-    // the if is necessary because c_ may be empty so we can't call c_.back()
-    if (lastCount_ != Node::kElementCount) {
-      auto last = c_.back().data();
-      std::fill(last + lastCount_, last + Node::kElementCount, padValue);
-      lastCount_ = Node::kElementCount;
-    }
-  }
+  void padToFullNode(const value_type& padValue) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  value_type* allocate_back() {
-    if (lastCount_ == Node::kElementCount) {
-      if constexpr (is_invocable_v<detail::emplace_back, Container&>) {
-        c_.emplace_back();
-      } else {
-        c_.push_back(typename Container::value_type());
-      }
-      lastCount_ = 0;
-    }
-    return &c_.back().data()[lastCount_++];
-  }
+  value_type* allocate_back() { __builtin_trap() /* STUB: not implemented */; }
 
-  static Node fullNode(const value_type& value) {
-    Node n;
-    std::fill(n.data(), n.data() + kElementsPerNode, value);
-    return n;
-  }
+  static Node fullNode(const value_type& value) { __builtin_trap() /* STUB: not implemented */; }
   Container c_; // container of Nodes
   size_t lastCount_; // number of elements in last Node
 };

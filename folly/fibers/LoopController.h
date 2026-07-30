@@ -32,7 +32,7 @@ class LoopController {
   using Clock = std::chrono::steady_clock;
   using TimePoint = std::chrono::time_point<Clock>;
 
-  virtual ~LoopController() {}
+  virtual ~LoopController() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Called by FiberManager to associate itself with the LoopController.

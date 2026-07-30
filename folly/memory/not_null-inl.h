@@ -32,17 +32,11 @@ struct is_not_null : std::bool_constant<is_not_null_v<T>> {};
 template <
     typename T,
     typename = std::enable_if_t<!is_not_null_v<remove_cvref_t<T>>>>
-auto maybeUnwrap(T&& t) {
-  return std::forward<T>(t);
-}
+auto maybeUnwrap(T&& t) { __builtin_trap() /* STUB: not implemented */; }
 template <typename T, typename NullHandlerT>
-auto maybeUnwrap(const not_null_base<T, NullHandlerT>& t) {
-  return t.unwrap();
-}
+auto maybeUnwrap(const not_null_base<T, NullHandlerT>& t) { __builtin_trap() /* STUB: not implemented */; }
 template <typename T, typename NullHandlerT>
-auto maybeUnwrap(not_null_base<T, NullHandlerT>&& t) {
-  return std::move(t).unwrap();
-}
+auto maybeUnwrap(not_null_base<T, NullHandlerT>&& t) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
 struct maybe_unwrap_not_null {
@@ -79,9 +73,7 @@ struct is_not_null_nothrow_constructible
               std::is_nothrow_constructible_v<ToPtrT, FromT>> {};
 
 struct secret_guaranteed_not_null : guaranteed_not_null_provider {
-  static guaranteed_not_null get() {
-    return guaranteed_not_null_provider::guaranteed_not_null();
-  }
+  static guaranteed_not_null get() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // In order to be able to cast from not_null<PtrT> to ToT:
@@ -117,40 +109,28 @@ struct is_not_null_move_castable
               ToT>>> {};
 
 template <typename T, typename = decltype(*std::declval<T*>() == nullptr)>
-inline std::true_type is_comparable_to_nullptr_fn(const T&) {
-  return {};
-}
-inline std::false_type is_comparable_to_nullptr_fn(...) {
-  return {};
-}
+inline std::true_type is_comparable_to_nullptr_fn(const T&) { __builtin_trap() /* STUB: not implemented */; }
+inline std::false_type is_comparable_to_nullptr_fn(...) { __builtin_trap() /* STUB: not implemented */; }
 template <typename T>
 constexpr bool is_comparable_to_nullptr_v =
     decltype(is_comparable_to_nullptr_fn(*std::declval<T*>()))::value;
 } // namespace detail
 
 [[noreturn]] /*static*/ inline void default_null_handler::handle_terminate(
-    const char* const msg) {
-  folly::terminate_with<std::runtime_error>(msg);
-}
+    const char* const msg) { __builtin_trap() /* STUB: not implemented */; }
 
 [[noreturn]] /*static*/ inline void default_null_handler::handle_throw(
-    const char* const msg) {
-  folly::throw_exception<std::invalid_argument>(msg);
-}
+    const char* const msg) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename PtrT, typename NullHandlerT>
 template <typename U>
 not_null_base<PtrT, NullHandlerT>::not_null_base(U&& u, private_tag)
-    : ptr_(detail::maybeUnwrap(std::forward<U>(u))) {
-  if constexpr (!detail::is_not_null_v<remove_cvref_t<U>>) {
-    throw_if_null();
-  }
-}
+    : ptr_(detail::maybeUnwrap(std::forward<U>(u))) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename PtrT, typename NullHandlerT>
 not_null_base<PtrT, NullHandlerT>::not_null_base(
     PtrT&& ptr, guaranteed_not_null_provider::guaranteed_not_null) noexcept
-    : ptr_(std::move(ptr)) {}
+    : ptr_(std::move(ptr)) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename PtrT, typename NullHandlerT>
 template <typename U>
@@ -158,7 +138,7 @@ template <typename U>
 not_null_base<PtrT, NullHandlerT>::
     not_null_base(U&& u, implicit_tag<true>) noexcept(
         detail::is_not_null_nothrow_constructible<U&&, PtrT>::value)
-    : not_null_base(std::forward<U>(u), private_tag{}) {}
+    : not_null_base(std::forward<U>(u), private_tag{}) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename PtrT, typename NullHandlerT>
 template <typename U>
@@ -166,107 +146,58 @@ template <typename U>
 not_null_base<PtrT, NullHandlerT>::
     not_null_base(U&& u, implicit_tag<false>) noexcept(
         detail::is_not_null_nothrow_constructible<U&&, PtrT>::value)
-    : not_null_base(std::forward<U>(u), private_tag{}) {}
+    : not_null_base(std::forward<U>(u), private_tag{}) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename PtrT, typename NullHandlerT>
 typename not_null_base<PtrT, NullHandlerT>::element_type&
-not_null_base<PtrT, NullHandlerT>::operator*() const noexcept {
-  return *unwrap();
-}
+not_null_base<PtrT, NullHandlerT>::operator*() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename PtrT, typename NullHandlerT>
-const PtrT& not_null_base<PtrT, NullHandlerT>::operator->() const noexcept {
-  return unwrap();
-}
+const PtrT& not_null_base<PtrT, NullHandlerT>::operator->() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename PtrT, typename NullHandlerT>
-not_null_base<PtrT, NullHandlerT>::operator const PtrT&() const& noexcept {
-  return unwrap();
-}
+not_null_base<PtrT, NullHandlerT>::operator const PtrT&() const& noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename PtrT, typename NullHandlerT>
-not_null_base<PtrT, NullHandlerT>::operator PtrT&&() && noexcept {
-  return std::move(*this).unwrap();
-}
+not_null_base<PtrT, NullHandlerT>::operator PtrT&&() && noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename PtrT, typename NullHandlerT>
 template <typename U, typename>
 not_null_base<PtrT, NullHandlerT>::operator U() const& noexcept(
-    std::is_nothrow_constructible_v<U, const PtrT&>) {
-  if constexpr (detail::is_not_null_v<U>) {
-    return U(*this);
-  }
-  return U(unwrap());
-}
+    std::is_nothrow_constructible_v<U, const PtrT&>) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename PtrT, typename NullHandlerT>
 template <typename U, typename>
 not_null_base<PtrT, NullHandlerT>::operator U() && noexcept(
-    std::is_nothrow_constructible_v<U, PtrT&&>) {
-  if constexpr (detail::is_not_null_v<U>) {
-    return U(std::move(*this));
-  }
-  return U(std::move(*this).unwrap());
-}
+    std::is_nothrow_constructible_v<U, PtrT&&>) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename PtrT, typename NullHandlerT>
-void not_null_base<PtrT, NullHandlerT>::swap(not_null_base& other) noexcept {
-  mutable_unwrap().swap(other.mutable_unwrap());
-}
+void not_null_base<PtrT, NullHandlerT>::swap(not_null_base& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename PtrT, typename NullHandlerT>
-const PtrT& not_null_base<PtrT, NullHandlerT>::unwrap() const& noexcept {
-  if constexpr (folly::kIsDebug) {
-    terminate_if_null(ptr_);
-  }
-  return ptr_;
-}
+const PtrT& not_null_base<PtrT, NullHandlerT>::unwrap() const& noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename PtrT, typename NullHandlerT>
-PtrT&& not_null_base<PtrT, NullHandlerT>::unwrap() && noexcept {
-  if constexpr (folly::kIsDebug) {
-    terminate_if_null(ptr_);
-  }
-  return std::move(ptr_);
-}
+PtrT&& not_null_base<PtrT, NullHandlerT>::unwrap() && noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename PtrT, typename NullHandlerT>
-PtrT& not_null_base<PtrT, NullHandlerT>::mutable_unwrap() noexcept {
-  return const_cast<PtrT&>(const_cast<const not_null_base&>(*this).unwrap());
-}
+PtrT& not_null_base<PtrT, NullHandlerT>::mutable_unwrap() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename PtrT, typename NullHandlerT>
-void not_null_base<PtrT, NullHandlerT>::throw_if_null() const {
-  throw_if_null(ptr_);
-}
+void not_null_base<PtrT, NullHandlerT>::throw_if_null() const { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename PtrT, typename NullHandlerT>
 template <typename T>
-void not_null_base<PtrT, NullHandlerT>::throw_if_null(const T& ptr) {
-  if (ptr == nullptr) {
-    NullHandlerT::handle_throw("non_null<PtrT> is null");
-  }
-}
+void not_null_base<PtrT, NullHandlerT>::throw_if_null(const T& ptr) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename PtrT, typename NullHandlerT>
 template <typename T>
-void not_null_base<PtrT, NullHandlerT>::terminate_if_null(const T& ptr) {
-  if (ptr == nullptr) {
-    NullHandlerT::handle_terminate("not_null internal pointer is null");
-  }
-}
+void not_null_base<PtrT, NullHandlerT>::terminate_if_null(const T& ptr) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename PtrT, typename NullHandlerT>
 template <typename Deleter>
 Deleter&& not_null_base<PtrT, NullHandlerT>::forward_or_throw_if_null(
-    Deleter&& deleter) {
-  if constexpr (detail::is_comparable_to_nullptr_v<Deleter>) {
-    if (deleter == nullptr) {
-      NullHandlerT::handle_throw("non_null<PtrT> deleter is null");
-    }
-  }
-  return std::forward<Deleter>(deleter);
-}
+    Deleter&& deleter) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * not_null<std::unique_ptr<>> specialization.
@@ -277,7 +208,7 @@ not_null<std::unique_ptr<T, Deleter>, NullHandlerT>::not_null(
     : not_null_base<std::unique_ptr<T, Deleter>, NullHandlerT>(
           std::unique_ptr<T, Deleter>(
               std::move(p).unwrap(), this->forward_or_throw_if_null(d)),
-          guaranteed_not_null_provider::guaranteed_not_null()) {}
+          guaranteed_not_null_provider::guaranteed_not_null()) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T, typename Deleter, typename NullHandlerT>
 not_null<std::unique_ptr<T, Deleter>, NullHandlerT>::not_null(
@@ -286,41 +217,27 @@ not_null<std::unique_ptr<T, Deleter>, NullHandlerT>::not_null(
           std::unique_ptr<T, Deleter>(
               std::move(p).unwrap(),
               this->forward_or_throw_if_null(std::move(d))),
-          guaranteed_not_null_provider::guaranteed_not_null()) {}
+          guaranteed_not_null_provider::guaranteed_not_null()) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T, typename Deleter, typename NullHandlerT>
 void not_null<std::unique_ptr<T, Deleter>, NullHandlerT>::reset(
-    pointer ptr) noexcept {
-  this->mutable_unwrap().reset(ptr.unwrap());
-}
+    pointer ptr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T, typename Deleter, typename NullHandlerT>
 typename not_null<std::unique_ptr<T, Deleter>, NullHandlerT>::pointer
-not_null<std::unique_ptr<T, Deleter>, NullHandlerT>::get() const noexcept {
-  return pointer(
-      this->unwrap().get(),
-      guaranteed_not_null_provider::guaranteed_not_null());
-}
+not_null<std::unique_ptr<T, Deleter>, NullHandlerT>::get() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T, typename Deleter, typename NullHandlerT>
 Deleter&
-not_null<std::unique_ptr<T, Deleter>, NullHandlerT>::get_deleter() noexcept {
-  return this->mutable_unwrap().get_deleter();
-}
+not_null<std::unique_ptr<T, Deleter>, NullHandlerT>::get_deleter() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T, typename Deleter, typename NullHandlerT>
 const Deleter&
 not_null<std::unique_ptr<T, Deleter>, NullHandlerT>::get_deleter()
-    const noexcept {
-  return this->unwrap().get_deleter();
-}
+    const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T, typename... Args>
-not_null_unique_ptr<T> make_not_null_unique(Args&&... args) {
-  return not_null_unique_ptr<T>(
-      std::make_unique<T>(std::forward<Args>(args)...),
-      detail::secret_guaranteed_not_null::get());
-}
+not_null_unique_ptr<T> make_not_null_unique(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * not_null<std::shared_ptr<>> specialization.
@@ -329,7 +246,7 @@ template <typename T, typename NullHandlerT>
 template <typename U, typename Deleter>
 not_null<std::shared_ptr<T>, NullHandlerT>::not_null(U* ptr, Deleter d)
     : not_null_base<std::shared_ptr<T>, NullHandlerT>(std::shared_ptr<T>(
-          ptr, this->forward_or_throw_if_null(std::move(d)))) {}
+          ptr, this->forward_or_throw_if_null(std::move(d)))) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T, typename NullHandlerT>
 template <typename U, typename Deleter, typename UNullHandlerT>
@@ -338,7 +255,7 @@ not_null<std::shared_ptr<T>, NullHandlerT>::not_null(
     : not_null_base<std::shared_ptr<T>, NullHandlerT>(
           std::shared_ptr<T>(
               ptr.unwrap(), this->forward_or_throw_if_null(std::move(d))),
-          guaranteed_not_null_provider::guaranteed_not_null()) {}
+          guaranteed_not_null_provider::guaranteed_not_null()) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T, typename NullHandlerT>
 template <typename U>
@@ -347,7 +264,7 @@ not_null<std::shared_ptr<T>, NullHandlerT>::not_null(
     not_null<element_type*, NullHandlerT> ptr) noexcept
     : not_null_base<std::shared_ptr<T>, NullHandlerT>(
           std::shared_ptr<T>(r, ptr.unwrap()),
-          guaranteed_not_null_provider::guaranteed_not_null()) {}
+          guaranteed_not_null_provider::guaranteed_not_null()) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T, typename NullHandlerT>
 template <typename U, typename UNullHandlerT>
@@ -356,7 +273,7 @@ not_null<std::shared_ptr<T>, NullHandlerT>::not_null(
     not_null<element_type*, NullHandlerT> ptr) noexcept
     : not_null_base<std::shared_ptr<T>, NullHandlerT>(
           std::shared_ptr<T>(r.unwrap(), ptr.unwrap()),
-          guaranteed_not_null_provider::guaranteed_not_null()) {}
+          guaranteed_not_null_provider::guaranteed_not_null()) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T, typename NullHandlerT>
 template <typename U>
@@ -364,7 +281,7 @@ not_null<std::shared_ptr<T>, NullHandlerT>::not_null(
     std::shared_ptr<U>&& r, not_null<element_type*, NullHandlerT> ptr) noexcept
     : not_null_base<std::shared_ptr<T>, NullHandlerT>(
           std::shared_ptr<T>(std::move(r), ptr.unwrap()),
-          guaranteed_not_null_provider::guaranteed_not_null()) {}
+          guaranteed_not_null_provider::guaranteed_not_null()) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T, typename NullHandlerT>
 template <typename U, typename UNullHandlerT>
@@ -373,79 +290,49 @@ not_null<std::shared_ptr<T>, NullHandlerT>::not_null(
     not_null<element_type*, NullHandlerT> ptr) noexcept
     : not_null_base<std::shared_ptr<T>, NullHandlerT>(
           std::shared_ptr<T>(std::move(r).unwrap(), ptr.unwrap()),
-          guaranteed_not_null_provider::guaranteed_not_null()) {}
+          guaranteed_not_null_provider::guaranteed_not_null()) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T, typename NullHandlerT>
 template <typename U>
-void not_null<std::shared_ptr<T>, NullHandlerT>::reset(U* ptr) {
-  this->throw_if_null(ptr);
-  this->mutable_unwrap().reset(ptr);
-}
+void not_null<std::shared_ptr<T>, NullHandlerT>::reset(U* ptr) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T, typename NullHandlerT>
 template <typename U, typename UNullHandlerT>
 void not_null<std::shared_ptr<T>, NullHandlerT>::reset(
-    not_null<U*, UNullHandlerT> ptr) noexcept {
-  this->mutable_unwrap().reset(ptr.unwrap());
-}
+    not_null<U*, UNullHandlerT> ptr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T, typename NullHandlerT>
 template <typename U, typename Deleter>
-void not_null<std::shared_ptr<T>, NullHandlerT>::reset(U* ptr, Deleter d) {
-  this->throw_if_null(ptr);
-  this->mutable_unwrap().reset(
-      ptr, this->forward_or_throw_if_null(std::move(d)));
-}
+void not_null<std::shared_ptr<T>, NullHandlerT>::reset(U* ptr, Deleter d) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T, typename NullHandlerT>
 template <typename U, typename Deleter, typename UNullHandlerT>
 void not_null<std::shared_ptr<T>, NullHandlerT>::reset(
-    not_null<U*, UNullHandlerT> ptr, Deleter d) {
-  this->mutable_unwrap().reset(
-      ptr.unwrap(), this->forward_or_throw_if_null(std::move(d)));
-}
+    not_null<U*, UNullHandlerT> ptr, Deleter d) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T, typename NullHandlerT>
 typename not_null<std::shared_ptr<T>, NullHandlerT>::pointer
-not_null<std::shared_ptr<T>, NullHandlerT>::get() const noexcept {
-  return pointer(
-      this->unwrap().get(),
-      guaranteed_not_null_provider::guaranteed_not_null());
-}
+not_null<std::shared_ptr<T>, NullHandlerT>::get() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T, typename NullHandlerT>
-long not_null<std::shared_ptr<T>, NullHandlerT>::use_count() const noexcept {
-  return this->unwrap().use_count();
-}
+long not_null<std::shared_ptr<T>, NullHandlerT>::use_count() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T, typename NullHandlerT>
 template <typename U>
 bool not_null<std::shared_ptr<T>, NullHandlerT>::owner_before(
-    const std::shared_ptr<U>& other) const noexcept {
-  return this->unwrap().owner_before(other);
-}
+    const std::shared_ptr<U>& other) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T, typename NullHandlerT>
 template <typename U, typename UNullHandlerT>
 bool not_null<std::shared_ptr<T>, NullHandlerT>::owner_before(
-    const not_null<std::shared_ptr<U>, UNullHandlerT>& other) const noexcept {
-  return this->unwrap().owner_before(other.unwrap());
-}
+    const not_null<std::shared_ptr<U>, UNullHandlerT>& other) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T, typename... Args>
-not_null_shared_ptr<T> make_not_null_shared(Args&&... args) {
-  return not_null_shared_ptr<T>(
-      std::make_shared<T>(std::forward<Args>(args)...),
-      detail::secret_guaranteed_not_null::get());
-}
+not_null_shared_ptr<T> make_not_null_shared(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T, typename Alloc, typename... Args>
 not_null_shared_ptr<T> allocate_not_null_shared(
-    const Alloc& alloc, Args&&... args) {
-  return not_null_shared_ptr<T>(
-      std::allocate_shared<T, Alloc>(alloc, std::forward<Args>(args)...),
-      detail::secret_guaranteed_not_null::get());
-}
+    const Alloc& alloc, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Comparators.
@@ -481,17 +368,13 @@ std::basic_ostream<U, V>& operator<<(
  * Swap
  */
 template <typename PtrT>
-void swap(not_null<PtrT>& lhs, not_null<PtrT>& rhs) noexcept {
-  lhs.swap(rhs);
-}
+void swap(not_null<PtrT>& lhs, not_null<PtrT>& rhs) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Getters
  */
 template <typename Deleter, typename T, typename NullHandlerT>
-Deleter* get_deleter(const not_null_shared_ptr<T, NullHandlerT>& ptr) {
-  return std::get_deleter<Deleter>(ptr.unwrap());
-}
+Deleter* get_deleter(const not_null_shared_ptr<T, NullHandlerT>& ptr) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Casting
@@ -502,76 +385,48 @@ template <
     typename TNullHandlerT,
     typename UNullHandlerT>
 not_null_shared_ptr<T, TNullHandlerT> static_pointer_cast(
-    const not_null_shared_ptr<U, UNullHandlerT>& r) {
-  auto p = std::static_pointer_cast<T, U>(r.unwrap());
-  return not_null_shared_ptr<T, TNullHandlerT>(
-      std::move(p), detail::secret_guaranteed_not_null::get());
-}
+    const not_null_shared_ptr<U, UNullHandlerT>& r) { __builtin_trap() /* STUB: not implemented */; }
 template <
     typename T,
     typename U,
     typename TNullHandlerT,
     typename UNullHandlerT>
 not_null_shared_ptr<T, TNullHandlerT> static_pointer_cast(
-    not_null_shared_ptr<U, UNullHandlerT>&& r) {
-  auto p = std::static_pointer_cast<T, U>(std::move(r).unwrap());
-  return not_null_shared_ptr<T, TNullHandlerT>(
-      std::move(p), detail::secret_guaranteed_not_null::get());
-}
+    not_null_shared_ptr<U, UNullHandlerT>&& r) { __builtin_trap() /* STUB: not implemented */; }
 template <typename T, typename U, typename UNullHandlerT>
 std::shared_ptr<T> dynamic_pointer_cast(
-    const not_null_shared_ptr<U, UNullHandlerT>& r) {
-  return std::dynamic_pointer_cast<T, U>(r.unwrap());
-}
+    const not_null_shared_ptr<U, UNullHandlerT>& r) { __builtin_trap() /* STUB: not implemented */; }
 template <typename T, typename U, typename UNullHandlerT>
 std::shared_ptr<T> dynamic_pointer_cast(
-    not_null_shared_ptr<U, UNullHandlerT>&& r) {
-  return std::dynamic_pointer_cast<T, U>(std::move(r).unwrap());
-}
+    not_null_shared_ptr<U, UNullHandlerT>&& r) { __builtin_trap() /* STUB: not implemented */; }
 template <
     typename T,
     typename U,
     typename TNullHandlerT,
     typename UNullHandlerT>
 not_null_shared_ptr<T, TNullHandlerT> const_pointer_cast(
-    const not_null_shared_ptr<U, UNullHandlerT>& r) {
-  auto p = std::const_pointer_cast<T, U>(r.unwrap());
-  return not_null_shared_ptr<T, TNullHandlerT>(
-      std::move(p), detail::secret_guaranteed_not_null::get());
-}
+    const not_null_shared_ptr<U, UNullHandlerT>& r) { __builtin_trap() /* STUB: not implemented */; }
 template <
     typename T,
     typename U,
     typename TNullHandlerT,
     typename UNullHandlerT>
 not_null_shared_ptr<T, TNullHandlerT> const_pointer_cast(
-    not_null_shared_ptr<U, UNullHandlerT>&& r) {
-  auto p = std::const_pointer_cast<T, U>(std::move(r).unwrap());
-  return not_null_shared_ptr<T, TNullHandlerT>(
-      std::move(p), detail::secret_guaranteed_not_null::get());
-}
+    not_null_shared_ptr<U, UNullHandlerT>&& r) { __builtin_trap() /* STUB: not implemented */; }
 template <
     typename T,
     typename U,
     typename TNullHandlerT,
     typename UNullHandlerT>
 not_null_shared_ptr<T, TNullHandlerT> reinterpret_pointer_cast(
-    const not_null_shared_ptr<U, UNullHandlerT>& r) {
-  auto p = std::reinterpret_pointer_cast<T, U>(r.unwrap());
-  return not_null_shared_ptr<T, TNullHandlerT>(
-      std::move(p), detail::secret_guaranteed_not_null::get());
-}
+    const not_null_shared_ptr<U, UNullHandlerT>& r) { __builtin_trap() /* STUB: not implemented */; }
 template <
     typename T,
     typename U,
     typename TNullHandlerT,
     typename UNullHandlerT>
 not_null_shared_ptr<T, TNullHandlerT> reinterpret_pointer_cast(
-    not_null_shared_ptr<U, UNullHandlerT>&& r) {
-  auto p = std::reinterpret_pointer_cast<T, U>(std::move(r).unwrap());
-  return not_null_shared_ptr<T, TNullHandlerT>(
-      std::move(p), detail::secret_guaranteed_not_null::get());
-}
+    not_null_shared_ptr<U, UNullHandlerT>&& r) { __builtin_trap() /* STUB: not implemented */; }
 
 static_assert(
     std::is_same_v<decltype(not_null(std::declval<int*>())), not_null<int*>>);

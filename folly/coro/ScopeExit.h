@@ -57,9 +57,7 @@ struct AttachScopeExitFn {
           -> folly::tag_invoke_result_t<
               AttachScopeExitFn,
               ParentPromise&,
-              coroutine_handle<ChildPromise>> {
-    return folly::tag_invoke(AttachScopeExitFn{}, parent, action);
-  }
+              coroutine_handle<ChildPromise>> { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /// co_attachScopeExit extension point opts the parent coroutine type into
@@ -87,78 +85,33 @@ class ScopeExitTaskPromiseBase {
  public:
   class FinalAwaiter {
    public:
-    bool await_ready() noexcept { return false; }
+    bool await_ready() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     template <typename Promise>
     FOLLY_CORO_AWAIT_SUSPEND_NONTRIVIAL_ATTRIBUTES coroutine_handle<>
-    await_suspend(coroutine_handle<Promise> coro) noexcept {
-      SCOPE_EXIT {
-        coro.destroy();
-      };
+    await_suspend(coroutine_handle<Promise> coro) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-      ScopeExitTaskPromiseBase& promise = coro.promise();
-      DCHECK(promise.continuation_);
-      DCHECK(promise.parentAsyncFrame_);
-      DCHECK(promise.executor_);
-      if (promise.next_) {
-        promise.next_.promise().setContext(
-            promise.continuation_,
-            promise.parentAsyncFrame_,
-            promise.executor_.get_alias(),
-            std::move(promise.error_));
-        return promise.next_;
-      }
-
-      /// If we reached this point, then this ScopeExitTask is the final one to
-      /// be executed on the parent task, and we can now pop the parent's async
-      /// frame before calling the original parent's continuation.
-      folly::popAsyncStackFrameCallee(*promise.parentAsyncFrame_);
-      if (promise.error_) {
-        auto [handle, frame] =
-            promise.continuation_.getErrorHandle(promise.error_);
-        return handle.getHandle();
-      }
-      return promise.continuation_.getHandle();
-    }
-
-    [[noreturn]] void await_resume() noexcept { folly::assume_unreachable(); }
+    [[noreturn]] void await_resume() noexcept { __builtin_trap() /* STUB: not implemented */; }
   };
 
   void setContext(
       ExtendedCoroutineHandle continuation,
       folly::AsyncStackFrame* asyncFrame,
       folly::Executor::KeepAlive<> executor,
-      folly::exception_wrapper error = {}) {
-    continuation_ = continuation;
-    parentAsyncFrame_ = asyncFrame;
-    executor_ = std::move(executor);
-    error_ = std::move(error);
-  }
+      folly::exception_wrapper error = {}) { __builtin_trap() /* STUB: not implemented */; }
 
-  suspend_always initial_suspend() noexcept { return {}; }
+  suspend_always initial_suspend() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  FinalAwaiter final_suspend() noexcept { return {}; }
+  FinalAwaiter final_suspend() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Awaitable>
-  auto await_transform(Awaitable&& awaitable) {
-    return folly::coro::co_withAsyncStack(
-        folly::coro::co_viaIfAsync(
-            executor_.get_alias(), static_cast<Awaitable&&>(awaitable)));
-  }
+  auto await_transform(Awaitable&& awaitable) { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::AsyncStackFrame& getAsyncFrame() noexcept {
-    return *parentAsyncFrame_;
-  }
+  folly::AsyncStackFrame& getAsyncFrame() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  [[noreturn]] void unhandled_exception() noexcept {
-    /// Since ScopeExitTasks execute after the parent coroutine has completed,
-    /// we are unable to propagate exceptions back to the caller. Similar to
-    /// throwing another exception while unwinding an exception, we opt to
-    /// terminate here by throwing within a noexcept frame.
-    rethrow_current_exception();
-  }
+  [[noreturn]] void unhandled_exception() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void return_void() noexcept {}
+  void return_void() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   template <typename... Args>
@@ -176,7 +129,7 @@ class ScopeExitTaskPromise : public ScopeExitTaskPromiseBase {
  public:
   template <typename Action>
   explicit ScopeExitTaskPromise(Action&&, Args&... args) noexcept
-      : args_(args...) {}
+      : args_(args...) { __builtin_trap() /* STUB: not implemented */; }
 
   ScopeExitTask<Args...> get_return_object() noexcept;
 
@@ -196,20 +149,14 @@ class [[nodiscard]] ScopeExitTask {
   using handle_t = coroutine_handle<promise_type>;
 
  public:
-  explicit ScopeExitTask(handle_t coro) noexcept : coro_(coro) {}
+  explicit ScopeExitTask(handle_t coro) noexcept : coro_(coro) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~ScopeExitTask() {
-    /// Failing to await this Task is likely a bug
-    DCHECK(!coro_);
-  }
+  ~ScopeExitTask() { __builtin_trap() /* STUB: not implemented */; }
 
   ScopeExitTask(ScopeExitTask&& t) noexcept
-      : coro_(std::exchange(t.coro_, {})) {}
+      : coro_(std::exchange(t.coro_, {})) { __builtin_trap() /* STUB: not implemented */; }
 
-  friend auto co_viaIfAsync(Executor::KeepAlive<>, ScopeExitTask&& t) noexcept {
-    DCHECK(t.coro_);
-    return Awaiter{std::exchange(t.coro_, {})};
-  }
+  friend auto co_viaIfAsync(Executor::KeepAlive<>, ScopeExitTask&& t) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// We explicitly do not handle co_withCancellation, as these tasks are
   /// designed to always run at the end of their parent coroutine.
@@ -217,64 +164,23 @@ class [[nodiscard]] ScopeExitTask {
  private:
   class Awaiter {
    public:
-    explicit Awaiter(handle_t coro) noexcept : coro_(coro) {}
+    explicit Awaiter(handle_t coro) noexcept : coro_(coro) { __builtin_trap() /* STUB: not implemented */; }
 
-    Awaiter(Awaiter&& other) noexcept : coro_(std::exchange(other.coro_, {})) {}
+    Awaiter(Awaiter&& other) noexcept : coro_(std::exchange(other.coro_, {})) { __builtin_trap() /* STUB: not implemented */; }
 
     Awaiter(const Awaiter&) = delete;
 
-    ~Awaiter() {
-      /// The coro will destroy itself in the FinalAwaiter, before continuing
-      /// the next continuation
-      DCHECK(!coro_);
-    }
+    ~Awaiter() { __builtin_trap() /* STUB: not implemented */; }
 
-    bool await_ready() const noexcept { return false; }
+    bool await_ready() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     template <typename Promise>
-    bool await_suspend(coroutine_handle<Promise> parent) noexcept {
-      auto& promise = coro_.promise();
-      auto& parentPromise = parent.promise();
+    bool await_suspend(coroutine_handle<Promise> parent) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-      /// Calling co_attachScopeExit here inserts the ScopeExit coroutine handle
-      /// as the parent's continuation, and sets the ScopeExit's continuation as
-      /// the parents.
-      ///
-      /// Before:
-      /// Parent FinalAwaiter -> Parent's continuation
-      ///
-      /// After one scope exit:
-      /// Parent FinalAwaiter -> ScopeExit1 -> Parent's Continuation
-      /// After two scope exits:
-      /// Parent FinalAwaiter -> ScopeExit2 -> ScopeExit1 -> Parent's
-      /// continuation
-      ///
-      /// This ensures that the scope exit coroutines are executed in reverse
-      /// order to when they were attached in the parent.
-      ///
-      /// Since each ScopeExitTask runs as a continuation at the end of the
-      /// parent coroutine's scope without popping the async stack to the
-      /// caller, we must run within the parent's async frame. In order to
-      /// guarantee correctness, the parent must defer responsibility of popping
-      /// the async stack frame to the final scope exit continuation.
-      promise.next_ = co_attachScopeExit(
-          parentPromise,
-          coroutine_handle<ScopeExitTaskPromiseBase>::from_promise(
-              coro_.promise()));
-
-      return false;
-    }
-
-    std::tuple<Args&...> await_resume() noexcept {
-      /// The coro will destroy itself in the FinalAwaiter
-      handle_t coro = std::exchange(coro_, {});
-      return std::move(coro.promise().args_);
-    }
+    std::tuple<Args&...> await_resume() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
    private:
-    friend Awaiter tag_invoke(cpo_t<co_withAsyncStack>, Awaiter&& t) noexcept {
-      return std::move(t);
-    }
+    friend Awaiter tag_invoke(cpo_t<co_withAsyncStack>, Awaiter&& t) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     handle_t coro_;
   };
@@ -284,10 +190,7 @@ class [[nodiscard]] ScopeExitTask {
 
 template <typename... Args>
 inline ScopeExitTask<Args...>
-ScopeExitTaskPromise<Args...>::get_return_object() noexcept {
-  return ScopeExitTask<Args...>{
-      coroutine_handle<ScopeExitTaskPromise>::from_promise(*this)};
-}
+ScopeExitTaskPromise<Args...>::get_return_object() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 
@@ -304,17 +207,12 @@ class co_scope_exit_fn {
   /// promise type, rather than on the coroutine frame.
   template <typename Action, typename... Args>
   static detail::ScopeExitTask<Args...> coScopeExitImpl(
-      Action action, Args... args) {
-    co_await std::move(action)(std::move(args)...);
-  }
+      Action action, Args... args) { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   template <typename Action, typename... Args>
   detail::ScopeExitTask<std::decay_t<Args>...> operator()(
-      Action&& action, Args&&... args) const {
-    return coScopeExitImpl(
-        static_cast<Action&&>(action), static_cast<Args&&>(args)...);
-  }
+      Action&& action, Args&&... args) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /// co_scope_exit is a utility function that allows you to associate

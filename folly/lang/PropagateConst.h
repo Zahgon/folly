@@ -30,14 +30,10 @@ template <typename Pointer>
 class propagate_const;
 
 template <typename Pointer>
-constexpr Pointer& get_underlying(propagate_const<Pointer>& obj) {
-  return obj.pointer_;
-}
+constexpr Pointer& get_underlying(propagate_const<Pointer>& obj) { return {}; }
 
 template <typename Pointer>
-constexpr Pointer const& get_underlying(propagate_const<Pointer> const& obj) {
-  return obj.pointer_;
-}
+constexpr Pointer const& get_underlying(propagate_const<Pointer> const& obj) { return {}; }
 
 namespace detail {
 template <class Pointer>
@@ -49,9 +45,7 @@ namespace propagate_const_adl {
 using std::swap;
 template <typename T>
 auto adl_swap(T& a, T& b) noexcept(noexcept(swap(a, b)))
-    -> decltype(swap(a, b)) {
-  swap(a, b);
-}
+    -> decltype(swap(a, b)) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace propagate_const_adl
 } // namespace detail
 
@@ -71,14 +65,14 @@ class propagate_const {
         std::is_constructible_v<Pointer, OtherPointer &&> &&
         !std::is_convertible_v<OtherPointer &&, Pointer>)
   constexpr explicit propagate_const(propagate_const<OtherPointer>&& other)
-      : pointer_(static_cast<OtherPointer&&>(other.pointer_)) {}
+      : pointer_(static_cast<OtherPointer&&>(other.pointer_)) { }
 
   template <typename OtherPointer>
     requires(
         std::is_constructible_v<Pointer, OtherPointer &&> &&
         std::is_convertible_v<OtherPointer &&, Pointer>)
   constexpr propagate_const(propagate_const<OtherPointer>&& other)
-      : pointer_(static_cast<OtherPointer&&>(other.pointer_)) {}
+      : pointer_(static_cast<OtherPointer&&>(other.pointer_)) { }
 
   template <typename OtherPointer>
     requires(
@@ -86,7 +80,7 @@ class propagate_const {
         std::is_constructible_v<Pointer, OtherPointer &&> &&
         !std::is_convertible_v<OtherPointer &&, Pointer>)
   constexpr explicit propagate_const(OtherPointer&& other)
-      : pointer_(static_cast<OtherPointer&&>(other)) {}
+      : pointer_(static_cast<OtherPointer&&>(other)) { }
 
   template <typename OtherPointer>
     requires(
@@ -94,64 +88,50 @@ class propagate_const {
         std::is_constructible_v<Pointer, OtherPointer &&> &&
         std::is_convertible_v<OtherPointer &&, Pointer>)
   constexpr propagate_const(OtherPointer&& other)
-      : pointer_(static_cast<OtherPointer&&>(other)) {}
+      : pointer_(static_cast<OtherPointer&&>(other)) { }
 
   constexpr propagate_const& operator=(propagate_const&&) = default;
   propagate_const& operator=(propagate_const const&) = delete;
 
   template <typename OtherPointer>
     requires(std::is_convertible_v<OtherPointer &&, Pointer>)
-  constexpr propagate_const& operator=(propagate_const<OtherPointer>&& other) {
-    pointer_ = static_cast<OtherPointer&&>(other.pointer_);
-    return *this;
-  }
+  constexpr propagate_const& operator=(propagate_const<OtherPointer>&& other) { return {}; }
 
   template <typename OtherPointer>
     requires(
         !detail::is_decay_propagate_const<OtherPointer>::value &&
         std::is_convertible_v<OtherPointer &&, Pointer>)
-  constexpr propagate_const& operator=(OtherPointer&& other) {
-    pointer_ = static_cast<OtherPointer&&>(other);
-    return *this;
-  }
+  constexpr propagate_const& operator=(OtherPointer&& other) { return {}; }
 
   constexpr void swap(propagate_const& other) noexcept(
       noexcept(detail::propagate_const_adl::adl_swap(
-          std::declval<Pointer&>(), other.pointer_))) {
-    detail::propagate_const_adl::adl_swap(pointer_, other.pointer_);
-  }
+          std::declval<Pointer&>(), other.pointer_))) { }
 
-  constexpr element_type* get() { return get_(pointer_); }
+  constexpr element_type* get() { return {}; }
 
-  constexpr element_type const* get() const { return get_(pointer_); }
+  constexpr element_type const* get() const { return {}; }
 
-  constexpr explicit operator bool() const {
-    return static_cast<bool>(pointer_);
-  }
+  constexpr explicit operator bool() const { return {}; }
 
-  constexpr element_type& operator*() { return *get(); }
+  constexpr element_type& operator*() { return {}; }
 
-  constexpr element_type const& operator*() const { return *get(); }
+  constexpr element_type const& operator*() const { return {}; }
 
-  constexpr element_type* operator->() { return get(); }
+  constexpr element_type* operator->() { return {}; }
 
-  constexpr element_type const* operator->() const { return get(); }
+  constexpr element_type const* operator->() const { return {}; }
 
   template <typename OtherPointer = Pointer>
     requires(
         std::is_pointer_v<OtherPointer> ||
         std::is_convertible_v<OtherPointer, element_type*>)
-  constexpr operator element_type*() {
-    return get();
-  }
+  constexpr operator element_type*() { return {}; }
 
   template <typename OtherPointer = Pointer>
     requires(
         std::is_pointer_v<OtherPointer> ||
         std::is_convertible_v<OtherPointer, element_type const*>)
-  constexpr operator element_type const*() const {
-    return get();
-  }
+  constexpr operator element_type const*() const { return {}; }
 
  private:
   friend constexpr Pointer& get_underlying<>(propagate_const&);
@@ -160,13 +140,9 @@ class propagate_const {
   friend class propagate_const;
 
   template <typename T>
-  constexpr static T* get_(T* t) {
-    return t;
-  }
+  constexpr static T* get_(T* t) { return {}; }
   template <typename T>
-  constexpr static auto get_(T& t) -> decltype(t.get()) {
-    return t.get();
-  }
+  constexpr static auto get_(T& t) -> decltype(t.get()) { return {}; }
 
   Pointer pointer_;
 };
@@ -174,32 +150,24 @@ class propagate_const {
 template <typename Pointer>
 constexpr void swap(
     propagate_const<Pointer>& a,
-    propagate_const<Pointer>& b) noexcept(noexcept(a.swap(b))) {
-  a.swap(b);
-}
+    propagate_const<Pointer>& b) noexcept(noexcept(a.swap(b))) { }
 
 // nullptr comparisons: != and reversed == are synthesized from this by C++20.
 template <typename Pointer>
-constexpr bool operator==(propagate_const<Pointer> const& a, std::nullptr_t) {
-  return get_underlying(a) == nullptr;
-}
+constexpr bool operator==(propagate_const<Pointer> const& a, std::nullptr_t) { return {}; }
 
 // Homogeneous comparisons: != is synthesized from ==; <, <=, >, >= are
 // synthesized from <=>.
 template <typename Pointer>
 constexpr bool operator==(
-    propagate_const<Pointer> const& a, propagate_const<Pointer> const& b) {
-  return get_underlying(a) == get_underlying(b);
-}
+    propagate_const<Pointer> const& a, propagate_const<Pointer> const& b) { return {}; }
 
 template <typename Pointer>
 constexpr auto operator<=>(
     propagate_const<Pointer> const& a,
     propagate_const<Pointer> const&
         b) noexcept(noexcept(get_underlying(a) <=> get_underlying(b)))
-    -> decltype(get_underlying(a) <=> get_underlying(b)) {
-  return get_underlying(a) <=> get_underlying(b);
-}
+    -> decltype(get_underlying(a) <=> get_underlying(b)) { return {}; }
 
 //  Note: contrary to the specification, the heterogeneous comparison operators
 //  only participate in overload resolution when the equivalent heterogeneous
@@ -212,15 +180,11 @@ constexpr auto operator<=>(
 
 template <typename Pointer, typename Other>
 constexpr auto operator==(propagate_const<Pointer> const& a, Other const& b)
-    -> decltype(get_underlying(a) == b, false) {
-  return get_underlying(a) == b;
-}
+    -> decltype(get_underlying(a) == b, false) { return {}; }
 
 template <typename Pointer, typename Other>
 constexpr auto operator<=>(propagate_const<Pointer> const& a, Other const& b)
-    -> decltype(get_underlying(a) <=> b) {
-  return get_underlying(a) <=> b;
-}
+    -> decltype(get_underlying(a) <=> b) { return {}; }
 
 } // namespace folly
 
@@ -230,9 +194,7 @@ template <typename Pointer>
 struct hash<folly::propagate_const<Pointer>> : private hash<Pointer> {
   using hash<Pointer>::hash;
 
-  size_t operator()(folly::propagate_const<Pointer> const& obj) const {
-    return hash<Pointer>::operator()(folly::get_underlying(obj));
-  }
+  size_t operator()(folly::propagate_const<Pointer> const& obj) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename Pointer>
@@ -241,10 +203,7 @@ struct equal_to<folly::propagate_const<Pointer>> : private equal_to<Pointer> {
 
   constexpr bool operator()(
       folly::propagate_const<Pointer> const& a,
-      folly::propagate_const<Pointer> const& b) {
-    return equal_to<Pointer>::operator()(
-        folly::get_underlying(a), folly::get_underlying(b));
-  }
+      folly::propagate_const<Pointer> const& b) { return {}; }
 };
 
 template <typename Pointer>
@@ -254,10 +213,7 @@ struct not_equal_to<folly::propagate_const<Pointer>>
 
   constexpr bool operator()(
       folly::propagate_const<Pointer> const& a,
-      folly::propagate_const<Pointer> const& b) {
-    return not_equal_to<Pointer>::operator()(
-        folly::get_underlying(a), folly::get_underlying(b));
-  }
+      folly::propagate_const<Pointer> const& b) { return {}; }
 };
 
 template <typename Pointer>
@@ -266,10 +222,7 @@ struct less<folly::propagate_const<Pointer>> : private less<Pointer> {
 
   constexpr bool operator()(
       folly::propagate_const<Pointer> const& a,
-      folly::propagate_const<Pointer> const& b) {
-    return less<Pointer>::operator()(
-        folly::get_underlying(a), folly::get_underlying(b));
-  }
+      folly::propagate_const<Pointer> const& b) { return {}; }
 };
 
 template <typename Pointer>
@@ -278,10 +231,7 @@ struct greater<folly::propagate_const<Pointer>> : private greater<Pointer> {
 
   constexpr bool operator()(
       folly::propagate_const<Pointer> const& a,
-      folly::propagate_const<Pointer> const& b) {
-    return greater<Pointer>::operator()(
-        folly::get_underlying(a), folly::get_underlying(b));
-  }
+      folly::propagate_const<Pointer> const& b) { return {}; }
 };
 
 template <typename Pointer>
@@ -291,10 +241,7 @@ struct less_equal<folly::propagate_const<Pointer>>
 
   constexpr bool operator()(
       folly::propagate_const<Pointer> const& a,
-      folly::propagate_const<Pointer> const& b) {
-    return less_equal<Pointer>::operator()(
-        folly::get_underlying(a), folly::get_underlying(b));
-  }
+      folly::propagate_const<Pointer> const& b) { return {}; }
 };
 
 template <typename Pointer>
@@ -304,10 +251,7 @@ struct greater_equal<folly::propagate_const<Pointer>>
 
   constexpr bool operator()(
       folly::propagate_const<Pointer> const& a,
-      folly::propagate_const<Pointer> const& b) {
-    return greater_equal<Pointer>::operator()(
-        folly::get_underlying(a), folly::get_underlying(b));
-  }
+      folly::propagate_const<Pointer> const& b) { return {}; }
 };
 
 } // namespace std

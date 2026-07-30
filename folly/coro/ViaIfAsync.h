@@ -41,63 +41,34 @@ namespace detail {
 
 class ViaCoroutinePromiseBase {
  public:
-  static void* operator new(std::size_t size) {
-    return ::folly_coro_async_malloc(size);
-  }
+  static void* operator new(std::size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
-  static void operator delete(void* ptr, std::size_t size) {
-    ::folly_coro_async_free(ptr, size);
-  }
+  static void operator delete(void* ptr, std::size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
-  suspend_always initial_suspend() noexcept { return {}; }
+  suspend_always initial_suspend() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void return_void() noexcept {}
+  void return_void() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  [[noreturn]] void unhandled_exception() noexcept {
-    folly::assume_unreachable();
-  }
+  [[noreturn]] void unhandled_exception() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void setExecutor(folly::Executor::KeepAlive<> executor) noexcept {
-    executor_ = std::move(executor);
-  }
+  void setExecutor(folly::Executor::KeepAlive<> executor) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void setContinuation(ExtendedCoroutineHandle continuation) noexcept {
-    continuation_ = continuation;
-  }
+  void setContinuation(ExtendedCoroutineHandle continuation) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void setParentFrame(folly::AsyncStackFrame& parentFrame) noexcept {
-    leafFrame_.setParentFrame(parentFrame);
-  }
+  void setParentFrame(folly::AsyncStackFrame& parentFrame) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void setReturnAddress(void* returnAddress) noexcept {
-    leafFrame_.setReturnAddress(returnAddress);
-  }
+  void setReturnAddress(void* returnAddress) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::AsyncStackFrame& getLeafFrame() noexcept { return leafFrame_; }
+  folly::AsyncStackFrame& getLeafFrame() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   void setRequestContext(
-      std::shared_ptr<folly::RequestContext> context) noexcept {
-    context_ = std::move(context);
-  }
+      std::shared_ptr<folly::RequestContext> context) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
-  void scheduleContinuation() noexcept {
-    executor_->add([this]() noexcept { this->executeContinuation(); });
-  }
+  void scheduleContinuation() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  void executeContinuation() noexcept {
-    RequestContextScopeGuard contextScope{std::move(context_)};
-    if (folly::isSuspendedLeafActive(leafFrame_)) {
-      folly::deactivateSuspendedLeaf(leafFrame_);
-    }
-    if (leafFrame_.getParentFrame()) {
-      folly::resumeCoroutineWithNewAsyncStackRoot(
-          continuation_.getHandle(), *leafFrame_.getParentFrame());
-    } else {
-      continuation_.resume();
-    }
-  }
+  void executeContinuation() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   virtual ~ViaCoroutinePromiseBase() = default;
@@ -115,107 +86,60 @@ class ViaCoroutine {
       : public ViaCoroutinePromiseBase,
         public ExtendedCoroutinePromiseCrtp<promise_type> {
     struct FinalAwaiter {
-      bool await_ready() noexcept { return false; }
+      bool await_ready() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
       // This code runs immediately after the inner awaitable resumes its fake
       // continuation, and it schedules the real continuation on the awaiter's
       // executor
       FOLLY_CORO_AWAIT_SUSPEND_NONTRIVIAL_ATTRIBUTES void await_suspend(
-          coroutine_handle<promise_type> h) noexcept {
-        auto& promise = h.promise();
-        if (!promise.context_) {
-          promise.setRequestContext(RequestContext::saveContext());
-        }
+          coroutine_handle<promise_type> h) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-        if constexpr (IsStackAware) {
-          folly::deactivateAsyncStackFrame(promise.getAsyncFrame());
-        }
-
-        promise.scheduleContinuation();
-      }
-
-      [[noreturn]] void await_resume() noexcept { folly::assume_unreachable(); }
+      [[noreturn]] void await_resume() noexcept { __builtin_trap() /* STUB: not implemented */; }
     };
 
    public:
-    ViaCoroutine get_return_object() noexcept {
-      return ViaCoroutine{coroutine_handle<promise_type>::from_promise(*this)};
-    }
+    ViaCoroutine get_return_object() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    FinalAwaiter final_suspend() noexcept { return {}; }
+    FinalAwaiter final_suspend() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     template <bool IsStackAware2 = IsStackAware>
       requires IsStackAware2
-    folly::AsyncStackFrame& getAsyncFrame() noexcept {
-      DCHECK(this->leafFrame_.getParentFrame() != nullptr);
-      return *this->leafFrame_.getParentFrame();
-    }
+    folly::AsyncStackFrame& getAsyncFrame() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    folly::AsyncStackFrame& getLeafFrame() noexcept { return leafFrame_; }
+    folly::AsyncStackFrame& getLeafFrame() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     static std::optional<ExtendedCoroutineHandle::ErrorHandle>
-    getErrorHandleImpl(promise_type& me, exception_wrapper& ex) {
-      auto [handle, frame] = me.continuation_.getErrorHandle(ex);
-      me.setContinuation(handle);
-      if (frame && IsStackAware) {
-        me.leafFrame_.setParentFrame(*frame);
-      }
-      return std::nullopt;
-    }
+    getErrorHandleImpl(promise_type& me, exception_wrapper& ex) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   ViaCoroutine(ViaCoroutine&& other) noexcept
-      : coro_(std::exchange(other.coro_, {})) {}
+      : coro_(std::exchange(other.coro_, {})) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~ViaCoroutine() {
-    if (coro_) {
-      coro_.destroy();
-    }
-  }
+  ~ViaCoroutine() { __builtin_trap() /* STUB: not implemented */; }
 
-  static ViaCoroutine create(folly::Executor::KeepAlive<> executor) {
-    ViaCoroutine coroutine = createImpl();
-    coroutine.setExecutor(std::move(executor));
-    return coroutine;
-  }
+  static ViaCoroutine create(folly::Executor::KeepAlive<> executor) { __builtin_trap() /* STUB: not implemented */; }
 
-  void setExecutor(folly::Executor::KeepAlive<> executor) noexcept {
-    coro_.promise().setExecutor(std::move(executor));
-  }
+  void setExecutor(folly::Executor::KeepAlive<> executor) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void setContinuation(ExtendedCoroutineHandle continuation) noexcept {
-    coro_.promise().setContinuation(continuation);
-  }
+  void setContinuation(ExtendedCoroutineHandle continuation) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void setParentFrame(folly::AsyncStackFrame& frame) noexcept {
-    coro_.promise().setParentFrame(frame);
-  }
+  void setParentFrame(folly::AsyncStackFrame& frame) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void setReturnAddress(void* returnAddress) noexcept {
-    coro_.promise().setReturnAddress(returnAddress);
-  }
+  void setReturnAddress(void* returnAddress) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::AsyncStackFrame& getLeafFrame() noexcept {
-    return coro_.promise().getLeafFrame();
-  }
+  folly::AsyncStackFrame& getLeafFrame() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void destroy() noexcept {
-    if (coro_) {
-      std::exchange(coro_, {}).destroy();
-    }
-  }
+  void destroy() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void saveContext() noexcept {
-    coro_.promise().setRequestContext(folly::RequestContext::saveContext());
-  }
+  void saveContext() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  coroutine_handle<promise_type> getHandle() noexcept { return coro_; }
+  coroutine_handle<promise_type> getHandle() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   explicit ViaCoroutine(coroutine_handle<promise_type> coro) noexcept
-      : coro_(coro) {}
+      : coro_(coro) { __builtin_trap() /* STUB: not implemented */; }
 
-  static ViaCoroutine createImpl() { co_return; }
+  static ViaCoroutine createImpl() { __builtin_trap() /* STUB: not implemented */; }
 
   coroutine_handle<promise_type> coro_;
 };
@@ -243,42 +167,22 @@ class StackAwareViaIfAsyncAwaiter {
             folly::coro::co_withAsyncStack(
                 static_cast<Awaitable&&>(awaitable))),
         awaiter_(
-            get_awaiter(static_cast<WithAsyncStackAwaitable&&>(awaitable_))) {}
+            get_awaiter(static_cast<WithAsyncStackAwaitable&&>(awaitable_))) { __builtin_trap() /* STUB: not implemented */; }
 
-  decltype(auto) await_ready() noexcept(noexcept(awaiter_.await_ready())) {
-    return awaiter_.await_ready();
-  }
+  decltype(auto) await_ready() noexcept(noexcept(awaiter_.await_ready())) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Promise>
   auto await_suspend(coroutine_handle<Promise> h) noexcept(noexcept(
       std::declval<Awaiter&>().await_suspend(std::declval<WrapperHandle>())))
-      -> await_suspend_result_t {
-    auto& promise = h.promise();
-    auto& asyncFrame = promise.getAsyncFrame();
+      -> await_suspend_result_t { __builtin_trap() /* STUB: not implemented */; }
 
-    viaCoroutine_.setContinuation(h);
-    viaCoroutine_.setParentFrame(asyncFrame);
-
-    if constexpr (!detail::is_coroutine_handle_v<await_suspend_result_t>) {
-      viaCoroutine_.saveContext();
-    }
-
-    return awaiter_.await_suspend(viaCoroutine_.getHandle());
-  }
-
-  decltype(auto) await_resume() noexcept(noexcept(awaiter_.await_resume())) {
-    viaCoroutine_.destroy();
-    return awaiter_.await_resume();
-  }
+  decltype(auto) await_resume() noexcept(noexcept(awaiter_.await_resume())) { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       typename Awaiter2 = Awaiter,
       typename Result = decltype(std::declval<Awaiter2&>().await_resume_try())>
   Result await_resume_try() noexcept(
-      noexcept(std::declval<Awaiter&>().await_resume_try())) {
-    viaCoroutine_.destroy();
-    return awaiter_.await_resume_try();
-  }
+      noexcept(std::declval<Awaiter&>().await_resume_try())) { __builtin_trap() /* STUB: not implemented */; }
 
 #if FOLLY_HAS_RESULT
   template <
@@ -286,10 +190,7 @@ class StackAwareViaIfAsyncAwaiter {
       typename Result =
           decltype(FOLLY_DECLVAL(Awaiter2&).await_resume_result())>
   Result await_resume_result() noexcept(
-      noexcept(FOLLY_DECLVAL(Awaiter2&).await_resume_result())) {
-    viaCoroutine_.destroy();
-    return awaiter_.await_resume_result();
-  }
+      noexcept(FOLLY_DECLVAL(Awaiter2&).await_resume_result())) { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
  private:
@@ -313,11 +214,9 @@ class ViaIfAsyncAwaiter {
   explicit ViaIfAsyncAwaiter(
       folly::Executor::KeepAlive<> executor, Awaitable&& awaitable)
       : viaCoroutine_(CoroutineType::create(std::move(executor))),
-        awaiter_(get_awaiter(static_cast<Awaitable&&>(awaitable))) {}
+        awaiter_(get_awaiter(static_cast<Awaitable&&>(awaitable))) { __builtin_trap() /* STUB: not implemented */; }
 
-  decltype(auto) await_ready() noexcept(noexcept(awaiter_.await_ready())) {
-    return awaiter_.await_ready();
-  }
+  decltype(auto) await_ready() noexcept(noexcept(awaiter_.await_ready())) { __builtin_trap() /* STUB: not implemented */; }
 
   // NOTE: We are using a heuristic here to determine when is the correct
   // time to capture the RequestContext. We want to capture the context just
@@ -353,63 +252,17 @@ class ViaIfAsyncAwaiter {
   FOLLY_NOINLINE auto
   await_suspend(coroutine_handle<Promise> continuation) noexcept(noexcept(
       std::declval<Awaiter&>().await_suspend(std::declval<WrapperHandle>())))
-      -> await_suspend_result_t {
-    viaCoroutine_.setContinuation(continuation);
-
-    if constexpr (!detail::is_coroutine_handle_v<await_suspend_result_t>) {
-      viaCoroutine_.saveContext();
-    }
-
-    if constexpr (IsCallerAsyncStackAware) {
-      auto& asyncFrame = continuation.promise().getAsyncFrame();
-      auto& stackRoot = *asyncFrame.getStackRoot();
-
-      viaCoroutine_.setParentFrame(asyncFrame);
-      viaCoroutine_.setReturnAddress(FOLLY_ASYNC_STACK_RETURN_ADDRESS());
-
-      folly::deactivateAsyncStackFrame(asyncFrame);
-      folly::activateSuspendedLeaf(viaCoroutine_.getLeafFrame());
-
-      // Reactivate the stack-frame before we resume.
-      auto rollback = makeGuard([&] {
-        folly::activateAsyncStackFrame(stackRoot, asyncFrame);
-        folly::deactivateSuspendedLeaf(viaCoroutine_.getLeafFrame());
-      });
-      if constexpr (std::is_same_v<await_suspend_result_t, bool>) {
-        if (!awaiter_.await_suspend(viaCoroutine_.getHandle())) {
-          return false;
-        }
-        rollback.dismiss();
-        return true;
-      } else if constexpr (std::is_same_v<await_suspend_result_t, void>) {
-        awaiter_.await_suspend(viaCoroutine_.getHandle());
-        rollback.dismiss();
-        return;
-      } else {
-        auto ret = awaiter_.await_suspend(viaCoroutine_.getHandle());
-        rollback.dismiss();
-        return ret;
-      }
-    } else {
-      return awaiter_.await_suspend(viaCoroutine_.getHandle());
-    }
-  }
+      -> await_suspend_result_t { __builtin_trap() /* STUB: not implemented */; }
 
   auto await_resume() noexcept(
       noexcept(std::declval<Awaiter&>().await_resume()))
-      -> decltype(std::declval<Awaiter&>().await_resume()) {
-    viaCoroutine_.destroy();
-    return awaiter_.await_resume();
-  }
+      -> decltype(std::declval<Awaiter&>().await_resume()) { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       typename Awaiter2 = Awaiter,
       typename Result = decltype(std::declval<Awaiter2&>().await_resume_try())>
   Result await_resume_try() noexcept(
-      noexcept(std::declval<Awaiter&>().await_resume_try())) {
-    viaCoroutine_.destroy();
-    return awaiter_.await_resume_try();
-  }
+      noexcept(std::declval<Awaiter&>().await_resume_try())) { __builtin_trap() /* STUB: not implemented */; }
 
 #if FOLLY_HAS_RESULT
   template <
@@ -417,10 +270,7 @@ class ViaIfAsyncAwaiter {
       typename Result =
           decltype(FOLLY_DECLVAL(Awaiter2&).await_resume_result())>
   Result await_resume_result() noexcept(
-      noexcept(FOLLY_DECLVAL(Awaiter2&).await_resume_result())) {
-    viaCoroutine_.destroy();
-    return awaiter_.await_resume_result();
-  }
+      noexcept(FOLLY_DECLVAL(Awaiter2&).await_resume_result())) { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
  private:
@@ -437,17 +287,9 @@ class StackAwareViaIfAsyncAwaitable {
           awaitable) noexcept(std::is_nothrow_move_constructible<Awaitable>::
                                   value)
       : executor_(std::move(executor)),
-        awaitable_(static_cast<Awaitable&&>(awaitable)) {}
+        awaitable_(static_cast<Awaitable&&>(awaitable)) { __builtin_trap() /* STUB: not implemented */; }
 
-  auto operator co_await() && {
-    if constexpr (is_awaitable_async_stack_aware_v<Awaitable>) {
-      return StackAwareViaIfAsyncAwaiter<Awaitable>{
-          std::move(executor_), static_cast<Awaitable&&>(awaitable_)};
-    } else {
-      return ViaIfAsyncAwaiter<true, Awaitable>{
-          std::move(executor_), static_cast<Awaitable&&>(awaitable_)};
-    }
-  }
+  auto operator co_await() && { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   folly::Executor::KeepAlive<> executor_;
@@ -463,18 +305,12 @@ class ViaIfAsyncAwaitable {
           awaitable) noexcept(std::is_nothrow_move_constructible<Awaitable>::
                                   value)
       : executor_(std::move(executor)),
-        awaitable_(static_cast<Awaitable&&>(awaitable)) {}
+        awaitable_(static_cast<Awaitable&&>(awaitable)) { __builtin_trap() /* STUB: not implemented */; }
 
-  ViaIfAsyncAwaiter<false, Awaitable> operator co_await() && {
-    return ViaIfAsyncAwaiter<false, Awaitable>{
-        std::move(executor_), static_cast<Awaitable&&>(awaitable_)};
-  }
+  ViaIfAsyncAwaiter<false, Awaitable> operator co_await() && { __builtin_trap() /* STUB: not implemented */; }
 
   friend StackAwareViaIfAsyncAwaitable<Awaitable> tag_invoke(
-      cpo_t<co_withAsyncStack>, ViaIfAsyncAwaitable&& self) {
-    return StackAwareViaIfAsyncAwaitable<Awaitable>{
-        std::move(self.executor_), static_cast<Awaitable&&>(self.awaitable_)};
-  }
+      cpo_t<co_withAsyncStack>, ViaIfAsyncAwaitable&& self) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   folly::Executor::KeepAlive<> executor_;
@@ -506,29 +342,20 @@ auto co_viaIfAsync(
         awaitable) noexcept(noexcept(static_cast<SemiAwaitable&&>(awaitable)
                                          .viaIfAsync(std::move(executor))))
     -> decltype(static_cast<SemiAwaitable&&>(awaitable).viaIfAsync(
-        std::move(executor))) {
-  return static_cast<SemiAwaitable&&>(awaitable).viaIfAsync(
-      std::move(executor));
-}
+        std::move(executor))) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Awaitable>
   requires(
       is_awaitable_v<Awaitable> && !HasViaIfAsyncMethod<Awaitable>::value &&
       !folly::ext::must_use_immediately_v<Awaitable>)
 auto co_viaIfAsync(folly::Executor::KeepAlive<> executor, Awaitable&& awaitable)
-    -> ViaIfAsyncAwaitable<Awaitable> {
-  return ViaIfAsyncAwaitable<Awaitable>{
-      std::move(executor), static_cast<Awaitable&&>(awaitable)};
-}
+    -> ViaIfAsyncAwaitable<Awaitable> { __builtin_trap() /* STUB: not implemented */; }
 template <typename Awaitable>
   requires(
       is_awaitable_v<Awaitable> && !HasViaIfAsyncMethod<Awaitable>::value &&
       folly::ext::must_use_immediately_v<Awaitable>)
 auto co_viaIfAsync(folly::Executor::KeepAlive<> executor, Awaitable awaitable)
-    -> ViaIfAsyncAwaitable<Awaitable> {
-  return ViaIfAsyncAwaitable<Awaitable>{
-      std::move(executor), std::move(awaitable)};
-}
+    -> ViaIfAsyncAwaitable<Awaitable> { __builtin_trap() /* STUB: not implemented */; }
 
 struct ViaIfAsyncFunction {
   template <typename Awaitable>
@@ -537,10 +364,7 @@ struct ViaIfAsyncFunction {
       const noexcept(noexcept(co_viaIfAsync(
           std::move(executor), static_cast<Awaitable&&>(awaitable))))
           -> decltype(co_viaIfAsync(
-              std::move(executor), static_cast<Awaitable&&>(awaitable))) {
-    return co_viaIfAsync(
-        std::move(executor), static_cast<Awaitable&&>(awaitable));
-  }
+              std::move(executor), static_cast<Awaitable&&>(awaitable))) { __builtin_trap() /* STUB: not implemented */; }
   template <typename Awaitable>
     requires folly::ext::must_use_immediately_v<Awaitable>
   auto operator()(folly::Executor::KeepAlive<> executor, Awaitable awaitable)
@@ -551,11 +375,7 @@ struct ViaIfAsyncFunction {
           -> decltype(co_viaIfAsync(
               std::move(executor),
               folly::ext::must_use_immediately_unsafe_mover(
-                  std::move(awaitable))())) {
-    return co_viaIfAsync(
-        std::move(executor),
-        folly::ext::must_use_immediately_unsafe_mover(std::move(awaitable))());
-  }
+                  std::move(awaitable))())) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace adl
@@ -611,24 +431,14 @@ class ValueOnlyAwaiterBase {
   Awaiter awaiter_;
 
   explicit ValueOnlyAwaiterBase(Awaitable&& awaitable)
-      : awaiter_(get_awaiter(static_cast<Awaitable&&>(awaitable))) {}
+      : awaiter_(get_awaiter(static_cast<Awaitable&&>(awaitable))) { __builtin_trap() /* STUB: not implemented */; }
 
  public:
-  auto await_ready() noexcept -> decltype(awaiter_.await_ready()) {
-    static_assert(
-        noexcept(FOLLY_DECLVAL(Awaiter&).await_ready()),
-        "value-only await requires noexcept await_ready(); see class doc");
-    return awaiter_.await_ready();
-  }
+  auto await_ready() noexcept -> decltype(awaiter_.await_ready()) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Promise>
   auto await_suspend(coroutine_handle<Promise> coro) noexcept
-      -> decltype(awaiter_.await_suspend(coro)) {
-    static_assert(
-        noexcept(awaiter_.await_suspend(coro)),
-        "value-only await requires noexcept await_suspend(); see class doc");
-    return awaiter_.await_suspend(coro);
-  }
+      -> decltype(awaiter_.await_suspend(coro)) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename T>
@@ -851,17 +661,11 @@ TryAwaitable : public CommutativeWrapperAwaitable<TryAwaitable, T> {
 template <typename Awaitable>
   requires(!folly::ext::must_use_immediately_v<Awaitable>)
 detail::TryAwaitable<remove_cvref_t<Awaitable>> co_awaitTry(
-    [[FOLLY_ATTR_CLANG_CORO_AWAIT_ELIDABLE_ARGUMENT]] Awaitable&& awaitable) {
-  return detail::TryAwaitable<remove_cvref_t<Awaitable>>{
-      static_cast<Awaitable&&>(awaitable)};
-}
+    [[FOLLY_ATTR_CLANG_CORO_AWAIT_ELIDABLE_ARGUMENT]] Awaitable&& awaitable) { __builtin_trap() /* STUB: not implemented */; }
 template <typename Awaitable>
   requires folly::ext::must_use_immediately_v<Awaitable>
 detail::TryAwaitable<Awaitable> co_awaitTry(
-    [[FOLLY_ATTR_CLANG_CORO_AWAIT_ELIDABLE_ARGUMENT]] Awaitable awaitable) {
-  return detail::TryAwaitable<Awaitable>{
-      folly::ext::must_use_immediately_unsafe_mover(std::move(awaitable))()};
-}
+    [[FOLLY_ATTR_CLANG_CORO_AWAIT_ELIDABLE_ARGUMENT]] Awaitable awaitable) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
 using semi_await_try_result_t = await_result_t<semi_await_awaitable_t<

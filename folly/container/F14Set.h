@@ -112,26 +112,26 @@ class F14BasicSet {
  public:
   //// PUBLIC - Member functions
 
-  F14BasicSet() noexcept(Policy::kDefaultConstructIsNoexcept) : table_{} {}
+  F14BasicSet() noexcept(Policy::kDefaultConstructIsNoexcept) : table_{} { __builtin_trap() /* STUB: not implemented */; }
 
   explicit F14BasicSet(
       std::size_t initialCapacity,
       hasher const& hash = hasher{},
       key_equal const& eq = key_equal{},
       allocator_type const& alloc = allocator_type{})
-      : table_{initialCapacity, hash, eq, alloc} {}
+      : table_{initialCapacity, hash, eq, alloc} { __builtin_trap() /* STUB: not implemented */; }
 
   explicit F14BasicSet(std::size_t initialCapacity, allocator_type const& alloc)
-      : F14BasicSet(initialCapacity, hasher{}, key_equal{}, alloc) {}
+      : F14BasicSet(initialCapacity, hasher{}, key_equal{}, alloc) { __builtin_trap() /* STUB: not implemented */; }
 
   explicit F14BasicSet(
       std::size_t initialCapacity,
       hasher const& hash,
       allocator_type const& alloc)
-      : F14BasicSet(initialCapacity, hash, key_equal{}, alloc) {}
+      : F14BasicSet(initialCapacity, hash, key_equal{}, alloc) { __builtin_trap() /* STUB: not implemented */; }
 
   explicit F14BasicSet(allocator_type const& alloc)
-      : F14BasicSet(0, hasher{}, key_equal{}, alloc) {}
+      : F14BasicSet(0, hasher{}, key_equal{}, alloc) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename InputIt>
   F14BasicSet(
@@ -141,9 +141,7 @@ class F14BasicSet {
       hasher const& hash = hasher{},
       key_equal const& eq = key_equal{},
       allocator_type const& alloc = allocator_type{})
-      : table_{initialCapacity, hash, eq, alloc} {
-    initialInsert(first, last, initialCapacity);
-  }
+      : table_{initialCapacity, hash, eq, alloc} { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename InputIt>
   F14BasicSet(
@@ -151,9 +149,7 @@ class F14BasicSet {
       InputIt last,
       std::size_t initialCapacity,
       allocator_type const& alloc)
-      : table_{initialCapacity, hasher{}, key_equal{}, alloc} {
-    initialInsert(first, last, initialCapacity);
-  }
+      : table_{initialCapacity, hasher{}, key_equal{}, alloc} { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename InputIt>
   F14BasicSet(
@@ -162,20 +158,18 @@ class F14BasicSet {
       std::size_t initialCapacity,
       hasher const& hash,
       allocator_type const& alloc)
-      : table_{initialCapacity, hash, key_equal{}, alloc} {
-    initialInsert(first, last, initialCapacity);
-  }
+      : table_{initialCapacity, hash, key_equal{}, alloc} { __builtin_trap() /* STUB: not implemented */; }
 
   F14BasicSet(F14BasicSet const& rhs) = default;
 
   F14BasicSet(F14BasicSet const& rhs, allocator_type const& alloc)
-      : table_(rhs.table_, alloc) {}
+      : table_(rhs.table_, alloc) { __builtin_trap() /* STUB: not implemented */; }
 
   F14BasicSet(F14BasicSet&& rhs) = default;
 
   F14BasicSet(F14BasicSet&& rhs, allocator_type const& alloc) noexcept(
       Policy::kAllocIsAlwaysEqual)
-      : table_{std::move(rhs.table_), alloc} {}
+      : table_{std::move(rhs.table_), alloc} { __builtin_trap() /* STUB: not implemented */; }
 
   /* implicit */ F14BasicSet(
       std::initializer_list<value_type> init,
@@ -183,55 +177,43 @@ class F14BasicSet {
       hasher const& hash = hasher{},
       key_equal const& eq = key_equal{},
       allocator_type const& alloc = allocator_type{})
-      : table_{initialCapacity, hash, eq, alloc} {
-    initialInsert(init.begin(), init.end(), initialCapacity);
-  }
+      : table_{initialCapacity, hash, eq, alloc} { __builtin_trap() /* STUB: not implemented */; }
 
   F14BasicSet(
       std::initializer_list<value_type> init,
       std::size_t initialCapacity,
       allocator_type const& alloc)
-      : table_{initialCapacity, hasher{}, key_equal{}, alloc} {
-    initialInsert(init.begin(), init.end(), initialCapacity);
-  }
+      : table_{initialCapacity, hasher{}, key_equal{}, alloc} { __builtin_trap() /* STUB: not implemented */; }
 
   F14BasicSet(
       std::initializer_list<value_type> init,
       std::size_t initialCapacity,
       hasher const& hash,
       allocator_type const& alloc)
-      : table_{initialCapacity, hash, key_equal{}, alloc} {
-    initialInsert(init.begin(), init.end(), initialCapacity);
-  }
+      : table_{initialCapacity, hash, key_equal{}, alloc} { __builtin_trap() /* STUB: not implemented */; }
 
   F14BasicSet& operator=(F14BasicSet const&) = default;
 
   F14BasicSet& operator=(F14BasicSet&&) = default;
 
-  F14BasicSet& operator=(std::initializer_list<value_type> ilist) {
-    clear();
-    bulkInsert(ilist.begin(), ilist.end(), true);
-    return *this;
-  }
+  F14BasicSet& operator=(std::initializer_list<value_type> ilist) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Get the allocator for this container.
-  allocator_type get_allocator() const noexcept { return table_.alloc(); }
+  allocator_type get_allocator() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   //// PUBLIC - Iterators
 
   /// @methodset Iterators
-  iterator begin() noexcept { return cbegin(); }
-  const_iterator begin() const noexcept { return cbegin(); }
+  iterator begin() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  const_iterator begin() const noexcept { __builtin_trap() /* STUB: not implemented */; }
   /// @methodset Iterators
-  const_iterator cbegin() const noexcept {
-    return table_.makeIter(table_.begin());
-  }
+  const_iterator cbegin() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @methodset Iterators
-  iterator end() noexcept { return cend(); }
-  const_iterator end() const noexcept { return cend(); }
+  iterator end() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  const_iterator end() const noexcept { __builtin_trap() /* STUB: not implemented */; }
   /// @methodset Iterators
-  const_iterator cend() const noexcept { return table_.makeIter(table_.end()); }
+  const_iterator cend() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   //// PUBLIC - Capacity
 
@@ -239,19 +221,19 @@ class F14BasicSet {
    * Check if this container has any elements.
    * @methodset Capacity
    */
-  bool empty() const noexcept { return table_.empty(); }
+  bool empty() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Number of elements in this container.
    * @methodset Capacity
    */
-  std::size_t size() const noexcept { return table_.size(); }
+  std::size_t size() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * The maximum size of this container.
    * @methodset Capacity
    */
-  std::size_t max_size() const noexcept { return table_.max_size(); }
+  std::size_t max_size() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   //// PUBLIC - Modifiers
 
@@ -262,7 +244,7 @@ class F14BasicSet {
    *
    * @methodset Modifiers
    */
-  void clear() noexcept { table_.clear(); }
+  void clear() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Add a single element.
@@ -270,14 +252,10 @@ class F14BasicSet {
    * @overloadbrief Add elements.
    * @methodset Modifiers
    */
-  std::pair<iterator, bool> insert(value_type const& value) {
-    return emplace(value);
-  }
+  std::pair<iterator, bool> insert(value_type const& value) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Add a single element.
-  std::pair<iterator, bool> insert(value_type&& value) {
-    return emplace(std::move(value));
-  }
+  std::pair<iterator, bool> insert(value_type&& value) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Add a single element, with a locational hint.
@@ -287,74 +265,30 @@ class F14BasicSet {
    * the hinted API is at best unnecessary, and at worst a pessimization.  It is
    * used, however, so we provide it.
    */
-  iterator insert(const_iterator /*hint*/, value_type const& value) {
-    return insert(value).first;
-  }
+  iterator insert(const_iterator /*hint*/, value_type const& value) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Add a single element, with a locational hint.
-  iterator insert(const_iterator /*hint*/, value_type&& value) {
-    return insert(std::move(value)).first;
-  }
+  iterator insert(const_iterator /*hint*/, value_type&& value) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Add a single element, of a heterognous type.
   template <typename K>
-  EnableHeterogeneousInsert<K, std::pair<iterator, bool>> insert(K&& value) {
-    return emplace(std::forward<K>(value));
-  }
+  EnableHeterogeneousInsert<K, std::pair<iterator, bool>> insert(K&& value) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   template <class InputIt>
   FOLLY_ALWAYS_INLINE void bulkInsert(
-      InputIt first, InputIt last, bool autoReserve) {
-    if (autoReserve) {
-      auto n = std::distance(first, last);
-      if (n == 0) {
-        return;
-      }
-      table_.reserveForInsert(n);
-    }
-    while (first != last) {
-      insert(*first);
-      ++first;
-    }
-  }
+      InputIt first, InputIt last, bool autoReserve) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class InputIt>
-  void initialInsert(InputIt first, InputIt last, std::size_t initialCapacity) {
-    FOLLY_SAFE_DCHECK(empty() && bucket_count() >= initialCapacity, "");
-
-    // It's possible that there are a lot of duplicates in first..last and
-    // so we will oversize ourself.  The common case, however, is that
-    // we can avoid a lot of rehashing if we pre-expand.  The behavior
-    // is easy to disable at a particular call site by asking for an
-    // initialCapacity of 1.
-    bool autoReserve =
-        std::is_base_of<
-            std::random_access_iterator_tag,
-            typename std::iterator_traits<InputIt>::iterator_category>::value &&
-        initialCapacity == 0;
-    bulkInsert(first, last, autoReserve);
-  }
+  void initialInsert(InputIt first, InputIt last, std::size_t initialCapacity) { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   /// Add a range of elements.
   template <class InputIt>
-  void insert(InputIt first, InputIt last) {
-    // Bulk reserve is a heuristic choice, so it can backfire.  We restrict
-    // ourself to situations that mimic bulk construction without an
-    // explicit initialCapacity.
-    bool autoReserve =
-        std::is_base_of<
-            std::random_access_iterator_tag,
-            typename std::iterator_traits<InputIt>::iterator_category>::value &&
-        bucket_count() == 0;
-    bulkInsert(first, last, autoReserve);
-  }
+  void insert(InputIt first, InputIt last) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Add elements from an initializer list.
-  void insert(std::initializer_list<value_type> ilist) {
-    insert(ilist.begin(), ilist.end());
-  }
+  void insert(std::initializer_list<value_type> ilist) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   template <typename Arg>
@@ -369,59 +303,33 @@ class F14BasicSet {
    * @methodset Modifiers
    */
   template <class... Args>
-  std::pair<iterator, bool> emplace(Args&&... args) {
-    auto rv = folly::detail::callWithConstructedKey<key_type, UsableAsKey>(
-        table_.alloc(),
-        [&](auto&&... inner) {
-          return table_.tryEmplaceValue(
-              std::forward<decltype(inner)>(inner)...);
-        },
-        std::forward<Args>(args)...);
-    return std::make_pair(table_.makeIter(rv.first), rv.second);
-  }
+  std::pair<iterator, bool> emplace(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
   // Emplace with prehash token
   template <class... Args>
   std::pair<iterator, bool> emplace_token(
-      F14HashToken const& token, Args&&... args) {
-    auto rv = folly::detail::callWithConstructedKey<key_type, UsableAsKey>(
-        table_.alloc(),
-        [&](auto&&... inner) {
-          return table_.tryEmplaceValueWithToken(
-              token, std::forward<decltype(inner)>(inner)...);
-        },
-        std::forward<Args>(args)...);
-    return std::make_pair(table_.makeIter(rv.first), rv.second);
-  }
+      F14HashToken const& token, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Emplace with hint.
   template <class... Args>
-  iterator emplace_hint(const_iterator /*hint*/, Args&&... args) {
-    return emplace(std::forward<Args>(args)...).first;
-  }
+  iterator emplace_hint(const_iterator /*hint*/, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Remove element at a specific position (iterator).
    * @overloadbrief Remove elements.
    * @methodset Modifiers
    */
-  FOLLY_ALWAYS_INLINE iterator erase(const_iterator pos) {
-    return eraseInto(pos, variadic_noop);
-  }
+  FOLLY_ALWAYS_INLINE iterator erase(const_iterator pos) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Remove a range of elements.
-  iterator erase(const_iterator first, const_iterator last) {
-    return eraseInto(first, last, variadic_noop);
-  }
+  iterator erase(const_iterator first, const_iterator last) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Remove a specific key.
-  size_type erase(key_type const& key) { return eraseInto(key, variadic_noop); }
+  size_type erase(key_type const& key) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Remove a key, using a heterogeneous representation.
   template <typename K>
-  EnableHeterogeneousErase<K, size_type> erase(K const& key) {
-    return eraseInto(key, variadic_noop);
-  }
+  EnableHeterogeneousErase<K, size_type> erase(K const& key) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Callback-erase a single iterator.
@@ -435,40 +343,23 @@ class F14BasicSet {
    */
   template <typename BeforeDestroy>
   FOLLY_ALWAYS_INLINE iterator
-  eraseInto(const_iterator pos, BeforeDestroy&& beforeDestroy) {
-    auto itemPos = table_.unwrapIter(pos);
-    table_.eraseIterInto(itemPos, beforeDestroy);
-
-    // If we are inlined then gcc and clang can optimize away all of the
-    // work of ++pos if the caller discards it.
-    itemPos.advanceLikelyDead();
-    return table_.makeIter(itemPos);
-  }
+  eraseInto(const_iterator pos, BeforeDestroy&& beforeDestroy) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Callback-erase a range of values.
   template <typename BeforeDestroy>
   iterator eraseInto(
       const_iterator first,
       const_iterator last,
-      BeforeDestroy&& beforeDestroy) {
-    while (first != last) {
-      first = eraseInto(first, beforeDestroy);
-    }
-    return first;
-  }
+      BeforeDestroy&& beforeDestroy) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Callback-erase a specific key.
   template <typename BeforeDestroy>
-  size_type eraseInto(key_type const& key, BeforeDestroy&& beforeDestroy) {
-    return table_.eraseKeyInto(key, beforeDestroy);
-  }
+  size_type eraseInto(key_type const& key, BeforeDestroy&& beforeDestroy) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Callback-erase a specific key, using a heterogeneous representation.
   template <typename K, typename BeforeDestroy>
   EnableHeterogeneousErase<K, size_type> eraseInto(
-      K const& key, BeforeDestroy&& beforeDestroy) {
-    return table_.eraseKeyInto(key, beforeDestroy);
-  }
+      K const& key, BeforeDestroy&& beforeDestroy) { __builtin_trap() /* STUB: not implemented */; }
 
   //// PUBLIC - Lookup
 
@@ -476,15 +367,11 @@ class F14BasicSet {
    * Number of elements matching the given key.
    * @methodset Lookup
    */
-  FOLLY_ALWAYS_INLINE size_type count(key_type const& key) const {
-    return contains(key) ? 1 : 0;
-  }
+  FOLLY_ALWAYS_INLINE size_type count(key_type const& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
   FOLLY_ALWAYS_INLINE EnableHeterogeneousFind<K, size_type> count(
-      K const& key) const {
-    return contains(key) ? 1 : 0;
-  }
+      K const& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @overloadbrief Prehash a key.
@@ -503,25 +390,17 @@ class F14BasicSet {
    * class with a token t and key k where t isn't the result of a call
    * to prehash(k2) with k2 == k.
    */
-  F14HashToken prehash(key_type const& key) const {
-    return table_.prehash(key);
-  }
+  F14HashToken prehash(key_type const& key) const { __builtin_trap() /* STUB: not implemented */; }
   /// @copydoc prehash
-  F14HashToken prehash(key_type const& key, std::size_t hash) const {
-    return table_.prehash(key, hash);
-  }
+  F14HashToken prehash(key_type const& key, std::size_t hash) const { __builtin_trap() /* STUB: not implemented */; }
 
   /// @copydoc prehash
   template <typename K>
-  EnableHeterogeneousFind<K, F14HashToken> prehash(K const& key) const {
-    return table_.prehash(key);
-  }
+  EnableHeterogeneousFind<K, F14HashToken> prehash(K const& key) const { __builtin_trap() /* STUB: not implemented */; }
   /// @copydoc prehash
   template <typename K>
   EnableHeterogeneousFind<K, F14HashToken> prehash(
-      K const& key, std::size_t hash) const {
-    return table_.prehash(key, hash);
-  }
+      K const& key, std::size_t hash) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @overloadbrief Prefetch cachelines associated with a key.
@@ -555,19 +434,15 @@ class F14BasicSet {
    *     return std::make_pair(set.find(token1, key1), set.find(token2, key2));
    *   }
    */
-  void prefetch(F14HashToken const& token) const { table_.prefetch(token); }
+  void prefetch(F14HashToken const& token) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @overloadbrief Get the iterator for a key.
    * @methodset Lookup
    */
-  FOLLY_ALWAYS_INLINE iterator find(key_type const& key) {
-    return const_cast<F14BasicSet const*>(this)->find(key);
-  }
+  FOLLY_ALWAYS_INLINE iterator find(key_type const& key) { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE const_iterator find(key_type const& key) const {
-    return table_.makeIter(table_.find(key));
-  }
+  FOLLY_ALWAYS_INLINE const_iterator find(key_type const& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_ALWAYS_INLINE iterator
   find(F14HashToken const& token, key_type const& key)
@@ -612,51 +487,35 @@ class F14BasicSet {
    * specific key.
    * @methodset Lookup
    */
-  FOLLY_ALWAYS_INLINE bool contains(key_type const& key) const {
-    return !table_.find(key).atEnd();
-  }
+  FOLLY_ALWAYS_INLINE bool contains(key_type const& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
   FOLLY_ALWAYS_INLINE EnableHeterogeneousFind<K, bool> contains(
-      K const& key) const {
-    return !table_.find(key).atEnd();
-  }
+      K const& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_ALWAYS_INLINE bool contains(
-      F14HashToken const& token, key_type const& key) const {
-    return !table_.find(token, key).atEnd();
-  }
+      F14HashToken const& token, key_type const& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
   FOLLY_ALWAYS_INLINE EnableHeterogeneousFind<K, bool> contains(
-      F14HashToken const& token, K const& key) const {
-    return !table_.find(token, key).atEnd();
-  }
+      F14HashToken const& token, K const& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @overloadbrief Returns the range of elements matching a specific key.
    * @methodset Lookup
    */
-  std::pair<iterator, iterator> equal_range(key_type const& key) {
-    return equal_range(*this, key);
-  }
+  std::pair<iterator, iterator> equal_range(key_type const& key) { __builtin_trap() /* STUB: not implemented */; }
 
   std::pair<const_iterator, const_iterator> equal_range(
-      key_type const& key) const {
-    return equal_range(*this, key);
-  }
+      key_type const& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
   EnableHeterogeneousFind<K, std::pair<iterator, iterator>> equal_range(
-      K const& key) {
-    return equal_range(*this, key);
-  }
+      K const& key) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
   EnableHeterogeneousFind<K, std::pair<const_iterator, const_iterator>>
-  equal_range(K const& key) const {
-    return equal_range(*this, key);
-  }
+  equal_range(K const& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   //// PUBLIC - Bucket interface
 
@@ -664,15 +523,13 @@ class F14BasicSet {
    * The number of buckets in this container.
    * @methodset Bucket interface
    */
-  std::size_t bucket_count() const noexcept { return table_.bucket_count(); }
+  std::size_t bucket_count() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * The maximum number of buckets for this container.
    * @methodset Bucket interface
    */
-  std::size_t max_bucket_count() const noexcept {
-    return table_.max_bucket_count();
-  }
+  std::size_t max_bucket_count() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   //// PUBLIC - Hash policy
 
@@ -680,20 +537,20 @@ class F14BasicSet {
    * Load factor of the underlying hashtable.
    * @methodset Hash policy
    */
-  float load_factor() const noexcept { return table_.load_factor(); }
+  float load_factor() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @overloadbrief Load factor control.
    * Get the maximum load factor for this container.
    * @methodset Hash policy
    */
-  float max_load_factor() const noexcept { return table_.max_load_factor(); }
+  float max_load_factor() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set the maximum load factor for this container.
    * @methodset Hash policy
    */
-  void max_load_factor(float v) { table_.max_load_factor(v); }
+  void max_load_factor(float v) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Rehash this container.
@@ -705,12 +562,7 @@ class F14BasicSet {
    *
    * @methodset Hash policy
    */
-  void rehash(std::size_t bucketCapacity) {
-    // The standard's rehash() requires understanding the max load factor,
-    // which is easy to get wrong.  Since we don't actually allow adjustment
-    // of max_load_factor there is no difference.
-    reserve(bucketCapacity);
-  }
+  void rehash(std::size_t bucketCapacity) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Pre-allocate space for at least this many elements.
@@ -719,7 +571,7 @@ class F14BasicSet {
    *
    * @methodset Capacity
    */
-  void reserve(std::size_t capacity) { table_.reserve(capacity); }
+  void reserve(std::size_t capacity) { __builtin_trap() /* STUB: not implemented */; }
 
   //// PUBLIC - Observers
 
@@ -727,13 +579,13 @@ class F14BasicSet {
    * Get the hasher.
    * @methodset Observers
    */
-  hasher hash_function() const { return table_.hasher(); }
+  hasher hash_function() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the key_equal.
    * @methodset Observers
    */
-  key_equal key_eq() const { return table_.keyEqual(); }
+  key_equal key_eq() const { __builtin_trap() /* STUB: not implemented */; }
 
   //// PUBLIC - F14 Extensions
 
@@ -749,10 +601,7 @@ class F14BasicSet {
    *
    * @methodset Lookup
    */
-  bool containsEqualValue(value_type const& value) const {
-    return !table_.findMatching(value, [&](auto& k) { return value == k; })
-                .atEnd();
-  }
+  bool containsEqualValue(value_type const& value) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get memory footprint, not including sizeof(*this).
@@ -766,9 +615,7 @@ class F14BasicSet {
    * not counted. To get a more complete memory footprint, iterate over
    * the set and account for the dynamic allocations of each value.
    */
-  std::size_t getAllocatedMemorySize() const {
-    return table_.getAllocatedMemorySize();
-  }
+  std::size_t getAllocatedMemorySize() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * In-depth memory analysis.
@@ -786,9 +633,7 @@ class F14BasicSet {
    * @methodset Capacity
    */
   template <typename V>
-  void visitAllocationClasses(V&& visitor) const {
-    return table_.visitAllocationClasses(visitor);
-  }
+  void visitAllocationClasses(V&& visitor) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Visit contiguous ranges of elements.
@@ -807,18 +652,11 @@ class F14BasicSet {
    * Get stats.
    * @methodset Hash policy
    */
-  F14TableStats computeStats() const noexcept { return table_.computeStats(); }
+  F14TableStats computeStats() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   template <typename Self, typename K>
-  static auto equal_range(Self& self, K const& key) {
-    auto first = self.find(key);
-    auto last = first;
-    if (last != self.end()) {
-      ++last;
-    }
-    return std::make_pair(first, last);
-  }
+  static auto equal_range(Self& self, K const& key) { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   F14Table<Policy> table_;
@@ -853,19 +691,12 @@ class F14ValueSet
 
   using Super::Super;
 
-  F14ValueSet& operator=(std::initializer_list<value_type> ilist) {
-    Super::operator=(ilist);
-    return *this;
-  }
+  F14ValueSet& operator=(std::initializer_list<value_type> ilist) { __builtin_trap() /* STUB: not implemented */; }
 
-  void swap(F14ValueSet& rhs) noexcept(Policy::kSwapIsNoexcept) {
-    this->table_.swap(rhs.table_);
-  }
+  void swap(F14ValueSet& rhs) noexcept(Policy::kSwapIsNoexcept) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename V>
-  void visitContiguousRanges(V&& visitor) const {
-    this->table_.visitContiguousItemRanges(std::forward<V>(visitor));
-  }
+  void visitContiguousRanges(V&& visitor) const { __builtin_trap() /* STUB: not implemented */; }
 };
 #endif // FOLLY_F14_VECTOR_INTRINSICS_AVAILABLE
 
@@ -966,22 +797,12 @@ class F14NodeSet
 
   using Super::Super;
 
-  F14NodeSet& operator=(std::initializer_list<value_type> ilist) {
-    Super::operator=(ilist);
-    return *this;
-  }
+  F14NodeSet& operator=(std::initializer_list<value_type> ilist) { __builtin_trap() /* STUB: not implemented */; }
 
-  void swap(F14NodeSet& rhs) noexcept(Policy::kSwapIsNoexcept) {
-    this->table_.swap(rhs.table_);
-  }
+  void swap(F14NodeSet& rhs) noexcept(Policy::kSwapIsNoexcept) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename V>
-  void visitContiguousRanges(V&& visitor) const {
-    this->table_.visitItems([&](typename Policy::Item ptr) {
-      value_type const* b = std::addressof(*ptr);
-      visitor(b, b + 1);
-    });
-  }
+  void visitContiguousRanges(V&& visitor) const { __builtin_trap() /* STUB: not implemented */; }
 };
 #endif // FOLLY_F14_VECTOR_INTRINSICS_AVAILABLE
 
@@ -1110,113 +931,53 @@ class F14VectorSetImpl
 
   using Super::Super;
 
-  F14VectorSetImpl& operator=(std::initializer_list<value_type> ilist) {
-    Super::operator=(ilist);
-    return *this;
-  }
+  F14VectorSetImpl& operator=(std::initializer_list<value_type> ilist) { __builtin_trap() /* STUB: not implemented */; }
 
-  iterator begin() { return cbegin(); }
-  const_iterator begin() const { return cbegin(); }
-  const_iterator cbegin() const {
-    return this->table_.linearBegin(this->size());
-  }
+  iterator begin() { __builtin_trap() /* STUB: not implemented */; }
+  const_iterator begin() const { __builtin_trap() /* STUB: not implemented */; }
+  const_iterator cbegin() const { __builtin_trap() /* STUB: not implemented */; }
 
-  iterator end() { return cend(); }
-  const_iterator end() const { return cend(); }
-  const_iterator cend() const { return this->table_.linearEnd(); }
+  iterator end() { __builtin_trap() /* STUB: not implemented */; }
+  const_iterator end() const { __builtin_trap() /* STUB: not implemented */; }
+  const_iterator cend() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   template <typename BeforeDestroy>
   void eraseUnderlying(
-      typename Policy::ItemIter underlying, BeforeDestroy&& beforeDestroy) {
-    Alloc& a = this->table_.alloc();
-    auto values = this->table_.values_;
-
-    // destroy the value and remove the ptr from the base table
-    auto index = underlying.item();
-    this->table_.eraseIterInto(underlying, beforeDestroy);
-    Policy::AllocTraits::destroy(a, std::addressof(values[index]));
-
-    // move the last element in values_ down and fix up the inbound index
-    auto tailIndex = this->size();
-    if (tailIndex != index) {
-      auto tail = this->table_.find(
-          VectorContainerIndexSearch{static_cast<uint32_t>(tailIndex)});
-      tail.item() = index;
-      auto p = std::addressof(values[index]);
-      assume(p != nullptr);
-      this->table_.transfer(a, std::addressof(values[tailIndex]), p, 1);
-    }
-  }
+      typename Policy::ItemIter underlying, BeforeDestroy&& beforeDestroy) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K, typename BeforeDestroy>
-  std::size_t eraseUnderlyingKey(K const& key, BeforeDestroy&& beforeDestroy) {
-    auto underlying = this->table_.find(key);
-    if (underlying.atEnd()) {
-      return 0;
-    } else {
-      eraseUnderlying(underlying, beforeDestroy);
-      return 1;
-    }
-  }
+  std::size_t eraseUnderlyingKey(K const& key, BeforeDestroy&& beforeDestroy) { __builtin_trap() /* STUB: not implemented */; }
 
  public:
-  FOLLY_ALWAYS_INLINE iterator erase(const_iterator pos) {
-    return eraseInto(pos, variadic_noop);
-  }
+  FOLLY_ALWAYS_INLINE iterator erase(const_iterator pos) { __builtin_trap() /* STUB: not implemented */; }
 
-  iterator erase(const_iterator first, const_iterator last) {
-    return eraseInto(first, last, variadic_noop);
-  }
+  iterator erase(const_iterator first, const_iterator last) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::size_t erase(key_type const& key) {
-    return eraseInto(key, variadic_noop);
-  }
+  std::size_t erase(key_type const& key) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
-  EnableHeterogeneousVectorErase<K, std::size_t> erase(K const& key) {
-    return eraseInto(key, variadic_noop);
-  }
+  EnableHeterogeneousVectorErase<K, std::size_t> erase(K const& key) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename BeforeDestroy>
   FOLLY_ALWAYS_INLINE iterator
-  eraseInto(const_iterator pos, BeforeDestroy&& beforeDestroy) {
-    auto underlying = this->table_.find(
-        VectorContainerIndexSearch{this->table_.iterToIndex(pos)});
-    eraseUnderlying(underlying, beforeDestroy);
-    return ++pos;
-  }
+  eraseInto(const_iterator pos, BeforeDestroy&& beforeDestroy) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename BeforeDestroy>
   iterator eraseInto(
       const_iterator first,
       const_iterator last,
-      BeforeDestroy&& beforeDestroy) {
-    while (first != last) {
-      first = eraseInto(first, beforeDestroy);
-    }
-    return first;
-  }
+      BeforeDestroy&& beforeDestroy) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename BeforeDestroy>
-  std::size_t eraseInto(key_type const& key, BeforeDestroy&& beforeDestroy) {
-    return eraseUnderlyingKey(key, beforeDestroy);
-  }
+  std::size_t eraseInto(key_type const& key, BeforeDestroy&& beforeDestroy) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K, typename BeforeDestroy>
   EnableHeterogeneousVectorErase<K, std::size_t> eraseInto(
-      K const& key, BeforeDestroy&& beforeDestroy) {
-    return eraseUnderlyingKey(key, beforeDestroy);
-  }
+      K const& key, BeforeDestroy&& beforeDestroy) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename V>
-  void visitContiguousRanges(V&& visitor) const {
-    auto n = this->table_.size();
-    if (n > 0) {
-      value_type const* b = std::addressof(this->table_.values_[0]);
-      visitor(b, b + n);
-    }
-  }
+  void visitContiguousRanges(V&& visitor) const { __builtin_trap() /* STUB: not implemented */; }
 };
 } // namespace detail
 } // namespace f14
@@ -1239,14 +1000,9 @@ class F14VectorSet
 
   using Super::Super;
 
-  F14VectorSet& operator=(std::initializer_list<value_type> ilist) {
-    Super::operator=(ilist);
-    return *this;
-  }
+  F14VectorSet& operator=(std::initializer_list<value_type> ilist) { __builtin_trap() /* STUB: not implemented */; }
 
-  void swap(F14VectorSet& rhs) noexcept(Super::Policy::kSwapIsNoexcept) {
-    this->table_.swap(rhs.table_);
-  }
+  void swap(F14VectorSet& rhs) noexcept(Super::Policy::kSwapIsNoexcept) { __builtin_trap() /* STUB: not implemented */; }
 
   // ITERATION ORDER
   //
@@ -1274,31 +1030,23 @@ class F14VectorSet
   // reverse-iterating.  You can write that as set.erase(set.iter(riter))
   // if you need it.
 
-  reverse_iterator rbegin() { return this->table_.values_; }
-  const_reverse_iterator rbegin() const { return crbegin(); }
-  const_reverse_iterator crbegin() const { return this->table_.values_; }
+  reverse_iterator rbegin() { __builtin_trap() /* STUB: not implemented */; }
+  const_reverse_iterator rbegin() const { __builtin_trap() /* STUB: not implemented */; }
+  const_reverse_iterator crbegin() const { __builtin_trap() /* STUB: not implemented */; }
 
-  reverse_iterator rend() { return this->table_.values_ + this->table_.size(); }
-  const_reverse_iterator rend() const { return crend(); }
-  const_reverse_iterator crend() const {
-    return this->table_.values_ + this->table_.size();
-  }
+  reverse_iterator rend() { __builtin_trap() /* STUB: not implemented */; }
+  const_reverse_iterator rend() const { __builtin_trap() /* STUB: not implemented */; }
+  const_reverse_iterator crend() const { __builtin_trap() /* STUB: not implemented */; }
 
   // explicit conversions between iterator and reverse_iterator
-  iterator iter(reverse_iterator riter) { return this->table_.iter(riter); }
-  const_iterator iter(const_reverse_iterator riter) const {
-    return this->table_.iter(riter);
-  }
+  iterator iter(reverse_iterator riter) { __builtin_trap() /* STUB: not implemented */; }
+  const_iterator iter(const_reverse_iterator riter) const { __builtin_trap() /* STUB: not implemented */; }
 
-  reverse_iterator riter(iterator it) { return this->table_.riter(it); }
-  const_reverse_iterator riter(const_iterator it) const {
-    return this->table_.riter(it);
-  }
+  reverse_iterator riter(iterator it) { __builtin_trap() /* STUB: not implemented */; }
+  const_reverse_iterator riter(const_iterator it) const { __builtin_trap() /* STUB: not implemented */; }
 
   friend Range<const_reverse_iterator> tag_invoke(
-      order_preserving_reinsertion_view_fn, F14VectorSet const& c) noexcept {
-    return {c.rbegin(), c.rend()};
-  }
+      order_preserving_reinsertion_view_fn, F14VectorSet const& c) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 #endif // FOLLY_F14_VECTOR_INTRINSICS_AVAILABLE
 
@@ -1393,14 +1141,9 @@ class F14FastSet
 
   using Super::Super;
 
-  F14FastSet& operator=(std::initializer_list<value_type> ilist) {
-    Super::operator=(ilist);
-    return *this;
-  }
+  F14FastSet& operator=(std::initializer_list<value_type> ilist) { __builtin_trap() /* STUB: not implemented */; }
 
-  void swap(F14FastSet& rhs) noexcept(Super::Policy::kSwapIsNoexcept) {
-    this->table_.swap(rhs.table_);
-  }
+  void swap(F14FastSet& rhs) noexcept(Super::Policy::kSwapIsNoexcept) { __builtin_trap() /* STUB: not implemented */; }
 };
 #endif // FOLLY_F14_VECTOR_INTRINSICS_AVAILABLE
 
@@ -1480,111 +1223,69 @@ namespace folly {
 namespace f14 {
 namespace detail {
 template <typename S>
-bool setsEqual(S const& lhs, S const& rhs) {
-  if (lhs.size() != rhs.size()) {
-    return false;
-  }
-  for (auto& k : lhs) {
-    if (!rhs.containsEqualValue(k)) {
-      return false;
-    }
-  }
-  return true;
-}
+bool setsEqual(S const& lhs, S const& rhs) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace detail
 } // namespace f14
 
 template <typename K, typename H, typename E, typename A>
 bool operator==(
-    F14ValueSet<K, H, E, A> const& lhs, F14ValueSet<K, H, E, A> const& rhs) {
-  return setsEqual(lhs, rhs);
-}
+    F14ValueSet<K, H, E, A> const& lhs, F14ValueSet<K, H, E, A> const& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K, typename H, typename E, typename A>
 bool operator!=(
-    F14ValueSet<K, H, E, A> const& lhs, F14ValueSet<K, H, E, A> const& rhs) {
-  return !(lhs == rhs);
-}
+    F14ValueSet<K, H, E, A> const& lhs, F14ValueSet<K, H, E, A> const& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K, typename H, typename E, typename A>
 bool operator==(
-    F14NodeSet<K, H, E, A> const& lhs, F14NodeSet<K, H, E, A> const& rhs) {
-  return setsEqual(lhs, rhs);
-}
+    F14NodeSet<K, H, E, A> const& lhs, F14NodeSet<K, H, E, A> const& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K, typename H, typename E, typename A>
 bool operator!=(
-    F14NodeSet<K, H, E, A> const& lhs, F14NodeSet<K, H, E, A> const& rhs) {
-  return !(lhs == rhs);
-}
+    F14NodeSet<K, H, E, A> const& lhs, F14NodeSet<K, H, E, A> const& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K, typename H, typename E, typename A>
 bool operator==(
-    F14VectorSet<K, H, E, A> const& lhs, F14VectorSet<K, H, E, A> const& rhs) {
-  return setsEqual(lhs, rhs);
-}
+    F14VectorSet<K, H, E, A> const& lhs, F14VectorSet<K, H, E, A> const& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K, typename H, typename E, typename A>
 bool operator!=(
-    F14VectorSet<K, H, E, A> const& lhs, F14VectorSet<K, H, E, A> const& rhs) {
-  return !(lhs == rhs);
-}
+    F14VectorSet<K, H, E, A> const& lhs, F14VectorSet<K, H, E, A> const& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K, typename H, typename E, typename A>
 bool operator==(
-    F14FastSet<K, H, E, A> const& lhs, F14FastSet<K, H, E, A> const& rhs) {
-  return setsEqual(lhs, rhs);
-}
+    F14FastSet<K, H, E, A> const& lhs, F14FastSet<K, H, E, A> const& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K, typename H, typename E, typename A>
 bool operator!=(
-    F14FastSet<K, H, E, A> const& lhs, F14FastSet<K, H, E, A> const& rhs) {
-  return !(lhs == rhs);
-}
+    F14FastSet<K, H, E, A> const& lhs, F14FastSet<K, H, E, A> const& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K, typename H, typename E, typename A>
 void swap(F14ValueSet<K, H, E, A>& lhs, F14ValueSet<K, H, E, A>& rhs) noexcept(
-    noexcept(lhs.swap(rhs))) {
-  lhs.swap(rhs);
-}
+    noexcept(lhs.swap(rhs))) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K, typename H, typename E, typename A>
 void swap(F14NodeSet<K, H, E, A>& lhs, F14NodeSet<K, H, E, A>& rhs) noexcept(
-    noexcept(lhs.swap(rhs))) {
-  lhs.swap(rhs);
-}
+    noexcept(lhs.swap(rhs))) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K, typename H, typename E, typename A>
 void swap(
     F14VectorSet<K, H, E, A>& lhs,
-    F14VectorSet<K, H, E, A>& rhs) noexcept(noexcept(lhs.swap(rhs))) {
-  lhs.swap(rhs);
-}
+    F14VectorSet<K, H, E, A>& rhs) noexcept(noexcept(lhs.swap(rhs))) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K, typename H, typename E, typename A>
 void swap(F14FastSet<K, H, E, A>& lhs, F14FastSet<K, H, E, A>& rhs) noexcept(
-    noexcept(lhs.swap(rhs))) {
-  lhs.swap(rhs);
-}
+    noexcept(lhs.swap(rhs))) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K, typename H, typename E, typename A, typename Pred>
-std::size_t erase_if(F14ValueSet<K, H, E, A>& c, Pred pred) {
-  return f14::detail::erase_if_impl(c, pred);
-}
+std::size_t erase_if(F14ValueSet<K, H, E, A>& c, Pred pred) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K, typename H, typename E, typename A, typename Pred>
-std::size_t erase_if(F14NodeSet<K, H, E, A>& c, Pred pred) {
-  return f14::detail::erase_if_impl(c, pred);
-}
+std::size_t erase_if(F14NodeSet<K, H, E, A>& c, Pred pred) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K, typename H, typename E, typename A, typename Pred>
-std::size_t erase_if(F14VectorSet<K, H, E, A>& c, Pred pred) {
-  return f14::detail::erase_if_impl(c, pred);
-}
+std::size_t erase_if(F14VectorSet<K, H, E, A>& c, Pred pred) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K, typename H, typename E, typename A, typename Pred>
-std::size_t erase_if(F14FastSet<K, H, E, A>& c, Pred pred) {
-  return f14::detail::erase_if_impl(c, pred);
-}
+std::size_t erase_if(F14FastSet<K, H, E, A>& c, Pred pred) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

@@ -29,56 +29,23 @@ namespace {
 struct Ball {};
 struct Player {
   bool passingLaneBlocked = false;
-  result<Ball> passTo(Player&) { return Ball{}; }
-  result<Ball> bounceTo(Player&) { co_return Ball{}; }
-  result<int> layup(Ball) { co_return 2; }
-  bool canSeeClearly(Player& p) { return !p.passingLaneBlocked; }
+  result<Ball> passTo(Player&) { __builtin_trap() /* STUB: not implemented */; }
+  result<Ball> bounceTo(Player&) { __builtin_trap() /* STUB: not implemented */; }
+  result<int> layup(Ball) { __builtin_trap() /* STUB: not implemented */; }
+  bool canSeeClearly(Player& p) { __builtin_trap() /* STUB: not implemented */; }
 };
 
-result<Ball> inboundsPass(Player& passer, Player& pointGuard) {
-  if (!passer.canSeeClearly(pointGuard)) {
-    co_return error_or_stopped{make_coded_rich_error(
-        // Don't actually use `std::errc` in a basketball simulator!
-        std::errc::resource_unavailable_try_again,
-        "passing lane blocked")};
-  }
-  co_return co_await or_unwind(passer.passTo(pointGuard));
-}
+result<Ball> inboundsPass(Player& passer, Player& pointGuard) { __builtin_trap() /* STUB: not implemented */; }
 
 result<int> runFastBreak(
-    Player& inbounder, Player& pointGuard, Player& shootingGuard) {
-  Ball ball = co_await or_unwind(
-      epitaph(inboundsPass(inbounder, pointGuard), "fast break collapsed"));
-  ball = co_await or_unwind(pointGuard.bounceTo(shootingGuard));
-  co_return co_await or_unwind(shootingGuard.layup(std::move(ball))); // 🏀
-}
+    Player& inbounder, Player& pointGuard, Player& shootingGuard) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
-int main() {
-  Player inbounder, pointGuard, shootingGuard;
-  pointGuard.passingLaneBlocked = true;
-
-  while (true) {
-    auto points = runFastBreak(inbounder, pointGuard, shootingGuard);
-    if (points.has_value()) {
-      return points.value_or_throw();
-    }
-    if (auto ex = get_exception<std::exception>(points)) {
-      fmt::print("Debug log: {}\n", ex);
-    }
-    if (std::errc::resource_unavailable_try_again ==
-        get_rich_error_code<std::errc>(points)) {
-      pointGuard.passingLaneBlocked = false;
-      fmt::print("retrying after clearing the lane\n");
-      continue;
-    }
-    return 0; // Score no points (currently unreachable)
-  }
-}
+int main() { __builtin_trap() /* STUB: not implemented */; }
 
 #else
 
-int main() {}
+int main() { __builtin_trap() /* STUB: not implemented */; }
 
 #endif

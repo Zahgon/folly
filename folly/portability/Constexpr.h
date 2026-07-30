@@ -46,23 +46,13 @@ namespace detail {
 template <
     typename Char,
     std::size_t = FOLLY_DETAIL_STRLEN(static_cast<const Char*>(""))>
-constexpr std::size_t constexpr_strlen_internal(const Char* s, int) noexcept {
-  return FOLLY_DETAIL_STRLEN(s);
-}
+constexpr std::size_t constexpr_strlen_internal(const Char* s, int) noexcept { return {}; }
 template <typename Char>
 constexpr std::size_t constexpr_strlen_internal(
-    const Char* s, unsigned) noexcept {
-  std::size_t ret = 0;
-  while (*s++) {
-    ++ret;
-  }
-  return ret;
-}
+    const Char* s, unsigned) noexcept { return {}; }
 
 template <typename Char>
-constexpr std::size_t constexpr_strlen_fallback(const Char* s) noexcept {
-  return constexpr_strlen_internal(s, 0u);
-}
+constexpr std::size_t constexpr_strlen_fallback(const Char* s) noexcept { return {}; }
 
 static_assert(
     constexpr_strlen_fallback("123456789") == 9,
@@ -74,24 +64,14 @@ template <
     typename Char,
     int = FOLLY_DETAIL_STRCMP(static_cast<const Char*>(""), "")>
 constexpr int constexpr_strcmp_internal(
-    const Char* s1, const Char* s2, int) noexcept {
-  return FOLLY_DETAIL_STRCMP(s1, s2);
-}
+    const Char* s1, const Char* s2, int) noexcept { return {}; }
 template <typename Char>
 constexpr int constexpr_strcmp_internal(
-    const Char* s1, const Char* s2, unsigned) noexcept {
-  while (*s1 && *s1 == *s2) {
-    ++s1, ++s2;
-  }
-  // NOTE: `int(*s1 - *s2)` may cause signed arithmetics overflow which is UB.
-  return int(*s2 < *s1) - int(*s1 < *s2);
-}
+    const Char* s1, const Char* s2, unsigned) noexcept { return {}; }
 
 template <typename Char>
 constexpr int constexpr_strcmp_fallback(
-    const Char* s1, const Char* s2) noexcept {
-  return constexpr_strcmp_internal(s1, s2, 0u);
-}
+    const Char* s1, const Char* s2) noexcept { return {}; }
 
 #undef FOLLY_DETAIL_STRCMP
 #undef FOLLY_DETAIL_STRLEN
@@ -99,18 +79,10 @@ constexpr int constexpr_strcmp_fallback(
 } // namespace detail
 
 template <typename Char>
-constexpr std::size_t constexpr_strlen(const Char* s) noexcept {
-#if __GNUC_PREREQ(11, 0)
-  return detail::constexpr_strlen_internal(s, 0u);
-#else
-  return detail::constexpr_strlen_internal(s, 0);
-#endif
-}
+constexpr std::size_t constexpr_strlen(const Char* s) noexcept { return {}; }
 
 template <typename Char>
-constexpr int constexpr_strcmp(const Char* s1, const Char* s2) noexcept {
-  return detail::constexpr_strcmp_internal(s1, s2, 0);
-}
+constexpr int constexpr_strcmp(const Char* s1, const Char* s2) noexcept { return {}; }
 
 namespace detail {
 
@@ -119,7 +91,7 @@ struct is_constant_evaluated_or_constinit_ {
   V value;
   FOLLY_ERASE consteval /* implicit */
       is_constant_evaluated_or_constinit_(V const v) noexcept(noexcept(V(v)))
-      : value{v} {}
+      : value{v} { return {}; }
 };
 
 } // namespace detail
@@ -130,9 +102,6 @@ struct is_constant_evaluated_or_constinit_ {
 //  * Takes an argument to be used as the default return value, if the code is
 //    unable to tell whether it is in a constant context.
 constexpr bool is_constant_evaluated_or(
-    detail::is_constant_evaluated_or_constinit_<bool> const def) noexcept {
-  (void)def; // silence unused variable warning
-  return std::is_constant_evaluated();
-}
+    detail::is_constant_evaluated_or_constinit_<bool> const def) noexcept { return {}; }
 
 } // namespace folly

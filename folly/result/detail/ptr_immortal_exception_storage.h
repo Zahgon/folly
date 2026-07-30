@@ -35,21 +35,7 @@ class ptr_immortal_exception_storage : immortal_exception_storage {
       decltype(P)>>::folly_private_immortal_rich_error_base;
   using LeafRichError = ::folly::rich_error<UserBase>;
 
-  LeafRichError* immutable_leaf_rich_error_singleton() const {
-    // Union trick: the empty destructor ensures `value` is never destroyed.
-    // NOLINTNEXTLINE(cppcoreguidelines-special-member-functions)
-    union Storage {
-      LeafRichError value;
-      Storage() : value{immortal_rich_error_private_t{}, *P} {}
-      ~Storage() {}
-    };
-    // Meyer singleton is thread-safe past C++11. Leak it to avoid SDOF.
-    //
-    // Yes, this will make an instance per DSO. That's expected and OK.
-    // NOLINTNEXTLINE(facebook-hte-InlinedStaticLocalVariableWarning)
-    static Storage storage;
-    return &storage.value;
-  }
+  LeafRichError* immutable_leaf_rich_error_singleton() const { __builtin_trap() /* STUB: not implemented */; }
 
   // In contrast to the immutable singleton, `rich_exception_ptr::operator==`
   // must be able to peek at the singleton **without** creating it -- doing so
@@ -68,92 +54,41 @@ class ptr_immortal_exception_storage : immortal_exception_storage {
     mutable std::mutex ensure_created_mutex_{};
 
     // Cold path of `get()`
-    std::exception_ptr* ensure_created() const {
-      std::lock_guard lock(ensure_created_mutex_);
-      // Relaxed load ok -- the mutex synchronizes us with competing creators.
-      auto* eptr = eptr_.load(std::memory_order_relaxed);
-      if (FOLLY_LIKELY(!eptr)) {
-        eptr = new (eptr_buf_) std::exception_ptr{make_exception_ptr_with(
-            std::in_place_type<LeafRichError>,
-            immortal_rich_error_private_t{},
-            *P)};
-        // Synchronizes with the load-acquires in `get()` and
-        // `acquire_ptr_if_already_created()`.
-        eptr_.store(eptr, std::memory_order_release);
-      }
-      FOLLY_SAFE_DCHECK(eptr != nullptr);
-      return eptr;
-    }
+    std::exception_ptr* ensure_created() const { __builtin_trap() /* STUB: not implemented */; }
 
    public:
-    std::exception_ptr& get() const {
-      auto* eptr = eptr_.load(std::memory_order_acquire);
-      if (FOLLY_UNLIKELY(!eptr)) {
-        eptr = ensure_created();
-      }
-      FOLLY_SAFE_DCHECK(eptr != nullptr);
-      return *eptr;
-    }
+    std::exception_ptr& get() const { __builtin_trap() /* STUB: not implemented */; }
 
     // Used by `operator==` to avoid unnecessarily creating the eptr
-    std::exception_ptr* acquire_ptr_if_already_created() const {
-      return eptr_.load(std::memory_order_acquire);
-    }
+    std::exception_ptr* acquire_ptr_if_already_created() const { __builtin_trap() /* STUB: not implemented */; }
   };
   constexpr static mutable_std_exception_leaf_rich_error_singleton
       mutable_eptr_singleton_{};
 
   template <typename Ex>
-  Ex* get_mutable_exception_impl() const {
-    // The `LeafRichError` cast is safe, see `ensure_created()` above.
-    return static_cast<Ex*>(static_cast<LeafRichError*>(
-        exception_ptr_get_object(mutable_eptr_singleton_.get())));
-  }
+  Ex* get_mutable_exception_impl() const { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   template <typename, typename, auto...>
   friend class folly::immortal_rich_error_t;
   consteval ptr_immortal_exception_storage()
       : immortal_exception_storage{
-            P, &typeid(UserBase), &typeid(LeafRichError)} {}
+            P, &typeid(UserBase), &typeid(LeafRichError)} { }
 
-  [[noreturn]] void throw_exception() const override {
-    throw *immutable_leaf_rich_error_singleton();
-  }
+  [[noreturn]] void throw_exception() const override { __builtin_trap() /* STUB: not implemented */; }
 
   // Since `std::exception` isn't `constexpr` before C++26, these two have to
   // be backed by an immutable leaky singleton.
-  const rich_error_base* as_immutable_leaf_rich_error() const override {
-    return immutable_leaf_rich_error_singleton();
-  }
-  const std::exception* as_immutable_std_exception() const override {
-    return immutable_leaf_rich_error_singleton();
-  }
+  const rich_error_base* as_immutable_leaf_rich_error() const override { __builtin_trap() /* STUB: not implemented */; }
+  const std::exception* as_immutable_std_exception() const override { __builtin_trap() /* STUB: not implemented */; }
 
   // `to_exception_ptr()` and `folly::get_mutable_exception()` give mutable
   // access to an exception object.  A mutable singleton backs both.
-  rich_error_base* as_mutable_leaf_rich_error() const override {
-    return get_mutable_exception_impl<LeafRichError>();
-  }
-  std::exception* as_mutable_std_exception() const override {
-    return get_mutable_exception_impl<std::exception>();
-  }
+  rich_error_base* as_mutable_leaf_rich_error() const override { __builtin_trap() /* STUB: not implemented */; }
+  std::exception* as_mutable_std_exception() const override { __builtin_trap() /* STUB: not implemented */; }
   std::exception_ptr* acquire_mutable_singleton_ptr_if_already_created()
-      const override {
-    return mutable_eptr_singleton_.acquire_ptr_if_already_created();
-  }
-  std::exception_ptr to_exception_ptr() const override {
-    // Future: This can avoid atomic refcount ops on __GLIBCXX__ and
-    // _LIBCPP_VERSION build flavors, as follows.
-    //   - Add new detail helpers to `lang/Exception.cpp`, one to make an
-    //     immortal `std::exception_ptr` with a HUGE refcount, and the other to
-    //     cheaply copy it without bumping the refcount.  See `referenceCount`
-    //     in `make_exception_ptr_with_()`.
-    //   - For example, the initial refcount can be 2^63, and the copy
-    //     method only adds 2^63 when the count drops below 2^60.
-    //   - Use the helpers to construct / copy the eptr here.
-    return mutable_eptr_singleton_.get();
-  }
+      const override { __builtin_trap() /* STUB: not implemented */; }
+  std::exception_ptr to_exception_ptr() const override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace folly::detail

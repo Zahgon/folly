@@ -49,9 +49,9 @@ class AsyncReader {
 
     virtual ~ReadCallback() = default;
 
-    ReadMode getReadMode() const noexcept { return readMode_; }
+    ReadMode getReadMode() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    void setReadMode(ReadMode readMode) noexcept { readMode_ = readMode; }
+    void setReadMode(ReadMode readMode) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * When data becomes available, getReadBuffer()/getReadBuffers() will be
@@ -107,9 +107,7 @@ class AsyncReader {
      * @param iovs      getReadBuffers() will copy up to num iovec entries into
      *                  iovs
      */
-    virtual void getReadBuffers(IOBufIovecBuilder::IoVecVec& iovs) {
-      iovs.clear();
-    }
+    virtual void getReadBuffers(IOBufIovecBuilder::IoVecVec& iovs) { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * readDataAvailable() will be invoked when data has been successfully read
@@ -135,14 +133,11 @@ class AsyncReader {
         size_t capacity{0}; // capacity
         ZeroCopyMemStore* store{nullptr};
 
-        void put() {
-          DCHECK(store);
-          store->put(this);
-        }
+        void put() { __builtin_trap() /* STUB: not implemented */; }
       };
 
       struct EntryDeleter {
-        void operator()(Entry* entry) { entry->put(); }
+        void operator()(Entry* entry) { __builtin_trap() /* STUB: not implemented */; }
       };
 
       using EntryPtr = std::unique_ptr<Entry, EntryDeleter>;
@@ -170,7 +165,7 @@ class AsyncReader {
      * long as this callback is installed and reading data, and until put()
      * has been called for every outstanding Entry allocated with get().
      */
-    virtual ZeroCopyMemStore* readZeroCopyEnabled() noexcept { return nullptr; }
+    virtual ZeroCopyMemStore* readZeroCopyEnabled() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Get a buffer to read data into when using zero-copy reads if some data
@@ -180,9 +175,7 @@ class AsyncReader {
      * followed by some amount of data in this fallback buffer.
      */
     virtual void getZeroCopyFallbackBuffer(
-        void** /*bufReturn*/, size_t* /*lenReturn*/) noexcept {
-      CHECK(false);
-    }
+        void** /*bufReturn*/, size_t* /*lenReturn*/) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * readZeroCopyDataAvailable() will be called when data is available from a
@@ -196,9 +189,7 @@ class AsyncReader {
      */
     virtual void readZeroCopyDataAvailable(
         std::unique_ptr<IOBuf>&& /*zeroCopyData*/,
-        size_t /*additionalBytes*/) noexcept {
-      CHECK(false);
-    }
+        size_t /*additionalBytes*/) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * When data becomes available, isBufferMovable() will be invoked to figure
@@ -225,16 +216,14 @@ class AsyncReader {
      * buffer, but the available data is always 16KB (max OpenSSL record size).
      */
 
-    virtual bool isBufferMovable() noexcept { return false; }
+    virtual bool isBufferMovable() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Suggested buffer size, allocated for read operations,
      * if callback is movable and supports folly::IOBuf
      */
 
-    virtual size_t maxBufferSize() const {
-      return 64 * 1024; // 64K
-    }
+    virtual size_t maxBufferSize() const { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * readBufferAvailable() will be invoked when data has been successfully
@@ -249,7 +238,7 @@ class AsyncReader {
      */
 
     virtual void readBufferAvailable(
-        std::unique_ptr<IOBuf> /*readBuf*/) noexcept {}
+        std::unique_ptr<IOBuf> /*readBuf*/) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * readEOF() will be invoked when the transport is closed.
@@ -277,7 +266,7 @@ class AsyncReader {
   // Read methods that aren't part of AsyncTransport.
   virtual void setReadCB(ReadCallback* callback) = 0;
   virtual ReadCallback* getReadCallback() const = 0;
-  virtual std::unique_ptr<IOBuf> takePreReceivedData() { return {}; }
+  virtual std::unique_ptr<IOBuf> takePreReceivedData() { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   virtual ~AsyncReader() = default;
@@ -307,7 +296,7 @@ class AsyncWriter {
      *
      * Intermediary transport layers should forward this signal.
      */
-    virtual void writeStarting() noexcept {}
+    virtual void writeStarting() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * writeSuccess() will be invoked when all of the data has been
@@ -331,9 +320,7 @@ class AsyncWriter {
     virtual void writeErr(
         size_t bytesWritten, const AsyncSocketException& ex) noexcept = 0;
 
-    virtual ReleaseIOBufCallback* getReleaseIOBufCallback() noexcept {
-      return nullptr;
-    }
+    virtual ReleaseIOBufCallback* getReleaseIOBufCallback() noexcept { __builtin_trap() /* STUB: not implemented */; }
   };
 
   /**
@@ -382,27 +369,25 @@ class AsyncWriter {
 
   /** zero copy related
    * */
-  virtual bool setZeroCopy(bool /*enable*/) { return false; }
+  virtual bool setZeroCopy(bool /*enable*/) { __builtin_trap() /* STUB: not implemented */; }
 
-  virtual bool getZeroCopy() const { return false; }
+  virtual bool getZeroCopy() const { __builtin_trap() /* STUB: not implemented */; }
 
   struct RXZerocopyParams {
     bool enable{false};
     size_t mapSize{0};
   };
 
-  [[nodiscard]] virtual bool setRXZeroCopy(RXZerocopyParams /*params*/) {
-    return false;
-  }
+  [[nodiscard]] virtual bool setRXZeroCopy(RXZerocopyParams /*params*/) { __builtin_trap() /* STUB: not implemented */; }
 
-  [[nodiscard]] virtual bool getRXZeroCopy() const { return false; }
+  [[nodiscard]] virtual bool getRXZeroCopy() const { __builtin_trap() /* STUB: not implemented */; }
 
   using ZeroCopyEnableFunc =
       std::function<bool(const std::unique_ptr<folly::IOBuf>& buf)>;
 
-  virtual void setZeroCopyEnableFunc(ZeroCopyEnableFunc /*func*/) {}
+  virtual void setZeroCopyEnableFunc(ZeroCopyEnableFunc /*func*/) { __builtin_trap() /* STUB: not implemented */; }
 
-  virtual void setZeroCopyEnableThreshold(size_t /*threshold*/) {}
+  virtual void setZeroCopyEnableThreshold(size_t /*threshold*/) { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   virtual ~AsyncWriter() = default;
@@ -479,7 +464,7 @@ class AsyncTransport
    * subclasses may treat reset() the same as closeNow().  Subclasses that use
    * TCP transports should terminate the connection with a TCP reset.
    */
-  virtual void closeWithReset() { closeNow(); }
+  virtual void closeWithReset() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Perform a half-shutdown of the write side of the transport.
@@ -537,17 +522,14 @@ class AsyncTransport
    *
    * @return  true iff the transport is writable, false otherwise.
    */
-  virtual bool writable() const {
-    // By default return good() - leave it to implementers to override.
-    return good();
-  }
+  virtual bool writable() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Determine if the there is pending data on the transport.
    *
    * @return  true iff the if the there is pending data, false otherwise.
    */
-  virtual bool isPending() const { return readable(); }
+  virtual bool isPending() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Determine if transport is connected to the endpoint
@@ -631,15 +613,9 @@ class AsyncTransport
    *
    * @return         Return the local address
    */
-  SocketAddress getLocalAddress() const {
-    SocketAddress addr;
-    getLocalAddress(&addr);
-    return addr;
-  }
+  SocketAddress getLocalAddress() const { __builtin_trap() /* STUB: not implemented */; }
 
-  void getAddress(SocketAddress* address) const override {
-    getLocalAddress(address);
-  }
+  void getAddress(SocketAddress* address) const override { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the address of the remote endpoint to which this transport is
@@ -660,18 +636,12 @@ class AsyncTransport
    *
    * @return         Return the remote endpoint's address
    */
-  SocketAddress getPeerAddress() const {
-    SocketAddress addr;
-    getPeerAddress(&addr);
-    return addr;
-  }
+  SocketAddress getPeerAddress() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the peer certificate information if any
    */
-  virtual const AsyncTransportCertificate* getPeerCertificate() const {
-    return nullptr;
-  }
+  virtual const AsyncTransportCertificate* getPeerCertificate() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Hints to transport implementations that the associated certificate is no
@@ -681,7 +651,7 @@ class AsyncTransport
    * After this call, `getPeerCertificate()` may return nullptr, even if it
    * previously returned non-null
    */
-  virtual void dropPeerCertificate() noexcept {}
+  virtual void dropPeerCertificate() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Hints to transport implementations that the associated certificate is no
@@ -691,26 +661,24 @@ class AsyncTransport
    * After this call, `getPeerCertificate()` may return nullptr, even if it
    * previously returned non-null
    */
-  virtual void dropSelfCertificate() noexcept {}
+  virtual void dropSelfCertificate() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the certificate information of this transport, if any
    */
-  virtual const AsyncTransportCertificate* getSelfCertificate() const {
-    return nullptr;
-  }
+  virtual const AsyncTransportCertificate* getSelfCertificate() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return the application protocol being used by the underlying transport
    * protocol. This is useful for transports which are used to tunnel other
    * protocols.
    */
-  virtual std::string getApplicationProtocol() const noexcept { return ""; }
+  virtual std::string getApplicationProtocol() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns the name of the security protocol being used.
    */
-  virtual std::string getSecurityProtocol() const { return ""; }
+  virtual std::string getSecurityProtocol() const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * A transport may be able to produce exported keying material (ekm, per
@@ -722,9 +690,7 @@ class AsyncTransport
   virtual std::unique_ptr<IOBuf> getExportedKeyingMaterial(
       folly::StringPiece /* label */,
       std::unique_ptr<IOBuf> /* context */,
-      uint16_t /* length */) const {
-    return nullptr;
-  }
+      uint16_t /* length */) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @return True iff end of record tracking is enabled
@@ -742,9 +708,9 @@ class AsyncTransport
    * Calculates the total number of bytes that are currently buffered in the
    * transport to be written later.
    */
-  virtual size_t getAppBytesBuffered() const { return 0; }
-  virtual size_t getRawBytesBuffered() const { return 0; }
-  virtual size_t getAllocatedBytesBuffered() const { return 0; }
+  virtual size_t getAppBytesBuffered() const { __builtin_trap() /* STUB: not implemented */; }
+  virtual size_t getRawBytesBuffered() const { __builtin_trap() /* STUB: not implemented */; }
+  virtual size_t getAllocatedBytesBuffered() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Callback class to signal changes in the transport's internal buffers.
@@ -785,18 +751,14 @@ class AsyncTransport
    * False if the transport does not have replay protection, but will in the
    * future.
    */
-  virtual bool isReplaySafe() const { return true; }
+  virtual bool isReplaySafe() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set the ReplaySafeCallback on this transport.
    *
    * This should only be called if isReplaySafe() returns false.
    */
-  virtual void setReplaySafetyCallback(ReplaySafetyCallback* callback) {
-    if (callback) {
-      CHECK(false) << "setReplaySafetyCallback() not supported";
-    }
-  }
+  virtual void setReplaySafetyCallback(ReplaySafetyCallback* callback) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return SO_INCOMING_NAPI_ID for this transport. For socket transports, this
@@ -806,7 +768,7 @@ class AsyncTransport
    * Returns -1 for error or invalid NAPI ID, or a positive integer for a valid
    * NAPI ID.
    */
-  virtual int getNapiId() const { return -1; }
+  virtual int getNapiId() const { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   /**
@@ -814,7 +776,7 @@ class AsyncTransport
    * transport that is wrapped. It returns nullptr if there is no wrapped
    * transport.
    */
-  virtual const AsyncTransport* getWrappedTransport() const { return nullptr; }
+  virtual const AsyncTransport* getWrappedTransport() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * In many cases when we need to set socket properties or otherwise access the
@@ -822,47 +784,17 @@ class AsyncTransport
    * the derived classes of the underlying transport.
    */
   template <class T>
-  const T* getUnderlyingTransport() const {
-    const AsyncTransport* current = this;
-    while (current) {
-      auto sock = dynamic_cast<const T*>(current);
-      if (sock) {
-        return sock;
-      }
-      current = current->getWrappedTransport();
-    }
-    return nullptr;
-  }
+  const T* getUnderlyingTransport() const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class T>
-  T* getUnderlyingTransport() {
-    return const_cast<T*>(
-        static_cast<const AsyncTransport*>(this)->getUnderlyingTransport<T>());
-  }
+  T* getUnderlyingTransport() { __builtin_trap() /* STUB: not implemented */; }
 
   virtual AsyncTransport::UniquePtr tryExchangeWrappedTransport(
-      AsyncTransport::UniquePtr& /* transport */) {
-    return AsyncTransport::UniquePtr{};
-  }
+      AsyncTransport::UniquePtr& /* transport */) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class T>
   typename T::UniquePtr tryExchangeUnderlyingTransport(
-      AsyncTransport::UniquePtr& p) {
-    AsyncTransport const* current = getWrappedTransport();
-    AsyncTransport const* last = this;
-    while (current) {
-      if (dynamic_cast<T const*>(current)) {
-        AsyncTransport::UniquePtr ret =
-            const_cast<AsyncTransport*>(last)->tryExchangeWrappedTransport(p);
-        ret->setReadCB(nullptr);
-        DCHECK_NE(dynamic_cast<T*>(ret.get()), nullptr);
-        return typename T::UniquePtr(static_cast<T*>(ret.release()));
-      }
-      last = current;
-      current = current->getWrappedTransport();
-    }
-    return nullptr;
-  }
+      AsyncTransport::UniquePtr& p) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns a const pointer to wrapping or decorating transport of type T.
@@ -872,17 +804,7 @@ class AsyncTransport
    * times by such a type, returns the first occurrence.
    */
   template <class T>
-  const T* getWrappingTransport() const {
-    const AsyncTransport* current = this;
-    while (current) {
-      auto wrapped = dynamic_cast<const T*>(current);
-      if (wrapped) {
-        return wrapped;
-      }
-      current = current->decoratingTransport_;
-    }
-    return nullptr;
-  }
+  const T* getWrappingTransport() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns a pointer to wrapping or decorating transport of type T.
@@ -892,10 +814,7 @@ class AsyncTransport
    * times by such a type, returns the first occurrence.
    */
   template <class T>
-  T* getWrappingTransport() {
-    return const_cast<T*>(
-        static_cast<const AsyncTransport*>(this)->getWrappingTransport<T>());
-  }
+  T* getWrappingTransport() { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   ~AsyncTransport() override = default;

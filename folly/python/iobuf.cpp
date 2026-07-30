@@ -24,19 +24,10 @@ namespace folly::python {
 constinit static python::import_cache import_folly__iobuf_{
     import_folly__iobuf, "import_folly__iobuf"};
 
-folly::IOBuf iobuf_from_python_iobuf(PyObject* iobuf) {
-  import_folly__iobuf_();
-  return from_python_iobuf(iobuf);
-}
+folly::IOBuf iobuf_from_python_iobuf(PyObject* iobuf) { __builtin_trap() /* STUB: not implemented */; }
 
-std::unique_ptr<folly::IOBuf> iobuf_ptr_from_python_iobuf(PyObject* iobuf) {
-  import_folly__iobuf_();
-  return std::unique_ptr<folly::IOBuf>(ptr_from_python_iobuf(iobuf));
-}
+std::unique_ptr<folly::IOBuf> iobuf_ptr_from_python_iobuf(PyObject* iobuf) { __builtin_trap() /* STUB: not implemented */; }
 
-PyObject* make_python_iobuf(std::unique_ptr<folly::IOBuf> iobuf) {
-  import_folly__iobuf_();
-  return python_iobuf_from_ptr(std::move(iobuf));
-}
+PyObject* make_python_iobuf(std::unique_ptr<folly::IOBuf> iobuf) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly::python

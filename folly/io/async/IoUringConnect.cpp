@@ -27,20 +27,7 @@ IoUringConnectHandle::UniquePtr IoUringConnectHandle::create(
     EventBase* evb,
     NetworkSocket fd,
     IoUringConnectCallback* callback,
-    std::chrono::milliseconds timeout) {
-  auto* backend = dynamic_cast<folly::IoUringBackend*>(evb->getBackend());
-  if (!backend) {
-    return nullptr;
-  }
-
-  auto handle = std::make_unique<IoUringConnectHandle>(
-      NotPubliclyConstructible{}, evb, backend, fd, callback);
-  if (timeout.count() > 0) {
-    handle->scheduleTimeout(uint32_t(timeout.count()));
-  }
-  backend->submitSoon(*handle);
-  return handle;
-}
+    std::chrono::milliseconds timeout) { __builtin_trap() /* STUB: not implemented */; }
 
 IoUringConnectHandle::IoUringConnectHandle(
     NotPubliclyConstructible,
@@ -52,41 +39,18 @@ IoUringConnectHandle::IoUringConnectHandle(
       AsyncTimeout(evb),
       backend_(backend),
       fd_(fd),
-      callback_(callback) {
-  setEventBase(evb);
-}
+      callback_(callback) { __builtin_trap() /* STUB: not implemented */; }
 
-void IoUringConnectHandle::processSubmit(struct io_uring_sqe* sqe) noexcept {
-  ::io_uring_prep_poll_add(sqe, fd_.toFd(), POLLOUT);
-}
+void IoUringConnectHandle::processSubmit(struct io_uring_sqe* sqe) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void IoUringConnectHandle::callback(
-    const struct io_uring_cqe* /*cqe*/) noexcept {
-  cancelTimeout();
-  callback_->connectSuccess();
-  return;
-}
+    const struct io_uring_cqe* /*cqe*/) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void IoUringConnectHandle::callbackCancelled(const io_uring_cqe*) noexcept {
-  delete this;
-}
+void IoUringConnectHandle::callbackCancelled(const io_uring_cqe*) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void IoUringConnectHandle::timeoutExpired() noexcept {
-  if (!cancelled()) {
-    CHECK(callback_ != nullptr);
-    callback_->connectTimeout();
-  }
-}
+void IoUringConnectHandle::timeoutExpired() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-bool IoUringConnectHandle::cancel() {
-  cancelTimeout();
-  if (inFlight()) {
-    backend_->cancel(this);
-    return true;
-  }
-
-  return false;
-}
+bool IoUringConnectHandle::cancel() { __builtin_trap() /* STUB: not implemented */; }
 
 #else
 
@@ -94,9 +58,7 @@ IoUringConnectHandle::UniquePtr IoUringConnectHandle::create(
     EventBase* /*evb*/,
     NetworkSocket /*fd*/,
     IoUringConnectCallback* /*callback*/,
-    std::chrono::milliseconds /*timeout*/) {
-  folly::terminate_with<std::runtime_error>("io_uring not supported");
-}
+    std::chrono::milliseconds /*timeout*/) { __builtin_trap() /* STUB: not implemented */; }
 
 IoUringConnectHandle::IoUringConnectHandle(
     NotPubliclyConstructible,
@@ -108,33 +70,19 @@ IoUringConnectHandle::IoUringConnectHandle(
       AsyncTimeout(evb),
       backend_(nullptr),
       fd_(),
-      callback_(nullptr) {
-  (void)backend_;
-  (void)fd_;
-  (void)callback_;
-}
+      callback_(nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
 void IoUringConnectHandle::processSubmit(
-    struct io_uring_sqe* /*sqe*/) noexcept {
-  folly::terminate_with<std::runtime_error>("io_uring not supported");
-}
+    struct io_uring_sqe* /*sqe*/) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void IoUringConnectHandle::callback(
-    const struct io_uring_cqe* /*cqe*/) noexcept {
-  folly::terminate_with<std::runtime_error>("io_uring not supported");
-}
+    const struct io_uring_cqe* /*cqe*/) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void IoUringConnectHandle::callbackCancelled(const io_uring_cqe*) noexcept {
-  folly::terminate_with<std::runtime_error>("io_uring not supported");
-}
+void IoUringConnectHandle::callbackCancelled(const io_uring_cqe*) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void IoUringConnectHandle::timeoutExpired() noexcept {
-  folly::terminate_with<std::runtime_error>("io_uring not supported");
-}
+void IoUringConnectHandle::timeoutExpired() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-bool IoUringConnectHandle::cancel() {
-  folly::terminate_with<std::runtime_error>("io_uring not supported");
-}
+bool IoUringConnectHandle::cancel() { __builtin_trap() /* STUB: not implemented */; }
 
 #endif
 

@@ -22,110 +22,18 @@
 
 namespace folly {
 
-ManualExecutor::~ManualExecutor() {
-  while (keepAliveCount_.load(std::memory_order_relaxed)) {
-    drive();
-  }
-  drain();
-}
+ManualExecutor::~ManualExecutor() { __builtin_trap() /* STUB: not implemented */; }
 
-void ManualExecutor::add(Func callback) {
-  std::lock_guard lock(lock_);
-  funcs_.emplace(std::move(callback));
-  sem_.post();
-}
+void ManualExecutor::add(Func callback) { __builtin_trap() /* STUB: not implemented */; }
 
-size_t ManualExecutor::run() {
-  size_t count;
-  size_t n;
-  Func func;
+size_t ManualExecutor::run() { __builtin_trap() /* STUB: not implemented */; }
 
-  {
-    std::lock_guard lock(lock_);
+size_t ManualExecutor::step() { __builtin_trap() /* STUB: not implemented */; }
 
-    while (!scheduledFuncs_.empty()) {
-      auto& sf = scheduledFuncs_.top();
-      if (sf.time > now_) {
-        break;
-      }
-      funcs_.emplace(sf.moveOutFunc());
-      scheduledFuncs_.pop();
-    }
+size_t ManualExecutor::drain() { __builtin_trap() /* STUB: not implemented */; }
 
-    n = funcs_.size();
-  }
+void ManualExecutor::wait() { __builtin_trap() /* STUB: not implemented */; }
 
-  for (count = 0; count < n; count++) {
-    {
-      std::lock_guard lock(lock_);
-      if (funcs_.empty()) {
-        break;
-      }
-
-      // Balance the semaphore so it doesn't grow without bound
-      // if nobody is calling wait().
-      // This may fail (with EAGAIN), that's fine.
-      sem_.tryWait();
-
-      func = std::move(funcs_.front());
-      funcs_.pop();
-    }
-    func();
-    func = nullptr;
-  }
-
-  return count;
-}
-
-size_t ManualExecutor::step() {
-  Func func;
-
-  {
-    std::lock_guard lock(lock_);
-
-    if (funcs_.empty()) {
-      return 0;
-    }
-
-    // Balance the semaphore so it doesn't grow without bound
-    // if nobody is calling wait().
-    // This may fail (with EAGAIN), that's fine.
-    sem_.tryWait();
-
-    func = std::move(funcs_.front());
-    funcs_.pop();
-  }
-  func();
-  return 1;
-}
-
-size_t ManualExecutor::drain() {
-  size_t tasksRun = 0;
-  size_t tasksForSingleRun = 0;
-  while ((tasksForSingleRun = run()) != 0) {
-    tasksRun += tasksForSingleRun;
-  }
-  return tasksRun;
-}
-
-void ManualExecutor::wait() {
-  while (true) {
-    {
-      std::lock_guard lock(lock_);
-      if (!funcs_.empty()) {
-        break;
-      }
-    }
-
-    sem_.wait();
-  }
-}
-
-void ManualExecutor::advanceTo(TimePoint const& t) {
-  if (t > now_) {
-    now_ = t;
-  }
-  run();
-}
+void ManualExecutor::advanceTo(TimePoint const& t) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

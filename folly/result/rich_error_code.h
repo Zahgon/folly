@@ -72,30 +72,11 @@ namespace detail {
 
 // Mangle a `Code` into a type-erased `uintptr_t`
 template <typename Code>
-constexpr uintptr_t mangle_rich_error_code(Code code) {
-  // Enum codes don't need a user-provided mangle function
-  if constexpr (std::is_enum_v<Code>) {
-    auto underlying = to_underlying(code);
-    static_assert(sizeof(underlying) <= sizeof(uintptr_t));
-    // Test for enum conversion: https://godbolt.org/z/Yf8qPznaf
-    return static_cast<uintptr_t>(underlying);
-  } else {
-    return rich_error_code<Code>::mangle_code(code);
-  }
-}
+constexpr uintptr_t mangle_rich_error_code(Code code) { return {}; }
 
 // Unmangle a type-erased `uintptr_t` back to a `Code`
 template <typename Code>
-constexpr Code unmangle_rich_error_code(uintptr_t value) {
-  // Enum codes don't need a user-provided unmangle function
-  if constexpr (std::is_enum_v<Code>) {
-    using Underlying = std::underlying_type_t<Code>;
-    static_assert(sizeof(Underlying) <= sizeof(uintptr_t));
-    return static_cast<Code>(static_cast<Underlying>(value));
-  } else {
-    return rich_error_code<Code>::unmangle_code(value);
-  }
-}
+constexpr Code unmangle_rich_error_code(uintptr_t value) { return {}; }
 
 void retrieve_rich_error_code_from_exception_ptr(
     const std::exception_ptr&, rich_error_code_query&);
@@ -144,21 +125,13 @@ struct get_rich_error_code_traits;
 // Special case: to avoid ODR issues, must be in this header (details above)
 template <std::same_as<std::exception_ptr> T>
 struct get_rich_error_code_traits<T, void> {
-  static void retrieve_code(const T& t, rich_error_code_query& q) {
-    retrieve_rich_error_code_from_exception_ptr(t, q);
-  }
+  static void retrieve_code(const T& t, rich_error_code_query& q) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // Most `get_rich_error_code` variants will delegate to this branch.
 template <std::derived_from<rich_error_base> T>
 struct get_rich_error_code_traits<T, void> {
-  static constexpr void retrieve_code(const T& t, rich_error_code_query& q) {
-    // Here, we can know both `Code` and the error type `T`, so it'd be possible
-    // to explicitly devirtualize the query.  But, if the compiler can see the
-    // body of `retrieve_code`, then it is usually able to pick the right branch
-    // based on the statically-known `q.uuid`.  So, the utility is limited.
-    t.retrieve_code(q);
-  }
+  static constexpr void retrieve_code(const T& t, rich_error_code_query& q) { }
 };
 
 } // namespace detail
@@ -212,21 +185,7 @@ class rich_error_bases_and_own_codes {
   using all_uuids_t = decltype(uuids_for_codes_of_bases_and_self(BaseList{}));
 
   template <uint64_t... UUIDs>
-  static constexpr bool have_duplicate_or_reserved_uuids(vtag_t<UUIDs...>) {
-    constexpr uint64_t arr[] = {UUIDs...};
-    for (size_t i = 0; i < sizeof...(UUIDs); ++i) {
-      // UUIDs <= 100000 are reserved (e.g. for `fmt` formatting)
-      if (arr[i] <= rich_error_code_query::kMaxReservedUuid) {
-        return true;
-      }
-      for (size_t j = i + 1; j < sizeof...(UUIDs); ++j) {
-        if (arr[i] == arr[j]) {
-          return true;
-        }
-      }
-    }
-    return false;
-  }
+  static constexpr bool have_duplicate_or_reserved_uuids(vtag_t<UUIDs...>) { return {}; }
 
   static_assert(
       !have_duplicate_or_reserved_uuids(all_uuids_t{}),
@@ -240,121 +199,14 @@ class rich_error_bases_and_own_codes {
   // `self`, preventing the user error where the 2 diverge.
   template <std::same_as<Self> Self2> // prevent slicing
   static constexpr void retrieve_code(
-      const Self2& self, rich_error_code_query& query) {
-    // Violating this would break inheritance of codes from `Self`
-    static_assert(
-        std::is_same_v<
-            rich_error_bases_and_own_codes,
-            typename Self2::folly_rich_error_codes_t>);
-
-    // First, check for user-defined codes from this class (not inherited)
-    ([&]<auto CodeFn>(vtag_t<CodeFn>) {
-      // Call the function whose `Code` matches the requested UUID.
-      if (query.uuid_matches(rich_error_code<code_type<CodeFn>>::uuid)) {
-        query.mangled_code_ = detail::mangle_rich_error_code((self.*CodeFn)());
-        query.has_value_ = true;
-        return true;
-      }
-      return false;
-    }(vtag<CodeFns>) ||
-     ...) ||
-        // Then, delegate to base classes
-        [&]<typename... Bases>(tag_t<Bases...>) {
-          return (
-              ([&]() {
-                // Need both `Bases` due to a language/compiler quirk
-                static_cast<const Bases&>(self).Bases::retrieve_code(query);
-                return query.has_value_;
-              }()) ||
-              ...);
-        }(BaseList{});
-
-    // Special case: UUID requests a formatter function. This branch is last to
-    // minimize the impact on the "fast path" of code retrieval.
-    //
-    // NB: The only way to avoid this extra branch on miss would be to force
-    // all errors to implement both `retrieve_code` and another piece of
-    // auto-synthesized boilerplate as below, and that didn't seem worth it.
-    //   void format_codes(
-    //       fmt::format_context&, const char* pre_separator) const override;
-    if (query.uuid_matches(rich_error_code_query::kFormatterUuid)) {
-      query.formatter_fn_ = format_all_codes_recursive;
-      query.has_value_ = true;
-      return;
-    }
-  }
+      const Self2& self, rich_error_code_query& query) { }
 
  private:
   // Format all codes from this error and its bases
   static bool format_all_codes_recursive(
       const rich_error_base& err,
       fmt::appender& out,
-      const char* pre_separator) {
-    bool has_code = false;
-    const Self& self = static_cast<const Self&>(err);
-    // Format own codes
-    (
-        [&]<auto CodeFn>(vtag_t<CodeFn>) {
-          has_code = true;
-          fmt::format_to(out, "{}", pre_separator);
-          pre_separator = ", ";
-          auto code = (self.*CodeFn)();
-          using Code = decltype(code);
-          const char* name = []() {
-            if constexpr (requires { rich_error_code<Code>::name; }) {
-              return rich_error_code<Code>::name;
-            } else {
-              return pretty_name<Code>();
-            }
-          }();
-
-          // Use `format_as_t` wrapper if provided, otherwise format directly.
-          // This lets `rich_error_code<Code>` provide custom formatting without
-          // specializing `fmt::formatter<Code>` (useful for standard types
-          // where such a specialization could cause ODR issues).
-          if constexpr (requires {
-                          typename rich_error_code<Code>::format_as_t;
-                        }) {
-            using FormatAs = typename rich_error_code<Code>::format_as_t;
-            static_assert(
-                fmt::is_formattable<FormatAs>::value,
-                "rich_error_code<Code>::format_as_t must be formattable");
-            fmt::format_to(out, "{}={}", name, FormatAs{code});
-          } else if constexpr (fmt::is_formattable<Code>::value) {
-            fmt::format_to(out, "{}={}", name, code);
-          } else {
-            // While most error codes should be formattable, and display a real
-            // message, it seems ok to allow lightweight enum-only codes where
-            // code brevity is key. (`fmt` doesn't format scoped enums)
-            static_assert(
-                std::is_enum_v<Code>,
-                "Code must be an enum or have a formatter");
-            fmt::format_to(
-                out,
-                "{}={}",
-                name,
-                static_cast<std::underlying_type_t<Code>>(code));
-          }
-        }(vtag<CodeFns>),
-        ...);
-
-    // Then, delegate to base classes to format their codes
-    [&]<typename... Bases>(tag_t<Bases...>) {
-      (
-          [&]() {
-            rich_error_code_query q{rich_error_code_query::kFormatterUuid};
-            static_cast<const Bases&>(self).Bases::retrieve_code(q);
-            if (q.has_value_) {
-              if (q.formatter_fn_(err, out, pre_separator)) {
-                has_code = true;
-              }
-              pre_separator = ", ";
-            }
-          }(),
-          ...);
-    }(BaseList{});
-    return has_code;
-  }
+      const char* pre_separator) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /// Extracts a typed error code from various error containers.
@@ -389,21 +241,7 @@ template <typename Code>
 class get_rich_error_code_fn {
  public:
   template <typename T>
-  [[nodiscard]] constexpr std::optional<Code> operator()(const T& t) const {
-    // Per `retrieve_code`, `mangled_code_` is uninitialized for reserved UUIDs!
-    //
-    // This was a `requires` clause, but some GCC versions have a bug where
-    // constraint normalization differs between friend declarations and class
-    // definitions, causing "redeclaration with different constraints" errors.
-    static_assert(
-        rich_error_code<Code>::uuid > rich_error_code_query::kMaxReservedUuid);
-    rich_error_code_query query{rich_error_code<Code>::uuid};
-    detail::get_rich_error_code_traits<T, void>::retrieve_code(t, query);
-    if (query.has_value_) {
-      return detail::unmangle_rich_error_code<Code>(query.mangled_code_);
-    }
-    return std::nullopt;
-  }
+  [[nodiscard]] constexpr std::optional<Code> operator()(const T& t) const { return {}; }
 };
 template <typename Code>
 inline constexpr get_rich_error_code_fn<Code> get_rich_error_code{};

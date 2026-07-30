@@ -19,31 +19,13 @@
 namespace folly {
 namespace python {
 
-ProactorExecutor::ProactorExecutor(uint64_t iocp) : iocp_(iocp), cache_() {}
+ProactorExecutor::ProactorExecutor(uint64_t iocp) : iocp_(iocp), cache_() { __builtin_trap() /* STUB: not implemented */; }
 
-void ProactorExecutor::add(Func func) noexcept {
-  auto callback =
-      std::make_unique<detail::ProactorExecutorCallback>(std::move(func));
-  auto address = callback->address();
-  cache_.emplace(address, std::move(callback)).first->second->send(iocp_);
-}
+void ProactorExecutor::add(Func func) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void ProactorExecutor::drive() noexcept {
-  while (!cache_.empty()) {
-    auto item = cache_.begin();
-    item->second->invoke();
-    cache_.erase(item->first);
-  }
-}
+void ProactorExecutor::drive() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-bool ProactorExecutor::execute(uintptr_t address) {
-  if (auto search = cache_.find(address); search != cache_.end()) {
-    search->second->invoke();
-    cache_.erase(address);
-    return true;
-  }
-  return false;
-}
+bool ProactorExecutor::execute(uintptr_t address) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace python
 } // namespace folly

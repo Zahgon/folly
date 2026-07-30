@@ -72,9 +72,9 @@ class Baton {
   /// @methodset Settings
   ///
   /// Gets default wait options for controlling wait behaviour
-  FOLLY_ALWAYS_INLINE static constexpr WaitOptions wait_options() { return {}; }
+  FOLLY_ALWAYS_INLINE static constexpr WaitOptions wait_options() { __builtin_trap() /* STUB: not implemented */; }
 
-  constexpr Baton() noexcept : state_(INIT) {}
+  constexpr Baton() noexcept : state_(INIT) { }
 
   Baton(Baton const&) = delete;
   Baton& operator=(Baton const&) = delete;
@@ -82,22 +82,7 @@ class Baton {
   /// It is an error to destroy a Baton on which a thread is currently
   /// wait()ing.  In practice this means that the waiter usually takes
   /// responsibility for destroying the Baton.
-  ~Baton() noexcept {
-    // The docblock for this function says that it can't be called when
-    // there is a concurrent waiter.  We assume a strong version of this
-    // requirement in which the caller must _know_ that this is true, they
-    // are not allowed to be merely lucky.  If two threads are involved,
-    // the destroying thread must actually have synchronized with the
-    // waiting thread after wait() returned.  To convey causality the
-    // waiting thread must have used release semantics and the destroying
-    // thread must have used acquire semantics for that communication,
-    // so we are guaranteed to see the post-wait() value of state_,
-    // which cannot be WAITING.
-    //
-    // Note that since we only care about a single memory location,
-    // the only two plausible memory orders here are relaxed and seq_cst.
-    assert(state_.load(std::memory_order_relaxed) != WAITING);
-  }
+  ~Baton() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @methodset Operations
   ///
@@ -107,38 +92,14 @@ class Baton {
   /// try_wait_until, or wait.
   ///
   /// @return       True if baton has been posted, false otherwise
-  FOLLY_ALWAYS_INLINE bool ready() const noexcept {
-    auto s = state_.load(std::memory_order_acquire);
-    return FOLLY_LIKELY(s == EARLY_DELIVERY || s == LATE_DELIVERY);
-  }
+  FOLLY_ALWAYS_INLINE bool ready() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @methodset Operations
   ///
   /// Equivalent to destroying the Baton and creating a new one.  It is
   /// a bug to call this while there is a waiting thread, so in practice
   /// the waiter will be the one that resets the baton.
-  void reset() noexcept {
-    // See ~Baton for a discussion about why relaxed is okay here
-    assert(state_.load(std::memory_order_relaxed) != WAITING);
-
-    // We use a similar argument to justify the use of a relaxed store
-    // here.  Since both wait() and post() are required to be called
-    // only once per lifetime, no thread can actually call those methods
-    // correctly after a reset() unless it synchronizes with the thread
-    // that performed the reset().  If a post() or wait() on another thread
-    // didn't synchronize, then regardless of what operation we performed
-    // here there would be a race on proper use of the Baton's spec
-    // (although not on any particular load and store).  Put another way,
-    // we don't need to synchronize here because anybody that might rely
-    // on such synchronization is required by the baton rules to perform
-    // an additional synchronization that has the desired effect anyway.
-    //
-    // There is actually a similar argument to be made about the
-    // constructor, in which the fenceless constructor initialization
-    // of state_ is piggybacked on whatever synchronization mechanism
-    // distributes knowledge of the Baton's existence
-    state_.store(INIT, std::memory_order_relaxed);
-  }
+  void reset() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @methodset Operations
   ///
@@ -146,42 +107,7 @@ class Baton {
   /// lifetime starts at construction or reset() and ends at
   /// destruction or reset()) there can be at most one call to post(),
   /// in the single poster version.  Any thread may call post().
-  void post() noexcept {
-    if (!MayBlock) {
-      /// Spin-only version
-      ///
-      assert(
-          ((1 << state_.load(std::memory_order_relaxed)) &
-           ((1 << INIT) | (1 << EARLY_DELIVERY))) != 0);
-      state_.store(EARLY_DELIVERY, std::memory_order_release);
-      return;
-    }
-
-    /// May-block versions
-    ///
-    uint32_t before = state_.load(std::memory_order_acquire);
-
-    assert(before == INIT || before == WAITING || before == TIMED_OUT);
-
-    if (before == INIT &&
-        state_.compare_exchange_strong(
-            before,
-            EARLY_DELIVERY,
-            std::memory_order_release,
-            std::memory_order_relaxed)) {
-      return;
-    }
-
-    assert(before == WAITING || before == TIMED_OUT);
-
-    if (before == TIMED_OUT) {
-      return;
-    }
-
-    assert(before == WAITING);
-    state_.store(LATE_DELIVERY, std::memory_order_release);
-    detail::futexWake(&state_, 1);
-  }
+  void post() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @methodset Operations
   ///
@@ -197,14 +123,7 @@ class Baton {
   ///
   /// @param  opt       Options for controlling wait behaviour
   FOLLY_ALWAYS_INLINE
-  void wait(const WaitOptions& opt = wait_options()) noexcept {
-    if (try_wait()) {
-      return;
-    }
-
-    auto const deadline = std::chrono::steady_clock::time_point::max();
-    tryWaitSlow(deadline, opt);
-  }
+  void wait(const WaitOptions& opt = wait_options()) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @methodset Operations
   ///
@@ -219,11 +138,7 @@ class Baton {
   ///   call wait, try_wait or timed_wait on the same baton without resetting
   ///
   /// @return       True if baton has been posted, false othewise
-  FOLLY_ALWAYS_INLINE bool try_wait() noexcept {
-    auto s = state_.load(std::memory_order_acquire);
-    assert(s == INIT || s == EARLY_DELIVERY);
-    return FOLLY_LIKELY(s == EARLY_DELIVERY);
-  }
+  FOLLY_ALWAYS_INLINE bool try_wait() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @methodset Operations
   ///
@@ -242,14 +157,7 @@ class Baton {
   template <typename Rep, typename Period>
   FOLLY_ALWAYS_INLINE bool try_wait_for(
       const std::chrono::duration<Rep, Period>& timeout,
-      const WaitOptions& opt = wait_options()) noexcept {
-    if (try_wait()) {
-      return true;
-    }
-
-    auto const deadline = std::chrono::steady_clock::now() + timeout;
-    return tryWaitSlow(deadline, opt);
-  }
+      const WaitOptions& opt = wait_options()) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @methodset Operations
   ///
@@ -268,13 +176,7 @@ class Baton {
   template <typename Clock, typename Duration>
   FOLLY_ALWAYS_INLINE bool try_wait_until(
       const std::chrono::time_point<Clock, Duration>& deadline,
-      const WaitOptions& opt = wait_options()) noexcept {
-    if (try_wait()) {
-      return true;
-    }
-
-    return tryWaitSlow(deadline, opt);
-  }
+      const WaitOptions& opt = wait_options()) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @methodset Deprecated
   ///
@@ -283,18 +185,14 @@ class Baton {
   /// Alias to try_wait_for. Deprecated.
   template <typename Rep, typename Period>
   FOLLY_ALWAYS_INLINE bool timed_wait(
-      const std::chrono::duration<Rep, Period>& timeout) noexcept {
-    return try_wait_for(timeout);
-  }
+      const std::chrono::duration<Rep, Period>& timeout) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @methodset Deprecated
   ///
   /// Alias to try_wait_until. Deprecated.
   template <typename Clock, typename Duration>
   FOLLY_ALWAYS_INLINE bool timed_wait(
-      const std::chrono::time_point<Clock, Duration>& deadline) noexcept {
-    return try_wait_until(deadline);
-  }
+      const std::chrono::time_point<Clock, Duration>& deadline) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   enum State : uint32_t {
@@ -308,122 +206,7 @@ class Baton {
   template <typename Clock, typename Duration>
   FOLLY_NOINLINE bool tryWaitSlow(
       const std::chrono::time_point<Clock, Duration>& deadline,
-      const WaitOptions& opt) noexcept {
-    if (opt.logging_enabled()) {
-      folly::async_tracing::logBlockingOperation(
-          std::chrono::duration_cast<std::chrono::milliseconds>(
-              deadline - Clock::now()));
-    }
-
-    FOLLY_EXHAUSTIVE_SWITCH({
-      switch (detail::spin_pause_until(deadline, opt, [this] {
-        return ready();
-      })) {
-        case detail::spin_result::success:
-          return true;
-        case detail::spin_result::timeout:
-          return false;
-        case detail::spin_result::advance:
-          break;
-        default:
-          folly::assume_unreachable();
-      }
-    });
-
-    if (!MayBlock) {
-      FOLLY_EXHAUSTIVE_SWITCH({
-        switch (detail::spin_yield_until(deadline, [this] {
-          return ready();
-        })) {
-          case detail::spin_result::success:
-            return true;
-          case detail::spin_result::timeout:
-            return false;
-          case detail::spin_result::advance:
-            break;
-          default:
-            folly::assume_unreachable();
-        }
-      });
-    }
-
-    // Try transitioning from the spinning phase to the blocking phase via a CAS
-    // on state_.
-    //
-    // The transition may conceptually be interrupted by a post, i.e., race with
-    // a post and lose, in which case the wait operation succeeds and so returns
-    // true.
-    //
-    // The memory orders in this CAS seem backwards but are correct: CAS failure
-    // immediately precedes return-true and return-true requires an immediately-
-    // preceding load-acquire on state_ to protect the caller, which is about to
-    // use whatever memory this baton guards. Therefore, CAS failure must have a
-    // load-acquire attached to it.
-    //
-    // CAS success means that the transition from spinning to blocking finished.
-    // After blocking, there is a load-acquire immediately preceding return-true
-    // corresponding to the store-release in post, so no success load-acquire is
-    // needed here.
-    //
-    // No success store-release is needed either since only the same thread will
-    // load the state, which happens later in wait during and after blocking.
-    uint32_t expected = INIT;
-    if (!folly::atomic_compare_exchange_strong_explicit<Atom>(
-            &state_,
-            &expected,
-            WAITING,
-            std::memory_order_relaxed,
-            std::memory_order_acquire)) {
-      // CAS failed. The baton must have been posted between the last spin and
-      // the CAS, so it is not necessary to transition from the spinning phase
-      // to the blocking phase. Therefore the wait succeeds.
-      //
-      // Match the post store-release with the CAS failure load-acquire above.
-      assert(expected == EARLY_DELIVERY);
-      return true;
-    }
-
-    while (true) {
-      auto rv = detail::MemoryIdler::futexWaitUntil(state_, WAITING, deadline);
-
-      // Awoken by the deadline passing.
-      if (rv == detail::FutexResult::TIMEDOUT) {
-        assert(deadline != (std::chrono::time_point<Clock, Duration>::max()));
-        state_.store(TIMED_OUT, std::memory_order_relaxed);
-        return false;
-      }
-
-      // Probably awoken by a matching wake event, but could also by awoken
-      // by an asynchronous signal or by a spurious wakeup.
-      //
-      // state_ is the truth even if FUTEX_WAIT reported a matching
-      // FUTEX_WAKE, since we aren't using type-stable storage and we
-      // don't guarantee reuse.  The scenario goes like this: thread
-      // A's last touch of a Baton is a call to post(), which stores
-      // LATE_DELIVERY and gets an unlucky context switch before delivering
-      // the corresponding futexWake.  Thread B sees LATE_DELIVERY
-      // without consuming a futex event, because it calls futexWait
-      // with an expected value of WAITING and hence doesn't go to sleep.
-      // B returns, so the Baton's memory is reused and becomes another
-      // Baton (or a reuse of this one).  B calls futexWait on the new
-      // Baton lifetime, then A wakes up and delivers a spurious futexWake
-      // to the same memory location.  B's futexWait will then report a
-      // consumed wake event even though state_ is still WAITING.
-      //
-      // It would be possible to add an extra state_ dance to communicate
-      // that the futexWake has been sent so that we can be sure to consume
-      // it before returning, but that would be a perf and complexity hit.
-      uint32_t s = state_.load(std::memory_order_acquire);
-      assert(s == WAITING || s == LATE_DELIVERY);
-      if (s == LATE_DELIVERY) {
-        // The baton was posted and this is not just a spurious wakeup.
-        // Therefore the wait succeeds.
-        //
-        // Match the post store-release with the simple load-acquire above.
-        return true;
-      }
-    }
-  }
+      const WaitOptions& opt) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   detail::Futex<Atom> state_;
 };

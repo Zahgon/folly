@@ -36,9 +36,7 @@ namespace detail {
 struct cleanup_fn {
   template <class T, class R = decltype(std::declval<T>().cleanup())>
     requires std::same_as<R, folly::SemiFuture<folly::Unit>>
-  R operator()(T&& t) const {
-    return ((T&&)t).cleanup();
-  }
+  R operator()(T&& t) const { __builtin_trap() /* STUB: not implemented */; }
 };
 } // namespace detail
 
@@ -61,21 +59,7 @@ using is_cleanup = std::bool_constant<is_cleanup_v<T>>;
 //
 template <typename T>
 folly::SemiFuture<T> ensureCleanupAfterTask(
-    folly::SemiFuture<T> task, folly::SemiFuture<folly::Unit> cleanup) {
-  return folly::makeSemiFuture()
-      .deferValue([task_ = std::move(task)](folly::Unit) mutable {
-        return std::move(task_);
-      })
-      .defer([cleanup_ = std::move(cleanup)](folly::Try<T> taskResult) mutable {
-        return std::move(cleanup_).defer(
-            [taskResult_ = std::move(taskResult)](folly::Try<folly::Unit> t) {
-              if (t.hasException()) {
-                terminate_with<std::logic_error>("cleanup must not throw");
-              }
-              return std::move(taskResult_).value();
-            });
-      });
-}
+    folly::SemiFuture<T> task, folly::SemiFuture<folly::Unit> cleanup) { __builtin_trap() /* STUB: not implemented */; }
 
 // Structured Async Cleanup
 //
@@ -92,12 +76,8 @@ folly::SemiFuture<T> ensureCleanupAfterTask(
 //
 class Cleanup {
  public:
-  Cleanup() : safe_to_destruct_(false), cleanup_(folly::makeSemiFuture()) {}
-  ~Cleanup() {
-    if (!safe_to_destruct_) {
-      LOG(FATAL) << "Cleanup must complete before it is destructed.";
-    }
-  }
+  Cleanup() : safe_to_destruct_(false), cleanup_(folly::makeSemiFuture()) { __builtin_trap() /* STUB: not implemented */; }
+  ~Cleanup() { __builtin_trap() /* STUB: not implemented */; }
 
   // Returns: a SemiFuture that, just like destructors, sequences the cleanup
   // tasks added in reverse of the order they were added.
@@ -106,21 +86,7 @@ class Cleanup {
   // it has been given an executor, does mutate state and must not overlap with
   // any calls to addCleanup().
   //
-  folly::SemiFuture<folly::Unit> cleanup() {
-    return folly::makeSemiFuture()
-        .deferValue([this](folly::Unit) {
-          if (!cleanup_.valid()) {
-            LOG(FATAL) << "cleanup already run - cleanup task invalid.";
-          }
-          return std::move(cleanup_);
-        })
-        .defer([this](folly::Try<folly::Unit> t) {
-          if (t.hasException()) {
-            LOG(FATAL) << "Cleanup actions must be noexcept.";
-          }
-          this->safe_to_destruct_ = true;
-        });
-  }
+  folly::SemiFuture<folly::Unit> cleanup() { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   // includes the provided SemiFuture under the scope of this.
@@ -136,16 +102,7 @@ class Cleanup {
   // calls to addCleanup() must not overlap with each other and must not overlap
   // with a running SemiFuture returned from addCleanup().
   //
-  void addCleanup(folly::SemiFuture<folly::Unit> c) {
-    if (!cleanup_.valid()) {
-      LOG(FATAL)
-          << "Cleanup::addCleanup must not be called after Cleanup::cleanup.";
-    }
-    cleanup_ = std::move(c).deferValue(
-        [nested = std::move(cleanup_)](folly::Unit) mutable {
-          return std::move(nested);
-        });
-  }
+  void addCleanup(folly::SemiFuture<folly::Unit> c) { __builtin_trap() /* STUB: not implemented */; }
 
   // includes the provided model of Cleanup under the scope of this
   //
@@ -162,9 +119,7 @@ class Cleanup {
   //
   template <class OtherCleanup>
     requires is_cleanup_v<OtherCleanup>
-  void addCleanup(OtherCleanup&& c) {
-    addCleanup(((OtherCleanup&&)c).cleanup());
-  }
+  void addCleanup(OtherCleanup&& c) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   bool safe_to_destruct_;

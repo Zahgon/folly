@@ -70,87 +70,44 @@ class Promise {
 
   Promise(Promise&& other) noexcept
       : ct_(std::move(other.ct_)),
-        state_(std::exchange(other.state_, nullptr)) {}
-  Promise& operator=(Promise&& other) noexcept {
-    if (this != &other && state_ && !state_->fulfilled) {
-      setException(BrokenPromise{tag<T>});
-    }
-    ct_ = std::move(other.ct_);
-    state_ = std::exchange(other.state_, nullptr);
-    return *this;
-  }
+        state_(std::exchange(other.state_, nullptr)) { __builtin_trap() /* STUB: not implemented */; }
+  Promise& operator=(Promise&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
   Promise(const Promise&) = delete;
   Promise& operator=(const Promise&) = delete;
 
-  ~Promise() {
-    if (state_ && !state_->fulfilled) {
-      setException(BrokenPromise{tag<T>});
-    }
-  }
+  ~Promise() { __builtin_trap() /* STUB: not implemented */; }
 
-  bool valid() const noexcept { return state_; }
+  bool valid() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bool isFulfilled() const noexcept { return state_ && state_->fulfilled; }
+  bool isFulfilled() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename... Args>
-  void setValue(Args&&... args) {
-    trySetValue(std::forward<Args>(args)...);
-  }
+  void setValue(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename... Args>
-  void setException(Args&&... args) {
-    trySetException(std::forward<Args>(args)...);
-  }
+  void setException(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
-  void setResult(Try<T>&& result) { trySetResult(std::move(result)); }
+  void setResult(Try<T>&& result) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Fulfills the promise with a value if not already fulfilled.
    * @returns Whether the fulfillment took place.
    */
   template <typename... Args>
-  bool trySetValue(Args&&... args) {
-    DCHECK(state_);
-    if (state_->fulfilled.exchange(true)) {
-      return false;
-    }
-    if constexpr (std::is_void_v<T>) {
-      static_assert(sizeof...(Args) == 0);
-    } else {
-      state_->result.emplace(std::forward<Args>(args)...);
-    }
-    state_->ready.post();
-    return true;
-  }
+  bool trySetValue(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Fulfills the promise with an exception if not already fulfilled.
    * @returns Whether the fulfillment took place.
    */
   template <typename... Args>
-  bool trySetException(Args&&... args) {
-    DCHECK(state_);
-    if (state_->fulfilled.exchange(true)) {
-      return false;
-    }
-    state_->result.emplaceException(std::forward<Args>(args)...);
-    state_->ready.post();
-    return true;
-  }
+  bool trySetException(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Fulfills the promise with a Try if not already fulfilled.
    * @returns Whether the fulfillment took place.
    */
-  bool trySetResult(Try<T>&& result) {
-    DCHECK(state_);
-    if (state_->fulfilled.exchange(true)) {
-      return false;
-    }
-    state_->result = std::move(result);
-    state_->ready.post();
-    return true;
-  }
+  bool trySetResult(Try<T>&& result) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Fulfills the promise with a value/Try returned from calling func if not
@@ -162,19 +119,7 @@ class Promise {
    * @returns Whether the fulfillment took place.
    */
   template <typename Func>
-  bool trySetWith(Func&& func) {
-    DCHECK(state_);
-    if (state_->fulfilled.exchange(true)) {
-      return false;
-    }
-    try {
-      state_->result = Try<T>(std::forward<Func>(func)());
-    } catch (...) {
-      state_->result.emplaceException(current_exception());
-    }
-    state_->ready.post();
-    return true;
-  }
+  bool trySetWith(Func&& func) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Fulfills the promise with an exception returned from calling func if not
@@ -186,25 +131,13 @@ class Promise {
    * @returns Whether the fulfillment took place.
    */
   template <typename Func>
-  bool trySetExceptionWith(Func&& func) {
-    DCHECK(state_);
-    if (state_->fulfilled.exchange(true)) {
-      return false;
-    }
-    try {
-      state_->result.emplaceException(std::forward<Func>(func)());
-    } catch (...) {
-      state_->result.emplaceException(current_exception());
-    }
-    state_->ready.post();
-    return true;
-  }
+  bool trySetExceptionWith(Func&& func) { __builtin_trap() /* STUB: not implemented */; }
 
-  const CancellationToken& getCancellationToken() const { return ct_; }
+  const CancellationToken& getCancellationToken() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   Promise(CancellationToken ct, detail::PromiseState<T>& state)
-      : ct_(std::move(ct)), state_(&state) {}
+      : ct_(std::move(ct)), state_(&state) { __builtin_trap() /* STUB: not implemented */; }
 
   CancellationToken ct_;
   detail::PromiseState<T>* state_{nullptr};
@@ -227,18 +160,9 @@ class Future {
         state_(std::exchange(other.state_, nullptr)),
         ct_(std::move(other.ct_)),
         hasCancelTokenOverride_(
-            std::exchange(other.hasCancelTokenOverride_, false)) {}
+            std::exchange(other.hasCancelTokenOverride_, false)) { __builtin_trap() /* STUB: not implemented */; }
 
-  Future& operator=(Future&& other) noexcept {
-    if (this != &other) {
-      cs_ = std::move(other.cs_);
-      state_ = std::exchange(other.state_, nullptr);
-      ct_ = std::move(other.ct_);
-      hasCancelTokenOverride_ =
-          std::exchange(other.hasCancelTokenOverride_, false);
-    }
-    return *this;
-  }
+  Future& operator=(Future&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   Future(const Future&) = delete;
   Future& operator=(const Future&) = delete;
@@ -248,60 +172,39 @@ class Future {
     explicit WaitOperation(Future& future) noexcept
         : Baton::WaitOperation(future.state_->ready),
           future_(future),
-          cb_(std::move(future.ct_), [&] { future_.cancel(); }) {}
+          cb_(std::move(future.ct_), [&] { future_.cancel(); }) { __builtin_trap() /* STUB: not implemented */; }
 
     using Baton::WaitOperation::await_ready;
     using Baton::WaitOperation::await_suspend;
 
-    T await_resume() {
-      if constexpr (!std::is_void_v<T>) {
-        return std::move(future_.state_->result.value());
-      } else {
-        future_.state_->result.throwIfFailed();
-      }
-    }
+    T await_resume() { __builtin_trap() /* STUB: not implemented */; }
 
-    folly::Try<T> await_resume_try() {
-      return std::move(future_.state_->result);
-    }
+    folly::Try<T> await_resume_try() { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     Future& future_;
     CancellationCallback cb_;
   };
 
-  [[nodiscard]] WaitOperation operator co_await() && noexcept {
-    return WaitOperation{*this};
-  }
+  [[nodiscard]] WaitOperation operator co_await() && noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bool valid() const noexcept { return state_ != nullptr; }
+  bool valid() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  explicit operator bool() const noexcept { return valid(); }
+  explicit operator bool() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bool isReady() const noexcept { return state_->ready.ready(); }
+  bool isReady() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   friend Future co_withCancellation(
-      folly::CancellationToken ct, Future&& future) noexcept {
-    if (!std::exchange(future.hasCancelTokenOverride_, true)) {
-      future.ct_ = std::move(ct);
-    }
-    return std::move(future);
-  }
+      folly::CancellationToken ct, Future&& future) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <safe_alias Default>
   using folly_private_safe_alias_t = safe_alias_of<T, Default>;
 
  private:
   Future(CancellationSource cs, detail::PromiseState<T>& state)
-      : cs_(std::move(cs)), state_(&state) {}
+      : cs_(std::move(cs)), state_(&state) { __builtin_trap() /* STUB: not implemented */; }
 
-  void cancel() {
-    if (!state_->fulfilled.exchange(true)) {
-      cs_.requestCancellation();
-      state_->result.emplaceException(OperationCancelled{});
-      state_->ready.post();
-    }
-  }
+  void cancel() { __builtin_trap() /* STUB: not implemented */; }
 
   CancellationSource cs_;
   detail::PromiseState<T>* state_{nullptr};
@@ -324,31 +227,13 @@ class Future {
  * \refcode folly/docs/examples/folly/coro/Promise.cpp
  */
 template <typename T>
-std::pair<Promise<T>, Future<T>> makePromiseContract() {
-  auto [cs, data] = CancellationSource::create(
-      folly::detail::WithDataTag<detail::PromiseState<T>>{});
-  return {
-      Promise<T>{cs.getToken(), std::get<0>(*data)},
-      Future<T>{std::move(cs), std::get<0>(*data)}};
-}
+std::pair<Promise<T>, Future<T>> makePromiseContract() { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-Future<remove_cvref_t<T>> makeFuture(T&& t) {
-  auto [promise, future] = makePromiseContract<remove_cvref_t<T>>();
-  promise.setValue(std::forward<T>(t));
-  return std::move(future);
-}
+Future<remove_cvref_t<T>> makeFuture(T&& t) { __builtin_trap() /* STUB: not implemented */; }
 template <typename T>
-Future<T> makeFuture(exception_wrapper&& ex) {
-  auto [promise, future] = makePromiseContract<T>();
-  promise.setException(std::move(ex));
-  return std::move(future);
-}
-inline Future<void> makeFuture() {
-  auto [promise, future] = makePromiseContract<void>();
-  promise.setValue();
-  return std::move(future);
-}
+Future<T> makeFuture(exception_wrapper&& ex) { __builtin_trap() /* STUB: not implemented */; }
+inline Future<void> makeFuture() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly::coro
 

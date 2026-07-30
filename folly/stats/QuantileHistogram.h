@@ -83,9 +83,9 @@ template <class Q = PredefinedQuantiles::Default>
 class [[deprecated("Use TDigest")]] QuantileHistogram {
  public:
   QuantileHistogram() = default;
-  explicit QuantileHistogram(size_t) : QuantileHistogram() {}
+  explicit QuantileHistogram(size_t) : QuantileHistogram() { __builtin_trap() /* STUB: not implemented */; }
 
-  static constexpr decltype(Q::kQuantiles) quantiles() { return Q::kQuantiles; }
+  static constexpr decltype(Q::kQuantiles) quantiles() { }
 
   /*
    * Combines the given histograms into a new histogram where the locations for
@@ -105,13 +105,13 @@ class [[deprecated("Use TDigest")]] QuantileHistogram {
    */
   double estimateQuantile(double q) const;
 
-  uint64_t count() const { return count_; }
+  uint64_t count() const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool empty() const { return count_ == 0; }
+  bool empty() const { __builtin_trap() /* STUB: not implemented */; }
 
-  double min() const { return locations_.front(); }
+  double min() const { __builtin_trap() /* STUB: not implemented */; }
 
-  double max() const { return locations_.back(); }
+  double max() const { __builtin_trap() /* STUB: not implemented */; }
 
   std::string debugString() const;
 

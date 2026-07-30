@@ -28,10 +28,7 @@ namespace async {
  * Async annotated wrapper around fibers::await
  */
 template <typename F>
-Async<typename FirstArgOf<F>::type::value_type> promiseWait(F&& func) {
-  // Call into blocking API
-  return fibers::await_async(std::forward<F>(func));
-}
+Async<typename FirstArgOf<F>::type::value_type> promiseWait(F&& func) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace async
 } // namespace fibers

@@ -61,7 +61,7 @@ class AsyncSocketTransport : public AsyncTransport {
      * @param fd      An underneath created socket, use for connection.
      *
      */
-    virtual void preConnect(NetworkSocket /*fd*/) {}
+    virtual void preConnect(NetworkSocket /*fd*/) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   static const folly::SocketAddress& anyAddress();
@@ -94,33 +94,25 @@ class AsyncSocketTransport : public AsyncTransport {
    */
   virtual void cancelConnect() = 0;
   void setPeerCertificate(
-      std::unique_ptr<const AsyncTransportCertificate> cert) {
-    peerCertData_ = std::move(cert);
-  }
+      std::unique_ptr<const AsyncTransportCertificate> cert) { __builtin_trap() /* STUB: not implemented */; }
 
-  const AsyncTransportCertificate* getPeerCertificate() const override {
-    return peerCertData_.get();
-  }
+  const AsyncTransportCertificate* getPeerCertificate() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  void dropPeerCertificate() noexcept override { peerCertData_.reset(); }
+  void dropPeerCertificate() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
   void setSelfCertificate(
-      std::unique_ptr<const AsyncTransportCertificate> cert) {
-    selfCertData_ = std::move(cert);
-  }
+      std::unique_ptr<const AsyncTransportCertificate> cert) { __builtin_trap() /* STUB: not implemented */; }
 
-  void dropSelfCertificate() noexcept override { selfCertData_.reset(); }
+  void dropSelfCertificate() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  const AsyncTransportCertificate* getSelfCertificate() const override {
-    return selfCertData_.get();
-  }
+  const AsyncTransportCertificate* getSelfCertificate() const override { __builtin_trap() /* STUB: not implemented */; }
 
   int getNapiId() const override;
 
   virtual NetworkSocket getNetworkSocket() const = 0;
   virtual bool getTFOSucceeded() const = 0;
   virtual void enableTFO() = 0;
-  virtual void disableTransparentTls() {}
+  virtual void disableTransparentTls() { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   ~AsyncSocketTransport() override = default;

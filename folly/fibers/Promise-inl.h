@@ -21,99 +21,41 @@ namespace fibers {
 
 template <class T, class BatonT>
 Promise<T, BatonT>::Promise(folly::Try<T>& value, BatonT& baton)
-    : value_(&value), baton_(&baton) {}
+    : value_(&value), baton_(&baton) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T, class BatonT>
 Promise<T, BatonT>::Promise(Promise&& other) noexcept
-    : value_(other.value_), baton_(other.baton_) {
-  other.value_ = nullptr;
-  other.baton_ = nullptr;
-}
+    : value_(other.value_), baton_(other.baton_) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T, class BatonT>
-Promise<T, BatonT>& Promise<T, BatonT>::operator=(Promise&& other) {
-  std::swap(value_, other.value_);
-  std::swap(baton_, other.baton_);
-  return *this;
-}
+Promise<T, BatonT>& Promise<T, BatonT>::operator=(Promise&& other) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T, class BatonT>
-void Promise<T, BatonT>::throwIfFulfilled() const {
-  if (!value_) {
-    throw std::logic_error("promise already fulfilled");
-  }
-}
+void Promise<T, BatonT>::throwIfFulfilled() const { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T, class BatonT>
-Promise<T, BatonT>::~Promise() {
-  if (value_) {
-    setException(
-        folly::make_exception_wrapper<std::logic_error>(
-            "promise not fulfilled"));
-  }
-}
+Promise<T, BatonT>::~Promise() { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T, class BatonT>
-void Promise<T, BatonT>::setException(folly::exception_wrapper e) {
-  setTry(folly::Try<T>(e));
-}
+void Promise<T, BatonT>::setException(folly::exception_wrapper e) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T, class BatonT>
-void Promise<T, BatonT>::setTry(folly::Try<T>&& t) {
-  throwIfFulfilled();
-
-  *value_ = std::move(t);
-  value_ = nullptr;
-
-  // Baton::post has to be the last step here, since if Promise is not owned by
-  // the posting thread, it may be destroyed right after Baton::post is called.
-  baton_->post();
-}
+void Promise<T, BatonT>::setTry(folly::Try<T>&& t) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T, class BatonT>
 template <class M>
-void Promise<T, BatonT>::setValue(M&& v) {
-  static_assert(!std::is_same<T, void>::value, "Use setValue() instead");
-
-  setTry(folly::Try<T>(std::forward<M>(v)));
-}
+void Promise<T, BatonT>::setValue(M&& v) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T, class BatonT>
-void Promise<T, BatonT>::setValue() {
-  static_assert(std::is_same<T, void>::value, "Use setValue(value) instead");
-
-  setTry(folly::Try<void>());
-}
+void Promise<T, BatonT>::setValue() { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T, class BatonT>
 template <class F>
-void Promise<T, BatonT>::setWith(F&& func) {
-  setTry(makeTryWith(std::forward<F>(func)));
-}
+void Promise<T, BatonT>::setWith(F&& func) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T, class BatonT>
 template <class F>
 typename Promise<T, BatonT>::value_type Promise<T, BatonT>::await_async(
-    F&& func) {
-  folly::Try<value_type> result;
-  std::exception_ptr funcException;
-
-  BatonT baton;
-  baton.wait([&func, &result, &baton, &funcException]() mutable {
-    try {
-      func(Promise<value_type, BatonT>(result, baton));
-    } catch (...) {
-      // Save the exception, but still wait for baton to be posted by user code
-      // or promise destructor.
-      funcException = current_exception();
-    }
-  });
-
-  if (FOLLY_UNLIKELY(funcException != nullptr)) {
-    std::rethrow_exception(funcException);
-  }
-
-  return std::move(result).value();
-}
+    F&& func) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace fibers
 } // namespace folly

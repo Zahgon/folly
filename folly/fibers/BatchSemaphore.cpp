@@ -19,33 +19,21 @@
 namespace folly {
 namespace fibers {
 
-void BatchSemaphore::signal(int64_t tokens) {
-  signalSlow(tokens);
-}
+void BatchSemaphore::signal(int64_t tokens) { __builtin_trap() /* STUB: not implemented */; }
 
-void BatchSemaphore::wait(int64_t tokens) {
-  wait_common(tokens);
-}
+void BatchSemaphore::wait(int64_t tokens) { __builtin_trap() /* STUB: not implemented */; }
 
-bool BatchSemaphore::try_wait(Waiter& waiter, int64_t tokens) {
-  return try_wait_common(waiter, tokens);
-}
+bool BatchSemaphore::try_wait(Waiter& waiter, int64_t tokens) { __builtin_trap() /* STUB: not implemented */; }
 
-bool BatchSemaphore::try_wait(int64_t tokens) {
-  return try_wait_common(tokens);
-}
+bool BatchSemaphore::try_wait(int64_t tokens) { __builtin_trap() /* STUB: not implemented */; }
 
 #if FOLLY_HAS_COROUTINES
 
-coro::Task<void> BatchSemaphore::co_wait(int64_t tokens) {
-  return co_wait_common(tokens);
-}
+coro::Task<void> BatchSemaphore::co_wait(int64_t tokens) { __builtin_trap() /* STUB: not implemented */; }
 
 #endif
 
-SemiFuture<Unit> BatchSemaphore::future_wait(int64_t tokens) {
-  return future_wait_common(tokens);
-}
+SemiFuture<Unit> BatchSemaphore::future_wait(int64_t tokens) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace fibers
 } // namespace folly

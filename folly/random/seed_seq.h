@@ -51,14 +51,7 @@ struct seed_seq_generate_fn {
         (Size != dynamic_extent) && //
         seq_inv_v<SeedSeq>)
   void operator()(span<Word, Size> dst, SeedSeq& seq) const //
-      noexcept(seq_nx_inv_v<SeedSeq>) {
-    using out_t = typename SeedSeq::result_type;
-    constexpr auto dst_bytes = Size * sizeof(Word);
-    constexpr auto out_sz = (dst_bytes + sizeof(out_t) - 1) / sizeof(out_t);
-    out_t out[out_sz];
-    seq.generate(out, out + out_sz);
-    std::memcpy(dst.data(), out, dst_bytes);
-  }
+      noexcept(seq_nx_inv_v<SeedSeq>) { __builtin_trap() /* STUB: not implemented */; }
 };
 constexpr inline seed_seq_generate_fn seed_seq_generate{};
 
@@ -71,13 +64,7 @@ constexpr inline seed_seq_generate_fn seed_seq_generate{};
 struct make_std_seed_seq_fn {
   template <typename Word>
     requires is_non_bool_integral_v<Word>
-  std::seed_seq operator()(Word word) const {
-    using val_t = std::seed_seq::result_type;
-    constexpr auto vals_sz = (sizeof(Word) + sizeof(val_t) - 1) / sizeof(val_t);
-    val_t vals[vals_sz] = {};
-    std::memcpy(vals, &word, sizeof(Word));
-    return std::seed_seq(vals, vals + vals_sz);
-  }
+  std::seed_seq operator()(Word word) const { __builtin_trap() /* STUB: not implemented */; }
 };
 constexpr inline make_std_seed_seq_fn make_std_seed_seq{};
 

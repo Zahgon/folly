@@ -63,16 +63,9 @@ class stdfind_scalar_finder_first_of {
  public:
   constexpr explicit stdfind_scalar_finder_first_of(
       view const alphabet) noexcept
-      : alphabet_{alphabet} {}
+      : alphabet_{alphabet} { }
 
-  size_t operator()(view const input, size_t const pos = 0) const noexcept {
-    auto const r = std::find_first_of(
-        input.subspan(pos).begin(),
-        input.end(),
-        alphabet_.begin(),
-        alphabet_.end());
-    return r - input.begin();
-  }
+  size_t operator()(view const input, size_t const pos = 0) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /// default_scalar_finder_first_of
@@ -90,28 +83,14 @@ class default_scalar_finder_first_op_of {
 
   alignas(sizeof(view)) view alphabet_;
 
-  bool match(value_type const c) const noexcept {
-    bool ret = !Eq;
-    for (auto const a : alphabet_) {
-      auto const v = a == c;
-      ret = Eq ? ret || v : ret && !v;
-    }
-    return ret;
-  }
+  bool match(value_type const c) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   constexpr explicit default_scalar_finder_first_op_of(
       view const alphabet) noexcept
-      : alphabet_{alphabet} {}
+      : alphabet_{alphabet} { }
 
-  size_t operator()(view const input, size_t const pos = 0) const noexcept {
-    for (size_t i = pos; i < input.size(); ++i) {
-      if (match(input[i])) {
-        return i;
-      }
-    }
-    return input.size();
-  }
+  size_t operator()(view const input, size_t const pos = 0) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /// ltindex_scalar_finder_first_of
@@ -135,31 +114,16 @@ class ltindex_scalar_finder_first_op_of {
 
   alignas(hardware_destructive_interference_size) index const ltindex_;
 
-  static constexpr index make_index(view const alphabet) noexcept {
-    index ltindex{};
-    for (auto const a : alphabet) {
-      ltindex[static_cast<uint8_t>(a)] = true;
-    }
-    return ltindex;
-  }
+  static constexpr index make_index(view const alphabet) noexcept { return {}; }
 
-  bool match(value_type const c) const noexcept {
-    return Eq == ltindex_[static_cast<uint8_t>(c)];
-  }
+  bool match(value_type const c) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   constexpr explicit ltindex_scalar_finder_first_op_of(
       view const alphabet) noexcept
-      : ltindex_{make_index(alphabet)} {}
+      : ltindex_{make_index(alphabet)} { }
 
-  size_t operator()(view const input, size_t const pos = 0) const noexcept {
-    for (size_t i = pos; i < input.size(); ++i) {
-      if (match(input[i])) {
-        return i;
-      }
-    }
-    return input.size();
-  }
+  size_t operator()(view const input, size_t const pos = 0) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /// ltsparse_scalar_finder_first_of
@@ -187,31 +151,16 @@ class ltsparse_scalar_finder_first_op_of {
 
   alignas(sizeof(view)) view alphabet_;
 
-  void prep(SparseByteSet& set) const noexcept {
-    for (auto const a : alphabet_) {
-      set.add(static_cast<uint8_t>(a));
-    }
-  }
+  void prep(SparseByteSet& set) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bool match(value_type const c, SparseByteSet const& set) const noexcept {
-    return Eq == set.contains(static_cast<uint8_t>(c));
-  }
+  bool match(value_type const c, SparseByteSet const& set) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   constexpr explicit ltsparse_scalar_finder_first_op_of(
       view const alphabet) noexcept
-      : alphabet_{alphabet} {}
+      : alphabet_{alphabet} { }
 
-  size_t operator()(view const input, size_t const pos = 0) const noexcept {
-    [[FOLLY_ATTR_CLANG_UNINITIALIZED]] SparseByteSet set;
-    prep(set);
-    for (size_t i = pos; i < input.size(); ++i) {
-      if (match(input[i], set)) {
-        return i;
-      }
-    }
-    return input.size();
-  }
+  size_t operator()(view const input, size_t const pos = 0) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /// default_vector_finder_first_of
@@ -244,55 +193,20 @@ class default_vector_finder_first_op_of {
  public:
   constexpr explicit default_vector_finder_first_op_of(
       view const alphabet) noexcept
-      : alphabet_{alphabet} {}
+      : alphabet_{alphabet} { }
 
   template <typename Scalar>
   size_t operator()(
       Scalar const& scalar,
       view const input,
-      size_t const pos = 0) const noexcept {
-    return operator()(scalar, true, input, pos);
-  }
+      size_t const pos = 0) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Scalar>
   size_t operator()(
       Scalar const& scalar,
       bool const vector,
       view const input,
-      size_t const pos = 0) const noexcept {
-    size_t size = pos;
-    if (vector) {
-#if (FOLLY_SSE >= 2 || (FOLLY_NEON && FOLLY_AARCH64))
-      while (input.size() >= size + 16) {
-#if FOLLY_SSE
-        auto const vhaystack = _mm_loadu_si128(
-            reinterpret_cast<__m128i const*>(input.data() + size));
-        auto vmask = _mm_set1_epi8(Eq ? 0 : -1);
-        for (auto const a : alphabet_) {
-          auto const veq = _mm_cmpeq_epi8(vhaystack, _mm_set1_epi8(a));
-          vmask = Eq ? _mm_or_si128(veq, vmask) : _mm_andnot_si128(veq, vmask);
-        }
-#elif FOLLY_NEON
-        auto const vhaystack =
-            vld1q_u8(reinterpret_cast<uint8_t const*>(input.data() + size));
-        auto vmask = vdupq_n_u8(Eq ? 0 : -1);
-        for (auto const a : alphabet_) {
-          auto const veq = vhaystack == vdupq_n_u8(a);
-          vmask = Eq ? veq | vmask : ~veq & vmask;
-        }
-#endif
-        if (auto const [word, bits] = movemask<CharT>(vmask); word) {
-          return size + to_signed((findFirstSet(word) - 1) / bits);
-        }
-        size += 16;
-      }
-      if (input.size() < size) {
-        compiler_may_unsafely_assume_unreachable();
-      }
-#endif
-    }
-    return scalar(input, size);
-  }
+      size_t const pos = 0) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /// shuffle_vector_finder_first_of
@@ -333,89 +247,27 @@ class shuffle_vector_finder_first_op_of {
 
   //  mimic: std::exchange (constexpr), C++20
   template <typename T, typename U = T>
-  static constexpr T exchange(T& obj, U&& val) noexcept {
-    auto ret = std::move(obj);
-    obj = std::forward<U>(val);
-    return ret;
-  }
+  static constexpr T exchange(T& obj, U&& val) noexcept { return {}; }
 
-  static constexpr shuffle make_shuffle(view const alphabet) noexcept {
-    //  init requires: forall k, a : result[k * 16 + a % 16] != a
-    shufvec table{1}; // 1, 0, 0, ...
-    size_t maxk{};
-
-    std::array<bool, 256> seen{};
-    std::array<size_t, 16> lo_seen{};
-
-    for (auto const a : alphabet) {
-      auto const v = static_cast<uint8_t>(a);
-      if (!exchange(seen[v], true)) {
-        auto const k = lo_seen[v % 16]++;
-        maxk = maxk < k ? k : maxk;
-        table[k * 16 + v % 16] = v;
-      }
-    }
-
-    return {table, maxk + 1};
-  }
+  static constexpr shuffle make_shuffle(view const alphabet) noexcept { return {}; }
 
  public:
   constexpr explicit shuffle_vector_finder_first_op_of(
       view const alphabet) noexcept
-      : shuffle_{make_shuffle(alphabet)} {}
+      : shuffle_{make_shuffle(alphabet)} { }
 
   template <typename Scalar>
   size_t operator()(
       Scalar const& scalar,
       view const input,
-      size_t const pos = 0) const noexcept {
-    return operator()(scalar, true, input, pos);
-  }
+      size_t const pos = 0) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Scalar>
   size_t operator()(
       Scalar const& scalar,
       bool const vector,
       view const input,
-      size_t const pos = 0) const noexcept {
-    size_t size = pos;
-    if (vector) {
-#if ((FOLLY_SSE >= 2 && FOLLY_SSSE >= 3) || (FOLLY_NEON && FOLLY_AARCH64))
-      auto const table = shuffle_.table.data();
-      while (input.size() >= size + 16) {
-#if FOLLY_SSE
-        auto const vtable = reinterpret_cast<__m128i const*>(table);
-        auto const vhaystack = _mm_loadu_si128(
-            reinterpret_cast<__m128i const*>(input.data() + size));
-        auto const vhaystackm = _mm_and_si128(vhaystack, _mm_set1_epi8(15));
-        auto vmask = _mm_set1_epi8(Eq ? 0 : -1);
-        for (size_t i = 0; i < shuffle_.rounds; ++i) {
-          auto const vshuffle = _mm_shuffle_epi8(vtable[i], vhaystackm);
-          auto const veq = _mm_cmpeq_epi8(vshuffle, vhaystack);
-          vmask = Eq ? _mm_or_si128(veq, vmask) : _mm_andnot_si128(veq, vmask);
-        }
-#elif FOLLY_NEON
-        auto const vtable = reinterpret_cast<uint8x16_t const*>(table);
-        auto const vhaystack =
-            vld1q_u8(reinterpret_cast<uint8_t const*>(input.data() + size));
-        auto vmask = vdupq_n_u8(Eq ? 0 : -1);
-        for (size_t i = 0; i < shuffle_.rounds; ++i) {
-          auto const veq = vqtbl1q_u8(vtable[i], vhaystack & 15) == vhaystack;
-          vmask = Eq ? veq | vmask : ~veq & vmask;
-        }
-#endif
-        if (auto const [word, bits] = movemask<CharT>(vmask); word) {
-          return size + to_signed((findFirstSet(word) - 1) / bits);
-        }
-        size += 16;
-      }
-      if (input.size() < size) {
-        compiler_may_unsafely_assume_unreachable();
-      }
-#endif
-    }
-    return scalar(input, size);
-  }
+      size_t const pos = 0) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /// azmatch_vector_finder_first_of
@@ -457,111 +309,34 @@ class azmatch_vector_finder_first_op_of {
 
   //  mimic: std::exchange (constexpr), C++20
   template <typename T, typename U = T>
-  static constexpr T exchange(T& obj, U&& val) noexcept {
-    auto ret = std::move(obj);
-    obj = std::forward<U>(val);
-    return ret;
-  }
+  static constexpr T exchange(T& obj, U&& val) noexcept { return {}; }
 
   static constexpr size_t next_segment(
-      view& alphabet, span<value_type, 16> out, span<bool, 256> seen) noexcept {
-    if (!alphabet.size()) {
-      return 0;
-    }
-    for (size_t i = 0; i < 16; ++i) {
-      out[i] = alphabet[0];
-    }
-    size_t items = 0;
-    while (items < 16 && alphabet.size()) {
-      auto const v = static_cast<uint8_t>(alphabet[0]);
-      alphabet = alphabet.subspan(1);
-      if (!exchange(seen[v], true)) {
-        out[items++] = v;
-      }
-    }
-    return items;
-  }
+      view& alphabet, span<value_type, 16> out, span<bool, 256> seen) noexcept { return {}; }
 
-  static constexpr meta make_meta(view alphabet) noexcept {
-    std::array<bool, 256> seen{};
-    size_t rounds = 0;
-    matchvec vec{};
-    while (true) {
-      auto segment = span<value_type, 16>{vec.data() + 16 * rounds, 16};
-      auto segsize = next_segment(alphabet, segment, seen);
-      if (!segsize) {
-        break;
-      }
-      ++rounds;
-    }
-    return meta{vec, rounds};
-  }
+  static constexpr meta make_meta(view alphabet) noexcept { return {}; }
 
 #if FOLLY_ARM_FEATURE_SVE
-  static auto svld1_u8_nopred_16(uint8_t const* p) noexcept {
-#if __has_include(<arm_neon_sve_bridge.h>)
-    return svset_neonq_u8(svundef_u8(), vld1q_u8(p));
-#else
-    return svld1_u8(svptrue_pat_b8(SV_VL16), p);
-#endif
-  }
+  static auto svld1_u8_nopred_16(uint8_t const* p) noexcept { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
  public:
   constexpr explicit azmatch_vector_finder_first_op_of(
       view const alphabet) noexcept
-      : meta_{make_meta(alphabet)} {}
+      : meta_{make_meta(alphabet)} { }
 
   template <typename Scalar>
   size_t operator()(
       Scalar const& scalar,
       view const input,
-      size_t const pos = 0) const noexcept {
-    return operator()(scalar, true, input, pos);
-  }
+      size_t const pos = 0) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Scalar>
   size_t operator()(
       Scalar const& scalar,
       bool const vector,
       view const input,
-      size_t const pos = 0) const noexcept {
-    size_t size = pos;
-    if (vector) {
-#if FOLLY_ARM_FEATURE_SVE
-      auto const table = reinterpret_cast<uint8_t const*>(meta_.table.data());
-      while (input.size() >= size + 16) {
-        auto const pred = svptrue_b8();
-        auto const vhaystack = svld1_u8_nopred_16(
-            reinterpret_cast<uint8_t const*>(input.data() + size));
-        auto vmask = Eq ? svpfalse_b() : pred;
-        for (size_t i = 0; i < meta_.rounds; ++i) {
-          auto const vsegment = svld1_u8_nopred_16(table + 16 * i);
-          vmask = Eq
-              ? svorr_b_z(pred, vmask, svmatch_u8(pred, vhaystack, vsegment))
-              : svand_b_z(pred, vmask, svnmatch_u8(pred, vhaystack, vsegment));
-        }
-        // an important optimization that llvm-17 *could*, but doesn't, do for
-        // sve
-        if (meta_.rounds == 1) {
-          auto const vsegment = svld1_u8_nopred_16(table);
-          vmask = Eq
-              ? svmatch_u8(pred, vhaystack, vsegment)
-              : svnmatch_u8(pred, vhaystack, vsegment);
-        }
-        auto const count = svcntp_b8(pred, svbrkb_b_z(pred, vmask));
-        if (count < 16) {
-          return size + count;
-        }
-        size += 16;
-      }
-      if (input.size() < size) {
-        compiler_may_unsafely_assume_unreachable();
-      }
-#endif
-    }
-    return scalar(input, size);
-  }
+      size_t const pos = 0) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail
@@ -659,13 +434,9 @@ class composite_finder_first_of : private Vector, Scalar {
 
  public:
   constexpr explicit composite_finder_first_of(view const alphabet) noexcept
-      : Vector{alphabet}, Scalar{alphabet} {}
+      : Vector{alphabet}, Scalar{alphabet} { }
 
-  size_t operator()(view const input, size_t const pos = 0) const noexcept {
-    auto const& vector = static_cast<Vector const&>(*this);
-    auto const& scalar = static_cast<Scalar const&>(*this);
-    return vector(scalar, input, pos);
-  }
+  size_t operator()(view const input, size_t const pos = 0) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace folly::simd

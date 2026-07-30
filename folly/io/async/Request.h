@@ -42,9 +42,7 @@ class RequestToken {
   RequestToken() = default;
   explicit RequestToken(const std::string& str);
 
-  bool operator==(const RequestToken& other) const {
-    return token_ == other.token_;
-  }
+  bool operator==(const RequestToken& other) const { __builtin_trap() /* STUB: not implemented */; }
 
   // Slow, use only for debug log messages.
   std::string getDebugString() const;
@@ -65,9 +63,7 @@ static_assert(
 namespace std {
 template <>
 struct hash<folly::RequestToken> {
-  size_t operator()(const folly::RequestToken& token) const {
-    return hash<uint32_t>()(token.token_);
-  }
+  size_t operator()(const folly::RequestToken& token) const { __builtin_trap() /* STUB: not implemented */; }
 };
 } // namespace std
 
@@ -91,20 +87,20 @@ class RequestData {
   // Callback executed when setting RequestContext. Make sure your RequestData
   // instance overrides the hasCallback method to return true otherwise
   // the callback will not be executed
-  virtual void onSet() {}
+  virtual void onSet() { __builtin_trap() /* STUB: not implemented */; }
   // Callback executed when unsetting RequestContext. Make sure your RequestData
   // instance overrides the hasCallback method to return true otherwise
   // the callback will not be executed
-  virtual void onUnset() {}
+  virtual void onUnset() { __builtin_trap() /* STUB: not implemented */; }
   // Callback executed exactly once upon the release of the last
   // reference to the request data (as a result of either a call to
   // clearContextData or the destruction of a request context that
   // contains a reference to the data). It can be overridden in
   // derived classes. There may be concurrent executions of onSet()
   // and onUnset() with that of onClear().
-  virtual void onClear() {}
+  virtual void onClear() { __builtin_trap() /* STUB: not implemented */; }
   // For debugging
-  int refCount() { return keepAliveCounter_.load(std::memory_order_acquire); }
+  int refCount() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   // For efficiency, RequestContext provides a raw ptr interface.
@@ -144,11 +140,11 @@ class ImmutableRequestData : public folly::RequestData {
           std::is_constructible<T, Args...>::value>::type>
   explicit ImmutableRequestData(Args&&... args) noexcept(
       std::is_nothrow_constructible<T, Args...>::value)
-      : val_(std::forward<Args>(args)...) {}
+      : val_(std::forward<Args>(args)...) { __builtin_trap() /* STUB: not implemented */; }
 
-  const T& value() const { return val_; }
+  const T& value() const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool hasCallback() override { return false; }
+  bool hasCallback() override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   const T val_;
@@ -177,9 +173,7 @@ class RequestContext {
   // the scope.
   //
   // Returns the previous request context.
-  static std::shared_ptr<RequestContext> create() {
-    return setContext(std::make_shared<RequestContext>());
-  }
+  static std::shared_ptr<RequestContext> create() { __builtin_trap() /* STUB: not implemented */; }
 
   // Returns the current context, if set, otherwise returns the default global
   // request context.
@@ -191,7 +185,7 @@ class RequestContext {
   // Get the current context, if it has already been set, or nullptr.
   static RequestContext* try_get();
 
-  intptr_t getRootId() const { return rootId_; }
+  intptr_t getRootId() const { __builtin_trap() /* STUB: not implemented */; }
 
   struct RootIdInfo {
     intptr_t id;
@@ -213,9 +207,7 @@ class RequestContext {
   void setContextData(
       const RequestToken& token, std::unique_ptr<RequestData> data);
   void setContextData(
-      const std::string& val, std::unique_ptr<RequestData> data) {
-    setContextData(RequestToken(val), std::move(data));
-  }
+      const std::string& val, std::unique_ptr<RequestData> data) { __builtin_trap() /* STUB: not implemented */; }
 
   // Add RequestData instance "data" to this RequestContext instance, with
   // string identifier "val". If the same string identifier has already been
@@ -223,33 +215,23 @@ class RequestContext {
   bool setContextDataIfAbsent(
       const RequestToken& token, std::unique_ptr<RequestData> data);
   bool setContextDataIfAbsent(
-      const std::string& val, std::unique_ptr<RequestData> data) {
-    return setContextDataIfAbsent(RequestToken(val), std::move(data));
-  }
+      const std::string& val, std::unique_ptr<RequestData> data) { __builtin_trap() /* STUB: not implemented */; }
 
   // Remove the RequestData instance with string identifier "val", if it exists.
   void clearContextData(const RequestToken& val);
-  void clearContextData(const std::string& val) {
-    clearContextData(RequestToken(val));
-  }
+  void clearContextData(const std::string& val) { __builtin_trap() /* STUB: not implemented */; }
 
   // Returns true if and only if the RequestData instance with string identifier
   // "val" exists in this RequestContext instnace.
   bool hasContextData(const RequestToken& val) const;
-  bool hasContextData(const std::string& val) const {
-    return hasContextData(RequestToken(val));
-  }
+  bool hasContextData(const std::string& val) const { __builtin_trap() /* STUB: not implemented */; }
 
   // Get (constant) raw pointer of the RequestData instance with string
   // identifier "val" if it exists, otherwise returns null pointer.
   RequestData* getContextData(const RequestToken& val);
   const RequestData* getContextData(const RequestToken& val) const;
-  RequestData* getContextData(const std::string& val) {
-    return getContextData(RequestToken(val));
-  }
-  const RequestData* getContextData(const std::string& val) const {
-    return getContextData(RequestToken(val));
-  }
+  RequestData* getContextData(const std::string& val) { __builtin_trap() /* STUB: not implemented */; }
+  const RequestData* getContextData(const std::string& val) const { __builtin_trap() /* STUB: not implemented */; }
 
   // Same as getContextData(), but caching the RequestData pointer in
   // thread-local storage to avoid the lookup cost. The thread cache is
@@ -312,39 +294,18 @@ class RequestContext {
       Sig* func_;
       Watcher* next_{nullptr};
 
-      explicit Watcher(Sig& func) : func_(&func) {}
+      explicit Watcher(Sig& func) : func_(&func) { __builtin_trap() /* STUB: not implemented */; }
     };
 
     std::atomic<Watcher*> watchers_{nullptr};
 
-    void addWatcher(Sig& func) {
-      auto watcherPtr = new Watcher(func);
-      auto* head = watchers_.load(std::memory_order_relaxed);
-      do {
-        watcherPtr->next_ = head;
-      } while (!watchers_.compare_exchange_weak(
-          head,
-          watcherPtr,
-          std::memory_order_acq_rel,
-          std::memory_order_relaxed));
-    }
+    void addWatcher(Sig& func) { __builtin_trap() /* STUB: not implemented */; }
 
     void invokeWatchers(
         const std::shared_ptr<RequestContext>& prev,
-        const std::shared_ptr<RequestContext>& ctx) {
-      auto* watcher = watchers_.load(std::memory_order_acquire);
-      while (watcher != nullptr) {
-        watcher->func_(prev, ctx);
-        watcher = watcher->next_;
-      }
-    }
+        const std::shared_ptr<RequestContext>& ctx) { __builtin_trap() /* STUB: not implemented */; }
 
-    ~SetContextWatcherRegistry() {
-      auto* watcher = watchers_.exchange(nullptr, std::memory_order_acquire);
-      while (watcher != nullptr) {
-        delete std::exchange(watcher, watcher->next_);
-      }
-    }
+    ~SetContextWatcherRegistry() { __builtin_trap() /* STUB: not implemented */; }
   };
 
   static SetContextWatcherRegistry& getWatcherRegistry();
@@ -394,7 +355,7 @@ class RequestContext {
     Inner inner_;
 
     explicit StaticContextAccessor(Inner&& inner) noexcept
-        : inner_(std::move(inner)) {}
+        : inner_(std::move(inner)) { __builtin_trap() /* STUB: not implemented */; }
 
    public:
     friend class RequestContext;
@@ -411,14 +372,9 @@ class RequestContext {
      public:
       using Super::Super;
 
-      StaticContext& dereference() const { return *base(); }
+      StaticContext& dereference() const { __builtin_trap() /* STUB: not implemented */; }
 
-      RootIdInfo getRootIdInfo() const {
-        return {
-            base()->rootId.load(std::memory_order_relaxed),
-            base().getThreadId(),
-            base().getOSThreadId()};
-      }
+      RootIdInfo getRootIdInfo() const { __builtin_trap() /* STUB: not implemented */; }
     };
 
     StaticContextAccessor(const StaticContextAccessor&) = delete;
@@ -426,8 +382,8 @@ class RequestContext {
     StaticContextAccessor(StaticContextAccessor&&) = default;
     StaticContextAccessor& operator=(StaticContextAccessor&&) = default;
 
-    Iterator begin() const { return Iterator(inner_.begin()); }
-    Iterator end() const { return Iterator(inner_.end()); }
+    Iterator begin() const { __builtin_trap() /* STUB: not implemented */; }
+    Iterator end() const { __builtin_trap() /* STUB: not implemented */; }
   };
   // Returns an accessor object that blocks the construction and destruction of
   // StaticContext objects on all threads. This is useful to quickly introspect
@@ -453,9 +409,7 @@ class RequestContext {
   void overwriteContextData(
       const std::string& val,
       std::unique_ptr<RequestData> data,
-      bool safe = false) {
-    overwriteContextData(RequestToken(val), std::move(data), safe);
-  }
+      bool safe = false) { __builtin_trap() /* STUB: not implemented */; }
 
   enum class DoSetBehaviour {
     SET,
@@ -472,9 +426,7 @@ class RequestContext {
       const std::string& val,
       std::unique_ptr<RequestData>& data,
       DoSetBehaviour behaviour,
-      bool safe = false) {
-    return doSetContextDataHelper(RequestToken(val), data, behaviour, safe);
-  }
+      bool safe = false) { __builtin_trap() /* STUB: not implemented */; }
 
   // State implementation with single-writer multi-reader data
   // structures protected by hazard pointers for readers and a lock
@@ -567,7 +519,7 @@ static_assert(sizeof(RequestContext) <= 64, "unexpected size");
 class RequestContextSaverScopeGuard {
  public:
   RequestContextSaverScopeGuard()
-      : RequestContextSaverScopeGuard(RequestContext::saveContext()) {}
+      : RequestContextSaverScopeGuard(RequestContext::saveContext()) { __builtin_trap() /* STUB: not implemented */; }
 
   RequestContextSaverScopeGuard(const RequestContextSaverScopeGuard&) = delete;
   RequestContextSaverScopeGuard& operator=(
@@ -576,13 +528,11 @@ class RequestContextSaverScopeGuard {
   RequestContextSaverScopeGuard& operator=(RequestContextSaverScopeGuard&&) =
       delete;
 
-  ~RequestContextSaverScopeGuard() {
-    RequestContext::setContext(std::move(prev_));
-  }
+  ~RequestContextSaverScopeGuard() { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   explicit RequestContextSaverScopeGuard(std::shared_ptr<RequestContext>&& ctx)
-      : prev_(std::move(ctx)) {}
+      : prev_(std::move(ctx)) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   std::shared_ptr<RequestContext> prev_;
@@ -597,15 +547,15 @@ class RequestContextScopeGuard : private RequestContextSaverScopeGuard {
   // Create a new RequestContext and reset to the original value when
   // this goes out of scope.
   RequestContextScopeGuard()
-      : RequestContextSaverScopeGuard(RequestContext::create()) {}
+      : RequestContextSaverScopeGuard(RequestContext::create()) { __builtin_trap() /* STUB: not implemented */; }
 
   // Set a RequestContext that was previously captured by saveContext(). It will
   // be automatically reset to the original value when this goes out of scope.
   explicit RequestContextScopeGuard(std::shared_ptr<RequestContext> const& ctx)
-      : RequestContextSaverScopeGuard(RequestContext::setContext(ctx)) {}
+      : RequestContextSaverScopeGuard(RequestContext::setContext(ctx)) { __builtin_trap() /* STUB: not implemented */; }
   explicit RequestContextScopeGuard(std::shared_ptr<RequestContext>&& ctx)
       : RequestContextSaverScopeGuard(
-            RequestContext::setContext(std::move(ctx))) {}
+            RequestContext::setContext(std::move(ctx))) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -617,7 +567,7 @@ class RequestContextScopeGuard : private RequestContextSaverScopeGuard {
  */
 struct ShallowCopyRequestContextScopeGuard {
   ShallowCopyRequestContextScopeGuard()
-      : prev_(RequestContext::setShallowCopyContext()) {}
+      : prev_(RequestContext::setShallowCopyContext()) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Shallow copy then overwrite one specific RequestData
@@ -627,14 +577,10 @@ struct ShallowCopyRequestContextScopeGuard {
    */
   ShallowCopyRequestContextScopeGuard(
       const RequestToken& token, std::unique_ptr<RequestData> data)
-      : ShallowCopyRequestContextScopeGuard() {
-    RequestContext::get()->overwriteContextData(token, std::move(data), true);
-  }
+      : ShallowCopyRequestContextScopeGuard() { __builtin_trap() /* STUB: not implemented */; }
   ShallowCopyRequestContextScopeGuard(
       const std::string& val, std::unique_ptr<RequestData> data)
-      : ShallowCopyRequestContextScopeGuard() {
-    RequestContext::get()->overwriteContextData(val, std::move(data), true);
-  }
+      : ShallowCopyRequestContextScopeGuard() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Shallow copy then overwrite multiple RequestData instances
@@ -646,11 +592,9 @@ struct ShallowCopyRequestContextScopeGuard {
   template <typename... Item>
   explicit ShallowCopyRequestContextScopeGuard(
       RequestDataItem&& first, Item&&... rest)
-      : ShallowCopyRequestContextScopeGuard(MultiTag{}, first, rest...) {}
+      : ShallowCopyRequestContextScopeGuard(MultiTag{}, first, rest...) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~ShallowCopyRequestContextScopeGuard() {
-    RequestContext::setContext(std::move(prev_));
-  }
+  ~ShallowCopyRequestContextScopeGuard() { __builtin_trap() /* STUB: not implemented */; }
 
   ShallowCopyRequestContextScopeGuard(
       const ShallowCopyRequestContextScopeGuard&) = delete;
@@ -665,14 +609,7 @@ struct ShallowCopyRequestContextScopeGuard {
   struct MultiTag {};
   template <typename... Item>
   explicit ShallowCopyRequestContextScopeGuard(MultiTag, Item&... item)
-      : ShallowCopyRequestContextScopeGuard() {
-    auto rc = RequestContext::get();
-    auto go = [&](RequestDataItem& i) {
-      rc->overwriteContextData(i.first, std::move(i.second), true);
-    };
-
-    ((go(item)), ...);
-  }
+      : ShallowCopyRequestContextScopeGuard() { __builtin_trap() /* STUB: not implemented */; }
 
   std::shared_ptr<RequestContext> prev_;
 };
@@ -683,7 +620,7 @@ class [[maybe_unused]] DCheckRequestContextRestoredGuard {
 #ifndef NDEBUG
  public:
   [[nodiscard]] DCheckRequestContextRestoredGuard()
-      : prev_(RequestContext::saveContext()) {}
+      : prev_(RequestContext::saveContext()) { __builtin_trap() /* STUB: not implemented */; }
 
   ~DCheckRequestContextRestoredGuard();
 
@@ -703,21 +640,6 @@ class [[maybe_unused]] DCheckRequestContextRestoredGuard {
 
 template <class Traits>
 /* static */ FOLLY_EXPORT RequestData*
-RequestContext::getThreadCachedContextData() {
-  thread_local RequestData* cachedData = nullptr;
-  thread_local uint64_t cachedVersion = 0; // Allowed sentinel value.
-
-  // In case cache is invalid, version snapshot must be taken before performing
-  // the lookup.
-  uint64_t curVersion = state_.version_.load(std::memory_order_acquire);
-
-  if (curVersion == cachedVersion) {
-    return cachedData;
-  }
-
-  cachedData = getContextData(Traits::kToken);
-  cachedVersion = curVersion;
-  return cachedData;
-}
+RequestContext::getThreadCachedContextData() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

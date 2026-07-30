@@ -19,65 +19,17 @@
 namespace folly {
 
 VirtualEventBase::VirtualEventBase(EventBase& evb)
-    : evb_(getKeepAliveToken(evb)) {}
+    : evb_(getKeepAliveToken(evb)) { __builtin_trap() /* STUB: not implemented */; }
 
-std::future<void> VirtualEventBase::destroy() {
-  loopKeepAlive_.reset();
-  return std::move(destroyFuture_);
-}
+std::future<void> VirtualEventBase::destroy() { __builtin_trap() /* STUB: not implemented */; }
 
-void VirtualEventBase::destroyImpl() noexcept {
-  try {
-    {
-      // After destroyPromise_ is posted this object may be destroyed, so make
-      // sure we release EventBase's keep-alive token before that.
-      SCOPE_EXIT {
-        evb_.reset();
-      };
+void VirtualEventBase::destroyImpl() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-      clearCobTimeouts();
-
-      while (!onDestructionCallbacks_.rlock()->empty()) {
-        // To avoid potential deadlock, do not hold the mutex while invoking
-        // user-supplied callbacks.
-        EventBase::OnDestructionCallback::List callbacks;
-        onDestructionCallbacks_.swap(callbacks);
-        while (!callbacks.empty()) {
-          auto& callback = callbacks.front();
-          callbacks.pop_front();
-          callback.runCallback();
-        }
-      }
-    }
-
-    destroyPromise_.set_value();
-  } catch (...) {
-    destroyPromise_.set_exception(current_exception());
-  }
-}
-
-VirtualEventBase::~VirtualEventBase() {
-  if (!destroyFuture_.valid()) {
-    return;
-  }
-  CHECK(!evb_->inRunningEventBaseThread());
-  destroy().get();
-}
+VirtualEventBase::~VirtualEventBase() { __builtin_trap() /* STUB: not implemented */; }
 
 void VirtualEventBase::runOnDestruction(
-    EventBase::OnDestructionCallback& callback) {
-  callback.schedule(
-      [this](auto& cb) { onDestructionCallbacks_.wlock()->push_back(cb); },
-      [this](auto& cb) {
-        onDestructionCallbacks_.withWLock([&](auto& list) {
-          list.erase(list.iterator_to(cb));
-        });
-      });
-}
+    EventBase::OnDestructionCallback& callback) { __builtin_trap() /* STUB: not implemented */; }
 
-void VirtualEventBase::runOnDestruction(Func f) {
-  auto* callback = new EventBase::FunctionOnDestructionCallback(std::move(f));
-  runOnDestruction(*callback);
-}
+void VirtualEventBase::runOnDestruction(Func f) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

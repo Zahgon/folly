@@ -94,25 +94,13 @@ class SimpleAsyncIO : public EventHandler {
           completionExecutor_(
               getKeepAliveToken(getUnsafeMutableGlobalCPUExecutor().get())),
           mode_(AIO),
-          evb_(nullptr) {}
+          evb_(nullptr) { __builtin_trap() /* STUB: not implemented */; }
     /// Maximum requests can be queued; -EBUSY returned for requests above
     /// threshold
-    Config& setMaxRequests(size_t maxRequests) {
-      maxRequests_ = maxRequests;
-      return *this;
-    }
-    Config& setCompletionExecutor(Executor::KeepAlive<> completionExecutor) {
-      completionExecutor_ = completionExecutor;
-      return *this;
-    }
-    Config& setMode(Mode mode) {
-      mode_ = mode;
-      return *this;
-    }
-    Config& setEventBase(EventBase* evb) {
-      evb_ = evb;
-      return *this;
-    }
+    Config& setMaxRequests(size_t maxRequests) { __builtin_trap() /* STUB: not implemented */; }
+    Config& setCompletionExecutor(Executor::KeepAlive<> completionExecutor) { __builtin_trap() /* STUB: not implemented */; }
+    Config& setMode(Mode mode) { __builtin_trap() /* STUB: not implemented */; }
+    Config& setEventBase(EventBase* evb) { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     size_t maxRequests_;

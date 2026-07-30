@@ -23,13 +23,7 @@ namespace rust {
 std::shared_ptr<folly::RequestContext> with_folly_request_context(
     std::shared_ptr<folly::RequestContext> const& ctxt,
     ::rust::Fn<void(WithInner&)> func,
-    WithInner& innerarg) {
-  folly::RequestContextScopeGuard guard(ctxt);
-  func(innerarg);
-
-  // Return possibly updated context
-  return folly::RequestContext::saveContext();
-}
+    WithInner& innerarg) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace rust
 } // namespace facebook

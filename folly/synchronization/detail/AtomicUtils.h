@@ -24,39 +24,8 @@ namespace folly {
 namespace detail {
 
 inline std::memory_order default_failure_memory_order(
-    std::memory_order successMode) {
-  switch (successMode) {
-    case std::memory_order_acq_rel:
-      return std::memory_order_acquire;
-    case std::memory_order_release:
-      return std::memory_order_relaxed;
-    case std::memory_order_relaxed:
-    case std::memory_order_consume:
-    case std::memory_order_acquire:
-    case std::memory_order_seq_cst:
-      return successMode;
-    default:
-      assume_unreachable();
-  }
-}
+    std::memory_order successMode) { __builtin_trap() /* STUB: not implemented */; }
 
-inline char const* memory_order_to_str(std::memory_order mo) {
-  switch (mo) {
-    case std::memory_order_relaxed:
-      return "relaxed";
-    case std::memory_order_consume:
-      return "consume";
-    case std::memory_order_acquire:
-      return "acquire";
-    case std::memory_order_release:
-      return "release";
-    case std::memory_order_acq_rel:
-      return "acq_rel";
-    case std::memory_order_seq_cst:
-      return "seq_cst";
-    default:
-      assume_unreachable();
-  }
-}
+inline char const* memory_order_to_str(std::memory_order mo) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace detail
 } // namespace folly

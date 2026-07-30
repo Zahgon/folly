@@ -91,48 +91,30 @@ class EventBaseLocal : public detail::EventBaseLocalBase {
       std::is_constructible<T, std::initializer_list<U>, A...>::value,
       int>;
 
-  T& store(EventBase& evb, T* const ptr) {
-    setVoid(evb, ptr, detail::thunk::ruin<T>);
-    return *ptr;
-  }
+  T& store(EventBase& evb, T* const ptr) { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   EventBaseLocal() = default;
 
-  T* get(EventBase& evb) { return static_cast<T*>(getVoid(evb)); }
+  T* get(EventBase& evb) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename... A>
-  T& emplace(EventBase& evb, A&&... a) {
-    return store(evb, new T(static_cast<A&&>(a)...));
-  }
+  T& emplace(EventBase& evb, A&&... a) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename U, typename... A, if_ilist_emplaceable_t<U, A...> = 0>
-  T& emplace(EventBase& evb, std::initializer_list<U> i, A&&... a) {
-    return store(evb, new T(i, static_cast<A&&>(a)...));
-  }
+  T& emplace(EventBase& evb, std::initializer_list<U> i, A&&... a) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename F>
-  T& emplace_with(EventBase& evb, F f) {
-    return store(evb, new T(f()));
-  }
+  T& emplace_with(EventBase& evb, F f) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename... A>
-  T& try_emplace(EventBase& evb, A&&... a) {
-    auto const ptr = get(evb);
-    return FOLLY_LIKELY(!!ptr) ? *ptr : emplace(evb, static_cast<A&&>(a)...);
-  }
+  T& try_emplace(EventBase& evb, A&&... a) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename U, typename... A, if_ilist_emplaceable_t<U, A...> = 0>
-  T& try_emplace(EventBase& evb, std::initializer_list<U> i, A&&... a) {
-    auto const ptr = get(evb);
-    return FOLLY_LIKELY(!!ptr) ? *ptr : emplace(evb, i, static_cast<A&&>(a)...);
-  }
+  T& try_emplace(EventBase& evb, std::initializer_list<U> i, A&&... a) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename F>
-  T& try_emplace_with(EventBase& evb, F f) {
-    auto const ptr = get(evb);
-    return FOLLY_LIKELY(!!ptr) ? *ptr : emplace_with(evb, std::ref(f));
-  }
+  T& try_emplace_with(EventBase& evb, F f) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace folly

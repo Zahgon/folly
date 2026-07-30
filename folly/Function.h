@@ -255,13 +255,9 @@ template <typename T>
 constexpr bool IsNullptrCompatible = is_detected_v<FunctionNullptrTest, T>;
 
 template <typename T, std::enable_if_t<!IsNullptrCompatible<T>, int> = 0>
-constexpr bool isEmptyFunction(T const&) {
-  return false;
-}
+constexpr bool isEmptyFunction(T const&) { return {}; }
 template <typename T, std::enable_if_t<IsNullptrCompatible<T>, int> = 0>
-constexpr bool isEmptyFunction(T const& t) {
-  return static_cast<bool>(t == nullptr);
-}
+constexpr bool isEmptyFunction(T const& t) { return {}; }
 
 template <typename F, typename... Args>
 using CallableResult = decltype(FOLLY_DECLVAL(F&&)(FOLLY_DECLVAL(Args&&)...));
@@ -297,36 +293,23 @@ class FunctionTraitsSharedProxy {
   std::shared_ptr<Function<F>> sp_;
 
  public:
-  explicit FunctionTraitsSharedProxy(std::nullptr_t) noexcept {}
+  explicit FunctionTraitsSharedProxy(std::nullptr_t) noexcept { __builtin_trap() /* STUB: not implemented */; }
   explicit FunctionTraitsSharedProxy(Function<F>&& func)
       : sp_(func ? std::make_shared<Function<F>>(std::move(func))
-                 : std::shared_ptr<Function<F>>()) {}
-  R operator()(A... args) const noexcept(Nx) {
-    if (!sp_) {
-      throw_exception<std::bad_function_call>();
-    }
-    return (*sp_)(static_cast<A&&>(args)...);
-  }
+                 : std::shared_ptr<Function<F>>()) { __builtin_trap() /* STUB: not implemented */; }
+  R operator()(A... args) const noexcept(Nx) { __builtin_trap() /* STUB: not implemented */; }
 
-  explicit operator bool() const noexcept { return sp_ != nullptr; }
+  explicit operator bool() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   friend bool operator==(
-      FunctionTraitsSharedProxy const& proxy, std::nullptr_t) noexcept {
-    return proxy.sp_ == nullptr;
-  }
+      FunctionTraitsSharedProxy const& proxy, std::nullptr_t) noexcept { __builtin_trap() /* STUB: not implemented */; }
   friend bool operator!=(
-      FunctionTraitsSharedProxy const& proxy, std::nullptr_t) noexcept {
-    return proxy.sp_ != nullptr;
-  }
+      FunctionTraitsSharedProxy const& proxy, std::nullptr_t) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   friend bool operator==(
-      std::nullptr_t, FunctionTraitsSharedProxy const& proxy) noexcept {
-    return proxy.sp_ == nullptr;
-  }
+      std::nullptr_t, FunctionTraitsSharedProxy const& proxy) noexcept { __builtin_trap() /* STUB: not implemented */; }
   friend bool operator!=(
-      std::nullptr_t, FunctionTraitsSharedProxy const& proxy) noexcept {
-    return proxy.sp_ != nullptr;
-  }
+      std::nullptr_t, FunctionTraitsSharedProxy const& proxy) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <
@@ -335,14 +318,7 @@ template <
     bool Nx,
     typename ReturnType,
     typename... Args>
-ReturnType call_(Args... args, Data& p) noexcept(Nx) {
-  auto& fn = *static_cast<Fun*>(Small ? &p.tiny : p.big);
-  if constexpr (std::is_void<ReturnType>::value) {
-    fn(static_cast<Args&&>(args)...);
-  } else {
-    return fn(static_cast<Args&&>(args)...);
-  }
-}
+ReturnType call_(Args... args, Data& p) noexcept(Nx) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename FunctionType>
 struct FunctionTraits;
@@ -361,14 +337,9 @@ struct FunctionTraits<ReturnType(Args...)> {
   static constexpr Call call =
       call_<Fun, Small, false, ReturnType, CallArg<Args>...>;
 
-  static ReturnType uninitCall(CallArg<Args>..., Data&) {
-    throw_exception<std::bad_function_call>();
-  }
+  static ReturnType uninitCall(CallArg<Args>..., Data&) { __builtin_trap() /* STUB: not implemented */; }
 
-  ReturnType operator()(Args... args) {
-    auto& fn = *static_cast<Function<NonConstSignature>*>(this);
-    return fn.call_(static_cast<Args&&>(args)..., fn.data_);
-  }
+  ReturnType operator()(Args... args) { __builtin_trap() /* STUB: not implemented */; }
 
   using SharedProxy =
       FunctionTraitsSharedProxy<NonConstSignature, false, ReturnType, Args...>;
@@ -388,14 +359,9 @@ struct FunctionTraits<ReturnType(Args...) const> {
   static constexpr Call call =
       call_<const Fun, Small, false, ReturnType, CallArg<Args>...>;
 
-  static ReturnType uninitCall(CallArg<Args>..., Data&) {
-    throw_exception<std::bad_function_call>();
-  }
+  static ReturnType uninitCall(CallArg<Args>..., Data&) { __builtin_trap() /* STUB: not implemented */; }
 
-  ReturnType operator()(Args... args) const {
-    auto& fn = *static_cast<const Function<ConstSignature>*>(this);
-    return fn.call_(static_cast<Args&&>(args)..., fn.data_);
-  }
+  ReturnType operator()(Args... args) const { __builtin_trap() /* STUB: not implemented */; }
 
   using SharedProxy =
       FunctionTraitsSharedProxy<ConstSignature, false, ReturnType, Args...>;
@@ -418,14 +384,9 @@ struct FunctionTraits<ReturnType(Args...) noexcept> {
   static constexpr Call call =
       call_<Fun, Small, true, ReturnType, CallArg<Args>...>;
 
-  static ReturnType uninitCall(CallArg<Args>..., Data&) noexcept {
-    terminate_with<std::bad_function_call>();
-  }
+  static ReturnType uninitCall(CallArg<Args>..., Data&) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  ReturnType operator()(Args... args) noexcept {
-    auto& fn = *static_cast<Function<NonConstSignature>*>(this);
-    return fn.call_(static_cast<Args&&>(args)..., fn.data_);
-  }
+  ReturnType operator()(Args... args) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   using SharedProxy =
       FunctionTraitsSharedProxy<NonConstSignature, true, ReturnType, Args...>;
@@ -448,14 +409,9 @@ struct FunctionTraits<ReturnType(Args...) const noexcept> {
   static constexpr Call call =
       call_<const Fun, Small, true, ReturnType, CallArg<Args>...>;
 
-  static ReturnType uninitCall(CallArg<Args>..., Data&) noexcept {
-    terminate_with<std::bad_function_call>();
-  }
+  static ReturnType uninitCall(CallArg<Args>..., Data&) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  ReturnType operator()(Args... args) const noexcept {
-    auto& fn = *static_cast<const Function<ConstSignature>*>(this);
-    return fn.call_(static_cast<Args&&>(args)..., fn.data_);
-  }
+  ReturnType operator()(Args... args) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   using SharedProxy =
       FunctionTraitsSharedProxy<ConstSignature, true, ReturnType, Args...>;
@@ -480,20 +436,7 @@ struct DispatchSmallTrivial {
   static constexpr bool is_trivial = true;
 
   template <std::size_t Size>
-  static std::size_t exec_(Op o, Data* src, Data* dst) noexcept {
-    switch (o) {
-      case Op::MOVE:
-        std::memcpy(static_cast<void*>(dst), static_cast<void*>(src), Size);
-        break;
-      case Op::NUKE:
-        break;
-      case Op::HEAP:
-        break;
-      default: /* unexpected */
-        abort();
-    }
-    return 0U;
-  }
+  static std::size_t exec_(Op o, Data* src, Data* dst) noexcept { __builtin_trap() /* STUB: not implemented */; }
   template <std::size_t size, std::size_t adjust = alignof(Data) - 1>
   static constexpr std::size_t size_ = (size + adjust) & ~adjust;
   template <typename Fun>
@@ -507,30 +450,10 @@ struct DispatchBigTrivial {
   template <typename Fun, typename Base>
   static constexpr auto call = Base::template callBig<Fun>;
 
-  static constexpr bool is_align_large(size_t align) {
-    return align > __STDCPP_DEFAULT_NEW_ALIGNMENT__;
-  }
+  static constexpr bool is_align_large(size_t align) { return {}; }
 
   template <bool IsAlignLarge>
-  static std::size_t exec_(Op o, Data* src, Data* dst) noexcept {
-    switch (o) {
-      case Op::MOVE:
-        dst->bigt = src->bigt;
-        src->bigt = {};
-        break;
-      case Op::NUKE:
-        IsAlignLarge
-            ? operator_delete(
-                  src->big, src->bigt.size, std::align_val_t(src->bigt.align))
-            : operator_delete(src->big, src->bigt.size);
-        break;
-      case Op::HEAP:
-        break;
-      default: /* unexpected */
-        abort();
-    }
-    return src->bigt.size;
-  }
+  static std::size_t exec_(Op o, Data* src, Data* dst) noexcept { __builtin_trap() /* STUB: not implemented */; }
   template <typename T>
   static constexpr auto exec = exec_<is_align_large(alignof(T))>;
 
@@ -538,16 +461,7 @@ struct DispatchBigTrivial {
       Data& data,
       void const* fun,
       std::size_t size,
-      std::size_t align) noexcept {
-    // cannot use type-specific new since type-specific new is overrideable
-    // in concert with type-specific delete
-    data.bigt.big = is_align_large(align)
-        ? operator_new(size, std::align_val_t(align))
-        : operator_new(size);
-    data.bigt.size = size;
-    data.bigt.align = align;
-    std::memcpy(data.bigt.big, fun, size);
-  }
+      std::size_t align) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct DispatchSmall {
@@ -555,23 +469,7 @@ struct DispatchSmall {
   static constexpr bool is_trivial = false;
 
   template <typename Fun>
-  static std::size_t exec(Op o, Data* src, Data* dst) noexcept {
-    switch (o) {
-      case Op::MOVE:
-        ::new (static_cast<void*>(&dst->tiny))
-            Fun(static_cast<Fun&&>(
-                *static_cast<Fun*>(static_cast<void*>(&src->tiny))));
-        [[fallthrough]];
-      case Op::NUKE:
-        static_cast<Fun*>(static_cast<void*>(&src->tiny))->~Fun();
-        break;
-      case Op::HEAP:
-        break;
-      default: /* unexpected */
-        abort();
-    }
-    return 0U;
-  }
+  static std::size_t exec(Op o, Data* src, Data* dst) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct DispatchBig {
@@ -579,22 +477,7 @@ struct DispatchBig {
   static constexpr bool is_trivial = false;
 
   template <typename Fun>
-  static std::size_t exec(Op o, Data* src, Data* dst) noexcept {
-    switch (o) {
-      case Op::MOVE:
-        dst->big = src->big;
-        src->big = nullptr;
-        break;
-      case Op::NUKE:
-        delete static_cast<Fun*>(src->big);
-        break;
-      case Op::HEAP:
-        break;
-      default: /* unexpected */
-        abort();
-    }
-    return sizeof(Fun);
-  }
+  static std::size_t exec(Op o, Data* src, Data* dst) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <bool InSitu, bool IsTriv>
@@ -706,7 +589,7 @@ class Function final : private detail::function::FunctionTraits<FunctionType> {
   /**
    * Constructs an empty `Function`.
    */
-  /* implicit */ constexpr Function(std::nullptr_t) noexcept {}
+  /* implicit */ constexpr Function(std::nullptr_t) noexcept { return {}; }
 
   /**
    * Constructs a new `Function` from any callable object that is _not_ a
@@ -736,28 +619,7 @@ class Function final : private detail::function::FunctionTraits<FunctionType> {
           !detail::function::is_instantiation_of_folly_function_v<Fun>>,
       typename = typename Traits::template IfSafeResult<Fun>>
   /* implicit */ constexpr Function(Fun fun) noexcept(
-      detail::function::DispatchOf<Fun>::is_in_situ) {
-    using Dispatch = detail::function::DispatchOf<Fun>;
-    if constexpr (detail::function::IsNullptrCompatible<Fun>) {
-      if (detail::function::isEmptyFunction(fun)) {
-        return;
-      }
-    }
-    if constexpr (Dispatch::is_in_situ) {
-      if constexpr (
-          !std::is_empty<Fun>::value || !std::is_trivially_copyable_v<Fun>) {
-        ::new (&data_.tiny) Fun(static_cast<Fun&&>(fun));
-      }
-    } else {
-      if constexpr (Dispatch::is_trivial) {
-        Dispatch::ctor(data_, &fun, sizeof(Fun), alignof(Fun));
-      } else {
-        data_.big = new Fun(static_cast<Fun&&>(fun));
-      }
-    }
-    call_ = Traits::template call<Fun, Dispatch::is_in_situ>;
-    exec_ = Exec(Dispatch::template exec<Fun>);
-  }
+      detail::function::DispatchOf<Fun>::is_in_situ) { }
 
   /**
    * For move-constructing from a `folly::Function<X(Ys...) [const?]>`.
@@ -777,7 +639,7 @@ class Function final : private detail::function::FunctionTraits<FunctionType> {
       typename = typename Traits::template IfSafeResult<Fun>>
   Function(Function<Signature>&& that) noexcept(
       noexcept(Function(std::move(that), CoerceTag{})))
-      : Function(std::move(that), CoerceTag{}) {}
+      : Function(std::move(that), CoerceTag{}) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * If `ptr` is null, constructs an empty `Function`. Otherwise,
@@ -841,19 +703,7 @@ class Function final : private detail::function::FunctionTraits<FunctionType> {
       typename Fun,
       typename...,
       bool Nx = noexcept(Function(FOLLY_DECLVAL(Fun&&)))>
-  Function& operator=(Fun fun) noexcept(Nx) {
-    // Doing this in place is more efficient when we can do so safely.
-    if (Nx) {
-      // Q: Why is is safe to destroy and reconstruct this object in place?
-      // A: See the explanation in the move assignment operator.
-      this->~Function();
-      ::new (this) Function(static_cast<Fun&&>(fun));
-    } else {
-      // Construct a temporary and (nothrow) swap.
-      Function(static_cast<Fun&&>(fun)).swap(*this);
-    }
-    return *this;
-  }
+  Function& operator=(Fun fun) noexcept(Nx) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * For assigning from a `Function<X(Ys..) [const?]>`.
@@ -863,14 +713,12 @@ class Function final : private detail::function::FunctionTraits<FunctionType> {
       typename...,
       typename = typename Traits::template IfSafeResult<Function<Signature>>>
   Function& operator=(Function<Signature>&& that) noexcept(
-      noexcept(Function(std::move(that)))) {
-    return (*this = Function(std::move(that)));
-  }
+      noexcept(Function(std::move(that)))) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Clears this `Function`.
    */
-  Function& operator=(std::nullptr_t) noexcept { return (*this = Function()); }
+  Function& operator=(std::nullptr_t) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * If `ptr` is null, clears this `Function`. Otherwise, this assignment
@@ -880,9 +728,7 @@ class Function final : private detail::function::FunctionTraits<FunctionType> {
   auto operator=(Member Class::* ptr) noexcept
       // Prevent this overload from being selected when `ptr` is not a
       // compatible member function pointer.
-      -> decltype(operator=(std::mem_fn(ptr))) {
-    return ptr ? (*this = std::mem_fn(ptr)) : (*this = Function());
-  }
+      -> decltype(operator=(std::mem_fn(ptr))) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Call the wrapped callable object with the specified arguments.
@@ -894,22 +740,20 @@ class Function final : private detail::function::FunctionTraits<FunctionType> {
    *
    * @param that a folly::Function ref
    */
-  void swap(Function& that) noexcept { std::swap(*this, that); }
+  void swap(Function& that) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns `true` if this `Function` contains a callable, i.e. is
    * non-empty.
    */
-  explicit operator bool() const noexcept { return exec_ != nullptr; }
+  explicit operator bool() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns the size of the allocation made to store the callable on the
    * heap. If `0` is returned, there has been no additional memory
    * allocation because the callable is stored within the `Function` object.
    */
-  std::size_t heapAllocatedMemory() const noexcept {
-    return exec(Op::HEAP, &data_, nullptr);
-  }
+  std::size_t heapAllocatedMemory() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   using typename Traits::SharedProxy;
 
@@ -917,42 +761,30 @@ class Function final : private detail::function::FunctionTraits<FunctionType> {
    * Move this `Function` into a copyable callable object, of which all copies
    * share the state.
    */
-  SharedProxy asSharedProxy() && { return SharedProxy{std::move(*this)}; }
+  SharedProxy asSharedProxy() && { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Construct a `std::function` by moving in the contents of this `Function`.
    * Note that the returned `std::function` will share its state (i.e. captured
    * data) across all copies you make of it, so be very careful when copying.
    */
-  std::function<typename Traits::NonConstSignature> asStdFunction() && {
-    return std::move(*this).asSharedProxy();
-  }
+  std::function<typename Traits::NonConstSignature> asStdFunction() && { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename FunctionType>
-void swap(Function<FunctionType>& lhs, Function<FunctionType>& rhs) noexcept {
-  lhs.swap(rhs);
-}
+void swap(Function<FunctionType>& lhs, Function<FunctionType>& rhs) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename FunctionType>
-bool operator==(const Function<FunctionType>& fn, std::nullptr_t) {
-  return !fn;
-}
+bool operator==(const Function<FunctionType>& fn, std::nullptr_t) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename FunctionType>
-bool operator==(std::nullptr_t, const Function<FunctionType>& fn) {
-  return !fn;
-}
+bool operator==(std::nullptr_t, const Function<FunctionType>& fn) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename FunctionType>
-bool operator!=(const Function<FunctionType>& fn, std::nullptr_t) {
-  return !(fn == nullptr);
-}
+bool operator!=(const Function<FunctionType>& fn, std::nullptr_t) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename FunctionType>
-bool operator!=(std::nullptr_t, const Function<FunctionType>& fn) {
-  return !(nullptr == fn);
-}
+bool operator!=(std::nullptr_t, const Function<FunctionType>& fn) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Casts a `folly::Function` from non-const to a const signature.
@@ -979,29 +811,19 @@ bool operator!=(std::nullptr_t, const Function<FunctionType>& fn) {
  */
 template <typename ReturnType, typename... Args>
 Function<ReturnType(Args...) const> constCastFunction(
-    Function<ReturnType(Args...)>&& that) noexcept {
-  return Function<ReturnType(Args...) const>{
-      std::move(that), detail::function::CoerceTag{}};
-}
+    Function<ReturnType(Args...)>&& that) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename ReturnType, typename... Args>
 Function<ReturnType(Args...) const> constCastFunction(
-    Function<ReturnType(Args...) const>&& that) noexcept {
-  return std::move(that);
-}
+    Function<ReturnType(Args...) const>&& that) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename ReturnType, typename... Args>
 Function<ReturnType(Args...) const noexcept> constCastFunction(
-    Function<ReturnType(Args...) noexcept>&& that) noexcept {
-  return Function<ReturnType(Args...) const noexcept>{
-      std::move(that), detail::function::CoerceTag{}};
-}
+    Function<ReturnType(Args...) noexcept>&& that) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename ReturnType, typename... Args>
 Function<ReturnType(Args...) const noexcept> constCastFunction(
-    Function<ReturnType(Args...) const noexcept>&& that) noexcept {
-  return std::move(that);
-}
+    Function<ReturnType(Args...) const noexcept>&& that) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 namespace detail {
 
@@ -1059,26 +881,16 @@ class FunctionRef<ReturnType(Args...)> final {
 
   using Call = ReturnType (*)(CallArg<Args>..., void*);
 
-  static ReturnType uninitCall(CallArg<Args>..., void*) {
-    throw_exception<std::bad_function_call>();
-  }
+  static ReturnType uninitCall(CallArg<Args>..., void*) { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       typename Fun,
       std::enable_if_t<!std::is_pointer<Fun>::value, int> = 0>
-  static ReturnType call(CallArg<Args>... args, void* object) {
-    using Pointer = std::add_pointer_t<Fun>;
-    return static_cast<ReturnType>(std::invoke(
-        static_cast<Fun&&>(*static_cast<Pointer>(object)),
-        static_cast<Args&&>(args)...));
-  }
+  static ReturnType call(CallArg<Args>... args, void* object) { __builtin_trap() /* STUB: not implemented */; }
   template <
       typename Fun,
       std::enable_if_t<std::is_pointer<Fun>::value, int> = 0>
-  static ReturnType call(CallArg<Args>... args, void* object) {
-    return static_cast<ReturnType>(std::invoke(
-        reinterpret_cast<Fun>(object), static_cast<Args&&>(args)...));
-  }
+  static ReturnType call(CallArg<Args>... args, void* object) { __builtin_trap() /* STUB: not implemented */; }
 
   void* object_{nullptr};
   Call call_{&FunctionRef::uninitCall};
@@ -1096,7 +908,7 @@ class FunctionRef<ReturnType(Args...)> final {
    *
    * Invoking it will throw std::bad_function_call.
    */
-  constexpr explicit FunctionRef(std::nullptr_t) noexcept {}
+  constexpr explicit FunctionRef(std::nullptr_t) noexcept { }
 
   /**
    * Construct a FunctionRef from a reference to a callable object. If the
@@ -1110,22 +922,7 @@ class FunctionRef<ReturnType(Args...)> final {
               Negation<std::is_same<FunctionRef, std::decay_t<Fun>>>,
               is_invocable_r<ReturnType, Fun&&, Args&&...>>::value,
           int> = 0>
-  constexpr /* implicit */ FunctionRef(Fun&& fun) noexcept {
-    // `Fun` may be a const type, in which case we have to do a const_cast
-    // to store the address in a `void*`. This is safe because the `void*`
-    // will be cast back to `Fun*` (which is a const pointer whenever `Fun`
-    // is a const type) inside `FunctionRef::call`
-    auto& ref = fun; // work around forwarding lint advice
-    if constexpr ( //
-        detail::function::IsNullptrCompatible<std::decay_t<Fun>>) {
-      if (detail::function::isEmptyFunction(fun)) {
-        return;
-      }
-    }
-    auto ptr = std::addressof(ref);
-    object_ = const_cast<void*>(static_cast<void const*>(ptr));
-    call_ = &FunctionRef::template call<Fun>;
-  }
+  constexpr /* implicit */ FunctionRef(Fun&& fun) noexcept { return {}; }
 
   /**
    * Constructs a FunctionRef from a pointer to a function. If the
@@ -1135,36 +932,21 @@ class FunctionRef<ReturnType(Args...)> final {
       typename Fun,
       std::enable_if_t<std::is_function<Fun>::value, int> = 0,
       std::enable_if_t<is_invocable_r_v<ReturnType, Fun&, Args&&...>, int> = 0>
-  constexpr /* implicit */ FunctionRef(Fun* fun) noexcept {
-    if (fun) {
-      object_ = const_cast<void*>(reinterpret_cast<void const*>(fun));
-      call_ = &FunctionRef::template call<Fun*>;
-    }
-  }
+  constexpr /* implicit */ FunctionRef(Fun* fun) noexcept { return {}; }
 
-  ReturnType operator()(Args... args) const {
-    return call_(static_cast<Args&&>(args)..., object_);
-  }
+  ReturnType operator()(Args... args) const { __builtin_trap() /* STUB: not implemented */; }
 
-  constexpr explicit operator bool() const noexcept { return object_; }
+  constexpr explicit operator bool() const noexcept { return {}; }
 
   constexpr friend bool operator==(
-      FunctionRef<ReturnType(Args...)> ref, std::nullptr_t) noexcept {
-    return ref.object_ == nullptr;
-  }
+      FunctionRef<ReturnType(Args...)> ref, std::nullptr_t) noexcept { __builtin_trap() /* STUB: not implemented */; }
   constexpr friend bool operator!=(
-      FunctionRef<ReturnType(Args...)> ref, std::nullptr_t) noexcept {
-    return ref.object_ != nullptr;
-  }
+      FunctionRef<ReturnType(Args...)> ref, std::nullptr_t) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   constexpr friend bool operator==(
-      std::nullptr_t, FunctionRef<ReturnType(Args...)> ref) noexcept {
-    return ref.object_ == nullptr;
-  }
+      std::nullptr_t, FunctionRef<ReturnType(Args...)> ref) noexcept { __builtin_trap() /* STUB: not implemented */; }
   constexpr friend bool operator!=(
-      std::nullptr_t, FunctionRef<ReturnType(Args...)> ref) noexcept {
-    return ref.object_ != nullptr;
-  }
+      std::nullptr_t, FunctionRef<ReturnType(Args...)> ref) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace folly

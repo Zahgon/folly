@@ -30,14 +30,10 @@ namespace detail {
 #if defined(__AVX2__)
 
 __m256i _mm256_loadu_si256_nosan(__m256i const* const p);
-FOLLY_ERASE __m256i _mm256_loadu_si256_unchecked(__m256i const* const p) {
-  return kIsSanitize ? _mm256_loadu_si256_nosan(p) : _mm256_loadu_si256(p);
-}
+FOLLY_ERASE __m256i _mm256_loadu_si256_unchecked(__m256i const* const p) { __builtin_trap() /* STUB: not implemented */; }
 
 __m256i _mm256_load_si256_nosan(__m256i const* const p);
-FOLLY_ERASE __m256i _mm256_load_si256_unchecked(__m256i const* const p) {
-  return kIsSanitize ? _mm256_load_si256_nosan(p) : _mm256_load_si256(p);
-}
+FOLLY_ERASE __m256i _mm256_load_si256_unchecked(__m256i const* const p) { __builtin_trap() /* STUB: not implemented */; }
 
 #endif
 

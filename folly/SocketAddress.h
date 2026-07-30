@@ -62,31 +62,13 @@ class SocketAddress {
    *        This is potentially a very slow operation, so is disabled by
    *        default.
    */
-  SocketAddress(const char* host, uint16_t port, bool allowNameLookup = false) {
-    // Initialize the address family first,
-    // since setFromHostPort() and setFromIpPort() will check it.
-
-    if (allowNameLookup) {
-      setFromHostPort(host, port);
-    } else {
-      setFromIpPort(host, port);
-    }
-  }
+  SocketAddress(const char* host, uint16_t port, bool allowNameLookup = false) { __builtin_trap() /* STUB: not implemented */; }
   /**
    * Similar to the constructor which accepts hostname and port.
    * This variant accepts host as std::string.
    */
   SocketAddress(
-      const std::string& host, uint16_t port, bool allowNameLookup = false) {
-    // Initialize the address family first,
-    // since setFromHostPort() and setFromIpPort() will check it.
-
-    if (allowNameLookup) {
-      setFromHostPort(host.c_str(), port);
-    } else {
-      setFromIpPort(host.c_str(), port);
-    }
-  }
+      const std::string& host, uint16_t port, bool allowNameLookup = false) { __builtin_trap() /* STUB: not implemented */; }
   /**
    * Construct a SocketAddress from a hostname and port.
    *
@@ -95,32 +77,22 @@ class SocketAddress {
    * @param ipAddr The IP address
    * @param port The port (in host byte order)
    */
-  SocketAddress(const IPAddress& ipAddr, uint16_t port) {
-    setFromIpAddrPort(ipAddr, port);
-  }
+  SocketAddress(const IPAddress& ipAddr, uint16_t port) { __builtin_trap() /* STUB: not implemented */; }
 
-  SocketAddress(const SocketAddress& addr) { storage_ = addr.storage_; }
+  SocketAddress(const SocketAddress& addr) { __builtin_trap() /* STUB: not implemented */; }
 
-  SocketAddress& operator=(const SocketAddress& addr) {
-    storage_ = addr.storage_;
-    return *this;
-  }
+  SocketAddress& operator=(const SocketAddress& addr) { __builtin_trap() /* STUB: not implemented */; }
 
-  SocketAddress(SocketAddress&& addr) noexcept {
-    storage_ = std::move(addr.storage_);
-  }
+  SocketAddress(SocketAddress&& addr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  SocketAddress& operator=(SocketAddress&& addr) {
-    storage_ = std::move(addr.storage_);
-    return *this;
-  }
+  SocketAddress& operator=(SocketAddress&& addr) { __builtin_trap() /* STUB: not implemented */; }
 
   ~SocketAddress() = default;
 
   /**
    * Return whether this SocketAddress is initialized.
    */
-  bool isInitialized() const { return (getFamily() != AF_UNSPEC); }
+  bool isInitialized() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return whether this address is within private network.
@@ -148,7 +120,7 @@ class SocketAddress {
    * Reset this SocketAddress by clearing the associated address and
    * freeing up any external storage being used.
    */
-  void reset() { storage_ = IPAddr(); }
+  void reset() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @overloadbrief Initialize this SocketAddress from a hostname and port.
@@ -169,9 +141,7 @@ class SocketAddress {
    * Similar to the function setFromHostPort above, but accepts the IP address
    * as a std::string.
    */
-  void setFromHostPort(const std::string& host, uint16_t port) {
-    setFromHostPort(host.c_str(), port);
-  }
+  void setFromHostPort(const std::string& host, uint16_t port) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @overloadbrief Initialize this SocketAddress from an IP address and port.
@@ -190,9 +160,7 @@ class SocketAddress {
    * Similar to the function setFromIpPort above, but accepts the IP address as
    * a std::string.
    */
-  void setFromIpPort(const std::string& ip, uint16_t port) {
-    setFromIpPort(ip.c_str(), port);
-  }
+  void setFromIpPort(const std::string& ip, uint16_t port) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Initialize this SocketAddress from an IPAddress struct and port.
@@ -230,9 +198,7 @@ class SocketAddress {
    * Similar to the function setFromLocalPort above, but accepts the port as
    * a std::string.
    */
-  void setFromLocalPort(const std::string& port) {
-    return setFromLocalPort(port.c_str());
-  }
+  void setFromLocalPort(const std::string& port) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @overloadbrief Initialize this SocketAddress from a local port number and
@@ -253,9 +219,7 @@ class SocketAddress {
    * Similar to the function setFromLocalIpPort above, but accepts the address
    * and port as a std::string.
    */
-  void setFromLocalIpPort(const std::string& addressAndPort) {
-    return setFromLocalIpPort(addressAndPort.c_str());
-  }
+  void setFromLocalIpPort(const std::string& addressAndPort) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @overloadbrief Initialize this SocketAddress from an IP address and port
@@ -274,9 +238,7 @@ class SocketAddress {
    * Similar to the function setFromIpPort above, but accepts the address
    * and port as a std::string.
    */
-  void setFromIpPort(const std::string& addressAndPort) {
-    return setFromIpPort(addressAndPort.c_str());
-  }
+  void setFromIpPort(const std::string& addressAndPort) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @overloadbrief Initialize this SocketAddress from a host name and port
@@ -296,9 +258,7 @@ class SocketAddress {
    * Similar to the function setFromHostPort above, but accepts the host name
    * and port as a std::string.
    */
-  void setFromHostPort(const std::string& hostAndPort) {
-    return setFromHostPort(hostAndPort.c_str());
-  }
+  void setFromHostPort(const std::string& hostAndPort) { __builtin_trap() /* STUB: not implemented */; }
 
 #if FOLLY_HAVE_VSOCK
   /**
@@ -345,9 +305,7 @@ class SocketAddress {
    * Similar to setFromPath, but accepts local unix path as const char* and
    * its length.
    */
-  void setFromPath(const char* path, size_t length) {
-    setFromPath(StringPiece{path, length});
-  }
+  void setFromPath(const char* path, size_t length) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Construct a SocketAddress from a local unix socket path.
@@ -356,11 +314,7 @@ class SocketAddress {
    *
    * @param path The Unix domain socket path.
    */
-  static SocketAddress makeFromPath(StringPiece path) {
-    SocketAddress addr;
-    addr.setFromPath(path);
-    return addr;
-  }
+  static SocketAddress makeFromPath(StringPiece path) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Construct a SocketAddress from a local port number.
@@ -370,11 +324,7 @@ class SocketAddress {
    *
    * @param port The local port number (in host byte order)
    */
-  static SocketAddress makeFromLocalPort(uint16_t port) {
-    SocketAddress addr;
-    addr.setFromLocalPort(port);
-    return addr;
-  }
+  static SocketAddress makeFromLocalPort(uint16_t port) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Similar to makeFromLocalPort(uint16_t port), but accepts the port as
@@ -384,11 +334,7 @@ class SocketAddress {
    *
    * @param port The local port number
    */
-  static SocketAddress makeFromLocalPort(const char* port) {
-    SocketAddress addr;
-    addr.setFromLocalPort(port);
-    return addr;
-  }
+  static SocketAddress makeFromLocalPort(const char* port) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Initialize this SocketAddress from a socket's peer address.
@@ -477,26 +423,7 @@ class SocketAddress {
    *
    * @return The actual size of the socket address
    */
-  socklen_t getAddress(sockaddr_storage* addr) const {
-    if (isFamilyInet()) {
-      return std::get<IPAddr>(storage_).ip.toSockaddrStorage(
-          addr, htons(std::get<IPAddr>(storage_).port));
-#if FOLLY_HAVE_VSOCK
-    } else if (holdsVsock()) {
-      const auto& vsockAddr = std::get<VsockAddr>(storage_);
-      auto* svm = reinterpret_cast<sockaddr_vm*>(addr);
-      memset(svm, 0, sizeof(sockaddr_vm));
-      svm->svm_family = AF_VSOCK;
-      svm->svm_cid = vsockAddr.cid;
-      svm->svm_port = vsockAddr.port;
-      return sizeof(sockaddr_vm);
-#endif
-    } else {
-      const auto& unixAddr = std::get<ExternalUnixAddr>(storage_);
-      memcpy(addr, unixAddr.addr, sizeof(*unixAddr.addr));
-      return unixAddr.len;
-    }
-  }
+  socklen_t getAddress(sockaddr_storage* addr) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return the IP address of this SocketAddress.
@@ -523,17 +450,7 @@ class SocketAddress {
    *
    * @return Socket address family
    */
-  sa_family_t getFamily() const {
-    if (holdsUnix()) {
-      return sa_family_t(AF_UNIX);
-#if FOLLY_HAVE_VSOCK
-    } else if (holdsVsock()) {
-      return sa_family_t(AF_VSOCK);
-#endif
-    } else {
-      return std::get<IPAddr>(storage_).ip.family();
-    }
-  }
+  sa_family_t getFamily() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return if the SocketAddress is `empty` i.e., the address family is
@@ -542,7 +459,7 @@ class SocketAddress {
    * @return true, if socket is `empty` i.e., address family is unspecified,
    * else false
    */
-  bool empty() const { return getFamily() == AF_UNSPEC; }
+  bool empty() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get a string representation of the IPv4 or IPv6 address.
@@ -616,11 +533,7 @@ class SocketAddress {
    * @return true if this address is a IPv6 address which is IPv4-mapped,
    * false otherwise
    */
-  bool isIPv4Mapped() const {
-    return (
-        getFamily() == AF_INET6 &&
-        std::get<IPAddr>(storage_).ip.isIPv4Mapped());
-  }
+  bool isIPv4Mapped() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Convert an IPv4-mapped IPv6 address to an IPv4 address.
@@ -702,9 +615,7 @@ class SocketAddress {
   std::string describe() const;
 
   bool operator==(const SocketAddress& other) const;
-  bool operator!=(const SocketAddress& other) const {
-    return !(*this == other);
-  }
+  bool operator!=(const SocketAddress& other) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Check whether the first N bits of this address match the first N
@@ -747,30 +658,15 @@ class SocketAddress {
     struct sockaddr_un* addr;
     socklen_t len;
 
-    socklen_t pathLength() const {
-      return socklen_t(len - offsetof(struct sockaddr_un, sun_path));
-    }
+    socklen_t pathLength() const { __builtin_trap() /* STUB: not implemented */; }
 
-    ExternalUnixAddr() {
-      addr = new struct sockaddr_un;
-      addr->sun_family = AF_UNIX;
-      len = 0;
-    }
+    ExternalUnixAddr() { __builtin_trap() /* STUB: not implemented */; }
 
-    ExternalUnixAddr(const ExternalUnixAddr& other) : ExternalUnixAddr() {
-      len = other.len;
-      memcpy(addr, other.addr, size_t(len));
-    }
+    ExternalUnixAddr(const ExternalUnixAddr& other) : ExternalUnixAddr() { __builtin_trap() /* STUB: not implemented */; }
 
-    ExternalUnixAddr& operator=(const ExternalUnixAddr& other) {
-      if (this != &other) {
-        len = other.len;
-        memcpy(addr, other.addr, size_t(len));
-      }
-      return *this;
-    }
+    ExternalUnixAddr& operator=(const ExternalUnixAddr& other) { __builtin_trap() /* STUB: not implemented */; }
 
-    ~ExternalUnixAddr() { delete addr; }
+    ~ExternalUnixAddr() { __builtin_trap() /* STUB: not implemented */; }
   };
 
   /**
@@ -780,9 +676,9 @@ class SocketAddress {
     folly::IPAddress ip;
     uint16_t port;
 
-    IPAddr() : ip(), port(0) {}
+    IPAddr() : ip(), port(0) { __builtin_trap() /* STUB: not implemented */; }
     IPAddr(const folly::IPAddress& ip_, uint16_t port_)
-        : ip(ip_), port(port_) {}
+        : ip(ip_), port(port_) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   /**
@@ -793,23 +689,19 @@ class SocketAddress {
     uint32_t cid;
     uint32_t port;
 
-    explicit VsockAddr(uint32_t cid_) : cid(cid_), port(0) {}
-    VsockAddr(uint32_t cid_, uint32_t port_) : cid(cid_), port(port_) {}
+    explicit VsockAddr(uint32_t cid_) : cid(cid_), port(0) { __builtin_trap() /* STUB: not implemented */; }
+    VsockAddr(uint32_t cid_, uint32_t port_) : cid(cid_), port(port_) { __builtin_trap() /* STUB: not implemented */; }
 
 #if FOLLY_HAVE_VSOCK
     const char* getMappedName() const;
 #endif
   };
 
-  bool holdsInet() const { return std::holds_alternative<IPAddr>(storage_); }
+  bool holdsInet() const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool holdsUnix() const {
-    return std::holds_alternative<ExternalUnixAddr>(storage_);
-  }
+  bool holdsUnix() const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool holdsVsock() const {
-    return std::holds_alternative<VsockAddr>(storage_);
-  }
+  bool holdsVsock() const { __builtin_trap() /* STUB: not implemented */; }
 
   struct addrinfo* getAddrInfo(const char* host, uint16_t port, int flags);
   struct addrinfo* getAddrInfo(const char* host, const char* port, int flags);
@@ -848,8 +740,6 @@ namespace std {
 // Provide an implementation for std::hash<SocketAddress>
 template <>
 struct hash<folly::SocketAddress> {
-  size_t operator()(const folly::SocketAddress& addr) const {
-    return addr.hash();
-  }
+  size_t operator()(const folly::SocketAddress& addr) const { __builtin_trap() /* STUB: not implemented */; }
 };
 } // namespace std

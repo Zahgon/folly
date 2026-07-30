@@ -32,14 +32,7 @@ namespace folly {
 struct fmt_make_format_args_from_map_fn {
   template <typename Map>
   fmt::dynamic_format_arg_store<fmt::format_context> operator()(
-      [[FOLLY_ATTR_CLANG_LIFETIMEBOUND]] Map const& map) const {
-    fmt::dynamic_format_arg_store<fmt::format_context> ret;
-    ret.reserve(map.size(), map.size());
-    for (auto const& [key, val] : map) {
-      ret.push_back(fmt::arg(key.c_str(), std::cref(val)));
-    }
-    return ret;
-  }
+      [[FOLLY_ATTR_CLANG_LIFETIMEBOUND]] Map const& map) const { __builtin_trap() /* STUB: not implemented */; }
 };
 inline constexpr fmt_make_format_args_from_map_fn
     fmt_make_format_args_from_map{};
@@ -65,10 +58,7 @@ struct fmt_vformat_mangle_format_string_fn {
   struct options {
     bool numeric_args_as_named = false;
 
-    options& set_numeric_args_as_named(bool value) noexcept {
-      numeric_args_as_named = value;
-      return *this;
-    }
+    options& set_numeric_args_as_named(bool value) noexcept { __builtin_trap() /* STUB: not implemented */; }
   };
 
   std::string operator()(std::string_view const str) const;

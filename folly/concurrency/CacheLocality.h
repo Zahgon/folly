@@ -168,16 +168,7 @@ struct FallbackGetcpu {
   /// Fills the thread id into the cpu and node out params (if they
   /// are non-null).  This method is intended to act like getcpu when a
   /// fast-enough form of getcpu isn't available or isn't desired
-  static int getcpu(unsigned* cpu, unsigned* node, void* /* unused */) {
-    auto id = ThreadId::get();
-    if (cpu) {
-      *cpu = id;
-    }
-    if (node) {
-      *node = id;
-    }
-    return 0;
-  }
+  static int getcpu(unsigned* cpu, unsigned* node, void* /* unused */) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 using FallbackGetcpuType = FallbackGetcpu<
@@ -272,27 +263,11 @@ struct AccessSpreader : private detail::AccessSpreaderBase {
       "unsuitable for global state");
 
  public:
-  FOLLY_EXPORT static GlobalState& state() {
-    static constinit GlobalState state{};
-    if (FOLLY_UNLIKELY(!state.getcpu.load(std::memory_order_acquire))) {
-      initialize(state);
-    }
-    return state;
-  }
+  FOLLY_EXPORT static GlobalState& state() { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the stripe associated with the current CPU.  The returned
   /// value will be < numStripes.
-  static size_t current(size_t numStripes, const GlobalState& s = state()) {
-    // s.table[0] will actually work okay (all zeros), but
-    // something's wrong with the caller
-    assert(numStripes > 0);
-
-    unsigned cpu;
-    s.getcpu.load(std::memory_order_relaxed)(&cpu, nullptr, nullptr);
-    cpu = cpu % kMaxCpus;
-    auto& ref = s.table[std::min(size_t(kMaxCpus), numStripes)][cpu];
-    return make_atomic_ref(ref).load(std::memory_order_relaxed);
-  }
+  static size_t current(size_t numStripes, const GlobalState& s = state()) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the stripe associated with the current CPU.  The returned
   /// value will be < numStripes.
@@ -301,58 +276,33 @@ struct AccessSpreader : private detail::AccessSpreaderBase {
   /// it is more efficient (amortized 2 ns on my dev box, compared to 12 ns for
   /// current()).
   static size_t cachedCurrent(
-      size_t numStripes, const GlobalState& s = state()) {
-    if (kIsMobile) {
-      return current(numStripes, s);
-    }
-    unsigned cpu = cpuCache().cpu(s);
-    auto& ref = s.table[std::min(size_t(kMaxCpus), numStripes)][cpu];
-    return make_atomic_ref(ref).load(std::memory_order_relaxed);
-  }
+      size_t numStripes, const GlobalState& s = state()) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Forces the next cachedCurrent() call in this thread to re-probe the
   /// current CPU.
-  static void invalidateCachedCurrent() {
-    if (kIsMobile) {
-      return;
-    }
-    cpuCache().invalidate();
-  }
+  static void invalidateCachedCurrent() { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns a canonical index in [0, maxLocalityIndexValue()) for each
   /// stripe. This can be used to share global data structures accessed with
   /// different stripings. For optimal spread, it is best for numStripes to be a
   /// divisor of the number of L1 caches.
-  static size_t localityIndexForStripe(size_t numStripes, size_t stripe) {
-    assert(stripe < numStripes);
-    return stripe *
-        std::min(size_t(kMaxCpus), CacheLocality::system<Atom>().numCpus) /
-        numStripes;
-  }
+  static size_t localityIndexForStripe(size_t numStripes, size_t stripe) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the maximum stripe value that can be returned under any
   /// dynamic configuration, based on the current compile-time platform
-  static constexpr size_t maxStripeValue() { return kMaxCpus; }
+  static constexpr size_t maxStripeValue() { return {}; }
 
   /// Returns the maximum locality index value that can be returned under any
   /// dynamic configuration, based on the current compile-time platform
-  static constexpr size_t maxLocalityIndexValue() { return kMaxCpus; }
+  static constexpr size_t maxLocalityIndexValue() { return {}; }
 
  private:
   /// Caches the current CPU and refreshes the cache every so often.
   class CpuCache {
    public:
-    unsigned cpu(GlobalState const& s) {
-      if (FOLLY_UNLIKELY(cachedCpuUses_-- == 0)) {
-        unsigned cpu;
-        s.getcpu.load(std::memory_order_relaxed)(&cpu, nullptr, nullptr);
-        cachedCpu_ = cpu % kMaxCpus;
-        cachedCpuUses_ = kMaxCachedCpuUses - 1;
-      }
-      return cachedCpu_;
-    }
+    unsigned cpu(GlobalState const& s) { __builtin_trap() /* STUB: not implemented */; }
 
-    void invalidate() { cachedCpuUses_ = 0; }
+    void invalidate() { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     static constexpr unsigned kMaxCachedCpuUses = 32;
@@ -361,16 +311,10 @@ struct AccessSpreader : private detail::AccessSpreaderBase {
     unsigned cachedCpuUses_ = 0;
   };
 
-  FOLLY_EXPORT FOLLY_ALWAYS_INLINE static CpuCache& cpuCache() {
-    static thread_local CpuCache cpuCache;
-    return cpuCache;
-  }
+  FOLLY_EXPORT FOLLY_ALWAYS_INLINE static CpuCache& cpuCache() { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the best getcpu implementation for Atom
-  static Getcpu::Func pickGetcpuFunc() {
-    auto best = Getcpu::resolveVdsoFunc();
-    return best ? best : &FallbackGetcpuType::getcpu;
-  }
+  static Getcpu::Func pickGetcpuFunc() { __builtin_trap() /* STUB: not implemented */; }
 
   // The function to call for fast lookup of getcpu is a singleton, as
   // is the precomputed table of locality information.  AccessSpreader
@@ -385,10 +329,7 @@ struct AccessSpreader : private detail::AccessSpreaderBase {
   // zero stripe.  Once a sanitizer gets smart enough to detect this as
   // a race or undefined behavior, we can annotate it.
 
-  static bool initialize(GlobalState& state) {
-    return detail::AccessSpreaderBase::initialize(
-        state, pickGetcpuFunc, CacheLocality::system<Atom>);
-  }
+  static bool initialize(GlobalState& state) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /// Similar to AccessSpreader, but it has exactly one stripe for each last-level
@@ -456,20 +397,14 @@ class CoreAllocator : private std::allocator<T> {
   CoreAllocator() = default;
 
   template <class U>
-  /* implicit */ CoreAllocator(const CoreAllocator<U>&) {}
+  /* implicit */ CoreAllocator(const CoreAllocator<U>&) { __builtin_trap() /* STUB: not implemented */; }
 
-  T* allocate(std::size_t n) {
-    return reinterpret_cast<T*>(detail::coreMallocFromGuard(n * sizeof(T)));
-  }
+  T* allocate(std::size_t n) { __builtin_trap() /* STUB: not implemented */; }
 
-  void deallocate(T* p, std::size_t) { coreFree(p); }
+  void deallocate(T* p, std::size_t) { __builtin_trap() /* STUB: not implemented */; }
 
-  friend bool operator==(const CoreAllocator&, const CoreAllocator&) noexcept {
-    return true;
-  }
-  friend bool operator!=(const CoreAllocator&, const CoreAllocator&) noexcept {
-    return false;
-  }
+  friend bool operator==(const CoreAllocator&, const CoreAllocator&) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  friend bool operator!=(const CoreAllocator&, const CoreAllocator&) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename U>
   struct rebind {

@@ -762,15 +762,11 @@ class F14BasicMap {
 
   /// @overloadbrief Number of elements matching the given key.
   /// @methodset Lookup
-  FOLLY_ALWAYS_INLINE size_type count(key_type const& key) const {
-    return contains(key) ? 1 : 0;
-  }
+  FOLLY_ALWAYS_INLINE size_type count(key_type const& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
   FOLLY_ALWAYS_INLINE EnableHeterogeneousFind<K, size_type> count(
-      K const& key) const {
-    return contains(key) ? 1 : 0;
-  }
+      K const& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @overloadbrief Prehash a key.
@@ -789,25 +785,17 @@ class F14BasicMap {
    * class with a token t and key k where t isn't the result of a call
    * to prehash(k2) with k2 == k.
    */
-  F14HashToken prehash(key_type const& key) const {
-    return table_.prehash(key);
-  }
+  F14HashToken prehash(key_type const& key) const { __builtin_trap() /* STUB: not implemented */; }
   /// @copydoc prehash
-  F14HashToken prehash(key_type const& key, std::size_t hash) const {
-    return table_.prehash(key, hash);
-  }
+  F14HashToken prehash(key_type const& key, std::size_t hash) const { __builtin_trap() /* STUB: not implemented */; }
 
   /// @copydoc prehash
   template <typename K>
-  EnableHeterogeneousFind<K, F14HashToken> prehash(K const& key) const {
-    return table_.prehash(key);
-  }
+  EnableHeterogeneousFind<K, F14HashToken> prehash(K const& key) const { __builtin_trap() /* STUB: not implemented */; }
   /// @copydoc prehash
   template <typename K>
   EnableHeterogeneousFind<K, F14HashToken> prehash(
-      K const& key, std::size_t hash) const {
-    return table_.prehash(key, hash);
-  }
+      K const& key, std::size_t hash) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @overloadbrief Prefetch cachelines associated with a key.
@@ -841,7 +829,7 @@ class F14BasicMap {
    *     return std::make_pair(map.find(token1, key1), map.find(token2, key2));
    *   }
    */
-  void prefetch(F14HashToken const& token) const { table_.prefetch(token); }
+  void prefetch(F14HashToken const& token) const { __builtin_trap() /* STUB: not implemented */; }
 
   /// @overloadbrief Get the iterator for a key.
   /// @methodset Lookup
@@ -899,78 +887,60 @@ class F14BasicMap {
    * specific key.
    * @methodset Lookup
    */
-  FOLLY_ALWAYS_INLINE bool contains(key_type const& key) const {
-    return !table_.find(key).atEnd();
-  }
+  FOLLY_ALWAYS_INLINE bool contains(key_type const& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
   FOLLY_ALWAYS_INLINE EnableHeterogeneousFind<K, bool> contains(
-      K const& key) const {
-    return !table_.find(key).atEnd();
-  }
+      K const& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_ALWAYS_INLINE bool contains(
-      F14HashToken const& token, key_type const& key) const {
-    return !table_.find(token, key).atEnd();
-  }
+      F14HashToken const& token, key_type const& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
   FOLLY_ALWAYS_INLINE EnableHeterogeneousFind<K, bool> contains(
-      F14HashToken const& token, K const& key) const {
-    return !table_.find(token, key).atEnd();
-  }
+      F14HashToken const& token, K const& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   /// @overloadbrief Returns the range of elements matching a specific key.
   /// @methodset Lookup
-  std::pair<iterator, iterator> equal_range(key_type const& key) {
-    return equal_range(*this, key);
-  }
+  std::pair<iterator, iterator> equal_range(key_type const& key) { __builtin_trap() /* STUB: not implemented */; }
 
   std::pair<const_iterator, const_iterator> equal_range(
-      key_type const& key) const {
-    return equal_range(*this, key);
-  }
+      key_type const& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
   EnableHeterogeneousFind<K, std::pair<iterator, iterator>> equal_range(
-      K const& key) {
-    return equal_range(*this, key);
-  }
+      K const& key) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
   EnableHeterogeneousFind<K, std::pair<const_iterator, const_iterator>>
-  equal_range(K const& key) const {
-    return equal_range(*this, key);
-  }
+  equal_range(K const& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   //// PUBLIC - Bucket interface
 
   /// The number of buckets in this container.
   /// @methodset Bucket interface
-  std::size_t bucket_count() const noexcept { return table_.bucket_count(); }
+  std::size_t bucket_count() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// The maximum number of buckets for this container.
   /// @methodset Bucket interface
-  std::size_t max_bucket_count() const noexcept {
-    return table_.max_bucket_count();
-  }
+  std::size_t max_bucket_count() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   //// PUBLIC - Hash policy
 
   /// Load factor of the underlying hashtable.
   /// @methodset Hash policy
-  float load_factor() const noexcept { return table_.load_factor(); }
+  float load_factor() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @overloadbrief Load factor control.
    * Get the maximum load factor for this container.
    * @methodset Hash policy
    */
-  float max_load_factor() const noexcept { return table_.max_load_factor(); }
+  float max_load_factor() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Set the maximum load factor for this container.
   /// @methodset Hash policy
-  void max_load_factor(float v) { table_.max_load_factor(v); }
+  void max_load_factor(float v) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Rehash this container.
@@ -981,12 +951,7 @@ class F14BasicMap {
    *
    * @param bucketCapacity  The desired capacity across all buckets.
    */
-  void rehash(std::size_t bucketCapacity) {
-    // The standard's rehash() requires understanding the max load factor,
-    // which is easy to get wrong.  Since we don't actually allow adjustment
-    // of max_load_factor there is no difference.
-    reserve(bucketCapacity);
-  }
+  void rehash(std::size_t bucketCapacity) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Pre-allocate space for at least this many elements.
@@ -994,17 +959,17 @@ class F14BasicMap {
    *
    * @param capacity  The number of elements to pre-allocate space for.
    */
-  void reserve(std::size_t capacity) { table_.reserve(capacity); }
+  void reserve(std::size_t capacity) { __builtin_trap() /* STUB: not implemented */; }
 
   //// PUBLIC - Observers
 
   /// Get the hasher.
   /// @methodset Observers
-  hasher hash_function() const { return table_.hasher(); }
+  hasher hash_function() const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Get the key_equal.
   /// @methodset Observers
-  key_equal key_eq() const { return table_.keyEqual(); }
+  key_equal key_eq() const { __builtin_trap() /* STUB: not implemented */; }
 
   //// PUBLIC - F14 Extensions
 
@@ -1018,12 +983,7 @@ class F14BasicMap {
    * return true when the same keys passed to key_eq() would return false
    * (the opposite is allowed).
    */
-  bool containsEqualValue(value_type const& value) const {
-    auto it = table_.findMatching(value.first, [&](auto& key) {
-      return value.first == key;
-    });
-    return !it.atEnd() && value.second == table_.valueAtItem(it.citem()).second;
-  }
+  bool containsEqualValue(value_type const& value) const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Get memory footprint, not including sizeof(*this).
   /// @methodset Capacity
@@ -1035,9 +995,7 @@ class F14BasicMap {
   /// contents exceeding the SSO buffer, the external character buffers are
   /// not counted. To get a more complete memory footprint, iterate over
   /// the map and account for the dynamic allocations of each key/value.
-  std::size_t getAllocatedMemorySize() const {
-    return table_.getAllocatedMemorySize();
-  }
+  std::size_t getAllocatedMemorySize() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * In-depth memory analysis.
@@ -1054,9 +1012,7 @@ class F14BasicMap {
    * be called with a zero allocationCount.
    */
   template <typename V>
-  void visitAllocationClasses(V&& visitor) const {
-    return table_.visitAllocationClasses(visitor);
-  }
+  void visitAllocationClasses(V&& visitor) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Visit contiguous ranges of elements.
@@ -1072,27 +1028,14 @@ class F14BasicMap {
 
   /// Get stats.
   /// @methodset Hash policy
-  F14TableStats computeStats() const noexcept { return table_.computeStats(); }
+  F14TableStats computeStats() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   template <typename Self, typename K>
-  FOLLY_ALWAYS_INLINE static auto& at(Self& self, K const& key) {
-    auto iter = self.find(key);
-    if (iter == self.end()) {
-      throw_exception<std::out_of_range>("at() did not find key");
-    }
-    return iter->second;
-  }
+  FOLLY_ALWAYS_INLINE static auto& at(Self& self, K const& key) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Self, typename K>
-  static auto equal_range(Self& self, K const& key) {
-    auto first = self.find(key);
-    auto last = first;
-    if (last != self.end()) {
-      ++last;
-    }
-    return std::make_pair(first, last);
-  }
+  static auto equal_range(Self& self, K const& key) { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   F14Table<Policy> table_;
@@ -1133,16 +1076,11 @@ class F14ValueMap
 
   using Super::Super;
 
-  F14ValueMap& operator=(std::initializer_list<value_type> ilist) {
-    Super::operator=(ilist);
-    return *this;
-  }
+  F14ValueMap& operator=(std::initializer_list<value_type> ilist) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Swaps contained objects with another F14Map
   /// @methodset Modifiers
-  void swap(F14ValueMap& rhs) noexcept(Policy::kSwapIsNoexcept) {
-    this->table_.swap(rhs.table_);
-  }
+  void swap(F14ValueMap& rhs) noexcept(Policy::kSwapIsNoexcept) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Visit contiguous ranges of elements.
@@ -1154,9 +1092,7 @@ class F14ValueMap
    * an API boundary that supports contiguous blocks of items.
    */
   template <typename V>
-  void visitContiguousRanges(V&& visitor) const {
-    this->table_.visitContiguousItemRanges(visitor);
-  }
+  void visitContiguousRanges(V&& visitor) const { __builtin_trap() /* STUB: not implemented */; }
 };
 #endif // FOLLY_F14_VECTOR_INTRINSICS_AVAILABLE
 
@@ -1278,15 +1214,10 @@ class F14NodeMap
 
   using Super::Super;
 
-  F14NodeMap& operator=(std::initializer_list<value_type> ilist) {
-    Super::operator=(ilist);
-    return *this;
-  }
+  F14NodeMap& operator=(std::initializer_list<value_type> ilist) { __builtin_trap() /* STUB: not implemented */; }
 
   /// @methodset Modifiers
-  void swap(F14NodeMap& rhs) noexcept(Policy::kSwapIsNoexcept) {
-    this->table_.swap(rhs.table_);
-  }
+  void swap(F14NodeMap& rhs) noexcept(Policy::kSwapIsNoexcept) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Visit contiguous ranges of elements.
@@ -1298,12 +1229,7 @@ class F14NodeMap
    * an API boundary that supports contiguous blocks of items.
    */
   template <typename V>
-  void visitContiguousRanges(V&& visitor) const {
-    this->table_.visitItems([&](typename Policy::Item ptr) {
-      value_type const* b = std::addressof(*ptr);
-      visitor(b, b + 1);
-    });
-  }
+  void visitContiguousRanges(V&& visitor) const { __builtin_trap() /* STUB: not implemented */; }
 
   // TODO extract and node_handle insert
 };
@@ -1453,10 +1379,7 @@ class F14VectorMapImpl
   // inherit constructors
   using Super::Super;
 
-  F14VectorMapImpl& operator=(std::initializer_list<value_type> ilist) {
-    Super::operator=(ilist);
-    return *this;
-  }
+  F14VectorMapImpl& operator=(std::initializer_list<value_type> ilist) { __builtin_trap() /* STUB: not implemented */; }
 
   /// @methodset Iterators
   iterator begin() [[FOLLY_ATTR_CLANG_LIFETIMEBOUND]] {
@@ -1487,39 +1410,10 @@ class F14VectorMapImpl
  private:
   template <typename BeforeDestroy>
   void eraseUnderlying(
-      typename Policy::ItemIter underlying, BeforeDestroy&& beforeDestroy) {
-    Alloc& a = this->table_.alloc();
-    auto values = this->table_.values_;
-
-    // Remove the ptr from the base table and destroy the value.
-    auto index = underlying.item();
-    // The item still needs to be hashable during this call, so we must destroy
-    // the value _afterwards_.
-    this->tableEraseIterInto(underlying, beforeDestroy);
-    Policy::AllocTraits::destroy(a, std::addressof(values[index]));
-
-    // move the last element in values_ down and fix up the inbound index
-    auto tailIndex = this->size();
-    if (tailIndex != index) {
-      auto tail = this->table_.find(
-          VectorContainerIndexSearch{static_cast<uint32_t>(tailIndex)});
-      tail.item() = index;
-      auto p = std::addressof(values[index]);
-      assume(p != nullptr);
-      this->table_.transfer(a, std::addressof(values[tailIndex]), p, 1);
-    }
-  }
+      typename Policy::ItemIter underlying, BeforeDestroy&& beforeDestroy) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K, typename BeforeDestroy>
-  std::size_t eraseUnderlyingKey(K const& key, BeforeDestroy&& beforeDestroy) {
-    auto underlying = this->table_.find(key);
-    if (underlying.atEnd()) {
-      return 0;
-    } else {
-      eraseUnderlying(underlying, beforeDestroy);
-      return 1;
-    }
-  }
+  std::size_t eraseUnderlyingKey(K const& key, BeforeDestroy&& beforeDestroy) { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   /**
@@ -1527,31 +1421,21 @@ class F14VectorMapImpl
    * @overloadbrief Remove elements.
    * @methodset Modifiers
    */
-  FOLLY_ALWAYS_INLINE iterator erase(const_iterator pos) {
-    return eraseInto(pos, variadic_noop);
-  }
+  FOLLY_ALWAYS_INLINE iterator erase(const_iterator pos) { __builtin_trap() /* STUB: not implemented */; }
 
   // This form avoids ambiguity when key_type has a templated constructor
   // that accepts const_iterator
-  FOLLY_ALWAYS_INLINE iterator erase(iterator pos) {
-    return eraseInto(pos, variadic_noop);
-  }
+  FOLLY_ALWAYS_INLINE iterator erase(iterator pos) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Remove a range of elements.
-  iterator erase(const_iterator first, const_iterator last) {
-    return eraseInto(first, last, variadic_noop);
-  }
+  iterator erase(const_iterator first, const_iterator last) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Remove a specific key.
-  std::size_t erase(key_type const& key) {
-    return eraseInto(key, variadic_noop);
-  }
+  std::size_t erase(key_type const& key) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Remove a key, using a heterogeneous representation.
   template <typename K>
-  EnableHeterogeneousVectorErase<K, std::size_t> erase(K const& key) {
-    return eraseInto(key, variadic_noop);
-  }
+  EnableHeterogeneousVectorErase<K, std::size_t> erase(K const& key) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Callback-erase a single iterator.
@@ -1564,47 +1448,29 @@ class F14VectorMapImpl
    */
   template <typename BeforeDestroy>
   FOLLY_ALWAYS_INLINE iterator
-  eraseInto(const_iterator pos, BeforeDestroy&& beforeDestroy) {
-    auto index = this->table_.iterToIndex(pos);
-    auto underlying = this->table_.find(VectorContainerIndexSearch{index});
-    eraseUnderlying(underlying, beforeDestroy);
-    return index == 0 ? end() : this->table_.indexToIter(index - 1);
-  }
+  eraseInto(const_iterator pos, BeforeDestroy&& beforeDestroy) { __builtin_trap() /* STUB: not implemented */; }
 
   // This form avoids ambiguity when key_type has a templated constructor
   // that accepts const_iterator
   template <typename BeforeDestroy>
   FOLLY_ALWAYS_INLINE iterator
-  eraseInto(iterator pos, BeforeDestroy&& beforeDestroy) {
-    const_iterator cpos{pos};
-    return eraseInto(cpos, beforeDestroy);
-  }
+  eraseInto(iterator pos, BeforeDestroy&& beforeDestroy) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Callback-erase a range of values.
   template <typename BeforeDestroy>
   iterator eraseInto(
       const_iterator first,
       const_iterator last,
-      BeforeDestroy&& beforeDestroy) {
-    while (first != last) {
-      first = eraseInto(first, beforeDestroy);
-    }
-    auto index = this->table_.iterToIndex(first);
-    return index == 0 ? end() : this->table_.indexToIter(index - 1);
-  }
+      BeforeDestroy&& beforeDestroy) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Callback-erase a specific key.
   template <typename BeforeDestroy>
-  std::size_t eraseInto(key_type const& key, BeforeDestroy&& beforeDestroy) {
-    return eraseUnderlyingKey(key, beforeDestroy);
-  }
+  std::size_t eraseInto(key_type const& key, BeforeDestroy&& beforeDestroy) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Callback-erase a specific key, using a heterogeneous representation.
   template <typename K, typename BeforeDestroy>
   EnableHeterogeneousVectorErase<K, std::size_t> eraseInto(
-      K const& key, BeforeDestroy&& beforeDestroy) {
-    return eraseUnderlyingKey(key, beforeDestroy);
-  }
+      K const& key, BeforeDestroy&& beforeDestroy) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Visit contiguous ranges of elements.
@@ -1616,13 +1482,7 @@ class F14VectorMapImpl
    * an API boundary that supports contiguous blocks of items.
    */
   template <typename V>
-  void visitContiguousRanges(V&& visitor) const {
-    auto n = this->table_.size();
-    if (n > 0) {
-      value_type const* b = std::addressof(this->table_.values_[0]);
-      visitor(b, b + n);
-    }
-  }
+  void visitContiguousRanges(V&& visitor) const { __builtin_trap() /* STUB: not implemented */; }
 };
 } // namespace detail
 } // namespace f14
@@ -1656,15 +1516,10 @@ class F14VectorMap
   // inherit constructors
   using Super::Super;
 
-  F14VectorMap& operator=(std::initializer_list<value_type> ilist) {
-    Super::operator=(ilist);
-    return *this;
-  }
+  F14VectorMap& operator=(std::initializer_list<value_type> ilist) { __builtin_trap() /* STUB: not implemented */; }
 
   /// @methodset Modifiers
-  void swap(F14VectorMap& rhs) noexcept(Super::Policy::kSwapIsNoexcept) {
-    this->table_.swap(rhs.table_);
-  }
+  void swap(F14VectorMap& rhs) noexcept(Super::Policy::kSwapIsNoexcept) { __builtin_trap() /* STUB: not implemented */; }
 
   // ITERATION ORDER
   //
@@ -1720,21 +1575,15 @@ class F14VectorMap
 
   /// Explicit conversions between iterator and reverse_iterator
   /// @methodset Iterators
-  iterator iter(reverse_iterator riter) { return this->table_.iter(riter); }
-  const_iterator iter(const_reverse_iterator riter) const {
-    return this->table_.iter(riter);
-  }
+  iterator iter(reverse_iterator riter) { __builtin_trap() /* STUB: not implemented */; }
+  const_iterator iter(const_reverse_iterator riter) const { __builtin_trap() /* STUB: not implemented */; }
 
   /// @copydoc iter
-  reverse_iterator riter(iterator it) { return this->table_.riter(it); }
-  const_reverse_iterator riter(const_iterator it) const {
-    return this->table_.riter(it);
-  }
+  reverse_iterator riter(iterator it) { __builtin_trap() /* STUB: not implemented */; }
+  const_reverse_iterator riter(const_iterator it) const { __builtin_trap() /* STUB: not implemented */; }
 
   friend Range<const_reverse_iterator> tag_invoke(
-      order_preserving_reinsertion_view_fn, F14VectorMap const& c) noexcept {
-    return {c.rbegin(), c.rend()};
-  }
+      order_preserving_reinsertion_view_fn, F14VectorMap const& c) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 #endif // FOLLY_F14_VECTOR_INTRINSICS_AVAILABLE
 
@@ -1862,15 +1711,10 @@ class F14FastMap
 
   using Super::Super;
 
-  F14FastMap& operator=(std::initializer_list<value_type> ilist) {
-    Super::operator=(ilist);
-    return *this;
-  }
+  F14FastMap& operator=(std::initializer_list<value_type> ilist) { __builtin_trap() /* STUB: not implemented */; }
 
   /// @methodset Modifiers
-  void swap(F14FastMap& rhs) noexcept(Super::Policy::kSwapIsNoexcept) {
-    this->table_.swap(rhs.table_);
-  }
+  void swap(F14FastMap& rhs) noexcept(Super::Policy::kSwapIsNoexcept) { __builtin_trap() /* STUB: not implemented */; }
 };
 #endif // if FOLLY_F14_VECTOR_INTRINSICS_AVAILABLE
 
@@ -1963,103 +1807,69 @@ namespace folly {
 namespace f14 {
 namespace detail {
 template <typename M>
-bool mapsEqual(M const& lhs, M const& rhs) {
-  if (lhs.size() != rhs.size()) {
-    return false;
-  }
-  for (auto& kv : lhs) {
-    if (!rhs.containsEqualValue(kv)) {
-      return false;
-    }
-  }
-  return true;
-}
+bool mapsEqual(M const& lhs, M const& rhs) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace detail
 } // namespace f14
 
 template <typename K, typename M, typename H, typename E, typename A>
 bool operator==(
     F14ValueMap<K, M, H, E, A> const& lhs,
-    F14ValueMap<K, M, H, E, A> const& rhs) {
-  return mapsEqual(lhs, rhs);
-}
+    F14ValueMap<K, M, H, E, A> const& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K, typename M, typename H, typename E, typename A>
 bool operator!=(
     F14ValueMap<K, M, H, E, A> const& lhs,
-    F14ValueMap<K, M, H, E, A> const& rhs) {
-  return !(lhs == rhs);
-}
+    F14ValueMap<K, M, H, E, A> const& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K, typename M, typename H, typename E, typename A>
 bool operator==(
     F14NodeMap<K, M, H, E, A> const& lhs,
-    F14NodeMap<K, M, H, E, A> const& rhs) {
-  return mapsEqual(lhs, rhs);
-}
+    F14NodeMap<K, M, H, E, A> const& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K, typename M, typename H, typename E, typename A>
 bool operator!=(
     F14NodeMap<K, M, H, E, A> const& lhs,
-    F14NodeMap<K, M, H, E, A> const& rhs) {
-  return !(lhs == rhs);
-}
+    F14NodeMap<K, M, H, E, A> const& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K, typename M, typename H, typename E, typename A>
 bool operator==(
     F14VectorMap<K, M, H, E, A> const& lhs,
-    F14VectorMap<K, M, H, E, A> const& rhs) {
-  return mapsEqual(lhs, rhs);
-}
+    F14VectorMap<K, M, H, E, A> const& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K, typename M, typename H, typename E, typename A>
 bool operator!=(
     F14VectorMap<K, M, H, E, A> const& lhs,
-    F14VectorMap<K, M, H, E, A> const& rhs) {
-  return !(lhs == rhs);
-}
+    F14VectorMap<K, M, H, E, A> const& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K, typename M, typename H, typename E, typename A>
 bool operator==(
     F14FastMap<K, M, H, E, A> const& lhs,
-    F14FastMap<K, M, H, E, A> const& rhs) {
-  return mapsEqual(lhs, rhs);
-}
+    F14FastMap<K, M, H, E, A> const& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K, typename M, typename H, typename E, typename A>
 bool operator!=(
     F14FastMap<K, M, H, E, A> const& lhs,
-    F14FastMap<K, M, H, E, A> const& rhs) {
-  return !(lhs == rhs);
-}
+    F14FastMap<K, M, H, E, A> const& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K, typename M, typename H, typename E, typename A>
 void swap(
     F14ValueMap<K, M, H, E, A>& lhs,
-    F14ValueMap<K, M, H, E, A>& rhs) noexcept(noexcept(lhs.swap(rhs))) {
-  lhs.swap(rhs);
-}
+    F14ValueMap<K, M, H, E, A>& rhs) noexcept(noexcept(lhs.swap(rhs))) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K, typename M, typename H, typename E, typename A>
 void swap(
     F14NodeMap<K, M, H, E, A>& lhs,
-    F14NodeMap<K, M, H, E, A>& rhs) noexcept(noexcept(lhs.swap(rhs))) {
-  lhs.swap(rhs);
-}
+    F14NodeMap<K, M, H, E, A>& rhs) noexcept(noexcept(lhs.swap(rhs))) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K, typename M, typename H, typename E, typename A>
 void swap(
     F14VectorMap<K, M, H, E, A>& lhs,
-    F14VectorMap<K, M, H, E, A>& rhs) noexcept(noexcept(lhs.swap(rhs))) {
-  lhs.swap(rhs);
-}
+    F14VectorMap<K, M, H, E, A>& rhs) noexcept(noexcept(lhs.swap(rhs))) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename K, typename M, typename H, typename E, typename A>
 void swap(
     F14FastMap<K, M, H, E, A>& lhs,
-    F14FastMap<K, M, H, E, A>& rhs) noexcept(noexcept(lhs.swap(rhs))) {
-  lhs.swap(rhs);
-}
+    F14FastMap<K, M, H, E, A>& rhs) noexcept(noexcept(lhs.swap(rhs))) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     typename K,
@@ -2068,9 +1878,7 @@ template <
     typename E,
     typename A,
     typename Pred>
-std::size_t erase_if(F14ValueMap<K, M, H, E, A>& c, Pred pred) {
-  return f14::detail::erase_if_impl(c, pred);
-}
+std::size_t erase_if(F14ValueMap<K, M, H, E, A>& c, Pred pred) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     typename K,
@@ -2079,9 +1887,7 @@ template <
     typename E,
     typename A,
     typename Pred>
-std::size_t erase_if(F14NodeMap<K, M, H, E, A>& c, Pred pred) {
-  return f14::detail::erase_if_impl(c, pred);
-}
+std::size_t erase_if(F14NodeMap<K, M, H, E, A>& c, Pred pred) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     typename K,
@@ -2090,9 +1896,7 @@ template <
     typename E,
     typename A,
     typename Pred>
-std::size_t erase_if(F14VectorMap<K, M, H, E, A>& c, Pred pred) {
-  return f14::detail::erase_if_impl(c, pred);
-}
+std::size_t erase_if(F14VectorMap<K, M, H, E, A>& c, Pred pred) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     typename K,
@@ -2101,8 +1905,6 @@ template <
     typename E,
     typename A,
     typename Pred>
-std::size_t erase_if(F14FastMap<K, M, H, E, A>& c, Pred pred) {
-  return f14::detail::erase_if_impl(c, pred);
-}
+std::size_t erase_if(F14FastMap<K, M, H, E, A>& c, Pred pred) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

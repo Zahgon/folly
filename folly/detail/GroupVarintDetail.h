@@ -67,30 +67,12 @@ class GroupVarintBase {
   /**
    * Maximum size for n values.
    */
-  static size_t maxSize(size_t n) {
-    // Full groups
-    size_t total = (n / kGroupSize) * kFullGroupSize;
-    // Incomplete last group, if any
-    n %= kGroupSize;
-    if (n) {
-      total += kHeaderSize + n * sizeof(type);
-    }
-    return total;
-  }
+  static size_t maxSize(size_t n) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Size of n values starting at p.
    */
-  static size_t totalSize(const T* p, size_t n) {
-    size_t size = 0;
-    for (; n >= kGroupSize; n -= kGroupSize, p += kGroupSize) {
-      size += Derived::size(p);
-    }
-    if (n) {
-      size += Derived::partialSize(p, n);
-    }
-    return size;
-  }
+  static size_t totalSize(const T* p, size_t n) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   using Derived = GroupVarint<T>;

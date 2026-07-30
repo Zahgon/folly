@@ -27,31 +27,12 @@ namespace detail {
 
 std::string familyNameStrDefault(sa_family_t family);
 
-inline std::string familyNameStr(sa_family_t family) {
-  switch (family) {
-    case AF_INET:
-      return "AF_INET";
-    case AF_INET6:
-      return "AF_INET6";
-    case AF_UNSPEC:
-      return "AF_UNSPEC";
-    case AF_UNIX:
-      return "AF_UNIX";
-    default:
-      return familyNameStrDefault(family);
-  }
-}
+inline std::string familyNameStr(sa_family_t family) { __builtin_trap() /* STUB: not implemented */; }
 
 [[noreturn]] void getNthMSBitImplThrow(size_t bitCount, sa_family_t family);
 
 template <typename IPAddrType>
 inline bool getNthMSBitImpl(
-    const IPAddrType& ip, size_t bitIndex, sa_family_t family) {
-  if (bitIndex >= ip.bitCount()) {
-    getNthMSBitImplThrow(ip.bitCount(), family);
-  }
-  // Underlying bytes are in n/w byte order
-  return (ip.getNthMSByte(bitIndex / 8) & (0x80 >> (bitIndex % 8))) != 0;
-}
+    const IPAddrType& ip, size_t bitIndex, sa_family_t family) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace detail
 } // namespace folly

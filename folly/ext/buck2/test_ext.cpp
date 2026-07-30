@@ -28,17 +28,7 @@
 namespace folly {
 namespace ext {
 
-static std::string test_find_resource_buck2(std::string_view resource) {
-  auto const exe = fs::executable_path();
-  auto const bfn = exe.filename().string() + ".resources.json";
-  auto const res = exe.parent_path() / bfn;
-  std::stringstream buf;
-  buf << std::ifstream(res.string()).rdbuf();
-  auto const dyn = folly::parseJson(buf.str());
-  auto const tgt = dyn[resource].asString();
-  auto const ret = exe.parent_path() / tgt;
-  return ret.string();
-}
+static std::string test_find_resource_buck2(std::string_view resource) { __builtin_trap() /* STUB: not implemented */; }
 
 static const auto& test_find_resource_ctor_ = //
     test_find_resource = test_find_resource_buck2;

@@ -62,7 +62,7 @@ struct SettingContents {
 
   template <class... Args>
   SettingContents(std::string _reason, Args&&... args)
-      : updateReason(std::move(_reason)), value(std::forward<Args>(args)...) {}
+      : updateReason(std::move(_reason)), value(std::forward<Args>(args)...) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 class SnapshotBase;
@@ -89,12 +89,12 @@ class SettingCoreBase {
   virtual const SettingMetadata& meta() const = 0;
   virtual uint64_t accessCount() const = 0;
   virtual bool hasHadCallbacks() const = 0;
-  virtual ~SettingCoreBase() {}
+  virtual ~SettingCoreBase() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Hashable key uniquely identifying this setting in this process
    */
-  Key getKey() const { return reinterpret_cast<Key>(this); }
+  Key getKey() const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 void registerSetting(SettingCoreBase& core);
@@ -122,7 +122,7 @@ class BoxedValue {
    */
   template <class T>
   explicit BoxedValue(const SettingContents<T>& value)
-      : value_(std::make_shared<SettingContents<T>>(value)) {}
+      : value_(std::make_shared<SettingContents<T>>(value)) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Stores a value that can be both retrieved later and optionally
@@ -133,45 +133,28 @@ class BoxedValue {
       : value_(
             std::make_shared<SettingContents<T>>(std::string(reason), value)),
         core_{&core},
-        publish_{doPublish<T, Tag>} {}
+        publish_{doPublish<T, Tag>} { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns the reference to the stored value
    */
   template <class T>
-  const SettingContents<T>& unbox() const {
-    return BoxedValue::unboxImpl<T>(value_.get());
-  }
+  const SettingContents<T>& unbox() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Applies the stored value globally
    */
-  void publish(const FrozenSettingProjects& frozenProjects) {
-    if (publish_) {
-      publish_(*this, frozenProjects);
-    }
-  }
+  void publish(const FrozenSettingProjects& frozenProjects) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   using PublishFun = void(BoxedValue&, const FrozenSettingProjects&);
 
   template <typename T, typename Tag>
   static void doPublish(
-      BoxedValue& boxed, const FrozenSettingProjects& frozenProjects) {
-    auto& core = *static_cast<SettingCore<T, Tag>*>(boxed.core_);
-    if (core.meta().mutability == Mutability::Immutable &&
-        frozenProjects.contains(core.meta().project)) {
-      return;
-    }
-    auto& contents = BoxedValue::unboxImpl<T>(boxed.value_.get());
-    core.setImpl(
-        contents.value, contents.updateReason, /* snapshot = */ nullptr);
-  }
+      BoxedValue& boxed, const FrozenSettingProjects& frozenProjects) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class T>
-  static const SettingContents<T>& unboxImpl(void* value) {
-    return *static_cast<const SettingContents<T>*>(value);
-  }
+  static const SettingContents<T>& unboxImpl(void* value) { __builtin_trap() /* STUB: not implemented */; }
 
   std::shared_ptr<void> value_;
   SettingCoreBase* core_{};
@@ -200,41 +183,23 @@ class TypedSettingCore : public SettingCoreBase {
   SetResult setFromString(
       std::string_view newValue,
       std::string_view reason,
-      SnapshotBase* snapshot) override {
-    if (isFrozenImmutable()) {
-      // Return the error before calling convertOrConstruct in case it throws.
-      return makeUnexpected(SetErrorCode::FrozenImmutable);
-    }
-    forceSetFromString(newValue, reason, snapshot);
-    return unit;
-  }
+      SnapshotBase* snapshot) override { __builtin_trap() /* STUB: not implemented */; }
 
   void forceSetFromString(
       std::string_view newValue,
       std::string_view reason,
-      SnapshotBase* snapshot) override {
-    setImpl(convertOrConstruct(newValue), reason, snapshot);
-  }
+      SnapshotBase* snapshot) override { __builtin_trap() /* STUB: not implemented */; }
 
   std::pair<std::string, std::string> getAsString(
       const SnapshotBase* snapshot) const override;
 
   std::string_view getUpdateReason(const SnapshotBase* snapshot) const override;
 
-  SetResult resetToDefault(SnapshotBase* snapshot) override {
-    if (isFrozenImmutable()) {
-      // Return the error before calling convertOrConstruct in case it throws.
-      return makeUnexpected(SetErrorCode::FrozenImmutable);
-    }
-    forceResetToDefault(snapshot);
-    return folly::unit;
-  }
+  SetResult resetToDefault(SnapshotBase* snapshot) override { __builtin_trap() /* STUB: not implemented */; }
 
-  void forceResetToDefault(SnapshotBase* snapshot) override {
-    setImpl(defaultValue_, "default", snapshot);
-  }
+  void forceResetToDefault(SnapshotBase* snapshot) override { __builtin_trap() /* STUB: not implemented */; }
 
-  const SettingMetadata& meta() const override { return meta_; }
+  const SettingMetadata& meta() const override { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @param trivialStorage must refer to the same location
@@ -243,28 +208,13 @@ class TypedSettingCore : public SettingCoreBase {
    *   at compile time at the callsite.
    */
   std::conditional_t<IsSmallPOD<T>, T, const T&> getWithHint(
-      std::atomic<uint64_t>& trivialStorage) const {
-    if constexpr (IsSmallPOD<T>) {
-      uint64_t v = trivialStorage.load();
-      T t;
-      std::memcpy(&t, &v, sizeof(T));
-      return t;
-    } else {
-      return const_cast<TypedSettingCore*>(this)->tlValue()->value;
-    }
-  }
-  const SettingContents<T>& getSlow() const { return *tlValue(); }
+      std::atomic<uint64_t>& trivialStorage) const { __builtin_trap() /* STUB: not implemented */; }
+  const SettingContents<T>& getSlow() const { __builtin_trap() /* STUB: not implemented */; }
 
   SetResult set(
-      const T& t, std::string_view reason, SnapshotBase* snapshot = nullptr) {
-    if (isFrozenImmutable()) {
-      return makeUnexpected(SetErrorCode::FrozenImmutable);
-    }
-    setImpl(t, reason, snapshot);
-    return unit;
-  }
+      const T& t, std::string_view reason, SnapshotBase* snapshot = nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
-  const T& defaultValue() const { return defaultValue_; }
+  const T& defaultValue() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   SettingMetadata meta_;
@@ -277,7 +227,7 @@ class TypedSettingCore : public SettingCoreBase {
       std::atomic<uint64_t>& trivialStorage)
       : meta_(std::move(meta)),
         defaultValue_(std::move(defaultValue)),
-        trivialStorage_(trivialStorage) {}
+        trivialStorage_(trivialStorage) { __builtin_trap() /* STUB: not implemented */; }
 
   mutable SharedMutex globalLock_;
 
@@ -302,85 +252,29 @@ class TypedSettingCore : public SettingCoreBase {
   using LocalValue = std::pair<Version, std::shared_ptr<Contents>>;
   struct LocalValueTLP : cacheline_aligned<LocalValue> {
     LocalValueTLP() noexcept
-        : cacheline_aligned<LocalValue>(std::in_place, 0, nullptr) {}
+        : cacheline_aligned<LocalValue>(std::in_place, 0, nullptr) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   mutable ThreadLocalPtr<LocalValueTLP> localValue_;
 
-  FOLLY_ALWAYS_INLINE LocalValue& getLocalValue() const {
-    auto const ptr = localValue_.get();
-    return FOLLY_LIKELY(!!ptr) ? **ptr : getLocalValueSlow();
-  }
-  FOLLY_NOINLINE LocalValue& getLocalValueSlow() const {
-    auto const ptr = new LocalValueTLP();
-    localValue_.reset(ptr);
-    return **ptr;
-  }
+  FOLLY_ALWAYS_INLINE LocalValue& getLocalValue() const { __builtin_trap() /* STUB: not implemented */; }
+  FOLLY_NOINLINE LocalValue& getLocalValueSlow() const { __builtin_trap() /* STUB: not implemented */; }
 
   void sanitizeModeInvalidateThreadLocalReferences(
-      std::shared_ptr<Contents>& value) const {
-    std::unique_lock lg(globalLock_);
-    globalValue_ = std::make_shared<Contents>(*globalValue_);
-    value = globalValue_;
-  }
+      std::shared_ptr<Contents>& value) const { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_ALWAYS_INLINE void sanitizeModeMaybeInvalidateThreadLocalReferences(
-      std::shared_ptr<Contents>& value) const {
-    // If the setting is a non-trivial type such that operator* returns a
-    // reference and we're running under ASAN, we add spurious no-op setting
-    // updates that invalidates all references stored by the current thread.
-    // This makes reference stability problems much more likely to be caught
-    // before they're triggered in production by something like a config change.
-    if constexpr (kIsLibrarySanitizeAddress && !detail::IsSmallPOD<T>) {
-      if (numInvalidateThreadLocalReferencesCalls_.load() <
-              kMaxNumInvalidatesPerSettingInSanitizeMode &&
-          numInvalidateThreadLocalReferencesCalls_.fetch_add(1) <
-              kMaxNumInvalidatesPerSettingInSanitizeMode) {
-        sanitizeModeInvalidateThreadLocalReferences(value);
-      }
-    }
-  }
+      std::shared_ptr<Contents>& value) const { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE const std::shared_ptr<Contents>& tlValue() const {
-    auto& value = getLocalValue();
-    if (FOLLY_LIKELY(value.first == *settingVersion_)) {
-      sanitizeModeMaybeInvalidateThreadLocalReferences(value.second);
-      return value.second;
-    }
-    return tlValueSlow();
-  }
-  FOLLY_NOINLINE const std::shared_ptr<Contents>& tlValueSlow() const {
-    auto& value = getLocalValue();
-    while (value.first < *settingVersion_) {
-      /* If this destroys the old value, do it without holding the lock */
-      value.second.reset();
-      std::shared_lock lg(globalLock_);
-      value.first = *settingVersion_;
-      value.second = globalValue_;
-    }
-    return value.second;
-  }
+  FOLLY_ALWAYS_INLINE const std::shared_ptr<Contents>& tlValue() const { __builtin_trap() /* STUB: not implemented */; }
+  FOLLY_NOINLINE const std::shared_ptr<Contents>& tlValueSlow() const { __builtin_trap() /* STUB: not implemented */; }
 
   virtual void setImpl(
       const T& t, std::string_view reason, SnapshotBase* snapshot) = 0;
 
-  bool isFrozenImmutable() const {
-    switch (meta_.mutability) {
-      case Mutability::Mutable:
-        return false;
-      case Mutability::Immutable:
-        return immutablesFrozen(meta_.project);
-    }
-  }
+  bool isFrozenImmutable() const { __builtin_trap() /* STUB: not implemented */; }
 
-  T convertOrConstruct(std::string_view newValue) {
-    if constexpr (std::is_constructible_v<T, std::string_view>) {
-      return T(newValue);
-    } else {
-      SettingValueAndMetadata from(newValue, meta_);
-      return to<T>(from);
-    }
-  }
+  T convertOrConstruct(std::string_view newValue) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 class SnapshotBase {
@@ -395,14 +289,14 @@ class SnapshotBase {
         const std::string& fullName,
         const SettingCoreBase& core,
         const SnapshotBase& snapshot)
-        : fullName_(fullName), core_(core), snapshot_(snapshot) {}
+        : fullName_(fullName), core_(core), snapshot_(snapshot) { __builtin_trap() /* STUB: not implemented */; }
 
-    const SettingMetadata& meta() const { return core_.meta(); }
+    const SettingMetadata& meta() const { __builtin_trap() /* STUB: not implemented */; }
     std::string_view updateReason() const;
     std::pair<std::string, std::string> valueAndReason() const;
-    const std::string& fullName() const { return fullName_; }
-    uint64_t accessCount() const { return core_.accessCount(); }
-    bool hasHadCallbacks() const { return core_.hasHadCallbacks(); }
+    const std::string& fullName() const { __builtin_trap() /* STUB: not implemented */; }
+    uint64_t accessCount() const { __builtin_trap() /* STUB: not implemented */; }
+    bool hasHadCallbacks() const { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     const std::string& fullName_;
@@ -485,46 +379,27 @@ class SnapshotBase {
   SnapshotBase& operator=(SnapshotBase&&) = delete;
 
   template <class T>
-  const SettingContents<T>& get(const TypedSettingCore<T>& core) const {
-    auto it = snapshotValues_.find(core.getKey());
-    if (it != snapshotValues_.end()) {
-      return it->second.template unbox<T>();
-    }
-    auto savedValue = getSavedValue(core.getKey(), at_);
-    if (savedValue) {
-      return savedValue->template unbox<T>();
-    }
-    return core.getSlow();
-  }
+  const SettingContents<T>& get(const TypedSettingCore<T>& core) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class T, typename Tag>
-  void set(SettingCore<T, Tag>& core, const T& t, std::string_view reason) {
-    snapshotValues_[core.getKey()] = BoxedValue(t, reason, core);
-  }
+  void set(SettingCore<T, Tag>& core, const T& t, std::string_view reason) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename T>
 std::pair<std::string, std::string> TypedSettingCore<T>::getAsString(
-    const SnapshotBase* snapshot) const {
-  auto& contents = snapshot ? snapshot->get(*this) : getSlow();
-  return std::make_pair(
-      folly::to<std::string>(contents.value), contents.updateReason);
-}
+    const SnapshotBase* snapshot) const { __builtin_trap() /* STUB: not implemented */; }
 template <typename T>
 std::string_view TypedSettingCore<T>::getUpdateReason(
-    const SnapshotBase* snapshot) const {
-  auto& contents = snapshot ? snapshot->get(*this) : getSlow();
-  return contents.updateReason;
-}
+    const SnapshotBase* snapshot) const { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename F>
 struct NamedObserverCreator {
   NamedObserverCreator(std::string name, F&& creator)
-      : name_(std::move(name)), creator_(std::forward<F>(creator)) {}
+      : name_(std::move(name)), creator_(std::forward<F>(creator)) { __builtin_trap() /* STUB: not implemented */; }
 
-  auto operator()() { return creator_(); }
+  auto operator()() { __builtin_trap() /* STUB: not implemented */; }
 
-  const std::string& getName() const { return name_; }
+  const std::string& getName() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   std::string name_;
@@ -537,22 +412,17 @@ class SettingCore : public TypedSettingCore<T> {
   using Contents = typename TypedSettingCore<T>::Contents;
   using AccessCounter = SingletonRelaxedCounter<uint64_t, Tag>;
 
-  uint64_t accessCount() const override { return AccessCounter::count(); }
+  uint64_t accessCount() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  bool hasHadCallbacks() const override { return hasHadCallbacks_.load(); }
+  bool hasHadCallbacks() const override { __builtin_trap() /* STUB: not implemented */; }
 
   using UpdateCallback = Function<void(const Contents&)>;
   class CallbackHandle {
    public:
     CallbackHandle(
         std::shared_ptr<UpdateCallback> callback, SettingCore<T, Tag>& setting)
-        : callback_(std::move(callback)), setting_(setting) {}
-    ~CallbackHandle() {
-      if (callback_) {
-        std::unique_lock lg(setting_.globalLock_);
-        setting_.callbacks_.erase(callback_);
-      }
-    }
+        : callback_(std::move(callback)), setting_(setting) { __builtin_trap() /* STUB: not implemented */; }
+    ~CallbackHandle() { __builtin_trap() /* STUB: not implemented */; }
     CallbackHandle(const CallbackHandle&) = delete;
     CallbackHandle& operator=(const CallbackHandle&) = delete;
     CallbackHandle(CallbackHandle&&) = default;
@@ -562,34 +432,19 @@ class SettingCore : public TypedSettingCore<T> {
     std::shared_ptr<UpdateCallback> callback_;
     SettingCore<T, Tag>& setting_;
   };
-  CallbackHandle addCallback(UpdateCallback callback) {
-    hasHadCallbacks_.store(true);
-    auto callbackPtr = copy_to_shared_ptr(std::move(callback));
-
-    auto copiedPtr = callbackPtr;
-    {
-      std::unique_lock lg(this->globalLock_);
-      callbacks_.emplace(std::move(copiedPtr));
-    }
-    return CallbackHandle(std::move(callbackPtr), *this);
-  }
+  CallbackHandle addCallback(UpdateCallback callback) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns an Observer<T> that's updated whenever this setting is updated.
    */
-  const observer::Observer<T>& observer() {
-    return observer_.try_emplace_with([this]() { return createObserver(); });
-  }
+  const observer::Observer<T>& observer() { __builtin_trap() /* STUB: not implemented */; }
 
   SettingCore(
       SettingMetadata meta,
       T defaultValue,
       std::atomic<uint64_t>& trivialStorage)
       : TypedSettingCore<T>(
-            std::move(meta), std::move(defaultValue), trivialStorage) {
-    this->forceResetToDefault(/* snapshot */ nullptr);
-    registerSetting(*this);
-  }
+            std::move(meta), std::move(defaultValue), trivialStorage) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   friend class BoxedValue;
@@ -599,78 +454,14 @@ class SettingCore : public TypedSettingCore<T> {
   DelayedInit<observer::Observer<T>> observer_;
 
   void setImpl(
-      const T& t, std::string_view reason, SnapshotBase* snapshot) override {
-    /* Check that we can still display it (will throw otherwise) */
-    folly::to<std::string>(t);
+      const T& t, std::string_view reason, SnapshotBase* snapshot) override { __builtin_trap() /* STUB: not implemented */; }
 
-    if (snapshot) {
-      snapshot->set(*this, t, reason);
-      return;
-    }
-
-    {
-      std::unique_lock lg(this->globalLock_);
-
-      if (this->globalValue_) {
-        saveValueForOutstandingSnapshots(
-            this->getKey(),
-            *this->settingVersion_,
-            BoxedValue(*this->globalValue_));
-      }
-      this->globalValue_ = std::make_shared<Contents>(std::string(reason), t);
-      if constexpr (IsSmallPOD<T>) {
-        uint64_t v = 0;
-        std::memcpy(&v, &t, sizeof(T));
-        this->trivialStorage_.store(v);
-      }
-      *this->settingVersion_ = nextGlobalVersion();
-    }
-    if constexpr (kIsLibrarySanitizeAddress && !detail::IsSmallPOD<T>) {
-      this->numInvalidateThreadLocalReferencesCalls_.store(0);
-    }
-    invokeCallbacks(Contents(std::string(reason), t));
-  }
-
-  void invokeCallbacks(const Contents& contents) {
-    auto callbacksSnapshot = std::invoke([&] {
-      std::shared_lock lg(this->globalLock_);
-      // invoking arbitrary user code under the lock is dangerous
-      return std::vector<std::shared_ptr<UpdateCallback>>(
-          callbacks_.begin(), callbacks_.end());
-    });
-
-    for (auto& callbackPtr : callbacksSnapshot) {
-      auto& callback = *callbackPtr;
-      callback(contents);
-    }
-  }
+  void invokeCallbacks(const Contents& contents) { __builtin_trap() /* STUB: not implemented */; }
   /**
    * Creates a folly::observer::Observer<T> for this setting that's updated
    * whenever this setting is updated.
    */
-  observer::Observer<T> createObserver() {
-    // Make observable a unique_ptr so it can be moved and captured in the
-    // setting update callback
-    auto setting = this->getWithHint(this->trivialStorage_);
-    auto observable = std::make_unique<observer::SimpleObservable<T>>(setting);
-    auto observer = observable->getObserver();
-    auto callbackHandle = addCallback(
-        [observable = std::move(observable)](const auto& newContents) {
-          observable->setValue(newContents.value);
-        });
-    // Create a wrapped observer to capture the callback handle and keep it
-    // alive as long as the observer is alive
-    auto& meta = this->meta();
-    NamedObserverCreator creator(
-        fmt::format("FOLLY_SETTING_{}_{}", meta.project, meta.name),
-        [callbackHandle = std::move(callbackHandle),
-         observer = std::move(observer)]() { return **observer; });
-    if constexpr (IsEqualityComparable<T>::value) {
-      return observer::makeValueObserver(std::move(creator));
-    } else {
-      return observer::makeObserver(std::move(creator));
-    }
-  }
+  observer::Observer<T> createObserver() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail

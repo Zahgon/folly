@@ -31,22 +31,12 @@ template <typename T>
 class ReadMostlyTLObserver {
  public:
   explicit ReadMostlyTLObserver(Observer<T> observer)
-      : observer_(std::move(observer)) {
-    refresh();
-  }
+      : observer_(std::move(observer)) { __builtin_trap() /* STUB: not implemented */; }
 
   ReadMostlyTLObserver(const ReadMostlyTLObserver<T>& other)
-      : ReadMostlyTLObserver(other.observer_) {}
+      : ReadMostlyTLObserver(other.observer_) { __builtin_trap() /* STUB: not implemented */; }
 
-  ReadMostlySharedPtr<const T> getShared() const {
-    if (!observer_.needRefresh(localSnapshot_->version_) &&
-        !observer_detail::ObserverManager::inManagerThread()) {
-      if (auto data = localSnapshot_->data_.lock()) {
-        return data;
-      }
-    }
-    return refresh();
-  }
+  ReadMostlySharedPtr<const T> getShared() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Invoke a function with the current observed value. The snapshot is held
@@ -61,29 +51,17 @@ class ReadMostlyTLObserver {
    */
   template <typename F>
   std::decay_t<std::invoke_result_t<F, const T&>> with(F&& f) const
-      noexcept(noexcept(static_cast<F&&>(f)(std::declval<const T&>()))) {
-    auto snapshot = getShared();
-    return static_cast<F&&>(f)(*snapshot);
-  }
+      noexcept(noexcept(static_cast<F&&>(f)(std::declval<const T&>()))) { __builtin_trap() /* STUB: not implemented */; }
 
-  const Observer<T>& getUnderlyingObserver() const { return observer_; }
+  const Observer<T>& getUnderlyingObserver() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  ReadMostlySharedPtr<const T> refresh() const {
-    auto snapshot = observer_.getSnapshot();
-    auto globalData = globalData_.lock();
-    if (globalVersion_.load() < snapshot.getVersion()) {
-      globalData->reset(snapshot.getShared());
-      globalVersion_ = snapshot.getVersion();
-    }
-    *localSnapshot_ = LocalSnapshot(*globalData, globalVersion_.load());
-    return globalData->getShared();
-  }
+  ReadMostlySharedPtr<const T> refresh() const { __builtin_trap() /* STUB: not implemented */; }
 
   struct LocalSnapshot {
-    LocalSnapshot() {}
+    LocalSnapshot() { __builtin_trap() /* STUB: not implemented */; }
     LocalSnapshot(const ReadMostlyMainPtr<const T>& data, size_t version)
-        : data_(data), version_(version) {}
+        : data_(data), version_(version) { __builtin_trap() /* STUB: not implemented */; }
 
     ReadMostlyWeakPtr<const T> data_;
     size_t version_;
@@ -101,14 +79,10 @@ class ReadMostlyTLObserver {
  * Same as makeObserver(...), but creates ReadMostlyTLObserver.
  */
 template <typename T>
-ReadMostlyTLObserver<T> makeReadMostlyTLObserver(Observer<T> observer) {
-  return ReadMostlyTLObserver<T>(std::move(observer));
-}
+ReadMostlyTLObserver<T> makeReadMostlyTLObserver(Observer<T> observer) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename F>
-auto makeReadMostlyTLObserver(F&& creator) {
-  return makeReadMostlyTLObserver(makeObserver(std::forward<F>(creator)));
-}
+auto makeReadMostlyTLObserver(F&& creator) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace observer
 } // namespace folly

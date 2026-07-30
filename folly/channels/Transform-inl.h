@@ -61,21 +61,10 @@ class TransformProcessorBase : public IChannelCallback {
   TransformProcessorBase(
       Sender<OutputValueType> sender, TransformerType transformer)
       : sender_(std::move(senderGetBridge(sender))),
-        transformer_(std::move(transformer)) {}
+        transformer_(std::move(transformer)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename ReceiverType>
-  void startTransform(ReceiverType receiver) {
-    executeWhenReady([=, this, receiver = std::move(receiver)](
-                         std::unique_ptr<RateLimiter::Token> token) mutable {
-      runOperationWithSenderCancellation(
-          transformer_.getExecutor(),
-          this->sender_,
-          false /* alreadyStartedWaiting */,
-          this /* channelCallbackToRestore */,
-          startTransformImpl(std::move(receiver)),
-          std::move(token));
-    });
-  }
+  void startTransform(ReceiverType receiver) { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   /**
@@ -85,67 +74,20 @@ class TransformProcessorBase : public IChannelCallback {
    * @param inputReceiver: The input receiver to transform values from.
    */
   folly::coro::Task<void> startTransformImpl(
-      Receiver<InputValueType> receiver) {
-    auto [unbufferedInputReceiver, buffer] =
-        detail::receiverUnbuffer(std::move(receiver));
-    receiver_ = std::move(unbufferedInputReceiver);
-    co_await processAllAvailableValues(std::move(buffer));
-  }
+      Receiver<InputValueType> receiver) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * This is called when one of the channels we are listening to has an update
    * (either a value from the input receiver or a cancellation signal from the
    * sender).
    */
-  void consume(ChannelBridgeBase* bridge) override {
-    executeWhenReady([=, this](std::unique_ptr<RateLimiter::Token> token) {
-      if (bridge == receiver_.get()) {
-        // We have received new values from the input receiver.
-        CHECK_NE(getReceiverState(), ChannelState::CancellationProcessed);
-        runOperationWithSenderCancellation(
-            transformer_.getExecutor(),
-            this->sender_,
-            true /* alreadyStartedWaiting */,
-            this /* channelCallbackToRestore */,
-            processAllAvailableValues(),
-            std::move(token));
-      } else {
-        CHECK_NE(getSenderState(), ChannelState::CancellationProcessed);
-        // The consumer of the output receiver has stopped consuming.
-        if (getSenderState() == ChannelState::Active) {
-          sender_->senderClose();
-        }
-        processSenderCancelled();
-      }
-    });
-  }
+  void consume(ChannelBridgeBase* bridge) override { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * This is called after we explicitly cancel one of the channels we are
    * listening to.
    */
-  void canceled(ChannelBridgeBase* bridge) override {
-    executeWhenReady([=, this](std::unique_ptr<RateLimiter::Token> token) {
-      if (bridge == receiver_.get()) {
-        // We previously cancelled the input receiver (because the consumer of
-        // the output receiver stopped consuming). Process the cancellation for
-        // the input receiver.
-        CHECK_EQ(getReceiverState(), ChannelState::CancellationTriggered);
-        runOperationWithSenderCancellation(
-            transformer_.getExecutor(),
-            this->sender_,
-            true /* alreadyStartedWaiting */,
-            this /* channelCallbackToRestore */,
-            processReceiverCancelled(CloseResult()),
-            std::move(token));
-      } else {
-        // We previously cancelled the sender due to the closure of the input
-        // receiver. Process the cancellation for the sender.
-        CHECK_EQ(getSenderState(), ChannelState::CancellationTriggered);
-        processSenderCancelled();
-      }
-    });
-  }
+  void canceled(ChannelBridgeBase* bridge) override { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Processes all available values from the input receiver (starting from the
@@ -156,29 +98,7 @@ class TransformProcessorBase : public IChannelCallback {
    * will process cancellation for the input receiver.
    */
   folly::coro::Task<void> processAllAvailableValues(
-      std::optional<ReceiverQueue<InputValueType>> buffer = std::nullopt) {
-    auto closeResult = buffer.has_value()
-        ? co_await processValues(std::move(buffer.value()))
-        : std::nullopt;
-    while (!closeResult.has_value()) {
-      if (receiver_->receiverWait(this)) {
-        // There are no more values available right now, but more values may
-        // come in the future. We will stop processing for now, until we
-        // re-start processing when the consume() callback is fired.
-        break;
-      }
-      auto values = receiver_->receiverGetValues();
-      CHECK(!values.empty());
-      closeResult = co_await processValues(std::move(values));
-    }
-    if (closeResult.has_value()) {
-      // The output receiver should be closed (either because the input receiver
-      // was closed or the transform function desired the closure of the output
-      // receiver).
-      receiver_->receiverCancel();
-      co_await processReceiverCancelled(std::move(closeResult.value()));
-    }
-  }
+      std::optional<ReceiverQueue<InputValueType>> buffer = std::nullopt) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Processes the given set of values for the input receiver. If the output
@@ -188,54 +108,7 @@ class TransformProcessorBase : public IChannelCallback {
    * used to close the output receiver.
    */
   folly::coro::Task<std::optional<CloseResult>> processValues(
-      ReceiverQueue<InputValueType> values) {
-    auto cancelToken = co_await folly::coro::co_current_cancellation_token;
-    while (!values.empty()) {
-      auto inputResult = std::move(values.front());
-      values.pop();
-      bool inputClosed = !inputResult.hasValue();
-      if (!inputResult.hasValue() && !inputResult.hasException()) {
-        inputResult = Try<InputValueType>(OnClosedException());
-      }
-      auto outputGen = folly::makeTryWith([&]() {
-        return transformer_.transformValue(std::move(inputResult));
-      });
-      if (!outputGen.hasValue()) {
-        // The transform function threw an exception and was not a coroutine.
-        // We will close the output receiver.
-        co_return outputGen.template hasException<OnClosedException>()
-            ? CloseResult()
-            : CloseResult(std::move(outputGen.exception()));
-      }
-      while (true) {
-        auto outputResult =
-            co_await folly::coro::co_awaitTry(outputGen->next());
-        if (!outputResult.hasException() && !outputResult->has_value()) {
-          break;
-        }
-        if (cancelToken.isCancellationRequested()) {
-          co_return CloseResult();
-        }
-        if (!outputResult.hasException()) {
-          sender_->senderPush(std::move(outputResult->value()));
-        } else {
-          // The transform coroutine threw an exception. We will close the
-          // output receiver.
-          co_return outputResult.template hasException<OnClosedException>()
-              ? CloseResult()
-              : CloseResult(std::move(outputResult.exception()));
-        }
-      }
-      if (inputClosed) {
-        // The input receiver was closed, and the transform function did not
-        // explicitly close the output receiver. We will therefore close it
-        // anyway, as it does not make sense to keep it open when no future
-        // values will arrive.
-        co_return CloseResult();
-      }
-    }
-    co_return std::nullopt;
-  }
+      ReceiverQueue<InputValueType> values) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Process cancellation for the input receiver.
@@ -246,46 +119,20 @@ class TransformProcessorBase : public IChannelCallback {
   /**
    * Process cancellation for the sender.
    */
-  void processSenderCancelled() {
-    CHECK_EQ(getSenderState(), ChannelState::CancellationTriggered);
-    sender_ = nullptr;
-    if (getReceiverState() == ChannelState::Active) {
-      receiver_->receiverCancel();
-    }
-    maybeDelete();
-  }
+  void processSenderCancelled() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Deletes this object if we have already processed cancellation for the
    * receiver and the sender.
    */
-  void maybeDelete() {
-    if (getReceiverState() == ChannelState::CancellationProcessed &&
-        getSenderState() == ChannelState::CancellationProcessed) {
-      delete this;
-    }
-  }
+  void maybeDelete() { __builtin_trap() /* STUB: not implemented */; }
 
-  ChannelState getReceiverState() {
-    return detail::getReceiverState(receiver_.get());
-  }
+  ChannelState getReceiverState() { __builtin_trap() /* STUB: not implemented */; }
 
-  ChannelState getSenderState() {
-    return detail::getSenderState(sender_.get());
-  }
+  ChannelState getSenderState() { __builtin_trap() /* STUB: not implemented */; }
 
   void executeWhenReady(
-      folly::Function<void(std::unique_ptr<RateLimiter::Token>)> func) {
-    auto rateLimiter = transformer_.getRateLimiter();
-    if (rateLimiter != nullptr) {
-      rateLimiter->executeWhenReady(
-          std::move(func), transformer_.getExecutor());
-    } else {
-      transformer_.getExecutor()->add([func = std::move(func)]() mutable {
-        func(std::unique_ptr<RateLimiter::Token>(nullptr));
-      });
-    }
-  }
+      folly::Function<void(std::unique_ptr<RateLimiter::Token>)> func) { __builtin_trap() /* STUB: not implemented */; }
 
   ChannelBridgePtr<InputValueType> receiver_;
   ChannelBridgePtr<OutputValueType> sender_;
@@ -316,19 +163,7 @@ class TransformProcessor
    * Process cancellation for the input receiver.
    */
   folly::coro::Task<void> processReceiverCancelled(
-      CloseResult closeResult, bool /* noRetriesAllowed */) override {
-    CHECK_EQ(this->getReceiverState(), ChannelState::CancellationTriggered);
-    this->receiver_ = nullptr;
-    if (this->getSenderState() == ChannelState::Active) {
-      if (closeResult.exception.has_value()) {
-        this->sender_->senderClose(std::move(closeResult.exception.value()));
-      } else {
-        this->sender_->senderClose();
-      }
-    }
-    this->maybeDelete();
-    co_return;
-  }
+      CloseResult closeResult, bool /* noRetriesAllowed */) override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -350,19 +185,7 @@ class ResumableTransformProcessor
       TransformProcessorBase<InputValueType, OutputValueType, TransformerType>;
   using Base::Base;
 
-  void initialize(InitializeArg initializeArg) {
-    this->executeWhenReady(
-        [=, this, initializeArg = std::move(initializeArg)](
-            std::unique_ptr<RateLimiter::Token> token) mutable {
-          runOperationWithSenderCancellation(
-              this->transformer_.getExecutor(),
-              this->sender_,
-              false /* currentlyWaiting */,
-              this /* channelCallbackToRestore */,
-              initializeImpl(std::move(initializeArg)),
-              std::move(token));
-        });
-  }
+  void initialize(InitializeArg initializeArg) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   /**
@@ -371,72 +194,13 @@ class ResumableTransformProcessor
    * resumableTransform is created, and again whenever the previous input
    * receiver closed without an exception.
    */
-  folly::coro::Task<void> initializeImpl(InitializeArg initializeArg) {
-    auto cancelToken = co_await folly::coro::co_current_cancellation_token;
-    auto initializeResult = co_await folly::coro::co_awaitTry(
-        this->transformer_.initializeTransform(std::move(initializeArg)));
-    if (initializeResult.hasException()) {
-      auto closeResult =
-          initializeResult.template hasException<OnClosedException>()
-          ? CloseResult()
-          : CloseResult(std::move(initializeResult.exception()));
-      co_await processReceiverCancelled(
-          std::move(closeResult), true /* noRetriesAllowed */);
-      co_return;
-    }
-    auto [initialValues, inputReceiver] = std::move(initializeResult.value());
-    CHECK(inputReceiver)
-        << "The initialize function of a resumableTransform returned an "
-           "invalid receiver.";
-    if (cancelToken.isCancellationRequested()) {
-      // The sender was closed before we finished running the initialization
-      // function. We will ignore the results from that function and proceed
-      // to process cancellation for the receiver.
-      co_await processReceiverCancelled(
-          CloseResult(), true /* noRetriesAllowed */);
-      co_return;
-    }
-    for (auto& initialValue : initialValues) {
-      this->sender_->senderPush(std::move(initialValue));
-    }
-    co_await this->startTransformImpl(std::move(inputReceiver));
-  }
+  folly::coro::Task<void> initializeImpl(InitializeArg initializeArg) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Process cancellation for the input receiver.
    */
   folly::coro::Task<void> processReceiverCancelled(
-      CloseResult closeResult, bool noRetriesAllowed) override {
-    if (this->receiver_) {
-      CHECK_EQ(this->getReceiverState(), ChannelState::CancellationTriggered);
-      this->receiver_ = nullptr;
-    }
-    auto cancelToken = co_await folly::coro::co_current_cancellation_token;
-    if (this->getSenderState() == ChannelState::Active &&
-        !cancelToken.isCancellationRequested()) {
-      if (!closeResult.exception.has_value()) {
-        // We were closed without an exception. We will close the sender without
-        // an exception.
-        this->sender_->senderClose();
-      } else if (
-          noRetriesAllowed ||
-          !closeResult.exception
-               ->is_compatible_with<ReinitializeException<InitializeArg>>()) {
-        // We were closed with an exception. We will close the sender with that
-        // exception.
-        this->sender_->senderClose(std::move(closeResult.exception.value()));
-      } else {
-        // We were closed with a ReinitializeException. We will re-run the
-        // user's initialization function and resume the resumableTransform.
-        auto* reinitializeEx =
-            closeResult.exception
-                ->get_mutable_exception<ReinitializeException<InitializeArg>>();
-        co_await initializeImpl(std::move(reinitializeEx->initializeArg));
-        co_return;
-      }
-    }
-    this->maybeDelete();
-  }
+      CloseResult closeResult, bool noRetriesAllowed) override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <bool Enabled>
@@ -446,9 +210,9 @@ template <>
 class RateLimiterHolder<true> {
  public:
   explicit RateLimiterHolder(std::shared_ptr<RateLimiter> rateLimiter)
-      : rateLimiter_(std::move(rateLimiter)) {}
+      : rateLimiter_(std::move(rateLimiter)) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::shared_ptr<RateLimiter> getRateLimiter() { return rateLimiter_; }
+  std::shared_ptr<RateLimiter> getRateLimiter() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   std::shared_ptr<RateLimiter> rateLimiter_;
@@ -457,11 +221,9 @@ class RateLimiterHolder<true> {
 template <>
 class RateLimiterHolder<false> {
  public:
-  explicit RateLimiterHolder(std::shared_ptr<RateLimiter> rateLimiter) {
-    CHECK_EQ(rateLimiter.get(), static_cast<void*>(NULL));
-  }
+  explicit RateLimiterHolder(std::shared_ptr<RateLimiter> rateLimiter) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::shared_ptr<RateLimiter> getRateLimiter() { return nullptr; }
+  std::shared_ptr<RateLimiter> getRateLimiter() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <
@@ -477,15 +239,11 @@ class DefaultTransformer : public RateLimiterHolder<RateLimiterEnabled> {
       std::shared_ptr<RateLimiter> rateLimiter)
       : RateLimiterHolder<RateLimiterEnabled>(std::move(rateLimiter)),
         executor_(std::move(executor)),
-        transformValue_(std::move(transformValue)) {}
+        transformValue_(std::move(transformValue)) { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::Executor::KeepAlive<folly::SequencedExecutor> getExecutor() {
-    return executor_;
-  }
+  folly::Executor::KeepAlive<folly::SequencedExecutor> getExecutor() { __builtin_trap() /* STUB: not implemented */; }
 
-  auto transformValue(Try<InputValueType> inputValue) {
-    return transformValue_(std::move(inputValue));
-  }
+  auto transformValue(Try<InputValueType> inputValue) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   folly::Executor::KeepAlive<folly::SequencedExecutor> executor_;
@@ -521,11 +279,9 @@ class DefaultResumableTransformer
             std::move(executor),
             std::move(transformValue),
             std::move(rateLimiter)),
-        initializeTransform_(std::move(initializeTransform)) {}
+        initializeTransform_(std::move(initializeTransform)) { __builtin_trap() /* STUB: not implemented */; }
 
-  auto initializeTransform(InitializeArg initializeArg) {
-    return initializeTransform_(std::move(initializeArg));
-  }
+  auto initializeTransform(InitializeArg initializeArg) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   InitializeTransformFunc initializeTransform_;
@@ -541,34 +297,7 @@ Receiver<OutputValueType> transform(
     ReceiverType inputReceiver,
     folly::Executor::KeepAlive<folly::SequencedExecutor> executor,
     TransformValueFunc transformValue,
-    std::shared_ptr<RateLimiter> rateLimiter) {
-  if (rateLimiter != nullptr) {
-    using TransformerType = detail::DefaultTransformer<
-        InputValueType,
-        OutputValueType,
-        TransformValueFunc,
-        true /* RateLimiterEnabled */>;
-    return transform(
-        std::move(inputReceiver),
-        TransformerType(
-            std::move(executor),
-            std::move(transformValue),
-            std::move(rateLimiter)));
-
-  } else {
-    using TransformerType = detail::DefaultTransformer<
-        InputValueType,
-        OutputValueType,
-        TransformValueFunc,
-        false /* RateLimiterEnabled */>;
-    return transform(
-        std::move(inputReceiver),
-        TransformerType(
-            std::move(executor),
-            std::move(transformValue),
-            nullptr /* rateLimiter */));
-  }
-}
+    std::shared_ptr<RateLimiter> rateLimiter) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     typename ReceiverType,
@@ -576,15 +305,7 @@ template <
     typename InputValueType,
     typename OutputValueType>
 Receiver<OutputValueType> transform(
-    ReceiverType inputReceiver, TransformerType transformer) {
-  auto [outputReceiver, outputSender] = Channel<OutputValueType>::create();
-  using TProcessor = detail::
-      TransformProcessor<InputValueType, OutputValueType, TransformerType>;
-  auto* processor =
-      new TProcessor(std::move(outputSender), std::move(transformer));
-  processor->startTransform(std::move(inputReceiver));
-  return std::move(outputReceiver);
-}
+    ReceiverType inputReceiver, TransformerType transformer) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     typename InitializeArg,
@@ -598,39 +319,7 @@ Receiver<OutputValueType> resumableTransform(
     InitializeArg initializeArg,
     InitializeTransformFunc initializeTransform,
     TransformValueFunc transformValue,
-    std::shared_ptr<RateLimiter> rateLimiter) {
-  if (rateLimiter != nullptr) {
-    using TransformerType = detail::DefaultResumableTransformer<
-        InitializeArg,
-        InputValueType,
-        OutputValueType,
-        InitializeTransformFunc,
-        TransformValueFunc,
-        true /* RateLimiterEnabled */>;
-    return resumableTransform(
-        std::move(initializeArg),
-        TransformerType(
-            std::move(executor),
-            std::move(initializeTransform),
-            std::move(transformValue),
-            std::move(rateLimiter)));
-  } else {
-    using TransformerType = detail::DefaultResumableTransformer<
-        InitializeArg,
-        InputValueType,
-        OutputValueType,
-        InitializeTransformFunc,
-        TransformValueFunc,
-        false /* RateLimiterEnabled */>;
-    return resumableTransform(
-        std::move(initializeArg),
-        TransformerType(
-            std::move(executor),
-            std::move(initializeTransform),
-            std::move(transformValue),
-            nullptr /* rateLimiter */));
-  }
-}
+    std::shared_ptr<RateLimiter> rateLimiter) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     typename InitializeArg,
@@ -639,18 +328,7 @@ template <
     typename InputValueType,
     typename OutputValueType>
 Receiver<OutputValueType> resumableTransform(
-    InitializeArg initializeArg, TransformerType transformer) {
-  auto [outputReceiver, outputSender] = Channel<OutputValueType>::create();
-  using TProcessor = detail::ResumableTransformProcessor<
-      InitializeArg,
-      InputValueType,
-      OutputValueType,
-      TransformerType>;
-  auto* processor =
-      new TProcessor(std::move(outputSender), std::move(transformer));
-  processor->initialize(std::move(initializeArg));
-  return std::move(outputReceiver);
-}
+    InitializeArg initializeArg, TransformerType transformer) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace channels
 } // namespace folly

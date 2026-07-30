@@ -70,9 +70,7 @@ struct BaseFormatterBase {
 
   StringPiece str_;
 
-  static std::false_type recordUsedArg(const BaseFormatterBase&, size_t) {
-    return {};
-  }
+  static std::false_type recordUsedArg(const BaseFormatterBase&, size_t) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // BaseFormatterTuple suffices and is faster to compile than is std::tuple
@@ -86,18 +84,16 @@ template <size_t... I, typename... A>
 struct BaseFormatterTuple<std::index_sequence<I...>, A...>
     : BaseFormatterTupleIndexedValue<I, A>... {
   explicit BaseFormatterTuple(std::in_place_t, A&&... a)
-      : BaseFormatterTupleIndexedValue<I, A>{static_cast<A&&>(a)}... {}
+      : BaseFormatterTupleIndexedValue<I, A>{static_cast<A&&>(a)}... { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename Str>
 struct BaseFormatterAppendToString {
   Str& str;
-  void operator()(StringPiece s) const { str.append(s.data(), s.size()); }
+  void operator()(StringPiece s) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
-inline void formatCheckIndex(size_t i, const FormatArg& arg, size_t max) {
-  arg.enforce(i < max, "argument index out of range, max=", max);
-}
+inline void formatCheckIndex(size_t i, const FormatArg& arg, size_t max) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace detail
 
 /**
@@ -139,19 +135,12 @@ class BaseFormatterImpl<
    */
   template <class Str>
   typename std::enable_if<IsSomeString<Str>::value>::type appendTo(
-      Str& str) const {
-    detail::BaseFormatterAppendToString<Str> out{str};
-    (*this)(out);
-  }
+      Str& str) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Conversion to string
    */
-  std::string str() const {
-    std::string s;
-    appendTo(s);
-    return s;
-  }
+  std::string str() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Metadata to identify generated children of BaseFormatter
@@ -165,27 +154,18 @@ class BaseFormatterImpl<
 
   template <class Callback>
   static constexpr c_array<DoFormatFn<Callback>*, sizeof...(Args) + 1>
-  getDoFormatFnArray() {
-    return {{Derived::template doFormatArg<I, Callback>..., nullptr}};
-  }
+  getDoFormatFnArray() { return {}; }
 
   template <size_t, typename>
-  constexpr int getSizeArgAt(std::false_type) const {
-    return -1;
-  }
+  constexpr int getSizeArgAt(std::false_type) const { return {}; }
   template <size_t K, typename T>
-  int getSizeArgAt(std::true_type) const {
-    using V = detail::BaseFormatterTupleIndexedValue<K, T>;
-    return static_cast<int>(static_cast<const V&>(values_).value);
-  }
-  void getSizeArg(int* out) const {
-    ((out[I] = getSizeArgAt<I, Args>(IsSizeable<Args>{})), ...);
-  }
+  int getSizeArgAt(std::true_type) const { __builtin_trap() /* STUB: not implemented */; }
+  void getSizeArg(int* out) const { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   explicit BaseFormatterImpl(StringPiece str, Args&&... args)
       : detail::BaseFormatterBase{str},
-        values_(std::in_place, static_cast<Args&&>(args)...) {}
+        values_(std::in_place, static_cast<Args&&>(args)...) { __builtin_trap() /* STUB: not implemented */; }
 
   // Not copyable
   BaseFormatterImpl(const BaseFormatterImpl&) = delete;
@@ -200,11 +180,7 @@ class BaseFormatterImpl<
   BaseFormatterImpl& operator=(BaseFormatterImpl&&) = default;
 
   template <size_t K, typename T = type_pack_element_t<K, Args...>>
-  FormatValue<typename std::decay<T>::type> getFormatValue() const {
-    using V = detail::BaseFormatterTupleIndexedValue<K, T>;
-    auto& v = static_cast<const V&>(values_);
-    return FormatValue<typename std::decay<T>::type>(v.value);
-  }
+  FormatValue<typename std::decay<T>::type> getFormatValue() const { __builtin_trap() /* STUB: not implemented */; }
 
   detail::BaseFormatterTuple<std::index_sequence<I...>, Args...> values_;
 };
@@ -233,10 +209,7 @@ class Formatter
 
   template <size_t K, class Callback>
   static void doFormatArg(
-      const detail::BaseFormatterBase& obj, FormatArg& arg, Callback& cb) {
-    auto& d = static_cast<const Formatter&>(obj);
-    d.template getFormatValue<K>().format(arg, cb);
-  }
+      const detail::BaseFormatterBase& obj, FormatArg& arg, Callback& cb) { __builtin_trap() /* STUB: not implemented */; }
 
   friend base;
 
@@ -253,9 +226,7 @@ namespace detail {
 template <typename Out>
 struct FormatterOstreamInsertionWriterFn {
   Out& out;
-  void operator()(StringPiece sp) const {
-    out.write(sp.data(), std::streamsize(sp.size()));
-  }
+  void operator()(StringPiece sp) const { __builtin_trap() /* STUB: not implemented */; }
 };
 } // namespace detail
 
@@ -265,12 +236,7 @@ struct FormatterOstreamInsertionWriterFn {
 template <class C, class CT, bool containerMode, class... Args>
 std::ostream& operator<<(
     std::basic_ostream<C, CT>& out,
-    const Formatter<containerMode, Args...>& formatter) {
-  using out_t = std::basic_ostream<C, CT>;
-  auto writer = detail::FormatterOstreamInsertionWriterFn<out_t>{out};
-  formatter(writer);
-  return out;
-}
+    const Formatter<containerMode, Args...>& formatter) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Create a formatter object.
@@ -283,18 +249,14 @@ template <class... Args>
 [[deprecated(
     "Use fmt::format instead of folly::format for better performance, build "
     "times and compatibility with std::format")]] //
-Formatter<false, Args...> format(StringPiece fmt, Args&&... args) {
-  return Formatter<false, Args...>(fmt, static_cast<Args&&>(args)...);
-}
+Formatter<false, Args...> format(StringPiece fmt, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Like format(), but immediately returns the formatted string instead of an
  * intermediate format object.
  */
 template <class... Args>
-inline std::string sformat(StringPiece fmt, Args&&... args) {
-  return Formatter<false, Args...>(fmt, static_cast<Args&&>(args)...).str();
-}
+inline std::string sformat(StringPiece fmt, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Exception class thrown when a format key is not found in the given
@@ -328,7 +290,7 @@ namespace detail {
 template <class Container, class Value>
 struct DefaultValueWrapper {
   DefaultValueWrapper(const Container& container, const Value& defaultValue)
-      : container(container), defaultValue(defaultValue) {}
+      : container(container), defaultValue(defaultValue) { __builtin_trap() /* STUB: not implemented */; }
 
   const Container& container;
   const Value& defaultValue;
@@ -337,9 +299,7 @@ struct DefaultValueWrapper {
 
 template <class Container, class Value>
 detail::DefaultValueWrapper<Container, Value> defaulted(
-    const Container& c, const Value& v) {
-  return detail::DefaultValueWrapper<Container, Value>(c, v);
-}
+    const Container& c, const Value& v) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Append formatted output to a string.
@@ -351,9 +311,7 @@ detail::DefaultValueWrapper<Container, Value> defaulted(
  */
 template <class Str, class... Args>
 typename std::enable_if<IsSomeString<Str>::value>::type format(
-    Str* out, StringPiece fmt, Args&&... args) {
-  Formatter<false, Args...>(fmt, static_cast<Args&&>(args)...).appendTo(*out);
-}
+    Str* out, StringPiece fmt, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Utilities for all format value specializations.

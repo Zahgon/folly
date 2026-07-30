@@ -60,11 +60,7 @@ AtomicHashArray<
       numEntries_(0, cacheSize),
       numPendingEntries_(0, cacheSize),
       isFull_(0),
-      numErases_(0) {
-  if (capacity == 0) {
-    throw_exception<std::invalid_argument>("capacity");
-  }
-}
+      numErases_(0) { __builtin_trap() /* STUB: not implemented */; }
 
 /*
  * findInternal --
@@ -97,30 +93,7 @@ AtomicHashArray<
     EqualFcn,
     Allocator,
     ProbeFcn,
-    KeyConvertFcn>::findInternal(const LookupKeyT key_in) {
-  checkLegalKeyIfKey<LookupKeyT>(key_in);
-
-  for (size_t idx = keyToAnchorIdx<LookupKeyT, LookupHashFcn>(key_in),
-              numProbes = 0;
-       ;
-       idx = ProbeFcn()(idx, numProbes, capacity_)) {
-    const KeyT key = acquireLoadKey(cells_[idx]);
-    if (FOLLY_LIKELY(LookupEqualFcn()(key, key_in))) {
-      return SimpleRetT(idx, true);
-    }
-    if (FOLLY_UNLIKELY(key == kEmptyKey_)) {
-      // if we hit an empty element, this key does not exist
-      return SimpleRetT(capacity_, false);
-    }
-    // NOTE: the way we count numProbes must be same in find(), insert(),
-    // and erase(). Otherwise it may break probing.
-    ++numProbes;
-    if (FOLLY_UNLIKELY(numProbes >= capacity_)) {
-      // probed every cell...fail
-      return SimpleRetT(capacity_, false);
-    }
-  }
-}
+    KeyConvertFcn>::findInternal(const LookupKeyT key_in) { __builtin_trap() /* STUB: not implemented */; }
 
 /*
  * insertInternal --
@@ -161,118 +134,7 @@ AtomicHashArray<
     EqualFcn,
     Allocator,
     ProbeFcn,
-    KeyConvertFcn>::insertInternal(LookupKeyT key_in, ArgTs&&... vCtorArgs) {
-  const short NO_NEW_INSERTS = 1;
-  const short NO_PENDING_INSERTS = 2;
-  checkLegalKeyIfKey<LookupKeyT>(key_in);
-
-  size_t idx = keyToAnchorIdx<LookupKeyT, LookupHashFcn>(key_in);
-  size_t numProbes = 0;
-  for (;;) {
-    DCHECK_LT(idx, capacity_);
-    value_type* cell = &cells_[idx];
-    if (relaxedLoadKey(*cell) == kEmptyKey_) {
-      // NOTE: isFull_ is set based on numEntries_.readFast(), so it's
-      // possible to insert more than maxEntries_ entries. However, it's not
-      // possible to insert past capacity_.
-      ++numPendingEntries_;
-      if (isFull_.load(std::memory_order_acquire)) {
-        --numPendingEntries_;
-
-        // Before deciding whether this insert succeeded, this thread needs to
-        // wait until no other thread can add a new entry.
-
-        // Correctness assumes isFull_ is true at this point. If
-        // another thread now does ++numPendingEntries_, we expect it
-        // to pass the isFull_.load() test above. (It shouldn't insert
-        // a new entry.)
-        detail::atomic_hash_spin_wait([&] {
-          return (isFull_.load(std::memory_order_acquire) !=
-                  NO_PENDING_INSERTS) &&
-              (numPendingEntries_.readFull() != 0);
-        });
-        isFull_.store(NO_PENDING_INSERTS, std::memory_order_release);
-
-        if (relaxedLoadKey(*cell) == kEmptyKey_) {
-          // Don't insert past max load factor
-          return SimpleRetT(capacity_, false);
-        }
-      } else {
-        // An unallocated cell. Try once to lock it. If we succeed, insert here.
-        // If we fail, fall through to comparison below; maybe the insert that
-        // just beat us was for this very key....
-        if (tryLockCell(cell)) {
-          KeyT key_new;
-          // Write the value - done before unlocking
-          try {
-            key_new = LookupKeyToKeyFcn()(key_in);
-            typedef
-                typename std::remove_const<LookupKeyT>::type LookupKeyTNoConst;
-            constexpr bool kAlreadyChecked =
-                std::is_same<KeyT, LookupKeyTNoConst>::value;
-            if (!kAlreadyChecked) {
-              checkLegalKeyIfKey(key_new);
-            }
-            DCHECK(relaxedLoadKey(*cell) == kLockedKey_);
-            // A const mapped_type is only constant once constructed, so cast
-            // away any const for the placement new here.
-            using mapped = typename std::remove_const<mapped_type>::type;
-            new (const_cast<mapped*>(&cell->second))
-                ValueT(std::forward<ArgTs>(vCtorArgs)...);
-            unlockCell(cell, key_new); // Sets the new key
-          } catch (...) {
-            // Transition back to empty key---requires handling
-            // locked->empty below.
-            unlockCell(cell, kEmptyKey_);
-            --numPendingEntries_;
-            throw;
-          }
-          // An erase() can race here and delete right after our insertion
-          // Direct comparison rather than EqualFcn ok here
-          // (we just inserted it)
-          DCHECK(
-              relaxedLoadKey(*cell) == key_new ||
-              relaxedLoadKey(*cell) == kErasedKey_);
-          --numPendingEntries_;
-          ++numEntries_; // This is a thread cached atomic increment :)
-          if (numEntries_.readFast() >= maxEntries_) {
-            isFull_.store(NO_NEW_INSERTS, std::memory_order_relaxed);
-          }
-          return SimpleRetT(idx, true);
-        }
-        --numPendingEntries_;
-      }
-    }
-    DCHECK(relaxedLoadKey(*cell) != kEmptyKey_);
-    if (kLockedKey_ == acquireLoadKey(*cell)) {
-      detail::atomic_hash_spin_wait([&] {
-        return kLockedKey_ == acquireLoadKey(*cell);
-      });
-    }
-
-    const KeyT thisKey = acquireLoadKey(*cell);
-    if (LookupEqualFcn()(thisKey, key_in)) {
-      // Found an existing entry for our key, but we don't overwrite the
-      // previous value.
-      return SimpleRetT(idx, false);
-    } else if (thisKey == kEmptyKey_ || thisKey == kLockedKey_) {
-      // We need to try again (i.e., don't increment numProbes or
-      // advance idx): this case can happen if the constructor for
-      // ValueT threw for this very cell (the rethrow block above).
-      continue;
-    }
-
-    // NOTE: the way we count numProbes must be same in find(),
-    // insert(), and erase(). Otherwise it may break probing.
-    ++numProbes;
-    if (FOLLY_UNLIKELY(numProbes >= capacity_)) {
-      // probed every cell...fail
-      return SimpleRetT(capacity_, false);
-    }
-
-    idx = ProbeFcn()(idx, numProbes, capacity_);
-  }
-}
+    KeyConvertFcn>::insertInternal(LookupKeyT key_in, ArgTs&&... vCtorArgs) { __builtin_trap() /* STUB: not implemented */; }
 
 /*
  * erase --
@@ -299,49 +161,7 @@ size_t AtomicHashArray<
     EqualFcn,
     Allocator,
     ProbeFcn,
-    KeyConvertFcn>::erase(KeyT key_in) {
-  CHECK_NE(key_in, kEmptyKey_);
-  CHECK_NE(key_in, kLockedKey_);
-  CHECK_NE(key_in, kErasedKey_);
-
-  for (size_t idx = keyToAnchorIdx(key_in), numProbes = 0;;
-       idx = ProbeFcn()(idx, numProbes, capacity_)) {
-    DCHECK_LT(idx, capacity_);
-    value_type* cell = &cells_[idx];
-    KeyT currentKey = acquireLoadKey(*cell);
-    if (currentKey == kEmptyKey_ || currentKey == kLockedKey_) {
-      // If we hit an empty (or locked) element, this key does not exist. This
-      // is similar to how it's handled in find().
-      return 0;
-    }
-    if (EqualFcn()(currentKey, key_in)) {
-      // Found an existing entry for our key, attempt to mark it erased.
-      // Some other thread may have erased our key, but this is ok.
-      KeyT expect = currentKey;
-      if (cellKeyPtr(*cell)->compare_exchange_strong(expect, kErasedKey_)) {
-        numErases_.fetch_add(1, std::memory_order_relaxed);
-
-        // Even if there's a value in the cell, we won't delete (or even
-        // default construct) it because some other thread may be accessing it.
-        // Locking it meanwhile won't work either since another thread may be
-        // holding a pointer to it.
-
-        // We found the key and successfully erased it.
-        return 1;
-      }
-      // If another thread succeeds in erasing our key, we'll stop our search.
-      return 0;
-    }
-
-    // NOTE: the way we count numProbes must be same in find(), insert(),
-    // and erase(). Otherwise it may break probing.
-    ++numProbes;
-    if (FOLLY_UNLIKELY(numProbes >= capacity_)) {
-      // probed every cell...fail
-      return 0;
-    }
-  }
-}
+    KeyConvertFcn>::erase(KeyT key_in) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class KeyT,
@@ -366,47 +186,7 @@ AtomicHashArray<
     EqualFcn,
     Allocator,
     ProbeFcn,
-    KeyConvertFcn>::create(size_t maxSize, const Config& c) {
-  CHECK_LE(c.maxLoadFactor, 1.0);
-  CHECK_GT(c.maxLoadFactor, 0.0);
-  CHECK_NE(c.emptyKey, c.lockedKey);
-  size_t capacity = size_t(maxSize / c.maxLoadFactor);
-  size_t sz = sizeof(AtomicHashArray) + sizeof(value_type) * capacity;
-
-  auto const mem = Allocator().allocate(sz);
-  try {
-    new (mem) AtomicHashArray(
-        capacity,
-        c.emptyKey,
-        c.lockedKey,
-        c.erasedKey,
-        c.maxLoadFactor,
-        c.entryCountThreadCacheSize);
-  } catch (...) {
-    Allocator().deallocate(mem, sz);
-    throw;
-  }
-
-  SmartPtr map(static_cast<AtomicHashArray*>((void*)mem));
-
-  /*
-   * Mark all cells as empty.
-   *
-   * Note: we're bending the rules a little here accessing the key
-   * element in our cells even though the cell object has not been
-   * constructed, and casting them to atomic objects (see cellKeyPtr).
-   * (Also, in fact we never actually invoke the value_type
-   * constructor.)  This is in order to avoid needing to default
-   * construct a bunch of value_type when we first start up: if you
-   * have an expensive default constructor for the value type this can
-   * noticeably speed construction time for an AHA.
-   */
-  FOR_EACH_RANGE (i, 0, map->capacity_) {
-    cellKeyPtr(map->cells_[i])
-        ->store(map->kEmptyKey_, std::memory_order_relaxed);
-  }
-  return map;
-}
+    KeyConvertFcn>::create(size_t maxSize, const Config& c) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class KeyT,
@@ -423,20 +203,7 @@ void AtomicHashArray<
     EqualFcn,
     Allocator,
     ProbeFcn,
-    KeyConvertFcn>::destroy(AtomicHashArray* p) {
-  assert(p);
-
-  size_t sz = sizeof(AtomicHashArray) + sizeof(value_type) * p->capacity_;
-
-  FOR_EACH_RANGE (i, 0, p->capacity_) {
-    if (p->cells_[i].first != p->kEmptyKey_) {
-      p->cells_[i].~value_type();
-    }
-  }
-  p->~AtomicHashArray();
-
-  Allocator().deallocate((char*)p, sz);
-}
+    KeyConvertFcn>::destroy(AtomicHashArray* p) { __builtin_trap() /* STUB: not implemented */; }
 
 // clear -- clears all keys and values in the map and resets all counters
 template <
@@ -454,19 +221,7 @@ void AtomicHashArray<
     EqualFcn,
     Allocator,
     ProbeFcn,
-    KeyConvertFcn>::clear() {
-  FOR_EACH_RANGE (i, 0, capacity_) {
-    if (cells_[i].first != kEmptyKey_) {
-      cells_[i].~value_type();
-      *const_cast<KeyT*>(&cells_[i].first) = kEmptyKey_;
-    }
-    CHECK(cells_[i].first == kEmptyKey_);
-  }
-  numEntries_.set(0);
-  numPendingEntries_.set(0);
-  isFull_.store(0, std::memory_order_relaxed);
-  numErases_.store(0, std::memory_order_relaxed);
-}
+    KeyConvertFcn>::clear() { __builtin_trap() /* STUB: not implemented */; }
 
 // Iterator implementation
 
@@ -491,7 +246,7 @@ struct AtomicHashArray<
           aha_iterator<ContT, IterVal>,
           IterVal,
           std::forward_iterator_tag> {
-  explicit aha_iterator() : aha_(nullptr) {}
+  explicit aha_iterator() : aha_(nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
   // Conversion ctor for interoperability between const_iterator and
   // iterator.  The enable_if<> magic keeps us well-behaved for
@@ -501,43 +256,30 @@ struct AtomicHashArray<
       const aha_iterator<OtherContT, OtherVal>& o,
       typename std::enable_if<
           std::is_convertible<OtherVal*, IterVal*>::value>::type* = nullptr)
-      : aha_(o.aha_), offset_(o.offset_) {}
+      : aha_(o.aha_), offset_(o.offset_) { __builtin_trap() /* STUB: not implemented */; }
 
   explicit aha_iterator(ContT* array, size_t offset)
-      : aha_(array), offset_(offset) {}
+      : aha_(array), offset_(offset) { __builtin_trap() /* STUB: not implemented */; }
 
   // Returns unique index that can be used with findAt().
   // WARNING: The following function will fail silently for hashtable
   // with capacity > 2^32
-  uint32_t getIndex() const { return offset_; }
+  uint32_t getIndex() const { __builtin_trap() /* STUB: not implemented */; }
 
-  void advancePastEmpty() {
-    while (offset_ < aha_->capacity_ && !isValid()) {
-      ++offset_;
-    }
-  }
+  void advancePastEmpty() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   friend class AtomicHashArray;
   friend class detail::
       IteratorFacade<aha_iterator, IterVal, std::forward_iterator_tag>;
 
-  void increment() {
-    ++offset_;
-    advancePastEmpty();
-  }
+  void increment() { __builtin_trap() /* STUB: not implemented */; }
 
-  bool equal(const aha_iterator& o) const {
-    return aha_ == o.aha_ && offset_ == o.offset_;
-  }
+  bool equal(const aha_iterator& o) const { __builtin_trap() /* STUB: not implemented */; }
 
-  IterVal& dereference() const { return aha_->cells_[offset_]; }
+  IterVal& dereference() const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool isValid() const {
-    KeyT key = acquireLoadKey(aha_->cells_[offset_]);
-    return key != aha_->kEmptyKey_ && key != aha_->kLockedKey_ &&
-        key != aha_->kErasedKey_;
-  }
+  bool isValid() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   ContT* aha_;

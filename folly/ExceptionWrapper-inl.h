@@ -61,14 +61,14 @@ struct exception_wrapper::with_exception_from_ex_ {
 };
 
 inline exception_wrapper::exception_wrapper(exception_wrapper&& that) noexcept
-    : ptr_{detail::extract_exception_ptr(std::move(that.ptr_))} {}
+    : ptr_{detail::extract_exception_ptr(std::move(that.ptr_))} { __builtin_trap() /* STUB: not implemented */; }
 
 inline exception_wrapper::exception_wrapper(
     std::exception_ptr const& ptr) noexcept
-    : ptr_{ptr} {}
+    : ptr_{ptr} { __builtin_trap() /* STUB: not implemented */; }
 
 inline exception_wrapper::exception_wrapper(std::exception_ptr&& ptr) noexcept
-    : ptr_{detail::extract_exception_ptr(std::move(ptr))} {}
+    : ptr_{detail::extract_exception_ptr(std::move(ptr))} { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class Ex,
@@ -78,14 +78,14 @@ template <
             exception_wrapper::IsStdException<Ex_>,
             exception_wrapper::IsRegularExceptionType<Ex_>>::value)>
 inline exception_wrapper::exception_wrapper(Ex&& ex)
-    : ptr_{make_exception_ptr_with(std::in_place, std::forward<Ex>(ex))} {}
+    : ptr_{make_exception_ptr_with(std::in_place, std::forward<Ex>(ex))} { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class Ex,
     class Ex_,
     FOLLY_REQUIRES_DEF(exception_wrapper::IsRegularExceptionType<Ex_>::value)>
 inline exception_wrapper::exception_wrapper(std::in_place_t, Ex&& ex)
-    : ptr_{make_exception_ptr_with(std::in_place, std::forward<Ex>(ex))} {}
+    : ptr_{make_exception_ptr_with(std::in_place, std::forward<Ex>(ex))} { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class Ex,
@@ -94,168 +94,76 @@ template <
 inline exception_wrapper::exception_wrapper(
     std::in_place_type_t<Ex>, As&&... as)
     : ptr_{make_exception_ptr_with(
-          std::in_place_type<Ex>, std::forward<As>(as)...)} {}
+          std::in_place_type<Ex>, std::forward<As>(as)...)} { __builtin_trap() /* STUB: not implemented */; }
 
 inline exception_wrapper& exception_wrapper::operator=(
-    exception_wrapper&& that) noexcept {
-  // assume relocatability on all platforms
-  constexpr auto sz = sizeof(std::exception_ptr);
-  std::exception_ptr tmp;
-  std::memcpy(static_cast<void*>(&tmp), &ptr_, sz);
-  std::memcpy(static_cast<void*>(&ptr_), &that.ptr_, sz);
-  std::memset(static_cast<void*>(&that.ptr_), 0, sz);
-  return *this;
-}
+    exception_wrapper&& that) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline void exception_wrapper::swap(exception_wrapper& that) noexcept {
-  // assume relocatability on all platforms
-  constexpr auto sz = sizeof(std::exception_ptr);
-  aligned_storage_for_t<std::exception_ptr> storage;
-  std::memcpy(&storage, &ptr_, sz);
-  std::memcpy(static_cast<void*>(&ptr_), &that.ptr_, sz);
-  std::memcpy(static_cast<void*>(&that.ptr_), &storage, sz);
-}
+inline void exception_wrapper::swap(exception_wrapper& that) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline exception_wrapper::operator bool() const noexcept {
-  return !!ptr_;
-}
+inline exception_wrapper::operator bool() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline bool exception_wrapper::operator!() const noexcept {
-  return !ptr_;
-}
+inline bool exception_wrapper::operator!() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline void exception_wrapper::reset() {
-  ptr_ = {};
-}
+inline void exception_wrapper::reset() { __builtin_trap() /* STUB: not implemented */; }
 
-inline bool exception_wrapper::has_exception_ptr() const noexcept {
-  return !!ptr_;
-}
+inline bool exception_wrapper::has_exception_ptr() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 inline std::exception* exception_wrapper::get_mutable_exception()
-    const noexcept {
-  return exception_ptr_get_object<std::exception>(ptr_);
-}
-inline std::exception const* exception_wrapper::get_exception() const noexcept {
-  return exception_ptr_get_object<std::exception>(ptr_);
-}
+    const noexcept { __builtin_trap() /* STUB: not implemented */; }
+inline std::exception const* exception_wrapper::get_exception() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Ex>
-inline Ex* exception_wrapper::get_mutable_exception() const noexcept {
-  return exception_ptr_get_object_hint<Ex>(ptr_);
-}
+inline Ex* exception_wrapper::get_mutable_exception() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Ex>
-inline Ex const* exception_wrapper::get_exception() const noexcept {
-  return exception_ptr_get_object_hint<Ex>(ptr_);
-}
+inline Ex const* exception_wrapper::get_exception() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 inline std::exception_ptr exception_wrapper::to_exception_ptr()
-    const& noexcept {
-  return ptr_;
-}
+    const& noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline std::exception_ptr& exception_wrapper::exception_ptr() & noexcept {
-  return ptr_;
-}
+inline std::exception_ptr& exception_wrapper::exception_ptr() & noexcept { __builtin_trap() /* STUB: not implemented */; }
 inline std::exception_ptr const& exception_wrapper::exception_ptr()
-    const& noexcept {
-  return ptr_;
-}
-inline std::exception_ptr&& exception_wrapper::exception_ptr() && noexcept {
-  return std::move(ptr_);
-}
+    const& noexcept { __builtin_trap() /* STUB: not implemented */; }
+inline std::exception_ptr&& exception_wrapper::exception_ptr() && noexcept { __builtin_trap() /* STUB: not implemented */; }
 inline std::exception_ptr const&& exception_wrapper::exception_ptr()
-    const&& noexcept {
-  return std::move(ptr_);
-}
+    const&& noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline std::type_info const* exception_wrapper::type() const noexcept {
-  return exception_ptr_get_type(ptr_);
-}
+inline std::type_info const* exception_wrapper::type() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline folly::fbstring exception_wrapper::what() const {
-  if (auto e = get_exception()) {
-    return class_name() + ": " + e->what();
-  }
-  return class_name();
-}
+inline folly::fbstring exception_wrapper::what() const { __builtin_trap() /* STUB: not implemented */; }
 
-inline folly::fbstring exception_wrapper::class_name() const {
-  auto const* const ti = type();
-  return !*this ? "" : !ti ? "<unknown>" : folly::demangle(*ti);
-}
+inline folly::fbstring exception_wrapper::class_name() const { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Ex>
-inline bool exception_wrapper::is_compatible_with() const noexcept {
-  return exception_ptr_get_object<Ex>(ptr_);
-}
+inline bool exception_wrapper::is_compatible_with() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-[[noreturn]] inline void exception_wrapper::throw_exception() const {
-  ptr_ ? std::rethrow_exception(ptr_) : onNoExceptionError(__func__);
-}
+[[noreturn]] inline void exception_wrapper::throw_exception() const { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Ex>
-[[noreturn]] inline void exception_wrapper::throw_with_nested(Ex&& ex) const {
-  try {
-    throw_exception();
-  } catch (...) {
-    std::throw_with_nested(std::forward<Ex>(ex));
-  }
-}
+[[noreturn]] inline void exception_wrapper::throw_with_nested(Ex&& ex) const { __builtin_trap() /* STUB: not implemented */; }
 
 template <class This, class Fn>
-inline bool exception_wrapper::with_exception_(This&, Fn fn_, tag_t<void>) {
-  return void(fn_()), true;
-}
+inline bool exception_wrapper::with_exception_(This&, Fn fn_, tag_t<void>) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class This, class Fn, typename Ex>
-inline bool exception_wrapper::with_exception_(This& this_, Fn fn_, tag_t<Ex>) {
-  if constexpr (std::is_const_v<Ex>) {
-    auto ptr = this_.template get_exception<remove_cvref_t<Ex>>();
-    return ptr && (void(fn_(static_cast<Ex&>(*ptr))), true);
-  } else {
-    auto ptr = this_.template get_mutable_exception<remove_cvref_t<Ex>>();
-    return ptr && (void(fn_(static_cast<Ex&>(*ptr))), true);
-  }
-}
+inline bool exception_wrapper::with_exception_(This& this_, Fn fn_, tag_t<Ex>) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Ex, class This, class Fn>
-inline bool exception_wrapper::with_exception_(This& this_, Fn fn_) {
-  using from_fn = with_exception_from_fn_;
-  using from_ex = with_exception_from_ex_;
-  using from = conditional_t<std::is_void<Ex>::value, from_fn, from_ex>;
-  using type = typename from::template apply<Ex, Fn>;
-  return with_exception_(this_, std::move(fn_), tag<type>);
-}
+inline bool exception_wrapper::with_exception_(This& this_, Fn fn_) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class This, class... CatchFns>
 inline void exception_wrapper::handle_(
-    This& this_, char const* name, CatchFns&... fns) {
-  if (!this_) {
-    onNoExceptionError(name);
-  }
-  if (!(with_exception_<void>(this_, fns) || ...)) {
-    this_.throw_exception();
-  }
-}
+    This& this_, char const* name, CatchFns&... fns) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Ex, class Fn>
-inline bool exception_wrapper::with_exception(Fn fn) {
-  return with_exception_<Ex>(*this, std::move(fn));
-}
+inline bool exception_wrapper::with_exception(Fn fn) { __builtin_trap() /* STUB: not implemented */; }
 template <class Ex, class Fn>
-inline bool exception_wrapper::with_exception(Fn fn) const {
-  return with_exception_<Ex const>(*this, std::move(fn));
-}
+inline bool exception_wrapper::with_exception(Fn fn) const { __builtin_trap() /* STUB: not implemented */; }
 
 template <class... CatchFns>
-inline void exception_wrapper::handle(CatchFns... fns) {
-  handle_(*this, __func__, fns...);
-}
+inline void exception_wrapper::handle(CatchFns... fns) { __builtin_trap() /* STUB: not implemented */; }
 template <class... CatchFns>
-inline void exception_wrapper::handle(CatchFns... fns) const {
-  handle_(*this, __func__, fns...);
-}
+inline void exception_wrapper::handle(CatchFns... fns) const { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

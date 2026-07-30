@@ -39,35 +39,19 @@ namespace detail {
 template <typename RefCount = DefaultRefCount>
 class ReadMostlySharedPtrCore {
  public:
-  std::shared_ptr<const void> getShared() { return ptr_; }
+  std::shared_ptr<const void> getShared() { __builtin_trap() /* STUB: not implemented */; }
 
-  bool incref() { return ++count_ > 0; }
+  bool incref() { __builtin_trap() /* STUB: not implemented */; }
 
-  void decref() {
-    if (--count_ == 0) {
-      ptr_.reset();
+  void decref() { __builtin_trap() /* STUB: not implemented */; }
 
-      decrefWeak();
-    }
-  }
+  void increfWeak() { __builtin_trap() /* STUB: not implemented */; }
 
-  void increfWeak() {
-    auto value = ++weakCount_;
-    DCHECK_GT(value, 0);
-  }
+  void decrefWeak() { __builtin_trap() /* STUB: not implemented */; }
 
-  void decrefWeak() {
-    if (--weakCount_ == 0) {
-      delete this;
-    }
-  }
+  size_t useCount() const { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t useCount() const { return *count_; }
-
-  ~ReadMostlySharedPtrCore() noexcept {
-    assert(*count_ == 0);
-    assert(*weakCount_ == 0);
-  }
+  ~ReadMostlySharedPtrCore() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   template <typename T, typename RefCount2>
@@ -75,7 +59,7 @@ class ReadMostlySharedPtrCore {
   friend class ReadMostlyMainPtrDeleter<RefCount>;
 
   explicit ReadMostlySharedPtrCore(std::shared_ptr<const void> ptr)
-      : ptr_(std::move(ptr)) {}
+      : ptr_(std::move(ptr)) { __builtin_trap() /* STUB: not implemented */; }
 
   RefCount count_;
   RefCount weakCount_;
@@ -90,72 +74,40 @@ concept ptr_convertible = std::is_convertible_v<From*, To*>;
 template <typename T, typename RefCount = DefaultRefCount>
 class ReadMostlyMainPtr {
  public:
-  ReadMostlyMainPtr() {}
+  ReadMostlyMainPtr() { __builtin_trap() /* STUB: not implemented */; }
 
-  explicit ReadMostlyMainPtr(std::shared_ptr<T> ptr) { reset(std::move(ptr)); }
+  explicit ReadMostlyMainPtr(std::shared_ptr<T> ptr) { __builtin_trap() /* STUB: not implemented */; }
 
   ReadMostlyMainPtr(const ReadMostlyMainPtr&) = delete;
   ReadMostlyMainPtr& operator=(const ReadMostlyMainPtr&) = delete;
 
-  ReadMostlyMainPtr(ReadMostlyMainPtr&& other) noexcept {
-    *this = std::move(other);
-  }
+  ReadMostlyMainPtr(ReadMostlyMainPtr&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  ReadMostlyMainPtr& operator=(ReadMostlyMainPtr&& other) noexcept {
-    std::swap(impl_, other.impl_);
-    std::swap(ptrRaw_, other.ptrRaw_);
-    return *this;
-  }
+  ReadMostlyMainPtr& operator=(ReadMostlyMainPtr&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bool operator==(const ReadMostlyMainPtr<T, RefCount>& other) const {
-    return get() == other.get();
-  }
+  bool operator==(const ReadMostlyMainPtr<T, RefCount>& other) const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool operator==(T* other) const { return get() == other; }
+  bool operator==(T* other) const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool operator==(const ReadMostlySharedPtr<T, RefCount>& other) const {
-    return get() == other.get();
-  }
+  bool operator==(const ReadMostlySharedPtr<T, RefCount>& other) const { __builtin_trap() /* STUB: not implemented */; }
 
-  ~ReadMostlyMainPtr() noexcept { reset(); }
+  ~ReadMostlyMainPtr() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void reset() noexcept {
-    if (impl_) {
-      ptrRaw_ = nullptr;
-      impl_->count_.useGlobal();
-      impl_->weakCount_.useGlobal();
-      impl_->decref();
-      impl_ = nullptr;
-    }
-  }
+  void reset() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void reset(std::shared_ptr<T> ptr) {
-    reset();
-    if (ptr) {
-      ptrRaw_ = ptr.get();
-      impl_ = new detail::ReadMostlySharedPtrCore<RefCount>(std::move(ptr));
-    }
-  }
+  void reset(std::shared_ptr<T> ptr) { __builtin_trap() /* STUB: not implemented */; }
 
-  T* get() const { return ptrRaw_; }
+  T* get() const { __builtin_trap() /* STUB: not implemented */; }
 
-  std::shared_ptr<T> getStdShared() const {
-    if (impl_) {
-      return {impl_->getShared(), ptrRaw_};
-    } else {
-      return {};
-    }
-  }
+  std::shared_ptr<T> getStdShared() const { __builtin_trap() /* STUB: not implemented */; }
 
-  T& operator*() const { return *get(); }
+  T& operator*() const { __builtin_trap() /* STUB: not implemented */; }
 
-  T* operator->() const { return get(); }
+  T* operator->() const { __builtin_trap() /* STUB: not implemented */; }
 
-  ReadMostlySharedPtr<T, RefCount> getShared() const {
-    return ReadMostlySharedPtr<T, RefCount>(*this);
-  }
+  ReadMostlySharedPtr<T, RefCount> getShared() const { __builtin_trap() /* STUB: not implemented */; }
 
-  explicit operator bool() const { return impl_ != nullptr; }
+  explicit operator bool() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   template <typename U, typename RefCount2>
@@ -171,86 +123,53 @@ class ReadMostlyMainPtr {
 template <typename T, typename RefCount = DefaultRefCount>
 class ReadMostlyWeakPtr {
  public:
-  ReadMostlyWeakPtr() {}
+  ReadMostlyWeakPtr() { __builtin_trap() /* STUB: not implemented */; }
 
-  ReadMostlyWeakPtr(const ReadMostlyWeakPtr& other) { *this = other; }
+  ReadMostlyWeakPtr(const ReadMostlyWeakPtr& other) { __builtin_trap() /* STUB: not implemented */; }
 
-  ReadMostlyWeakPtr(ReadMostlyWeakPtr&& other) noexcept {
-    *this = std::move(other);
-  }
+  ReadMostlyWeakPtr(ReadMostlyWeakPtr&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename T2>
     requires detail::ptr_convertible<T2, T>
-  ReadMostlyWeakPtr(const ReadMostlyWeakPtr<T2, RefCount>& other) {
-    *this = other;
-  }
+  ReadMostlyWeakPtr(const ReadMostlyWeakPtr<T2, RefCount>& other) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename T2>
     requires detail::ptr_convertible<T2, T>
-  ReadMostlyWeakPtr(ReadMostlyWeakPtr<T2, RefCount>&& other) noexcept {
-    *this = std::move(other);
-  }
+  ReadMostlyWeakPtr(ReadMostlyWeakPtr<T2, RefCount>&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename T2>
     requires detail::ptr_convertible<T2, T>
-  explicit ReadMostlyWeakPtr(const ReadMostlyMainPtr<T2, RefCount>& other) {
-    *this = other;
-  }
+  explicit ReadMostlyWeakPtr(const ReadMostlyMainPtr<T2, RefCount>& other) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename T2>
     requires detail::ptr_convertible<T2, T>
-  explicit ReadMostlyWeakPtr(const ReadMostlySharedPtr<T2, RefCount>& other) {
-    *this = other;
-  }
+  explicit ReadMostlyWeakPtr(const ReadMostlySharedPtr<T2, RefCount>& other) { __builtin_trap() /* STUB: not implemented */; }
 
-  ReadMostlyWeakPtr& operator=(const ReadMostlyWeakPtr& other) {
-    reset(other.impl_, other.ptrRaw_);
-    return *this;
-  }
+  ReadMostlyWeakPtr& operator=(const ReadMostlyWeakPtr& other) { __builtin_trap() /* STUB: not implemented */; }
 
-  ReadMostlyWeakPtr& operator=(ReadMostlyWeakPtr&& other) noexcept {
-    std::swap(impl_, other.impl_);
-    std::swap(ptrRaw_, other.ptrRaw_);
-    return *this;
-  }
+  ReadMostlyWeakPtr& operator=(ReadMostlyWeakPtr&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename T2>
     requires detail::ptr_convertible<T2, T>
-  ReadMostlyWeakPtr& operator=(const ReadMostlyWeakPtr<T2, RefCount>& other) {
-    reset(other.impl_, other.ptrRaw_);
-    return *this;
-  }
+  ReadMostlyWeakPtr& operator=(const ReadMostlyWeakPtr<T2, RefCount>& other) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename T2>
     requires detail::ptr_convertible<T2, T>
   ReadMostlyWeakPtr& operator=(
-      ReadMostlyWeakPtr<T2, RefCount>&& other) noexcept {
-    reset();
-    impl_ = std::exchange(other.impl_, nullptr);
-    ptrRaw_ = std::exchange(other.ptrRaw_, nullptr);
-    return *this;
-  }
+      ReadMostlyWeakPtr<T2, RefCount>&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename T2>
     requires detail::ptr_convertible<T2, T>
-  ReadMostlyWeakPtr& operator=(const ReadMostlyMainPtr<T2, RefCount>& mainPtr) {
-    reset(mainPtr.impl_, mainPtr.ptrRaw_);
-    return *this;
-  }
+  ReadMostlyWeakPtr& operator=(const ReadMostlyMainPtr<T2, RefCount>& mainPtr) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename T2>
     requires detail::ptr_convertible<T2, T>
   ReadMostlyWeakPtr& operator=(
-      const ReadMostlySharedPtr<T2, RefCount>& mainPtr) {
-    reset(mainPtr.impl_, mainPtr.ptrRaw_);
-    return *this;
-  }
+      const ReadMostlySharedPtr<T2, RefCount>& mainPtr) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~ReadMostlyWeakPtr() noexcept { reset(nullptr, nullptr); }
+  ~ReadMostlyWeakPtr() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  ReadMostlySharedPtr<T, RefCount> lock() {
-    return ReadMostlySharedPtr<T, RefCount>(*this);
-  }
+  ReadMostlySharedPtr<T, RefCount> lock() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   template <typename U, typename RefCount2>
@@ -258,20 +177,7 @@ class ReadMostlyWeakPtr {
   template <typename U, typename RefCount2>
   friend class ReadMostlySharedPtr;
 
-  void reset(detail::ReadMostlySharedPtrCore<RefCount>* impl, T* ptrRaw) {
-    if (impl_ == impl) {
-      return;
-    }
-
-    if (impl_) {
-      impl_->decrefWeak();
-    }
-    impl_ = impl;
-    ptrRaw_ = ptrRaw;
-    if (impl_) {
-      impl_->increfWeak();
-    }
-  }
+  void reset(detail::ReadMostlySharedPtrCore<RefCount>* impl, T* ptrRaw) { __builtin_trap() /* STUB: not implemented */; }
 
   detail::ReadMostlySharedPtrCore<RefCount>* impl_{nullptr};
   T* ptrRaw_{nullptr};
@@ -280,115 +186,74 @@ class ReadMostlyWeakPtr {
 template <typename T, typename RefCount = DefaultRefCount>
 class ReadMostlySharedPtr {
  public:
-  ReadMostlySharedPtr() {}
+  ReadMostlySharedPtr() { __builtin_trap() /* STUB: not implemented */; }
 
-  ReadMostlySharedPtr(const ReadMostlySharedPtr& other) { *this = other; }
+  ReadMostlySharedPtr(const ReadMostlySharedPtr& other) { __builtin_trap() /* STUB: not implemented */; }
 
-  ReadMostlySharedPtr(ReadMostlySharedPtr&& other) noexcept {
-    *this = std::move(other);
-  }
+  ReadMostlySharedPtr(ReadMostlySharedPtr&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename T2>
     requires detail::ptr_convertible<T2, T>
-  ReadMostlySharedPtr(const ReadMostlySharedPtr<T2, RefCount>& other) {
-    *this = other;
-  }
+  ReadMostlySharedPtr(const ReadMostlySharedPtr<T2, RefCount>& other) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename T2>
     requires detail::ptr_convertible<T2, T>
-  ReadMostlySharedPtr(ReadMostlySharedPtr<T2, RefCount>&& other) noexcept {
-    *this = std::move(other);
-  }
+  ReadMostlySharedPtr(ReadMostlySharedPtr<T2, RefCount>&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename T2>
     requires detail::ptr_convertible<T2, T>
-  explicit ReadMostlySharedPtr(const ReadMostlyWeakPtr<T2, RefCount>& other) {
-    *this = other;
-  }
+  explicit ReadMostlySharedPtr(const ReadMostlyWeakPtr<T2, RefCount>& other) { __builtin_trap() /* STUB: not implemented */; }
 
   // Generally, this shouldn't be used.
   template <typename T2>
     requires detail::ptr_convertible<T2, T>
-  explicit ReadMostlySharedPtr(const ReadMostlyMainPtr<T2, RefCount>& other) {
-    *this = other;
-  }
+  explicit ReadMostlySharedPtr(const ReadMostlyMainPtr<T2, RefCount>& other) { __builtin_trap() /* STUB: not implemented */; }
 
-  ReadMostlySharedPtr& operator=(const ReadMostlySharedPtr& other) {
-    reset(other.impl_, other.ptrRaw_);
-    return *this;
-  }
+  ReadMostlySharedPtr& operator=(const ReadMostlySharedPtr& other) { __builtin_trap() /* STUB: not implemented */; }
 
-  ReadMostlySharedPtr& operator=(ReadMostlySharedPtr&& other) noexcept {
-    std::swap(impl_, other.impl_);
-    std::swap(ptrRaw_, other.ptrRaw_);
-    return *this;
-  }
+  ReadMostlySharedPtr& operator=(ReadMostlySharedPtr&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename T2>
     requires detail::ptr_convertible<T2, T>
   ReadMostlySharedPtr& operator=(
-      const ReadMostlySharedPtr<T2, RefCount>& other) {
-    reset(other.impl_, other.ptrRaw_);
-    return *this;
-  }
+      const ReadMostlySharedPtr<T2, RefCount>& other) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename T2>
     requires detail::ptr_convertible<T2, T>
   ReadMostlySharedPtr& operator=(
-      ReadMostlySharedPtr<T2, RefCount>&& other) noexcept {
-    reset();
-    impl_ = std::exchange(other.impl_, nullptr);
-    ptrRaw_ = std::exchange(other.ptrRaw_, nullptr);
-    return *this;
-  }
+      ReadMostlySharedPtr<T2, RefCount>&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename T2>
     requires detail::ptr_convertible<T2, T>
-  ReadMostlySharedPtr& operator=(const ReadMostlyWeakPtr<T2, RefCount>& other) {
-    reset(other.impl_, other.ptrRaw_);
-    return *this;
-  }
+  ReadMostlySharedPtr& operator=(const ReadMostlyWeakPtr<T2, RefCount>& other) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename T2>
     requires detail::ptr_convertible<T2, T>
-  ReadMostlySharedPtr& operator=(const ReadMostlyMainPtr<T2, RefCount>& other) {
-    reset(other.impl_, other.ptrRaw_);
-    return *this;
-  }
+  ReadMostlySharedPtr& operator=(const ReadMostlyMainPtr<T2, RefCount>& other) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~ReadMostlySharedPtr() noexcept { reset(nullptr, nullptr); }
+  ~ReadMostlySharedPtr() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bool operator==(const ReadMostlyMainPtr<T, RefCount>& other) const {
-    return get() == other.get();
-  }
+  bool operator==(const ReadMostlyMainPtr<T, RefCount>& other) const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool operator==(T* other) const { return get() == other; }
+  bool operator==(T* other) const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool operator==(const ReadMostlySharedPtr<T, RefCount>& other) const {
-    return get() == other.get();
-  }
+  bool operator==(const ReadMostlySharedPtr<T, RefCount>& other) const { __builtin_trap() /* STUB: not implemented */; }
 
-  void reset() { reset(nullptr, nullptr); }
+  void reset() { __builtin_trap() /* STUB: not implemented */; }
 
-  T* get() const { return ptrRaw_; }
+  T* get() const { __builtin_trap() /* STUB: not implemented */; }
 
-  std::shared_ptr<T> getStdShared() const {
-    if (impl_) {
-      return {impl_->getShared(), ptrRaw_};
-    } else {
-      return {};
-    }
-  }
+  std::shared_ptr<T> getStdShared() const { __builtin_trap() /* STUB: not implemented */; }
 
-  T& operator*() const { return *get(); }
+  T& operator*() const { __builtin_trap() /* STUB: not implemented */; }
 
-  T* operator->() const { return get(); }
+  T* operator->() const { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t use_count() const { return impl_->useCount(); }
+  size_t use_count() const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool unique() const { return use_count() == 1; }
+  bool unique() const { __builtin_trap() /* STUB: not implemented */; }
 
-  explicit operator bool() const { return impl_ != nullptr; }
+  explicit operator bool() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   template <typename U, typename RefCount2>
@@ -396,22 +261,7 @@ class ReadMostlySharedPtr {
   template <typename U, typename RefCount2>
   friend class ReadMostlySharedPtr;
 
-  void reset(detail::ReadMostlySharedPtrCore<RefCount>* impl, T* ptrRaw) {
-    if (impl_ == impl) {
-      return;
-    }
-
-    if (impl_) {
-      impl_->decref();
-      impl_ = nullptr;
-      ptrRaw_ = nullptr;
-    }
-
-    if (impl && impl->incref()) {
-      impl_ = impl;
-      ptrRaw_ = ptrRaw;
-    }
-  }
+  void reset(detail::ReadMostlySharedPtrCore<RefCount>* impl, T* ptrRaw) { __builtin_trap() /* STUB: not implemented */; }
 
   T* ptrRaw_{nullptr};
   detail::ReadMostlySharedPtrCore<RefCount>* impl_{nullptr};
@@ -423,25 +273,10 @@ class ReadMostlySharedPtr {
 template <typename RefCount = DefaultRefCount>
 class ReadMostlyMainPtrDeleter {
  public:
-  ~ReadMostlyMainPtrDeleter() noexcept {
-    RefCount::useGlobal(refCounts_);
-    for (auto& decref : decrefs_) {
-      decref();
-    }
-  }
+  ~ReadMostlyMainPtrDeleter() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename T>
-  void add(ReadMostlyMainPtr<T, RefCount> ptr) noexcept {
-    if (!ptr.impl_) {
-      return;
-    }
-
-    refCounts_.push_back(&ptr.impl_->count_);
-    refCounts_.push_back(&ptr.impl_->weakCount_);
-    decrefs_.push_back([impl = ptr.impl_] { impl->decref(); });
-    ptr.impl_ = nullptr;
-    ptr.ptrRaw_ = nullptr;
-  }
+  void add(ReadMostlyMainPtr<T, RefCount> ptr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   std::vector<RefCount*> refCounts_;
@@ -450,49 +285,33 @@ class ReadMostlyMainPtrDeleter {
 
 template <typename T, typename RefCount>
 inline bool operator==(
-    const ReadMostlyMainPtr<T, RefCount>& ptr, std::nullptr_t) {
-  return ptr.get() == nullptr;
-}
+    const ReadMostlyMainPtr<T, RefCount>& ptr, std::nullptr_t) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T, typename RefCount>
 inline bool operator==(
-    std::nullptr_t, const ReadMostlyMainPtr<T, RefCount>& ptr) {
-  return ptr.get() == nullptr;
-}
+    std::nullptr_t, const ReadMostlyMainPtr<T, RefCount>& ptr) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T, typename RefCount>
 inline bool operator==(
-    const ReadMostlySharedPtr<T, RefCount>& ptr, std::nullptr_t) {
-  return ptr.get() == nullptr;
-}
+    const ReadMostlySharedPtr<T, RefCount>& ptr, std::nullptr_t) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T, typename RefCount>
 inline bool operator==(
-    std::nullptr_t, const ReadMostlySharedPtr<T, RefCount>& ptr) {
-  return ptr.get() == nullptr;
-}
+    std::nullptr_t, const ReadMostlySharedPtr<T, RefCount>& ptr) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T, typename RefCount>
 inline bool operator!=(
-    const ReadMostlyMainPtr<T, RefCount>& ptr, std::nullptr_t) {
-  return !(ptr == nullptr);
-}
+    const ReadMostlyMainPtr<T, RefCount>& ptr, std::nullptr_t) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T, typename RefCount>
 inline bool operator!=(
-    std::nullptr_t, const ReadMostlyMainPtr<T, RefCount>& ptr) {
-  return !(ptr == nullptr);
-}
+    std::nullptr_t, const ReadMostlyMainPtr<T, RefCount>& ptr) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T, typename RefCount>
 inline bool operator!=(
-    const ReadMostlySharedPtr<T, RefCount>& ptr, std::nullptr_t) {
-  return !(ptr == nullptr);
-}
+    const ReadMostlySharedPtr<T, RefCount>& ptr, std::nullptr_t) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T, typename RefCount>
 inline bool operator!=(
-    std::nullptr_t, const ReadMostlySharedPtr<T, RefCount>& ptr) {
-  return !(ptr == nullptr);
-}
+    std::nullptr_t, const ReadMostlySharedPtr<T, RefCount>& ptr) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace folly

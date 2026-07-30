@@ -38,15 +38,12 @@ namespace detail {
 class CurrentAsyncStackFrameAwaitable {
   class Awaiter {
    public:
-    bool await_ready() noexcept { return false; }
+    bool await_ready() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     template <typename Promise>
-    bool await_suspend(coroutine_handle<Promise> h) noexcept {
-      asyncFrame_ = &h.promise().getAsyncFrame();
-      return false;
-    }
+    bool await_suspend(coroutine_handle<Promise> h) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    folly::AsyncStackFrame& await_resume() noexcept { return *asyncFrame_; }
+    folly::AsyncStackFrame& await_resume() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     folly::AsyncStackFrame* asyncFrame_ = nullptr;
@@ -54,14 +51,10 @@ class CurrentAsyncStackFrameAwaitable {
 
  public:
   CurrentAsyncStackFrameAwaitable viaIfAsync(
-      const folly::Executor::KeepAlive<>&) const noexcept {
-    return {};
-  }
+      const folly::Executor::KeepAlive<>&) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   friend Awaiter tag_invoke(
-      cpo_t<co_withAsyncStack>, CurrentAsyncStackFrameAwaitable) noexcept {
-    return Awaiter{};
-  }
+      cpo_t<co_withAsyncStack>, CurrentAsyncStackFrameAwaitable) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // Await this object within a coroutine to obtain a reference to the current

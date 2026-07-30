@@ -42,105 +42,23 @@ using io_uring_type = void;
 #endif
 
 template <typename AsyncIOType>
-void SimpleAsyncIO::init() {
-  asyncIO_ = std::make_unique<AsyncIOType>(maxRequests_, AsyncBase::POLLABLE);
-  opsFreeList_.withWLock([this](auto& freeList) {
-    for (size_t i = 0; i < maxRequests_; ++i) {
-      freeList.push(std::make_unique<typename AsyncIOType::Op>());
-    }
-  });
-}
+void SimpleAsyncIO::init() { __builtin_trap() /* STUB: not implemented */; }
 
 template <>
-void SimpleAsyncIO::init<void>() {}
+void SimpleAsyncIO::init<void>() { __builtin_trap() /* STUB: not implemented */; }
 
 SimpleAsyncIO::SimpleAsyncIO(Config cfg)
     : maxRequests_(cfg.maxRequests_),
       completionExecutor_(cfg.completionExecutor_),
-      terminating_(false) {
-  static bool has_io_uring = has_io_uring_rt();
-  if (!has_aio && !has_io_uring) {
-    LOG(FATAL) << "neither aio nor io_uring is available";
-  }
-  if (cfg.mode_ == AIO && !has_aio) {
-    LOG(WARNING) << "aio requested but unavailable: falling back to io_uring";
-    cfg.setMode(IOURING);
-  }
-  if (cfg.mode_ == IOURING && !has_io_uring) {
-    LOG(WARNING) << "io_uring requested but unavailable: falling back to aio";
-    cfg.setMode(AIO);
-  }
-  switch (cfg.mode_) {
-    case AIO:
-      init<aio_type>();
-      break;
-    case IOURING:
-      init<io_uring_type>();
-      break;
-    default:
-      // Should never happen...
-      LOG(FATAL) << "unrecognized mode " << (int)cfg.mode_ << " requested";
-  }
+      terminating_(false) { __builtin_trap() /* STUB: not implemented */; }
 
-  if (cfg.evb_) {
-    initHandler(cfg.evb_, NetworkSocket::fromFd(asyncIO_->pollFd()));
-  } else {
-    evb_ = std::make_unique<ScopedEventBaseThread>("SimpleAsyncIO");
-    initHandler(
-        evb_->getEventBase(), NetworkSocket::fromFd(asyncIO_->pollFd()));
-  }
-  registerHandler(EventHandler::READ | EventHandler::PERSIST);
-}
+SimpleAsyncIO::~SimpleAsyncIO() { __builtin_trap() /* STUB: not implemented */; }
 
-SimpleAsyncIO::~SimpleAsyncIO() {
-  // stop accepting new IO.
-  opsFreeList_.withWLock(
-      [this](std::queue<std::unique_ptr<AsyncBaseOp>>& freeList) mutable {
-        terminating_ = true;
-        if (freeList.size() == maxRequests_) {
-          drainedBaton_.post();
-        }
-      });
+void SimpleAsyncIO::handlerReady(uint16_t events) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  drainedBaton_.wait();
+std::unique_ptr<AsyncBaseOp> SimpleAsyncIO::getOp() { __builtin_trap() /* STUB: not implemented */; }
 
-  unregisterHandler();
-}
-
-void SimpleAsyncIO::handlerReady(uint16_t events) noexcept {
-  if (events & EventHandler::READ) {
-    // All the work (including putting op back on free list) happens in the
-    // notificationCallback, so we can simply drop the ops returned from
-    // pollCompleted. But we must still call it or ops never complete.
-    while (asyncIO_->pollCompleted().size()) {
-      ;
-    }
-  }
-}
-
-std::unique_ptr<AsyncBaseOp> SimpleAsyncIO::getOp() {
-  std::unique_ptr<AsyncBaseOp> rc;
-  opsFreeList_.withWLock(
-      [this, &rc](std::queue<std::unique_ptr<AsyncBaseOp>>& freeList) {
-        if (!freeList.empty() && !terminating_) {
-          rc = std::move(freeList.front());
-          freeList.pop();
-          rc->reset();
-        }
-      });
-  return rc;
-}
-
-void SimpleAsyncIO::putOp(std::unique_ptr<AsyncBaseOp>&& op) {
-  opsFreeList_.withWLock(
-      [this, op{std::move(op)}](
-          std::queue<std::unique_ptr<AsyncBaseOp>>& freeList) mutable {
-        freeList.push(std::move(op));
-        if (terminating_ && freeList.size() == maxRequests_) {
-          drainedBaton_.post();
-        }
-      });
-}
+void SimpleAsyncIO::putOp(std::unique_ptr<AsyncBaseOp>&& op) { __builtin_trap() /* STUB: not implemented */; }
 
 void SimpleAsyncIO::submitOp(
     Function<void(AsyncBaseOp*)> preparer, SimpleAsyncIOCompletor completor) {
@@ -183,47 +101,21 @@ void SimpleAsyncIO::pread(
     void* buf,
     size_t size,
     off_t start,
-    SimpleAsyncIOCompletor completor) {
-  submitOp(
-      [=](AsyncBaseOp* op) { op->pread(fd, buf, size, start); },
-      std::move(completor));
-}
+    SimpleAsyncIOCompletor completor) { __builtin_trap() /* STUB: not implemented */; }
 
 void SimpleAsyncIO::pwrite(
     int fd,
     const void* buf,
     size_t size,
     off_t start,
-    SimpleAsyncIOCompletor completor) {
-  submitOp(
-      [=](AsyncBaseOp* op) { op->pwrite(fd, buf, size, start); },
-      std::move(completor));
-}
+    SimpleAsyncIOCompletor completor) { __builtin_trap() /* STUB: not implemented */; }
 
 #if FOLLY_HAS_COROUTINES
 folly::coro::Task<int> SimpleAsyncIO::co_pwrite(
-    int fd, const void* buf, size_t size, off_t start) {
-  folly::coro::Baton done;
-  int result;
-  pwrite(fd, buf, size, start, [&done, &result](int rc) {
-    result = rc;
-    done.post();
-  });
-  co_await done;
-  co_return result;
-}
+    int fd, const void* buf, size_t size, off_t start) { __builtin_trap() /* STUB: not implemented */; }
 
 folly::coro::Task<int> SimpleAsyncIO::co_pread(
-    int fd, void* buf, size_t size, off_t start) {
-  folly::coro::Baton done;
-  int result;
-  pread(fd, buf, size, start, [&done, &result](int rc) {
-    result = rc;
-    done.post();
-  });
-  co_await done;
-  co_return result;
-}
+    int fd, void* buf, size_t size, off_t start) { __builtin_trap() /* STUB: not implemented */; }
 #endif // FOLLY_HAS_COROUTINES
 
 } // namespace folly

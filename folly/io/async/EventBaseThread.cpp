@@ -20,25 +20,21 @@
 
 namespace folly {
 
-EventBaseThread::EventBaseThread() : EventBaseThread(true) {}
+EventBaseThread::EventBaseThread() : EventBaseThread(true) { __builtin_trap() /* STUB: not implemented */; }
 
 EventBaseThread::EventBaseThread(
     bool autostart, EventBaseManager* ebm, folly::StringPiece threadName)
-    : EventBaseThread(autostart, EventBase::Options(), ebm, threadName) {}
+    : EventBaseThread(autostart, EventBase::Options(), ebm, threadName) { __builtin_trap() /* STUB: not implemented */; }
 
 EventBaseThread::EventBaseThread(
     bool autostart,
     EventBase::Options eventBaseOptions,
     EventBaseManager* ebm,
     folly::StringPiece threadName)
-    : ebm_(ebm), ebOpts_(std::move(eventBaseOptions)) {
-  if (autostart) {
-    start(threadName);
-  }
-}
+    : ebm_(ebm), ebOpts_(std::move(eventBaseOptions)) { __builtin_trap() /* STUB: not implemented */; }
 
 EventBaseThread::EventBaseThread(EventBaseManager* ebm)
-    : EventBaseThread(true, ebm) {}
+    : EventBaseThread(true, ebm) { __builtin_trap() /* STUB: not implemented */; }
 
 EventBaseThread::~EventBaseThread() = default;
 
@@ -46,22 +42,11 @@ EventBaseThread::EventBaseThread(EventBaseThread&&) noexcept = default;
 EventBaseThread& EventBaseThread::operator=(EventBaseThread&&) noexcept =
     default;
 
-EventBase* EventBaseThread::getEventBase() const {
-  return th_ ? th_->getEventBase() : nullptr;
-}
+EventBase* EventBaseThread::getEventBase() const { __builtin_trap() /* STUB: not implemented */; }
 
-bool EventBaseThread::running() const {
-  return !!th_;
-}
+bool EventBaseThread::running() const { __builtin_trap() /* STUB: not implemented */; }
 
-void EventBaseThread::start(folly::StringPiece threadName) {
-  if (th_) {
-    return;
-  }
-  th_ = std::make_unique<ScopedEventBaseThread>(ebOpts_, ebm_, threadName);
-}
+void EventBaseThread::start(folly::StringPiece threadName) { __builtin_trap() /* STUB: not implemented */; }
 
-void EventBaseThread::stop() {
-  th_ = nullptr;
-}
+void EventBaseThread::stop() { __builtin_trap() /* STUB: not implemented */; }
 } // namespace folly

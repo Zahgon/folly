@@ -28,8 +28,8 @@ struct await_iterator {
    * Wrapper around the input functor to apply `init_await` on invocation
    */
   struct AwaitWrapper {
-    explicit AwaitWrapper(InnerIterator it) : it_(std::move(it)) {}
-    auto operator()() { return init_await((*it_)()); }
+    explicit AwaitWrapper(InnerIterator it) : it_(std::move(it)) { __builtin_trap() /* STUB: not implemented */; }
+    auto operator()() { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     InnerIterator it_;
@@ -41,56 +41,36 @@ struct await_iterator {
   using pointer = value_type*;
   using reference = value_type&;
 
-  explicit await_iterator(InnerIterator it) : it_(it) {}
+  explicit await_iterator(InnerIterator it) : it_(it) { __builtin_trap() /* STUB: not implemented */; }
 
-  await_iterator& operator++() {
-    ++it_;
-    return *this;
-  }
+  await_iterator& operator++() { __builtin_trap() /* STUB: not implemented */; }
 
-  await_iterator operator++(int) {
-    await_iterator retval = *this;
-    ++(*this);
-    return retval;
-  }
+  await_iterator operator++(int) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool operator==(await_iterator other) const { return it_ == other.it_; }
+  bool operator==(await_iterator other) const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool operator!=(await_iterator other) const { return !(*this == other); }
+  bool operator!=(await_iterator other) const { __builtin_trap() /* STUB: not implemented */; }
 
-  value_type operator*() const { return AwaitWrapper(it_); }
+  value_type operator*() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   InnerIterator it_;
 };
 
 template <typename Func, typename... Ts, std::size_t... I>
-void foreach(std::index_sequence<I...>, Func&& func, Ts&&... ts) {
-  (func(index_constant<I>{}, std::forward<Ts>(ts)), ...);
-}
+void foreach(std::index_sequence<I...>, Func&& func, Ts&&... ts) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Out, typename T>
 typename std::enable_if<
     !std::is_same<invoke_result_t<T>, Async<void>>::value,
     Async<void>>::type
-executeAndMaybeAssign(Out& outref, T&& task) {
-  tryEmplaceWith(outref, [task = static_cast<T&&>(task)] {
-    return init_await(task());
-  });
-  return {};
-}
+executeAndMaybeAssign(Out& outref, T&& task) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Out, typename T>
 typename std::enable_if<
     std::is_same<invoke_result_t<T>, Async<void>>::value,
     Async<void>>::type
-executeAndMaybeAssign(Out& outref, T&& task) {
-  tryEmplaceWith(outref, [task = static_cast<T&&>(task)] {
-    init_await(task());
-    return unit;
-  });
-  return {};
-}
+executeAndMaybeAssign(Out& outref, T&& task) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
 using collected_result_t = lift_unit_t<async_inner_type_t<invoke_result_t<T>>>;
@@ -100,44 +80,7 @@ template <
     typename... Ts,
     typename TResult =
         std::tuple<collected_result_t<T>, collected_result_t<Ts>...>>
-Async<TResult> collectAllImpl(T&& firstTask, Ts&&... tasks) {
-  std::tuple<Try<collected_result_t<T>>, Try<collected_result_t<Ts>>...> result;
-  size_t numPending{std::tuple_size<TResult>::value};
-  Baton b;
-
-  auto taskFunc = [&](auto& outref, auto&& task) -> Async<void> {
-    await_async(
-        executeAndMaybeAssign(outref, std::forward<decltype(task)>(task)));
-
-    --numPending;
-    if (numPending == 0) {
-      b.post();
-    }
-
-    return {};
-  };
-
-  auto& fm = FiberManager::getFiberManager();
-  detail::foreach(
-      std::index_sequence_for<Ts...>{},
-      [&](auto i, auto&& task) {
-        addFiber(
-            [&]() {
-              return taskFunc(
-                  std::get<i + 1>(result), std::forward<decltype(task)>(task));
-            },
-            fm);
-      },
-      std::forward<Ts>(tasks)...);
-
-  // Use the current fiber to execute first task
-  await_async(taskFunc(std::get<0>(result), std::forward<T>(firstTask)));
-
-  // Wait for other tasks to complete
-  b.wait();
-
-  return unwrapTryTuple(result);
-}
+Async<TResult> collectAllImpl(T&& firstTask, Ts&&... tasks) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace detail
 
 template <class InputIterator, typename FuncType, typename ResultType>
@@ -145,29 +88,15 @@ Async<std::vector<
     typename std::enable_if<
         !std::is_same<ResultType, Async<void>>::value,
         async_inner_type_t<ResultType>>::
-        type>> inline collectAll(InputIterator first, InputIterator last) {
-  return Async(
-      folly::fibers::collectAll(
-          detail::await_iterator<InputIterator>(first),
-          detail::await_iterator<InputIterator>(last)));
-}
+        type>> inline collectAll(InputIterator first, InputIterator last) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class InputIterator, typename FuncType, typename ResultType>
 typename std::
     enable_if<std::is_same<ResultType, Async<void>>::value, Async<void>>::
-        type inline collectAll(InputIterator first, InputIterator last) {
-  folly::fibers::collectAll(
-      detail::await_iterator<InputIterator>(first),
-      detail::await_iterator<InputIterator>(last));
-
-  return {};
-}
+        type inline collectAll(InputIterator first, InputIterator last) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename... Ts, typename TResult>
-Async<TResult> collectAll(Ts&&... tasks) {
-  static_assert(sizeof...(Ts) > 0);
-  return detail::collectAllImpl(std::forward<Ts>(tasks)...);
-}
+Async<TResult> collectAll(Ts&&... tasks) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace async
 } // namespace fibers

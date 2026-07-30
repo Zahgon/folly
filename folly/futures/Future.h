@@ -173,7 +173,7 @@ class FutureBase {
   template <class... Args>
     requires std::is_constructible_v<T, Args&&...>
   explicit FutureBase(std::in_place_t, Args&&... args)
-      : core_(Core::make(std::in_place, static_cast<Args&&>(args)...)) {}
+      : core_(Core::make(std::in_place, static_cast<Args&&>(args)...)) { __builtin_trap() /* STUB: not implemented */; }
 
   FutureBase(FutureBase<T> const&) = delete;
   FutureBase(SemiFuture<T>&&) noexcept;
@@ -187,7 +187,7 @@ class FutureBase {
 
   /// true if this has a shared state;
   /// false if this has been either moved-out or created without a shared state.
-  bool valid() const noexcept { return core_ != nullptr; }
+  bool valid() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns a reference to the result value if it is ready, with a reference
   /// category and const-qualification like those of the future.
@@ -361,15 +361,11 @@ class FutureBase {
   /// Raises the specified exception-interrupt.
   /// See `raise(exception_wrapper)` for details.
   template <class E>
-  void raise(E&& exception) {
-    raise(
-        make_exception_wrapper<typename std::remove_reference<E>::type>(
-            static_cast<E&&>(exception)));
-  }
+  void raise(E&& exception) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Raises a FutureCancellation interrupt.
   /// See `raise(exception_wrapper)` for details.
-  void cancel() { raise(FutureCancellation()); }
+  void cancel() { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   friend class FutureBaseHelper;
@@ -384,34 +380,23 @@ class FutureBase {
   //
   // Implementation methods should usually use this instead of `this->core_`.
   // The latter should be used only when you need the possibly-null pointer.
-  Core& getCore() { return getCoreImpl(*this); }
-  Core const& getCore() const { return getCoreImpl(*this); }
+  Core& getCore() { __builtin_trap() /* STUB: not implemented */; }
+  Core const& getCore() const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Self>
-  static decltype(auto) getCoreImpl(Self& self) {
-    if (!self.core_) {
-      throw_exception<FutureInvalid>();
-    }
-    return *self.core_;
-  }
+  static decltype(auto) getCoreImpl(Self& self) { __builtin_trap() /* STUB: not implemented */; }
 
-  Try<T>& getCoreTryChecked() { return getCoreTryChecked(*this); }
-  Try<T> const& getCoreTryChecked() const { return getCoreTryChecked(*this); }
+  Try<T>& getCoreTryChecked() { __builtin_trap() /* STUB: not implemented */; }
+  Try<T> const& getCoreTryChecked() const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Self>
-  static decltype(auto) getCoreTryChecked(Self& self) {
-    auto& core = self.getCore();
-    if (!core.hasResult()) {
-      throw_exception<FutureNotReady>();
-    }
-    return core.getTry();
-  }
+  static decltype(auto) getCoreTryChecked(Self& self) { __builtin_trap() /* STUB: not implemented */; }
 
   // shared core state object
   // usually you should use `getCore()` instead of directly accessing `core_`.
   Core* core_;
 
-  explicit FutureBase(Core* obj) : core_(obj) {}
+  explicit FutureBase(Core* obj) : core_(obj) { __builtin_trap() /* STUB: not implemented */; }
 
   explicit FutureBase(futures::detail::EmptyConstruct) noexcept;
 
@@ -422,19 +407,15 @@ class FutureBase {
 
   void assign(FutureBase<T>&& other) noexcept;
 
-  Executor* getExecutor() const { return getCore().getExecutor(); }
+  Executor* getExecutor() const { __builtin_trap() /* STUB: not implemented */; }
 
-  DeferredExecutor* getDeferredExecutor() const {
-    return getCore().getDeferredExecutor();
-  }
+  DeferredExecutor* getDeferredExecutor() const { __builtin_trap() /* STUB: not implemented */; }
 
   // Sets the Executor within the Core state object of `this`.
   // Must be called either before attaching a callback or after the callback
   // has already been invoked, but not concurrently with anything which might
   // trigger invocation of the callback.
-  void setExecutor(futures::detail::KeepAliveOrDeferred x) {
-    getCore().setExecutor(std::move(x));
-  }
+  void setExecutor(futures::detail::KeepAliveOrDeferred x) { __builtin_trap() /* STUB: not implemented */; }
 
   // Variant: returns a value
   // e.g. f.thenTry([](Try<T> t){ return t.value(); });
@@ -549,7 +530,7 @@ class SemiFuture : private futures::detail::FutureBase<T> {
         !FutureBaseType<std::decay_t<T2>> && !FutureType<std::decay_t<T2>> &&
         !SemiFutureType<std::decay_t<T2>> &&
         std::is_constructible_v<Try<T>, T2>)
-  /* implicit */ SemiFuture(T2&& val) : Base(static_cast<T2&&>(val)) {}
+  /* implicit */ SemiFuture(T2&& val) : Base(static_cast<T2&&>(val)) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Construct a (logical) SemiFuture-of-void.
   ///
@@ -561,7 +542,7 @@ class SemiFuture : private futures::detail::FutureBase<T> {
   template <class T2 = T>
   /* implicit */ SemiFuture(
       typename std::enable_if<std::is_same<Unit, T2>::value>::type* p = nullptr)
-      : Base(p) {}
+      : Base(p) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Construct a SemiFuture from a `T` constructed from `args`
   ///
@@ -575,7 +556,7 @@ class SemiFuture : private futures::detail::FutureBase<T> {
   template <class... Args>
     requires std::is_constructible_v<T, Args&&...>
   explicit SemiFuture(std::in_place_t, Args&&... args)
-      : Base(std::in_place, static_cast<Args&&>(args)...) {}
+      : Base(std::in_place, static_cast<Args&&>(args)...) { __builtin_trap() /* STUB: not implemented */; }
 
   SemiFuture(SemiFuture<T> const&) = delete;
   // movable
@@ -741,9 +722,7 @@ class SemiFuture : private futures::detail::FutureBase<T> {
   ///
   /// As for defer(F&& func) but supporting function references.
   template <typename R, typename... Args>
-  auto defer(R (&func)(Args...)) && {
-    return std::move(*this).defer(&func);
-  }
+  auto defer(R (&func)(Args...)) && { __builtin_trap() /* STUB: not implemented */; }
 
   /// Defer for functions taking a T rather than a Try<T>.
   ///
@@ -779,9 +758,7 @@ class SemiFuture : private futures::detail::FutureBase<T> {
   ///
   /// As for deferValue(F&& func) but supporting function references.
   template <typename R, typename... Args>
-  auto deferValue(R (&func)(Args...)) && {
-    return std::move(*this).deferValue(&func);
-  }
+  auto deferValue(R (&func)(Args...)) && { __builtin_trap() /* STUB: not implemented */; }
 
   /// Set an error continuation for this SemiFuture where the continuation can
   /// be called with a known exception type and returns a `T`, `Future<T>`, or
@@ -815,17 +792,12 @@ class SemiFuture : private futures::detail::FutureBase<T> {
   /// As for deferError(tag_t<ExceptionType>, F&& func) but supporting function
   /// references.
   template <class ExceptionType, class R, class... Args>
-  SemiFuture<T> deferError(tag_t<ExceptionType> tag, R (&func)(Args...)) && {
-    return std::move(*this).deferError(tag, &func);
-  }
+  SemiFuture<T> deferError(tag_t<ExceptionType> tag, R (&func)(Args...)) && { __builtin_trap() /* STUB: not implemented */; }
 
   /// As for deferError(tag_t<ExceptionType>, F&& func) but makes the exception
   /// explicit as a template argument rather than using a tag type.
   template <class ExceptionType, class F>
-  SemiFuture<T> deferError(F&& func) && {
-    return std::move(*this).deferError(
-        tag_t<ExceptionType>{}, static_cast<F&&>(func));
-  }
+  SemiFuture<T> deferError(F&& func) && { __builtin_trap() /* STUB: not implemented */; }
 
   /// Set an error continuation for this SemiFuture where the continuation can
   /// be called with `exception_wrapper&&` and returns a `T`, `Future<T>`, or
@@ -857,9 +829,7 @@ class SemiFuture : private futures::detail::FutureBase<T> {
   /// As for deferError(tag_t<ExceptionType>, F&& func) but supporting function
   /// references.
   template <class R, class... Args>
-  SemiFuture<T> deferError(R (&func)(Args...)) && {
-    return std::move(*this).deferError(&func);
-  }
+  SemiFuture<T> deferError(R (&func)(Args...)) && { __builtin_trap() /* STUB: not implemented */; }
 
   /// func is like std::function<void()> and is executed unconditionally
   /// provided that the Semifuture is waited or given an executor, and
@@ -911,9 +881,7 @@ class SemiFuture : private futures::detail::FutureBase<T> {
   /// - Calling code should act as if `valid() == false`,
   ///   i.e., as if `*this` was moved into RESULT.
   /// - `RESULT.valid() == true`
-  SemiFuture<T> within(HighResDuration dur, Timekeeper* tk = nullptr) && {
-    return std::move(*this).within(dur, FutureTimeout(), tk);
-  }
+  SemiFuture<T> within(HighResDuration dur, Timekeeper* tk = nullptr) && { __builtin_trap() /* STUB: not implemented */; }
 
   /// If this SemiFuture completes within duration dur from now, propagate its
   /// value. Otherwise satisfy the returned SemiFuture with exception e.
@@ -968,9 +936,7 @@ class SemiFuture : private futures::detail::FutureBase<T> {
   // Customise the co_viaIfAsync() operator so that SemiFuture<T> can be
   // directly awaited within a folly::coro::Task coroutine.
   friend Future<T> co_viaIfAsync(
-      folly::Executor::KeepAlive<> executor, SemiFuture<T>&& future) noexcept {
-    return std::move(future).viaInlineUnsafe(std::move(executor));
-  }
+      folly::Executor::KeepAlive<> executor, SemiFuture<T>&& future) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 #endif
 
@@ -995,10 +961,10 @@ class SemiFuture : private futures::detail::FutureBase<T> {
   template <class T2>
   friend SemiFuture<T2> makeSemiFuture(Try<T2>);
 
-  explicit SemiFuture(Core* obj) : Base(obj) {}
+  explicit SemiFuture(Core* obj) : Base(obj) { __builtin_trap() /* STUB: not implemented */; }
 
   explicit SemiFuture(futures::detail::EmptyConstruct) noexcept
-      : Base(futures::detail::EmptyConstruct{}) {}
+      : Base(futures::detail::EmptyConstruct{}) { __builtin_trap() /* STUB: not implemented */; }
 
   // Throws FutureInvalid if !this->core_
   futures::detail::DeferredWrapper stealDeferredExecutor();
@@ -1020,11 +986,7 @@ class SemiFuture : private futures::detail::FutureBase<T> {
 };
 
 template <class T>
-SemiPromiseContract<T> makePromiseContract() {
-  auto p = Promise<T>();
-  auto f = p.getSemiFuture();
-  return {std::move(p), std::move(f)};
-}
+SemiPromiseContract<T> makePromiseContract() { __builtin_trap() /* STUB: not implemented */; }
 
 /// The interface (along with SemiFuture) for the consumer-side of a
 ///   producer/consumer pair.
@@ -1076,7 +1038,7 @@ class Future : private futures::detail::FutureBase<T> {
         !FutureBaseType<std::decay_t<T2>> && !FutureType<std::decay_t<T2>> &&
         !SemiFutureType<std::decay_t<T2>> &&
         std::is_constructible_v<Try<T>, T2>)
-  /* implicit */ Future(T2&& val) : Base(static_cast<T2&&>(val)) {}
+  /* implicit */ Future(T2&& val) : Base(static_cast<T2&&>(val)) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Construct a (logical) Future-of-void.
   ///
@@ -1088,7 +1050,7 @@ class Future : private futures::detail::FutureBase<T> {
   template <class T2 = T>
   /* implicit */ Future(
       typename std::enable_if<std::is_same<Unit, T2>::value>::type* p = nullptr)
-      : Base(p) {}
+      : Base(p) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Construct a Future from a `T` constructed from `args`
   ///
@@ -1102,7 +1064,7 @@ class Future : private futures::detail::FutureBase<T> {
   template <class... Args>
     requires std::is_constructible_v<T, Args&&...>
   explicit Future(std::in_place_t, Args&&... args)
-      : Base(std::in_place, static_cast<Args&&>(args)...) {}
+      : Base(std::in_place, static_cast<Args&&>(args)...) { __builtin_trap() /* STUB: not implemented */; }
 
   Future(Future<T> const&) = delete;
   // movable
@@ -1116,7 +1078,7 @@ class Future : private futures::detail::FutureBase<T> {
   /* implicit */ Future(Future<T2>&& other)
       : Future(std::move(other).thenValue([](T2&& v) {
           return T(std::move(v));
-        })) {}
+        })) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class T2>
     requires(
@@ -1125,17 +1087,13 @@ class Future : private futures::detail::FutureBase<T> {
   explicit Future(Future<T2>&& other)
       : Future(std::move(other).thenValue([](T2&& v) {
           return T(std::move(v));
-        })) {}
+        })) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class T2>
     requires(
         !std::is_same_v<T, std::decay_t<T2>> &&
         std::is_constructible_v<T, T2 &&>)
-  Future& operator=(Future<T2>&& other) {
-    return operator=(std::move(other).thenValue([](T2 && v) {
-      return T(std::move(v));
-    }));
-  }
+  Future& operator=(Future<T2>&& other) { __builtin_trap() /* STUB: not implemented */; }
 
   using Base::cancel;
   using Base::hasException;
@@ -1258,14 +1216,10 @@ class Future : private futures::detail::FutureBase<T> {
   /// - `RESULT.valid() == true`
   template <typename F>
   Future<typename futures::detail::tryCallableResult<T, F>::value_type> then(
-      F&& func) && {
-    return std::move(*this).thenTry(static_cast<F&&>(func));
-  }
+      F&& func) && { __builtin_trap() /* STUB: not implemented */; }
   template <typename F>
   Future<typename futures::detail::tryCallableResult<T, F>::value_type>
-  thenInline(F&& func) && {
-    return std::move(*this).thenTryInline(static_cast<F&&>(func));
-  }
+  thenInline(F&& func) && { __builtin_trap() /* STUB: not implemented */; }
 
   /// Variant where func is an member function
   ///
@@ -1360,14 +1314,10 @@ class Future : private futures::detail::FutureBase<T> {
   thenExTryInline(F&& func) &&;
 
   template <typename R, typename... Args>
-  auto thenTry(R (&func)(Args...)) && {
-    return std::move(*this).thenTry(&func);
-  }
+  auto thenTry(R (&func)(Args...)) && { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename R, typename... Args>
-  auto thenTryInline(R (&func)(Args...)) && {
-    return std::move(*this).thenTryInline(&func);
-  }
+  auto thenTryInline(R (&func)(Args...)) && { __builtin_trap() /* STUB: not implemented */; }
 
   /// When this Future has completed, execute func which is a function that
   /// can be called with `T&&` (often a lambda with parameter type
@@ -1415,14 +1365,10 @@ class Future : private futures::detail::FutureBase<T> {
   thenExValueInline(F&& func) &&;
 
   template <typename R, typename... Args>
-  auto thenValue(R (&func)(Args...)) && {
-    return std::move(*this).thenValue(&func);
-  }
+  auto thenValue(R (&func)(Args...)) && { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename R, typename... Args>
-  auto thenValueInline(R (&func)(Args...)) && {
-    return std::move(*this).thenValueInline(&func);
-  }
+  auto thenValueInline(R (&func)(Args...)) && { __builtin_trap() /* STUB: not implemented */; }
 
   /// Set an error continuation for this Future where the continuation can
   /// be called with a known exception type and returns a `T`, `Future<T>`, or
@@ -1464,15 +1410,10 @@ class Future : private futures::detail::FutureBase<T> {
   Future<T> thenErrorInline(tag_t<ExceptionType>, F&& func) &&;
 
   template <class ExceptionType, class R, class... Args>
-  Future<T> thenError(tag_t<ExceptionType> tag, R (&func)(Args...)) && {
-    return std::move(*this).thenError(tag, &func);
-  }
+  Future<T> thenError(tag_t<ExceptionType> tag, R (&func)(Args...)) && { __builtin_trap() /* STUB: not implemented */; }
 
   template <class ExceptionType, class F>
-  Future<T> thenError(F&& func) && {
-    return std::move(*this).thenError(
-        tag_t<ExceptionType>{}, static_cast<F&&>(func));
-  }
+  Future<T> thenError(F&& func) && { __builtin_trap() /* STUB: not implemented */; }
 
   /// Set an error continuation for this Future where the continuation can
   /// be called with `exception_wrapper&&` and returns a `T`, `Future<T>`, or
@@ -1514,9 +1455,7 @@ class Future : private futures::detail::FutureBase<T> {
   Future<T> thenErrorInline(F&& func) &&;
 
   template <class R, class... Args>
-  Future<T> thenError(R (&func)(Args...)) && {
-    return std::move(*this).thenError(&func);
-  }
+  Future<T> thenError(R (&func)(Args...)) && { __builtin_trap() /* STUB: not implemented */; }
 
   /// Convenience method for ignoring the value and creating a Future<Unit>.
   /// Exceptions still propagate.
@@ -1546,7 +1485,7 @@ class Future : private futures::detail::FutureBase<T> {
   /// - Calling code should act as if `valid() == false`,
   ///   i.e., as if `*this` was moved into RESULT.
   /// - `RESULT.valid() == true`
-  Future<Unit> unit() && { return std::move(*this).then(); }
+  Future<Unit> unit() && { __builtin_trap() /* STUB: not implemented */; }
 
   /// func is like std::function<void()> and is executed unconditionally, and
   /// the value/exception is passed through to the resulting Future.
@@ -1846,16 +1785,14 @@ class Future : private futures::detail::FutureBase<T> {
   ///
   /// - `RESULT.valid() ==` the original value of `this->valid()`
   /// - RESULT will not have an Executor regardless of whether `*this` had one
-  SemiFuture<T> semi() && { return SemiFuture<T>{std::move(*this)}; }
+  SemiFuture<T> semi() && { __builtin_trap() /* STUB: not implemented */; }
 
 #if FOLLY_HAS_COROUTINES
 
   // Overload needed to customise behaviour of awaiting a Future<T>
   // inside a folly::coro::Task coroutine.
   friend Future<T> co_viaIfAsync(
-      folly::Executor::KeepAlive<> executor, Future<T>&& future) noexcept {
-    return std::move(future).via(std::move(executor));
-  }
+      folly::Executor::KeepAlive<> executor, Future<T>&& future) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 #endif
 
@@ -1876,10 +1813,10 @@ class Future : private futures::detail::FutureBase<T> {
   using Base::throwIfInvalid;
   using typename Base::Core;
 
-  explicit Future(Core* obj) : Base(obj) {}
+  explicit Future(Core* obj) : Base(obj) { __builtin_trap() /* STUB: not implemented */; }
 
   explicit Future(futures::detail::EmptyConstruct) noexcept
-      : Base(futures::detail::EmptyConstruct{}) {}
+      : Base(futures::detail::EmptyConstruct{}) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class T2>
   friend Future<T2> makeFuture(Try<T2>);
@@ -1974,9 +1911,7 @@ class Timekeeper {
   ///
   /// Please migrate to use after + a call to via with a valid, non-inline
   /// executor.
-  Future<Unit> afterUnsafe(HighResDuration dur) {
-    return after(dur).toUnsafeFuture();
-  }
+  Future<Unit> afterUnsafe(HighResDuration dur) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns a future that will complete at the requested time.
   ///
@@ -1996,31 +1931,14 @@ class Timekeeper {
   /// Please migrate to use at + a call to via with a valid, non-inline
   /// executor.
   template <class Clock>
-  Future<Unit> atUnsafe(std::chrono::time_point<Clock> when) {
-    return at(when).toUnsafeFuture();
-  }
+  Future<Unit> atUnsafe(std::chrono::time_point<Clock> when) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <class T>
-PromiseContract<T> makePromiseContract(Executor::KeepAlive<> e) {
-  auto p = Promise<T>();
-  auto f = p.getSemiFuture().via(std::move(e));
-  return {std::move(p), std::move(f)};
-}
+PromiseContract<T> makePromiseContract(Executor::KeepAlive<> e) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class F>
-auto makeAsyncTask(folly::Executor::KeepAlive<> ka, F&& func) {
-  return [func_2 = static_cast<F&&>(func),
-          ka_2 = std::move(ka)](auto&& param) mutable {
-    return via(
-        ka_2,
-        [func_3 = std::move(func_2),
-         param_2 = static_cast<decltype(param)>(param)]() mutable {
-          return static_cast<F&&>(func_3)(
-              static_cast<decltype(param_2)&&>(param_2));
-        });
-  };
-}
+auto makeAsyncTask(folly::Executor::KeepAlive<> ka, F&& func) { __builtin_trap() /* STUB: not implemented */; }
 
 /// This namespace is for utility functions that would usually be static
 /// members of Future, except they don't make sense there because they don't
@@ -2109,28 +2027,20 @@ std::vector<Future<Result>> mapTry(
 // Sugar for the most common case
 template <class Collection, class F>
 auto mapValue(Collection&& c, F&& func)
-    -> decltype(mapValue(c.begin(), c.end(), func)) {
-  return mapValue(c.begin(), c.end(), static_cast<F&&>(func));
-}
+    -> decltype(mapValue(c.begin(), c.end(), func)) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Collection, class F>
 auto mapTry(Collection&& c, F&& func)
-    -> decltype(mapTry(c.begin(), c.end(), func)) {
-  return mapTry(c.begin(), c.end(), static_cast<F&&>(func));
-}
+    -> decltype(mapTry(c.begin(), c.end(), func)) { __builtin_trap() /* STUB: not implemented */; }
 
 // Sugar for the most common case
 template <class Collection, class F>
 auto mapValue(Executor& exec, Collection&& c, F&& func)
-    -> decltype(mapValue(exec, c.begin(), c.end(), func)) {
-  return mapValue(exec, c.begin(), c.end(), static_cast<F&&>(func));
-}
+    -> decltype(mapValue(exec, c.begin(), c.end(), func)) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Collection, class F>
 auto mapTry(Executor& exec, Collection&& c, F&& func)
-    -> decltype(mapTry(exec, c.begin(), c.end(), func)) {
-  return mapTry(exec, c.begin(), c.end(), static_cast<F&&>(func));
-}
+    -> decltype(mapTry(exec, c.begin(), c.end(), func)) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Carry out the computation contained in the given future if
 /// the predicate holds.
@@ -2390,9 +2300,7 @@ collectAllUnsafe(InputIterator first, InputIterator last);
 // Unsafe variant sugar, see above comment for details
 template <class Collection>
 auto collectAllUnsafe(Collection&& c)
-    -> decltype(collectAllUnsafe(c.begin(), c.end())) {
-  return collectAllUnsafe(c.begin(), c.end());
-}
+    -> decltype(collectAllUnsafe(c.begin(), c.end())) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class InputIterator>
 SemiFuture<std::vector<
@@ -2400,9 +2308,7 @@ SemiFuture<std::vector<
 collectAll(InputIterator first, InputIterator last);
 
 template <class Collection>
-auto collectAll(Collection&& c) -> decltype(collectAll(c.begin(), c.end())) {
-  return collectAll(c.begin(), c.end());
-}
+auto collectAll(Collection&& c) -> decltype(collectAll(c.begin(), c.end())) { __builtin_trap() /* STUB: not implemented */; }
 
 // Unsafe variant of collectAll, see comment above for details. Returns
 // a Future<std::tuple<Try<T1>, Try<T2>, ...>> on the Inline executor.
@@ -2428,9 +2334,7 @@ collect(InputIterator first, InputIterator last);
 
 /// Sugar for the most common case
 template <class Collection>
-auto collect(Collection&& c) -> decltype(collect(c.begin(), c.end())) {
-  return collect(c.begin(), c.end());
-}
+auto collect(Collection&& c) -> decltype(collect(c.begin(), c.end())) { __builtin_trap() /* STUB: not implemented */; }
 
 // Unsafe variant of collect. Returns a Future<std::vector<T>> that
 // completes inline.
@@ -2443,9 +2347,7 @@ collectUnsafe(InputIterator first, InputIterator last);
 // that completes inline.
 template <class Collection>
 auto collectUnsafe(Collection&& c)
-    -> decltype(collectUnsafe(c.begin(), c.end())) {
-  return collectUnsafe(c.begin(), c.end());
-}
+    -> decltype(collectUnsafe(c.begin(), c.end())) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Like collectAll, but will short circuit on the first exception. Thus, the
 /// type of the returned SemiFuture is std::tuple<T1, T2, ...> instead of
@@ -2468,9 +2370,7 @@ collectAny(InputIterator first, InputIterator last);
 
 /// Sugar for the most common case
 template <class Collection>
-auto collectAny(Collection&& c) -> decltype(collectAny(c.begin(), c.end())) {
-  return collectAny(c.begin(), c.end());
-}
+auto collectAny(Collection&& c) -> decltype(collectAny(c.begin(), c.end())) { __builtin_trap() /* STUB: not implemented */; }
 
 /** Similar to collectAny, collectAnyWithoutException return the first Future to
  * complete without exceptions. If none of the future complete without
@@ -2485,9 +2385,7 @@ collectAnyWithoutException(InputIterator first, InputIterator last);
 /// Sugar for the most common case
 template <class Collection>
 auto collectAnyWithoutException(Collection&& c)
-    -> decltype(collectAnyWithoutException(c.begin(), c.end())) {
-  return collectAnyWithoutException(c.begin(), c.end());
-}
+    -> decltype(collectAnyWithoutException(c.begin(), c.end())) { __builtin_trap() /* STUB: not implemented */; }
 
 /** when n Futures have completed, the Future completes with a vector of
   the index and Try of those n Futures (the indices refer to the original
@@ -2504,9 +2402,7 @@ collectN(InputIterator first, InputIterator last, size_t n);
 /// Sugar for the most common case
 template <class Collection>
 auto collectN(Collection&& c, size_t n)
-    -> decltype(collectN(c.begin(), c.end(), n)) {
-  return collectN(c.begin(), c.end(), n);
-}
+    -> decltype(collectN(c.begin(), c.end(), n)) { __builtin_trap() /* STUB: not implemented */; }
 
 /** window creates up to n Futures using the values
     in the collection, and then another Future for each Future
@@ -2553,10 +2449,7 @@ Future<T> reduce(It first, It last, T&& initial, F&& func);
 /// Sugar for the most common case
 template <class Collection, class T, class F>
 auto reduce(Collection&& c, T&& initial, F&& func) -> decltype(folly::reduce(
-    c.begin(), c.end(), static_cast<T&&>(initial), static_cast<F&&>(func))) {
-  return folly::reduce(
-      c.begin(), c.end(), static_cast<T&&>(initial), static_cast<F&&>(func));
-}
+    c.begin(), c.end(), static_cast<T&&>(initial), static_cast<F&&>(func))) { __builtin_trap() /* STUB: not implemented */; }
 
 /** like reduce, but calls func on finished futures as they complete
     does NOT keep the order of the input
@@ -2571,10 +2464,7 @@ auto unorderedReduce(Collection&& c, T&& initial, F&& func)
         c.begin(),
         c.end(),
         static_cast<T&&>(initial),
-        static_cast<F&&>(func))) {
-  return folly::unorderedReduce(
-      c.begin(), c.end(), static_cast<T&&>(initial), static_cast<F&&>(func));
-}
+        static_cast<F&&>(func))) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Carry out the computation contained in the given future if
 /// while the predicate continues to hold.
@@ -2611,55 +2501,18 @@ template <typename T>
 class FutureAwaiter {
  public:
   explicit FutureAwaiter(folly::Future<T>&& future) noexcept
-      : future_(std::move(future)) {}
+      : future_(std::move(future)) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool await_ready() noexcept {
-    if (future_.isReady()) {
-      result_ = std::move(future_.result());
-      return true;
-    }
-    return false;
-  }
+  bool await_ready() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  T await_resume() { return std::move(result_).value(); }
+  T await_resume() { __builtin_trap() /* STUB: not implemented */; }
 
-  Try<drop_unit_t<T>> await_resume_try() {
-    return static_cast<Try<drop_unit_t<T>>>(std::move(result_));
-  }
+  Try<drop_unit_t<T>> await_resume_try() { __builtin_trap() /* STUB: not implemented */; }
 
   // Precondition: The Future must not already have a callback, or
   // `setCallback_` will throw `FutureAlreadyContinued` when resumed.
   FOLLY_CORO_AWAIT_SUSPEND_NONTRIVIAL_ATTRIBUTES bool await_suspend(
-      coro::coroutine_handle<> h) noexcept {
-    // FutureAwaiter may get destroyed as soon as the callback is executed.
-    // Make sure the future object doesn't get destroyed until setCallback_
-    // returns.
-    auto future = std::move(future_);
-    try {
-      future.setCallback_(
-          [this, h](Executor::KeepAlive<>&&, Try<T>&& result) mutable {
-            result_ = std::move(result);
-            h.resume();
-          });
-      return true; // Suspend: callback will resume later
-    } catch (...) {
-      // Before `await_suspend` was made noexcept, FutureAlreadyContinued
-      // could escape. Production code may rely on this, so we forward the
-      // error to `await_resume` instead of crashing.
-      //
-      // Only FutureAlreadyContinued should be catchable here:
-      // - FutureInvalid can't happen because co_viaIfAsync (noexcept) would
-      //   have already terminated if the future was invalid.
-      // - In debug builds, the DCHECK in Core::setExecutor fires inside
-      //   co_viaIfAsync if a callback was already attached.
-      // - In opt builds, we reach here and catch FutureAlreadyContinued.
-      DCHECK(
-          current_exception_wrapper()
-              .is_compatible_with<FutureAlreadyContinued>());
-      result_ = Try<T>(current_exception_wrapper());
-      return false; // Don't suspend: resume immediately with error
-    }
-  }
+      coro::coroutine_handle<> h) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   folly::Future<T> future_;
@@ -2670,9 +2523,7 @@ class FutureAwaiter {
 
 template <typename T>
 inline detail::FutureAwaiter<T>
-/* implicit */ operator co_await(Future<T>&& future) noexcept {
-  return detail::FutureAwaiter<T>(std::move(future));
-}
+/* implicit */ operator co_await(Future<T>&& future) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly
 #endif

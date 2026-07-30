@@ -19,119 +19,25 @@
 namespace folly {
 namespace fibers {
 
-inline EventBaseLoopController::EventBaseLoopController() : callback_(*this) {}
+inline EventBaseLoopController::EventBaseLoopController() : callback_(*this) { __builtin_trap() /* STUB: not implemented */; }
 
-inline EventBaseLoopController::~EventBaseLoopController() {
-  callback_.cancelLoopCallback();
-  eventBaseKeepAlive_.reset();
-}
+inline EventBaseLoopController::~EventBaseLoopController() { __builtin_trap() /* STUB: not implemented */; }
 
-inline void EventBaseLoopController::attachEventBase(EventBase& eventBase) {
-  attachEventBase(eventBase.getVirtualEventBase());
-}
+inline void EventBaseLoopController::attachEventBase(EventBase& eventBase) { __builtin_trap() /* STUB: not implemented */; }
 
 inline void EventBaseLoopController::attachEventBase(
-    VirtualEventBase& eventBase) {
-  if (eventBaseAttached_.exchange(true)) {
-    LOG(ERROR) << "Attempt to reattach EventBase to LoopController";
-    return;
-  }
+    VirtualEventBase& eventBase) { __builtin_trap() /* STUB: not implemented */; }
 
-  eventBase_ = &eventBase;
+inline void EventBaseLoopController::setFiberManager(FiberManager* fm) { __builtin_trap() /* STUB: not implemented */; }
 
-  CancellationSource source;
-  eventBaseShutdownToken_ = source.getToken();
-  eventBase_->runOnDestruction([source = std::move(source)] {
-    source.requestCancellation();
-  });
+inline void EventBaseLoopController::schedule() { __builtin_trap() /* STUB: not implemented */; }
 
-  if (awaitingScheduling_) {
-    schedule();
-  }
-}
+inline void EventBaseLoopController::runLoop() { __builtin_trap() /* STUB: not implemented */; }
 
-inline void EventBaseLoopController::setFiberManager(FiberManager* fm) {
-  fm_ = fm;
-}
+inline void EventBaseLoopController::runEagerFiber(Fiber* fiber) { __builtin_trap() /* STUB: not implemented */; }
 
-inline void EventBaseLoopController::schedule() {
-  if (eventBase_ == nullptr) {
-    // In this case we need to postpone scheduling.
-    awaitingScheduling_ = true;
-  } else {
-    // Schedule it to run in current iteration.
+inline void EventBaseLoopController::scheduleThreadSafe() { __builtin_trap() /* STUB: not implemented */; }
 
-    if (!eventBaseKeepAlive_) {
-      eventBaseKeepAlive_ = getKeepAliveToken(eventBase_);
-    }
-    eventBase_->getEventBase().runInLoop(&callback_, true);
-    awaitingScheduling_ = false;
-  }
-}
-
-inline void EventBaseLoopController::runLoop() {
-  if (!eventBaseKeepAlive_) {
-    // runLoop can be called twice if both schedule() and scheduleThreadSafe()
-    // were called.
-    if (!fm_->hasTasks()) {
-      return;
-    }
-    eventBaseKeepAlive_ = getKeepAliveToken(eventBase_);
-  }
-  if (loopRunner_) {
-    if (fm_->hasReadyTasks()) {
-      loopRunner_->run([&] { fm_->loopUntilNoReadyImpl(); });
-    }
-  } else {
-    fm_->loopUntilNoReadyImpl();
-  }
-  if (!fm_->hasTasks()) {
-    eventBaseKeepAlive_.reset();
-  }
-}
-
-inline void EventBaseLoopController::runEagerFiber(Fiber* fiber) {
-  if (!eventBaseKeepAlive_) {
-    eventBaseKeepAlive_ = getKeepAliveToken(eventBase_);
-  }
-  if (loopRunner_) {
-    loopRunner_->run([&] { fm_->runEagerFiberImpl(fiber); });
-  } else {
-    fm_->runEagerFiberImpl(fiber);
-  }
-  if (!fm_->hasTasks()) {
-    eventBaseKeepAlive_.reset();
-  }
-}
-
-inline void EventBaseLoopController::scheduleThreadSafe() {
-  /* The only way we could end up here is if
-     1) Fiber thread creates a fiber that awaits (which means we must
-        have already attached, fiber thread wouldn't be running).
-     2) We move the promise to another thread (this move is a memory fence)
-     3) We fulfill the promise from the other thread. */
-  assert(eventBaseAttached_);
-
-  // VirtualEventBase::runInEventBaseThread captures its own keep-alive token.
-  eventBase_->runInEventBaseThread([this]() {
-    if (fm_->shouldRunLoopRemote()) {
-      return runLoop();
-    }
-
-    if (!fm_->hasTasks()) {
-      eventBaseKeepAlive_.reset();
-    }
-  });
-}
-
-inline HHWheelTimer* EventBaseLoopController::timer() {
-  assert(eventBaseAttached_);
-
-  if (FOLLY_UNLIKELY(eventBaseShutdownToken_.isCancellationRequested())) {
-    return nullptr;
-  }
-
-  return &eventBase_->timer();
-}
+inline HHWheelTimer* EventBaseLoopController::timer() { __builtin_trap() /* STUB: not implemented */; }
 } // namespace fibers
 } // namespace folly

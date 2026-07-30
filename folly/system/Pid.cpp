@@ -33,21 +33,11 @@ class PidState {
   std::atomic<State> value_{State::INVALID};
 
  public:
-  FOLLY_ALWAYS_INLINE State load() noexcept {
-    return value_.load(std::memory_order_acquire);
-  }
+  FOLLY_ALWAYS_INLINE State load() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void store(State state) noexcept {
-    value_.store(state, std::memory_order_release);
-  }
+  void store(State state) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bool cas(State& expected, State newstate) noexcept {
-    return value_.compare_exchange_strong(
-        expected,
-        newstate,
-        std::memory_order_relaxed,
-        std::memory_order_relaxed);
-  }
+  bool cas(State& expected, State newstate) noexcept { __builtin_trap() /* STUB: not implemented */; }
 }; // PidState
 
 class PidCache {
@@ -55,33 +45,18 @@ class PidCache {
   pid_t pid_;
 
  public:
-  FOLLY_ALWAYS_INLINE pid_t get() {
-    DCHECK(!valid() || pid_ == getpid());
-    return valid() ? pid_ : init();
-  }
+  FOLLY_ALWAYS_INLINE pid_t get() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  bool valid() { return state_.load() == State::VALID; }
+  bool valid() { __builtin_trap() /* STUB: not implemented */; }
 
-  [[FOLLY_ATTR_GNU_COLD]] pid_t init() {
-    pid_t pid = getpid();
-    auto s = state_.load();
-    if (s == State::INVALID && state_.cas(s, State::LOCKED)) {
-      folly::AtFork::registerHandler(
-          this, [] { return true; }, [] {}, [this] { pid_ = getpid(); });
-      pid_ = pid;
-      state_.store(State::VALID);
-    }
-    return pid;
-  }
+  [[FOLLY_ATTR_GNU_COLD]] pid_t init() { __builtin_trap() /* STUB: not implemented */; }
 }; // PidCache
 
 static PidCache cache_;
 
 } // namespace
 
-pid_t get_cached_pid() {
-  return cache_.get();
-}
+pid_t get_cached_pid() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

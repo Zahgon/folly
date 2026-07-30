@@ -68,9 +68,7 @@ typename std::
  * convenience
  */
 template <class Collection>
-auto collectAll(Collection&& c) -> decltype(collectAll(c.begin(), c.end())) {
-  return collectAll(c.begin(), c.end());
-}
+auto collectAll(Collection&& c) -> decltype(collectAll(c.begin(), c.end())) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * collectAll version that takes a varying number of functors instead of a
@@ -78,27 +76,13 @@ auto collectAll(Collection&& c) -> decltype(collectAll(c.begin(), c.end())) {
  */
 template <typename... Ts>
 Async<std::tuple<lift_unit_t<async_invocable_inner_type_t<Ts>>...>> collectAll(
-    Ts&&... tasks) {
-  auto future = folly::collectAllUnsafe(addFiberFuture(
-      std::forward<Ts>(tasks), FiberManager::getFiberManager())...);
-  auto tuple = await_async(futureWait(std::move(future)));
-  return Async(folly::unwrapTryTuple(std::move(tuple)));
-}
+    Ts&&... tasks) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename F>
-Async<Try<async_invocable_inner_type_t<F>>> awaitTry(F&& func) {
-  return makeTryWithNoUnwrap([&]() { return await(func()); });
-}
+Async<Try<async_invocable_inner_type_t<F>>> awaitTry(F&& func) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-Async<T> fromTry(folly::Try<T>&& result) {
-  if constexpr (std::is_void_v<T>) {
-    result.throwUnlessValue();
-    return {};
-  } else {
-    return std::move(*result);
-  }
-}
+Async<T> fromTry(folly::Try<T>&& result) { __builtin_trap() /* STUB: not implemented */; }
 
 /*
  * Run an async-annotated functor on a new fiber, blocking the current fiber.
@@ -107,19 +91,7 @@ Async<T> fromTry(folly::Try<T>&& result) {
  * overflows
  */
 template <typename F>
-Async<async_invocable_inner_type_t<F>> executeOnNewFiber(F&& func) {
-  DCHECK(detail::onFiber());
-  folly::Try<async_invocable_inner_type_t<F>> result;
-  Baton baton;
-  addFiber(
-      [&, g = folly::makeGuard([&] { baton.post(); })]() -> Async<void> {
-        result = await(awaitTry(std::forward<F>(func)));
-        return {};
-      },
-      FiberManager::getFiberManager());
-  await(baton_wait(baton));
-  return fromTry(std::move(result));
-}
+Async<async_invocable_inner_type_t<F>> executeOnNewFiber(F&& func) { __builtin_trap() /* STUB: not implemented */; }
 
 /*
  * Run an async-annotated functor on a new fiber on remote thread,
@@ -127,10 +99,7 @@ Async<async_invocable_inner_type_t<F>> executeOnNewFiber(F&& func) {
  */
 template <typename F>
 Async<async_invocable_inner_type_t<F>> executeOnRemoteFiber(
-    F&& func, FiberManager& fm) {
-  DCHECK(detail::onFiber());
-  return futureWait(addFiberRemoteFuture(std::forward<F>(func), fm));
-}
+    F&& func, FiberManager& fm) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace async
 } // namespace fibers

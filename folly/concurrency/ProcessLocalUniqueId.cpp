@@ -22,25 +22,6 @@
 
 namespace folly {
 
-uint64_t processLocalUniqueId() {
-  constinit static relaxed_atomic<uint64_t> nextEpoch{0};
-  // Id format is <epoch: 48 bits> <counter: 16 bits>.
-  // Ephemeral threads, if any, can waste a whole epoch, so we keep epochs
-  // relatively small, but large enough to amortize the atomic epoch increment.
-  constexpr int kCounterBits = 16;
-  constexpr uint64_t kCounterMask = (uint64_t(1) << kCounterBits) - 1;
-  thread_local uint64_t next{0};
-
-  // If first call in thread, or counter wrapped around, start new epoch.
-  if (FOLLY_UNLIKELY((next & kCounterMask) == 0)) {
-    next = nextEpoch++ << kCounterBits;
-    // Skip 0 as per contract.
-    if (FOLLY_UNLIKELY(next == 0)) {
-      ++next;
-    }
-  }
-
-  return next++;
-}
+uint64_t processLocalUniqueId() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

@@ -36,23 +36,10 @@
 namespace folly {
 
 std::vector<detail::BenchmarkResult> resultsFromFile(
-    const std::string& filename) {
-  std::string content;
-  readFile(filename.c_str(), content);
-  std::vector<detail::BenchmarkResult> ret;
-  benchmarkResultsFromDynamic(parseJson(content), ret);
-  return ret;
-}
+    const std::string& filename) { __builtin_trap() /* STUB: not implemented */; }
 
-void compareBenchmarkResults(const std::string& base, const std::string& test) {
-  printResultComparison(resultsFromFile(base), resultsFromFile(test));
-}
+void compareBenchmarkResults(const std::string& base, const std::string& test) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly
 
-int main(int argc, char** argv) {
-  folly::Init init(&argc, &argv);
-  CHECK_GT(argc, 2);
-  folly::compareBenchmarkResults(argv[1], argv[2]);
-  return 0;
-}
+int main(int argc, char** argv) { __builtin_trap() /* STUB: not implemented */; }

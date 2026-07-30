@@ -48,15 +48,7 @@ class DelayedDestruction : public DelayedDestructionBase {
    * higher up on the stack.  (i.e., No more DestructorGuard objects exist for
    * this object.)  This method must be used instead of the destructor.
    */
-  virtual void destroy() {
-    // If guardCount_ is not 0, just set destroyPending_ to delay
-    // actual destruction.
-    if (getDestructorGuardCount() != 0) {
-      destroyPending_ = true;
-    } else {
-      onDelayedDestroy(false);
-    }
-  }
+  virtual void destroy() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Helper class to allow DelayedDestruction classes to be used with
@@ -68,10 +60,10 @@ class DelayedDestruction : public DelayedDestructionBase {
    */
   class Destructor {
    public:
-    void operator()(DelayedDestruction* dd) const { dd->destroy(); }
+    void operator()(DelayedDestruction* dd) const { __builtin_trap() /* STUB: not implemented */; }
   };
 
-  bool getDestroyPending() const { return destroyPending_; }
+  bool getDestroyPending() const { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   /**
@@ -92,7 +84,7 @@ class DelayedDestruction : public DelayedDestructionBase {
    */
   ~DelayedDestruction() override;
 
-  DelayedDestruction() : destroyPending_(false) {}
+  DelayedDestruction() : destroyPending_(false) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   /**
@@ -104,14 +96,7 @@ class DelayedDestruction : public DelayedDestructionBase {
    */
   bool destroyPending_;
 
-  void onDelayedDestroy(bool delayed) override {
-    // check if it is ok to destroy now
-    if (delayed && !destroyPending_) {
-      return;
-    }
-    destroyPending_ = false;
-    delete this;
-  }
+  void onDelayedDestroy(bool delayed) override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename T>
@@ -119,8 +104,6 @@ using DelayedDestructionUniquePtr =
     std::unique_ptr<T, DelayedDestruction::Destructor>;
 
 template <typename T, typename... A>
-DelayedDestructionUniquePtr<T> makeDelayedDestructionUniquePtr(A&&... a) {
-  return DelayedDestructionUniquePtr<T>{new T(static_cast<A&&>(a)...)};
-}
+DelayedDestructionUniquePtr<T> makeDelayedDestructionUniquePtr(A&&... a) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

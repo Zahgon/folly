@@ -52,7 +52,7 @@ class PMap : public Operator<PMap<Predicate>> {
   PMap() = default;
 
   PMap(Predicate pred, size_t nThreads)
-      : pred_(std::move(pred)), nThreads_(nThreads) {}
+      : pred_(std::move(pred)), nThreads_(nThreads) { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       class Value,
@@ -80,178 +80,44 @@ class PMap : public Operator<PMap<Predicate>> {
 
      public:
       ExecutionPipeline(const Predicate& pred, size_t nThreads)
-          : pred_(pred), pipeline_(nThreads, nThreads) {
-        workers_.reserve(nThreads);
-        for (size_t i = 0; i < nThreads; i++) {
-          workers_.push_back(std::thread([this] { this->predApplier(); }));
-        }
-      }
+          : pred_(pred), pipeline_(nThreads, nThreads) { __builtin_trap() /* STUB: not implemented */; }
 
-      ~ExecutionPipeline() {
-        done_.store(true, std::memory_order_release);
-        wake_.notifyAll();
-        // Drain the pipeline in cases where all results were not consumed,
-        // either due to an exception or do to termination requested by consumer
-        // like take(n).
-        for (Result result; readPendingResult(result);) {
-        }
-        for (auto& w : workers_) {
-          w.join();
-        }
-      }
+      ~ExecutionPipeline() { __builtin_trap() /* STUB: not implemented */; }
 
-      bool write(Value&& value) {
-        if (!pipeline_.write(std::forward<Value>(value))) {
-          return false;
-        }
-        ++active_;
-        wake_.notify();
-        return true;
-      }
+      bool write(Value&& value) { __builtin_trap() /* STUB: not implemented */; }
 
-      void blockingWrite(Value&& value) {
-        pipeline_.blockingWrite(std::forward<Value>(value));
-        ++active_;
-        wake_.notify();
-      }
+      void blockingWrite(Value&& value) { __builtin_trap() /* STUB: not implemented */; }
 
-      bool read(Result& result) {
-        if (!pipeline_.read(result)) {
-          return false;
-        }
-        --active_;
-        return true;
-      }
+      bool read(Result& result) { __builtin_trap() /* STUB: not implemented */; }
 
-      bool readPendingResult(Result& result) {
-        if (active_ == 0) {
-          return false;
-        }
-        pipeline_.blockingRead(result);
-        --active_;
-        return true;
-      }
+      bool readPendingResult(Result& result) { __builtin_trap() /* STUB: not implemented */; }
 
      private:
-      void predApplier() {
-        // Each thread takes a value from the pipeline_, runs the
-        // predicate and enqueues the result. The pipeline preserves
-        // ordering. NOTE: don't use blockingReadStage<0> to read from
-        // the pipeline_ as there may not be any: end-of-data is signaled
-        // separately using done_/wake_.
-        Input in;
-        for (;;) {
-          auto key = wake_.prepareWait();
-
-          typename Pipeline::template Ticket<0> ticket;
-          if (pipeline_.template readStage<0>(ticket, in)) {
-            wake_.cancelWait();
-            try {
-              Output out = pred_(std::move(in));
-              pipeline_.template blockingWriteStage<0>(ticket, std::move(out));
-            } catch (...) {
-              pipeline_.template blockingWriteStage<0>(
-                  ticket, makeUnexpected(current_exception()));
-            }
-            continue;
-          }
-
-          if (done_.load(std::memory_order_acquire)) {
-            wake_.cancelWait();
-            break;
-          }
-
-          // Not done_, but no items in the queue.
-          wake_.wait(key);
-        }
-      }
+      void predApplier() { __builtin_trap() /* STUB: not implemented */; }
     };
 
-    static Output&& getOutput(Result& result) {
-      if (result.hasError()) {
-        std::rethrow_exception(std::move(result).error());
-      }
-      return std::move(result).value();
-    }
+    static Output&& getOutput(Result& result) { __builtin_trap() /* STUB: not implemented */; }
 
    public:
     Generator(Source source, const Predicate& pred, size_t nThreads)
         : source_(std::move(source)),
           pred_(pred),
-          nThreads_(nThreads ? nThreads : folly::available_concurrency()) {}
+          nThreads_(nThreads ? nThreads : folly::available_concurrency()) { __builtin_trap() /* STUB: not implemented */; }
 
     template <class Body>
-    void foreach(Body&& body) const {
-      ExecutionPipeline pipeline(pred_, nThreads_);
-
-      source_.foreach([&](Value value) {
-        if (pipeline.write(std::forward<Value>(value))) {
-          // input queue not yet full, saturate it before we process
-          // anything downstream
-          return;
-        }
-
-        // input queue full; drain ready items from the queue
-        for (Result result; pipeline.read(result);) {
-          body(getOutput(result));
-        }
-
-        // write the value we were going to write before we made room.
-        pipeline.blockingWrite(std::forward<Value>(value));
-      });
-      // flush the output queue
-      for (Result result; pipeline.readPendingResult(result);) {
-        body(getOutput(result));
-      }
-    }
+    void foreach(Body&& body) const { __builtin_trap() /* STUB: not implemented */; }
 
     template <class Handler>
-    bool apply(Handler&& handler) const {
-      ExecutionPipeline pipeline(pred_, nThreads_);
-
-      if (!source_.apply([&](Value value) {
-            if (pipeline.write(std::forward<Value>(value))) {
-              // input queue not yet full, saturate it before we process
-              // anything downstream
-              return true;
-            }
-
-            // input queue full; drain ready items from the queue
-            for (Result result; pipeline.read(result);) {
-              if (!handler(getOutput(result))) {
-                return false;
-              }
-            }
-
-            // write the value we were going to write before we made room.
-            pipeline.blockingWrite(std::forward<Value>(value));
-            return true;
-          })) {
-        return false;
-      }
-
-      // flush the output queue
-      for (Result result; pipeline.readPendingResult(result);) {
-        if (!handler(getOutput(result))) {
-          return false;
-        }
-      }
-
-      return true;
-    }
+    bool apply(Handler&& handler) const { __builtin_trap() /* STUB: not implemented */; }
 
     static constexpr bool infinite = Source::infinite;
   };
 
   template <class Source, class Value, class Gen = Generator<Value, Source>>
-  Gen compose(GenImpl<Value, Source>&& source) const {
-    return Gen(std::move(source.self()), pred_, nThreads_);
-  }
+  Gen compose(GenImpl<Value, Source>&& source) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Source, class Value, class Gen = Generator<Value, Source>>
-  Gen compose(const GenImpl<Value, Source>& source) const {
-    return Gen(source.self(), pred_, nThreads_);
-  }
+  Gen compose(const GenImpl<Value, Source>& source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace folly::gen::detail

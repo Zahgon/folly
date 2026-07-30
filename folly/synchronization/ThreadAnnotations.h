@@ -104,7 +104,7 @@ class FOLLY_TS_CAPABILITY("mutex") AnnotatedMutex {
   bool try_lock() FOLLY_TS_TRY_ACQUIRE(true) { return mu_.try_lock(); }
 
   // Enables FOLLY_TS_REQUIRES(!mu) syntax for negative capabilities.
-  const AnnotatedMutex& operator!() const { return *this; }
+  const AnnotatedMutex& operator!() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   std::mutex mu_;

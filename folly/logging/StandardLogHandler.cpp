@@ -32,30 +32,15 @@ StandardLogHandler::StandardLogHandler(
     : syncLevel_(syncLevel),
       formatter_{std::move(formatter)},
       writer_{std::move(writer)},
-      config_{std::move(config)} {}
+      config_{std::move(config)} { __builtin_trap() /* STUB: not implemented */; }
 
 StandardLogHandler::~StandardLogHandler() = default;
 
 void StandardLogHandler::handleMessage(
-    const LogMessage& message, const LogCategory* handlerCategory) {
-  if (message.getLevel() < getLevel()) {
-    return;
-  }
-  std::string formattedMessage =
-      formatter_->formatMessage(message, handlerCategory);
-  if (message.getLevel() >= syncLevel_.load(std::memory_order_relaxed)) {
-    writer_->writeMessageSync(std::move(formattedMessage));
-  } else {
-    writer_->writeMessage(std::move(formattedMessage));
-  }
-}
+    const LogMessage& message, const LogCategory* handlerCategory) { __builtin_trap() /* STUB: not implemented */; }
 
-void StandardLogHandler::flush() {
-  writer_->flush();
-}
+void StandardLogHandler::flush() { __builtin_trap() /* STUB: not implemented */; }
 
-LogHandlerConfig StandardLogHandler::getConfig() const {
-  return config_;
-}
+LogHandlerConfig StandardLogHandler::getConfig() const { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

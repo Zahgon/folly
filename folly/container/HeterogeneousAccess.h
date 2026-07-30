@@ -97,16 +97,12 @@ struct TransparentRangeEqualTo {
       std::is_base_of<detail::TransparentRangeEqualTo<T>, TOtherHash>;
 
   template <typename U1, typename U2>
-  bool operator()(U1 const& lhs, U2 const& rhs) const {
-    return Range<T const*>{lhs} == Range<T const*>{rhs};
-  }
+  bool operator()(U1 const& lhs, U2 const& rhs) const { __builtin_trap() /* STUB: not implemented */; }
 
   // This overload is not required for functionality, but
   // guarantees that replacing std::equal_to<std::string> with
   // HeterogeneousAccessEqualTo<std::string> is truly zero overhead
-  bool operator()(std::string const& lhs, std::string const& rhs) const {
-    return lhs == rhs;
-  }
+  bool operator()(std::string const& lhs, std::string const& rhs) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename T>
@@ -119,9 +115,7 @@ struct TransparentRangeHash {
       std::is_base_of<detail::TransparentRangeHash<T>, TOtherHash>;
 
   template <typename U>
-  std::size_t operator()(U const& stringish) const {
-    return hasher<Range<T const*>>{}(Range<T const*>{stringish});
-  }
+  std::size_t operator()(U const& stringish) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <>
@@ -134,11 +128,7 @@ struct TransparentRangeHash<char> {
       std::is_base_of<detail::TransparentRangeHash<char>, TOtherHash>;
 
   template <typename U>
-  std::size_t operator()(U const& stringish) const {
-    auto sp = StringPiece{stringish};
-    return static_cast<std::size_t>(folly::hash::rapidhashNano_with_seed(
-        sp.data(), sp.size(), hash::detail::RandomSeed::seed()));
-  }
+  std::size_t operator()(U const& stringish) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <

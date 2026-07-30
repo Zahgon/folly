@@ -47,9 +47,7 @@ struct invoke_get_fn {
   template <typename T>
   constexpr auto operator()(T&& t) const
       noexcept(noexcept(get<I>(static_cast<T&&>(t))))
-          -> decltype(get<I>(static_cast<T&&>(t))) {
-    return get<I>(static_cast<T&&>(t));
-  }
+          -> decltype(get<I>(static_cast<T&&>(t))) { return {}; }
 };
 
 } // namespace adl
@@ -60,10 +58,7 @@ template <
     typename ReturnTuple = std::tuple<
         decltype(adl::invoke_get_fn<Indices>{}(std::declval<Tuple>()))...>>
 auto forward_tuple(Tuple&& tuple, std::index_sequence<Indices...>)
-    -> ReturnTuple {
-  return ReturnTuple{
-      adl::invoke_get_fn<Indices>{}(static_cast<Tuple&&>(tuple))...};
-}
+    -> ReturnTuple { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace apply_tuple
 } // namespace detail
@@ -81,17 +76,13 @@ struct ApplyInvoke {
   invoke_(F&& f, T&& t, std::index_sequence<I...>) noexcept(noexcept(
       std::invoke(static_cast<F&&>(f), get<I>{}(static_cast<T&&>(t))...)))
       -> decltype(std::invoke(
-          static_cast<F&&>(f), get<I>{}(static_cast<T&&>(t))...)) {
-    return std::invoke(static_cast<F&&>(f), get<I>{}(static_cast<T&&>(t))...);
-  }
+          static_cast<F&&>(f), get<I>{}(static_cast<T&&>(t))...)) { return {}; }
 
  public:
   template <typename F, typename T>
   constexpr auto operator()(F&& f, T&& t) const noexcept(
       noexcept(invoke_(static_cast<F&&>(f), static_cast<T&&>(t), seq<T>{})))
-      -> decltype(invoke_(static_cast<F&&>(f), static_cast<T&&>(t), seq<T>{})) {
-    return invoke_(static_cast<F&&>(f), static_cast<T&&>(t), seq<T>{});
-  }
+      -> decltype(invoke_(static_cast<F&&>(f), static_cast<T&&>(t), seq<T>{})) { return {}; }
 };
 
 //////////////////////////////////////////////////////////////////////
@@ -119,11 +110,7 @@ auto forward_tuple(Tuple&& tuple) noexcept
     -> decltype(detail::apply_tuple::forward_tuple(
         std::declval<Tuple>(),
         std::declval<
-            index_sequence_for_tuple<std::remove_reference_t<Tuple>>>())) {
-  return detail::apply_tuple::forward_tuple(
-      static_cast<Tuple&&>(tuple),
-      index_sequence_for_tuple<std::remove_reference_t<Tuple>>{});
-}
+            index_sequence_for_tuple<std::remove_reference_t<Tuple>>>())) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Mimic the invoke suite of traits for tuple based apply invocation
@@ -159,14 +146,12 @@ namespace apply_tuple {
 template <class F>
 class Uncurry {
  public:
-  explicit Uncurry(F&& func) : func_(std::move(func)) {}
-  explicit Uncurry(const F& func) : func_(func) {}
+  explicit Uncurry(F&& func) : func_(std::move(func)) { __builtin_trap() /* STUB: not implemented */; }
+  explicit Uncurry(const F& func) : func_(func) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Tuple>
   auto operator()(Tuple&& tuple) const
-      -> decltype(apply(std::declval<F>(), std::forward<Tuple>(tuple))) {
-    return apply(func_, std::forward<Tuple>(tuple));
-  }
+      -> decltype(apply(std::declval<F>(), std::forward<Tuple>(tuple))) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   F func_;
@@ -195,10 +180,7 @@ class Uncurry {
  */
 template <class F>
 auto uncurry(F&& f)
-    -> detail::apply_tuple::Uncurry<typename std::decay<F>::type> {
-  return detail::apply_tuple::Uncurry<typename std::decay<F>::type>(
-      std::forward<F>(f));
-}
+    -> detail::apply_tuple::Uncurry<typename std::decay<F>::type> { __builtin_trap() /* STUB: not implemented */; }
 
 //////////////////////////////////////////////////////////////////////
 } // namespace folly

@@ -27,7 +27,7 @@ struct FOLLY_EXPORT DefaultTag {};
 
 template <typename T>
 struct DefaultMake {
-  T operator()() const { return T(); }
+  T operator()() const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail

@@ -38,31 +38,15 @@ namespace folly {
 //
 //  Checked with an assertion in debug builds.
 template <typename T, typename S>
-FOLLY_ERASE like_t<S, T>* down_cast(S* ptr) noexcept {
-  using Q = std::remove_cv_t<S>;
-  static_assert(std::is_polymorphic<Q>::value, "not polymorphic");
-  static_assert(std::is_base_of<Q, T>::value, "not down-castable");
-  using R = like_t<S, T>;
-  FOLLY_SAFE_DCHECK(dynamic_cast<R*>(ptr), "not a runtime down-cast");
-  return static_cast<R*>(ptr);
-}
+FOLLY_ERASE like_t<S, T>* down_cast(S* ptr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 template <typename T, typename S>
-FOLLY_ERASE like_t<S&&, T> down_cast(S&& ref) noexcept {
-  return static_cast<like_t<S&&, T>>(*down_cast<T>(std::addressof(ref)));
-}
+FOLLY_ERASE like_t<S&&, T> down_cast(S&& ref) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Dst, typename Src>
   requires std::is_function_v<Src>
-FOLLY_ERASE Dst* reinterpret_function_cast(Src* src) noexcept {
-  FOLLY_PUSH_WARNING
-  FOLLY_CLANG_DISABLE_WARNING("-Wcast-function-type-mismatch")
-  return reinterpret_cast<Dst*>(src);
-  FOLLY_POP_WARNING
-}
+FOLLY_ERASE Dst* reinterpret_function_cast(Src* src) noexcept { __builtin_trap() /* STUB: not implemented */; }
 template <typename Dst, typename Src>
   requires std::is_function_v<Src>
-FOLLY_ERASE Dst& reinterpret_function_cast(Src& src) noexcept {
-  return *reinterpret_function_cast<Dst>(&src);
-}
+FOLLY_ERASE Dst& reinterpret_function_cast(Src& src) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

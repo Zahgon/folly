@@ -79,36 +79,7 @@ namespace folly::coro {
 /// the retryDelay() operation completes successfully.
 template <typename Func, typename RetryDelayFunc>
 auto retryWhen(Func func, RetryDelayFunc retryDelay)
-    -> Task<semi_await_result_t<invoke_result_t<Func&>>> {
-  while (true) {
-    exception_wrapper error;
-    try {
-      auto result = co_await folly::coro::co_awaitTry(func());
-      if (result.hasValue()) {
-        co_return std::move(result).value();
-      } else {
-        assert(result.hasException());
-        error = std::move(result.exception());
-      }
-    } catch (...) {
-      error = exception_wrapper(current_exception());
-    }
-
-    if (error.is_compatible_with<folly::OperationCancelled>()) {
-      co_yield folly::coro::co_error(std::move(error));
-    }
-
-    Try<void> retryResult =
-        co_await folly::coro::co_awaitTry(retryDelay(std::move(error)));
-    if (retryResult.hasException()) {
-      /// Failure (or cancellation) of retryDelay() indicates we should stop
-      /// retrying.
-      co_yield folly::coro::co_error(std::move(retryResult.exception()));
-    }
-
-    /// Otherwise we go around the loop again.
-  }
-}
+    -> Task<semi_await_result_t<invoke_result_t<Func&>>> { __builtin_trap() /* STUB: not implemented */; }
 
 namespace detail {
 
@@ -119,20 +90,9 @@ class RetryImmediatelyWithLimit {
   explicit RetryImmediatelyWithLimit(
       uint32_t maxRetries, Decider2&& decider) noexcept
       : retriesRemaining_(maxRetries),
-        decider_(static_cast<Decider2&&>(decider)) {}
+        decider_(static_cast<Decider2&&>(decider)) { __builtin_trap() /* STUB: not implemented */; }
 
-  Task<void> operator()(exception_wrapper&& ew) & {
-    if (retriesRemaining_ == 0 || !decider_(ew)) {
-      co_yield folly::coro::co_error(std::move(ew));
-    }
-
-    const auto& cancelToken = co_await co_current_cancellation_token;
-    if (cancelToken.isCancellationRequested()) {
-      co_yield folly::coro::co_stopped_may_throw;
-    }
-
-    --retriesRemaining_;
-  }
+  Task<void> operator()(exception_wrapper&& ew) & { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   uint32_t retriesRemaining_;
@@ -140,9 +100,7 @@ class RetryImmediatelyWithLimit {
 };
 
 struct AlwaysRetry {
-  bool operator()(const folly::exception_wrapper&) const noexcept {
-    return true;
-  }
+  bool operator()(const folly::exception_wrapper&) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail
@@ -150,18 +108,10 @@ struct AlwaysRetry {
 /// Executes the operation returned by func(), retrying it up to
 /// 'maxRetries' times on failure with no delay between retries.
 template <typename Func, typename Decider>
-auto retryN(uint32_t maxRetries, Func&& func, Decider&& decider) {
-  return folly::coro::retryWhen(
-      static_cast<Func&&>(func),
-      detail::RetryImmediatelyWithLimit<remove_cvref_t<Decider>>{
-          maxRetries, static_cast<Decider&&>(decider)});
-}
+auto retryN(uint32_t maxRetries, Func&& func, Decider&& decider) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Func>
-auto retryN(uint32_t maxRetries, Func&& func) {
-  return folly::coro::retryN(
-      maxRetries, static_cast<Func&&>(func), detail::AlwaysRetry{});
-}
+auto retryN(uint32_t maxRetries, Func&& func) { __builtin_trap() /* STUB: not implemented */; }
 
 namespace detail {
 
@@ -184,37 +134,9 @@ class ExponentialBackoffWithJitter {
         maxBackoff_(maxBackoff),
         relativeJitterStdDev_(relativeJitterStdDev),
         randomGen_(static_cast<URNG2&&>(rng)),
-        decider_(static_cast<Decider2&&>(decider)) {}
+        decider_(static_cast<Decider2&&>(decider)) { __builtin_trap() /* STUB: not implemented */; }
 
-  Task<void> operator()(exception_wrapper&& ew) & {
-    using dist = std::normal_distribution<double>;
-
-    if (retryCount_ == maxRetries_ || !decider_(ew)) {
-      co_yield folly::coro::co_error(std::move(ew));
-    }
-
-    ++retryCount_;
-
-    /// The jitter will be a value between [e^-stdev]
-    const auto jitter = relativeJitterStdDev_ > 0
-        ? std::exp(dist{0., relativeJitterStdDev_}(randomGen_))
-        : 1.;
-    // TODO T186551522 Calculate backoff in microseconds.
-    const auto backoffNominal = Duration(
-        folly::constexpr_clamp_cast<Duration::rep>(
-            jitter * minBackoff_.count() * std::pow(2, retryCount_ - 1u)));
-
-    const Duration backoff = std::clamp(
-        backoffNominal, minBackoff_, std::max(minBackoff_, maxBackoff_));
-
-    co_await folly::coro::sleep(backoff, timeKeeper_);
-
-    /// Check to see if we were cancelled during the sleep.
-    const auto& cancelToken = co_await co_current_cancellation_token;
-    if (cancelToken.isCancellationRequested()) {
-      co_yield folly::coro::co_stopped_may_throw;
-    }
-  }
+  Task<void> operator()(exception_wrapper&& ew) & { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   Timekeeper* timeKeeper_;
@@ -243,20 +165,7 @@ auto retryWithExponentialBackoff(
     Timekeeper* timeKeeper,
     URNG&& rng,
     Func&& func,
-    Decider&& decider) {
-  return folly::coro::retryWhen(
-      static_cast<Func&&>(func),
-      detail::ExponentialBackoffWithJitter<
-          remove_cvref_t<URNG>,
-          remove_cvref_t<Decider>>{
-          timeKeeper,
-          maxRetries,
-          minBackoff,
-          maxBackoff,
-          relativeJitterStdDev,
-          static_cast<URNG&&>(rng),
-          static_cast<Decider&&>(decider)});
-}
+    Decider&& decider) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Func, typename URNG>
 auto retryWithExponentialBackoff(
@@ -266,17 +175,7 @@ auto retryWithExponentialBackoff(
     double relativeJitterStdDev,
     Timekeeper* timeKeeper,
     URNG&& rng,
-    Func&& func) {
-  return folly::coro::retryWithExponentialBackoff(
-      maxRetries,
-      minBackoff,
-      maxBackoff,
-      relativeJitterStdDev,
-      timeKeeper,
-      static_cast<URNG&&>(rng),
-      static_cast<Func&&>(func),
-      detail::AlwaysRetry{});
-}
+    Func&& func) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Func>
 auto retryWithExponentialBackoff(
@@ -285,16 +184,7 @@ auto retryWithExponentialBackoff(
     Duration maxBackoff,
     double relativeJitterStdDev,
     Timekeeper* timeKeeper,
-    Func&& func) {
-  return folly::coro::retryWithExponentialBackoff(
-      maxRetries,
-      minBackoff,
-      maxBackoff,
-      relativeJitterStdDev,
-      timeKeeper,
-      ThreadLocalPRNG(),
-      static_cast<Func&&>(func));
-}
+    Func&& func) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Func>
 auto retryWithExponentialBackoff(
@@ -302,15 +192,7 @@ auto retryWithExponentialBackoff(
     Duration minBackoff,
     Duration maxBackoff,
     double relativeJitterStdDev,
-    Func&& func) {
-  return folly::coro::retryWithExponentialBackoff(
-      maxRetries,
-      minBackoff,
-      maxBackoff,
-      relativeJitterStdDev,
-      static_cast<Timekeeper*>(nullptr),
-      static_cast<Func&&>(func));
-}
+    Func&& func) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Func, typename Decider>
 auto retryWithExponentialBackoff(
@@ -319,17 +201,7 @@ auto retryWithExponentialBackoff(
     Duration maxBackoff,
     double relativeJitterStdDev,
     Func&& func,
-    Decider&& decider) {
-  return folly::coro::retryWithExponentialBackoff(
-      maxRetries,
-      minBackoff,
-      maxBackoff,
-      relativeJitterStdDev,
-      static_cast<Timekeeper*>(nullptr),
-      ThreadLocalPRNG(),
-      static_cast<Func&&>(func),
-      static_cast<Decider&&>(decider));
-}
+    Decider&& decider) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly::coro
 

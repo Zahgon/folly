@@ -33,33 +33,18 @@ namespace detail {
 template <int DEG>
 class FingerprintPolynomial {
  public:
-  static constexpr int size() { return 1 + DEG / 64; }
+  static constexpr int size() { return {}; }
 
-  constexpr FingerprintPolynomial() {}
+  constexpr FingerprintPolynomial() { }
 
-  constexpr explicit FingerprintPolynomial(const uint64_t (&vals)[size()]) {
-    for (int i = 0; i < size(); i++) {
-      val_[i] = vals[i];
-    }
-  }
+  constexpr explicit FingerprintPolynomial(const uint64_t (&vals)[size()]) { }
 
-  constexpr uint64_t get(size_t i) const { return val_[i]; }
+  constexpr uint64_t get(size_t i) const { return {}; }
 
-  constexpr void add(const FingerprintPolynomial<DEG>& other) {
-    for (int i = 0; i < size(); i++) {
-      val_[i] ^= other.val_[i];
-    }
-  }
+  constexpr void add(const FingerprintPolynomial<DEG>& other) { }
 
   // Multiply by X.  The actual degree must be < DEG.
-  constexpr void mulX() {
-    uint64_t b = 0;
-    for (int i = size() - 1; i >= 0; i--) {
-      uint64_t nb = val_[i] >> 63;
-      val_[i] = (val_[i] << 1) | b;
-      b = nb;
-    }
-  }
+  constexpr void mulX() { }
 
   // Compute (this * X) mod P(X), where P(X) is a monic polynomial of degree
   // DEG+1 (represented as a FingerprintPolynomial<DEG> object, with the
@@ -85,38 +70,18 @@ class FingerprintPolynomial {
   // So A(X) * X mod P(X) is:
   //   the binary representation of A, left shift by 1,
   //   XOR p if a_(k-1) == 1
-  constexpr void mulXmod(const FingerprintPolynomial<DEG>& p) {
-    bool needXOR = (val_[0] & (1ULL << 63));
-    val_[0] &= ~(1ULL << 63);
-    mulX();
-    if (needXOR) {
-      add(p);
-    }
-  }
+  constexpr void mulXmod(const FingerprintPolynomial<DEG>& p) { }
 
   // Compute (this * X^k) mod P(X) by repeatedly multiplying by X (see above)
-  constexpr void mulXkmod(int k, const FingerprintPolynomial<DEG>& p) {
-    for (int i = 0; i < k; i++) {
-      mulXmod(p);
-    }
-  }
+  constexpr void mulXkmod(int k, const FingerprintPolynomial<DEG>& p) { }
 
   // add X^k, where k <= DEG
-  constexpr void addXk(int k) {
-    int word_offset = (DEG - k) / 64;
-    int bit_offset = 63 - (DEG - k) % 64;
-    val_[word_offset] ^= (1ULL << bit_offset);
-  }
+  constexpr void addXk(int k) { }
 
   // Set the highest 8 bits to val.
   // If val is interpreted as polynomial of degree 7, then this sets *this
   // to val * X^(DEG-7)
-  constexpr void setHigh8Bits(uint8_t val) {
-    val_[0] = ((uint64_t)val) << (64 - 8);
-    for (int i = 1; i < size(); i++) {
-      val_[i] = 0;
-    }
-  }
+  constexpr void setHigh8Bits(uint8_t val) { }
 
  private:
   // Internal representation: big endian

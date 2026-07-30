@@ -29,29 +29,13 @@ namespace detail {
 class ProactorExecutorCallback {
  public:
   explicit ProactorExecutorCallback(folly::Func func) noexcept
-      : func_(std::move(func)) {}
+      : func_(std::move(func)) { __builtin_trap() /* STUB: not implemented */; }
 
-  uintptr_t address() const {
-    return reinterpret_cast<uintptr_t>(&overlapped_);
-  }
+  uintptr_t address() const { __builtin_trap() /* STUB: not implemented */; }
 
-  void send([[maybe_unused]] uint64_t iocp) const {
-#ifdef WIN32
-    auto handle = reinterpret_cast<HANDLE>(iocp);
-    auto success =
-        PostQueuedCompletionStatus(handle, 0, 0, (LPOVERLAPPED)&overlapped_);
-    if (!success) {
-      auto what = fmt::format(
-          "Failed to notify asyncio IOCP. Errror code %d", GetLastError());
-      throw std::runtime_error(what);
-    }
-#endif
-  }
+  void send([[maybe_unused]] uint64_t iocp) const { __builtin_trap() /* STUB: not implemented */; }
 
-  void invoke() {
-    folly::python::AsyncioExecutor::invokeCatchingExns(
-        "ProactorExecutor: task", std::exchange(func_, {}));
-  }
+  void invoke() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   folly::Func func_;

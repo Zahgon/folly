@@ -88,119 +88,39 @@ class StripedThrottledLifoSem {
       size_t numStripes,
       const PayloadArgs& payloadArgs,
       const ThrottledLifoSem::Options& options = {})
-      : numStripes_(numStripes) {
-    CHECK_GT(numStripes, 0);
-    stripes_ = checkedArrayMalloc<Stripe>(numStripes_);
-    for (auto* stripe = stripes_; stripe != stripes_ + numStripes_; ++stripe) {
-      new (stripe) Stripe(payloadArgs, options);
-    }
-  }
+      : numStripes_(numStripes) { __builtin_trap() /* STUB: not implemented */; }
 
   explicit StripedThrottledLifoSem(
       size_t numStripes, const ThrottledLifoSem::Options& options = {})
-      : StripedThrottledLifoSem(numStripes, std::tuple{}, options) {}
+      : StripedThrottledLifoSem(numStripes, std::tuple{}, options) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~StripedThrottledLifoSem() {
-    uint32_t value = 0;
-    uint32_t posts = 0;
-    for (auto* stripe = stripes_; stripe != stripes_ + numStripes_; ++stripe) {
-      value += stripe->value.load();
-      posts += stripe->sem.valueGuess();
-      stripe->~Stripe();
-    }
-    DCHECK_EQ(value, posts);
-    sizedArrayFree(stripes_, numStripes_);
-  }
+  ~StripedThrottledLifoSem() { __builtin_trap() /* STUB: not implemented */; }
 
   // TODO(ott): How to support n > 1? Would need explicit support in
   // ThrottledLifoSem for splitting the post value.
-  bool post(size_t stripeIdx) {
-    DCHECK_LT(stripeIdx, numStripes_);
-    stripes_[stripeIdx].value.fetch_add(1, std::memory_order_release);
+  bool post(size_t stripeIdx) { __builtin_trap() /* STUB: not implemented */; }
 
-    // Post a wake-up to the first stripe that has an available waiter, starting
-    // from the local one.
-    for (auto tryStripeIdx = stripeIdx;;) {
-      if (stripes_[tryStripeIdx].sem.try_post()) {
-        return true;
-      }
-      if (++tryStripeIdx == numStripes_) {
-        tryStripeIdx = 0;
-      }
-      if (tryStripeIdx == stripeIdx) {
-        // All stripes are saturated, post to the local one.
-        return stripes_[stripeIdx].sem.post();
-      }
-    }
-  }
+  std::optional<size_t> try_wait(size_t preferredStripeIdx) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::optional<size_t> try_wait(size_t preferredStripeIdx) {
-    // If we can consume a wake-up (from any stripe) we are entitled to one
-    // post (from any stripe). In both cases we honor preferredStripeIdx.
-    for (auto tryStripeIdx = preferredStripeIdx;;) {
-      if (stripes_[tryStripeIdx].sem.try_wait()) {
-        break;
-      }
-      if (++tryStripeIdx == numStripes_) {
-        tryStripeIdx = 0;
-      }
-      if (tryStripeIdx == preferredStripeIdx) {
-        // No posts available.
-        return std::nullopt;
-      }
-    }
-
-    return consumePost(preferredStripeIdx);
-  }
-
-  size_t wait(size_t preferredStripeIdx, const WaitOptions& opt = {}) {
-    auto const deadline = std::chrono::steady_clock::time_point::max();
-    auto res = try_wait_until(preferredStripeIdx, deadline, opt);
-    FOLLY_SAFE_DCHECK(res, "infinity time has passed");
-    return *res;
-  }
+  size_t wait(size_t preferredStripeIdx, const WaitOptions& opt = {}) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Rep, typename Period>
   std::optional<size_t> try_wait_for(
       size_t preferredStripeIdx,
       const std::chrono::duration<Rep, Period>& timeout,
-      const WaitOptions& opt = {}) {
-    return try_wait_until(
-        preferredStripeIdx, timeout + std::chrono::steady_clock::now(), opt);
-  }
+      const WaitOptions& opt = {}) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Clock, typename Duration>
   std::optional<size_t> try_wait_until(
       size_t preferredStripeIdx,
       const std::chrono::time_point<Clock, Duration>& deadline,
-      const WaitOptions& opt = {}) {
-    // First see if we can get a post from any stripe.
-    if (auto res = try_wait(preferredStripeIdx)) {
-      return res;
-    }
+      const WaitOptions& opt = {}) { __builtin_trap() /* STUB: not implemented */; }
 
-    // No luck. Wait on the local stripe.
-    if (!stripes_[preferredStripeIdx].sem.try_wait_until(deadline, opt)) {
-      return std::nullopt; // Timed out.
-    }
-    // We got a wake-up, we're entitled to a post.
-    return consumePost(preferredStripeIdx);
-  }
+  size_t numStripes() const { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t numStripes() const { return numStripes_; }
+  uint32_t valueGuess() const { __builtin_trap() /* STUB: not implemented */; }
 
-  uint32_t valueGuess() const {
-    uint32_t ret = 0;
-    for (auto* stripe = stripes_; stripe != stripes_ + numStripes_; ++stripe) {
-      ret += stripe->value.load(std::memory_order_relaxed);
-    }
-    return ret;
-  }
-
-  Payload& payload(size_t stripeIdx) {
-    DCHECK_LT(stripeIdx, numStripes_);
-    return stripes_[stripeIdx].payload;
-  }
+  Payload& payload(size_t stripeIdx) { __builtin_trap() /* STUB: not implemented */; }
 
   // Run a step of load balancing: if some stripes have pending posts and others
   // have waiters, transfer some posts from the former to the latter. This does
@@ -211,39 +131,7 @@ class StripedThrottledLifoSem {
   // Note that this doesn't change the value of any stripe: it only affects
   // which waiters are awoken. The waiters will still receive the index of the
   // stripe where the post originally happened.
-  size_t balanceStep() {
-    // Should be enough for several CPU generations.
-    constexpr size_t kInlineSize = 64;
-    // Each pair is (excess, stripe index).
-    small_vector<std::pair<int64_t, size_t>, kInlineSize> donors;
-    small_vector<std::pair<int64_t, size_t>, kInlineSize> recipients;
-
-    for (size_t i = 0; i < numStripes(); ++i) {
-      auto excess = stripes_[i].sem.excessValueGuess();
-      if (excess > 0) {
-        donors.emplace_back(excess, i);
-      } else if (excess < 0) {
-        recipients.emplace_back(excess, i);
-      }
-    }
-    std::sort(donors.begin(), donors.end(), std::greater<>{});
-    std::sort(recipients.begin(), recipients.end());
-
-    size_t transfers = 0;
-    for (size_t i = 0; i < std::min(donors.size(), recipients.size()); ++i) {
-      auto& from = stripes_[donors[i].second].sem;
-      auto& to = stripes_[recipients[i].second].sem;
-      if (from.try_wait()) {
-        if (to.try_post()) {
-          ++transfers;
-        } else {
-          // to became busy, return the post to from.
-          from.post();
-        }
-      }
-    }
-    return transfers;
-  }
+  size_t balanceStep() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   StripedThrottledLifoSem(const StripedThrottledLifoSem&) = delete;
@@ -251,28 +139,7 @@ class StripedThrottledLifoSem {
   StripedThrottledLifoSem& operator=(const StripedThrottledLifoSem&) = delete;
   StripedThrottledLifoSem& operator=(StripedThrottledLifoSem&&) = delete;
 
-  size_t consumePost(size_t preferredStripeIdx) {
-    // We consumed a wake-up to get here, so we are entitled to one post, but we
-    // could be racing with other waiters to get it, so spin until we find one.
-    for (auto tryStripeIdx = preferredStripeIdx;;) {
-      auto& stripe = stripes_[tryStripeIdx];
-      auto value = stripe.value.load(std::memory_order_relaxed);
-      if (value > 0) {
-        if (stripe.value.compare_exchange_weak(
-                value,
-                value - 1,
-                std::memory_order_acquire,
-                std::memory_order_relaxed)) {
-          return tryStripeIdx;
-        } else {
-          continue; // Retry same stripe.
-        }
-      }
-      if (++tryStripeIdx == numStripes_) {
-        tryStripeIdx = 0;
-      }
-    }
-  }
+  size_t consumePost(size_t preferredStripeIdx) { __builtin_trap() /* STUB: not implemented */; }
 
   // Each stripe has a value (number of posts to that stripe) and a semaphore; a
   // post will always increase the value for the requested stripe, but may post
@@ -287,7 +154,7 @@ class StripedThrottledLifoSem {
     explicit Stripe(
         const PayloadArgs& payloadArgs,
         const ThrottledLifoSem::Options& options)
-        : sem(options), payload(std::make_from_tuple<Payload>(payloadArgs)) {}
+        : sem(options), payload(std::make_from_tuple<Payload>(payloadArgs)) { __builtin_trap() /* STUB: not implemented */; }
 
     std::atomic<uint32_t> value{0};
     ThrottledLifoSem sem;
@@ -302,27 +169,15 @@ class StripedThrottledLifoSemBalancer {
   struct PrivateTag {};
 
  public:
-  explicit StripedThrottledLifoSemBalancer(PrivateTag) {}
+  explicit StripedThrottledLifoSemBalancer(PrivateTag) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Payload>
-  static void subscribe(StripedThrottledLifoSem<Payload>& sem) {
-    ensureWorker();
-    auto& self = instance();
-    std::lock_guard g(self.mutex_);
-    auto [_, inserted] = self.sems_.try_emplace(
-        reinterpret_cast<void*>(&sem), [&sem] { return sem.balanceStep(); });
-    CHECK(inserted) << "sem already subscribed";
-  }
+  static void subscribe(StripedThrottledLifoSem<Payload>& sem) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Payload>
-  static void unsubscribe(StripedThrottledLifoSem<Payload>& sem) {
-    auto& self = instance();
-    std::lock_guard g(self.mutex_);
-    auto erased = self.sems_.erase(reinterpret_cast<void*>(&sem));
-    CHECK_EQ(erased, 1) << "sem was not subscribed";
-  }
+  static void unsubscribe(StripedThrottledLifoSem<Payload>& sem) { __builtin_trap() /* STUB: not implemented */; }
 
-  static size_t totalTransfers() { return instance().totalTransfers_.load(); }
+  static size_t totalTransfers() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   class Worker;

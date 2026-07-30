@@ -28,23 +28,10 @@ namespace folly {
 //
 // https://en.wikipedia.org/wiki/Finite_field_arithmetic
 static constexpr uint32_t gf_multiply_sw_1(
-    size_t i, uint32_t p, uint32_t a, uint32_t b, uint32_t m) {
-  // clang-format off
-  return i == 32 ? p : gf_multiply_sw_1(
-      /* i = */ i + 1,
-      /* p = */ p ^ (-((b >> 31) & 1) & a),
-      /* a = */ (a >> 1) ^ (-(a & 1) & m),
-      /* b = */ b << 1,
-      /* m = */ m);
-  // clang-format on
-}
-static constexpr uint32_t gf_multiply_sw(uint32_t a, uint32_t b, uint32_t m) {
-  return gf_multiply_sw_1(/* i = */ 0, /* p = */ 0, a, b, m);
-}
+    size_t i, uint32_t p, uint32_t a, uint32_t b, uint32_t m) { return {}; }
+static constexpr uint32_t gf_multiply_sw(uint32_t a, uint32_t b, uint32_t m) { return {}; }
 
-static constexpr uint32_t gf_square_sw(uint32_t a, uint32_t m) {
-  return gf_multiply_sw(a, a, m);
-}
+static constexpr uint32_t gf_square_sw(uint32_t a, uint32_t m) { return {}; }
 
 namespace {
 
@@ -61,9 +48,7 @@ struct gf_powers_memo<0, m> {
 template <uint32_t m>
 struct gf_powers_make {
   template <size_t... i>
-  constexpr auto operator()(std::index_sequence<i...>) const {
-    return std::array<uint32_t, sizeof...(i)>{{gf_powers_memo<i, m>::value...}};
-  }
+  constexpr auto operator()(std::index_sequence<i...>) const { return {}; }
 };
 
 } // namespace
@@ -74,37 +59,9 @@ struct gf_powers_make {
 // https://www.nicst.de/crc.pdf
 //
 // This is an intrinsics-based implementation of listing 3.
-static uint32_t gf_multiply_crc32c_hw(uint64_t crc1, uint64_t crc2, uint32_t) {
-  const auto crc1_xmm = _mm_set_epi64x(0, crc1);
-  const auto crc2_xmm = _mm_set_epi64x(0, crc2);
-  const auto count = _mm_set_epi64x(0, 1);
-  const auto res0 = _mm_clmulepi64_si128(crc2_xmm, crc1_xmm, 0x00);
-  const auto res1 = _mm_sll_epi64(res0, count);
+static uint32_t gf_multiply_crc32c_hw(uint64_t crc1, uint64_t crc2, uint32_t) { __builtin_trap() /* STUB: not implemented */; }
 
-  // Use hardware crc32c to do reduction from 64 -> 32 bytes
-  const auto res2 = _mm_cvtsi128_si64(res1);
-  const auto res3 = _mm_crc32_u32(0, res2);
-  const auto res4 = _mm_extract_epi32(res1, 1);
-  return res3 ^ res4;
-}
-
-static uint32_t gf_multiply_crc32_hw(uint64_t crc1, uint64_t crc2, uint32_t) {
-  const auto crc1_xmm = _mm_set_epi64x(0, crc1);
-  const auto crc2_xmm = _mm_set_epi64x(0, crc2);
-  const auto count = _mm_set_epi64x(0, 1);
-  const auto res0 = _mm_clmulepi64_si128(crc2_xmm, crc1_xmm, 0x00);
-  const auto res1 = _mm_sll_epi64(res0, count);
-
-  // Do barrett reduction of 64 -> 32 bytes
-  const auto mask32 = _mm_set_epi32(0, 0, 0, 0xFFFFFFFF);
-  const auto barrett_reduction_constants =
-      _mm_set_epi32(0x1, 0xDB710641, 0x1, 0xF7011641);
-  const auto res2 = _mm_clmulepi64_si128(
-      _mm_and_si128(res1, mask32), barrett_reduction_constants, 0x00);
-  const auto res3 = _mm_clmulepi64_si128(
-      _mm_and_si128(res2, mask32), barrett_reduction_constants, 0x10);
-  return _mm_cvtsi128_si32(_mm_srli_si128(_mm_xor_si128(res3, res1), 4));
-}
+static uint32_t gf_multiply_crc32_hw(uint64_t crc1, uint64_t crc2, uint32_t) { __builtin_trap() /* STUB: not implemented */; }
 
 #elif FOLLY_NEON && FOLLY_ARM_FEATURE_CRC32 && FOLLY_ARM_FEATURE_AES && \
     FOLLY_ARM_FEATURE_SHA2
@@ -120,14 +77,8 @@ static uint32_t gf_multiply_crc32_hw(uint64_t crc1, uint64_t crc2, uint32_t) {
 // Returning 0 silently corrupts results, so callers always get a correct
 // combine even when crc32_hw_supported() is true.
 static uint32_t gf_multiply_crc32c_hw(
-    uint64_t crc1, uint64_t crc2, uint32_t m) {
-  return gf_multiply_sw(
-      static_cast<uint32_t>(crc1), static_cast<uint32_t>(crc2), m);
-}
-static uint32_t gf_multiply_crc32_hw(uint64_t crc1, uint64_t crc2, uint32_t m) {
-  return gf_multiply_sw(
-      static_cast<uint32_t>(crc1), static_cast<uint32_t>(crc2), m);
-}
+    uint64_t crc1, uint64_t crc2, uint32_t m) { __builtin_trap() /* STUB: not implemented */; }
+static uint32_t gf_multiply_crc32_hw(uint64_t crc1, uint64_t crc2, uint32_t m) { __builtin_trap() /* STUB: not implemented */; }
 
 #endif // FOLLY_X64 && FOLLY_SSE_PREREQ(4, 2)
 
@@ -148,52 +99,17 @@ static uint32_t crc32_append_zeroes(
     uint32_t crc,
     size_t len,
     uint32_t polynomial,
-    std::array<uint32_t, 62> const& powers_array) {
-  auto powers = powers_array.data();
-
-  // Append by multiplying by consecutive powers of two of the zeroes
-  // array
-  len >>= 2;
-
-  while (len) {
-    // Advance directly to next bit set.
-    auto r = findFirstSet(len) - 1;
-    len >>= r;
-    powers += r;
-
-    crc = mult(crc, *powers, polynomial);
-
-    len >>= 1;
-    powers++;
-  }
-
-  return crc;
-}
+    std::array<uint32_t, 62> const& powers_array) { __builtin_trap() /* STUB: not implemented */; }
 
 namespace detail {
 
-uint32_t crc32_combine_sw(uint32_t crc1, uint32_t crc2, size_t crc2len) {
-  return crc2 ^
-      crc32_append_zeroes(gf_multiply_sw, crc1, crc2len, crc32_m, crc32_powers);
-}
+uint32_t crc32_combine_sw(uint32_t crc1, uint32_t crc2, size_t crc2len) { __builtin_trap() /* STUB: not implemented */; }
 
-uint32_t crc32_combine_hw(uint32_t crc1, uint32_t crc2, size_t crc2len) {
-  return crc2 ^
-      crc32_append_zeroes(
-             gf_multiply_crc32_hw, crc1, crc2len, crc32_m, crc32_powers);
-}
+uint32_t crc32_combine_hw(uint32_t crc1, uint32_t crc2, size_t crc2len) { __builtin_trap() /* STUB: not implemented */; }
 
-uint32_t crc32c_combine_sw(uint32_t crc1, uint32_t crc2, size_t crc2len) {
-  return crc2 ^
-      crc32_append_zeroes(
-             gf_multiply_sw, crc1, crc2len, crc32c_m, crc32c_powers);
-}
+uint32_t crc32c_combine_sw(uint32_t crc1, uint32_t crc2, size_t crc2len) { __builtin_trap() /* STUB: not implemented */; }
 
-uint32_t crc32c_combine_hw(uint32_t crc1, uint32_t crc2, size_t crc2len) {
-  return crc2 ^
-      crc32_append_zeroes(
-             gf_multiply_crc32c_hw, crc1, crc2len, crc32c_m, crc32c_powers);
-}
+uint32_t crc32c_combine_hw(uint32_t crc1, uint32_t crc2, size_t crc2len) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 

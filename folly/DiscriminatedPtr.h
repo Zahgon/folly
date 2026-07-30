@@ -62,25 +62,21 @@ class DiscriminatedPtr {
   /**
    * Create an empty DiscriminatedPtr.
    */
-  DiscriminatedPtr() : data_(0) {}
+  DiscriminatedPtr() : data_(0) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Create a DiscriminatedPtr that points to an object of type T.
    * Fails at compile time if T is not a valid type (listed in Types)
    */
   template <typename T>
-  explicit DiscriminatedPtr(T* ptr) {
-    set(ptr, typeIndex<T>());
-  }
+  explicit DiscriminatedPtr(T* ptr) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set this DiscriminatedPtr to point to an object of type T.
    * Fails at compile time if T is not a valid type (listed in Types)
    */
   template <typename T>
-  void set(T* ptr) {
-    set(ptr, typeIndex<T>());
-  }
+  void set(T* ptr) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get a pointer to the object that this DiscriminatedPtr points to, if it is
@@ -89,16 +85,10 @@ class DiscriminatedPtr {
    * an object of a different type.
    */
   template <typename T>
-  T* get_nothrow() noexcept {
-    void* p = FOLLY_LIKELY(hasType<T>()) ? ptr() : nullptr;
-    return static_cast<T*>(p);
-  }
+  T* get_nothrow() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename T>
-  const T* get_nothrow() const noexcept {
-    const void* p = FOLLY_LIKELY(hasType<T>()) ? ptr() : nullptr;
-    return static_cast<const T*>(p);
-  }
+  const T* get_nothrow() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get a pointer to the object that this DiscriminatedPtr points to, if it is
@@ -107,25 +97,15 @@ class DiscriminatedPtr {
    * or points to an object of a different type.
    */
   template <typename T>
-  T* get() {
-    if (FOLLY_UNLIKELY(!hasType<T>())) {
-      throw std::invalid_argument("Invalid type");
-    }
-    return static_cast<T*>(ptr());
-  }
+  T* get() { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename T>
-  const T* get() const {
-    if (FOLLY_UNLIKELY(!hasType<T>())) {
-      throw std::invalid_argument("Invalid type");
-    }
-    return static_cast<const T*>(ptr());
-  }
+  const T* get() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return true iff this DiscriminatedPtr is empty.
    */
-  bool empty() const { return index() == 0; }
+  bool empty() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return true iff the object pointed by this DiscriminatedPtr has type T,
@@ -133,23 +113,18 @@ class DiscriminatedPtr {
    * in Types...)
    */
   template <typename T>
-  bool hasType() const {
-    return index() == typeIndex<T>();
-  }
+  bool hasType() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Clear this DiscriminatedPtr, making it empty.
    */
-  void clear() { data_ = 0; }
+  void clear() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Assignment operator from a pointer of type T.
    */
   template <typename T>
-  DiscriminatedPtr& operator=(T* ptr) {
-    set(ptr);
-    return *this;
-  }
+  DiscriminatedPtr& operator=(T* ptr) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Apply a visitor to this object, calling the appropriate overload for
@@ -165,51 +140,26 @@ class DiscriminatedPtr {
    *   return the same type (or a static_assert will fire).
    */
   template <typename V>
-  _t<dptr_detail::VisitorResult<V, Types...>> apply(V&& visitor) {
-    size_t n = index();
-    if (n == 0) {
-      throw std::invalid_argument("Empty DiscriminatedPtr");
-    }
-    constexpr dptr_detail::ApplyVisitor<Types...> call;
-    return call(n, visitor, ptr());
-  }
+  _t<dptr_detail::VisitorResult<V, Types...>> apply(V&& visitor) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename V>
-  _t<dptr_detail::ConstVisitorResult<V, Types...>> apply(V&& visitor) const {
-    size_t n = index();
-    if (n == 0) {
-      throw std::invalid_argument("Empty DiscriminatedPtr");
-    }
-    constexpr dptr_detail::ApplyConstVisitor<Types...> call;
-    return call(n, visitor, ptr());
-  }
+  _t<dptr_detail::ConstVisitorResult<V, Types...>> apply(V&& visitor) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the 1-based type index of the type currently stored in this pointer.
    * Returns 0 if the pointer is empty.
    */
-  size_t index() const { return data_ >> 48; }
+  size_t index() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   /**
    * Get the 1-based type index of T in Types.
    */
   template <typename T>
-  uint16_t typeIndex() const {
-    constexpr auto idx = type_pack_find_v<T, Types...>;
-    static_assert(idx < sizeof...(Types));
-    return uint16_t(idx + 1);
-  }
-  void* ptr() const {
-    return reinterpret_cast<void*>(data_ & ((1ULL << 48) - 1));
-  }
+  uint16_t typeIndex() const { __builtin_trap() /* STUB: not implemented */; }
+  void* ptr() const { __builtin_trap() /* STUB: not implemented */; }
 
-  void set(void* p, uint16_t v) {
-    uintptr_t ip = reinterpret_cast<uintptr_t>(p);
-    CHECK(!(ip >> 48));
-    ip |= static_cast<uintptr_t>(v) << 48;
-    data_ = ip;
-  }
+  void set(void* p, uint16_t v) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * We store a pointer in the least significant 48 bits of data_, and a type
@@ -222,20 +172,14 @@ class DiscriminatedPtr {
 
 template <typename Visitor, typename... Args>
 decltype(auto) apply_visitor(
-    Visitor&& visitor, const DiscriminatedPtr<Args...>& variant) {
-  return variant.apply(std::forward<Visitor>(visitor));
-}
+    Visitor&& visitor, const DiscriminatedPtr<Args...>& variant) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Visitor, typename... Args>
 decltype(auto) apply_visitor(
-    Visitor&& visitor, DiscriminatedPtr<Args...>& variant) {
-  return variant.apply(std::forward<Visitor>(visitor));
-}
+    Visitor&& visitor, DiscriminatedPtr<Args...>& variant) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Visitor, typename... Args>
 decltype(auto) apply_visitor(
-    Visitor&& visitor, DiscriminatedPtr<Args...>&& variant) {
-  return variant.apply(std::forward<Visitor>(visitor));
-}
+    Visitor&& visitor, DiscriminatedPtr<Args...>&& variant) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

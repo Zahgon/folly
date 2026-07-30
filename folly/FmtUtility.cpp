@@ -23,46 +23,15 @@
 namespace folly {
 
 std::string fmt_vformat_mangle_name_fn::operator()(
-    std::string_view const key) const {
-  auto& self = *this;
-  std::string out;
-  self(out, key);
-  return out;
-}
+    std::string_view const key) const { __builtin_trap() /* STUB: not implemented */; }
 
 void fmt_vformat_mangle_name_fn::operator()(
-    std::string& out, std::string_view const key) const {
-  auto const keyr = folly::ByteRange(folly::StringPiece(key));
-  uint8_t enc[32];
-  auto const encr = folly::MutableByteRange{std::begin(enc), std::end(enc)};
-#if FOLLY_OPENSSL_HAS_BLAKE2B
-  folly::ssl::OpenSSLHash::blake2s256(encr, keyr);
-#else
-  folly::ssl::OpenSSLHash::sha256(encr, keyr);
-#endif
-  out.push_back('_');
-  folly::hexlify(encr, out, true);
-}
+    std::string& out, std::string_view const key) const { __builtin_trap() /* STUB: not implemented */; }
 
 std::string fmt_vformat_mangle_format_string_fn::operator()(
-    std::string_view const str) const {
-  return operator()(options{}, str);
-}
+    std::string_view const str) const { __builtin_trap() /* STUB: not implemented */; }
 
 std::string fmt_vformat_mangle_format_string_fn::operator()(
-    options const& opts, std::string_view const str) const {
-  auto const fe_opts =
-      format_string_for_each_named_arg_options{} //
-          .set_numeric_args_as_named(opts.numeric_args_as_named);
-  std::string out;
-  char const* pos = str.data();
-  format_string_for_each_named_arg(fe_opts, str, [&](auto const arg) {
-    out.append(pos, arg.data());
-    fmt_vformat_mangle_name(out, arg);
-    pos = arg.data() + arg.size();
-  });
-  out.append(pos, str.data() + str.size());
-  return out;
-}
+    options const& opts, std::string_view const str) const { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

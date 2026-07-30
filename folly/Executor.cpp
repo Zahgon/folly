@@ -26,86 +26,29 @@
 
 namespace folly {
 
-void Executor::invokeCatchingExnsLog(char const* const prefix) noexcept {
-  auto ep = current_exception();
-  LOG(ERROR) << prefix << " threw unhandled " << exceptionStr(ep);
-}
+void Executor::invokeCatchingExnsLog(char const* const prefix) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void Executor::addWithPriority(Func, int8_t /* priority */) {
-  throw std::runtime_error(
-      "addWithPriority() is not implemented for this Executor");
-}
+void Executor::addWithPriority(Func, int8_t /* priority */) { __builtin_trap() /* STUB: not implemented */; }
 
-bool Executor::keepAliveAcquire() noexcept {
-  return false;
-}
+bool Executor::keepAliveAcquire() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void Executor::keepAliveRelease() noexcept {
-  LOG(FATAL) << __func__ << "() should not be called for folly::Executor types "
-             << "which do not override keepAliveAcquire()";
-}
+void Executor::keepAliveRelease() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 // Base case of permitting with no termination to avoid nullptr tests
 static ExecutorBlockingList emptyList{nullptr, {false, false, nullptr, {}}};
 
 thread_local ExecutorBlockingList* executor_blocking_list = &emptyList;
 
-Optional<ExecutorBlockingContext> getExecutorBlockingContext() noexcept {
-  return //
-      kIsMobile || !executor_blocking_list->curr.forbid ? none : //
-      make_optional(executor_blocking_list->curr);
-}
+Optional<ExecutorBlockingContext> getExecutorBlockingContext() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-ExecutorBlockingGuard::ExecutorBlockingGuard(PermitTag) noexcept {
-  if (!kIsMobile) {
-    list_ = *executor_blocking_list;
-    list_.prev = executor_blocking_list;
-    list_.curr.forbid = false;
-    // Do not overwrite tag or executor pointer
-    executor_blocking_list = &list_;
-  }
-}
+ExecutorBlockingGuard::ExecutorBlockingGuard(PermitTag) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 ExecutorBlockingGuard::ExecutorBlockingGuard(
-    TrackTag, Executor* ex, StringPiece tag) noexcept {
-  if (!kIsMobile) {
-    list_ = *executor_blocking_list;
-    list_.prev = executor_blocking_list;
-    list_.curr.forbid = true;
-    list_.curr.ex = ex;
-    // If no string was provided, maintain the parent string to keep some
-    // information
-    if (!tag.empty()) {
-      list_.curr.tag = tag;
-    }
-    executor_blocking_list = &list_;
-  }
-}
+    TrackTag, Executor* ex, StringPiece tag) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 ExecutorBlockingGuard::ExecutorBlockingGuard(
-    ProhibitTag, Executor* ex, StringPiece tag) noexcept {
-  if (!kIsMobile) {
-    list_ = *executor_blocking_list;
-    list_.prev = executor_blocking_list;
-    list_.curr.forbid = true;
-    list_.curr.ex = ex;
-    list_.curr.allowTerminationOnBlocking = true;
-    // If no string was provided, maintain the parent string to keep some
-    // information
-    if (!tag.empty()) {
-      list_.curr.tag = tag;
-    }
-    executor_blocking_list = &list_;
-  }
-}
+    ProhibitTag, Executor* ex, StringPiece tag) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-ExecutorBlockingGuard::~ExecutorBlockingGuard() {
-  if (!kIsMobile) {
-    if (executor_blocking_list != &list_) {
-      terminate_with<std::logic_error>("dtor mismatch");
-    }
-    executor_blocking_list = list_.prev;
-  }
-}
+ExecutorBlockingGuard::~ExecutorBlockingGuard() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

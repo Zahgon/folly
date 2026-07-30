@@ -19,50 +19,18 @@
 #include <folly/io/async/EventBase.h>
 
 namespace folly {
-void EventBaseEvent::eb_ev_base(EventBase* evb) {
-  evb_ = evb;
-  event_.ev_base = evb ? evb->getLibeventBase() : nullptr;
-}
+void EventBaseEvent::eb_ev_base(EventBase* evb) { __builtin_trap() /* STUB: not implemented */; }
 
-int EventBaseEvent::eb_event_base_set(EventBase* evb) {
-  evb_ = evb;
-  auto* base = evb_ ? evb_->getLibeventBase() : nullptr;
-  if (base) {
-    return ::event_base_set(base, &event_);
-  }
-  return 0;
-}
+int EventBaseEvent::eb_event_base_set(EventBase* evb) { __builtin_trap() /* STUB: not implemented */; }
 
-int EventBaseEvent::eb_event_add(const struct timeval* timeout) {
-  if (auto* backend = getBackend()) {
-    return backend->eb_event_add(*this, timeout);
-  }
-  return -1;
-}
+int EventBaseEvent::eb_event_add(const struct timeval* timeout) { __builtin_trap() /* STUB: not implemented */; }
 
-int EventBaseEvent::eb_event_del() {
-  if (auto* backend = getBackend()) {
-    return backend->eb_event_del(*this);
-  }
-  return -1;
-}
+int EventBaseEvent::eb_event_del() { __builtin_trap() /* STUB: not implemented */; }
 
-bool EventBaseEvent::eb_event_active(int res) {
-  if (auto* backend = getBackend()) {
-    return backend->eb_event_active(*this, res);
-  }
-  return false;
-}
+bool EventBaseEvent::eb_event_active(int res) { __builtin_trap() /* STUB: not implemented */; }
 
-bool EventBaseEvent::setEdgeTriggered() {
-  if (auto* backend = getBackend()) {
-    return backend->setEdgeTriggered(*this);
-  }
-  return false;
-}
+bool EventBaseEvent::setEdgeTriggered() { __builtin_trap() /* STUB: not implemented */; }
 
-EventBaseBackendBase* EventBaseEvent::getBackend() const {
-  return evb_ ? evb_->getBackend() : nullptr;
-}
+EventBaseBackendBase* EventBaseEvent::getBackend() const { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

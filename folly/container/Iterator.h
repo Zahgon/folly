@@ -195,24 +195,16 @@ struct emplace_args : public std::tuple<std::decay_t<Args>...> {
  */
 template <typename... Args>
 emplace_args<Args...> make_emplace_args(Args&&... args) noexcept(
-    noexcept(emplace_args<Args...>(std::forward<Args>(args)...))) {
-  return emplace_args<Args...>(std::forward<Args>(args)...);
-}
+    noexcept(emplace_args<Args...>(std::forward<Args>(args)...))) { __builtin_trap() /* STUB: not implemented */; }
 
 namespace detail {
 template <typename Arg>
-decltype(auto) unwrap_emplace_arg(Arg&& arg) noexcept {
-  return std::forward<Arg>(arg);
-}
+decltype(auto) unwrap_emplace_arg(Arg&& arg) noexcept { __builtin_trap() /* STUB: not implemented */; }
 template <typename Arg>
-decltype(auto) unwrap_emplace_arg(std::reference_wrapper<Arg> arg) noexcept {
-  return arg.get();
-}
+decltype(auto) unwrap_emplace_arg(std::reference_wrapper<Arg> arg) noexcept { __builtin_trap() /* STUB: not implemented */; }
 template <typename Arg>
 decltype(auto) unwrap_emplace_arg(
-    folly::rvalue_reference_wrapper<Arg> arg) noexcept {
-  return std::move(arg).get();
-}
+    folly::rvalue_reference_wrapper<Arg> arg) noexcept { __builtin_trap() /* STUB: not implemented */; }
 } // namespace detail
 
 /**
@@ -228,31 +220,17 @@ decltype(auto) unwrap_emplace_arg(
  * cleanest solution was to define our own getter function.
  */
 template <size_t I, typename... Args>
-decltype(auto) get_emplace_arg(emplace_args<Args...>&& args) noexcept {
-  using Out = std::tuple<Args...>;
-  return detail::unwrap_emplace_arg(
-      std::forward<std::tuple_element_t<I, Out>>(std::get<I>(args)));
-}
+decltype(auto) get_emplace_arg(emplace_args<Args...>&& args) noexcept { __builtin_trap() /* STUB: not implemented */; }
 template <size_t I, typename... Args>
-decltype(auto) get_emplace_arg(emplace_args<Args...>& args) noexcept {
-  return detail::unwrap_emplace_arg(std::get<I>(args));
-}
+decltype(auto) get_emplace_arg(emplace_args<Args...>& args) noexcept { __builtin_trap() /* STUB: not implemented */; }
 template <size_t I, typename... Args>
-decltype(auto) get_emplace_arg(const emplace_args<Args...>& args) noexcept {
-  return detail::unwrap_emplace_arg(std::get<I>(args));
-}
+decltype(auto) get_emplace_arg(const emplace_args<Args...>& args) noexcept { __builtin_trap() /* STUB: not implemented */; }
 template <size_t I, typename Args>
-decltype(auto) get_emplace_arg(Args&& args) noexcept {
-  return std::get<I>(std::move(args));
-}
+decltype(auto) get_emplace_arg(Args&& args) noexcept { __builtin_trap() /* STUB: not implemented */; }
 template <size_t I, typename Args>
-decltype(auto) get_emplace_arg(Args& args) noexcept {
-  return std::get<I>(args);
-}
+decltype(auto) get_emplace_arg(Args& args) noexcept { __builtin_trap() /* STUB: not implemented */; }
 template <size_t I, typename Args>
-decltype(auto) get_emplace_arg(const Args& args) noexcept {
-  return std::get<I>(args);
-}
+decltype(auto) get_emplace_arg(const Args& args) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 namespace detail {
 /**
@@ -261,12 +239,9 @@ namespace detail {
 template <typename Container>
 struct Emplace {
   Emplace(Container& c, typename Container::iterator i)
-      : container(std::addressof(c)), iter(std::move(i)) {}
+      : container(std::addressof(c)), iter(std::move(i)) { __builtin_trap() /* STUB: not implemented */; }
   template <typename... Args>
-  void emplace(Args&&... args) {
-    iter = container->emplace(iter, std::forward<Args>(args)...);
-    ++iter;
-  }
+  void emplace(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
   Container* container;
   typename Container::iterator iter;
 };
@@ -277,12 +252,9 @@ struct Emplace {
 template <typename Container>
 struct EmplaceHint {
   EmplaceHint(Container& c, typename Container::iterator i)
-      : container(std::addressof(c)), iter(std::move(i)) {}
+      : container(std::addressof(c)), iter(std::move(i)) { __builtin_trap() /* STUB: not implemented */; }
   template <typename... Args>
-  void emplace(Args&&... args) {
-    iter = container->emplace_hint(iter, std::forward<Args>(args)...);
-    ++iter;
-  }
+  void emplace(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
   Container* container;
   typename Container::iterator iter;
 };
@@ -292,11 +264,9 @@ struct EmplaceHint {
  */
 template <typename Container>
 struct EmplaceFront {
-  explicit EmplaceFront(Container& c) : container(std::addressof(c)) {}
+  explicit EmplaceFront(Container& c) : container(std::addressof(c)) { __builtin_trap() /* STUB: not implemented */; }
   template <typename... Args>
-  void emplace(Args&&... args) {
-    container->emplace_front(std::forward<Args>(args)...);
-  }
+  void emplace(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
   Container* container;
 };
 
@@ -305,11 +275,9 @@ struct EmplaceFront {
  */
 template <typename Container>
 struct EmplaceBack {
-  explicit EmplaceBack(Container& c) : container(std::addressof(c)) {}
+  explicit EmplaceBack(Container& c) : container(std::addressof(c)) { __builtin_trap() /* STUB: not implemented */; }
   template <typename... Args>
-  void emplace(Args&&... args) {
-    container->emplace_back(std::forward<Args>(args)...);
-  }
+  void emplace(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
   Container* container;
 };
 
@@ -346,33 +314,23 @@ class emplace_iterator_base<Derived, EmplaceImpl, false>
    * emplace function.
    */
   template <typename T>
-  Derived& operator=(T&& arg) {
-    this->emplace(std::forward<T>(arg));
-    return static_cast<Derived&>(*this);
-  }
+  Derived& operator=(T&& arg) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Special output operator for packed arguments. Unpacks args and performs
    * variadic call to container's emplace function.
    */
   template <typename... Args>
-  Derived& operator=(emplace_args<Args...>& args) {
-    return unpackAndEmplace(args, std::index_sequence_for<Args...>{});
-  }
+  Derived& operator=(emplace_args<Args...>& args) { __builtin_trap() /* STUB: not implemented */; }
   template <typename... Args>
-  Derived& operator=(const emplace_args<Args...>& args) {
-    return unpackAndEmplace(args, std::index_sequence_for<Args...>{});
-  }
+  Derived& operator=(const emplace_args<Args...>& args) { __builtin_trap() /* STUB: not implemented */; }
   template <typename... Args>
-  Derived& operator=(emplace_args<Args...>&& args) {
-    return unpackAndEmplace(
-        std::move(args), std::index_sequence_for<Args...>{});
-  }
+  Derived& operator=(emplace_args<Args...>&& args) { __builtin_trap() /* STUB: not implemented */; }
 
   // No-ops.
-  Derived& operator*() { return static_cast<Derived&>(*this); }
-  Derived& operator++() { return static_cast<Derived&>(*this); }
-  Derived& operator++(int) { return static_cast<Derived&>(*this); }
+  Derived& operator*() { __builtin_trap() /* STUB: not implemented */; }
+  Derived& operator++() { __builtin_trap() /* STUB: not implemented */; }
+  Derived& operator++(int) { __builtin_trap() /* STUB: not implemented */; }
 
   // We need all of these explicit defaults because the custom operator=
   // overloads disable implicit generation of these functions.
@@ -384,20 +342,11 @@ class emplace_iterator_base<Derived, EmplaceImpl, false>
 
  protected:
   template <typename Args, std::size_t... I>
-  Derived& unpackAndEmplace(Args& args, std::index_sequence<I...>) {
-    this->emplace(get_emplace_arg<I>(args)...);
-    return static_cast<Derived&>(*this);
-  }
+  Derived& unpackAndEmplace(Args& args, std::index_sequence<I...>) { __builtin_trap() /* STUB: not implemented */; }
   template <typename Args, std::size_t... I>
-  Derived& unpackAndEmplace(const Args& args, std::index_sequence<I...>) {
-    this->emplace(get_emplace_arg<I>(args)...);
-    return static_cast<Derived&>(*this);
-  }
+  Derived& unpackAndEmplace(const Args& args, std::index_sequence<I...>) { __builtin_trap() /* STUB: not implemented */; }
   template <typename Args, std::size_t... I>
-  Derived& unpackAndEmplace(Args&& args, std::index_sequence<I...>) {
-    this->emplace(get_emplace_arg<I>(std::move(args))...);
-    return static_cast<Derived&>(*this);
-  }
+  Derived& unpackAndEmplace(Args&& args, std::index_sequence<I...>) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -422,36 +371,22 @@ class emplace_iterator_base<Derived, EmplaceImpl, true>
    * the pair and performs variadic call to container's emplace function.
    */
   template <typename... Args>
-  Derived& operator=(std::pair<Args...>& args) {
-    return this->unpackAndEmplace(args, std::index_sequence_for<Args...>{});
-  }
+  Derived& operator=(std::pair<Args...>& args) { __builtin_trap() /* STUB: not implemented */; }
   template <typename... Args>
-  Derived& operator=(const std::pair<Args...>& args) {
-    return this->unpackAndEmplace(args, std::index_sequence_for<Args...>{});
-  }
+  Derived& operator=(const std::pair<Args...>& args) { __builtin_trap() /* STUB: not implemented */; }
   template <typename... Args>
-  Derived& operator=(std::pair<Args...>&& args) {
-    return this->unpackAndEmplace(
-        std::move(args), std::index_sequence_for<Args...>{});
-  }
+  Derived& operator=(std::pair<Args...>&& args) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Special output operator for arguments packed into a std::tuple. Unpacks
    * the tuple and performs variadic call to container's emplace function.
    */
   template <typename... Args>
-  Derived& operator=(std::tuple<Args...>& args) {
-    return this->unpackAndEmplace(args, std::index_sequence_for<Args...>{});
-  }
+  Derived& operator=(std::tuple<Args...>& args) { __builtin_trap() /* STUB: not implemented */; }
   template <typename... Args>
-  Derived& operator=(const std::tuple<Args...>& args) {
-    return this->unpackAndEmplace(args, std::index_sequence_for<Args...>{});
-  }
+  Derived& operator=(const std::tuple<Args...>& args) { __builtin_trap() /* STUB: not implemented */; }
   template <typename... Args>
-  Derived& operator=(std::tuple<Args...>&& args) {
-    return this->unpackAndEmplace(
-        std::move(args), std::index_sequence_for<Args...>{});
-  }
+  Derived& operator=(std::tuple<Args...>&& args) { __builtin_trap() /* STUB: not implemented */; }
 
   // We need all of these explicit defaults because the custom operator=
   // overloads disable implicit generation of these functions.
@@ -543,9 +478,7 @@ using back_emplace_iterator = detail::
  */
 template <bool implicit_unpack = true, typename Container>
 emplace_iterator<Container, implicit_unpack> emplacer(
-    Container& c, typename Container::iterator i) {
-  return emplace_iterator<Container, implicit_unpack>(c, std::move(i));
-}
+    Container& c, typename Container::iterator i) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Convenience function to construct a folly::hint_emplace_iterator, analogous
@@ -558,9 +491,7 @@ emplace_iterator<Container, implicit_unpack> emplacer(
  */
 template <bool implicit_unpack = true, typename Container>
 hint_emplace_iterator<Container, implicit_unpack> hint_emplacer(
-    Container& c, typename Container::iterator i) {
-  return hint_emplace_iterator<Container, implicit_unpack>(c, std::move(i));
-}
+    Container& c, typename Container::iterator i) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Convenience function to construct a folly::front_emplace_iterator, analogous
@@ -573,9 +504,7 @@ hint_emplace_iterator<Container, implicit_unpack> hint_emplacer(
  */
 template <bool implicit_unpack = true, typename Container>
 front_emplace_iterator<Container, implicit_unpack> front_emplacer(
-    Container& c) {
-  return front_emplace_iterator<Container, implicit_unpack>(c);
-}
+    Container& c) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Convenience function to construct a folly::back_emplace_iterator, analogous
@@ -587,9 +516,7 @@ front_emplace_iterator<Container, implicit_unpack> front_emplacer(
  * std::tuple argument.
  */
 template <bool implicit_unpack = true, typename Container>
-back_emplace_iterator<Container, implicit_unpack> back_emplacer(Container& c) {
-  return back_emplace_iterator<Container, implicit_unpack>(c);
-}
+back_emplace_iterator<Container, implicit_unpack> back_emplacer(Container& c) { __builtin_trap() /* STUB: not implemented */; }
 
 namespace detail {
 
@@ -598,23 +525,14 @@ namespace detail {
 template <typename Ref>
 struct arrow_proxy {
   Ref res;
-  Ref* operator->() { return &res; }
+  Ref* operator->() { __builtin_trap() /* STUB: not implemented */; }
 
-  explicit arrow_proxy(Ref* ref) : res(*ref) {}
+  explicit arrow_proxy(Ref* ref) : res(*ref) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct index_iterator_access_at {
   template <typename Container, typename Index>
-  constexpr decltype(auto) operator()(Container& container, Index index) const {
-    if constexpr (folly::is_tag_invocable_v<
-                      index_iterator_access_at,
-                      Container&,
-                      Index>) {
-      return folly::tag_invoke(*this, container, index);
-    } else {
-      return container[index];
-    }
-  }
+  constexpr decltype(auto) operator()(Container& container, Index index) const { }
 };
 
 } // namespace detail
@@ -673,9 +591,7 @@ class index_iterator {
 
   template <typename IndexType>
   constexpr static decltype(auto) get_reference_by_index(
-      Container& container, IndexType index) {
-    return index_iterator_access_at(container, index);
-  }
+      Container& container, IndexType index) { }
 
  public:
   // index iterator specific types
@@ -703,13 +619,13 @@ class index_iterator {
   // accessors
 
   // instance of `index_iterator_accessor`
-  container_type* get_container() const { return container_; }
-  difference_type get_index() const { return index_; }
+  container_type* get_container() const { __builtin_trap() /* STUB: not implemented */; }
+  difference_type get_index() const { __builtin_trap() /* STUB: not implemented */; }
 
   constexpr index_iterator() = default;
 
   constexpr index_iterator(container_type& container, size_type index)
-      : container_(&container), index_(index) {}
+      : container_(&container), index_(index) { }
 
   // converting constructors --
 
@@ -720,119 +636,62 @@ class index_iterator {
               value &&
           std::is_const<container_type>::value>>
   /* implicit */ constexpr index_iterator(index_iterator<OtherContainer> other)
-      : container_(other.get_container()), index_(other.get_index()) {}
+      : container_(other.get_container()), index_(other.get_index()) { }
 
   // access ---
 
-  constexpr reference operator*() const {
-    return get_reference_by_index(*container_, index_);
-  }
+  constexpr reference operator*() const { return {}; }
 
-  pointer operator->() const {
-    // It's equivalent to pointer{&**this} but compiler stops
-    // compilation on taking an address of a temporary.
-    // In this case `arrow_proxy` will copy the temporary and there is no
-    // issue.
-    auto&& ref = **this;
-    pointer res{&ref};
-    return res;
-  }
+  pointer operator->() const { __builtin_trap() /* STUB: not implemented */; }
 
-  constexpr reference operator[](difference_type n) const {
-    return *(*this + n);
-  }
+  constexpr reference operator[](difference_type n) const { return {}; }
 
   // operator++/--
 
-  constexpr index_iterator& operator++() {
-    ++index_;
-    return *this;
-  }
+  constexpr index_iterator& operator++() { return {}; }
 
-  constexpr index_iterator operator++(int) {
-    auto tmp = *this;
-    ++*this;
-    return tmp;
-  }
+  constexpr index_iterator operator++(int) { return {}; }
 
-  constexpr index_iterator& operator--() {
-    --index_;
-    return *this;
-  }
+  constexpr index_iterator& operator--() { return {}; }
 
-  constexpr index_iterator operator--(int) {
-    auto tmp = *this;
-    --*this;
-    return tmp;
-  }
+  constexpr index_iterator operator--(int) { return {}; }
 
   // operator+/-
 
-  constexpr index_iterator& operator+=(difference_type n) {
-    auto signed_index = static_cast<difference_type>(index_) + n;
-    index_ = static_cast<size_type>(signed_index);
-    return *this;
-  }
+  constexpr index_iterator& operator+=(difference_type n) { return {}; }
 
-  constexpr index_iterator& operator-=(difference_type n) {
-    index_ += -n;
-    return *this;
-  }
+  constexpr index_iterator& operator-=(difference_type n) { return {}; }
 
   constexpr friend index_iterator operator+(
-      index_iterator x, difference_type n) {
-    return x += n;
-  }
+      index_iterator x, difference_type n) { __builtin_trap() /* STUB: not implemented */; }
 
   constexpr friend index_iterator operator+(
-      difference_type n, index_iterator x) {
-    return x + n;
-  }
+      difference_type n, index_iterator x) { __builtin_trap() /* STUB: not implemented */; }
 
   constexpr friend index_iterator operator-(
-      index_iterator x, difference_type n) {
-    return x -= n;
-  }
+      index_iterator x, difference_type n) { __builtin_trap() /* STUB: not implemented */; }
 
   constexpr friend difference_type operator-(
-      index_iterator x, index_iterator y) {
-    assert(x.container_ == y.container_);
-    return static_cast<difference_type>(x.index_) -
-        static_cast<difference_type>(y.index_);
-  }
+      index_iterator x, index_iterator y) { __builtin_trap() /* STUB: not implemented */; }
 
   // comparisons
   friend constexpr bool operator==(
-      const index_iterator& x, const index_iterator& y) {
-    assert(x.container_ == y.container_);
-    return x.index_ == y.index_;
-  }
+      const index_iterator& x, const index_iterator& y) { return {}; }
 
   friend constexpr bool operator!=(
-      const index_iterator& x, const index_iterator& y) {
-    return !(x == y);
-  }
+      const index_iterator& x, const index_iterator& y) { return {}; }
 
   friend constexpr bool operator<(
-      const index_iterator& x, const index_iterator& y) {
-    assert(x.container_ == y.container_);
-    return x.index_ < y.index_;
-  }
+      const index_iterator& x, const index_iterator& y) { return {}; }
 
   friend constexpr bool operator<=(
-      const index_iterator& x, const index_iterator& y) {
-    return !(y < x);
-  }
+      const index_iterator& x, const index_iterator& y) { return {}; }
 
   friend constexpr bool operator>=(
-      const index_iterator& x, const index_iterator& y) {
-    return !(x < y);
-  }
+      const index_iterator& x, const index_iterator& y) { return {}; }
 
   friend constexpr bool operator>(
-      const index_iterator& x, const index_iterator& y) {
-    return y < x;
-  }
+      const index_iterator& x, const index_iterator& y) { return {}; }
 
  private:
   container_type* container_ = nullptr;

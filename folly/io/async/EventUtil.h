@@ -65,14 +65,7 @@ FOLLY_LIBEVENT_DEF_ACCESSORS2(callback)
  */
 class EventUtil {
  public:
-  static bool isEventRegistered(const struct event* ev) {
-    // If any of these flags are set, the event is registered.
-    enum {
-      EVLIST_REGISTERED =
-          (EVLIST_INSERTED | EVLIST_ACTIVE | EVLIST_TIMEOUT | EVLIST_SIGNAL)
-    };
-    return (event_ref_flags(ev) & EVLIST_REGISTERED);
-  }
+  static bool isEventRegistered(const struct event* ev) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace folly

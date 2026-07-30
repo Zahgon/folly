@@ -248,14 +248,12 @@ class UnboundedQueue {
     Atom<Segment*> head;
     Atom<Ticket> ticket;
     hazptr_obj_cohort<Atom> cohort;
-    explicit Consumer(Segment* s) : head(s), ticket(0) {
-      s->set_cohort_no_tag(&cohort); // defined in hazptr_obj
-    }
+    explicit Consumer(Segment* s) : head(s), ticket(0) { __builtin_trap() /* STUB: not implemented */; }
   };
   struct Producer {
     Atom<Segment*> tail;
     Atom<Ticket> ticket;
-    explicit Producer(Segment* s) : tail(s), ticket(0) {}
+    explicit Producer(Segment* s) : tail(s), ticket(0) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   alignas(Align) Consumer c_;
@@ -267,495 +265,158 @@ class UnboundedQueue {
 
   /** constructor */
   UnboundedQueue()
-      : c_(new Segment(0)), p_(c_.head.load(std::memory_order_relaxed)) {}
+      : c_(new Segment(0)), p_(c_.head.load(std::memory_order_relaxed)) { __builtin_trap() /* STUB: not implemented */; }
 
   /** destructor */
-  ~UnboundedQueue() {
-    cleanUpRemainingItems();
-    reclaimRemainingSegments();
-  }
+  ~UnboundedQueue() { __builtin_trap() /* STUB: not implemented */; }
 
   /** enqueue */
-  FOLLY_ALWAYS_INLINE void enqueue(const T& arg) { enqueueImpl(arg); }
+  FOLLY_ALWAYS_INLINE void enqueue(const T& arg) { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE void enqueue(T&& arg) { enqueueImpl(std::move(arg)); }
+  FOLLY_ALWAYS_INLINE void enqueue(T&& arg) { __builtin_trap() /* STUB: not implemented */; }
 
   /** dequeue */
-  FOLLY_ALWAYS_INLINE void dequeue(T& item) noexcept { item = dequeueImpl(); }
+  FOLLY_ALWAYS_INLINE void dequeue(T& item) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE T dequeue() noexcept { return dequeueImpl(); }
+  FOLLY_ALWAYS_INLINE T dequeue() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** try_dequeue */
-  FOLLY_ALWAYS_INLINE bool try_dequeue(T& item) noexcept {
-    auto o = try_dequeue();
-    if (FOLLY_LIKELY(o.has_value())) {
-      item = std::move(*o);
-      return true;
-    }
-    return false;
-  }
+  FOLLY_ALWAYS_INLINE bool try_dequeue(T& item) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE folly::Optional<T> try_dequeue() noexcept {
-    return tryDequeueUntil(std::chrono::steady_clock::time_point::min());
-  }
+  FOLLY_ALWAYS_INLINE folly::Optional<T> try_dequeue() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** try_dequeue_until */
   template <typename Clock, typename Duration>
   FOLLY_ALWAYS_INLINE bool try_dequeue_until(
       T& item,
-      const std::chrono::time_point<Clock, Duration>& deadline) noexcept {
-    folly::Optional<T> o = try_dequeue_until(deadline);
-
-    if (FOLLY_LIKELY(o.has_value())) {
-      item = std::move(*o);
-      return true;
-    }
-
-    return false;
-  }
+      const std::chrono::time_point<Clock, Duration>& deadline) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Clock, typename Duration>
   FOLLY_ALWAYS_INLINE folly::Optional<T> try_dequeue_until(
-      const std::chrono::time_point<Clock, Duration>& deadline) noexcept {
-    return tryDequeueUntil(deadline);
-  }
+      const std::chrono::time_point<Clock, Duration>& deadline) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** try_dequeue_for */
   template <typename Rep, typename Period>
   FOLLY_ALWAYS_INLINE bool try_dequeue_for(
-      T& item, const std::chrono::duration<Rep, Period>& duration) noexcept {
-    folly::Optional<T> o = try_dequeue_for(duration);
-
-    if (FOLLY_LIKELY(o.has_value())) {
-      item = std::move(*o);
-      return true;
-    }
-
-    return false;
-  }
+      T& item, const std::chrono::duration<Rep, Period>& duration) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Rep, typename Period>
   FOLLY_ALWAYS_INLINE folly::Optional<T> try_dequeue_for(
-      const std::chrono::duration<Rep, Period>& duration) noexcept {
-    folly::Optional<T> o = try_dequeue();
-    if (FOLLY_LIKELY(o.has_value())) {
-      return o;
-    }
-    return tryDequeueUntil(std::chrono::steady_clock::now() + duration);
-  }
+      const std::chrono::duration<Rep, Period>& duration) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** try_peek */
-  FOLLY_ALWAYS_INLINE const T* try_peek() noexcept {
-    static_assert(SingleConsumer, "not single-consumer");
-    return tryPeekUntil(std::chrono::steady_clock::time_point::min());
-  }
+  FOLLY_ALWAYS_INLINE const T* try_peek() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** size */
-  size_t size() const noexcept {
-    auto p = producerTicket();
-    auto c = consumerTicket();
-    return p > c ? p - c : 0;
-  }
+  size_t size() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** empty */
-  bool empty() const noexcept {
-    auto c = consumerTicket();
-    auto p = producerTicket();
-    return p <= c;
-  }
+  bool empty() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   /** enqueueImpl */
   template <typename Arg>
-  FOLLY_ALWAYS_INLINE void enqueueImpl(Arg&& arg) {
-    if (SPSC) {
-      Segment* s = tail();
-      enqueueCommon(s, std::forward<Arg>(arg));
-    } else {
-      // Using hazptr_holder instead of hazptr_local because it is
-      // possible that the T ctor happens to use hazard pointers.
-      hazptr_holder<Atom> hptr = make_hazard_pointer<Atom>();
-      Segment* s = hptr.protect(p_.tail);
-      enqueueCommon(s, std::forward<Arg>(arg));
-    }
-  }
+  FOLLY_ALWAYS_INLINE void enqueueImpl(Arg&& arg) { __builtin_trap() /* STUB: not implemented */; }
 
   /** enqueueCommon */
   template <typename Arg>
-  FOLLY_ALWAYS_INLINE void enqueueCommon(Segment* s, Arg&& arg) {
-    Ticket t = fetchIncrementProducerTicket();
-    if (!SingleProducer) {
-      s = findSegment(s, t);
-    }
-    DCHECK_GE(t, s->minTicket());
-    DCHECK_LT(t, s->minTicket() + SegmentSize);
-    size_t idx = index(t);
-    Entry& e = s->entry(idx);
-    e.putItem(std::forward<Arg>(arg));
-    if (responsibleForAlloc(t)) {
-      allocNextSegment(s);
-    }
-    if (responsibleForAdvance(t)) {
-      advanceTail(s);
-    }
-  }
+  FOLLY_ALWAYS_INLINE void enqueueCommon(Segment* s, Arg&& arg) { __builtin_trap() /* STUB: not implemented */; }
 
   /** dequeueImpl */
-  FOLLY_ALWAYS_INLINE T dequeueImpl() noexcept {
-    if (SPSC) {
-      Segment* s = head();
-      return dequeueCommon(s);
-    } else {
-      // Using hazptr_holder instead of hazptr_local because it is
-      // possible to call the T dtor and it may happen to use hazard
-      // pointers.
-      hazptr_holder<Atom> hptr = make_hazard_pointer<Atom>();
-      Segment* s = hptr.protect(c_.head);
-      return dequeueCommon(s);
-    }
-  }
+  FOLLY_ALWAYS_INLINE T dequeueImpl() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** dequeueCommon */
-  FOLLY_ALWAYS_INLINE T dequeueCommon(Segment* s) noexcept {
-    Ticket t = fetchIncrementConsumerTicket();
-    if (!SingleConsumer) {
-      s = findSegment(s, t);
-    }
-    size_t idx = index(t);
-    Entry& e = s->entry(idx);
-    auto res = e.takeItem();
-    if (responsibleForAdvance(t)) {
-      advanceHead(s);
-    }
-    return res;
-  }
+  FOLLY_ALWAYS_INLINE T dequeueCommon(Segment* s) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** tryDequeueUntil */
   template <typename Clock, typename Duration>
   FOLLY_ALWAYS_INLINE folly::Optional<T> tryDequeueUntil(
-      const std::chrono::time_point<Clock, Duration>& deadline) noexcept {
-    if (SingleConsumer) {
-      Segment* s = head();
-      return tryDequeueUntilSC(s, deadline);
-    } else {
-      // Using hazptr_holder instead of hazptr_local because it is
-      //  possible to call ~T() and it may happen to use hazard pointers.
-      hazptr_holder<Atom> hptr = make_hazard_pointer<Atom>();
-      Segment* s = hptr.protect(c_.head);
-      return tryDequeueUntilMC(s, deadline);
-    }
-  }
+      const std::chrono::time_point<Clock, Duration>& deadline) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** tryDequeueUntilSC */
   template <typename Clock, typename Duration>
   FOLLY_ALWAYS_INLINE folly::Optional<T> tryDequeueUntilSC(
       Segment* s,
-      const std::chrono::time_point<Clock, Duration>& deadline) noexcept {
-    Ticket t = consumerTicket();
-    DCHECK_GE(t, s->minTicket());
-    DCHECK_LT(t, (s->minTicket() + SegmentSize));
-    size_t idx = index(t);
-    Entry& e = s->entry(idx);
-    if (FOLLY_UNLIKELY(!tryDequeueWaitElem(e, t, deadline))) {
-      return folly::Optional<T>();
-    }
-    setConsumerTicket(t + 1);
-    folly::Optional<T> ret = e.takeItem();
-    if (responsibleForAdvance(t)) {
-      advanceHead(s);
-    }
-    return ret;
-  }
+      const std::chrono::time_point<Clock, Duration>& deadline) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** tryDequeueUntilMC */
   template <typename Clock, typename Duration>
   FOLLY_ALWAYS_INLINE folly::Optional<T> tryDequeueUntilMC(
       Segment* s,
-      const std::chrono::time_point<Clock, Duration>& deadline) noexcept {
-    while (true) {
-      Ticket t = consumerTicket();
-      if (FOLLY_UNLIKELY(t >= (s->minTicket() + SegmentSize))) {
-        s = getAllocNextSegment(s, t);
-        DCHECK(s);
-        continue;
-      }
-      size_t idx = index(t);
-      Entry& e = s->entry(idx);
-      if (FOLLY_UNLIKELY(!tryDequeueWaitElem(e, t, deadline))) {
-        return folly::Optional<T>();
-      }
-      if (!c_.ticket.compare_exchange_weak(
-              t, t + 1, std::memory_order_acq_rel, std::memory_order_acquire)) {
-        continue;
-      }
-      folly::Optional<T> ret = e.takeItem();
-      if (responsibleForAdvance(t)) {
-        advanceHead(s);
-      }
-      return ret;
-    }
-  }
+      const std::chrono::time_point<Clock, Duration>& deadline) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** tryDequeueWaitElem */
   template <typename Clock, typename Duration>
   FOLLY_ALWAYS_INLINE bool tryDequeueWaitElem(
       Entry& e,
       Ticket t,
-      const std::chrono::time_point<Clock, Duration>& deadline) noexcept {
-    if (FOLLY_LIKELY(e.tryWaitUntil(deadline))) {
-      return true;
-    }
-    return t < producerTicket();
-  }
+      const std::chrono::time_point<Clock, Duration>& deadline) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** tryPeekUntil */
   template <typename Clock, typename Duration>
   FOLLY_ALWAYS_INLINE const T* tryPeekUntil(
-      const std::chrono::time_point<Clock, Duration>& deadline) noexcept {
-    // This function is supported only for USPSC and UMPSC queues.
-    DCHECK(SingleConsumer);
-    Segment* s = head();
-    Ticket t = consumerTicket();
-    DCHECK_GE(t, s->minTicket());
-    DCHECK_LT(t, (s->minTicket() + SegmentSize));
-    size_t idx = index(t);
-    Entry& e = s->entry(idx);
-    if (FOLLY_UNLIKELY(!tryDequeueWaitElem(e, t, deadline))) {
-      return nullptr;
-    }
-    return e.peekItem();
-  }
+      const std::chrono::time_point<Clock, Duration>& deadline) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** findSegment */
   FOLLY_ALWAYS_INLINE
-  Segment* findSegment(Segment* s, const Ticket t) noexcept {
-    while (FOLLY_UNLIKELY(t >= (s->minTicket() + SegmentSize))) {
-      s = getAllocNextSegment(s, t);
-      DCHECK(s);
-    }
-    return s;
-  }
+  Segment* findSegment(Segment* s, const Ticket t) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** getAllocNextSegment */
-  Segment* getAllocNextSegment(Segment* s, Ticket t) noexcept {
-    Segment* next = s->nextSegment();
-    if (!next) {
-      DCHECK_GE(t, s->minTicket() + SegmentSize);
-      auto diff = t - (s->minTicket() + SegmentSize);
-      if (diff > 0) {
-        auto dur = std::chrono::microseconds(diff);
-        auto deadline = std::chrono::steady_clock::now() + dur;
-        WaitOptions opt;
-        opt.spin_max(dur);
-        detail::spin_pause_until(deadline, opt, [s] {
-          return s->nextSegment();
-        });
-        next = s->nextSegment();
-        if (next) {
-          return next;
-        }
-      }
-      next = allocNextSegment(s);
-    }
-    DCHECK(next);
-    return next;
-  }
+  Segment* getAllocNextSegment(Segment* s, Ticket t) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** allocNextSegment */
-  Segment* allocNextSegment(Segment* s) {
-    auto t = s->minTicket() + SegmentSize;
-    Segment* next = new Segment(t);
-    next->set_cohort_no_tag(&c_.cohort); // defined in hazptr_obj
-    next->acquire_ref_safe(); // defined in hazptr_obj_base_linked
-    if (!s->casNextSegment(next)) {
-      delete next;
-      next = s->nextSegment();
-    }
-    DCHECK(next);
-    return next;
-  }
+  Segment* allocNextSegment(Segment* s) { __builtin_trap() /* STUB: not implemented */; }
 
   /** advanceTail */
-  void advanceTail(Segment* s) noexcept {
-    if (SPSC) {
-      Segment* next = s->nextSegment();
-      DCHECK(next);
-      setTail(next);
-    } else {
-      Ticket t = s->minTicket() + SegmentSize;
-      advanceTailToTicket(t);
-    }
-  }
+  void advanceTail(Segment* s) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** advanceTailToTicket */
-  void advanceTailToTicket(Ticket t) noexcept {
-    Segment* s = tail();
-    while (s->minTicket() < t) {
-      Segment* next = s->nextSegment();
-      if (!next) {
-        next = allocNextSegment(s);
-      }
-      DCHECK(next);
-      casTail(s, next);
-      s = tail();
-    }
-  }
+  void advanceTailToTicket(Ticket t) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** advanceHead */
-  void advanceHead(Segment* s) noexcept {
-    if (SPSC) {
-      while (tail() == s) {
-        /* Wait for producer to advance tail. */
-        asm_volatile_pause();
-      }
-      Segment* next = s->nextSegment();
-      DCHECK(next);
-      setHead(next);
-      reclaimSegment(s);
-    } else {
-      Ticket t = s->minTicket() + SegmentSize;
-      advanceHeadToTicket(t);
-    }
-  }
+  void advanceHead(Segment* s) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** advanceHeadToTicket */
-  void advanceHeadToTicket(Ticket t) noexcept {
-    /* Tail must not lag behind head. Otherwise, the algorithm cannot
-       be certain about removal of segments. */
-    advanceTailToTicket(t);
-    Segment* s = head();
-    if (SingleConsumer) {
-      DCHECK_EQ(s->minTicket() + SegmentSize, t);
-      Segment* next = s->nextSegment();
-      DCHECK(next);
-      setHead(next);
-      reclaimSegment(s);
-    } else {
-      while (s->minTicket() < t) {
-        Segment* next = s->nextSegment();
-        DCHECK(next);
-        if (casHead(s, next)) {
-          reclaimSegment(s);
-          s = next;
-        }
-      }
-    }
-  }
+  void advanceHeadToTicket(Ticket t) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** reclaimSegment */
-  void reclaimSegment(Segment* s) noexcept {
-    if (SPSC) {
-      delete s;
-    } else {
-      s->retire(); // defined in hazptr_obj_base_linked
-    }
-  }
+  void reclaimSegment(Segment* s) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** cleanUpRemainingItems */
-  void cleanUpRemainingItems() {
-    auto end = producerTicket();
-    auto s = head();
-    for (auto t = consumerTicket(); t < end; ++t) {
-      if (t >= s->minTicket() + SegmentSize) {
-        s = s->nextSegment();
-      }
-      DCHECK_LT(t, (s->minTicket() + SegmentSize));
-      auto idx = index(t);
-      auto& e = s->entry(idx);
-      e.destroyItem();
-    }
-  }
+  void cleanUpRemainingItems() { __builtin_trap() /* STUB: not implemented */; }
 
   /** reclaimRemainingSegments */
-  void reclaimRemainingSegments() {
-    auto h = head();
-    auto s = h->nextSegment();
-    h->setNextSegment(nullptr);
-    reclaimSegment(h);
-    while (s) {
-      auto next = s->nextSegment();
-      delete s;
-      s = next;
-    }
-  }
+  void reclaimRemainingSegments() { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE size_t index(Ticket t) const noexcept {
-    return (t * Stride) & (SegmentSize - 1);
-  }
+  FOLLY_ALWAYS_INLINE size_t index(Ticket t) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE bool responsibleForAlloc(Ticket t) const noexcept {
-    return (t & (SegmentSize - 1)) == 0;
-  }
+  FOLLY_ALWAYS_INLINE bool responsibleForAlloc(Ticket t) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE bool responsibleForAdvance(Ticket t) const noexcept {
-    return (t & (SegmentSize - 1)) == (SegmentSize - 1);
-  }
+  FOLLY_ALWAYS_INLINE bool responsibleForAdvance(Ticket t) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE Segment* head() const noexcept {
-    return c_.head.load(std::memory_order_acquire);
-  }
+  FOLLY_ALWAYS_INLINE Segment* head() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE Segment* tail() const noexcept {
-    return p_.tail.load(std::memory_order_acquire);
-  }
+  FOLLY_ALWAYS_INLINE Segment* tail() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE Ticket producerTicket() const noexcept {
-    return p_.ticket.load(std::memory_order_acquire);
-  }
+  FOLLY_ALWAYS_INLINE Ticket producerTicket() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE Ticket consumerTicket() const noexcept {
-    return c_.ticket.load(std::memory_order_acquire);
-  }
+  FOLLY_ALWAYS_INLINE Ticket consumerTicket() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void setHead(Segment* s) noexcept {
-    DCHECK(SingleConsumer);
-    c_.head.store(s, std::memory_order_relaxed);
-  }
+  void setHead(Segment* s) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void setTail(Segment* s) noexcept {
-    DCHECK(SPSC);
-    p_.tail.store(s, std::memory_order_release);
-  }
+  void setTail(Segment* s) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bool casHead(Segment*& s, Segment* next) noexcept {
-    DCHECK(!SingleConsumer);
-    return c_.head.compare_exchange_strong(
-        s, next, std::memory_order_release, std::memory_order_acquire);
-  }
+  bool casHead(Segment*& s, Segment* next) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void casTail(Segment*& s, Segment* next) noexcept {
-    DCHECK(!SPSC);
-    p_.tail.compare_exchange_strong(
-        s, next, std::memory_order_release, std::memory_order_relaxed);
-  }
+  void casTail(Segment*& s, Segment* next) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE void setProducerTicket(Ticket t) noexcept {
-    p_.ticket.store(t, std::memory_order_release);
-  }
+  FOLLY_ALWAYS_INLINE void setProducerTicket(Ticket t) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE void setConsumerTicket(Ticket t) noexcept {
-    c_.ticket.store(t, std::memory_order_release);
-  }
+  FOLLY_ALWAYS_INLINE void setConsumerTicket(Ticket t) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE Ticket fetchIncrementConsumerTicket() noexcept {
-    if (SingleConsumer) {
-      Ticket oldval = consumerTicket();
-      setConsumerTicket(oldval + 1);
-      return oldval;
-    } else { // MC
-      return c_.ticket.fetch_add(1, std::memory_order_acq_rel);
-    }
-  }
+  FOLLY_ALWAYS_INLINE Ticket fetchIncrementConsumerTicket() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE Ticket fetchIncrementProducerTicket() noexcept {
-    if (SingleProducer) {
-      Ticket oldval = producerTicket();
-      setProducerTicket(oldval + 1);
-      return oldval;
-    } else { // MP
-      return p_.ticket.fetch_add(1, std::memory_order_acq_rel);
-    }
-  }
+  FOLLY_ALWAYS_INLINE Ticket fetchIncrementProducerTicket() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    *  Entry
@@ -766,42 +427,22 @@ class UnboundedQueue {
 
    public:
     template <typename Arg>
-    FOLLY_ALWAYS_INLINE void putItem(Arg&& arg) {
-      new (&item_) T(std::forward<Arg>(arg));
-      flag_.post();
-    }
+    FOLLY_ALWAYS_INLINE void putItem(Arg&& arg) { __builtin_trap() /* STUB: not implemented */; }
 
-    FOLLY_ALWAYS_INLINE T takeItem() noexcept {
-      flag_.wait();
-      return getItem();
-    }
+    FOLLY_ALWAYS_INLINE T takeItem() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    FOLLY_ALWAYS_INLINE const T* peekItem() noexcept {
-      flag_.wait();
-      return itemPtr();
-    }
+    FOLLY_ALWAYS_INLINE const T* peekItem() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     template <typename Clock, typename Duration>
     FOLLY_EXPORT FOLLY_ALWAYS_INLINE bool tryWaitUntil(
-        const std::chrono::time_point<Clock, Duration>& deadline) noexcept {
-      // wait-options from benchmarks on contended queues:
-      static constexpr auto const opt =
-          Sem::wait_options().spin_max(std::chrono::microseconds(10));
-      return flag_.try_wait_until(deadline, opt);
-    }
+        const std::chrono::time_point<Clock, Duration>& deadline) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    FOLLY_ALWAYS_INLINE void destroyItem() noexcept { itemPtr()->~T(); }
+    FOLLY_ALWAYS_INLINE void destroyItem() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
    private:
-    FOLLY_ALWAYS_INLINE T getItem() noexcept {
-      T ret = std::move(*(itemPtr()));
-      destroyItem();
-      return ret;
-    }
+    FOLLY_ALWAYS_INLINE T getItem() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    FOLLY_ALWAYS_INLINE T* itemPtr() noexcept {
-      return static_cast<T*>(static_cast<void*>(&item_));
-    }
+    FOLLY_ALWAYS_INLINE T* itemPtr() noexcept { __builtin_trap() /* STUB: not implemented */; }
   }; // Entry
 
   /**
@@ -813,40 +454,20 @@ class UnboundedQueue {
     alignas(Align) Entry b_[SegmentSize];
 
    public:
-    explicit Segment(const Ticket t) noexcept : min_(t) {}
+    explicit Segment(const Ticket t) noexcept : min_(t) { __builtin_trap() /* STUB: not implemented */; }
 
-    Segment* nextSegment() const noexcept {
-      return next_.load(std::memory_order_acquire);
-    }
+    Segment* nextSegment() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    void setNextSegment(Segment* next) {
-      next_.store(next, std::memory_order_relaxed);
-    }
+    void setNextSegment(Segment* next) { __builtin_trap() /* STUB: not implemented */; }
 
-    bool casNextSegment(Segment* next) noexcept {
-      Segment* expected = nullptr;
-      return next_.compare_exchange_strong(
-          expected, next, std::memory_order_release, std::memory_order_relaxed);
-    }
+    bool casNextSegment(Segment* next) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    FOLLY_ALWAYS_INLINE Ticket minTicket() const noexcept {
-      DCHECK_EQ((min_ & (SegmentSize - 1)), Ticket(0));
-      return min_;
-    }
+    FOLLY_ALWAYS_INLINE Ticket minTicket() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    FOLLY_ALWAYS_INLINE Entry& entry(size_t index) noexcept {
-      return b_[index];
-    }
+    FOLLY_ALWAYS_INLINE Entry& entry(size_t index) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     template <typename S>
-    void push_links(bool m, S& s) {
-      if (m == false) { // next_ is immutable
-        auto p = nextSegment();
-        if (p) {
-          s.push(p);
-        }
-      }
-    }
+    void push_links(bool m, S& s) { __builtin_trap() /* STUB: not implemented */; }
   }; // Segment
 
 }; // UnboundedQueue

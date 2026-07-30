@@ -121,7 +121,7 @@ class AtomicNotificationQueue {
     template <typename... Args>
     explicit Node(
         std::shared_ptr<RequestContext> requestContext, Args&&... args)
-        : task(std::forward<Args>(args)...), rctx(std::move(requestContext)) {}
+        : task(std::forward<Args>(args)...), rctx(std::move(requestContext)) { __builtin_trap() /* STUB: not implemented */; }
 
     Node* next{};
   };
@@ -129,7 +129,7 @@ class AtomicNotificationQueue {
   class AtomicQueue;
   class Queue {
    public:
-    Queue() {}
+    Queue() { __builtin_trap() /* STUB: not implemented */; }
     Queue(Queue&& other) noexcept;
     Queue& operator=(Queue&& other) noexcept;
     ~Queue();
@@ -193,7 +193,7 @@ class AtomicNotificationQueue {
    */
   class AtomicQueue {
    public:
-    AtomicQueue() {}
+    AtomicQueue() { __builtin_trap() /* STUB: not implemented */; }
     ~AtomicQueue();
     AtomicQueue(const AtomicQueue&) = delete;
     AtomicQueue& operator=(const AtomicQueue&) = delete;
@@ -230,10 +230,7 @@ class AtomicNotificationQueue {
      * empty. This pointer should not be dereferenced, it should only be used to
      * mark a position in the queue.
      */
-    Node* peekHead() const {
-      auto* n = head_.load(std::memory_order_relaxed);
-      return reinterpret_cast<intptr_t>(n) == kQueueArmedTag ? nullptr : n;
-    }
+    Node* peekHead() const { __builtin_trap() /* STUB: not implemented */; }
 
     /*
      * Tries to arm the queue.

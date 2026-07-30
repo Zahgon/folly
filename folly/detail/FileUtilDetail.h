@@ -36,19 +36,11 @@ namespace fileutil_detail {
 
 // Wrap call to f(args) in loop to retry on EINTR
 template <class F, class... Args, class R = std::invoke_result_t<F&, Args&...>>
-R wrapNoInt(F f, Args... args) {
-  R r;
-  do {
-    r = f(args...);
-  } while (r == -1 && errno == EINTR);
-  return r;
-}
+R wrapNoInt(F f, Args... args) { __builtin_trap() /* STUB: not implemented */; }
 
-inline void incr(ssize_t) {}
+inline void incr(ssize_t) { __builtin_trap() /* STUB: not implemented */; }
 template <typename Offset>
-inline void incr(ssize_t n, Offset& offset) {
-  offset += static_cast<Offset>(n);
-}
+inline void incr(ssize_t n, Offset& offset) { __builtin_trap() /* STUB: not implemented */; }
 
 // Wrap call to read/pread/write/pwrite(fd, buf, count, offset?) to retry on
 // incomplete reads / writes.  The variadic argument magic is there to support
@@ -56,27 +48,7 @@ inline void incr(ssize_t n, Offset& offset) {
 // above which do nothing if the offset is not present and increment it if it
 // is.
 template <class F, class... Offset>
-ssize_t wrapFull(F f, int fd, void* buf, size_t count, Offset... offset) {
-  char* b = static_cast<char*>(buf);
-  ssize_t totalBytes = 0;
-  ssize_t r;
-  do {
-    r = f(fd, b, count, offset...);
-    if (r == -1) {
-      if (errno == EINTR) {
-        continue;
-      }
-      return r;
-    }
-
-    totalBytes += r;
-    b += r;
-    count -= r;
-    incr(r, offset...);
-  } while (r != 0 && count); // 0 means EOF
-
-  return totalBytes;
-}
+ssize_t wrapFull(F f, int fd, void* buf, size_t count, Offset... offset) { __builtin_trap() /* STUB: not implemented */; }
 
 //  Returns a string compatible for mkstemp()
 std::string getTemporaryFilePathString(

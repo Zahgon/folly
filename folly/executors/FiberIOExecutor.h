@@ -33,16 +33,11 @@ class FiberIOExecutor : public IOExecutor {
   explicit FiberIOExecutor(
       const std::shared_ptr<IOExecutor>& ioExecutor,
       fibers::FiberManager::Options opts = fibers::FiberManager::Options())
-      : ioExecutor_(ioExecutor), options_(std::move(opts)) {}
+      : ioExecutor_(ioExecutor), options_(std::move(opts)) { __builtin_trap() /* STUB: not implemented */; }
 
-  virtual void add(folly::Function<void()> f) override {
-    auto eventBase = ioExecutor_->getEventBase();
-    folly::fibers::getFiberManager(*eventBase, options_).add(std::move(f));
-  }
+  virtual void add(folly::Function<void()> f) override { __builtin_trap() /* STUB: not implemented */; }
 
-  virtual folly::EventBase* getEventBase() override {
-    return ioExecutor_->getEventBase();
-  }
+  virtual folly::EventBase* getEventBase() override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   std::shared_ptr<IOExecutor> ioExecutor_;

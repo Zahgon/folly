@@ -320,9 +320,9 @@ class SharedMutexFair : private folly::NonCopyableNonMovable {
     friend class SharedMutexFair;
 
     explicit LockAwaiterBase(SharedMutexFair& mutex, LockType lockType) noexcept
-        : mutex_(&mutex), nextAwaiter_(nullptr), lockType_(lockType) {}
+        : mutex_(&mutex), nextAwaiter_(nullptr), lockType_(lockType) { __builtin_trap() /* STUB: not implemented */; }
 
-    void resume() noexcept { continuation_.resume(); }
+    void resume() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     SharedMutexFair* mutex_;
     LockAwaiterBase* nextAwaiter_;
@@ -333,151 +333,81 @@ class SharedMutexFair : private folly::NonCopyableNonMovable {
   class LockAwaiter : public LockAwaiterBase {
    public:
     explicit LockAwaiter(SharedMutexFair& mutex) noexcept
-        : LockAwaiterBase(mutex, LockType::EXCLUSIVE) {}
+        : LockAwaiterBase(mutex, LockType::EXCLUSIVE) { __builtin_trap() /* STUB: not implemented */; }
 
-    bool await_ready() noexcept { return mutex_->try_lock(); }
+    bool await_ready() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     FOLLY_CORO_AWAIT_SUSPEND_NONTRIVIAL_ATTRIBUTES bool await_suspend(
-        coroutine_handle<> continuation) noexcept {
-      auto lock = mutex_->state_.lock();
+        coroutine_handle<> continuation) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-      // Exclusive lock can only be acquired if it's currently unlocked.
-      if (lock->lockedFlagAndReaderCount_ == kUnlocked) {
-        lock->lockedFlagAndReaderCount_ = kExclusiveLockFlag;
-        return false;
-      }
-
-      // Append to the end of the waiters queue.
-      continuation_ = continuation;
-      ++lock->waitingWriterCount_;
-      *lock->waitersTailNext_ = this;
-      lock->waitersTailNext_ = &nextAwaiter_;
-      return true;
-    }
-
-    void await_resume() noexcept {}
+    void await_resume() noexcept { __builtin_trap() /* STUB: not implemented */; }
   };
 
   class LockSharedAwaiter : public LockAwaiterBase {
    public:
     explicit LockSharedAwaiter(SharedMutexFair& mutex) noexcept
-        : LockAwaiterBase(mutex, LockType::SHARED) {}
+        : LockAwaiterBase(mutex, LockType::SHARED) { __builtin_trap() /* STUB: not implemented */; }
 
-    bool await_ready() noexcept { return mutex_->try_lock_shared(); }
+    bool await_ready() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     FOLLY_CORO_AWAIT_SUSPEND_NONTRIVIAL_ATTRIBUTES bool await_suspend(
-        coroutine_handle<> continuation) noexcept {
-      auto lock = mutex_->state_.lock();
+        coroutine_handle<> continuation) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-      if (canLockShared(*lock)) {
-        lock->lockedFlagAndReaderCount_ += kSharedLockCountIncrement;
-        // check for potential overflow
-        assert(lock->lockedFlagAndReaderCount_ >= kSharedLockCountIncrement);
-        return false;
-      }
-
-      // Lock not available immediately.
-      // Queue up for later resumption.
-      continuation_ = continuation;
-      *lock->waitersTailNext_ = this;
-      lock->waitersTailNext_ = &nextAwaiter_;
-      return true;
-    }
-
-    void await_resume() noexcept {}
+    void await_resume() noexcept { __builtin_trap() /* STUB: not implemented */; }
   };
 
   class LockUpgradeAwaiter : public LockAwaiterBase {
    public:
     explicit LockUpgradeAwaiter(SharedMutexFair& mutex) noexcept
-        : LockAwaiterBase(mutex, LockType::UPGRADE) {}
+        : LockAwaiterBase(mutex, LockType::UPGRADE) { __builtin_trap() /* STUB: not implemented */; }
 
-    bool await_ready() noexcept { return mutex_->try_lock_upgrade(); }
+    bool await_ready() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     FOLLY_CORO_AWAIT_SUSPEND_NONTRIVIAL_ATTRIBUTES bool await_suspend(
-        coroutine_handle<> continuation) noexcept {
-      auto lock = mutex_->state_.lock();
+        coroutine_handle<> continuation) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-      if (canLockUpgrade(*lock)) {
-        lock->lockedFlagAndReaderCount_ |= kUpgradeLockFlag;
-        return false;
-      }
-
-      continuation_ = continuation;
-      *lock->waitersTailNext_ = this;
-      lock->waitersTailNext_ = &nextAwaiter_;
-      return true;
-    }
-
-    void await_resume() noexcept {}
+    void await_resume() noexcept { __builtin_trap() /* STUB: not implemented */; }
   };
 
   class UnlockUpgradeAndLockAwaiter : public LockAwaiterBase {
    public:
     explicit UnlockUpgradeAndLockAwaiter(SharedMutexFair& mutex) noexcept
-        : LockAwaiterBase(mutex, LockType::EXCLUSIVE) {}
+        : LockAwaiterBase(mutex, LockType::EXCLUSIVE) { __builtin_trap() /* STUB: not implemented */; }
 
-    bool await_ready() noexcept {
-      return mutex_->try_unlock_upgrade_and_lock();
-    }
+    bool await_ready() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     FOLLY_CORO_AWAIT_SUSPEND_NONTRIVIAL_ATTRIBUTES bool await_suspend(
-        coroutine_handle<> continuation) noexcept {
-      auto lock = mutex_->state_.lock();
+        coroutine_handle<> continuation) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-      assert(lock->lockedFlagAndReaderCount_ & kUpgradeLockFlag);
-      if (lock->lockedFlagAndReaderCount_ == kUpgradeLockFlag) {
-        lock->lockedFlagAndReaderCount_ = kExclusiveLockFlag;
-        return false;
-      }
-
-      continuation_ = continuation;
-      assert(lock->upgrader_ == nullptr);
-      lock->upgrader_ = this;
-      return true;
-    }
-
-    void await_resume() noexcept {}
+    void await_resume() noexcept { __builtin_trap() /* STUB: not implemented */; }
   };
 
   class ScopedLockAwaiter : public LockAwaiter {
    public:
     using LockAwaiter::LockAwaiter;
 
-    [[nodiscard]] std::unique_lock<SharedMutexFair> await_resume() noexcept {
-      LockAwaiter::await_resume();
-      return std::unique_lock<SharedMutexFair>{*mutex_, std::adopt_lock};
-    }
+    [[nodiscard]] std::unique_lock<SharedMutexFair> await_resume() noexcept { __builtin_trap() /* STUB: not implemented */; }
   };
 
   class ScopedLockSharedAwaiter : public LockSharedAwaiter {
    public:
     using LockSharedAwaiter::LockSharedAwaiter;
 
-    [[nodiscard]] SharedLock<SharedMutexFair> await_resume() noexcept {
-      LockSharedAwaiter::await_resume();
-      return SharedLock<SharedMutexFair>{*mutex_, std::adopt_lock};
-    }
+    [[nodiscard]] SharedLock<SharedMutexFair> await_resume() noexcept { __builtin_trap() /* STUB: not implemented */; }
   };
 
   class ScopedLockUpgradeAwaiter : public LockUpgradeAwaiter {
    public:
     using LockUpgradeAwaiter::LockUpgradeAwaiter;
 
-    [[nodiscard]] UpgradeLock<SharedMutexFair> await_resume() noexcept {
-      LockUpgradeAwaiter::await_resume();
-      return UpgradeLock<SharedMutexFair>{*mutex_, std::adopt_lock};
-    }
+    [[nodiscard]] UpgradeLock<SharedMutexFair> await_resume() noexcept { __builtin_trap() /* STUB: not implemented */; }
   };
 
   class ScopedUnlockUpgradeAndLockAwaiter : public UnlockUpgradeAndLockAwaiter {
    public:
     using UnlockUpgradeAndLockAwaiter::UnlockUpgradeAndLockAwaiter;
 
-    [[nodiscard]] std::unique_lock<SharedMutexFair> await_resume() noexcept {
-      UnlockUpgradeAndLockAwaiter::await_resume();
-      return std::unique_lock<SharedMutexFair>{*mutex_, std::adopt_lock};
-    }
+    [[nodiscard]] std::unique_lock<SharedMutexFair> await_resume() noexcept { __builtin_trap() /* STUB: not implemented */; }
   };
 
   friend class LockAwaiter;
@@ -485,11 +415,9 @@ class SharedMutexFair : private folly::NonCopyableNonMovable {
   template <typename Awaiter>
   class LockOperation {
    public:
-    explicit LockOperation(SharedMutexFair& mutex) noexcept : mutex_(mutex) {}
+    explicit LockOperation(SharedMutexFair& mutex) noexcept : mutex_(mutex) { __builtin_trap() /* STUB: not implemented */; }
 
-    auto viaIfAsync(folly::Executor::KeepAlive<> executor) const {
-      return folly::coro::co_viaIfAsync(std::move(executor), Awaiter{mutex_});
-    }
+    auto viaIfAsync(folly::Executor::KeepAlive<> executor) const { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     SharedMutexFair& mutex_;
@@ -507,7 +435,7 @@ class SharedMutexFair : private folly::NonCopyableNonMovable {
           waitingWriterCount_(0),
           waitersHead_(nullptr),
           upgrader_(nullptr),
-          waitersTailNext_(&waitersHead_) {}
+          waitersTailNext_(&waitersHead_) { __builtin_trap() /* STUB: not implemented */; }
 
     // bit 0 - exclusive lock is held
     // bit 1 - upgrade lock is held
@@ -529,22 +457,8 @@ class SharedMutexFair : private folly::NonCopyableNonMovable {
       LockType prevLockType) noexcept;
 
   static void resumeWaiters(LockAwaiterBase* awaiters) noexcept;
-  static bool canLockShared(const State& state) noexcept {
-    // a shared lock can be acquired if there are no exclusive locks held,
-    // exclusive lock pending or lock transition pending
-    // an exclusive lock is pending if there are queued waiters for
-    // it; there is a pending lock transition if there is active upgrade lock
-    // waiting to be upgraded to exclusive
-    return state.lockedFlagAndReaderCount_ == kUnlocked ||
-        (state.lockedFlagAndReaderCount_ != kExclusiveLockFlag &&
-         state.waitingWriterCount_ == 0 && state.upgrader_ == nullptr);
-  }
-  static bool canLockUpgrade(const State& state) noexcept {
-    return state.lockedFlagAndReaderCount_ == kUnlocked ||
-        ((state.lockedFlagAndReaderCount_ &
-          (kExclusiveLockFlag | kUpgradeLockFlag)) == 0 &&
-         state.waitingWriterCount_ == 0);
-  }
+  static bool canLockShared(const State& state) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  static bool canLockUpgrade(const State& state) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   static constexpr std::size_t kUnlocked = 0;
   static constexpr std::size_t kExclusiveLockFlag = 1;
@@ -553,54 +467,38 @@ class SharedMutexFair : private folly::NonCopyableNonMovable {
 
   struct ExclusiveMutex {
     std::unique_ptr<std::mutex> impl_{std::make_unique<std::mutex>()};
-    void lock() { return impl_->lock(); }
-    void unlock() { return impl_->unlock(); }
+    void lock() { __builtin_trap() /* STUB: not implemented */; }
+    void unlock() { __builtin_trap() /* STUB: not implemented */; }
   };
   using Mutex = std::conditional_t<kIsSanitizeThread, ExclusiveMutex, SpinLock>;
   folly::Synchronized<State, Mutex> state_;
 };
 
 inline SharedMutexFair::LockOperation<SharedMutexFair::LockAwaiter>
-SharedMutexFair::co_lock() noexcept {
-  return LockOperation<LockAwaiter>{*this};
-}
+SharedMutexFair::co_lock() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 inline SharedMutexFair::LockOperation<SharedMutexFair::LockSharedAwaiter>
-SharedMutexFair::co_lock_shared() noexcept {
-  return LockOperation<LockSharedAwaiter>{*this};
-}
+SharedMutexFair::co_lock_shared() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 inline SharedMutexFair::LockOperation<SharedMutexFair::ScopedLockAwaiter>
-SharedMutexFair::co_scoped_lock() noexcept {
-  return LockOperation<ScopedLockAwaiter>{*this};
-}
+SharedMutexFair::co_scoped_lock() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 inline SharedMutexFair::LockOperation<SharedMutexFair::ScopedLockSharedAwaiter>
-SharedMutexFair::co_scoped_lock_shared() noexcept {
-  return LockOperation<ScopedLockSharedAwaiter>{*this};
-}
+SharedMutexFair::co_scoped_lock_shared() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 inline SharedMutexFair::LockOperation<SharedMutexFair::LockUpgradeAwaiter>
-SharedMutexFair::co_lock_upgrade() noexcept {
-  return LockOperation<LockUpgradeAwaiter>{*this};
-}
+SharedMutexFair::co_lock_upgrade() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 inline SharedMutexFair::LockOperation<SharedMutexFair::ScopedLockUpgradeAwaiter>
-SharedMutexFair::co_scoped_lock_upgrade() noexcept {
-  return LockOperation<ScopedLockUpgradeAwaiter>{*this};
-}
+SharedMutexFair::co_scoped_lock_upgrade() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 inline SharedMutexFair::LockOperation<
     SharedMutexFair::UnlockUpgradeAndLockAwaiter>
-SharedMutexFair::co_unlock_upgrade_and_lock() noexcept {
-  return LockOperation<UnlockUpgradeAndLockAwaiter>{*this};
-}
+SharedMutexFair::co_unlock_upgrade_and_lock() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 inline SharedMutexFair::LockOperation<
     SharedMutexFair::ScopedUnlockUpgradeAndLockAwaiter>
-SharedMutexFair::co_scoped_unlock_upgrade_and_lock() noexcept {
-  return LockOperation<ScopedUnlockUpgradeAndLockAwaiter>{*this};
-}
+SharedMutexFair::co_scoped_unlock_upgrade_and_lock() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 // The default SharedMutex is SharedMutexFair.
 using SharedMutex = SharedMutexFair;

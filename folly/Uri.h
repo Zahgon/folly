@@ -90,7 +90,7 @@ class Uri {
    * IPv6 host without square brackets
    */
   std::string hostname() const;
-  uint16_t port() const { return port_; }
+  uint16_t port() const { __builtin_trap() /* STUB: not implemented */; }
   const std::string& path() const [[FOLLY_ATTR_CLANG_LIFETIMEBOUND]] {
     return path_;
   }
@@ -106,13 +106,10 @@ class Uri {
   template <class String>
   String toString() const;
 
-  std::string str() const { return toString<std::string>(); }
-  fbstring fbstr() const { return toString<fbstring>(); }
+  std::string str() const { __builtin_trap() /* STUB: not implemented */; }
+  fbstring fbstr() const { __builtin_trap() /* STUB: not implemented */; }
 
-  void setPort(uint16_t port) {
-    hasAuthority_ = true;
-    port_ = port;
-  }
+  void setPort(uint16_t port) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get query parameters as key-value pairs.

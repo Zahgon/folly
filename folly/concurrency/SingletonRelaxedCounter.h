@@ -97,84 +97,23 @@ class SingletonRelaxedCounterBase {
   //  field of LocalLifetime. This comes at the cost of the slow path always
   //  acquiring a unique lock on the global mutex.
   struct LocalLifetime {
-    FOLLY_NOINLINE void destroy(GetGlobal& get_global) noexcept {
-      destroy_(get_global);
-    }
-    FOLLY_NOINLINE void destroy_(GetGlobal& get_global) {
-      auto& global = get_global();
-      auto const tracking = global.tracking.wlock();
-      auto& entry = tracking->lifetimes[this];
-      FOLLY_SAFE_CHECK(entry);
-      auto entry_counter = atomic_ref(entry->counter);
-      auto const current = entry_counter.load(std::memory_order_relaxed);
-      atomic_ref(global.fallback).fetch_add(current, std::memory_order_relaxed);
-      entry_counter.store(Signed(0), std::memory_order_relaxed);
-      entry->cache = nullptr;
-      tracking->lifetimes.erase(this);
-    }
+    FOLLY_NOINLINE void destroy(GetGlobal& get_global) noexcept { __builtin_trap() /* STUB: not implemented */; }
+    FOLLY_NOINLINE void destroy_(GetGlobal& get_global) { __builtin_trap() /* STUB: not implemented */; }
 
-    FOLLY_NOINLINE void track(Global& global, CounterAndCache& state) noexcept {
-      track_(global, state);
-    }
-    FOLLY_NOINLINE void track_(Global& global, CounterAndCache& state) {
-      state.cache = &state.counter;
-      auto const tracking = global.tracking.wlock();
-      auto& entry = tracking->lifetimes[this];
-      FOLLY_SAFE_CHECK(!entry || &state == entry);
-      entry = &state;
-    }
+    FOLLY_NOINLINE void track(Global& global, CounterAndCache& state) noexcept { __builtin_trap() /* STUB: not implemented */; }
+    FOLLY_NOINLINE void track_(Global& global, CounterAndCache& state) { __builtin_trap() /* STUB: not implemented */; }
   };
 
-  FOLLY_NOINLINE static Int aggregate(GetGlobal& get_global) noexcept {
-    return aggregate_(get_global);
-  }
-  FOLLY_NOINLINE static Int aggregate_(GetGlobal& get_global) {
-    auto& global = get_global();
-    auto count = atomic_ref(global.fallback).load(std::memory_order_relaxed);
-    auto const tracking = global.tracking.rlock();
-    for (auto const& [_, entry] : tracking->lifetimes) {
-      FOLLY_SAFE_CHECK(entry);
-      count += atomic_ref(entry->counter).load(std::memory_order_relaxed);
-    }
-    return std::is_unsigned<Int>::value
-        ? to_unsigned(std::max(Signed(0), count))
-        : count;
-  }
+  FOLLY_NOINLINE static Int aggregate(GetGlobal& get_global) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  FOLLY_NOINLINE static Int aggregate_(GetGlobal& get_global) { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ERASE static void mutate(Signed v, CounterRefAndLocal cl) {
-    auto c = atomic_ref(*cl.counter);
-    if (cl.local) {
-      //  splitting load/store on the local counter is faster than fetch-and-add
-      c.store(c.load(std::memory_order_relaxed) + v, std::memory_order_relaxed);
-    } else {
-      //  but is not allowed on the global counter because mutations may be lost
-      c.fetch_add(v, std::memory_order_relaxed);
-    }
-  }
+  FOLLY_ERASE static void mutate(Signed v, CounterRefAndLocal cl) { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_NOINLINE static void mutate_slow(Signed v, Arg const& arg) noexcept {
-    mutate(v, counter(arg));
-  }
+  FOLLY_NOINLINE static void mutate_slow(Signed v, Arg const& arg) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_NOINLINE static Counter& counter_slow(Arg const& arg) noexcept {
-    auto& global = arg.global();
-    if (thread_is_dying()) {
-      return global.fallback;
-    }
-    auto& state = arg.local();
-    arg.lifetime().track(global, state); // idempotent
-    auto const cache = state.cache;
-    return FOLLY_LIKELY(!!cache) ? *cache : global.fallback;
-  }
+  FOLLY_NOINLINE static Counter& counter_slow(Arg const& arg) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ERASE static CounterRefAndLocal counter(Arg const& arg) {
-    auto& state = arg.local();
-    auto const cache = state.cache; // a copy! null before/after LocalLifetime
-    auto const counter = FOLLY_LIKELY(!!cache) ? cache : &counter_slow(arg);
-    //  cache is a stale nullptr after the first call to counter_slow; this is
-    //  intentional for the side-effect of shrinking the inline fast path
-    return CounterRefAndLocal{counter, !!cache};
-  }
+  FOLLY_ERASE static CounterRefAndLocal counter(Arg const& arg) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail
@@ -216,9 +155,9 @@ template <typename Int, typename Tag>
 class SingletonRelaxedCounter
     : private detail::SingletonRelaxedCounterBase<Int> {
  public:
-  static void add(Int value) { mutate(+to_signed(value)); }
-  static void sub(Int value) { mutate(-to_signed(value)); }
-  static Int count() { return aggregate(global); }
+  static void add(Int value) { __builtin_trap() /* STUB: not implemented */; }
+  static void sub(Int value) { __builtin_trap() /* STUB: not implemented */; }
+  static Int count() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   using Base = detail::SingletonRelaxedCounterBase<Int>;
@@ -233,9 +172,7 @@ class SingletonRelaxedCounter
   using typename Base::Signed;
 
   struct MonoLocalLifetime : Base::LocalLifetime {
-    ~MonoLocalLifetime() noexcept(false) {
-      Base::LocalLifetime::destroy(global);
-    }
+    ~MonoLocalLifetime() noexcept(false) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   //  It is an invariant that in a single call to mutate which calls mutate_slow
@@ -245,30 +182,15 @@ class SingletonRelaxedCounter
   //  The following functions are all [[gnu::visibility("hidden")]] in order to
   //  ensure this invariant.
 
-  FOLLY_ERASE_NOINLINE static void mutate_slow(Signed v) noexcept {
-    static constexpr Arg arg{&global, &local, &lifetime};
-    mutate_slow(v, arg);
-  }
+  FOLLY_ERASE_NOINLINE static void mutate_slow(Signed v) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ERASE static void mutate(Signed v, void (&slow)(Signed) = mutate_slow) {
-    auto const cache = local().cache; // a copy! null before/after LocalLifetime
-    //  fun-ref to trick compiler into emitting a tail call
-    FOLLY_LIKELY(!!cache) ? mutate(v, {cache, true}) : slow(v);
-  }
+  FOLLY_ERASE static void mutate(Signed v, void (&slow)(Signed) = mutate_slow) { __builtin_trap() /* STUB: not implemented */; }
 
   static constexpr GetGlobal& global = folly::detail::createGlobal<Global, Tag>;
 
-  FOLLY_ERASE static CounterAndCache& local() {
-    //  this is a member function local instead of a class member because of
-    //  https://gcc.gnu.org/bugzilla/show_bug.cgi?id=66944
-    static thread_local CounterAndCache instance;
-    return instance;
-  }
+  FOLLY_ERASE static CounterAndCache& local() { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ERASE static LocalLifetime& lifetime() {
-    static thread_local MonoLocalLifetime lifetime;
-    return lifetime;
-  }
+  FOLLY_ERASE static LocalLifetime& lifetime() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename Counted>
@@ -286,21 +208,13 @@ class SingletonRelaxedCountableAccess;
 template <typename Counted>
 class SingletonRelaxedCountable {
  public:
-  SingletonRelaxedCountable() noexcept {
-    static_assert(
-        std::is_base_of<SingletonRelaxedCountable, Counted>::value, "non-crtp");
-    Counter::add(1);
-  }
-  ~SingletonRelaxedCountable() noexcept {
-    static_assert(
-        std::is_base_of<SingletonRelaxedCountable, Counted>::value, "non-crtp");
-    Counter::sub(1);
-  }
+  SingletonRelaxedCountable() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  ~SingletonRelaxedCountable() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   SingletonRelaxedCountable(const SingletonRelaxedCountable&) noexcept
-      : SingletonRelaxedCountable() {}
+      : SingletonRelaxedCountable() { __builtin_trap() /* STUB: not implemented */; }
   SingletonRelaxedCountable(SingletonRelaxedCountable&&) noexcept
-      : SingletonRelaxedCountable() {}
+      : SingletonRelaxedCountable() { __builtin_trap() /* STUB: not implemented */; }
 
   SingletonRelaxedCountable& operator=(const SingletonRelaxedCountable&) =
       default;
@@ -320,9 +234,7 @@ class SingletonRelaxedCountable {
 template <typename Counted>
 class SingletonRelaxedCountableAccess {
  public:
-  static size_t count() {
-    return SingletonRelaxedCountable<Counted>::Counter::count();
-  }
+  static size_t count() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace folly

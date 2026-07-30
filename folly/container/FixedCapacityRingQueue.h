@@ -38,14 +38,7 @@ class FixedCapacityRingQueue {
 
   FixedCapacityRingQueue() = default;
 
-  explicit FixedCapacityRingQueue(uint32_t capacity) {
-    if (capacity > kMaxCapacity) {
-      throw std::length_error(
-          "FixedCapacityRingQueue capacity exceeds maximum");
-    }
-    mask_ = folly::nextPowTwo(capacity) - 1;
-    buf_ = std::make_unique<T[]>(mask_ + 1);
-  }
+  explicit FixedCapacityRingQueue(uint32_t capacity) { __builtin_trap() /* STUB: not implemented */; }
 
   ~FixedCapacityRingQueue() = default;
 
@@ -56,33 +49,18 @@ class FixedCapacityRingQueue {
       : mask_(std::exchange(other.mask_, ~0u)),
         buf_(std::move(other.buf_)),
         head_(std::exchange(other.head_, 0)),
-        tail_(std::exchange(other.tail_, 0)) {}
+        tail_(std::exchange(other.tail_, 0)) { __builtin_trap() /* STUB: not implemented */; }
 
-  FixedCapacityRingQueue& operator=(FixedCapacityRingQueue&& other) noexcept {
-    mask_ = std::exchange(other.mask_, ~0u);
-    buf_ = std::move(other.buf_);
-    head_ = std::exchange(other.head_, 0);
-    tail_ = std::exchange(other.tail_, 0);
-    return *this;
-  }
+  FixedCapacityRingQueue& operator=(FixedCapacityRingQueue&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bool push(T val) {
-    if (FOLLY_UNLIKELY(size() >= capacity())) {
-      return false;
-    }
-    buf_[tail_++ & mask_] = val;
-    return true;
-  }
+  bool push(T val) { __builtin_trap() /* STUB: not implemented */; }
 
-  T pop() {
-    DCHECK(!empty());
-    return buf_[head_++ & mask_];
-  }
+  T pop() { __builtin_trap() /* STUB: not implemented */; }
 
-  uint32_t size() const { return tail_ - head_; }
-  uint32_t capacity() const { return mask_ + 1; }
-  uint32_t max_size() const noexcept { return kMaxCapacity; }
-  bool empty() const { return head_ == tail_; }
+  uint32_t size() const { __builtin_trap() /* STUB: not implemented */; }
+  uint32_t capacity() const { __builtin_trap() /* STUB: not implemented */; }
+  uint32_t max_size() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  bool empty() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   uint32_t mask_{~0u};

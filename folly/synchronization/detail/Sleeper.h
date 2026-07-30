@@ -46,29 +46,11 @@ class Sleeper {
   static constexpr std::chrono::nanoseconds kMinYieldingSleep =
       std::chrono::microseconds(500);
 
-  constexpr Sleeper() noexcept : delta(kMinYieldingSleep) {}
+  constexpr Sleeper() noexcept : delta(kMinYieldingSleep) { }
 
-  explicit Sleeper(std::chrono::nanoseconds d) noexcept : delta(d) {}
+  explicit Sleeper(std::chrono::nanoseconds d) noexcept : delta(d) { __builtin_trap() /* STUB: not implemented */; }
 
-  void wait() noexcept {
-    bool doSpin = useBackOff
-        ? spinCountTarget <= kMaxActiveSpin
-        : spinCount < kMaxActiveSpin;
-    if (doSpin) {
-      if constexpr (useBackOff) {
-        do {
-          asm_volatile_pause();
-        } while (++spinCount < spinCountTarget);
-        spinCountTarget <<= 1;
-      } else {
-        ++spinCount;
-        asm_volatile_pause();
-      }
-    } else {
-      /* sleep override */
-      std::this_thread::sleep_for(delta);
-    }
-  }
+  void wait() noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail

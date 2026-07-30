@@ -34,43 +34,43 @@ template <typename T>
 class MaybeManagedPtr {
  public:
   /* implicit */ MaybeManagedPtr(T* t)
-      : t_(std::shared_ptr<T>(std::shared_ptr<void>(), t)) {}
-  /* implicit */ MaybeManagedPtr(std::shared_ptr<T> t) : t_(std::move(t)) {}
+      : t_(std::shared_ptr<T>(std::shared_ptr<void>(), t)) { __builtin_trap() /* STUB: not implemented */; }
+  /* implicit */ MaybeManagedPtr(std::shared_ptr<T> t) : t_(std::move(t)) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Construction from shared_ptr<X>, where X is derived from T.
    */
   template <typename Q>
     requires std::is_base_of_v<T, Q>
-  /* implicit */ MaybeManagedPtr(std::shared_ptr<Q> q) : t_(std::move(q)) {}
+  /* implicit */ MaybeManagedPtr(std::shared_ptr<Q> q) : t_(std::move(q)) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get pointer to the element contained in MaybeManagedPtr.
    *
    * @return             Pointer to the element contained in MaybeManagedPtr.
    */
-  [[nodiscard]] T* get() const { return t_.get(); }
+  [[nodiscard]] T* get() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return use count of the underlying shared pointer.
    *
    * @return             Use count of the underlying shared pointer.
    */
-  [[nodiscard]] long useCount() const { return t_.use_count(); }
+  [[nodiscard]] long useCount() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Member of pointer operator
    *
    * @return             Pointer to the element contained in MaybeManagedPtr.
    */
-  constexpr T* operator->() const { return t_.get(); }
+  constexpr T* operator->() const { return {}; }
 
   /**
    * Indirection operator
    *
    * @return             Reference to the element contained in MaybeManagedPtr.
    */
-  constexpr T& operator*() const& { return *t_.get(); }
+  constexpr T& operator*() const& { return {}; }
 
   /**
    * Boolean type conversion operator
@@ -78,7 +78,7 @@ class MaybeManagedPtr {
    * @return             Returns true if the underlying shared pointer is not
    * null.
    */
-  operator bool() const { return (t_.get() != nullptr); }
+  operator bool() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Boolean equal to operator
@@ -86,7 +86,7 @@ class MaybeManagedPtr {
    * @return             Returns true if the underlying shared pointer is equal
    * to rhs.
    */
-  bool operator==(T* rhs) const { return t_.get() == rhs; }
+  bool operator==(T* rhs) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Boolean equal to operator
@@ -94,7 +94,7 @@ class MaybeManagedPtr {
    * @return             Returns true if the underlying shared pointer is equal
    * to rhs.
    */
-  bool operator==(const std::shared_ptr<T>& rhs) const { return t_ == rhs; }
+  bool operator==(const std::shared_ptr<T>& rhs) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Boolean not equal to operator
@@ -102,7 +102,7 @@ class MaybeManagedPtr {
    * @return             Returns true if the underlying shared pointer is not
    * equal to rhs.
    */
-  bool operator!=(T* rhs) const { return !(t_.get() == rhs); }
+  bool operator!=(T* rhs) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Boolean not equal to operator
@@ -110,7 +110,7 @@ class MaybeManagedPtr {
    * @return             Returns true if the underlying shared pointer is not
    * equal to rhs.
    */
-  bool operator!=(const std::shared_ptr<T>& rhs) const { return !(t_ == rhs); }
+  bool operator!=(const std::shared_ptr<T>& rhs) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Pointer type conversion operator
@@ -118,7 +118,7 @@ class MaybeManagedPtr {
    * @return             Returns a pointer to the element contained in
    * MaybeManagedPtr.
    */
-  operator T*() const { return t_.get(); }
+  operator T*() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   std::shared_ptr<T> t_;

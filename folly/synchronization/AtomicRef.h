@@ -44,67 +44,46 @@ struct atomic_ref_base {
   static inline constexpr std::size_t required_alignment =
       alignof(std::atomic<value_type>);
 
-  explicit atomic_ref_base(T& ref) : ref_(ref) { check_alignment_(); }
+  explicit atomic_ref_base(T& ref) : ref_(ref) { __builtin_trap() /* STUB: not implemented */; }
   atomic_ref_base(atomic_ref_base const&) = default;
 
   void store(
       value_type desired,
-      std::memory_order order = std::memory_order_seq_cst) const noexcept {
-    return atomic().store(desired, order);
-  }
+      std::memory_order order = std::memory_order_seq_cst) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   value_type load(
-      std::memory_order order = std::memory_order_seq_cst) const noexcept {
-    return atomic().load(order);
-  }
+      std::memory_order order = std::memory_order_seq_cst) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   value_type exchange(
       value_type desired,
-      std::memory_order order = std::memory_order_seq_cst) const noexcept {
-    return atomic().exchange(desired, order);
-  }
+      std::memory_order order = std::memory_order_seq_cst) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   bool compare_exchange_weak(
       value_type& expected,
       value_type desired,
       std::memory_order success,
-      std::memory_order failure) const noexcept {
-    return atomic().compare_exchange_weak(expected, desired, success, failure);
-  }
+      std::memory_order failure) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   bool compare_exchange_weak(
       value_type& expected,
       value_type desired,
-      std::memory_order order = std::memory_order_seq_cst) const noexcept {
-    return atomic().compare_exchange_weak(expected, desired, order);
-  }
+      std::memory_order order = std::memory_order_seq_cst) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   bool compare_exchange_strong(
       value_type& expected,
       value_type desired,
       std::memory_order success,
-      std::memory_order failure) const noexcept {
-    return atomic().compare_exchange_strong(
-        expected, desired, success, failure);
-  }
+      std::memory_order failure) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   bool compare_exchange_strong(
       value_type& expected,
       value_type desired,
-      std::memory_order order = std::memory_order_seq_cst) const noexcept {
-    return atomic().compare_exchange_strong(expected, desired, order);
-  }
+      std::memory_order order = std::memory_order_seq_cst) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  atomic_reference atomic() const noexcept {
-    return reinterpret_cast<atomic_reference>(ref_); // ub dragons be here
-  }
+  atomic_reference atomic() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  void check_alignment_() const noexcept {
-    auto ptr = reinterpret_cast<uintptr_t>(
-        &reinterpret_cast<unsigned char const&>(ref_));
-    FOLLY_SAFE_DCHECK(ptr % required_alignment == 0);
-  }
+  void check_alignment_() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   T& ref_;
 };
@@ -118,33 +97,23 @@ struct atomic_ref_integral_base : atomic_ref_base<T> {
 
   value_type fetch_add(
       value_type arg,
-      std::memory_order order = std::memory_order_seq_cst) const noexcept {
-    return atomic().fetch_add(arg, order);
-  }
+      std::memory_order order = std::memory_order_seq_cst) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   value_type fetch_sub(
       value_type arg,
-      std::memory_order order = std::memory_order_seq_cst) const noexcept {
-    return atomic().fetch_sub(arg, order);
-  }
+      std::memory_order order = std::memory_order_seq_cst) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   value_type fetch_and(
       value_type arg,
-      std::memory_order order = std::memory_order_seq_cst) const noexcept {
-    return atomic().fetch_and(arg, order);
-  }
+      std::memory_order order = std::memory_order_seq_cst) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   value_type fetch_or(
       value_type arg,
-      std::memory_order order = std::memory_order_seq_cst) const noexcept {
-    return atomic().fetch_or(arg, order);
-  }
+      std::memory_order order = std::memory_order_seq_cst) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   value_type fetch_xor(
       value_type arg,
-      std::memory_order order = std::memory_order_seq_cst) const noexcept {
-    return atomic().fetch_xor(arg, order);
-  }
+      std::memory_order order = std::memory_order_seq_cst) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename T, typename TD = remove_cvref_t<T>>
@@ -187,9 +156,7 @@ struct make_atomic_ref_t {
     requires(
         std::is_trivially_copyable_v<TD> && //
         sizeof(TD) == sizeof(ATD) && alignof(TD) == alignof(ATD))
-  atomic_ref<T> operator()(T& ref) const {
-    return atomic_ref<T>{ref};
-  }
+  atomic_ref<T> operator()(T& ref) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 inline constexpr make_atomic_ref_t make_atomic_ref;

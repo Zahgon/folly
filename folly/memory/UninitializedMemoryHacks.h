@@ -100,18 +100,7 @@ template <
     typename =
         typename std::enable_if<std::is_trivially_destructible<T>::value>::type>
 inline void resizeWithoutInitialization(
-    std::basic_string<T>& s, std::size_t n) {
-  if (n <= s.size()) {
-    s.resize(n);
-  } else {
-    // careful not to call reserve unless necessary, as it causes
-    // shrink_to_fit on many platforms
-    if (n > s.capacity()) {
-      s.reserve(n);
-    }
-    detail::unsafeStringSetLargerSize(s, n);
-  }
-}
+    std::basic_string<T>& s, std::size_t n) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Like calling v.resize(n), but when growing the vector does not construct
@@ -139,16 +128,7 @@ template <
     typename = typename std::enable_if<
         std::is_trivially_destructible<T>::value &&
         !std::is_same<T, bool>::value>::type>
-void resizeWithoutInitialization(std::vector<T>& v, std::size_t n) {
-  if (n <= v.size()) {
-    v.resize(n);
-  } else {
-    if (n > v.capacity()) {
-      v.reserve(n);
-    }
-    detail::unsafeVectorSetLargerSize(v, n);
-  }
-}
+void resizeWithoutInitialization(std::vector<T>& v, std::size_t n) { __builtin_trap() /* STUB: not implemented */; }
 
 namespace detail {
 
@@ -171,11 +151,7 @@ namespace detail {
 template <typename Tag, typename T, typename A, A Ptr__set_size>
 struct MakeUnsafeStringSetLargerSize {
   friend void unsafeStringSetLargerSizeImpl(
-      std::basic_string<T>& s, std::size_t n) {
-    // s.__set_size(n);
-    (s.*Ptr__set_size)(n);
-    (&s[0])[n] = '\0';
-  }
+      std::basic_string<T>& s, std::size_t n) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 #define FOLLY_DECLARE_STRING_RESIZE_WITHOUT_INIT(TYPE)            \
@@ -193,10 +169,7 @@ struct MakeUnsafeStringSetLargerSize {
 template <typename Tag, typename T, typename A, A Ptr_M_set_length>
 struct MakeUnsafeStringSetLargerSize {
   friend void unsafeStringSetLargerSizeImpl(
-      std::basic_string<T>& s, std::size_t n) {
-    // s._M_set_length(n);
-    (s.*Ptr_M_set_length)(n);
-  }
+      std::basic_string<T>& s, std::size_t n) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 #define FOLLY_DECLARE_STRING_RESIZE_WITHOUT_INIT(TYPE)               \
@@ -220,11 +193,7 @@ template <
     B Ptr_M_set_length_and_sharable>
 struct MakeUnsafeStringSetLargerSize {
   friend void unsafeStringSetLargerSizeImpl(
-      std::basic_string<T>& s, std::size_t n) {
-    // s._M_rep()->_M_set_length_and_sharable(n);
-    auto rep = (s.*Ptr_M_rep)();
-    (rep->*Ptr_M_set_length_and_sharable)(n);
-  }
+      std::basic_string<T>& s, std::size_t n) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 #define FOLLY_DECLARE_STRING_RESIZE_WITHOUT_INIT(TYPE)                      \
@@ -246,9 +215,7 @@ struct MakeUnsafeStringSetLargerSize {
 template <typename Tag, typename T, typename A, A Ptr_Eos>
 struct MakeUnsafeStringSetLargerSize {
   friend void unsafeStringSetLargerSizeImpl(
-      std::basic_string<T>& s, std::size_t n) {
-    (s.*Ptr_Eos)(n);
-  }
+      std::basic_string<T>& s, std::size_t n) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 #if _MSC_VER < 1939
@@ -320,40 +287,7 @@ struct std_vector_layout {
 };
 
 template <typename T>
-void unsafeVectorSetLargerSize(std::vector<T>& v, std::size_t n) {
-  using real = std::vector<T>;
-  using fake = std_vector_layout<T>;
-  using pointer = typename fake::pointer;
-  static_assert(sizeof(fake) == sizeof(real), "mismatch");
-  static_assert(alignof(fake) == alignof(real), "mismatch");
-
-  auto const l = reinterpret_cast<unsigned char*>(&v);
-
-  auto const s = v.size();
-
-  auto& e = *reinterpret_cast<pointer*>(l + offsetof(fake, __end_));
-  e += (n - s);
-
-  // libc++ contiguous containers use special annotation functions that help
-  // the address sanitizer to detect improper memory accesses. When ASAN is
-  // enabled we need to call the appropriate annotation functions in order to
-  // stop ASAN from reporting false positives. When ASAN is disabled, the
-  // annotation function is a no-op.
-#if defined(_LIBCPP_HAS_ASAN)
-#define FOLLY_ASAN_ANNOTATE_CONTIGUOUS_CONTAINER _LIBCPP_HAS_ASAN
-#elif defined(_LIBCPP_HAS_NO_ASAN)
-#define FOLLY_ASAN_ANNOTATE_CONTIGUOUS_CONTAINER 0
-#elif __has_feature(address_sanitizer)
-#define FOLLY_ASAN_ANNOTATE_CONTIGUOUS_CONTAINER 1
-#else
-#define FOLLY_ASAN_ANNOTATE_CONTIGUOUS_CONTAINER 0
-#endif
-
-#if FOLLY_ASAN_ANNOTATE_CONTIGUOUS_CONTAINER
-  __sanitizer_annotate_contiguous_container(
-      v.data(), v.data() + v.capacity(), v.data() + s, v.data() + n);
-#endif
-}
+void unsafeVectorSetLargerSize(std::vector<T>& v, std::size_t n) { __builtin_trap() /* STUB: not implemented */; }
 
 #define FOLLY_DECLARE_VECTOR_RESIZE_WITHOUT_INIT(TYPE)
 
@@ -384,18 +318,7 @@ struct std_vector_layout : std_vector_layout_impl<T, Alloc>::impl_type {
 };
 
 template <typename T>
-void unsafeVectorSetLargerSize(std::vector<T>& v, std::size_t n) {
-  using real = std::vector<T>;
-  using fake = std_vector_layout<T>;
-  using pointer = typename fake::pointer;
-  static_assert(sizeof(fake) == sizeof(real), "mismatch");
-  static_assert(alignof(fake) == alignof(real), "mismatch");
-
-  auto const l = reinterpret_cast<unsigned char*>(&v);
-
-  auto& e = *reinterpret_cast<pointer*>(l + offsetof(fake, _M_finish));
-  e += (n - v.size());
-}
+void unsafeVectorSetLargerSize(std::vector<T>& v, std::size_t n) { __builtin_trap() /* STUB: not implemented */; }
 
 #define FOLLY_DECLARE_VECTOR_RESIZE_WITHOUT_INIT(TYPE)
 
@@ -411,10 +334,7 @@ template <
     typename C,
     C Ptr_Mylast>
 struct MakeUnsafeVectorSetLargerSize : std::vector<T> {
-  friend void unsafeVectorSetLargerSizeImpl(std::vector<T>& v, std::size_t n) {
-    // v._Mypair._Myval2._Mylast += (n - v.size());
-    ((v.*Ptr_Mypair).*Ptr_Myval2).*Ptr_Mylast += (n - v.size());
-  }
+  friend void unsafeVectorSetLargerSizeImpl(std::vector<T>& v, std::size_t n) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 #define FOLLY_DECLARE_VECTOR_RESIZE_WITHOUT_INIT(TYPE)                         \

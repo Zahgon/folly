@@ -44,13 +44,7 @@ typedef int (*PyContext_WatchCallback)(PyContextEvent, PyObject*);
 
 #endif
 
-int FOLLY_PYTHON_PyContext_AddWatcher(PyContext_WatchCallback callback) {
-#if defined(__linux__) && FOLLY_PYTHON_META_BUILD
-  return PyContext_AddWatcher(callback);
-#else
-  return 1;
-#endif
-}
+int FOLLY_PYTHON_PyContext_AddWatcher(PyContext_WatchCallback callback) { __builtin_trap() /* STUB: not implemented */; }
 
 } // extern "C"
 

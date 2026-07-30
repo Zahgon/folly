@@ -46,91 +46,47 @@ class shared_from_this_ptr {
 
   T* ptr_{};
 
-  static void incr(T& ref) noexcept {
-    auto ptr = ref.shared_from_this();
-    folly::aligned_storage_for_t<std::shared_ptr<T>> storage;
-    ::new (&storage) shared(std::move(ptr));
-  }
-  static void decr(T& ref) noexcept {
-    auto ptr = ref.shared_from_this();
-    folly::aligned_storage_for_t<std::shared_ptr<T>> storage;
-    std::memcpy(&storage, &ptr, sizeof(ptr));
-    reinterpret_cast<shared&>(storage).~shared();
-  }
-  static void incr(T* ptr) noexcept { !ptr ? void() : incr(*ptr); }
-  static void decr(T* ptr) noexcept { !ptr ? void() : decr(*ptr); }
+  static void incr(T& ref) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  static void decr(T& ref) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  static void incr(T* ptr) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  static void decr(T* ptr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void assign(T* ptr) noexcept {
-    incr(ptr);
-    decr(ptr_);
-    ptr_ = ptr;
-  }
+  void assign(T* ptr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   using element_type = typename shared::element_type;
 
   shared_from_this_ptr() = default;
   explicit shared_from_this_ptr(shared&& ptr) noexcept
-      : ptr_{std::exchange(ptr, {}).get()} {
-    incr(ptr_);
-  }
-  explicit shared_from_this_ptr(shared const& ptr) noexcept : ptr_{ptr.get()} {
-    incr(ptr_);
-  }
+      : ptr_{std::exchange(ptr, {}).get()} { __builtin_trap() /* STUB: not implemented */; }
+  explicit shared_from_this_ptr(shared const& ptr) noexcept : ptr_{ptr.get()} { __builtin_trap() /* STUB: not implemented */; }
   shared_from_this_ptr(holder&& that) noexcept
-      : ptr_{std::exchange(that.ptr_, {})} {}
-  shared_from_this_ptr(holder const& that) noexcept : ptr_{that.ptr_} {
-    incr(ptr_);
-  }
-  ~shared_from_this_ptr() { decr(ptr_); }
+      : ptr_{std::exchange(that.ptr_, {})} { __builtin_trap() /* STUB: not implemented */; }
+  shared_from_this_ptr(holder const& that) noexcept : ptr_{that.ptr_} { __builtin_trap() /* STUB: not implemented */; }
+  ~shared_from_this_ptr() { __builtin_trap() /* STUB: not implemented */; }
 
-  holder& operator=(holder&& that) noexcept {
-    if (this != &that) {
-      decr(ptr_);
-      ptr_ = std::exchange(that.ptr_, {});
-    }
-    return *this;
-  }
-  holder& operator=(holder const& that) noexcept {
-    assign(that.ptr_);
-    return *this;
-  }
-  holder& operator=(shared&& ptr) noexcept {
-    assign(std::exchange(ptr, {}).get());
-    return *this;
-  }
-  holder& operator=(shared const& ptr) noexcept {
-    assign(ptr.get());
-    return *this;
-  }
+  holder& operator=(holder&& that) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  holder& operator=(holder const& that) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  holder& operator=(shared&& ptr) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  holder& operator=(shared const& ptr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  explicit operator bool() const noexcept { return !!ptr_; }
-  T* get() const noexcept { return ptr_; }
-  T* operator->() const noexcept { return ptr_; }
-  T& operator*() const noexcept { return *ptr_; }
+  explicit operator bool() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  T* get() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  T* operator->() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  T& operator*() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  explicit operator shared() const noexcept {
-    return !ptr_ ? nullptr : ptr_->shared_from_this();
-  }
+  explicit operator shared() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void reset() noexcept { assign(nullptr); }
-  void reset(shared const& ptr) noexcept { assign(ptr.get()); }
-  void swap(holder& that) noexcept { std::swap(ptr_, that.ptr_); }
+  void reset() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  void reset(shared const& ptr) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  void swap(holder& that) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  friend bool operator==(holder const& holder, std::nullptr_t) noexcept {
-    return holder.ptr_ == nullptr;
-  }
-  friend bool operator!=(holder const& holder, std::nullptr_t) noexcept {
-    return holder.ptr_ != nullptr;
-  }
-  friend bool operator==(std::nullptr_t, holder const& holder) noexcept {
-    return nullptr == holder.ptr_;
-  }
-  friend bool operator!=(std::nullptr_t, holder const& holder) noexcept {
-    return nullptr != holder.ptr_;
-  }
+  friend bool operator==(holder const& holder, std::nullptr_t) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  friend bool operator!=(holder const& holder, std::nullptr_t) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  friend bool operator==(std::nullptr_t, holder const& holder) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  friend bool operator!=(std::nullptr_t, holder const& holder) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  friend void swap(holder& a, holder& b) noexcept { a.swap(b); }
+  friend void swap(holder& a, holder& b) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace folly

@@ -30,30 +30,10 @@ namespace detail {
 class FileReader : public GenImpl<ByteRange, FileReader> {
  public:
   FileReader(File file, std::unique_ptr<IOBuf> buffer)
-      : file_(std::move(file)), buffer_(std::move(buffer)) {
-    buffer_->clear();
-  }
+      : file_(std::move(file)), buffer_(std::move(buffer)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Body>
-  bool apply(Body&& body) const {
-    for (;;) {
-      ssize_t n;
-      do {
-        n = folly::fileops::read(
-            file_.fd(), buffer_->writableTail(), buffer_->capacity());
-      } while (n == -1 && errno == EINTR);
-      if (n == -1) {
-        throw std::system_error(
-            errno, errorCategoryForErrnoDomain(), "read failed");
-      }
-      if (n == 0) {
-        return true;
-      }
-      if (!body(ByteRange(buffer_->tail(), size_t(n)))) {
-        return false;
-      }
-    }
-  }
+  bool apply(Body&& body) const { __builtin_trap() /* STUB: not implemented */; }
 
   // Technically, there could be infinite files (e.g. /dev/random), but people
   // who open those can do so at their own risk.
@@ -67,67 +47,21 @@ class FileReader : public GenImpl<ByteRange, FileReader> {
 class FileWriter : public Operator<FileWriter> {
  public:
   FileWriter(File file, std::unique_ptr<IOBuf> buffer)
-      : file_(std::move(file)), buffer_(std::move(buffer)) {
-    if (buffer_) {
-      buffer_->clear();
-    }
-  }
+      : file_(std::move(file)), buffer_(std::move(buffer)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Source, class Value>
-  void compose(const GenImpl<Value, Source>& source) const {
-    auto fn = [&](ByteRange v) {
-      if (!this->buffer_ || v.size() >= this->buffer_->capacity()) {
-        this->flushBuffer();
-        this->write(v);
-      } else {
-        if (v.size() > this->buffer_->tailroom()) {
-          this->flushBuffer();
-        }
-        memcpy(this->buffer_->writableTail(), v.data(), v.size());
-        this->buffer_->append(v.size());
-      }
-    };
-
-    // Iterate
-    source.foreach(std::move(fn));
-
-    flushBuffer();
-    file_.close();
-  }
+  void compose(const GenImpl<Value, Source>& source) const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  void write(ByteRange v) const {
-    ssize_t n;
-    while (!v.empty()) {
-      do {
-        n = fileops::write(file_.fd(), v.data(), v.size());
-      } while (n == -1 && errno == EINTR);
-      if (n == -1) {
-        throw std::system_error(
-            errno, errorCategoryForErrnoDomain(), "write() failed");
-      }
-      v.advance(size_t(n));
-    }
-  }
+  void write(ByteRange v) const { __builtin_trap() /* STUB: not implemented */; }
 
-  void flushBuffer() const {
-    if (buffer_ && buffer_->length() != 0) {
-      write(ByteRange(buffer_->data(), buffer_->length()));
-      buffer_->clear();
-    }
-  }
+  void flushBuffer() const { __builtin_trap() /* STUB: not implemented */; }
 
   mutable File file_;
   std::unique_ptr<IOBuf> buffer_;
 };
 
-inline auto byLineImpl(File file, char delim, bool keepDelimiter) {
-  // clang-format off
-  return fromFile(std::move(file))
-      | eachAs<StringPiece>()
-      | resplit(delim, keepDelimiter);
-  // clang-format on
-}
+inline auto byLineImpl(File file, char delim, bool keepDelimiter) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 
@@ -136,29 +70,17 @@ inline auto byLineImpl(File file, char delim, bool keepDelimiter) {
  * Note: This produces StringPieces which reference temporary strings which are
  * only valid during iteration.
  */
-inline auto byLineFull(File file, char delim = '\n') {
-  return detail::byLineImpl(std::move(file), delim, true);
-}
+inline auto byLineFull(File file, char delim = '\n') { __builtin_trap() /* STUB: not implemented */; }
 
-inline auto byLineFull(int fd, char delim = '\n') {
-  return byLineFull(File(fd), delim);
-}
+inline auto byLineFull(int fd, char delim = '\n') { __builtin_trap() /* STUB: not implemented */; }
 
-inline auto byLineFull(const char* f, char delim = '\n') {
-  return byLineFull(File(f), delim);
-}
+inline auto byLineFull(const char* f, char delim = '\n') { __builtin_trap() /* STUB: not implemented */; }
 
-inline auto byLine(File file, char delim = '\n') {
-  return detail::byLineImpl(std::move(file), delim, false);
-}
+inline auto byLine(File file, char delim = '\n') { __builtin_trap() /* STUB: not implemented */; }
 
-inline auto byLine(int fd, char delim = '\n') {
-  return byLine(File(fd), delim);
-}
+inline auto byLine(int fd, char delim = '\n') { __builtin_trap() /* STUB: not implemented */; }
 
-inline auto byLine(const char* f, char delim = '\n') {
-  return byLine(File(f), delim);
-}
+inline auto byLine(const char* f, char delim = '\n') { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace gen
 } // namespace folly

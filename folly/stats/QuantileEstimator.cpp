@@ -20,16 +20,7 @@ namespace folly {
 namespace detail {
 
 QuantileEstimates estimatesFromDigest(
-    const TDigest& digest, Range<const double*> quantiles) {
-  QuantileEstimates result;
-  result.quantiles.reserve(quantiles.size());
-  result.sum = digest.sum();
-  result.count = digest.count();
-  for (auto& quantile : quantiles) {
-    result.quantiles.emplace_back(quantile, digest.estimateQuantile(quantile));
-  }
-  return result;
-}
+    const TDigest& digest, Range<const double*> quantiles) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 

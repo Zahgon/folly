@@ -60,27 +60,15 @@ namespace folly {
 class MuxIOThreadPoolExecutor : public IOThreadPoolExecutorBase {
  public:
   struct Options {
-    Options() {}
+    Options() { __builtin_trap() /* STUB: not implemented */; }
 
-    Options& setEnableThreadIdCollection(bool b) {
-      enableThreadIdCollection = b;
-      return *this;
-    }
+    Options& setEnableThreadIdCollection(bool b) { __builtin_trap() /* STUB: not implemented */; }
 
-    Options& setNumEventBases(size_t num) {
-      numEventBases = num;
-      return *this;
-    }
+    Options& setNumEventBases(size_t num) { __builtin_trap() /* STUB: not implemented */; }
 
-    Options& setWakeUpInterval(std::chrono::nanoseconds w) {
-      wakeUpInterval = w;
-      return *this;
-    }
+    Options& setWakeUpInterval(std::chrono::nanoseconds w) { __builtin_trap() /* STUB: not implemented */; }
 
-    Options& setIdleSpinMax(std::chrono::nanoseconds s) {
-      idleSpinMax = s;
-      return *this;
-    }
+    Options& setIdleSpinMax(std::chrono::nanoseconds s) { __builtin_trap() /* STUB: not implemented */; }
 
     bool enableThreadIdCollection{false};
     // If 0, the number of EventBases is set to the number of threads.
@@ -99,7 +87,7 @@ class MuxIOThreadPoolExecutor : public IOThreadPoolExecutorBase {
 
   ~MuxIOThreadPoolExecutor() override;
 
-  size_t numEventBases() const { return numEventBases_; }
+  size_t numEventBases() const { __builtin_trap() /* STUB: not implemented */; }
 
   void add(Func func) override;
   void add(
@@ -116,9 +104,7 @@ class MuxIOThreadPoolExecutor : public IOThreadPoolExecutorBase {
   folly::EventBaseManager* getEventBaseManager() override;
 
   // Returns nullptr unless explicitly enabled through constructor
-  folly::WorkerProvider* getThreadIdCollector() override {
-    return threadIdCollector_.get();
-  }
+  folly::WorkerProvider* getThreadIdCollector() override { __builtin_trap() /* STUB: not implemented */; }
 
   void addObserver(std::shared_ptr<Observer> o) override;
   void removeObserver(std::shared_ptr<Observer> o) override;

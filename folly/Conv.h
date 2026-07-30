@@ -211,24 +211,12 @@ namespace detail {
 /**
  * Enforce that the suffix following a number is made up only of whitespace.
  */
-inline ConversionCode enforceWhitespaceErr(StringPiece sp) {
-  for (auto c : sp) {
-    if (FOLLY_UNLIKELY(!std::isspace(c))) {
-      return ConversionCode::NON_WHITESPACE_AFTER_END;
-    }
-  }
-  return ConversionCode::SUCCESS;
-}
+inline ConversionCode enforceWhitespaceErr(StringPiece sp) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Keep this implementation around for prettyToDouble().
  */
-inline void enforceWhitespace(StringPiece sp) {
-  auto err = enforceWhitespaceErr(sp);
-  if (err != ConversionCode::SUCCESS) {
-    throw_exception(makeConversionError(err, sp));
-  }
-}
+inline void enforceWhitespace(StringPiece sp) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace detail
 
 /**
@@ -241,9 +229,7 @@ template <class Tgt, class Src>
 typename std::enable_if<
     std::is_same<Tgt, typename std::decay<Src>::type>::value,
     Expected<Tgt, ConversionCode>>::type
-tryTo(Src&& value) noexcept {
-  return static_cast<Src&&>(value);
-}
+tryTo(Src&& value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * @overloadbrief Convert from one type to another.
@@ -252,9 +238,7 @@ template <class Tgt, class Src>
 typename std::enable_if<
     std::is_same<Tgt, typename std::decay<Src>::type>::value,
     Tgt>::type
-to(Src&& value) {
-  return static_cast<Src&&>(value);
-}
+to(Src&& value) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Arithmetic to boolean
@@ -270,18 +254,14 @@ typename std::enable_if<
     is_arithmetic_v<Src> && !std::is_same<Tgt, Src>::value &&
         std::is_same<Tgt, bool>::value,
     Expected<Tgt, ConversionCode>>::type
-tryTo(const Src& value) noexcept {
-  return value != Src();
-}
+tryTo(const Src& value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Tgt, class Src>
 typename std::enable_if<
     is_arithmetic_v<Src> && !std::is_same<Tgt, Src>::value &&
         std::is_same<Tgt, bool>::value,
     Tgt>::type
-to(const Src& value) {
-  return value != Src();
-}
+to(const Src& value) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Anything to string
@@ -299,30 +279,24 @@ using LastElement = type_pack_element_t<sizeof...(T) - 1, T...>;
 // though the runtime performance is the same.
 
 template <typename... Ts, typename R = LastElement<Ts...>>
-const R& getLastElement(const Ts&... ts) {
-  return std::get<sizeof...(Ts) - 1>(std::forward_as_tuple(ts...));
-}
+const R& getLastElement(const Ts&... ts) { __builtin_trap() /* STUB: not implemented */; }
 
-inline void getLastElement() {}
+inline void getLastElement() { __builtin_trap() /* STUB: not implemented */; }
 #else
 template <typename...>
 struct LastElementImpl;
 template <>
 struct LastElementImpl<> {
-  static void call() {}
+  static void call() { __builtin_trap() /* STUB: not implemented */; }
 };
 template <typename Ign, typename... Igns>
 struct LastElementImpl<Ign, Igns...> {
   template <typename Last>
-  static const Last& call(Igns..., const Last& last) {
-    return last;
-  }
+  static const Last& call(Igns..., const Last& last) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename... Ts, typename R = LastElement<Ts...>>
-const R& getLastElement(const Ts&... ts) {
-  return LastElementImpl<Ignored<Ts>...>::call(ts...);
-}
+const R& getLastElement(const Ts&... ts) { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
 } // namespace detail
@@ -335,61 +309,9 @@ const R& getLastElement(const Ts&... ts) {
 namespace detail {
 
 template <typename IntegerType>
-constexpr unsigned int digitsEnough() {
-  // digits10 returns the number of decimal digits that this type can represent,
-  // not the number of characters required for the max value, so we need to add
-  // one. ex: char digits10 returns 2, because 256-999 cannot be represented,
-  // but we need 3.
-  auto const digits10 = std::numeric_limits<IntegerType>::digits10;
-  return static_cast<unsigned int>(digits10) + 1;
-}
+constexpr unsigned int digitsEnough() { return {}; }
 
-inline size_t unsafeTelescope128(char* outb, char* oute, unsigned __int128 x) {
-  using Usrc = unsigned __int128;
-
-  // Decompose the input into at most 3 components using the largest power-of-10
-  // base that fits in a 64-bit unsigned integer, and then convert the
-  // components using 64-bit arithmetic and concatenate them.
-  constexpr static auto kBase = UINT64_C(10'000'000'000'000'000'000);
-  constexpr static size_t kBaseDigits = 19;
-
-  size_t p = 0;
-  const auto leading = [&](Usrc v) {
-    assert(v >> 64 == 0);
-    p = detail::to_ascii_with_route<10, to_ascii_alphabet_lower>(
-        outb, oute, static_cast<uint64_t>(v));
-  };
-  const auto append = [&](uint64_t v) {
-    assert(v < kBase);
-    assert(outb + p + kBaseDigits <= oute);
-    auto v64 = static_cast<uint64_t>(v);
-    detail::to_ascii_with_route<10, to_ascii_alphabet_lower>(
-        outb + p, kBaseDigits, v64);
-    p += kBaseDigits;
-  };
-
-  if (x >> 64 > 0) {
-    const auto rem = static_cast<uint64_t>(x % kBase);
-    x /= kBase;
-
-    if (x >> 64 > 0) {
-      const auto rem2 = static_cast<uint64_t>(x % kBase);
-      x /= kBase;
-
-      leading(x);
-      append(rem2);
-      append(rem);
-      return p;
-    }
-
-    leading(x);
-    append(rem);
-    return p;
-  }
-
-  leading(x);
-  return p;
-}
+inline size_t unsafeTelescope128(char* outb, char* oute, unsigned __int128 x) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 #endif
@@ -400,9 +322,7 @@ inline size_t unsafeTelescope128(char* outb, char* oute, unsigned __int128 x) {
  * A single char gets appended.
  */
 template <class Tgt>
-void toAppend(char value, Tgt* result) {
-  *result += value;
-}
+void toAppend(char value, Tgt* result) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * @overloadbrief Estimates the number of characters in a value's string
@@ -410,14 +330,10 @@ void toAppend(char value, Tgt* result) {
  */
 template <class T>
 constexpr typename std::enable_if<std::is_same<T, char>::value, size_t>::type
-estimateSpaceNeeded(T) {
-  return 1;
-}
+estimateSpaceNeeded(T) { return {}; }
 
 template <size_t N>
-constexpr size_t estimateSpaceNeeded(const char (&)[N]) {
-  return N;
-}
+constexpr size_t estimateSpaceNeeded(const char (&)[N]) { return {}; }
 
 /**
  * Everything implicitly convertible to const char* gets appended.
@@ -426,27 +342,16 @@ template <class Tgt, class Src>
 typename std::enable_if<
     std::is_convertible<Src, const char*>::value &&
     IsSomeString<Tgt>::value>::type
-toAppend(Src value, Tgt* result) {
-  // Treat null pointers like an empty string, as in:
-  // operator<<(std::ostream&, const char*).
-  if (const char* c = value) {
-    result->append(c);
-  }
-}
+toAppend(Src value, Tgt* result) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Src>
 typename std::enable_if<std::is_convertible<Src, const char*>::value, size_t>::
     type
-    estimateSpaceNeeded(Src value) {
-  const char* c = value;
-  return c ? std::strlen(c) : 0;
-}
+    estimateSpaceNeeded(Src value) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Src>
 typename std::enable_if<IsSomeString<Src>::value, size_t>::type
-estimateSpaceNeeded(Src const& value) {
-  return value.size();
-}
+estimateSpaceNeeded(Src const& value) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Src>
 typename std::enable_if<
@@ -454,23 +359,17 @@ typename std::enable_if<
         !IsSomeString<Src>::value &&
         !std::is_convertible<Src, const char*>::value,
     size_t>::type
-estimateSpaceNeeded(Src value) {
-  return folly::StringPiece(value).size();
-}
+estimateSpaceNeeded(Src value) { __builtin_trap() /* STUB: not implemented */; }
 
 template <>
-inline size_t estimateSpaceNeeded(std::nullptr_t /* value */) {
-  return 0;
-}
+inline size_t estimateSpaceNeeded(std::nullptr_t /* value */) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Src>
 typename std::enable_if<
     std::is_pointer<Src>::value &&
         IsSomeString<std::remove_pointer<Src>>::value,
     size_t>::type
-estimateSpaceNeeded(Src value) {
-  return value->size();
-}
+estimateSpaceNeeded(Src value) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Strings get appended, too.
@@ -478,18 +377,14 @@ estimateSpaceNeeded(Src value) {
 template <class Tgt, class Src>
 typename std::enable_if<
     IsSomeString<Src>::value && IsSomeString<Tgt>::value>::type
-toAppend(const Src& value, Tgt* result) {
-  result->append(value);
-}
+toAppend(const Src& value, Tgt* result) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * and StringPiece objects too
  */
 template <class Tgt>
 typename std::enable_if<IsSomeString<Tgt>::value>::type toAppend(
-    StringPiece value, Tgt* result) {
-  result->append(value.data(), value.size());
-}
+    StringPiece value, Tgt* result) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * There's no implicit conversion from fbstring to other string types,
@@ -497,9 +392,7 @@ typename std::enable_if<IsSomeString<Tgt>::value>::type toAppend(
  */
 template <class Tgt>
 typename std::enable_if<IsSomeString<Tgt>::value>::type toAppend(
-    const fbstring& value, Tgt* result) {
-  result->append(value.data(), value.size());
-}
+    const fbstring& value, Tgt* result) { __builtin_trap() /* STUB: not implemented */; }
 
 #if FOLLY_HAVE_INT128_T
 /**
@@ -507,42 +400,20 @@ typename std::enable_if<IsSomeString<Tgt>::value>::type toAppend(
  */
 
 template <class Tgt>
-void toAppend(__int128 value, Tgt* result) {
-  using Usrc = unsigned __int128;
-  char buffer[detail::digitsEnough<unsigned __int128>() + 1];
-  const auto oute = buffer + sizeof(buffer);
-  size_t p;
-
-  if (value < 0) {
-    buffer[0] = '-';
-    p = 1 + detail::unsafeTelescope128(buffer + 1, oute, -Usrc(value));
-  } else {
-    p = detail::unsafeTelescope128(buffer, oute, value);
-  }
-
-  result->append(buffer, p);
-}
+void toAppend(__int128 value, Tgt* result) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Tgt>
-void toAppend(unsigned __int128 value, Tgt* result) {
-  char buffer[detail::digitsEnough<unsigned __int128>()];
-  size_t p = detail::unsafeTelescope128(buffer, buffer + sizeof(buffer), value);
-  result->append(buffer, p);
-}
+void toAppend(unsigned __int128 value, Tgt* result) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
 constexpr
     typename std::enable_if<std::is_same<T, __int128>::value, size_t>::type
-    estimateSpaceNeeded(T) {
-  return detail::digitsEnough<__int128>();
-}
+    estimateSpaceNeeded(T) { return {}; }
 
 template <class T>
 constexpr typename std::
     enable_if<std::is_same<T, unsigned __int128>::value, size_t>::type
-    estimateSpaceNeeded(T) {
-  return detail::digitsEnough<unsigned __int128>();
-}
+    estimateSpaceNeeded(T) { return {}; }
 
 #endif
 
@@ -558,16 +429,7 @@ template <class Tgt, class Src>
 typename std::enable_if<
     is_integral_v<Src> && is_signed_v<Src> && IsSomeString<Tgt>::value &&
     sizeof(Src) >= 4>::type
-toAppend(Src value, Tgt* result) {
-  char buffer[to_ascii_size_max_decimal<uint64_t>];
-  auto uvalue = value < 0
-      ? ~static_cast<uint64_t>(value) + 1
-      : static_cast<uint64_t>(value);
-  if (value < 0) {
-    result->push_back('-');
-  }
-  result->append(buffer, to_ascii_decimal(buffer, uvalue));
-}
+toAppend(Src value, Tgt* result) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Src>
 typename std::enable_if<
@@ -588,10 +450,7 @@ template <class Tgt, class Src>
 typename std::enable_if<
     is_integral_v<Src> && !is_signed_v<Src> && IsSomeString<Tgt>::value &&
     sizeof(Src) >= 4>::type
-toAppend(Src value, Tgt* result) {
-  char buffer[to_ascii_size_max_decimal<uint64_t>];
-  result->append(buffer, to_ascii_decimal(buffer, value));
-}
+toAppend(Src value, Tgt* result) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Src>
 typename std::enable_if<
@@ -609,21 +468,13 @@ estimateSpaceNeeded(Src value) {
 template <class Tgt, class Src>
 typename std::enable_if<
     is_integral_v<Src> && IsSomeString<Tgt>::value && sizeof(Src) < 4>::type
-toAppend(Src value, Tgt* result) {
-  using Intermediate =
-      typename std::conditional<is_signed_v<Src>, int64_t, uint64_t>::type;
-  toAppend<Tgt>(static_cast<Intermediate>(value), result);
-}
+toAppend(Src value, Tgt* result) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Src>
 typename std::enable_if<
     is_integral_v<Src> && sizeof(Src) < 4 && !std::is_same<Src, char>::value,
     size_t>::type
-estimateSpaceNeeded(Src value) {
-  using Intermediate =
-      typename std::conditional<is_signed_v<Src>, int64_t, uint64_t>::type;
-  return estimateSpaceNeeded(static_cast<Intermediate>(value));
-}
+estimateSpaceNeeded(Src value) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Enumerated values get appended as integers.
@@ -631,15 +482,11 @@ estimateSpaceNeeded(Src value) {
 template <class Tgt, class Src>
 typename std::enable_if<
     std::is_enum<Src>::value && IsSomeString<Tgt>::value>::type
-toAppend(Src value, Tgt* result) {
-  toAppend(to_underlying(value), result);
-}
+toAppend(Src value, Tgt* result) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Src>
 typename std::enable_if<std::is_enum<Src>::value, size_t>::type
-estimateSpaceNeeded(Src value) {
-  return estimateSpaceNeeded(to_underlying(value));
-}
+estimateSpaceNeeded(Src value) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Conversions from floating-point types to string types.
@@ -655,17 +502,7 @@ size_t formatDouble(double value, char* buf, size_t bufSize);
 template <class Tgt, class Src>
 typename std::enable_if<
     std::is_floating_point<Src>::value && IsSomeString<Tgt>::value>::type
-toAppend(Src value, Tgt* result) {
-  using namespace std::string_view_literals;
-  if (std::isinf(value)) {
-    result->append(value > 0 ? "Infinity"sv : "-Infinity"sv);
-  } else if (std::isnan(value)) {
-    result->append("NaN"sv);
-  } else {
-    char buf[25];
-    result->append(buf, detail::formatDouble(double(value), buf, sizeof(buf)));
-  }
-}
+toAppend(Src value, Tgt* result) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Upper bound of the length of fmt's shortest representation of any
@@ -674,9 +511,7 @@ toAppend(Src value, Tgt* result) {
  */
 template <class Src>
 typename std::enable_if<std::is_floating_point<Src>::value, size_t>::type
-estimateSpaceNeeded(Src value) {
-  return 24 + (value < 0 ? 1 : 0);
-}
+estimateSpaceNeeded(Src value) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Src>
 constexpr typename std::enable_if<
@@ -691,9 +526,7 @@ constexpr typename std::enable_if<
         !std::is_convertible<Src, StringPiece>::value &&
         !std::is_enum<Src>::value,
     size_t>::type
-estimateSpaceNeeded(const Src&) {
-  return sizeof(Src) + 1; // dumbest best effort ever?
-}
+estimateSpaceNeeded(const Src&) { return {}; }
 
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
 namespace detail {
@@ -703,65 +536,31 @@ struct EstimateSpaceToReserveAll;
 template <size_t... I>
 struct EstimateSpaceToReserveAll<std::index_sequence<I...>> {
   template <bool Tag, typename T>
-  FOLLY_ERASE static constexpr size_t one(const T& v) {
-    if constexpr (!Tag) {
-      return 0;
-    } else {
-      return estimateSpaceNeeded(v);
-    }
-  }
+  FOLLY_ERASE static constexpr size_t one(const T& v) { return {}; }
 
   template <class... T>
-  static size_t call(const T&... v) {
-    const size_t sizes[] = {one<(I + 1 < sizeof...(I))>(v)...};
-    size_t size = 0;
-    for (const auto s : sizes) {
-      size += s;
-    }
-    return size;
-  }
+  static size_t call(const T&... v) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <class O>
-void reserveInTarget(const O& o) {
-  (void)o;
-}
+void reserveInTarget(const O& o) { __builtin_trap() /* STUB: not implemented */; }
 template <class T, class O>
-void reserveInTarget(const T& v, const O& o) {
-  o->reserve(estimateSpaceNeeded(v));
-}
+void reserveInTarget(const T& v, const O& o) { __builtin_trap() /* STUB: not implemented */; }
 template <class T0, class T1, class... Ts>
-void reserveInTarget(const T0& v0, const T1& v1, const Ts&... vs) {
-  using seq = std::index_sequence_for<T0, T1, Ts...>;
-  getLastElement(vs...)->reserve(
-      EstimateSpaceToReserveAll<seq>::call(v0, v1, vs...));
-}
+void reserveInTarget(const T0& v0, const T1& v1, const Ts&... vs) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Delimiter, class... Ts>
-void reserveInTargetDelim(const Delimiter& d, const Ts&... vs) {
-  static_assert(sizeof...(vs) >= 2, "Needs at least 2 args");
-  using seq = std::index_sequence_for<Ts...>;
-  size_t fordelim = (sizeof...(vs) - 2) * estimateSpaceNeeded(d);
-  getLastElement(vs...)->reserve(
-      fordelim + EstimateSpaceToReserveAll<seq>::call(vs...));
-}
+void reserveInTargetDelim(const Delimiter& d, const Ts&... vs) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename>
 struct ToAppendStrImplAll;
 template <size_t... I>
 struct ToAppendStrImplAll<std::index_sequence<I...>> {
   template <bool Tag, class T, class Tgt>
-  FOLLY_ERASE static void one(const T& v, Tgt* result) {
-    if constexpr (Tag) {
-      toAppend(v, result);
-    }
-  }
+  FOLLY_ERASE static void one(const T& v, Tgt* result) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class... T>
-  static void call(const T&... v) {
-    auto r = getLastElement(v...);
-    ((one<I + 1 < sizeof...(T)>(v, r)), ...);
-  }
+  static void call(const T&... v) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename>
@@ -769,22 +568,10 @@ struct ToAppendDelimStrImplAll;
 template <size_t... I>
 struct ToAppendDelimStrImplAll<std::index_sequence<I...>> {
   template <size_t Tag, class Delimiter, class T, class Tgt>
-  FOLLY_ERASE static void one(const Delimiter& d, const T& v, Tgt* result) {
-    if constexpr (Tag >= 1) {
-      toAppend(v, result);
-    }
-    if constexpr (Tag >= 2) {
-      toAppend(d, result);
-    }
-  }
+  FOLLY_ERASE static void one(const Delimiter& d, const T& v, Tgt* result) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Delimiter, class... T>
-  static void call(const Delimiter& d, const T&... v) {
-    static_assert(sizeof...(I) > 0);
-    constexpr size_t N = sizeof...(I) - 1;
-    auto r = detail::getLastElement(v...);
-    ((one<(N - I < 2 ? N - I : 2)>(d, v, r)), ...);
-  }
+  static void call(const Delimiter& d, const T&... v) { __builtin_trap() /* STUB: not implemented */; }
 };
 template <
     class Delimiter,
@@ -795,10 +582,7 @@ template <
             IsSomeString<typename std::remove_pointer<
                 detail::LastElement<Ts...>>::type>::value,
         int> = 0>
-void toAppendDelimStrImpl(const Delimiter& delim, const T& v, const Ts&... vs) {
-  using seq = std::index_sequence_for<T, Ts...>;
-  ToAppendDelimStrImplAll<seq>::call(delim, v, vs...);
-}
+void toAppendDelimStrImpl(const Delimiter& delim, const T& v, const Ts&... vs) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace detail
 #endif
 
@@ -830,10 +614,7 @@ template <
             IsSomeString<typename std::remove_pointer<
                 detail::LastElement<Ts...>>::type>::value,
         int> = 0>
-void toAppend(const Ts&... vs) {
-  using seq = std::index_sequence_for<Ts...>;
-  detail::ToAppendStrImplAll<seq>::call(vs...);
-}
+void toAppend(const Ts&... vs) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * @overloadbrief toAppend, but pre-allocate the exact amount of space required.
@@ -852,20 +633,17 @@ template <
         IsSomeString<typename std::remove_pointer<
             detail::LastElement<Ts...>>::type>::value,
         int> = 0>
-void toAppendFit(const Ts&... vs) {
-  ::folly::detail::reserveInTarget(vs...);
-  toAppend(vs...);
-}
+void toAppendFit(const Ts&... vs) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Ts>
-void toAppendFit(const Ts&) {}
+void toAppendFit(const Ts&) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Variadic base case: do nothing.
  */
 template <class Tgt>
 typename std::enable_if<IsSomeString<Tgt>::value>::type toAppend(
-    Tgt* /* result */) {}
+    Tgt* /* result */) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * @overloadbrief Use a specified delimiter between appendees.
@@ -874,16 +652,14 @@ typename std::enable_if<IsSomeString<Tgt>::value>::type toAppend(
  */
 template <class Delimiter, class Tgt>
 typename std::enable_if<IsSomeString<Tgt>::value>::type toAppendDelim(
-    const Delimiter& /* delim */, Tgt* /* result */) {}
+    const Delimiter& /* delim */, Tgt* /* result */) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * 1 element: same as toAppend.
  */
 template <class Delimiter, class T, class Tgt>
 typename std::enable_if<IsSomeString<Tgt>::value>::type toAppendDelim(
-    const Delimiter& /* delim */, const T& v, Tgt* tgt) {
-  toAppend(v, tgt);
-}
+    const Delimiter& /* delim */, const T& v, Tgt* tgt) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Append to string with a delimiter in between elements. Check out
@@ -897,9 +673,7 @@ template <
             IsSomeString<typename std::remove_pointer<
                 detail::LastElement<Ts...>>::type>::value,
         int> = 0>
-void toAppendDelim(const Delimiter& delim, const Ts&... vs) {
-  detail::toAppendDelimStrImpl(delim, vs...);
-}
+void toAppendDelim(const Delimiter& delim, const Ts&... vs) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * @overloadbrief toAppend with custom delimiter and exact pre-allocation.
@@ -913,13 +687,10 @@ template <
         IsSomeString<typename std::remove_pointer<
             detail::LastElement<Ts...>>::type>::value,
         int> = 0>
-void toAppendDelimFit(const Delimiter& delim, const Ts&... vs) {
-  detail::reserveInTargetDelim(delim, vs...);
-  toAppendDelim(delim, vs...);
-}
+void toAppendDelimFit(const Delimiter& delim, const Ts&... vs) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class De, class Ts>
-void toAppendDelimFit(const De&, const Ts&) {}
+void toAppendDelimFit(const De&, const Ts&) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * to<SomeString>(v1, v2, ...) uses toAppend() (see below) as back-end
@@ -933,11 +704,7 @@ template <
             (sizeof...(Ts) != 1 ||
              !std::is_same<Tgt, detail::LastElement<void, Ts...>>::value),
         int> = 0>
-Tgt to(const Ts&... vs) {
-  Tgt result;
-  toAppendFit(vs..., &result);
-  return result;
-}
+Tgt to(const Ts&... vs) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Special version of to<SomeString> for floating point. When calling
@@ -954,11 +721,7 @@ template <class Tgt, class Src>
 typename std::enable_if<
     IsSomeString<Tgt>::value && std::is_floating_point<Src>::value,
     Tgt>::type
-to(Src value) {
-  Tgt result;
-  toAppend(value, &result);
-  return result;
-}
+to(Src value) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * @overloadbrief Like `to`, but uses a custom delimiter.
@@ -970,9 +733,7 @@ typename std::enable_if<
     IsSomeString<Tgt>::value &&
         std::is_same<Tgt, typename std::decay<Src>::type>::value,
     Tgt>::type
-toDelim(const Delim& /* delim */, Src&& value) {
-  return static_cast<Src&&>(value);
-}
+toDelim(const Delim& /* delim */, Src&& value) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * toDelim<SomeString>(delim, v1, v2, ...) uses toAppendDelim() as
@@ -987,11 +748,7 @@ template <
             (sizeof...(Ts) != 1 ||
              !std::is_same<Tgt, detail::LastElement<void, Ts...>>::value),
         int> = 0>
-Tgt toDelim(const Delim& delim, const Ts&... vs) {
-  Tgt result;
-  toAppendDelimFit(delim, vs..., &result);
-  return result;
-}
+Tgt toDelim(const Delim& delim, const Ts&... vs) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Conversions from string types to integral types.
@@ -1095,25 +852,19 @@ str_to_integral<unsigned __int128>(StringPiece* src) noexcept;
 template <typename T>
 typename std::enable_if<
     std::is_same<T, bool>::value,
-    Expected<T, ConversionCode>>::type convertTo(StringPiece* src) noexcept {
-  return str_to_bool(src);
-}
+    Expected<T, ConversionCode>>::type convertTo(StringPiece* src) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
 typename std::enable_if<
     std::is_floating_point<T>::value,
     Expected<T, ConversionCode>>::type
-convertTo(StringPiece* src) noexcept {
-  return str_to_floating<T>(src);
-}
+convertTo(StringPiece* src) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
 typename std::enable_if<
     is_integral_v<T> && !std::is_same<T, bool>::value,
     Expected<T, ConversionCode>>::type
-convertTo(StringPiece* src) noexcept {
-  return str_to_integral<T>(src);
-}
+convertTo(StringPiece* src) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 
@@ -1125,19 +876,13 @@ template <typename Tgt>
 typename std::enable_if<
     is_integral_v<Tgt> && !std::is_same<Tgt, bool>::value,
     Expected<Tgt, ConversionCode>>::type
-tryTo(const char* b, const char* e) noexcept {
-  return detail::digits_to<Tgt>(b, e);
-}
+tryTo(const char* b, const char* e) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Tgt>
 typename std::enable_if< //
     is_integral_v<Tgt> && !std::is_same<Tgt, bool>::value,
     Tgt>::type
-to(const char* b, const char* e) {
-  return tryTo<Tgt>(b, e).thenOrThrow(identity, [=](ConversionCode code) {
-    return makeConversionError(code, StringPiece(b, e));
-  });
-}
+to(const char* b, const char* e) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Conversions from string types to arithmetic types.
@@ -1150,11 +895,7 @@ template <typename Tgt>
 [[nodiscard]] inline typename std::enable_if< //
     is_arithmetic_v<Tgt>,
     Expected<StringPiece, ConversionCode>>::type
-parseTo(StringPiece src, Tgt& out) {
-  return detail::convertTo<Tgt>(&src).then([&](Tgt res) {
-    return void(out = res), src;
-  });
-}
+parseTo(StringPiece src, Tgt& out) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Integral / Floating Point to integral / Floating Point
@@ -1172,9 +913,7 @@ typename std::enable_if<
     !std::is_same<Tgt, bool>::value &&
         (is_integral_v<Tgt> || std::is_floating_point<Tgt>::value),
     Expected<Tgt, ConversionCode>>::type
-convertTo(const bool& value) noexcept {
-  return static_cast<Tgt>(value ? 1 : 0);
-}
+convertTo(const bool& value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Checked conversion from integral to integral. The checks are only
@@ -1186,22 +925,7 @@ typename std::enable_if<
     is_integral_v<Src> && !std::is_same<Tgt, Src>::value &&
         !std::is_same<Tgt, bool>::value && is_integral_v<Tgt>,
     Expected<Tgt, ConversionCode>>::type
-convertTo(const Src& value) noexcept {
-  if constexpr (
-      make_unsigned_t<Tgt>(std::numeric_limits<Tgt>::max()) <
-      make_unsigned_t<Src>(std::numeric_limits<Src>::max())) {
-    if (greater_than<Tgt, std::numeric_limits<Tgt>::max()>(value)) {
-      return makeUnexpected(ConversionCode::ARITH_POSITIVE_OVERFLOW);
-    }
-  }
-  if constexpr (
-      is_signed_v<Src> && (!is_signed_v<Tgt> || sizeof(Src) > sizeof(Tgt))) {
-    if (less_than<Tgt, std::numeric_limits<Tgt>::min()>(value)) {
-      return makeUnexpected(ConversionCode::ARITH_NEGATIVE_OVERFLOW);
-    }
-  }
-  return static_cast<Tgt>(value);
-}
+convertTo(const Src& value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Checked conversion from floating to floating. The checks are only
@@ -1213,21 +937,7 @@ typename std::enable_if<
     std::is_floating_point<Tgt>::value && std::is_floating_point<Src>::value &&
         !std::is_same<Tgt, Src>::value,
     Expected<Tgt, ConversionCode>>::type
-convertTo(const Src& value) noexcept {
-  if (FOLLY_UNLIKELY(std::isinf(value))) {
-    return static_cast<Tgt>(value);
-  }
-  if constexpr (
-      std::numeric_limits<Tgt>::max() < std::numeric_limits<Src>::max()) {
-    if (value > std::numeric_limits<Tgt>::max()) {
-      return makeUnexpected(ConversionCode::ARITH_POSITIVE_OVERFLOW);
-    }
-    if (value < std::numeric_limits<Tgt>::lowest()) {
-      return makeUnexpected(ConversionCode::ARITH_NEGATIVE_OVERFLOW);
-    }
-  }
-  return static_cast<Tgt>(value);
-}
+convertTo(const Src& value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Check if a floating point value can safely be converted to an
@@ -1238,41 +948,14 @@ inline typename std::enable_if<
     std::is_floating_point<Src>::value && is_integral_v<Tgt> &&
         !std::is_same<Tgt, bool>::value,
     bool>::type
-checkConversion(const Src& value) {
-  constexpr Src tgtMaxAsSrc = static_cast<Src>(std::numeric_limits<Tgt>::max());
-  constexpr Src tgtMinAsSrc = static_cast<Src>(std::numeric_limits<Tgt>::min());
-  // NOTE: The following two comparisons also handle the case where value is
-  // NaN, as all comparisons with NaN are false.
-  if (!(value < tgtMaxAsSrc)) {
-    if (!(value <= tgtMaxAsSrc)) {
-      return false;
-    }
-    const Src mmax = folly::nextafter(tgtMaxAsSrc, Src());
-    if (static_cast<Tgt>(value - mmax) >
-        std::numeric_limits<Tgt>::max() - static_cast<Tgt>(mmax)) {
-      return false;
-    }
-  } else if (value <= tgtMinAsSrc) {
-    if (value < tgtMinAsSrc) {
-      return false;
-    }
-    const Src mmin = folly::nextafter(tgtMinAsSrc, Src());
-    if (static_cast<Tgt>(value - mmin) <
-        std::numeric_limits<Tgt>::min() - static_cast<Tgt>(mmin)) {
-      return false;
-    }
-  }
-  return true;
-}
+checkConversion(const Src& value) { __builtin_trap() /* STUB: not implemented */; }
 
 // Integers can always safely be converted to floating point values
 template <typename Tgt, typename Src>
 constexpr typename std::enable_if<
     is_integral_v<Src> && std::is_floating_point<Tgt>::value,
     bool>::type
-checkConversion(const Src&) {
-  return true;
-}
+checkConversion(const Src&) { return {}; }
 
 // Also, floating point values can always be safely converted to bool
 // Per the standard, any floating point value that is not zero will yield true
@@ -1280,9 +963,7 @@ template <typename Tgt, typename Src>
 constexpr typename std::enable_if<
     std::is_floating_point<Src>::value && std::is_same<Tgt, bool>::value,
     bool>::type
-checkConversion(const Src&) {
-  return true;
-}
+checkConversion(const Src&) { return {}; }
 
 /**
  * Checked conversion from integral to floating point and back. The
@@ -1296,23 +977,10 @@ typename std::enable_if<
     (is_integral_v<Src> && std::is_floating_point<Tgt>::value) ||
         (std::is_floating_point<Src>::value && is_integral_v<Tgt>),
     Expected<Tgt, ConversionCode>>::type
-convertTo(const Src& value) noexcept {
-  if (FOLLY_LIKELY(checkConversion<Tgt>(value))) {
-    Tgt result = static_cast<Tgt>(value);
-    if (FOLLY_LIKELY(checkConversion<Src>(result))) {
-      Src witness = static_cast<Src>(result);
-      if (FOLLY_LIKELY(value == witness)) {
-        return result;
-      }
-    }
-  }
-  return makeUnexpected(ConversionCode::ARITH_LOSS_OF_PRECISION);
-}
+convertTo(const Src& value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Tgt, typename Src>
-inline std::string errorValue(const Src& value) {
-  return to<std::string>("(", pretty_name<Tgt>(), ") ", value);
-}
+inline std::string errorValue(const Src& value) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Tgt, typename Src>
 using IsArithToArith = std::bool_constant<
@@ -1325,17 +993,11 @@ template <typename Tgt, typename Src>
 typename std::enable_if<
     detail::IsArithToArith<Tgt, Src>::value,
     Expected<Tgt, ConversionCode>>::type
-tryTo(const Src& value) noexcept {
-  return detail::convertTo<Tgt>(value);
-}
+tryTo(const Src& value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Tgt, typename Src>
 typename std::enable_if<detail::IsArithToArith<Tgt, Src>::value, Tgt>::type to(
-    const Src& value) {
-  return tryTo<Tgt>(value).thenOrThrow(identity, [&](ConversionCode e) {
-    return makeConversionError(e, detail::errorValue<Tgt>(value));
-  });
-}
+    const Src& value) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Custom Conversions
@@ -1353,79 +1015,50 @@ template <class T>
 [[nodiscard]] typename std::enable_if<
     std::is_enum<T>::value,
     Expected<StringPiece, ConversionCode>>::type
-parseTo(StringPiece in, T& out) noexcept {
-  typename std::underlying_type<T>::type tmp{};
-  auto restOrError = parseTo(in, tmp);
-  out = static_cast<T>(tmp); // Harmless if parseTo fails
-  return restOrError;
-}
+parseTo(StringPiece in, T& out) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 [[nodiscard]]
 inline Expected<StringPiece, ConversionCode> parseTo(
-    StringPiece in, StringPiece& out) noexcept {
-  out = in;
-  return StringPiece{in.end(), in.end()};
-}
+    StringPiece in, StringPiece& out) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 namespace detail {
 
 template <class Str>
 FOLLY_ERASE Expected<StringPiece, ConversionCode> parseToStr(
-    StringPiece in, Str& out) {
-  out.clear();
-  out.append(in.data(), in.size()); // TODO try/catch?
-  return StringPiece{in.end(), in.end()};
-}
+    StringPiece in, Str& out) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 
 [[nodiscard]]
 inline Expected<StringPiece, ConversionCode> parseTo(
-    StringPiece in, std::string& out) {
-  return detail::parseToStr(in, out);
-}
+    StringPiece in, std::string& out) { __builtin_trap() /* STUB: not implemented */; }
 
 [[nodiscard]]
 inline Expected<StringPiece, ConversionCode> parseTo(
-    StringPiece in, std::string_view& out) {
-  out = std::string_view(in.data(), in.size());
-  return StringPiece{in.end(), in.end()};
-}
+    StringPiece in, std::string_view& out) { __builtin_trap() /* STUB: not implemented */; }
 
 [[nodiscard]]
 inline Expected<StringPiece, ConversionCode> parseTo(
-    StringPiece in, fbstring& out) {
-  return detail::parseToStr(in, out);
-}
+    StringPiece in, fbstring& out) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Str>
 [[nodiscard]] inline typename std::enable_if<
     IsSomeString<Str>::value,
     Expected<StringPiece, ConversionCode>>::type
-parseTo(StringPiece in, Str& out) {
-  return detail::parseToStr(in, out);
-}
+parseTo(StringPiece in, Str& out) { __builtin_trap() /* STUB: not implemented */; }
 
 namespace detail {
 template <typename Tgt>
 using ParseToResult = decltype(parseTo(StringPiece{}, std::declval<Tgt&>()));
 
 struct CheckTrailingSpace {
-  Expected<Unit, ConversionCode> operator()(StringPiece sp) const {
-    auto e = enforceWhitespaceErr(sp);
-    if (FOLLY_UNLIKELY(e != ConversionCode::SUCCESS)) {
-      return makeUnexpected(e);
-    }
-    return unit;
-  }
+  Expected<Unit, ConversionCode> operator()(StringPiece sp) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <class Error>
 struct ReturnUnit {
   template <class T>
-  constexpr Expected<Unit, Error> operator()(T&&) const {
-    return unit;
-  }
+  constexpr Expected<Unit, Error> operator()(T&&) const { return {}; }
 };
 
 // Older versions of the parseTo customization point threw on error and
@@ -1434,18 +1067,13 @@ template <class Tgt>
 inline typename std::enable_if<
     std::is_void<ParseToResult<Tgt>>::value,
     Expected<StringPiece, ConversionCode>>::type
-parseToWrap(StringPiece sp, Tgt& out) {
-  parseTo(sp, out);
-  return StringPiece(sp.end(), sp.end());
-}
+parseToWrap(StringPiece sp, Tgt& out) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Tgt>
 inline typename std::enable_if<
     !std::is_void<ParseToResult<Tgt>>::value,
     ParseToResult<Tgt>>::type
-parseToWrap(StringPiece sp, Tgt& out) {
-  return parseTo(sp, out);
-}
+parseToWrap(StringPiece sp, Tgt& out) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Tgt>
 using ParseToError = ExpectedErrorType<decltype(detail::parseToWrap(
@@ -1462,48 +1090,18 @@ template <class Tgt>
 inline typename std::enable_if<
     !std::is_same<StringPiece, Tgt>::value,
     Expected<Tgt, detail::ParseToError<Tgt>>>::type
-tryTo(StringPiece src) noexcept {
-  Tgt result{};
-  using Error = detail::ParseToError<Tgt>;
-  using Check = typename std::conditional<
-      is_arithmetic_v<Tgt>,
-      detail::CheckTrailingSpace,
-      detail::ReturnUnit<Error>>::type;
-  return parseTo(src, result).then(Check(), [&](Unit) {
-    return std::move(result);
-  });
-}
+tryTo(StringPiece src) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Tgt, class Src>
 inline typename std::enable_if<
     IsSomeString<Src>::value && !std::is_same<StringPiece, Tgt>::value,
     Tgt>::type
-to(Src const& src) {
-  return to<Tgt>(StringPiece(src.data(), src.size()));
-}
+to(Src const& src) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Tgt>
 inline
     typename std::enable_if<!std::is_same<StringPiece, Tgt>::value, Tgt>::type
-    to(StringPiece src) {
-  Tgt result{};
-  using Error = detail::ParseToError<Tgt>;
-  using Check = typename std::conditional<
-      is_arithmetic_v<Tgt>,
-      detail::CheckTrailingSpace,
-      detail::ReturnUnit<Error>>::type;
-  auto tmp = detail::parseToWrap(src, result);
-  // returning outside of lambda to avoid clang 21 header-unit bug
-  tmp.thenOrThrow(
-         Check(),
-         [&](Error e) { throw_exception(makeConversionError(e, src)); })
-      .thenOrThrow(
-          [&](Unit) {},
-          [&](Error e) {
-            throw_exception(makeConversionError(e, tmp.value()));
-          });
-  return result;
-}
+    to(StringPiece src) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * tryTo/to that take the strings by pointer so the caller gets information
@@ -1511,26 +1109,10 @@ inline
  * check for trailing whitespace.
  */
 template <class Tgt>
-Expected<Tgt, detail::ParseToError<Tgt>> tryTo(StringPiece* src) noexcept {
-  Tgt result;
-  return parseTo(*src, result).then([&, src](StringPiece sp) -> Tgt {
-    *src = sp;
-    return std::move(result);
-  });
-}
+Expected<Tgt, detail::ParseToError<Tgt>> tryTo(StringPiece* src) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Tgt>
-Tgt to(StringPiece* src) {
-  Tgt result{};
-  using Error = detail::ParseToError<Tgt>;
-  return parseTo(*src, result)
-      .thenOrThrow(
-          [&, src](StringPiece sp) -> Tgt {
-            *src = sp;
-            return std::move(result);
-          },
-          [=](Error e) { return makeConversionError(e, *src); });
-}
+Tgt to(StringPiece* src) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Enum to anything and back
@@ -1541,36 +1123,27 @@ typename std::enable_if<
     std::is_enum<Src>::value && !std::is_same<Src, Tgt>::value &&
         !std::is_convertible<Tgt, StringPiece>::value,
     Expected<Tgt, ConversionCode>>::type
-tryTo(const Src& value) noexcept {
-  return tryTo<Tgt>(to_underlying(value));
-}
+tryTo(const Src& value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Tgt, class Src>
 typename std::enable_if<
     !std::is_convertible<Src, StringPiece>::value && std::is_enum<Tgt>::value &&
         !std::is_same<Src, Tgt>::value,
     Expected<Tgt, ConversionCode>>::type
-tryTo(const Src& value) noexcept {
-  using I = typename std::underlying_type<Tgt>::type;
-  return tryTo<I>(value).then([](I i) { return static_cast<Tgt>(i); });
-}
+tryTo(const Src& value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Tgt, class Src>
 typename std::enable_if<
     std::is_enum<Src>::value && !std::is_same<Src, Tgt>::value &&
         !std::is_convertible<Tgt, StringPiece>::value,
     Tgt>::type
-to(const Src& value) {
-  return to<Tgt>(to_underlying(value));
-}
+to(const Src& value) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Tgt, class Src>
 typename std::enable_if<
     !std::is_convertible<Src, StringPiece>::value && std::is_enum<Tgt>::value &&
         !std::is_same<Src, Tgt>::value,
     Tgt>::type
-to(const Src& value) {
-  return static_cast<Tgt>(to<typename std::underlying_type<Tgt>::type>(value));
-}
+to(const Src& value) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

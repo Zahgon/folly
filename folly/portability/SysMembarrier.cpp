@@ -27,9 +27,7 @@ namespace detail {
 
 namespace {
 
-constexpr long linux_syscall_nr_(long nr, long def) {
-  return nr == -1 ? def : nr;
-}
+constexpr long linux_syscall_nr_(long nr, long def) { return {}; }
 
 //  __NR_membarrier or -1; always defined as v.s. __NR_membarrier
 #if defined(__NR_membarrier)
@@ -65,40 +63,13 @@ enum linux_membarrier_cmd {
   MEMBARRIER_CMD_REGISTER_PRIVATE_EXPEDITED = (1 << 4),
 };
 
-FOLLY_ERASE int call_membarrier(int cmd, unsigned int flags = 0) {
-  if (linux_syscall_nr_membarrier < 0) {
-    errno = ENOSYS;
-    return -1;
-  }
-  return linux_syscall(linux_syscall_nr_membarrier, cmd, flags);
-}
+FOLLY_ERASE int call_membarrier(int cmd, unsigned int flags = 0) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
-bool sysMembarrierPrivateExpeditedAvailable() {
-  constexpr auto flags = 0 //
-      | MEMBARRIER_CMD_PRIVATE_EXPEDITED //
-      | MEMBARRIER_CMD_REGISTER_PRIVATE_EXPEDITED;
+bool sysMembarrierPrivateExpeditedAvailable() { __builtin_trap() /* STUB: not implemented */; }
 
-  auto const r = call_membarrier(MEMBARRIER_CMD_QUERY);
-  return r != -1 && (r & flags) == flags;
-}
-
-int sysMembarrierPrivateExpedited() {
-  if (0 == call_membarrier(MEMBARRIER_CMD_PRIVATE_EXPEDITED)) {
-    return 0;
-  }
-  switch (errno) {
-    case EINVAL:
-    case ENOSYS:
-      return -1;
-  }
-  assert(errno == EPERM);
-  if (-1 == call_membarrier(MEMBARRIER_CMD_REGISTER_PRIVATE_EXPEDITED)) {
-    return -1;
-  }
-  return call_membarrier(MEMBARRIER_CMD_PRIVATE_EXPEDITED);
-}
+int sysMembarrierPrivateExpedited() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 } // namespace folly

@@ -33,30 +33,7 @@ constexpr std::uint32_t kSwarDecodeErrorMarker = 0xff'ff'ff'ff;
 
 template <typename DecodeChar>
 constexpr std::array<std::array<std::uint32_t, 256>, 4> buildSWARDecodeTable(
-    DecodeChar decodeChar) {
-  std::array<std::array<std::uint32_t, 256>, 4> res = {};
-
-  for (std::uint32_t c = std::numeric_limits<std::uint8_t>::min();
-       c != std::numeric_limits<std::uint8_t>::max() + 1;
-       ++c) {
-    char decoded = decodeChar(static_cast<char>(c));
-    if (decoded == kDecodeErrorMarker) {
-      res[0][c] = res[1][c] = res[2][c] = res[3][c] = kSwarDecodeErrorMarker;
-      continue;
-    }
-
-    // What we want? '____'cddd'bbcc'aaab (LE)
-    // clang-format off
-    const std::uint32_t d = static_cast<std::uint32_t>(decoded);
-    res[0][c] = d << 2;                                   // 0000'0000'aaa0
-    res[1][c] = d >> 4 | (d << 12 & 0xff00);              // 0000'bb00'000b
-    res[2][c] = (d << 6 & 0xff00) | (d << 22 & 0xff0000); // c000'00cc'0000
-    res[3][c] = d << 16;                                  // 0ddd'0000'0000
-    // clang-format on
-  }
-
-  return res;
-}
+    DecodeChar decodeChar) { return {}; }
 
 constexpr auto kBase64SwarDecodeTable = buildSWARDecodeTable(base64DecodeRule);
 constexpr auto kBase64SwarURLDecodeTable =

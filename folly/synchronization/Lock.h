@@ -100,8 +100,8 @@ class lock_base {
   static constexpr bool has_state_ = !std::is_void<state_type>::value;
   using owner_type = conditional_t<has_state_, state_type, bool>;
 
-  static bool owner_true_(tag_t<bool>) noexcept { return true; }
-  static owner_type owner_true_(tag_t<state_type>) noexcept { return {}; }
+  static bool owner_true_(tag_t<bool>) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  static owner_type owner_true_(tag_t<state_type>) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   mutex_type* mutex_{};
   owner_type state_{};
@@ -110,142 +110,75 @@ class lock_base {
   [[nodiscard]] lock_base() = default;
   [[nodiscard]] lock_base(lock_base&& that) noexcept
       : mutex_{std::exchange(that.mutex_, nullptr)},
-        state_{std::exchange(that.state_, owner_type{})} {}
+        state_{std::exchange(that.state_, owner_type{})} { __builtin_trap() /* STUB: not implemented */; }
   template <typename M = mutex_type>
     requires(!has_state_)
   [[nodiscard]] lock_base(type_t<M>& mutex, std::adopt_lock_t)
-      : mutex_{std::addressof(mutex)}, state_{owner_true_(tag<owner_type>)} {}
+      : mutex_{std::addressof(mutex)}, state_{owner_true_(tag<owner_type>)} { __builtin_trap() /* STUB: not implemented */; }
   template <typename M = mutex_type>
     requires(has_state_)
   [[nodiscard]] lock_base(
       type_t<M>& mutex, std::adopt_lock_t, owner_type const& state)
-      : mutex_{std::addressof(mutex)}, state_{state} {
-    state_ || (check_fail_<true>(), 0);
-  }
+      : mutex_{std::addressof(mutex)}, state_{state} { __builtin_trap() /* STUB: not implemented */; }
   template <typename M = mutex_type>
     requires(has_state_)
   [[nodiscard]] lock_base(
       type_t<M>& mutex, adopt_lock_state_t, owner_type const& state)
-      : lock_base{mutex, std::adopt_lock, state} {}
+      : lock_base{mutex, std::adopt_lock, state} { __builtin_trap() /* STUB: not implemented */; }
   [[nodiscard]] explicit lock_base(mutex_type& mutex)
-      : mutex_{std::addressof(mutex)} {
-    lock();
-  }
+      : mutex_{std::addressof(mutex)} { __builtin_trap() /* STUB: not implemented */; }
   lock_base(mutex_type& mutex, std::defer_lock_t) noexcept
-      : mutex_{std::addressof(mutex)} {}
+      : mutex_{std::addressof(mutex)} { __builtin_trap() /* STUB: not implemented */; }
   [[nodiscard]] lock_base(mutex_type& mutex, std::try_to_lock_t)
-      : mutex_{std::addressof(mutex)} {
-    try_lock();
-  }
+      : mutex_{std::addressof(mutex)} { __builtin_trap() /* STUB: not implemented */; }
   template <typename Rep, typename Period>
   [[nodiscard]] lock_base(
       mutex_type& mutex, std::chrono::duration<Rep, Period> const& timeout)
-      : mutex_{std::addressof(mutex)} {
-    try_lock_for(timeout);
-  }
+      : mutex_{std::addressof(mutex)} { __builtin_trap() /* STUB: not implemented */; }
   template <typename Clock, typename Duration>
   [[nodiscard]] lock_base(
       mutex_type& mutex,
       std::chrono::time_point<Clock, Duration> const& deadline)
-      : mutex_{std::addressof(mutex)} {
-    try_lock_until(deadline);
-  }
+      : mutex_{std::addressof(mutex)} { __builtin_trap() /* STUB: not implemented */; }
 
-  ~lock_base() {
-    if (owns_lock()) {
-      unlock();
-    }
-  }
+  ~lock_base() { __builtin_trap() /* STUB: not implemented */; }
 
-  lock_base& operator=(lock_base&& that) noexcept {
-    if (owns_lock()) {
-      unlock();
-    }
-    mutex_ = std::exchange(that.mutex_, nullptr);
-    state_ = std::exchange(that.state_, owner_type{});
-    return *this;
-  }
+  lock_base& operator=(lock_base&& that) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void lock() {
-    check<false>();
-    if constexpr (has_state_) {
-      state_ = typename Policy::lock_fn{}(*mutex_);
-    } else {
-      typename Policy::lock_fn{}(*mutex_);
-      state_ = true;
-    }
-  }
+  void lock() { __builtin_trap() /* STUB: not implemented */; }
 
-  bool try_lock() {
-    check<false>();
-    state_ = typename Policy::try_lock_fn{}(*mutex_);
-    return !!state_;
-  }
+  bool try_lock() { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Rep, typename Period>
-  bool try_lock_for(std::chrono::duration<Rep, Period> const& timeout) {
-    check<false>();
-    state_ = typename Policy::try_lock_for_fn{}(*mutex_, timeout);
-    return !!state_;
-  }
+  bool try_lock_for(std::chrono::duration<Rep, Period> const& timeout) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Clock, typename Duration>
   bool try_lock_until(
-      std::chrono::time_point<Clock, Duration> const& deadline) {
-    check<false>();
-    state_ = typename Policy::try_lock_until_fn{}(*mutex_, deadline);
-    return !!state_;
-  }
+      std::chrono::time_point<Clock, Duration> const& deadline) { __builtin_trap() /* STUB: not implemented */; }
 
-  void unlock() {
-    check<true>();
-    if constexpr (has_state_) {
-      // prohibit unlock to mutate state_
-      typename Policy::unlock_fn{}(*mutex_, std::as_const(state_));
-    } else {
-      typename Policy::unlock_fn{}(*mutex_);
-    }
-    state_ = owner_type{};
-  }
+  void unlock() { __builtin_trap() /* STUB: not implemented */; }
 
-  mutex_type* release() noexcept {
-    state_ = owner_type{};
-    return std::exchange(mutex_, nullptr);
-  }
+  mutex_type* release() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  mutex_type* mutex() const noexcept { return mutex_; }
+  mutex_type* mutex() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <bool C = has_state_>
     requires(C)
-  state_type state() const noexcept {
-    return state_;
-  }
+  state_type state() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bool owns_lock() const noexcept { return !!state_; }
+  bool owns_lock() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  explicit operator bool() const noexcept { return !!state_; }
+  explicit operator bool() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
-  void swap(lock_base& that) noexcept {
-    std::swap(mutex_, that.mutex_);
-    std::swap(state_, that.state_);
-  }
+  void swap(lock_base& that) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   template <bool Owns>
-  void check() {
-    if (!mutex_ || !state_ == Owns) {
-      check_fail_<Owns>();
-    }
-  }
+  void check() { __builtin_trap() /* STUB: not implemented */; }
 
   template <bool Owns>
-  [[noreturn]] FOLLY_NOINLINE void check_fail_() {
-    auto perm = std::errc::operation_not_permitted;
-    auto dead = std::errc::resource_deadlock_would_occur;
-    auto code = !mutex_ || !state_ ? perm : dead;
-    throw_exception<std::system_error>(std::make_error_code(code));
-  }
+  [[noreturn]] FOLLY_NOINLINE void check_fail_() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename Mutex, typename Policy>
@@ -263,21 +196,21 @@ class lock_guard_base
 
   lock_guard_base(lock_guard_base const&) = delete;
   lock_guard_base(lock_guard_base&&) = delete;
-  explicit lock_guard_base(mutex_type& mutex) : lock_{mutex} {}
+  explicit lock_guard_base(mutex_type& mutex) : lock_{mutex} { __builtin_trap() /* STUB: not implemented */; }
   template <bool C = has_state_>
     requires(!C)
   lock_guard_base(mutex_type& mutex, std::adopt_lock_t)
-      : lock_{mutex, std::adopt_lock} {}
+      : lock_{mutex, std::adopt_lock} { __builtin_trap() /* STUB: not implemented */; }
   template <bool C = has_state_>
     requires(C)
   lock_guard_base(
       mutex_type& mutex, std::adopt_lock_t, state_type_ const& state)
-      : lock_{mutex, std::adopt_lock, state} {}
+      : lock_{mutex, std::adopt_lock, state} { __builtin_trap() /* STUB: not implemented */; }
   template <bool C = has_state_>
     requires(C)
   lock_guard_base(
       mutex_type& mutex, adopt_lock_state_t, state_type_ const& state)
-      : lock_{mutex, std::adopt_lock, state} {}
+      : lock_{mutex, std::adopt_lock, state} { __builtin_trap() /* STUB: not implemented */; }
   void operator=(lock_guard_base const&) = delete;
   void operator=(lock_guard_base&&) = delete;
 
@@ -350,9 +283,9 @@ class unique_lock_base : public detail::lock_base_unique<Mutex> {
  public:
   using base::base;
 
-  void swap(self& that) noexcept { base::swap(that); }
+  void swap(self& that) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  friend void swap(self& a, self& b) noexcept { a.swap(b); }
+  friend void swap(self& a, self& b) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 //  shared_lock_base
@@ -380,9 +313,9 @@ class shared_lock_base : public detail::lock_base_shared<Mutex> {
  public:
   using base::base;
 
-  void swap(self& that) noexcept { base::swap(that); }
+  void swap(self& that) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  friend void swap(self& a, self& b) noexcept { a.swap(b); }
+  friend void swap(self& a, self& b) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 //  upgrade_lock_base
@@ -409,9 +342,9 @@ class upgrade_lock_base : public detail::lock_base_upgrade<Mutex> {
  public:
   using base::base;
 
-  void swap(self& that) noexcept { base::swap(that); }
+  void swap(self& that) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  friend void swap(self& a, self& b) noexcept { a.swap(b); }
+  friend void swap(self& a, self& b) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 //  hybrid_lock_base
@@ -429,9 +362,9 @@ class hybrid_lock_base : public detail::lock_base_hybrid<Mutex> {
  public:
   using base::base;
 
-  void swap(self& that) noexcept { base::swap(that); }
+  void swap(self& that) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  friend void swap(self& a, self& b) noexcept { a.swap(b); }
+  friend void swap(self& a, self& b) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 //  unique_lock

@@ -40,11 +40,11 @@ class EDFThreadPoolSemaphoreImpl : public EDFThreadPoolSemaphore {
  public:
   template <class... Args>
   explicit EDFThreadPoolSemaphoreImpl(Args&&... args)
-      : sem_(std::forward<Args>(args)...) {}
+      : sem_(std::forward<Args>(args)...) { __builtin_trap() /* STUB: not implemented */; }
 
-  void post(uint32_t value) override { sem_.post(value); }
-  void wait() override { sem_.wait(); }
-  uint32_t valueGuess() const override { return sem_.valueGuess(); }
+  void post(uint32_t value) override { __builtin_trap() /* STUB: not implemented */; }
+  void wait() override { __builtin_trap() /* STUB: not implemented */; }
+  uint32_t valueGuess() const override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   Semaphore sem_;

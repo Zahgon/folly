@@ -40,22 +40,12 @@ namespace folly {
 
 struct AtomicHashArrayLinearProbeFcn {
   inline size_t operator()(
-      size_t idx, size_t /* numProbes */, size_t capacity) const {
-    idx += 1; // linear probing
-
-    // Avoid modulus because it's slow
-    return FOLLY_LIKELY(idx < capacity) ? idx : (idx - capacity);
-  }
+      size_t idx, size_t /* numProbes */, size_t capacity) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct AtomicHashArrayQuadraticProbeFcn {
   inline size_t operator()(
-      size_t idx, size_t numProbes, size_t capacity) const {
-    idx += numProbes; // quadratic probing
-
-    // Avoid modulus because it's slow
-    return FOLLY_LIKELY(idx < capacity) ? idx : (idx - capacity);
-  }
+      size_t idx, size_t numProbes, size_t capacity) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // Enables specializing checkLegalKey without specializing its class.
@@ -65,15 +55,11 @@ inline void checkLegalKeyIfKeyTImpl(
     NotKeyT /* ignored */,
     KeyT /* emptyKey */,
     KeyT /* lockedKey */,
-    KeyT /* erasedKey */) {}
+    KeyT /* erasedKey */) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename KeyT>
 inline void checkLegalKeyIfKeyTImpl(
-    KeyT key_in, KeyT emptyKey, KeyT lockedKey, KeyT erasedKey) {
-  DCHECK_NE(key_in, emptyKey);
-  DCHECK_NE(key_in, lockedKey);
-  DCHECK_NE(key_in, erasedKey);
-}
+    KeyT key_in, KeyT emptyKey, KeyT lockedKey, KeyT erasedKey) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace detail
 
 template <
@@ -139,7 +125,7 @@ class AtomicHashArray {
   const size_t kAnchorMask_;
 
   struct Deleter {
-    void operator()(AtomicHashArray* ptr) { AtomicHashArray::destroy(ptr); }
+    void operator()(AtomicHashArray* ptr) { __builtin_trap() /* STUB: not implemented */; }
   };
 
  public:
@@ -181,7 +167,7 @@ class AtomicHashArray {
           maxLoadFactor(0.8),
           growthFactor(-1),
           entryCountThreadCacheSize(1000),
-          capacity(0) {}
+          capacity(0) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   //  Cannot have pre-instantiated const Config instance because of SIOF.
@@ -208,19 +194,13 @@ class AtomicHashArray {
       typename LookupKeyT = key_type,
       typename LookupHashFcn = hasher,
       typename LookupEqualFcn = key_equal>
-  iterator find(LookupKeyT k) {
-    return iterator(
-        this, findInternal<LookupKeyT, LookupHashFcn, LookupEqualFcn>(k).idx);
-  }
+  iterator find(LookupKeyT k) { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       typename LookupKeyT = key_type,
       typename LookupHashFcn = hasher,
       typename LookupEqualFcn = key_equal>
-  const_iterator find(LookupKeyT k) const {
-    return const_cast<AtomicHashArray*>(this)
-        ->find<LookupKeyT, LookupHashFcn, LookupEqualFcn>(k);
-  }
+  const_iterator find(LookupKeyT k) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * insert --
@@ -233,12 +213,8 @@ class AtomicHashArray {
    *   and success is set false.  On collisions, success is set false, but the
    *   iterator is set to the existing entry.
    */
-  std::pair<iterator, bool> insert(const value_type& r) {
-    return emplace(r.first, r.second);
-  }
-  std::pair<iterator, bool> insert(value_type&& r) {
-    return emplace(r.first, std::move(r.second));
-  }
+  std::pair<iterator, bool> insert(const value_type& r) { __builtin_trap() /* STUB: not implemented */; }
+  std::pair<iterator, bool> insert(value_type&& r) { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * emplace --
@@ -257,14 +233,7 @@ class AtomicHashArray {
       typename LookupEqualFcn = key_equal,
       typename LookupKeyToKeyFcn = key_convert,
       typename... ArgTs>
-  std::pair<iterator, bool> emplace(LookupKeyT key_in, ArgTs&&... vCtorArgs) {
-    SimpleRetT ret = insertInternal<
-        LookupKeyT,
-        LookupHashFcn,
-        LookupEqualFcn,
-        LookupKeyToKeyFcn>(key_in, std::forward<ArgTs>(vCtorArgs)...);
-    return std::make_pair(iterator(this, ret.idx), ret.success);
-  }
+  std::pair<iterator, bool> emplace(LookupKeyT key_in, ArgTs&&... vCtorArgs) { __builtin_trap() /* STUB: not implemented */; }
 
   // returns the number of elements erased - should never exceed 1
   size_t erase(KeyT k);
@@ -275,53 +244,31 @@ class AtomicHashArray {
 
   // Exact number of elements in the map - note that readFull() acquires a
   // mutex.  See folly/ThreadCachedInt.h for more details.
-  size_t size() const {
-    return numEntries_.readFull() - numErases_.load(std::memory_order_relaxed);
-  }
+  size_t size() const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool empty() const { return size() == 0; }
+  bool empty() const { __builtin_trap() /* STUB: not implemented */; }
 
-  iterator begin() {
-    iterator it(this, 0);
-    it.advancePastEmpty();
-    return it;
-  }
-  const_iterator begin() const {
-    const_iterator it(this, 0);
-    it.advancePastEmpty();
-    return it;
-  }
+  iterator begin() { __builtin_trap() /* STUB: not implemented */; }
+  const_iterator begin() const { __builtin_trap() /* STUB: not implemented */; }
 
-  iterator end() { return iterator(this, capacity_); }
-  const_iterator end() const { return const_iterator(this, capacity_); }
+  iterator end() { __builtin_trap() /* STUB: not implemented */; }
+  const_iterator end() const { __builtin_trap() /* STUB: not implemented */; }
 
   // See AtomicHashMap::findAt - access elements directly
   // WARNING: The following 2 functions will fail silently for hashtable
   // with capacity > 2^32
-  iterator findAt(uint32_t idx) {
-    DCHECK_LT(idx, capacity_);
-    return iterator(this, idx);
-  }
-  const_iterator findAt(uint32_t idx) const {
-    return const_cast<AtomicHashArray*>(this)->findAt(idx);
-  }
+  iterator findAt(uint32_t idx) { __builtin_trap() /* STUB: not implemented */; }
+  const_iterator findAt(uint32_t idx) const { __builtin_trap() /* STUB: not implemented */; }
 
-  iterator makeIter(size_t idx) { return iterator(this, idx); }
-  const_iterator makeIter(size_t idx) const {
-    return const_iterator(this, idx);
-  }
+  iterator makeIter(size_t idx) { __builtin_trap() /* STUB: not implemented */; }
+  const_iterator makeIter(size_t idx) const { __builtin_trap() /* STUB: not implemented */; }
 
   // The max load factor allowed for this map
-  double maxLoadFactor() const { return ((double)maxEntries_) / capacity_; }
+  double maxLoadFactor() const { __builtin_trap() /* STUB: not implemented */; }
 
-  void setEntryCountThreadCacheSize(uint32_t newSize) {
-    numEntries_.setCacheSize(newSize);
-    numPendingEntries_.setCacheSize(newSize);
-  }
+  void setEntryCountThreadCacheSize(uint32_t newSize) { __builtin_trap() /* STUB: not implemented */; }
 
-  uint32_t getEntryCountThreadCacheSize() const {
-    return numEntries_.getCacheSize();
-  }
+  uint32_t getEntryCountThreadCacheSize() const { __builtin_trap() /* STUB: not implemented */; }
 
   /* Private data and helper functions... */
 
@@ -337,7 +284,7 @@ class AtomicHashArray {
   struct SimpleRetT {
     size_t idx;
     bool success;
-    SimpleRetT(size_t i, bool s) : idx(i), success(s) {}
+    SimpleRetT(size_t i, bool s) : idx(i), success(s) { __builtin_trap() /* STUB: not implemented */; }
     SimpleRetT() = default;
   };
 
@@ -356,28 +303,13 @@ class AtomicHashArray {
   SimpleRetT findInternal(const LookupKeyT key);
 
   template <typename MaybeKeyT>
-  void checkLegalKeyIfKey(MaybeKeyT key) {
-    detail::checkLegalKeyIfKeyTImpl(key, kEmptyKey_, kLockedKey_, kErasedKey_);
-  }
+  void checkLegalKeyIfKey(MaybeKeyT key) { __builtin_trap() /* STUB: not implemented */; }
 
-  static std::atomic<KeyT>* cellKeyPtr(const value_type& r) {
-    // We need some illegal casting here in order to actually store
-    // our value_type as a std::pair<const,>.  But a little bit of
-    // undefined behavior never hurt anyone ...
-    static_assert(
-        sizeof(std::atomic<KeyT>) == sizeof(KeyT),
-        "std::atomic is implemented in an unexpected way for AHM");
-    return const_cast<std::atomic<KeyT>*>(
-        reinterpret_cast<std::atomic<KeyT> const*>(&r.first));
-  }
+  static std::atomic<KeyT>* cellKeyPtr(const value_type& r) { __builtin_trap() /* STUB: not implemented */; }
 
-  static KeyT relaxedLoadKey(const value_type& r) {
-    return cellKeyPtr(r)->load(std::memory_order_relaxed);
-  }
+  static KeyT relaxedLoadKey(const value_type& r) { __builtin_trap() /* STUB: not implemented */; }
 
-  static KeyT acquireLoadKey(const value_type& r) {
-    return cellKeyPtr(r)->load(std::memory_order_acquire);
-  }
+  static KeyT acquireLoadKey(const value_type& r) { __builtin_trap() /* STUB: not implemented */; }
 
   // Fun with thread local storage - atomic increment is expensive
   // (relatively), so we accumulate in the thread cache and periodically
@@ -407,22 +339,12 @@ class AtomicHashArray {
 
   ~AtomicHashArray() = default;
 
-  inline void unlockCell(value_type* const cell, KeyT newKey) {
-    cellKeyPtr(*cell)->store(newKey, std::memory_order_release);
-  }
+  inline void unlockCell(value_type* const cell, KeyT newKey) { __builtin_trap() /* STUB: not implemented */; }
 
-  inline bool tryLockCell(value_type* const cell) {
-    KeyT expect = kEmptyKey_;
-    return cellKeyPtr(*cell)->compare_exchange_strong(
-        expect, kLockedKey_, std::memory_order_acq_rel);
-  }
+  inline bool tryLockCell(value_type* const cell) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class LookupKeyT = key_type, class LookupHashFcn = hasher>
-  inline size_t keyToAnchorIdx(const LookupKeyT k) const {
-    const size_t hashVal = LookupHashFcn()(k);
-    const size_t probe = hashVal & kAnchorMask_;
-    return FOLLY_LIKELY(probe < capacity_) ? probe : hashVal % capacity_;
-  }
+  inline size_t keyToAnchorIdx(const LookupKeyT k) const { __builtin_trap() /* STUB: not implemented */; }
 
 }; // AtomicHashArray
 

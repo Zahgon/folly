@@ -46,7 +46,7 @@ class MacAddress {
   /*
    * Construct a zero-initialized MacAddress.
    */
-  MacAddress() { memset(&bytes_, 0, 8); }
+  MacAddress() { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Parse a MacAddress from a human-readable string.
@@ -57,37 +57,15 @@ class MacAddress {
   explicit MacAddress(StringPiece str);
 
   static Expected<MacAddress, MacAddressFormatError> tryFromString(
-      StringPiece value) {
-    MacAddress ret;
-    auto ok = ret.trySetFromString(value);
-    if (!ok) {
-      return makeUnexpected(ok.error());
-    }
-    return ret;
-  }
-  static MacAddress fromString(StringPiece value) {
-    MacAddress ret;
-    ret.setFromString(value);
-    return ret;
-  }
+      StringPiece value) { __builtin_trap() /* STUB: not implemented */; }
+  static MacAddress fromString(StringPiece value) { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Construct a MAC address from its 6-byte binary value
    */
   static Expected<MacAddress, MacAddressFormatError> tryFromBinary(
-      ByteRange value) {
-    MacAddress ret;
-    auto ok = ret.trySetFromBinary(value);
-    if (!ok) {
-      return makeUnexpected(ok.error());
-    }
-    return ret;
-  }
-  static MacAddress fromBinary(ByteRange value) {
-    MacAddress ret;
-    ret.setFromBinary(value);
-    return ret;
-  }
+      ByteRange value) { __builtin_trap() /* STUB: not implemented */; }
+  static MacAddress fromBinary(ByteRange value) { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Construct a MacAddress from a uint64_t in network byte order.
@@ -98,7 +76,7 @@ class MacAddress {
    * This is a static method rather than a constructor to avoid confusion
    * between host and network byte order constructors.
    */
-  static MacAddress fromNBO(uint64_t value) { return MacAddress(value); }
+  static MacAddress fromNBO(uint64_t value) { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Construct a MacAddress from a uint64_t in host byte order.
@@ -109,9 +87,7 @@ class MacAddress {
    * This is a static method rather than a constructor to avoid confusion
    * between host and network byte order constructors.
    */
-  static MacAddress fromHBO(uint64_t value) {
-    return MacAddress(Endian::big(value));
-  }
+  static MacAddress fromHBO(uint64_t value) { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Construct the multicast MacAddress for the specified multicast IPv6
@@ -136,7 +112,7 @@ class MacAddress {
    * The first two bytes will be 0, and the subsequent 6 bytes will contain
    * the address in network byte order.
    */
-  uint64_t u64NBO() const { return packedBytes(); }
+  uint64_t u64NBO() const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Return the address as a uint64_t, in host byte order.
@@ -146,12 +122,7 @@ class MacAddress {
    * the first byte that appear on the wire, and the least significant byte
    * will contain the last byte.
    */
-  uint64_t u64HBO() const {
-    // Endian::big() does what we want here, even though we are converting
-    // from big-endian to host byte order.  This swaps if and only if
-    // the host byte order is little endian.
-    return Endian::big(packedBytes());
-  }
+  uint64_t u64HBO() const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Return a human-readable representation of the MAC address.
@@ -163,7 +134,7 @@ class MacAddress {
    */
   Expected<Unit, MacAddressFormatError> trySetFromString(StringPiece value);
   void setFromString(StringPiece value);
-  void parse(StringPiece str) { setFromString(str); }
+  void parse(StringPiece str) { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Update the current MacAddress object from a 6-byte binary representation.
@@ -171,9 +142,9 @@ class MacAddress {
   Expected<Unit, MacAddressFormatError> trySetFromBinary(ByteRange value);
   void setFromBinary(ByteRange value);
 
-  bool isBroadcast() const { return *this == BROADCAST; }
-  bool isMulticast() const { return getByte(0) & 0x1; }
-  bool isUnicast() const { return !isMulticast(); }
+  bool isBroadcast() const { __builtin_trap() /* STUB: not implemented */; }
+  bool isMulticast() const { __builtin_trap() /* STUB: not implemented */; }
+  bool isUnicast() const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Return true if this MAC address is locally administered.
@@ -185,31 +156,18 @@ class MacAddress {
    * Note that isLocallyAdministered() will return true for the broadcast
    * address, since it has the locally administered bit set.
    */
-  bool isLocallyAdministered() const { return getByte(0) & 0x2; }
+  bool isLocallyAdministered() const { __builtin_trap() /* STUB: not implemented */; }
 
   // Comparison operators.
 
-  bool operator==(const MacAddress& other) const {
-    // All constructors and modifying methods make sure padding is 0,
-    // so we don't need to mask these bytes out when comparing here.
-    return packedBytes() == other.packedBytes();
-  }
+  bool operator==(const MacAddress& other) const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool operator!=(const MacAddress& other) const { return !(*this == other); }
+  bool operator!=(const MacAddress& other) const { __builtin_trap() /* STUB: not implemented */; }
 
-  auto operator<=>(const MacAddress& other) const noexcept {
-    return u64HBO() <=> other.u64HBO();
-  }
+  auto operator<=>(const MacAddress& other) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  explicit MacAddress(uint64_t valueNBO) {
-    memcpy(&bytes_, &valueNBO, 8);
-    // Set the pad bytes to 0.
-    // This allows us to easily compare two MacAddresses,
-    // without having to worry about differences in the padding.
-    bytes_[0] = 0;
-    bytes_[1] = 0;
-  }
+  explicit MacAddress(uint64_t valueNBO) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename OnError>
   Expected<Unit, MacAddressFormatError> setFromString(
@@ -225,21 +183,15 @@ class MacAddress {
   */
   unsigned char bytes_[8];
 
-  inline uint64_t getByte(size_t index) const { return bytes_[index + 2]; }
+  inline uint64_t getByte(size_t index) const { __builtin_trap() /* STUB: not implemented */; }
 
-  uint64_t packedBytes() const {
-    uint64_t u64;
-    memcpy(&u64, bytes_, 8);
-    return u64;
-  }
+  uint64_t packedBytes() const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /* Define toAppend() so to<string> will work */
 template <class Tgt>
 typename std::enable_if<IsSomeString<Tgt>::value>::type toAppend(
-    MacAddress address, Tgt* result) {
-  toAppend(address.toString(), result);
-}
+    MacAddress address, Tgt* result) { __builtin_trap() /* STUB: not implemented */; }
 
 std::ostream& operator<<(std::ostream& os, MacAddress address);
 
@@ -250,9 +202,7 @@ namespace std {
 // Provide an implementation for std::hash<MacAddress>
 template <>
 struct hash<folly::MacAddress> {
-  size_t operator()(const folly::MacAddress& address) const {
-    return std::hash<uint64_t>()(address.u64HBO());
-  }
+  size_t operator()(const folly::MacAddress& address) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace std

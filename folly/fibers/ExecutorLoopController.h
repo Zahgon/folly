@@ -29,7 +29,7 @@ namespace fibers {
 class ExecutorTimeoutManager : public TimeoutManager {
  public:
   explicit ExecutorTimeoutManager(folly::Executor* executor)
-      : executor_(executor) {}
+      : executor_(executor) { __builtin_trap() /* STUB: not implemented */; }
 
   ExecutorTimeoutManager(ExecutorTimeoutManager&&) = default;
   ExecutorTimeoutManager& operator=(ExecutorTimeoutManager&&) = default;
@@ -37,34 +37,17 @@ class ExecutorTimeoutManager : public TimeoutManager {
   ExecutorTimeoutManager& operator=(const ExecutorTimeoutManager&) = delete;
 
   void attachTimeoutManager(
-      AsyncTimeout* /* unused */, InternalEnum /* unused */) final {}
+      AsyncTimeout* /* unused */, InternalEnum /* unused */) final { __builtin_trap() /* STUB: not implemented */; }
 
-  void detachTimeoutManager(AsyncTimeout* /* unused */) final {
-    throw std::logic_error(
-        "detachTimeoutManager() call isn't supported by ExecutorTimeoutManager.");
-  }
+  void detachTimeoutManager(AsyncTimeout* /* unused */) final { __builtin_trap() /* STUB: not implemented */; }
 
-  bool scheduleTimeout(AsyncTimeout* obj, timeout_type timeout) final {
-    folly::futures::sleep(timeout).via(executor_).thenValue([obj](folly::Unit) {
-      obj->timeoutExpired();
-    });
-    return true;
-  }
+  bool scheduleTimeout(AsyncTimeout* obj, timeout_type timeout) final { __builtin_trap() /* STUB: not implemented */; }
 
-  void cancelTimeout(AsyncTimeout* /* unused */) final {
-    throw std::logic_error(
-        "cancelTimeout() call isn't supported by ExecutorTimeoutManager.");
-  }
+  void cancelTimeout(AsyncTimeout* /* unused */) final { __builtin_trap() /* STUB: not implemented */; }
 
-  void bumpHandlingTime() final {
-    throw std::logic_error(
-        "bumpHandlingTime() call isn't supported by ExecutorTimeoutManager.");
-  }
+  void bumpHandlingTime() final { __builtin_trap() /* STUB: not implemented */; }
 
-  bool isInTimeoutManagerThread() final {
-    throw std::logic_error(
-        "isInTimeoutManagerThread() call isn't supported by ExecutorTimeoutManager.");
-  }
+  bool isInTimeoutManagerThread() final { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   folly::Executor* executor_;
@@ -78,7 +61,7 @@ class ExecutorLoopController : public fibers::ExecutorBasedLoopController {
   explicit ExecutorLoopController(folly::Executor* executor);
   ~ExecutorLoopController() override;
 
-  folly::Executor* executor() const override { return executor_; }
+  folly::Executor* executor() const override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   folly::Executor* executor_;
@@ -91,41 +74,23 @@ class ExecutorLoopController : public fibers::ExecutorBasedLoopController {
   class LocalCallbackControlBlock {
    public:
     struct DeleteOrCancel {
-      void operator()(LocalCallbackControlBlock* controlBlock) {
-        if (controlBlock->scheduled_) {
-          controlBlock->cancelled_ = true;
-        } else {
-          delete controlBlock;
-        }
-      }
+      void operator()(LocalCallbackControlBlock* controlBlock) { __builtin_trap() /* STUB: not implemented */; }
     };
     using Ptr = std::unique_ptr<LocalCallbackControlBlock, DeleteOrCancel>;
 
     struct GuardDeleter {
-      void operator()(LocalCallbackControlBlock* controlBlock) {
-        DCHECK(controlBlock->scheduled_);
-        controlBlock->scheduled_ = false;
-        if (controlBlock->cancelled_) {
-          delete controlBlock;
-        }
-      }
+      void operator()(LocalCallbackControlBlock* controlBlock) { __builtin_trap() /* STUB: not implemented */; }
     };
     using Guard = std::unique_ptr<LocalCallbackControlBlock, GuardDeleter>;
 
-    static Ptr create() { return Ptr(new LocalCallbackControlBlock()); }
+    static Ptr create() { __builtin_trap() /* STUB: not implemented */; }
 
-    Guard trySchedule() {
-      if (scheduled_) {
-        return {};
-      }
-      scheduled_ = true;
-      return Guard(this);
-    }
+    Guard trySchedule() { __builtin_trap() /* STUB: not implemented */; }
 
-    bool isCancelled() const { return cancelled_; }
+    bool isCancelled() const { __builtin_trap() /* STUB: not implemented */; }
 
    private:
-    LocalCallbackControlBlock() {}
+    LocalCallbackControlBlock() { __builtin_trap() /* STUB: not implemented */; }
 
     bool cancelled_{false};
     bool scheduled_{false};
@@ -139,9 +104,7 @@ class ExecutorLoopController : public fibers::ExecutorBasedLoopController {
   void runEagerFiber(Fiber*) override;
   void scheduleThreadSafe() override;
   HHWheelTimer* timer() override;
-  bool isInLoopThread() override {
-    return loopThread_ == std::this_thread::get_id();
-  }
+  bool isInLoopThread() override { __builtin_trap() /* STUB: not implemented */; }
 
   friend class fibers::FiberManager;
 };

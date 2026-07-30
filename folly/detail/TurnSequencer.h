@@ -79,13 +79,10 @@ namespace detail {
 template <template <typename> class Atom>
 struct TurnSequencer {
   explicit TurnSequencer(const uint32_t firstTurn = 0) noexcept
-      : state_(encode(firstTurn << kTurnShift, 0)) {}
+      : state_(encode(firstTurn << kTurnShift, 0)) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns true iff a call to waitForTurn(turn, ...) won't block
-  bool isTurn(const uint32_t turn) const noexcept {
-    auto state = state_.load(std::memory_order_acquire);
-    return decodeCurrentSturn(state) == (turn << kTurnShift);
-  }
+  bool isTurn(const uint32_t turn) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   enum class TryWaitResult { SUCCESS, PAST, TIMEDOUT };
 
@@ -94,10 +91,7 @@ struct TurnSequencer {
   void waitForTurn(
       const uint32_t turn,
       Atom<uint32_t>& spinCutoff,
-      const bool updateSpinCutoff) noexcept {
-    const auto ret = tryWaitForTurn(turn, spinCutoff, updateSpinCutoff);
-    DCHECK(ret == TryWaitResult::SUCCESS);
-  }
+      const bool updateSpinCutoff) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // Internally we always work with shifted turn values, which makes the
   // truncation and wraparound work correctly.  This leaves us bits at
@@ -119,129 +113,14 @@ struct TurnSequencer {
       Atom<uint32_t>& spinCutoff,
       const bool updateSpinCutoff,
       const std::chrono::time_point<Clock, Duration>* absTime =
-          nullptr) noexcept {
-    uint32_t prevThresh = spinCutoff.load(std::memory_order_relaxed);
-    const uint32_t effectiveSpinCutoff =
-        updateSpinCutoff || prevThresh == 0 ? kMaxSpinLimit : prevThresh;
-
-    uint64_t begin = 0;
-    uint32_t tries;
-    const uint32_t sturn = turn << kTurnShift;
-    for (tries = 0;; ++tries) {
-      uint32_t state = state_.load(std::memory_order_acquire);
-      uint32_t current_sturn = decodeCurrentSturn(state);
-      if (current_sturn == sturn) {
-        break;
-      }
-
-      // wrap-safe version of (current_sturn >= sturn)
-      if (sturn - current_sturn >= std::numeric_limits<uint32_t>::max() / 2) {
-        // turn is in the past
-        return TryWaitResult::PAST;
-      }
-
-      // the first effectSpinCutoff tries are spins, after that we will
-      // record ourself as a waiter and block with futexWait
-      if (kSpinUsingHardwareClock) {
-        auto now = hardware_timestamp();
-        if (tries == 0) {
-          begin = now;
-        }
-        if (tries == 0 || now < begin + effectiveSpinCutoff) {
-          asm_volatile_pause();
-          continue;
-        }
-      } else {
-        if (tries < effectiveSpinCutoff) {
-          asm_volatile_pause();
-          continue;
-        }
-      }
-
-      uint32_t current_max_waiter_delta = decodeMaxWaitersDelta(state);
-      uint32_t our_waiter_delta = (sturn - current_sturn) >> kTurnShift;
-      uint32_t new_state;
-      if (our_waiter_delta <= current_max_waiter_delta) {
-        // state already records us as waiters, probably because this
-        // isn't our first time around this loop
-        new_state = state;
-      } else {
-        new_state = encode(current_sturn, our_waiter_delta);
-        if (state != new_state &&
-            !state_.compare_exchange_strong(state, new_state)) {
-          continue;
-        }
-      }
-      if (absTime) {
-        auto futexResult = detail::futexWaitUntil(
-            &state_, new_state, *absTime, futexChannel(turn));
-        if (futexResult == FutexResult::TIMEDOUT) {
-          return TryWaitResult::TIMEDOUT;
-        }
-      } else {
-        detail::futexWait(&state_, new_state, futexChannel(turn));
-      }
-    }
-
-    if (updateSpinCutoff || prevThresh == 0) {
-      // if we hit kMaxSpinLimit then spinning was pointless, so the right
-      // spinCutoff is kMinSpinLimit
-      uint32_t target;
-      uint64_t elapsed = !kSpinUsingHardwareClock || tries == 0
-          ? tries
-          : hardware_timestamp() - begin;
-      if (tries >= kMaxSpinLimit) {
-        target = kMinSpinLimit;
-      } else {
-        // to account for variations, we allow ourself to spin 2*N when
-        // we think that N is actually required in order to succeed
-        target = std::min(
-            uint32_t{kMaxSpinLimit},
-            std::max(
-                uint32_t{kMinSpinLimit}, static_cast<uint32_t>(elapsed) * 2));
-      }
-
-      if (prevThresh == 0) {
-        // bootstrap
-        spinCutoff.store(target);
-      } else {
-        // try once, keep moving if CAS fails.  Exponential moving average
-        // with alpha of 7/8
-        // Be careful that the quantity we add to prevThresh is signed.
-        spinCutoff.compare_exchange_weak(
-            prevThresh, prevThresh + int(target - prevThresh) / 8);
-      }
-    }
-
-    return TryWaitResult::SUCCESS;
-  }
+          nullptr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Unblocks a thread running waitForTurn(turn + 1)
-  void completeTurn(const uint32_t turn) noexcept {
-    uint32_t state = state_.load(std::memory_order_acquire);
-    while (true) {
-      DCHECK(state == encode(turn << kTurnShift, decodeMaxWaitersDelta(state)));
-      uint32_t max_waiter_delta = decodeMaxWaitersDelta(state);
-      uint32_t new_state = encode(
-          (turn + 1) << kTurnShift,
-          max_waiter_delta == 0 ? 0 : max_waiter_delta - 1);
-      if (state_.compare_exchange_strong(state, new_state)) {
-        if (max_waiter_delta != 0) {
-          detail::futexWake(
-              &state_, std::numeric_limits<int>::max(), futexChannel(turn + 1));
-        }
-        break;
-      }
-      // failing compare_exchange_strong updates first arg to the value
-      // that caused the failure, so no need to reread state_
-    }
-  }
+  void completeTurn(const uint32_t turn) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the least-most significant byte of the current uncompleted
   /// turn.  The full 32 bit turn cannot be recovered.
-  uint8_t uncompletedTurnLSB() const noexcept {
-    return uint8_t(state_.load(std::memory_order_acquire) >> kTurnShift);
-  }
+  uint8_t uncompletedTurnLSB() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   static constexpr bool kSpinUsingHardwareClock = kIsArchAmd64;
@@ -274,21 +153,13 @@ struct TurnSequencer {
 
   /// Returns the bitmask to pass futexWait or futexWake when communicating
   /// about the specified turn
-  uint32_t futexChannel(uint32_t turn) const noexcept {
-    return 1u << (turn & 31);
-  }
+  uint32_t futexChannel(uint32_t turn) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  uint32_t decodeCurrentSturn(uint32_t state) const noexcept {
-    return state & ~kWaitersMask;
-  }
+  uint32_t decodeCurrentSturn(uint32_t state) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  uint32_t decodeMaxWaitersDelta(uint32_t state) const noexcept {
-    return state & kWaitersMask;
-  }
+  uint32_t decodeMaxWaitersDelta(uint32_t state) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  uint32_t encode(uint32_t currentSturn, uint32_t maxWaiterD) const noexcept {
-    return currentSturn | std::min(uint32_t{kWaitersMask}, maxWaiterD);
-  }
+  uint32_t encode(uint32_t currentSturn, uint32_t maxWaiterD) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail

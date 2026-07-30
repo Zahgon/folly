@@ -24,21 +24,13 @@
 namespace folly::simd::detail {
 
 bool containsU8(
-    std::span<const std::uint8_t> haystack, std::uint8_t needle) noexcept {
-  return containsImpl(haystack, needle);
-}
+    std::span<const std::uint8_t> haystack, std::uint8_t needle) noexcept { __builtin_trap() /* STUB: not implemented */; }
 bool containsU16(
-    std::span<const std::uint16_t> haystack, std::uint16_t needle) noexcept {
-  return containsImpl(haystack, needle);
-}
+    std::span<const std::uint16_t> haystack, std::uint16_t needle) noexcept { __builtin_trap() /* STUB: not implemented */; }
 bool containsU32(
-    std::span<const std::uint32_t> haystack, std::uint32_t needle) noexcept {
-  return containsImpl(haystack, needle);
-}
+    std::span<const std::uint32_t> haystack, std::uint32_t needle) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 bool containsU64(
-    std::span<const std::uint64_t> haystack, std::uint64_t needle) noexcept {
-  return containsImpl(haystack, needle);
-}
+    std::span<const std::uint64_t> haystack, std::uint64_t needle) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly::simd::detail

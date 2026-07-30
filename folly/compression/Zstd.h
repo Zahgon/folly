@@ -57,18 +57,16 @@ class Options {
    * zstd's current default limit is 2^27.
    * See the zstd documentation for ZSTD_DCtx_setMaxWindowSize() for details.
    */
-  void setMaxWindowSize(size_t maxWindowSize) {
-    maxWindowSize_ = maxWindowSize;
-  }
+  void setMaxWindowSize(size_t maxWindowSize) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Get a reference to the ZSTD_CCtx_params.
-  ZSTD_CCtx_params const* params() const { return params_.get(); }
+  ZSTD_CCtx_params const* params() const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Get the compression level.
-  int level() const { return level_; }
+  int level() const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Get the maximum window size.
-  size_t maxWindowSize() const { return maxWindowSize_; }
+  size_t maxWindowSize() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   static void freeCCtxParams(ZSTD_CCtx_params* params);

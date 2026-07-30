@@ -49,41 +49,31 @@ class BlockingWaitTask;
 
 class BlockingWaitPromiseBase {
   struct FinalAwaiter {
-    bool await_ready() noexcept { return false; }
+    bool await_ready() noexcept { __builtin_trap() /* STUB: not implemented */; }
     template <typename Promise>
-    void await_suspend(coroutine_handle<Promise> coro) noexcept {
-      BlockingWaitPromiseBase& promise = coro.promise();
-      folly::deactivateAsyncStackFrame(promise.getAsyncFrame());
-      promise.baton_.post();
-    }
-    void await_resume() noexcept {}
+    void await_suspend(coroutine_handle<Promise> coro) noexcept { __builtin_trap() /* STUB: not implemented */; }
+    void await_resume() noexcept { __builtin_trap() /* STUB: not implemented */; }
   };
 
  public:
   BlockingWaitPromiseBase() noexcept = default;
 
-  static void* operator new(std::size_t size) {
-    return ::folly_coro_async_malloc(size);
-  }
+  static void* operator new(std::size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
-  static void operator delete(void* ptr, std::size_t size) {
-    ::folly_coro_async_free(ptr, size);
-  }
+  static void operator delete(void* ptr, std::size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
-  suspend_always initial_suspend() { return {}; }
+  suspend_always initial_suspend() { __builtin_trap() /* STUB: not implemented */; }
 
-  FinalAwaiter final_suspend() noexcept { return {}; }
+  FinalAwaiter final_suspend() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Awaitable>
-  decltype(auto) await_transform(Awaitable&& awaitable) {
-    return folly::coro::co_withAsyncStack(static_cast<Awaitable&&>(awaitable));
-  }
+  decltype(auto) await_transform(Awaitable&& awaitable) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool done() const noexcept { return baton_.ready(); }
+  bool done() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void wait() noexcept { baton_.wait(); }
+  void wait() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::AsyncStackFrame& getAsyncFrame() noexcept { return asyncFrame_; }
+  folly::AsyncStackFrame& getAsyncFrame() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   folly::fibers::Baton baton_;
@@ -99,18 +89,14 @@ class BlockingWaitPromise final : public BlockingWaitPromiseBase {
 
   BlockingWaitTask<T> get_return_object() noexcept;
 
-  void unhandled_exception() noexcept {
-    result_->emplaceException(folly::exception_wrapper{current_exception()});
-  }
+  void unhandled_exception() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename U = T>
     requires std::is_convertible_v<U, T>
   void return_value(U&& value) noexcept(
-      std::is_nothrow_constructible<T, U&&>::value) {
-    result_->emplace(static_cast<U&&>(value));
-  }
+      std::is_nothrow_constructible<T, U&&>::value) { __builtin_trap() /* STUB: not implemented */; }
 
-  void setTry(folly::Try<T>* result) noexcept { result_ = &result; }
+  void setTry(folly::Try<T>* result) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   folly::Try<T>* result_;
@@ -125,31 +111,15 @@ class BlockingWaitPromise<T&> final : public BlockingWaitPromiseBase {
 
   BlockingWaitTask<T&> get_return_object() noexcept;
 
-  void unhandled_exception() noexcept {
-    result_->emplaceException(folly::exception_wrapper{current_exception()});
-  }
+  void unhandled_exception() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  auto yield_value(T&& value) noexcept {
-    result_->emplace(std::ref(value));
-    return final_suspend();
-  }
+  auto yield_value(T&& value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  auto yield_value(T& value) noexcept {
-    result_->emplace(std::ref(value));
-    return final_suspend();
-  }
+  auto yield_value(T& value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void return_void() {
-    // This should never be reachable.
-    // The coroutine should either have suspended at co_yield or should have
-    // thrown an exception and skipped over the implicit co_return and
-    // gone straight to unhandled_exception().
-    std::abort();
-  }
+  void return_void() { __builtin_trap() /* STUB: not implemented */; }
 
-  void setTry(folly::Try<std::reference_wrapper<T>>* result) noexcept {
-    result_ = result;
-  }
+  void setTry(folly::Try<std::reference_wrapper<T>>* result) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   folly::Try<std::reference_wrapper<T>>* result_;
@@ -162,13 +132,11 @@ class BlockingWaitPromise<void> final : public BlockingWaitPromiseBase {
 
   BlockingWaitTask<void> get_return_object() noexcept;
 
-  void return_void() noexcept {}
+  void return_void() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void unhandled_exception() noexcept {
-    result_->emplaceException(exception_wrapper{current_exception()});
-  }
+  void unhandled_exception() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void setTry(folly::Try<void>* result) noexcept { result_ = result; }
+  void setTry(folly::Try<void>* result) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   folly::Try<void>* result_;
@@ -180,56 +148,20 @@ class BlockingWaitTask {
   using promise_type = BlockingWaitPromise<T>;
   using handle_t = coroutine_handle<promise_type>;
 
-  explicit BlockingWaitTask(handle_t coro) noexcept : coro_(coro) {}
+  explicit BlockingWaitTask(handle_t coro) noexcept : coro_(coro) { __builtin_trap() /* STUB: not implemented */; }
 
   BlockingWaitTask(BlockingWaitTask&& other) noexcept
-      : coro_(std::exchange(other.coro_, {})) {}
+      : coro_(std::exchange(other.coro_, {})) { __builtin_trap() /* STUB: not implemented */; }
 
   BlockingWaitTask& operator=(BlockingWaitTask&& other) noexcept = delete;
 
-  ~BlockingWaitTask() {
-    if (coro_) {
-      coro_.destroy();
-    }
-  }
+  ~BlockingWaitTask() { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_NOINLINE T get(folly::AsyncStackFrame& parentFrame) && {
-    folly::Try<detail::lift_lvalue_reference_t<T>> result;
-    auto& promise = coro_.promise();
-    promise.setTry(&result);
-
-    auto& asyncFrame = promise.getAsyncFrame();
-    asyncFrame.setParentFrame(parentFrame);
-    asyncFrame.setReturnAddress();
-    {
-      RequestContextScopeGuard guard{RequestContext::saveContext()};
-      folly::resumeCoroutineWithNewAsyncStackRoot(coro_);
-    }
-    promise.wait();
-    return std::move(result).value();
-  }
+  FOLLY_NOINLINE T get(folly::AsyncStackFrame& parentFrame) && { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_NOINLINE T getVia(
       folly::DrivableExecutor* executor,
-      folly::AsyncStackFrame& parentFrame) && {
-    folly::Try<detail::lift_lvalue_reference_t<T>> result;
-    auto& promise = coro_.promise();
-    promise.setTry(&result);
-
-    auto& asyncFrame = promise.getAsyncFrame();
-    asyncFrame.setReturnAddress();
-    asyncFrame.setParentFrame(parentFrame);
-
-    executor->add(
-        [coro = coro_, rctx = RequestContext::saveContext()]() mutable {
-          RequestContextScopeGuard guard{std::move(rctx)};
-          folly::resumeCoroutineWithNewAsyncStackRoot(coro);
-        });
-    while (!promise.done()) {
-      executor->drive();
-    }
-    return std::move(result).value();
-  }
+      folly::AsyncStackFrame& parentFrame) && { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   handle_t coro_;
@@ -237,107 +169,44 @@ class BlockingWaitTask {
 
 template <typename T>
 inline BlockingWaitTask<T>
-BlockingWaitPromise<T>::get_return_object() noexcept {
-  return BlockingWaitTask<T>{
-      coroutine_handle<BlockingWaitPromise<T>>::from_promise(*this)};
-}
+BlockingWaitPromise<T>::get_return_object() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
 inline BlockingWaitTask<T&>
-BlockingWaitPromise<T&>::get_return_object() noexcept {
-  return BlockingWaitTask<T&>{
-      coroutine_handle<BlockingWaitPromise<T&>>::from_promise(*this)};
-}
+BlockingWaitPromise<T&>::get_return_object() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 inline BlockingWaitTask<void>
-BlockingWaitPromise<void>::get_return_object() noexcept {
-  return BlockingWaitTask<void>{
-      coroutine_handle<BlockingWaitPromise<void>>::from_promise(*this)};
-}
+BlockingWaitPromise<void>::get_return_object() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Awaitable, typename Result = await_result_t<Awaitable>>
   requires std::is_void_v<Result>
-BlockingWaitTask<void> makeRefBlockingWaitTask(Awaitable&& awaitable) {
-  co_await static_cast<Awaitable&&>(awaitable);
-}
+BlockingWaitTask<void> makeRefBlockingWaitTask(Awaitable&& awaitable) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Awaitable, typename Result = await_result_t<Awaitable>>
   requires(!std::is_void_v<Result>)
 auto makeRefBlockingWaitTask(Awaitable&& awaitable)
-    -> BlockingWaitTask<std::add_lvalue_reference_t<Result>> {
-  co_yield co_await static_cast<Awaitable&&>(awaitable);
-}
+    -> BlockingWaitTask<std::add_lvalue_reference_t<Result>> { __builtin_trap() /* STUB: not implemented */; }
 
 class BlockingWaitExecutor final
     : public folly::DrivableExecutor,
       public SequencedExecutor {
  public:
-  ~BlockingWaitExecutor() override {
-    while (keepAliveCount_.load() > 0) {
-      drive();
-    }
-  }
+  ~BlockingWaitExecutor() override { __builtin_trap() /* STUB: not implemented */; }
 
-  void add(Func func) override {
-    bool empty;
-    {
-      auto wQueue = queue_.wlock();
-      empty = wQueue->empty();
-      wQueue->emplace_back(
-          std::move(func), folly::RequestContext::saveContext());
-    }
-    if (empty) {
-      baton_.post();
-    }
-  }
+  void add(Func func) override { __builtin_trap() /* STUB: not implemented */; }
 
-  void drive() override {
-    baton_.wait();
-    baton_.reset();
-
-    folly::fibers::runInMainContext([&]() {
-      std::deque<BlockingWaitTaskInfo> infos;
-      queue_.swap(infos);
-      RequestContextSaverScopeGuard guard;
-      for (auto& info : infos) {
-        folly::RequestContext::setContext(std::move(info.rctx));
-        std::exchange(info.func, nullptr)();
-      }
-    });
-  }
+  void drive() override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  bool keepAliveAcquire() noexcept override {
-    auto keepAliveCount =
-        keepAliveCount_.fetch_add(1, std::memory_order_relaxed);
-    DCHECK(keepAliveCount >= 0);
-    return true;
-  }
+  bool keepAliveAcquire() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  void keepAliveRelease() noexcept override {
-    auto keepAliveCount = keepAliveCount_.load(std::memory_order_relaxed);
-    do {
-      DCHECK(keepAliveCount > 0);
-      if (keepAliveCount == 1) {
-        add([this] {
-          // the final count *must* be released from this executor or else if we
-          // are mid-destructor we have a data race
-          keepAliveCount_.fetch_sub(1, std::memory_order_relaxed);
-        });
-        return;
-      }
-    } while (!keepAliveCount_.compare_exchange_weak(
-        keepAliveCount,
-        keepAliveCount - 1,
-        std::memory_order_release,
-        std::memory_order_relaxed));
-  }
+  void keepAliveRelease() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
   struct BlockingWaitTaskInfo {
     Func func;
     std::shared_ptr<folly::RequestContext> rctx;
     BlockingWaitTaskInfo(Func f, std::shared_ptr<folly::RequestContext> r)
-        : func(std::move(f)), rctx(std::move(r)) {}
+        : func(std::move(f)), rctx(std::move(r)) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   folly::Synchronized<std::deque<BlockingWaitTaskInfo>> queue_;
@@ -364,101 +233,31 @@ class BlockingWaitExecutor final
 struct blocking_wait_fn {
   template <typename Awaitable>
   FOLLY_NOINLINE auto operator()(Awaitable&& awaitable) const
-      -> detail::decay_rvalue_reference_t<await_result_t<Awaitable>> {
-    folly::AsyncStackFrame frame;
-    frame.setReturnAddress();
-
-    folly::AsyncStackRoot stackRoot;
-    stackRoot.setNextRoot(folly::tryGetCurrentAsyncStackRoot());
-    stackRoot.setStackFrameContext();
-    stackRoot.setTopFrame(frame);
-
-    return static_cast<std::add_rvalue_reference_t<await_result_t<Awaitable>>>(
-        detail::makeRefBlockingWaitTask(static_cast<Awaitable&&>(awaitable))
-            .get(frame));
-  }
+      -> detail::decay_rvalue_reference_t<await_result_t<Awaitable>> { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename SemiAwaitable>
     requires(!folly::ext::must_use_immediately_v<SemiAwaitable>)
   FOLLY_NOINLINE auto operator()(
       SemiAwaitable&& awaitable, folly::DrivableExecutor* executor) const
-      -> detail::decay_rvalue_reference_t<semi_await_result_t<SemiAwaitable>> {
-    folly::AsyncStackFrame frame;
-    frame.setReturnAddress();
-
-    folly::AsyncStackRoot stackRoot;
-    stackRoot.setNextRoot(folly::tryGetCurrentAsyncStackRoot());
-    stackRoot.setStackFrameContext();
-    stackRoot.setTopFrame(frame);
-
-    return static_cast<
-        std::add_rvalue_reference_t<semi_await_result_t<SemiAwaitable>>>(
-        detail::makeRefBlockingWaitTask(
-            folly::coro::co_viaIfAsync(
-                folly::getKeepAliveToken(executor),
-                static_cast<SemiAwaitable&&>(awaitable)))
-            .getVia(executor, frame));
-  }
+      -> detail::decay_rvalue_reference_t<semi_await_result_t<SemiAwaitable>> { __builtin_trap() /* STUB: not implemented */; }
   template <typename SemiAwaitable>
     requires folly::ext::must_use_immediately_v<SemiAwaitable>
   FOLLY_NOINLINE auto operator()(
       SemiAwaitable awaitable, folly::DrivableExecutor* executor) const
-      -> detail::decay_rvalue_reference_t<semi_await_result_t<SemiAwaitable>> {
-    folly::AsyncStackFrame frame;
-    frame.setReturnAddress();
-
-    folly::AsyncStackRoot stackRoot;
-    stackRoot.setNextRoot(folly::tryGetCurrentAsyncStackRoot());
-    stackRoot.setStackFrameContext();
-    stackRoot.setTopFrame(frame);
-
-    return static_cast<
-        std::add_rvalue_reference_t<semi_await_result_t<SemiAwaitable>>>(
-        detail::makeRefBlockingWaitTask(
-            folly::coro::co_viaIfAsync(
-                folly::getKeepAliveToken(executor),
-                folly::ext::must_use_immediately_unsafe_mover(
-                    std::move(awaitable))()))
-            .getVia(executor, frame));
-  }
+      -> detail::decay_rvalue_reference_t<semi_await_result_t<SemiAwaitable>> { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename SemiAwaitable>
     requires(
         !is_awaitable_v<SemiAwaitable> &&
         !folly::ext::must_use_immediately_v<SemiAwaitable>)
   auto operator()(SemiAwaitable&& awaitable) const
-      -> detail::decay_rvalue_reference_t<semi_await_result_t<SemiAwaitable>> {
-    std::exception_ptr eptr;
-    {
-      detail::BlockingWaitExecutor executor;
-      try {
-        return operator()(static_cast<SemiAwaitable&&>(awaitable), &executor);
-      } catch (...) {
-        eptr = current_exception();
-      }
-    }
-    std::rethrow_exception(eptr);
-  }
+      -> detail::decay_rvalue_reference_t<semi_await_result_t<SemiAwaitable>> { __builtin_trap() /* STUB: not implemented */; }
   template <typename SemiAwaitable>
     requires(
         !is_awaitable_v<SemiAwaitable> &&
         folly::ext::must_use_immediately_v<SemiAwaitable>)
   auto operator()(SemiAwaitable awaitable) const
-      -> detail::decay_rvalue_reference_t<semi_await_result_t<SemiAwaitable>> {
-    std::exception_ptr eptr;
-    {
-      detail::BlockingWaitExecutor executor;
-      try {
-        return operator()(
-            folly::ext::must_use_immediately_unsafe_mover(
-                std::move(awaitable))(),
-            &executor);
-      } catch (...) {
-        eptr = current_exception();
-      }
-    }
-    std::rethrow_exception(eptr);
-  }
+      -> detail::decay_rvalue_reference_t<semi_await_result_t<SemiAwaitable>> { __builtin_trap() /* STUB: not implemented */; }
 };
 inline constexpr blocking_wait_fn blocking_wait{};
 static constexpr blocking_wait_fn const& blockingWait =

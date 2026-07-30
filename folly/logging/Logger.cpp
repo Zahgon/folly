@@ -20,10 +20,10 @@
 
 namespace folly {
 
-Logger::Logger(StringPiece name) : Logger{LoggerDB::get().getCategory(name)} {}
+Logger::Logger(StringPiece name) : Logger{LoggerDB::get().getCategory(name)} { __builtin_trap() /* STUB: not implemented */; }
 
-Logger::Logger(LogCategory* cat) : category_(cat) {}
+Logger::Logger(LogCategory* cat) : category_(cat) { __builtin_trap() /* STUB: not implemented */; }
 
 Logger::Logger(LoggerDB* db, StringPiece name)
-    : Logger{db->getCategory(name)} {}
+    : Logger{db->getCategory(name)} { __builtin_trap() /* STUB: not implemented */; }
 } // namespace folly

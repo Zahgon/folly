@@ -31,14 +31,9 @@ namespace async {
  * context.
  */
 template <typename T>
-Async<T> taskWait(folly::coro::Task<T>&& task) {
-  return folly::coro::blockingWait(std::move(task));
-}
+Async<T> taskWait(folly::coro::Task<T>&& task) { __builtin_trap() /* STUB: not implemented */; }
 
-inline Async<void> taskWait(folly::coro::Task<void>&& task) {
-  folly::coro::blockingWait(std::move(task));
-  return {};
-}
+inline Async<void> taskWait(folly::coro::Task<void>&& task) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace async
 } // namespace fibers

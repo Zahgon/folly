@@ -205,35 +205,27 @@ struct manual_safe_val_t {
 
   template <typename... Args>
   explicit manual_safe_val_t(Args&&... args)
-      : t_(static_cast<Args&&>(args)...) {}
+      : t_(static_cast<Args&&>(args)...) { __builtin_trap() /* STUB: not implemented */; }
   template <typename Fn>
-  manual_safe_val_t(std::in_place_type_t<T>, Fn fn) : t_(fn()) {}
+  manual_safe_val_t(std::in_place_type_t<T>, Fn fn) : t_(fn()) { __builtin_trap() /* STUB: not implemented */; }
 
-  T& get() & noexcept { return t_; }
-  operator T&() & noexcept { return t_; }
-  const T& get() const& noexcept { return t_; }
-  operator const T&() const& noexcept { return t_; }
-  T&& get() && noexcept { return std::move(t_); }
-  operator T&&() && noexcept { return std::move(t_); }
+  T& get() & noexcept { __builtin_trap() /* STUB: not implemented */; }
+  operator T&() & noexcept { __builtin_trap() /* STUB: not implemented */; }
+  const T& get() const& noexcept { __builtin_trap() /* STUB: not implemented */; }
+  operator const T&() const& noexcept { __builtin_trap() /* STUB: not implemented */; }
+  T&& get() && noexcept { __builtin_trap() /* STUB: not implemented */; }
+  operator T&&() && noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   T t_;
 };
 
 template <safe_alias Safety = safe_alias::maybe_value, typename T = void>
-manual_safe_ref_t<Safety, T> manual_safe_ref(T& t) {
-  return manual_safe_ref_t<Safety, T>{t};
-}
+manual_safe_ref_t<Safety, T> manual_safe_ref(T& t) { __builtin_trap() /* STUB: not implemented */; }
 template <safe_alias Safety = safe_alias::maybe_value, typename T>
-manual_safe_val_t<Safety, T> manual_safe_val(T t) {
-  return manual_safe_val_t<Safety, T>{std::move(t)};
-}
+manual_safe_val_t<Safety, T> manual_safe_val(T t) { __builtin_trap() /* STUB: not implemented */; }
 template <safe_alias Safety = safe_alias::maybe_value, typename Fn>
-auto manual_safe_with(Fn&& fn) {
-  using FnRet = decltype(static_cast<Fn&&>(fn)());
-  return manual_safe_val_t<Safety, FnRet>{
-      std::in_place_type<FnRet>, static_cast<Fn&&>(fn)};
-}
+auto manual_safe_with(Fn&& fn) { __builtin_trap() /* STUB: not implemented */; }
 
 template <safe_alias S, typename Fn>
 class manual_safe_callable_t {
@@ -244,29 +236,23 @@ class manual_safe_callable_t {
   template <safe_alias>
   using folly_private_safe_alias_t = safe_alias_constant<S>;
 
-  explicit manual_safe_callable_t(Fn fn) : fn_(std::move(fn)) {}
+  explicit manual_safe_callable_t(Fn fn) : fn_(std::move(fn)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename... Args>
   auto operator()(Args&&... args) &
       // Same as FOLLY_DETAIL_FORWARD_BODY, but we don't yet depend on Utility.h
       noexcept(noexcept(fn_(static_cast<Args&&>(args)...)))
-          -> decltype(fn_(static_cast<Args&&>(args)...)) {
-    return fn_(static_cast<Args&&>(args)...);
-  }
+          -> decltype(fn_(static_cast<Args&&>(args)...)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename... Args>
   auto operator()(Args&&... args) const& noexcept(
       noexcept(std::as_const(fn_)(static_cast<Args&&>(args)...)))
-      -> decltype(std::as_const(fn_)(static_cast<Args&&>(args)...)) {
-    return std::as_const(fn_)(static_cast<Args&&>(args)...);
-  }
+      -> decltype(std::as_const(fn_)(static_cast<Args&&>(args)...)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename... Args>
   auto operator()(Args&&... args) && noexcept(
       noexcept(std::move(fn_)(static_cast<Args&&>(args)...)))
-      -> decltype(std::move(fn_)(static_cast<Args&&>(args)...)) {
-    return std::move(fn_)(static_cast<Args&&>(args)...);
-  }
+      -> decltype(std::move(fn_)(static_cast<Args&&>(args)...)) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // Whenever possible, prefer `safe_closure`, since it automatically measures
@@ -278,8 +264,6 @@ template <
     safe_alias Safety = safe_alias::maybe_value,
     typename Fn,
     typename UncvrefFn = remove_cvref_t<Fn>>
-manual_safe_callable_t<Safety, UncvrefFn> manual_safe_callable(Fn&& fn) {
-  return manual_safe_callable_t<Safety, UncvrefFn>{static_cast<Fn&&>(fn)};
-}
+manual_safe_callable_t<Safety, UncvrefFn> manual_safe_callable(Fn&& fn) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

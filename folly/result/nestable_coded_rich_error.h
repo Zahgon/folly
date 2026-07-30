@@ -43,22 +43,11 @@ class nestable_coded_rich_error_crtp : public coded_rich_error<Codes...> {
   explicit constexpr nestable_coded_rich_error_crtp(
       Codes... codes, rich_exception_ptr next, rich_msg msg)
       : coded_rich_error<Codes...>{codes..., std::move(msg)},
-        next_{std::move(next)} {}
+        next_{std::move(next)} { }
 
-  const rich_exception_ptr* next_error_for_epitaph() const noexcept override {
-    return (next_ != rich_exception_ptr{}) ? &next_ : nullptr;
-  }
+  const rich_exception_ptr* next_error_for_epitaph() const noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  constexpr void retrieve_code(rich_error_code_query& q) const override {
-    coded_rich_error<Codes...>::retrieve_code(q);
-    if constexpr (InheritCodes) {
-      if (!q.has_value()) {
-        if (auto ex = folly::get_exception<folly::rich_error_base>(next_)) {
-          ex->retrieve_code(q);
-        }
-      }
-    }
-  }
+  constexpr void retrieve_code(rich_error_code_query& q) const override { }
 
   using folly_get_exception_hint_types = rich_error_hints<Derived>;
 };

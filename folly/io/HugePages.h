@@ -32,24 +32,18 @@
 namespace folly {
 
 struct HugePageSize : private boost::totally_ordered<HugePageSize> {
-  explicit HugePageSize(size_t s) : size(s) {}
+  explicit HugePageSize(size_t s) : size(s) { __builtin_trap() /* STUB: not implemented */; }
 
-  fs::path filePath(const fs::path& relpath) const {
-    return mountPoint / relpath;
-  }
+  fs::path filePath(const fs::path& relpath) const { __builtin_trap() /* STUB: not implemented */; }
 
   size_t size = 0;
   fs::path mountPoint;
   dev_t device = 0;
 };
 
-inline bool operator<(const HugePageSize& a, const HugePageSize& b) {
-  return a.size < b.size;
-}
+inline bool operator<(const HugePageSize& a, const HugePageSize& b) { __builtin_trap() /* STUB: not implemented */; }
 
-inline bool operator==(const HugePageSize& a, const HugePageSize& b) {
-  return a.size == b.size;
-}
+inline bool operator==(const HugePageSize& a, const HugePageSize& b) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Vector of (huge_page_size, mount_point), sorted by huge_page_size.

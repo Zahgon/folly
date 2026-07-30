@@ -34,9 +34,9 @@ class AsyncGeneratorWrapper {
  public:
   AsyncGeneratorWrapper() = default;
   explicit AsyncGeneratorWrapper(coro::AsyncGenerator<T>&& gen)
-      : gen_(std::move(gen)) {}
+      : gen_(std::move(gen)) { __builtin_trap() /* STUB: not implemented */; }
 
-  coro::Task<NextResult<T>> getNext() { co_return co_await gen_.next(); }
+  coro::Task<NextResult<T>> getNext() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   coro::AsyncGenerator<T> gen_;

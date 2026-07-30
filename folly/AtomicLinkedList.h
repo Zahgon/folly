@@ -34,33 +34,22 @@ namespace folly {
 template <class T>
 class AtomicLinkedList {
  public:
-  AtomicLinkedList() {}
+  AtomicLinkedList() { __builtin_trap() /* STUB: not implemented */; }
   AtomicLinkedList(const AtomicLinkedList&) = delete;
   AtomicLinkedList& operator=(const AtomicLinkedList&) = delete;
   AtomicLinkedList(AtomicLinkedList&& other) noexcept = default;
-  AtomicLinkedList& operator=(AtomicLinkedList&& other) noexcept {
-    list_.reverseSweepAndAssign(std::move(other.list_), [](Wrapper* node) {
-      delete node;
-    });
-    return *this;
-  }
+  AtomicLinkedList& operator=(AtomicLinkedList&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  ~AtomicLinkedList() {
-    sweep([](T&&) {});
-  }
+  ~AtomicLinkedList() { __builtin_trap() /* STUB: not implemented */; }
 
-  bool empty() const { return list_.empty(); }
+  bool empty() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Atomically insert t at the head of the list.
    * @return True if the inserted element is the only one in the list
    *         after the call.
    */
-  bool insertHead(T t) {
-    auto wrapper = std::make_unique<Wrapper>(std::move(t));
-
-    return list_.insertHead(wrapper.release());
-  }
+  bool insertHead(T t) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Repeatedly pops element from head,
@@ -68,13 +57,7 @@ class AtomicLinkedList {
    * Stops when the list is empty.
    */
   template <typename F>
-  void sweep(F&& func) {
-    list_.sweep([&](Wrapper* wrapperPtr) mutable {
-      std::unique_ptr<Wrapper> wrapper(wrapperPtr);
-
-      func(std::move(wrapper->data));
-    });
-  }
+  void sweep(F&& func) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Sweeps the list a single time, as a single point in time swap with the
@@ -86,12 +69,7 @@ class AtomicLinkedList {
    * Returns false if the list is empty.
    */
   template <typename F>
-  bool sweepOnce(F&& func) {
-    return list_.sweepOnce([&](Wrapper* wrappedPtr) {
-      std::unique_ptr<Wrapper> wrapper(wrappedPtr);
-      func(std::move(wrapper->data));
-    });
-  }
+  bool sweepOnce(F&& func) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Similar to sweep() but calls func() on elements in LIFO order.
@@ -107,17 +85,11 @@ class AtomicLinkedList {
    * the stack will produce the original insertion order 1-2-3.
    */
   template <typename F>
-  void reverseSweep(F&& func) {
-    list_.reverseSweep([&](Wrapper* wrapperPtr) mutable {
-      std::unique_ptr<Wrapper> wrapper(wrapperPtr);
-
-      func(std::move(wrapper->data));
-    });
-  }
+  void reverseSweep(F&& func) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   struct Wrapper {
-    explicit Wrapper(T&& t) : data(std::move(t)) {}
+    explicit Wrapper(T&& t) : data(std::move(t)) { __builtin_trap() /* STUB: not implemented */; }
 
     AtomicIntrusiveLinkedListHook<Wrapper> hook;
     T data;

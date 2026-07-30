@@ -45,127 +45,43 @@ extern Indestructible<rcu_domain> atomicReadMostlyDomain;
 template <typename T>
 class AtomicReadMostlyMainPtr {
  public:
-  AtomicReadMostlyMainPtr() : curMainPtrIndex_(0) {}
+  AtomicReadMostlyMainPtr() : curMainPtrIndex_(0) { __builtin_trap() /* STUB: not implemented */; }
 
   explicit AtomicReadMostlyMainPtr(std::shared_ptr<T> ptr)
-      : curMainPtrIndex_(0) {
-    mainPtrs_[0] = ReadMostlyMainPtr<T>{std::move(ptr)};
-  }
+      : curMainPtrIndex_(0) { __builtin_trap() /* STUB: not implemented */; }
 
-  void operator=(std::shared_ptr<T> desired) { store(std::move(desired)); }
+  void operator=(std::shared_ptr<T> desired) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool is_lock_free() const { return false; }
+  bool is_lock_free() const { __builtin_trap() /* STUB: not implemented */; }
 
   ReadMostlySharedPtr<T> load(
-      std::memory_order order = std::memory_order_seq_cst) const {
-    detail::atomicReadMostlyDomain->lock();
-    // Synchronization point with the store in storeLocked().
-    auto index = curMainPtrIndex_.load(order);
-    auto result = mainPtrs_[index].getShared();
-    detail::atomicReadMostlyDomain->unlock();
-    return result;
-  }
+      std::memory_order order = std::memory_order_seq_cst) const { __builtin_trap() /* STUB: not implemented */; }
 
   void store(
       std::shared_ptr<T> ptr,
-      std::memory_order order = std::memory_order_seq_cst) {
-    std::shared_ptr<T> old;
-    {
-      std::lock_guard lg(*detail::atomicReadMostlyMu);
-      old = exchangeLocked(std::move(ptr), order);
-    }
-    // If ~T() runs (triggered by the shared_ptr refcount decrement), it's here,
-    // after dropping the lock. This avoids a possible (albeit esoteric)
-    // deadlock if ~T() modifies the AtomicReadMostlyMainPtr that used to point
-    // to it.
-  }
+      std::memory_order order = std::memory_order_seq_cst) { __builtin_trap() /* STUB: not implemented */; }
 
   std::shared_ptr<T> exchange(
       std::shared_ptr<T> ptr,
-      std::memory_order order = std::memory_order_seq_cst) {
-    std::lock_guard lg(*detail::atomicReadMostlyMu);
-    return exchangeLocked(std::move(ptr), order);
-  }
+      std::memory_order order = std::memory_order_seq_cst) { __builtin_trap() /* STUB: not implemented */; }
 
   bool compare_exchange_weak(
       std::shared_ptr<T>& expected,
       const std::shared_ptr<T>& desired,
       std::memory_order successOrder = std::memory_order_seq_cst,
-      std::memory_order failureOrder = std::memory_order_seq_cst) {
-    return compare_exchange_strong(
-        expected, desired, successOrder, failureOrder);
-  }
+      std::memory_order failureOrder = std::memory_order_seq_cst) { __builtin_trap() /* STUB: not implemented */; }
 
   bool compare_exchange_strong(
       std::shared_ptr<T>& expected,
       const std::shared_ptr<T>& desired,
       std::memory_order successOrder = std::memory_order_seq_cst,
-      std::memory_order failureOrder = std::memory_order_seq_cst) {
-    // See the note at the end of store; we need to defer any destruction we
-    // might trigger until after the lock is released.
-    // This is not actually needed down the success path (the reference passed
-    // in as expected is another pointer to the same object, so we won't
-    // decrement the refcount to 0), but "never decrement a refcount while
-    // holding a lock" is an easier rule to keep in our heads, and costs us
-    // nothing.
-    std::shared_ptr<T> prev;
-    std::shared_ptr<T> expectedDup;
-    {
-      std::lock_guard lg(*detail::atomicReadMostlyMu);
-      auto index = curMainPtrIndex_.load(failureOrder);
-      ReadMostlyMainPtr<T>& oldMain = mainPtrs_[index];
-      if (oldMain.get() != expected.get()) {
-        expectedDup = std::move(expected);
-        expected = oldMain.getStdShared();
-        return false;
-      }
-      prev = exchangeLocked(desired, successOrder);
-    }
-    return true;
-  }
+      std::memory_order failureOrder = std::memory_order_seq_cst) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   // Must hold the global mutex.
   std::shared_ptr<T> exchangeLocked(
       std::shared_ptr<T> ptr,
-      std::memory_order order = std::memory_order_seq_cst) {
-    // This is where the tricky bits happen; all modifications of the mainPtrs_
-    // and index happen here. We maintain the invariant that, on entry to this
-    // method, all read-side critical sections in progress are using the version
-    // indicated by curMainPtrIndex_, and the other version is nulled out.
-    // (Readers can still hold a ReadMostlySharedPtr to the thing the old
-    // version used to point to; they just can't access the old version to get
-    // that handle any more).
-    auto index = curMainPtrIndex_.load(std::memory_order_relaxed);
-    ReadMostlyMainPtr<T>& oldMain = mainPtrs_[index];
-    ReadMostlyMainPtr<T>& newMain = mainPtrs_[1 - index];
-    DCHECK(newMain.get() == nullptr)
-        << "Invariant should ensure that at most one version is non-null";
-    newMain.reset(std::move(ptr));
-    // If order is acq_rel, it should degrade to just release, and if acquire to
-    // relaxed, since this is a store rather than an RMW. (Of course, this is
-    // such a slow method that we don't really care, but precision is its own
-    // reward. If TSAN one day understands asymmetric barriers, this will also
-    // improve its error detection here). We get our "acquire-y-ness" from the
-    // mutex.
-    auto realOrder =
-        (order == std::memory_order_acq_rel ? std::memory_order_release
-             : order == std::memory_order_acquire
-             ? std::memory_order_relaxed
-             : order);
-    // After this, read-side critical sections can access both versions, but
-    // new ones will use newMain.
-    // This is also synchronization point with loads.
-    curMainPtrIndex_.store(1 - index, realOrder);
-    // Wait for all read-side critical sections using oldMain to finish.
-    detail::atomicReadMostlyDomain->synchronize();
-    // We've reestablished the first half of the invariant (all readers are
-    // using newMain), now let's establish the other one (that the other pointer
-    // is null).
-    auto result = oldMain.getStdShared();
-    oldMain.reset();
-    return result;
-  }
+      std::memory_order order = std::memory_order_seq_cst) { __builtin_trap() /* STUB: not implemented */; }
 
   // The right way to think of this implementation is as an
   // std::atomic<ReadMostlyMainPtr<T>*>, protected by RCU. There's only two

@@ -106,25 +106,15 @@ class MicroLockCore {
   /**
    * Decodes the value stored in the unused bits of the lock.
    */
-  static constexpr uint8_t decodeDataFromByte(uint8_t lockByte) noexcept {
-    return static_cast<uint8_t>(lockByte >> kNumLockBits);
-  }
+  static constexpr uint8_t decodeDataFromByte(uint8_t lockByte) noexcept { return {}; }
   /**
    * Encodes the value for the unused bits of the lock.
    */
-  static constexpr uint8_t encodeDataToByte(uint8_t data) noexcept {
-    return static_cast<uint8_t>(data << kNumLockBits);
-  }
+  static constexpr uint8_t encodeDataToByte(uint8_t data) noexcept { return {}; }
 
-  static constexpr uint8_t decodeDataFromWord(uint8_t word) noexcept {
-    return static_cast<uint8_t>(word >> kNumLockBits);
-  }
+  static constexpr uint8_t decodeDataFromWord(uint8_t word) noexcept { return {}; }
   static constexpr uint8_t encodeDataToWord(
-      uint8_t word, uint8_t value) noexcept {
-    const uint8_t preservedBits = word & ~(kDataBits);
-    const uint8_t newBits = encodeDataToByte(value);
-    return preservedBits | newBits;
-  }
+      uint8_t word, uint8_t value) noexcept { return {}; }
 
   template <typename Func>
   void unlockAndStoreWithModifier(Func modifier) noexcept;
@@ -134,9 +124,7 @@ class MicroLockCore {
    * Loads the data stored in the unused bits of the lock atomically.
    */
   uint8_t load(
-      std::memory_order order = std::memory_order_seq_cst) const noexcept {
-    return decodeDataFromWord(atomic_ref(lock_).load(order));
-  }
+      std::memory_order order = std::memory_order_seq_cst) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Stores the data in the unused bits of the lock atomically. Since 2 bits are
@@ -156,52 +144,19 @@ class MicroLockCore {
   void unlock() noexcept;
 };
 
-inline unsigned MicroLockCore::heldBit() const noexcept {
-  return 1U << 0;
-}
+inline unsigned MicroLockCore::heldBit() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline unsigned MicroLockCore::waitBit() const noexcept {
-  return 1U << 1;
-}
+inline unsigned MicroLockCore::waitBit() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 inline void MicroLockCore::store(
-    uint8_t value, std::memory_order order) noexcept {
-  auto oldWord = atomic_ref(lock_).load(std::memory_order_relaxed);
-  while (true) {
-    auto newWord = encodeDataToWord(oldWord, value);
-    if (atomic_ref(lock_).compare_exchange_weak(
-            oldWord, newWord, order, std::memory_order_relaxed)) {
-      break;
-    }
-  }
-}
+    uint8_t value, std::memory_order order) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Func>
-void MicroLockCore::unlockAndStoreWithModifier(Func modifier) noexcept {
-  uint8_t oldWord;
-  uint8_t newWord;
+void MicroLockCore::unlockAndStoreWithModifier(Func modifier) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  oldWord = atomic_ref(lock_).load(std::memory_order_relaxed);
-  do {
-    assert(oldWord & heldBit());
-    newWord = modifier(oldWord) & ~(heldBit() | waitBit());
-  } while (!atomic_ref(lock_).compare_exchange_weak(
-      oldWord, newWord, std::memory_order_release, std::memory_order_relaxed));
+inline void MicroLockCore::unlockAndStore(uint8_t value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  if (oldWord & waitBit()) {
-    atomic_notify_one(&atomic_ref(lock_).atomic());
-  }
-}
-
-inline void MicroLockCore::unlockAndStore(uint8_t value) noexcept {
-  unlockAndStoreWithModifier([value](uint8_t oldWord) {
-    return encodeDataToWord(oldWord, value);
-  });
-}
-
-inline void MicroLockCore::unlock() noexcept {
-  unlockAndStoreWithModifier(identity);
-}
+inline void MicroLockCore::unlock() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <unsigned MaxSpins = 1000, unsigned MaxYields = 0>
 class MicroLockBase : public MicroLockCore {
@@ -213,7 +168,7 @@ class MicroLockBase : public MicroLockCore {
    * operation.
    */
   uint8_t lockAndLoad() noexcept;
-  void lock() noexcept { lockAndLoad(); }
+  void lock() noexcept { __builtin_trap() /* STUB: not implemented */; }
   bool try_lock() noexcept;
 
   /**
@@ -222,27 +177,19 @@ class MicroLockBase : public MicroLockCore {
    */
   struct LockGuardWithData {
     explicit LockGuardWithData(MicroLockBase<MaxSpins, MaxYields>& lock)
-        : lock_(lock) {
-      loadedValue_ = lock_.lockAndLoad();
-    }
+        : lock_(lock) { __builtin_trap() /* STUB: not implemented */; }
 
-    ~LockGuardWithData() noexcept {
-      if (storedValue_) {
-        lock_.unlockAndStore(*storedValue_);
-      } else {
-        lock_.unlock();
-      }
-    }
+    ~LockGuardWithData() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * The stored data bits at the time of locking.
      */
-    uint8_t loadedValue() const noexcept { return loadedValue_; }
+    uint8_t loadedValue() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * The value that will be stored back into data bits when it is unlocked.
      */
-    void storeValue(uint8_t value) noexcept { storedValue_ = value; }
+    void storeValue(uint8_t value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     MicroLockBase<MaxSpins, MaxYields>& lock_;
@@ -252,53 +199,10 @@ class MicroLockBase : public MicroLockCore {
 };
 
 template <unsigned MaxSpins, unsigned MaxYields>
-bool MicroLockBase<MaxSpins, MaxYields>::try_lock() noexcept {
-  // N.B. You might think that try_lock is just the fast path of lock,
-  // but you'd be wrong.  Keep in mind that other parts of our host
-  // word might be changing while we take the lock!  We're not allowed
-  // to fail spuriously if the lock is in fact not held, even if other
-  // people are concurrently modifying other parts of the word.
-  //
-  // We need to loop until we either see firm evidence that somebody
-  // else has the lock (by looking at heldBit) or see our CAS succeed.
-  // A failed CAS by itself does not indicate lock-acquire failure.
-
-  uint8_t oldWord = atomic_ref(lock_).load(std::memory_order_relaxed);
-  do {
-    if (oldWord & heldBit()) {
-      return false;
-    }
-  } while (!atomic_ref(lock_).compare_exchange_weak(
-      oldWord,
-      oldWord | heldBit(),
-      std::memory_order_acquire,
-      std::memory_order_relaxed));
-
-  return true;
-}
+bool MicroLockBase<MaxSpins, MaxYields>::try_lock() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <unsigned MaxSpins, unsigned MaxYields>
-uint8_t MicroLockBase<MaxSpins, MaxYields>::lockAndLoad() noexcept {
-  static_assert(MaxSpins + MaxYields < (unsigned)-1, "overflow");
-
-  uint8_t oldWord;
-  oldWord = atomic_ref(lock_).load(std::memory_order_relaxed);
-  if ((oldWord & heldBit()) == 0 &&
-      atomic_ref(lock_).compare_exchange_weak(
-          oldWord,
-          to_narrow(oldWord | heldBit()),
-          std::memory_order_acquire,
-          std::memory_order_relaxed)) {
-    // Fast uncontended case: memory_order_acquire above is our barrier
-    return decodeDataFromWord(to_narrow(oldWord | heldBit()));
-  } else {
-    // lockSlowPath doesn't call waitBit(); it just shifts the input bit.  Make
-    // sure its shifting produces the same result a call to waitBit would.
-    assert(heldBit() << 1 == waitBit());
-    // lockSlowPath emits its own memory barrier
-    return lockSlowPath(oldWord, MaxSpins, MaxYields);
-  }
-}
+uint8_t MicroLockBase<MaxSpins, MaxYields>::lockAndLoad() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 using MicroLock = MicroLockBase<>;
 } // namespace folly

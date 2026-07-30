@@ -40,42 +40,20 @@ void bridgeCoroTask(
     folly::coro::Task<T>&& coroFrom,
     folly::Function<void(folly::Try<T>&&, PyObject*)> callback,
     PyObject* userData,
-    folly::CancellationToken&& cancellationToken) {
-  // We are handing over a pointer to a python object to c++ and need
-  // to make sure it isn't removed by python in that time.
-  Py_IncRef(userData);
-  auto guard = folly::makeGuard([=] { Py_DecRef(userData); });
-  co_withExecutor(executor, std::move(coroFrom))
-      .start(
-          [callback = std::move(callback), userData, guard = std::move(guard)](
-              folly::Try<T>&& result) mutable {
-            callback(std::move(result), userData);
-          },
-          std::move(cancellationToken));
-}
+    folly::CancellationToken&& cancellationToken) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
 void bridgeCoroTask(
     folly::Executor* executor,
     folly::coro::Task<T>&& coroFrom,
     folly::Function<void(folly::Try<T>&&, PyObject*)> callback,
-    PyObject* userData) {
-  bridgeCoroTask(
-      executor,
-      std::move(coroFrom),
-      std::move(callback),
-      userData,
-      folly::CancellationToken());
-}
+    PyObject* userData) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
 void bridgeCoroTask(
     folly::coro::Task<T>&& coroFrom,
     folly::Function<void(folly::Try<T>&&, PyObject*)> callback,
-    PyObject* userData) {
-  bridgeCoroTask(
-      getExecutor(), std::move(coroFrom), std::move(callback), userData);
-}
+    PyObject* userData) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace python
 } // namespace folly

@@ -20,10 +20,7 @@ namespace folly {
 namespace ssl {
 
 std::ostream& operator<<(
-    std::ostream& os, const ssl::PasswordCollector& collector) {
-  os << collector.describe();
-  return os;
-}
+    std::ostream& os, const ssl::PasswordCollector& collector) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace ssl
 } // namespace folly

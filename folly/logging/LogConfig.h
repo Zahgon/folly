@@ -40,12 +40,10 @@ class LogConfig {
   explicit LogConfig(
       HandlerConfigMap handlerConfigs, CategoryConfigMap catConfigs)
       : handlerConfigs_{std::move(handlerConfigs)},
-        categoryConfigs_{std::move(catConfigs)} {}
+        categoryConfigs_{std::move(catConfigs)} { __builtin_trap() /* STUB: not implemented */; }
 
-  const CategoryConfigMap& getCategoryConfigs() const {
-    return categoryConfigs_;
-  }
-  const HandlerConfigMap& getHandlerConfigs() const { return handlerConfigs_; }
+  const CategoryConfigMap& getCategoryConfigs() const { __builtin_trap() /* STUB: not implemented */; }
+  const HandlerConfigMap& getHandlerConfigs() const { __builtin_trap() /* STUB: not implemented */; }
 
   bool operator==(const LogConfig& other) const;
   bool operator!=(const LogConfig& other) const;

@@ -74,9 +74,7 @@ FOLLY_GCC_DISABLE_WARNING("-Wunused-function")
 FOLLY_POP_WARNING
 
 [[maybe_unused]] FOLLY_ERASE int rust_demangle_callback_fallback(
-    const char*, int, demangle_callbackref, void*) {
-  return 0;
-}
+    const char*, int, demangle_callbackref, void*) { __builtin_trap() /* STUB: not implemented */; }
 
 FOLLY_CREATE_QUAL_INVOKER(
     invoke_rust_demangle_primary, ::rust_demangle_callback);
@@ -89,9 +87,7 @@ using invoke_rust_demangle_fn = folly::invoke_first_match<
 constexpr invoke_rust_demangle_fn invoke_rust_demangle;
 
 int call_rust_demangle_callback(
-    const char* mangled, int options, demangle_callbackref cb, void* opaque) {
-  return invoke_rust_demangle(mangled, options, cb, opaque);
-}
+    const char* mangled, int options, demangle_callbackref cb, void* opaque) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
@@ -127,77 +123,14 @@ static constexpr auto liberty_demangle_options = 0;
 
 namespace folly {
 
-bool demangle_build_has_cxxabi() noexcept {
-  return to_bool(cxxabi_demangle);
-}
-bool demangle_build_has_liberty() noexcept {
-  bool vals[] = {
-      to_bool(liberty_cplus_demangle),
-      to_bool(liberty_rust_demangle),
-  };
-  return std::all_of(std::begin(vals), std::end(vals), folly::identity);
-}
+bool demangle_build_has_cxxabi() noexcept { __builtin_trap() /* STUB: not implemented */; }
+bool demangle_build_has_liberty() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 namespace {
-void demangleStringCallback(const char* str, size_t size, void* p) {
-  fbstring* demangle = static_cast<fbstring*>(p);
-
-  demangle->append(str, size);
-}
+void demangleStringCallback(const char* str, size_t size, void* p) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace
 
-fbstring demangle(const char* name) {
-  if (!name) {
-    return fbstring();
-  }
-
-  if (demangle_max_symbol_size) {
-    // GCC's __cxa_demangle() uses on-stack data structures for the
-    // parser state which are linear in the number of components of the
-    // symbol. For extremely long symbols, this can cause a stack
-    // overflow. We set an arbitrary symbol length limit above which we
-    // just return the mangled name.
-    size_t mangledLen = strlen(name);
-    if (mangledLen > demangle_max_symbol_size) {
-      return fbstring(name, mangledLen);
-    }
-  }
-
-  if (folly::demangle_build_has_liberty()) {
-    liberty_demangle_t* funcs[] = {
-        liberty_rust_demangle,
-        liberty_cplus_demangle,
-    };
-
-    for (auto func : funcs) {
-      fbstring demangled;
-
-      // Unlike most library functions, this returns 1 on success and 0 on
-      // failure
-      int success = func(
-          name, liberty_demangle_options, demangleStringCallback, &demangled);
-      if (success && !demangled.empty()) {
-        return demangled;
-      }
-    }
-  }
-
-  if (cxxabi_demangle) {
-    int status;
-    size_t len = 0;
-    // malloc() memory for the demangled type name
-    char* demangled = cxxabi_demangle(name, nullptr, &len, &status);
-    if (status != 0) {
-      return name;
-    }
-    // len is the length of the buffer (including NUL terminator and maybe
-    // other junk)
-    return fbstring(
-        demangled, strlen(demangled), len, AcquireMallocatedString());
-  } else {
-    return fbstring(name);
-  }
-}
+fbstring demangle(const char* name) { __builtin_trap() /* STUB: not implemented */; }
 
 namespace {
 
@@ -207,57 +140,10 @@ struct DemangleBuf {
   size_t total;
 };
 
-void demangleBufCallback(const char* str, size_t size, void* p) {
-  DemangleBuf* buf = static_cast<DemangleBuf*>(p);
-  size_t n = std::min(buf->remaining, size);
-  memcpy(buf->dest, str, n);
-  buf->dest += n;
-  buf->remaining -= n;
-  buf->total += size;
-}
+void demangleBufCallback(const char* str, size_t size, void* p) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
-size_t demangle(const char* name, char* out, size_t outSize) {
-  if (demangle_max_symbol_size) {
-    size_t mangledLen = strlen(name);
-    if (mangledLen > demangle_max_symbol_size) {
-      if (outSize) {
-        size_t n = std::min(mangledLen, outSize - 1);
-        memcpy(out, name, n);
-        out[n] = '\0';
-      }
-      return mangledLen;
-    }
-  }
-
-  if (folly::demangle_build_has_liberty()) {
-    liberty_demangle_t* funcs[] = {
-        liberty_rust_demangle,
-        liberty_cplus_demangle,
-    };
-
-    for (auto func : funcs) {
-      DemangleBuf dbuf;
-      dbuf.dest = out;
-      dbuf.remaining = outSize ? outSize - 1 : 0; // leave room for null term
-      dbuf.total = 0;
-
-      // Unlike most library functions, this returns 1 on success and 0 on
-      // failure
-      int success =
-          func(name, liberty_demangle_options, demangleBufCallback, &dbuf);
-      if (success) {
-        if (outSize != 0) {
-          *dbuf.dest = '\0';
-        }
-        return dbuf.total;
-      }
-    }
-  }
-
-  // fallback - just return original
-  return folly::strlcpy(out, name, outSize);
-}
+size_t demangle(const char* name, char* out, size_t outSize) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

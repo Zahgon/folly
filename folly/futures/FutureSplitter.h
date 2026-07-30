@@ -53,42 +53,23 @@ class FutureSplitter {
    */
   explicit FutureSplitter(Future<T>&& future)
       : promise_(std::make_shared<SharedPromise<T>>()),
-        e_(getExecutorFrom(future)) {
-    std::move(future).thenTry([promise = promise_](Try<T>&& theTry) {
-      promise->setTry(std::move(theTry));
-    });
-  }
+        e_(getExecutorFrom(future)) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * This can be called an unlimited number of times per FutureSplitter.
    */
-  Future<T> getFuture() {
-    if (promise_ == nullptr) {
-      throw_exception<FutureSplitterInvalid>();
-    }
-    return promise_->getSemiFuture().via(e_);
-  }
+  Future<T> getFuture() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * This can be called an unlimited number of times per FutureSplitter.
    */
-  SemiFuture<T> getSemiFuture() {
-    if (promise_ == nullptr) {
-      throw_exception<FutureSplitterInvalid>();
-    }
-    return promise_->getSemiFuture();
-  }
+  SemiFuture<T> getSemiFuture() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   std::shared_ptr<SharedPromise<T>> promise_;
   Executor::KeepAlive<> e_;
 
-  static Executor* getExecutorFrom(Future<T>& f) {
-    // If the passed future had a null executor, use an inline executor
-    // to ensure that .via is safe
-    auto* e = f.getExecutor();
-    return e ? e : &InlineExecutor::instance();
-  }
+  static Executor* getExecutorFrom(Future<T>& f) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -96,7 +77,5 @@ class FutureSplitter {
  * improve readability.
  */
 template <class T>
-FutureSplitter<T> splitFuture(Future<T>&& future) {
-  return FutureSplitter<T>{std::move(future)};
-}
+FutureSplitter<T> splitFuture(Future<T>&& future) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace folly

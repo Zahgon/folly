@@ -38,33 +38,21 @@ namespace folly {
  * use cases within folly are in constexpr context.
  */
 
-constexpr float nextafter(float x, float y) {
-  return __builtin_nextafterf(x, y);
-}
+constexpr float nextafter(float x, float y) { return {}; }
 
-constexpr double nextafter(double x, double y) {
-  return __builtin_nextafter(x, y);
-}
+constexpr double nextafter(double x, double y) { return {}; }
 
-constexpr long double nextafter(long double x, long double y) {
-  return __builtin_nextafterl(x, y);
-}
+constexpr long double nextafter(long double x, long double y) { return {}; }
 
 /**
  * On uclibc, std::remainder isn't implemented.
  * Implement it using builtin versions
  */
-constexpr float remainder(float x, float y) {
-  return __builtin_remainderf(x, y);
-}
+constexpr float remainder(float x, float y) { return {}; }
 
-constexpr double remainder(double x, double y) {
-  return __builtin_remainder(x, y);
-}
+constexpr double remainder(double x, double y) { return {}; }
 
-constexpr long double remainder(long double x, long double y) {
-  return __builtin_remainderl(x, y);
-}
+constexpr long double remainder(long double x, long double y) { return {}; }
 
 #endif // !__UCLIBC__
 } // namespace folly

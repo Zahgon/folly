@@ -25,73 +25,21 @@ namespace fibers {
 inline ExecutorLoopController::ExecutorLoopController(folly::Executor* executor)
     : executor_(executor),
       timeoutManager_(executor_),
-      timer_(HHWheelTimer::newTimer(&timeoutManager_)) {}
+      timer_(HHWheelTimer::newTimer(&timeoutManager_)) { __builtin_trap() /* STUB: not implemented */; }
 
-inline ExecutorLoopController::~ExecutorLoopController() {}
+inline ExecutorLoopController::~ExecutorLoopController() { __builtin_trap() /* STUB: not implemented */; }
 
-inline void ExecutorLoopController::setFiberManager(fibers::FiberManager* fm) {
-  fm_ = fm;
-}
+inline void ExecutorLoopController::setFiberManager(fibers::FiberManager* fm) { __builtin_trap() /* STUB: not implemented */; }
 
-inline void ExecutorLoopController::schedule() {
-  // add() is thread-safe, so this isn't properly optimized for addTask()
-  if (!executorKeepAlive_) {
-    executorKeepAlive_ = getKeepAliveToken(executor_);
-  }
-  auto guard = localCallbackControlBlock_->trySchedule();
-  if (!guard) {
-    return;
-  }
-  executor_->add([this, guard = std::move(guard)]() {
-    if (guard->isCancelled()) {
-      return;
-    }
-    runLoop();
-  });
-}
+inline void ExecutorLoopController::schedule() { __builtin_trap() /* STUB: not implemented */; }
 
-inline void ExecutorLoopController::runLoop() {
-  auto oldLoopThread = loopThread_.exchange(std::this_thread::get_id());
-  DCHECK(oldLoopThread == std::thread::id{});
-  SCOPE_EXIT {
-    loopThread_ = std::thread::id{};
-  };
+inline void ExecutorLoopController::runLoop() { __builtin_trap() /* STUB: not implemented */; }
 
-  if (!executorKeepAlive_) {
-    if (!fm_->hasTasks()) {
-      return;
-    }
-    executorKeepAlive_ = getKeepAliveToken(executor_);
-  }
-  fm_->loopUntilNoReadyImpl();
-  if (!fm_->hasTasks()) {
-    executorKeepAlive_.reset();
-  }
-}
+inline void ExecutorLoopController::runEagerFiber(Fiber* fiber) { __builtin_trap() /* STUB: not implemented */; }
 
-inline void ExecutorLoopController::runEagerFiber(Fiber* fiber) {
-  DCHECK(loopThread_ == std::this_thread::get_id());
-  if (!executorKeepAlive_) {
-    executorKeepAlive_ = getKeepAliveToken(executor_);
-  }
-  fm_->runEagerFiberImpl(fiber);
-  if (!fm_->hasTasks()) {
-    executorKeepAlive_.reset();
-  }
-}
+inline void ExecutorLoopController::scheduleThreadSafe() { __builtin_trap() /* STUB: not implemented */; }
 
-inline void ExecutorLoopController::scheduleThreadSafe() {
-  executor_->add(
-      [this, executorKeepAlive = getKeepAliveToken(executor_)]() mutable {
-        if (fm_->shouldRunLoopRemote()) {
-          return runLoop();
-        }
-      });
-}
-
-inline HHWheelTimer* ExecutorLoopController::timer() {
-  return timer_.get();
-}
+inline HHWheelTimer* ExecutorLoopController::timer() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace fibers
 } // namespace folly

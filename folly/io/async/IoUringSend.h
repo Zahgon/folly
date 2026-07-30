@@ -71,7 +71,7 @@ class IoUringSendHandle : public DelayedDestruction {
   void failWrite(const AsyncSocketException& ex);
   void failAllWrites(const AsyncSocketException& ex);
 
-  bool empty() { return requestHead_ == nullptr; }
+  bool empty() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   explicit IoUringSendHandle(

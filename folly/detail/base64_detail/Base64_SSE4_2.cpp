@@ -24,18 +24,12 @@
 
 namespace folly::detail::base64_detail {
 
-char* base64Encode_SSE4_2(const char* f, const char* l, char* o) noexcept {
-  return base64SimdEncode<Base64_SSE4_2_Platform>(f, l, o);
-}
+char* base64Encode_SSE4_2(const char* f, const char* l, char* o) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-char* base64URLEncode_SSE4_2(const char* f, const char* l, char* o) noexcept {
-  return base64URLSimdEncode<Base64_SSE4_2_Platform>(f, l, o);
-}
+char* base64URLEncode_SSE4_2(const char* f, const char* l, char* o) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 Base64DecodeResult base64Decode_SSE4_2(
-    const char* f, const char* l, char* o) noexcept {
-  return base64SimdDecode<Base64_SSE4_2_Platform>(f, l, o);
-}
+    const char* f, const char* l, char* o) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly::detail::base64_detail
 

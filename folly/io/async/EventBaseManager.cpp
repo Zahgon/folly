@@ -20,61 +20,16 @@ namespace folly {
 
 std::atomic<EventBaseManager*> globalManager(nullptr);
 
-EventBaseManager* EventBaseManager::get() {
-  EventBaseManager* mgr = globalManager;
-  if (mgr) {
-    return mgr;
-  }
-
-  auto new_mgr = new EventBaseManager;
-  bool exchanged = globalManager.compare_exchange_strong(mgr, new_mgr);
-  if (!exchanged) {
-    delete new_mgr;
-    return mgr;
-  } else {
-    return new_mgr;
-  }
-}
+EventBaseManager* EventBaseManager::get() { __builtin_trap() /* STUB: not implemented */; }
 
 /*
  * EventBaseManager methods
  */
 
-void EventBaseManager::setEventBase(EventBase* eventBase, bool takeOwnership) {
-  auto& info = *localStore_.get();
-  if (info) {
-    throw std::runtime_error(
-        "EventBaseManager: cannot set a new EventBase "
-        "for this thread when one already exists");
-  }
+void EventBaseManager::setEventBase(EventBase* eventBase, bool takeOwnership) { __builtin_trap() /* STUB: not implemented */; }
 
-  info.emplace(eventBase, takeOwnership);
-}
+void EventBaseManager::clearEventBase() { __builtin_trap() /* STUB: not implemented */; }
 
-void EventBaseManager::clearEventBase() {
-  auto& info = *localStore_.get();
-  if (info && info->isOwned) {
-    // EventBase destructor may invoke user callbacks that rely on
-    // getEventBase() returning the current EventBase, so make sure that the
-    // info is reset only after the EventBase is destroyed.
-    delete info->eventBase;
-    info->eventBase = nullptr;
-  }
-  info.reset();
-}
-
-EventBase* EventBaseManager::getEventBase() const {
-  auto& info = *localStore_.get();
-  if (!info) {
-    auto evb = std::make_unique<EventBase>(options_);
-    info.emplace(evb.release(), true);
-
-    if (observer_) {
-      info->eventBase->setObserver(observer_);
-    }
-  }
-
-  return info->eventBase;
-}
+EventBase* EventBaseManager::getEventBase() const { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

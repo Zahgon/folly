@@ -25,32 +25,10 @@ namespace fibers {
 namespace detail {
 
 std::string createABDTokenNotDispatchedExMsg(
-    const std::vector<size_t>& vecTokensNotDispatched) {
-  size_t numTokensNotDispatched = vecTokensNotDispatched.size();
-  assert(numTokensNotDispatched > 0);
-  size_t numSeqNumToPrint =
-      (numTokensNotDispatched > 10 ? 10 : numTokensNotDispatched);
-  std::string strInputsNotFound = fmt::format("{}", vecTokensNotDispatched[0]);
-  for (size_t i = 1; i < numSeqNumToPrint; ++i) {
-    strInputsNotFound += fmt::format(", {}", vecTokensNotDispatched[i]);
-  }
-  if (numSeqNumToPrint < numTokensNotDispatched) {
-    strInputsNotFound += "...";
-  }
-  return fmt::format(
-      "{} input tokens (seq nums: {}) destroyed before calling dispatch",
-      numTokensNotDispatched,
-      strInputsNotFound);
-}
+    const std::vector<size_t>& vecTokensNotDispatched) { __builtin_trap() /* STUB: not implemented */; }
 
 std::string createUnexpectedNumResultsABDUsageExMsg(
-    size_t numExpectedResults, size_t numActualResults) {
-  return fmt::format(
-      "Unexpected number of results ({}) returned from dispatch function, "
-      "expected ({})",
-      numActualResults,
-      numExpectedResults);
-}
+    size_t numExpectedResults, size_t numActualResults) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 } // namespace fibers

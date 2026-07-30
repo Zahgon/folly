@@ -133,13 +133,7 @@ namespace detail {
 //     reduce reliance on this in anticipation of C++26 "stopped" semantics,
 //     for the foreseeable future it will "sort of work".
 void fatal_if_eptr_empty_or_stopped(const std::exception_ptr&);
-inline void dfatal_if_eptr_empty_or_stopped(const std::exception_ptr& eptr) {
-  // This can be hot in production code (usage similar to `co_awaitTry`).  So,
-  // we choose to omit `if (RTTI-test-for-stopped) { log(); }` from opt builds.
-  if constexpr (kIsDebug) {
-    fatal_if_eptr_empty_or_stopped(eptr);
-  }
-}
+inline void dfatal_if_eptr_empty_or_stopped(const std::exception_ptr& eptr) { __builtin_trap() /* STUB: not implemented */; }
 
 // Do NOT use outside of `folly`, the APIs this gates WILL change.
 struct result_private_t {};
@@ -168,7 +162,7 @@ class [[nodiscard]] error_or_stopped {
   rich_exception_ptr rep_;
 
   error_or_stopped(std::in_place_t, std::exception_ptr&& eptr) noexcept
-      : rep_{rich_exception_ptr::from_exception_ptr_slow(std::move(eptr))} {}
+      : rep_{rich_exception_ptr::from_exception_ptr_slow(std::move(eptr))} { __builtin_trap() /* STUB: not implemented */; }
 
   // Private: for `result_crtp` and `result` to construct "has value" state
   template <typename, typename>
@@ -178,19 +172,13 @@ class [[nodiscard]] error_or_stopped {
   explicit error_or_stopped(
       vtag_t<detail::private_rich_exception_ptr_sigil::RESULT_HAS_VALUE>
           sigil) noexcept
-      : rep_{sigil} {}
-  [[nodiscard]] constexpr bool is_result_has_value() const noexcept {
-    return rep_.has_sigil<
-        detail::private_rich_exception_ptr_sigil::RESULT_HAS_VALUE>();
-  }
+      : rep_{sigil} { __builtin_trap() /* STUB: not implemented */; }
+  [[nodiscard]] constexpr bool is_result_has_value() const noexcept { return {}; }
 
  public:
   /// Future: Fine to make implicit if a good use-case arises.
-  explicit error_or_stopped(stopped_result_t) : rep_{OperationCancelled{}} {}
-  error_or_stopped& operator=(stopped_result_t) {
-    rep_ = rich_exception_ptr{OperationCancelled{}};
-    return *this;
-  }
+  explicit error_or_stopped(stopped_result_t) : rep_{OperationCancelled{}} { __builtin_trap() /* STUB: not implemented */; }
+  error_or_stopped& operator=(stopped_result_t) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Use this ctor to report errors from `result` coroutines & functions:
   ///   co_await error_or_stopped{YourError{...}};
@@ -201,13 +189,7 @@ class [[nodiscard]] error_or_stopped {
   /// from type-erased `std::exception_ptr` or `folly::exception_wrapper`,
   /// because that would block RTTI-avoidance optimizations for `result` code.
   explicit error_or_stopped(std::derived_from<std::exception> auto ex)
-      : rep_(std::move(ex)) {
-    static_assert(
-        !std::is_same_v<decltype(ex), OperationCancelled>,
-        // The reasons for this are discussed in `folly/OperationCancelled.h`.
-        "Do not use `OperationCancelled` in new user code. Instead, construct "
-        "your `result` or `error_or_stopped` via `stopped_result`");
-  }
+      : rep_(std::move(ex)) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Immortal rich errors are MUCH cheaper to instantiate than dynamic
   /// exceptions.  This does NOT allocate a `std::exception_ptr` or perform
@@ -221,32 +203,20 @@ class [[nodiscard]] error_or_stopped {
   template <typename T, auto... Args>
   explicit error_or_stopped(
       const immortal_rich_error_t<rich_exception_ptr, T, Args...>& err)
-      : rep_{err.ptr()} {}
+      : rep_{err.ptr()} { __builtin_trap() /* STUB: not implemented */; }
 
   // PRIVATE, use `stopped_nothrow` (future) instead.
-  explicit error_or_stopped(detail::StoppedNoThrow s) : rep_(s) {}
+  explicit error_or_stopped(detail::StoppedNoThrow s) : rep_(s) { __builtin_trap() /* STUB: not implemented */; }
 
-  [[nodiscard]] bool has_stopped() const {
-    return bool{::folly::get_exception<OperationCancelled>(rep_)};
-  }
+  [[nodiscard]] bool has_stopped() const { __builtin_trap() /* STUB: not implemented */; }
 
   // Implement the `folly::get_exception<Ex>(res)` protocol
   template <typename Ex>
   rich_ptr_to_underlying_error<const Ex> get_exception(
-      get_exception_tag_t) const noexcept {
-    static_assert( // Note: `OperationCancelled` is final
-        !std::is_same_v<const OperationCancelled, const Ex>,
-        "Test results for cancellation via `has_stopped()`");
-    return folly::get_exception<Ex>(rep_);
-  }
+      get_exception_tag_t) const noexcept { __builtin_trap() /* STUB: not implemented */; }
   template <typename Ex>
   rich_ptr_to_underlying_error<Ex> get_mutable_exception(
-      get_exception_tag_t) noexcept {
-    static_assert( // Note: `OperationCancelled` is final
-        !std::is_same_v<const OperationCancelled, const Ex>,
-        "Test results for cancellation via `has_stopped()`");
-    return folly::get_mutable_exception<Ex>(rep_);
-  }
+      get_exception_tag_t) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // AVOID -- throwing costs upwards of 1usec.
   //
@@ -271,7 +241,7 @@ class [[nodiscard]] error_or_stopped {
   //   - Internally, `value_or_throw()` uses `throw_exception()`.  And it would
   //     be incoherent for one, but not the other, to be OK rethrowing
   //     `OperationCancelled`.
-  [[noreturn]] void throw_exception() const { rep_.throw_exception(); }
+  [[noreturn]] void throw_exception() const { __builtin_trap() /* STUB: not implemented */; }
 
   /// AVOID.  Use `error_or_stopped(YourException{...})` if at all possible.
   /// Add a `std::in_place_type_t<Ex>` constructor if needed.
@@ -283,10 +253,7 @@ class [[nodiscard]] error_or_stopped {
   ///     See the `dfatal_if_eptr_empty_or_stopped` doc.
   ///   - Not knowing the static exception type blocks optimizations that can
   ///     otherwise help avoid RTTI on error paths.
-  static error_or_stopped from_exception_ptr_slow(std::exception_ptr eptr) {
-    detail::dfatal_if_eptr_empty_or_stopped(eptr);
-    return error_or_stopped{std::in_place, std::move(eptr)};
-  }
+  static error_or_stopped from_exception_ptr_slow(std::exception_ptr eptr) { __builtin_trap() /* STUB: not implemented */; }
 
   /// AVOID. Use `folly::get_exception<Ex>(r)` to check for specific exceptions.
   /// It may be OK to add more specific accessors to `error_or_stopped`, see
@@ -295,24 +262,14 @@ class [[nodiscard]] error_or_stopped {
   /// INVARIANT: Ensure `!has_stopped()`, or you will see a debug-fatal.
   ///
   /// See `from_exception_ptr_slow` for the downsides and the rationale.
-  [[nodiscard]] std::exception_ptr to_exception_ptr_slow() && {
-    auto eptr = std::move(rep_).to_exception_ptr_slow();
-    detail::dfatal_if_eptr_empty_or_stopped(eptr);
-    return detail::extract_exception_ptr(std::move(eptr));
-  }
+  [[nodiscard]] std::exception_ptr to_exception_ptr_slow() && { __builtin_trap() /* STUB: not implemented */; }
 
   /// AVOID.  Most code should use `result` coros, which catch most exceptions
   /// automatically.  Or, for a stronger guarantee, see `result_catch_all`.
-  static error_or_stopped from_current_exception() {
-    // Something was already thrown, and the user likely wants a result, so
-    // it's appropriate to accept even `OperationCancelled` here.
-    return {std::in_place, current_exception()};
-  }
+  static error_or_stopped from_current_exception() { __builtin_trap() /* STUB: not implemented */; }
 
   friend inline bool operator==(
-      const error_or_stopped& lhs, const error_or_stopped& rhs) {
-    return lhs.rep_ == rhs.rep_;
-  }
+      const error_or_stopped& lhs, const error_or_stopped& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
   // DO NOT USE these "legacy" functions outside of `folly` internals. Instead:
   //   - `error_or_stopped(YourException{...})` whenever you statically know
@@ -328,13 +285,9 @@ class [[nodiscard]] error_or_stopped {
   // `folly::coro::co_stopped_may_throw`, without incurring the 20-80ns+ cost
   // of eagerly testing whether it contains `OperationCancelled`.
   static error_or_stopped make_legacy_error_or_cancellation_slow(
-      detail::result_private_t, exception_wrapper ew) {
-    return {std::in_place, std::move(ew).exception_ptr()};
-  }
+      detail::result_private_t, exception_wrapper ew) { __builtin_trap() /* STUB: not implemented */; }
   exception_wrapper get_legacy_error_or_cancellation_slow(
-      detail::result_private_t) && {
-    return exception_wrapper{std::move(rep_).to_exception_ptr_slow()};
-  }
+      detail::result_private_t) && { __builtin_trap() /* STUB: not implemented */; }
 
   // IMPORTANT: We do NOT want to provide general by-reference access to the
   // `rich_exception_ptr` because that would e.g. put in jeopardy our ability
@@ -347,12 +300,10 @@ class [[nodiscard]] error_or_stopped {
   //   - doing nothing (i.e. deciding NOT to move the value)
   // You are not to call `const` or mutable accessors on the resulting REP.  If
   // you need some such form of access, you should likely extend this API.
-  rich_exception_ptr&& release_rich_exception_ptr() && {
-    return std::move(rep_);
-  }
+  rich_exception_ptr&& release_rich_exception_ptr() && { __builtin_trap() /* STUB: not implemented */; }
 
   // Implementation of `fmt::format` and `operator<<(ostream&)`.
-  void format_to(fmt::appender out) const { rep_.format_to(out); }
+  void format_to(fmt::appender out) const { __builtin_trap() /* STUB: not implemented */; }
 };
 static_assert(
     detail::rich_exception_ptr_packed_storage::is_supported
@@ -416,19 +367,11 @@ class result_crtp {
   // `value_` is initialized iff `eos_.is_result_has_value()` is true.
   class error_or_stopped eos_;
 
-  result_crtp(result_crtp&& that) noexcept : eos_{std::move(that.eos_)} {}
+  result_crtp(result_crtp&& that) noexcept : eos_{std::move(that.eos_)} { __builtin_trap() /* STUB: not implemented */; }
   result_crtp& operator=(result_crtp&&) = delete; // See derived classes
 
   template <typename ResultT>
-  static Derived rewrapping_result_convert(ResultT&& rt) {
-    static_assert(is_instantiation_of_v<result, std::remove_cvref_t<ResultT>>);
-    if (FOLLY_LIKELY(rt.has_value())) {
-      // Implicitly convert `ResultT::value_type` to `Derived`.
-      return {std::forward<ResultT>(rt).value_or_throw()};
-    }
-    // `Derived` lets the rewrapping conversion copy an error-or-stopped state
-    return Derived{std::forward<ResultT>(rt).error_or_stopped()};
-  }
+  static Derived rewrapping_result_convert(ResultT&& rt) { __builtin_trap() /* STUB: not implemented */; }
 
   // Derived classes use `has_value_sigil_t` to construct value-state results.
   //
@@ -438,16 +381,12 @@ class result_crtp {
   // bypass assignment, which would try to destroy uninitialized `value_`.
   using has_value_sigil_t =
       vtag_t<private_rich_exception_ptr_sigil::RESULT_HAS_VALUE>;
-  explicit result_crtp(has_value_sigil_t s) : eos_{s} {}
+  explicit result_crtp(has_value_sigil_t s) : eos_{s} { __builtin_trap() /* STUB: not implemented */; }
 
-  void throw_if_no_value() const {
-    if (FOLLY_UNLIKELY(!eos_.is_result_has_value())) {
-      eos_.throw_exception();
-    }
-  }
+  void throw_if_no_value() const { __builtin_trap() /* STUB: not implemented */; }
 
-  explicit result_crtp(class error_or_stopped&& eos) : eos_{std::move(eos)} {}
-  explicit result_crtp(const class error_or_stopped& eos) : eos_{eos} {}
+  explicit result_crtp(class error_or_stopped&& eos) : eos_{std::move(eos)} { __builtin_trap() /* STUB: not implemented */; }
+  explicit result_crtp(const class error_or_stopped& eos) : eos_{eos} { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   ~result_crtp() = default;
@@ -474,25 +413,21 @@ class result_crtp {
     requires(
         !std::is_rvalue_reference_v<T> &&
         (std::is_void_v<T> || std::is_copy_constructible_v<T>))
-  {
-    return static_cast<Derived&>(*this);
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
   [[deprecated("result<T> is copyable; use folly::copy() for explicit copies")]]
   Derived copy() const
     requires(
         (!std::is_reference_v<T> ||
          std::is_const_v<std::remove_reference_t<T>>) &&
         (std::is_void_v<T> || std::is_copy_constructible_v<T>))
-  {
-    return static_cast<const Derived&>(*this);
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
   // Leaf classes provide copy ctors with deep-const constraints for refs.
   result_crtp(const result_crtp&) = default;
   result_crtp& operator=(const result_crtp&) = delete;
 
   /***************** Accessors for `T` `void` and non-`void` ******************/
 
-  [[nodiscard]] bool has_value() const { return eos_.is_result_has_value(); }
+  [[nodiscard]] bool has_value() const { __builtin_trap() /* STUB: not implemented */; }
   // Also see `has_stopped()` below!
 
   /// Error-or-stopped access should be used SPARINGLY!
@@ -516,33 +451,17 @@ class result_crtp {
   /// If there is a good use-case for mutating the error-or-stopped state inside
   /// `result`, we could offer `set_error_or_stopped()` with different
   /// semantics.
-  class error_or_stopped error_or_stopped() && noexcept {
-    if (FOLLY_LIKELY(!eos_.is_result_has_value())) {
-      return std::move(eos_);
-    }
-    return detail::dfatal_get_bad_result_access_error();
-  }
+  class error_or_stopped error_or_stopped() && noexcept { __builtin_trap() /* STUB: not implemented */; }
   // noexcept: std::exception_ptr copy is non-throwing on all major platforms
   // (atomic refcount increment via Itanium ABI or MSVC shared_ptr-like impl).
-  const class error_or_stopped& error_or_stopped() const& noexcept {
-    if (FOLLY_LIKELY(!eos_.is_result_has_value())) {
-      return eos_;
-    }
-    return detail::dfatal_get_bad_result_access_error();
-  }
+  const class error_or_stopped& error_or_stopped() const& noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // Backwards-compatible aliases
-  class error_or_stopped non_value() && noexcept {
-    return std::move(*this).error_or_stopped();
-  }
-  const class error_or_stopped& non_value() const& noexcept {
-    return error_or_stopped();
-  }
+  class error_or_stopped non_value() && noexcept { __builtin_trap() /* STUB: not implemented */; }
+  const class error_or_stopped& non_value() const& noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // Syntax sugar to help end-users avoid `error_or_stopped()`.
-  [[nodiscard]] bool has_stopped() const {
-    return !has_value() && error_or_stopped().has_stopped();
-  }
+  [[nodiscard]] bool has_stopped() const { __builtin_trap() /* STUB: not implemented */; }
 
   /********************************* Protocols ********************************/
 
@@ -552,20 +471,10 @@ class result_crtp {
   // Implement the `folly::get_exception<Ex>(res)` protocol
   template <typename Ex>
   rich_ptr_to_underlying_error<const Ex> get_exception(
-      get_exception_tag_t) const noexcept {
-    if (eos_.is_result_has_value()) {
-      return rich_ptr_to_underlying_error<const Ex>{nullptr};
-    }
-    return folly::get_exception<Ex>(eos_);
-  }
+      get_exception_tag_t) const noexcept { __builtin_trap() /* STUB: not implemented */; }
   template <typename Ex>
   rich_ptr_to_underlying_error<Ex> get_mutable_exception(
-      get_exception_tag_t) noexcept {
-    if (eos_.is_result_has_value()) {
-      return rich_ptr_to_underlying_error<Ex>{nullptr};
-    }
-    return folly::get_mutable_exception<Ex>(eos_);
-  }
+      get_exception_tag_t) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail
@@ -597,32 +506,10 @@ result final : public detail::result_crtp<result<T>, T> {
   };
 
   template <typename Self>
-  result& copy_assign_from(Self& that) {
-    if (FOLLY_LIKELY(this != &that)) {
-      const bool this_v = this->eos_.is_result_has_value();
-      const bool that_v = that.eos_.is_result_has_value();
-      if (this_v && that_v) {
-        value_ = that.value_;
-      } else if (this_v) {
-        value_.~ref_wrapped_t();
-        this->eos_ = that.eos_;
-      } else if (that_v) {
-        // Construct first; if it throws, we stay in error state.
-        new (&value_) ref_wrapped_t{that.value_};
-        this->eos_ = that.eos_;
-      } else {
-        this->eos_ = that.eos_;
-      }
-    }
-    return *this;
-  }
+  result& copy_assign_from(Self& that) { __builtin_trap() /* STUB: not implemented */; }
 
  public:
-  ~result() {
-    if (this->eos_.is_result_has_value()) {
-      value_.~ref_wrapped_t();
-    }
-  }
+  ~result() { __builtin_trap() /* STUB: not implemented */; }
 
   /// Not default-constructible yet, since the utility is debatable.  If we
   /// were to later make `result` default-constructible, it should follow
@@ -649,11 +536,7 @@ result final : public detail::result_crtp<result<T>, T> {
   result(result&& that) // No `.value_` in decl, see FIXME(clang-ice)
       noexcept(std::is_nothrow_move_constructible_v<ref_wrapped_t>)
     requires std::is_move_constructible_v<ref_wrapped_t>
-      : base{std::move(that)} {
-    if (this->eos_.is_result_has_value()) {
-      new (&value_) ref_wrapped_t{std::move(that.value_)};
-    }
-  }
+      : base{std::move(that)} { __builtin_trap() /* STUB: not implemented */; }
   result& operator=(result&& that) // No `.value_` in decl, see FIXME(clang-ice)
       noexcept(
           std::is_nothrow_move_assignable_v<ref_wrapped_t> &&
@@ -661,29 +544,7 @@ result final : public detail::result_crtp<result<T>, T> {
     requires(
         std::is_move_assignable_v<ref_wrapped_t> &&
         std::is_move_constructible_v<ref_wrapped_t>)
-  {
-    if (FOLLY_LIKELY(this != &that)) {
-      const bool this_has_val = this->eos_.is_result_has_value();
-      const bool that_has_val = that.eos_.is_result_has_value();
-
-      if (this_has_val && that_has_val) {
-        // Value to value: use move assignment (can throw, stays in value state)
-        value_ = std::move(that.value_);
-      } else if (this_has_val && !that_has_val) {
-        // Value to error: destroy value, move error (nothrow)
-        value_.~ref_wrapped_t();
-        this->eos_ = std::move(that.eos_);
-      } else if (!this_has_val && that_has_val) {
-        // Construct first; if it throws, we stay in error state (no valueless).
-        new (&value_) ref_wrapped_t{std::move(that.value_)};
-        this->eos_ = std::move(that.eos_);
-      } else {
-        // Error to error: just move error (nothrow)
-        this->eos_ = std::move(that.eos_);
-      }
-    }
-    return *this;
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
 
   /// Copyable iff `T` is, except:
   ///  - `result<V&&>` is move-only.
@@ -695,19 +556,11 @@ result final : public detail::result_crtp<result<T>, T> {
     requires(
         !std::is_rvalue_reference_v<T> && !is_mutable_lref_v &&
         std::is_copy_constructible_v<ref_wrapped_t>)
-      : base{that} {
-    if (this->eos_.is_result_has_value()) {
-      new (&value_) ref_wrapped_t{that.value_};
-    }
-  }
+      : base{that} { __builtin_trap() /* STUB: not implemented */; }
   // Copy from mutable `result&`: non-const lvalue refs (deep-const).
   result(result& that)
     requires(is_mutable_lref_v)
-      : base{that} {
-    if (this->eos_.is_result_has_value()) {
-      new (&value_) ref_wrapped_t{that.value_};
-    }
-  }
+      : base{that} { __builtin_trap() /* STUB: not implemented */; }
 
   // Copy-assign from `const result&`: value types and const-lvalue-ref types.
   result& operator=(const result& that)
@@ -715,39 +568,33 @@ result final : public detail::result_crtp<result<T>, T> {
         !std::is_rvalue_reference_v<T> && !is_mutable_lref_v &&
         std::is_copy_constructible_v<ref_wrapped_t> &&
         std::is_copy_assignable_v<ref_wrapped_t>)
-  {
-    return copy_assign_from(that);
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
   // Copy-assign from mutable `result&`: non-const lvalue refs (deep-const).
   result& operator=(result& that)
     requires(
         is_mutable_lref_v &&
         std::is_assignable_v<ref_wrapped_t&, ref_wrapped_t>)
-  {
-    return copy_assign_from(that);
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
 
   /// Allow returning `stopped_result` from `result` coroutines & functions.
   ///
   /// This forbids `result<stopped_result_t>` (`static_assert` in CRTP).
-  /*implicit*/ result(stopped_result_t s) : base{folly::error_or_stopped{s}} {}
+  /*implicit*/ result(stopped_result_t s) : base{folly::error_or_stopped{s}} { __builtin_trap() /* STUB: not implemented */; }
 
   /// Implicitly movable / explicitly copyable from `error_or_stopped` to
   /// make it easy to return `resT1.error_or_stopped()` in a `result<T2>`
   /// function.
   ///
   /// This forbids `result<error_or_stopped>` (`static_assert` in CRTP).
-  /*implicit*/ result(class error_or_stopped&& eos) : base{std::move(eos)} {}
-  explicit result(const class error_or_stopped& eos) : base{eos} {}
+  /*implicit*/ result(class error_or_stopped&& eos) : base{std::move(eos)} { __builtin_trap() /* STUB: not implemented */; }
+  explicit result(const class error_or_stopped& eos) : base{eos} { __builtin_trap() /* STUB: not implemented */; }
 
   /// Copy- & move-conversion from a reference wrapper.
   ///
   /// Implicit to allow returning `std::ref(memberVar_)` from member functions.
   /* implicit */ result(ref_wrapped_t t) noexcept
     requires std::is_reference_v<T>
-      : base{typename base::has_value_sigil_t{}} {
-    new (&value_) ref_wrapped_t{std::move(t)};
-  }
+      : base{typename base::has_value_sigil_t{}} { __builtin_trap() /* STUB: not implemented */; }
 
   /// Move-construct `result<T>` from the underlying value type `T`.
   ///
@@ -755,9 +602,7 @@ result final : public detail::result_crtp<result<T>, T> {
   /* implicit */ result(T&& t) noexcept(noexcept(ref_wrapped_t{std::move(t)}))
     requires(
         !std::is_reference_v<T> && requires { ref_wrapped_t{std::move(t)}; })
-      : base{typename base::has_value_sigil_t{}} {
-    new (&value_) ref_wrapped_t{std::move(t)};
-  }
+      : base{typename base::has_value_sigil_t{}} { __builtin_trap() /* STUB: not implemented */; }
   result& operator=(T&& t) noexcept(
       noexcept(FOLLY_DECLVAL(ref_wrapped_t&) = std::move(t)) &&
       noexcept(ref_wrapped_t{std::move(t)}))
@@ -767,16 +612,7 @@ result final : public detail::result_crtp<result<T>, T> {
           FOLLY_DECLVAL(ref_wrapped_t&) = std::move(t);
           ref_wrapped_t{std::move(t)};
         })
-  {
-    if (this->eos_.is_result_has_value()) {
-      value_ = std::move(t);
-    } else {
-      // Construct first; if it throws, we stay in error state (no valueless).
-      new (&value_) ref_wrapped_t{std::move(t)};
-      this->eos_ = folly::error_or_stopped{typename base::has_value_sigil_t{}};
-    }
-    return *this;
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
 
   /// Copy underlying `T`, but ONLY when small & trivially copyable.
   /// Implicit, so that e.g. `result<int> memberFn()` can return `memVar_`.
@@ -805,9 +641,7 @@ result final : public detail::result_crtp<result<T>, T> {
         !std::is_reference_v<T> && requires { ref_wrapped_t{t}; } &&
         std::is_trivially_copyable_v<T> &&
         sizeof(T) <= hardware_constructive_interference_size)
-      : base{typename base::has_value_sigil_t{}} {
-    new (&value_) ref_wrapped_t{t};
-  }
+      : base{typename base::has_value_sigil_t{}} { __builtin_trap() /* STUB: not implemented */; }
 
   /// Simple copy/move conversion (see also the fallible conversion below).
   ///
@@ -834,14 +668,7 @@ result final : public detail::result_crtp<result<T>, T> {
         std::is_constructible_v<
             ref_wrapped_t,
             like_t<Arg &&, typename ResultT::storage_type>>)
-  /* implicit */ result(Arg&& that) : base{std::forward<Arg>(that).eos_} {
-    if (this->eos_.is_result_has_value()) {
-      // Uses () instead of {} to match standard C++ implicit conversion
-      // behavior, e.g. `co_return 129` in `result<uint8_t>`.
-      // See `Result.conversionTypes` test.
-      new (&value_) ref_wrapped_t(std::forward<Arg>(that).value_);
-    }
-  }
+  /* implicit */ result(Arg&& that) : base{std::forward<Arg>(that).eos_} { __builtin_trap() /* STUB: not implemented */; }
 
   /// Fallible copy/move conversion
   ///
@@ -871,42 +698,25 @@ result final : public detail::result_crtp<result<T>, T> {
             result,
             like_t<Arg &&, typename ResultT::value_type>>)
   /*implicit*/ result(Arg&& rt)
-      : result(base::rewrapping_result_convert(std::forward<Arg>(rt))) {}
+      : result(base::rewrapping_result_convert(std::forward<Arg>(rt))) { __builtin_trap() /* STUB: not implemented */; }
 
   friend bool operator==(const result& a, const result& b)
     requires requires(const ref_wrapped_t& v) { v == v; }
-  {
-    if (a.has_value()) {
-      return b.has_value() && a.value_ == b.value_;
-    }
-    return !b.has_value() && a.eos_ == b.eos_;
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
 
   /// Retrieve non-reference `T`
   [[nodiscard]] const T& value_or_throw() const&
     requires(!std::is_reference_v<T>)
-  {
-    this->throw_if_no_value();
-    return this->value_;
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
   [[nodiscard]] T& value_or_throw() &
     requires(!std::is_reference_v<T>)
-  {
-    this->throw_if_no_value();
-    return this->value_;
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
   [[nodiscard]] const T&& value_or_throw() const&&
     requires(!std::is_reference_v<T>)
-  {
-    this->throw_if_no_value();
-    return std::move(this->value_);
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
   [[nodiscard]] T&& value_or_throw() &&
     requires(!std::is_reference_v<T>)
-  {
-    this->throw_if_no_value();
-    return std::move(this->value_);
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
 
   /// Retrieve reference `T`.
   ///
@@ -917,51 +727,33 @@ result final : public detail::result_crtp<result<T>, T> {
   /// See a discussion of the trade-offs in `docs/result.md` & `design_notes.md`
   [[nodiscard]] like_t<const int&, T> value_or_throw() const&
     requires std::is_lvalue_reference_v<T>
-  {
-    this->throw_if_no_value();
-    return std::as_const(this->value_.get());
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
   [[nodiscard]] T value_or_throw() &
     requires std::is_lvalue_reference_v<T>
-  {
-    this->throw_if_no_value();
-    return this->value_.get();
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
   [[nodiscard]] T value_or_throw() &&
     requires std::is_lvalue_reference_v<T>
-  {
-    this->throw_if_no_value();
-    return this->value_.get();
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
 
   // R-value refs follow `folly::rvalue_reference_wrapper`.  They model
   // single-use references, and thus require `&&` qualification.
   [[nodiscard]] T value_or_throw() &&
     requires std::is_rvalue_reference_v<T>
-  {
-    this->throw_if_no_value();
-    return std::move(this->value_).get();
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
 
   [[nodiscard]] auto get_pointer() const& noexcept
     requires(!std::is_rvalue_reference_v<T>)
-  {
-    return this->has_value() ? std::addressof(this->value_or_throw()) : nullptr;
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
 
   [[nodiscard]] auto get_pointer() & noexcept
     requires(!std::is_rvalue_reference_v<T>)
-  {
-    return this->has_value() ? std::addressof(this->value_or_throw()) : nullptr;
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
 
   void get_pointer() && = delete;
 
   /// PRIVATE: See comments in the base class.
-  explicit result(typename base::has_value_sigil_t s) noexcept : base{s} {}
-  result(typename base::has_value_sigil_t s, result*& ptr) noexcept : base{s} {
-    ptr = this;
-  }
+  explicit result(typename base::has_value_sigil_t s) noexcept : base{s} { __builtin_trap() /* STUB: not implemented */; }
+  result(typename base::has_value_sigil_t s, result*& ptr) noexcept : base{s} { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename T>
@@ -984,32 +776,22 @@ class [[nodiscard]] [[FOLLY_ATTR_CLANG_CORO_AWAIT_ELIDABLE]] result<void> final
   /// Unlike `result<T>` (above), default-constructing `result<void>` is fine.
   /// Here, `std::expected<void>` and `Try<void>` agree on the semantics -- and
   /// this is the most obvious way to get a value-state `result<>`.
-  result() : base{typename base::has_value_sigil_t{}} {}
+  result() : base{typename base::has_value_sigil_t{}} { __builtin_trap() /* STUB: not implemented */; }
 
   /// Movable
   result(result&& that) noexcept = default;
-  result& operator=(result&& that) noexcept {
-    if (FOLLY_LIKELY(this != &that)) {
-      this->eos_ = std::move(that.eos_);
-    }
-    return *this;
-  }
+  result& operator=(result&& that) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Copyable
-  result(const result& that) : base{that} {}
-  result& operator=(const result& that) {
-    if (FOLLY_LIKELY(this != &that)) {
-      this->eos_ = that.eos_;
-    }
-    return *this;
-  }
+  result(const result& that) : base{that} { __builtin_trap() /* STUB: not implemented */; }
+  result& operator=(const result& that) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Allow returning `stopped_result` from `result` coroutines & functions.
-  /*implicit*/ result(stopped_result_t s) : base{folly::error_or_stopped{s}} {}
+  /*implicit*/ result(stopped_result_t s) : base{folly::error_or_stopped{s}} { __builtin_trap() /* STUB: not implemented */; }
 
   /// Implicitly movable / explicitly copyable from `error_or_stopped`.
-  /*implicit*/ result(class error_or_stopped&& eos) : base{std::move(eos)} {}
-  explicit result(const class error_or_stopped& eos) : base{eos} {}
+  /*implicit*/ result(class error_or_stopped&& eos) : base{std::move(eos)} { __builtin_trap() /* STUB: not implemented */; }
+  explicit result(const class error_or_stopped& eos) : base{eos} { __builtin_trap() /* STUB: not implemented */; }
 
   /// Fallible conversion from other result types. Details in `result<T>` ctor.
   /// Accepts `result<void>` OR types convertible to `result<void>`.
@@ -1022,22 +804,15 @@ class [[nodiscard]] [[FOLLY_ATTR_CLANG_CORO_AWAIT_ELIDABLE]] result<void> final
              result,
              like_t<Arg &&, typename ResultT::value_type>>))
   /*implicit*/ result(Arg&& rt)
-      : result(base::rewrapping_result_convert(std::forward<Arg>(rt))) {}
+      : result(base::rewrapping_result_convert(std::forward<Arg>(rt))) { __builtin_trap() /* STUB: not implemented */; }
 
-  friend bool operator==(const result& a, const result& b) {
-    if (a.has_value()) {
-      return b.has_value();
-    }
-    return !b.has_value() && a.eos_ == b.eos_;
-  }
+  friend bool operator==(const result& a, const result& b) { __builtin_trap() /* STUB: not implemented */; }
 
-  void value_or_throw() const { this->throw_if_no_value(); }
+  void value_or_throw() const { __builtin_trap() /* STUB: not implemented */; }
 
   // PRIVATE: See `has_value_sigil_t` in base class.
-  explicit result(typename base::has_value_sigil_t s) noexcept : base{s} {}
-  result(typename base::has_value_sigil_t s, result*& ptr) noexcept : base{s} {
-    ptr = this;
-  }
+  explicit result(typename base::has_value_sigil_t s) noexcept : base{s} { __builtin_trap() /* STUB: not implemented */; }
+  result(typename base::has_value_sigil_t s, result*& ptr) noexcept : base{s} { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // Type trait to test if a type is a `result`.
@@ -1058,18 +833,7 @@ struct is_result<result<T>> : std::true_type {};
 template <typename F, typename RetF = decltype(FOLLY_DECLVAL(F&&)())>
 // Wrap the return type of `fn` with `result` unless it already is `result`.
 conditional_t<is_instantiation_of_v<result, RetF>, RetF, result<RetF>>
-result_catch_all(F&& fn) noexcept {
-  try {
-    if constexpr (std::is_void_v<RetF>) {
-      static_cast<F&&>(fn)();
-      return {};
-    } else {
-      return static_cast<F&&>(fn)();
-    }
-  } catch (...) {
-    return error_or_stopped::from_current_exception();
-  }
-}
+result_catch_all(F&& fn) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 std::ostream& operator<<(std::ostream&, const error_or_stopped&);
 
@@ -1077,14 +841,9 @@ std::ostream& operator<<(std::ostream&, const error_or_stopped&);
 
 template <>
 struct fmt::formatter<folly::error_or_stopped> {
-  constexpr format_parse_context::iterator parse(format_parse_context& ctx) {
-    return ctx.begin();
-  }
+  constexpr format_parse_context::iterator parse(format_parse_context& ctx) { return {}; }
   format_context::iterator format(
-      const folly::error_or_stopped& eos, format_context& ctx) const {
-    eos.format_to(ctx.out());
-    return ctx.out();
-  }
+      const folly::error_or_stopped& eos, format_context& ctx) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 #endif // FOLLY_HAS_RESULT

@@ -50,7 +50,7 @@ class AsyncFileWriter : public AsyncLogWriter {
   /**
    * Get the output file.
    */
-  const folly::File& getFile() const { return file_; }
+  const folly::File& getFile() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   void writeToFile(

@@ -21,9 +21,6 @@
 namespace folly {
 
 template <class F>
-auto async(F&& fn) {
-  return folly::via<F>(
-      getUnsafeMutableGlobalCPUExecutor().get(), std::forward<F>(fn));
-}
+auto async(F&& fn) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

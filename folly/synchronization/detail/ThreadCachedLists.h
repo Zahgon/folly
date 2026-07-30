@@ -54,50 +54,13 @@ class ThreadCachedLists : public ThreadCachedListsBase {
 
     // Run func on each list node.
     template <typename Func>
-    void forEach(Func func) {
-      auto node = tail_;
-      while (node != nullptr) {
-        auto next = node->next_;
-        func(node);
-        node = next;
-      }
-    }
+    void forEach(Func func) { __builtin_trap() /* STUB: not implemented */; }
 
     // Splice other in to this list.
     // Afterwards, other is a valid empty listhead.
-    void splice(ListHead& other) {
-      if (other.head_ != nullptr) {
-        DCHECK(other.tail_ != nullptr);
-      } else {
-        DCHECK(other.tail_ == nullptr);
-        return;
-      }
+    void splice(ListHead& other) { __builtin_trap() /* STUB: not implemented */; }
 
-      if (head_) {
-        DCHECK(tail_ != nullptr);
-        DCHECK(head_->next_ == nullptr);
-        head_->next_ = other.tail_;
-        head_ = other.head_;
-      } else {
-        DCHECK(head_ == nullptr);
-        head_ = other.head_;
-        tail_ = other.tail_;
-      }
-
-      other.head_ = nullptr;
-      other.tail_ = nullptr;
-    }
-
-    void splice(AtomicListHead& other) {
-      ListHead local;
-
-      auto tail = other.tail_.load();
-      if (tail) {
-        local.tail_ = other.tail_.exchange(nullptr);
-        local.head_ = other.head_.exchange(nullptr);
-        splice(local);
-      }
-    }
+    void splice(AtomicListHead& other) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   // Push a node on a thread-local list.  Returns true if local list
@@ -109,48 +72,12 @@ class ThreadCachedLists : public ThreadCachedListsBase {
   //
   // splice() does the opposite: steals the tail_ via exchange, then
   // unlocks the list again by setting head_ to null.
-  void push(Node* node) {
-    DCHECK(node->next_ == nullptr);
-
-    auto lhead = lhead_.get();
-    if (!lhead) {
-      lhead_.reset(new TLHead(this));
-      lhead = lhead_.get();
-      DCHECK(lhead);
-    }
-
-    while (true) {
-      auto head = lhead->head_.load(std::memory_order_relaxed);
-      if (!head) {
-        node->next_ = nullptr;
-        if (lhead->head_.compare_exchange_weak(head, node)) {
-          lhead->tail_.store(node);
-          break;
-        }
-      } else {
-        auto tail = lhead->tail_.load(std::memory_order_relaxed);
-        if (tail) {
-          node->next_ = tail;
-          if (lhead->tail_.compare_exchange_weak(node->next_, node)) {
-            break;
-          }
-        }
-      }
-    }
-  }
+  void push(Node* node) { __builtin_trap() /* STUB: not implemented */; }
 
   // Collect all thread local lists to a single local list.
   // This function is threadsafe with concurrent push()es,
   // but only a single thread may call collect() at a time.
-  void collect(ListHead& list) {
-    auto acc = lhead_.accessAllThreads();
-
-    for (auto& thr : acc) {
-      list.splice(thr);
-    }
-
-    list.splice(*ghead_.wlock());
-  }
+  void collect(ListHead& list) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   // Push list to the global list.
@@ -162,9 +89,9 @@ class ThreadCachedLists : public ThreadCachedListsBase {
     ThreadCachedLists* parent_;
 
    public:
-    TLHead(ThreadCachedLists* parent) : parent_(parent) {}
+    TLHead(ThreadCachedLists* parent) : parent_(parent) { __builtin_trap() /* STUB: not implemented */; }
 
-    ~TLHead() { parent_->ghead_.wlock()->splice(*this); }
+    ~TLHead() { __builtin_trap() /* STUB: not implemented */; }
   };
 
   folly::ThreadLocalPtr<TLHead, ThreadCachedTag> lhead_;

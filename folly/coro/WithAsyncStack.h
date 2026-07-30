@@ -37,34 +37,24 @@ class WithAsyncStackCoroutine {
  public:
   class promise_type {
    public:
-    WithAsyncStackCoroutine get_return_object() noexcept {
-      return WithAsyncStackCoroutine{
-          coroutine_handle<promise_type>::from_promise(*this)};
-    }
+    WithAsyncStackCoroutine get_return_object() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    suspend_always initial_suspend() noexcept { return {}; }
+    suspend_always initial_suspend() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     struct FinalAwaiter {
-      bool await_ready() noexcept { return false; }
-      void await_suspend(coroutine_handle<promise_type> h) noexcept {
-        auto& promise = h.promise();
-        folly::deactivateSuspendedLeaf(promise.getLeafFrame());
-        folly::resumeCoroutineWithNewAsyncStackRoot(
-            promise.continuation_, *promise.getLeafFrame().getParentFrame());
-      }
+      bool await_ready() noexcept { __builtin_trap() /* STUB: not implemented */; }
+      void await_suspend(coroutine_handle<promise_type> h) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-      [[noreturn]] void await_resume() noexcept { folly::assume_unreachable(); }
+      [[noreturn]] void await_resume() noexcept { __builtin_trap() /* STUB: not implemented */; }
     };
 
-    FinalAwaiter final_suspend() noexcept { return {}; }
+    FinalAwaiter final_suspend() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    void return_void() noexcept {}
+    void return_void() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    [[noreturn]] void unhandled_exception() noexcept {
-      folly::assume_unreachable();
-    }
+    [[noreturn]] void unhandled_exception() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    folly::AsyncStackFrame& getLeafFrame() noexcept { return leafFrame; }
+    folly::AsyncStackFrame& getLeafFrame() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     friend WithAsyncStackCoroutine;
@@ -73,41 +63,26 @@ class WithAsyncStackCoroutine {
     folly::AsyncStackFrame leafFrame;
   };
 
-  WithAsyncStackCoroutine() noexcept : coro_() {}
+  WithAsyncStackCoroutine() noexcept : coro_() { __builtin_trap() /* STUB: not implemented */; }
 
   WithAsyncStackCoroutine(WithAsyncStackCoroutine&& other) noexcept
-      : coro_(std::exchange(other.coro_, {})) {}
+      : coro_(std::exchange(other.coro_, {})) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~WithAsyncStackCoroutine() {
-    if (coro_) {
-      coro_.destroy();
-    }
-  }
+  ~WithAsyncStackCoroutine() { __builtin_trap() /* STUB: not implemented */; }
 
-  WithAsyncStackCoroutine& operator=(WithAsyncStackCoroutine other) noexcept {
-    std::swap(coro_, other.coro_);
-    return *this;
-  }
+  WithAsyncStackCoroutine& operator=(WithAsyncStackCoroutine other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  static WithAsyncStackCoroutine create() { co_return; }
+  static WithAsyncStackCoroutine create() { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Promise>
   coroutine_handle<promise_type> getWrapperHandleFor(
-      coroutine_handle<Promise> h, void* returnAddress) noexcept {
-    auto& promise = coro_.promise();
-    promise.continuation_ = h;
-    promise.getLeafFrame().setParentFrame(h.promise().getAsyncFrame());
-    promise.getLeafFrame().setReturnAddress(returnAddress);
-    return coro_;
-  }
+      coroutine_handle<Promise> h, void* returnAddress) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::AsyncStackFrame& getLeafFrame() noexcept {
-    return coro_.promise().getLeafFrame();
-  }
+  folly::AsyncStackFrame& getLeafFrame() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   explicit WithAsyncStackCoroutine(coroutine_handle<promise_type> h) noexcept
-      : coro_(h) {}
+      : coro_(h) { __builtin_trap() /* STUB: not implemented */; }
 
   coroutine_handle<promise_type> coro_;
 };
@@ -123,81 +98,31 @@ class WithAsyncStackAwaiter {
  public:
   explicit WithAsyncStackAwaiter(Awaitable&& awaitable)
       : awaiter_(get_awaiter(static_cast<Awaitable&&>(awaitable))),
-        coroWrapper_(WithAsyncStackCoroutine::create()) {}
+        coroWrapper_(WithAsyncStackCoroutine::create()) { __builtin_trap() /* STUB: not implemented */; }
 
   auto await_ready() noexcept(noexcept(std::declval<Awaiter&>().await_ready()))
-      -> decltype(std::declval<Awaiter&>().await_ready()) {
-    return awaiter_.await_ready();
-  }
+      -> decltype(std::declval<Awaiter&>().await_ready()) { __builtin_trap() /* STUB: not implemented */; }
 
   // needs to be no-inline as return address is being captured for async stack
   // tracing
   template <typename Promise>
   FOLLY_NOINLINE auto await_suspend(coroutine_handle<Promise> h) noexcept(
-      kSuspendIsNoexcept) {
-    AsyncStackFrame& callerFrame = h.promise().getAsyncFrame();
-    AsyncStackRoot* stackRoot = callerFrame.getStackRoot();
-    assert(stackRoot != nullptr);
-
-    auto wrapperHandle =
-        coroWrapper_.getWrapperHandleFor(h, FOLLY_ASYNC_STACK_RETURN_ADDRESS());
-
-    folly::deactivateAsyncStackFrame(callerFrame);
-    folly::activateSuspendedLeaf(coroWrapper_.getLeafFrame());
-
-    using await_suspend_result_t =
-        decltype(awaiter_.await_suspend(wrapperHandle));
-
-    auto doSuspend = [&]() {
-      if constexpr (std::is_same_v<await_suspend_result_t, bool>) {
-        if (!awaiter_.await_suspend(wrapperHandle)) {
-          folly::activateAsyncStackFrame(*stackRoot, callerFrame);
-          folly::deactivateSuspendedLeaf(coroWrapper_.getLeafFrame());
-          return false;
-        }
-        return true;
-      } else {
-        return awaiter_.await_suspend(wrapperHandle);
-      }
-    };
-
-    if constexpr (kSuspendIsNoexcept) {
-      return doSuspend();
-    } else {
-      // Restore async stack state on exception, then rethrow.
-      try {
-        return doSuspend();
-      } catch (...) {
-        folly::activateAsyncStackFrame(*stackRoot, callerFrame);
-        folly::deactivateSuspendedLeaf(coroWrapper_.getLeafFrame());
-        throw;
-      }
-    }
-  }
+      kSuspendIsNoexcept) { __builtin_trap() /* STUB: not implemented */; }
 
   auto await_resume() noexcept(
       noexcept(std::declval<Awaiter&>().await_resume()))
-      -> decltype(std::declval<Awaiter&>().await_resume()) {
-    coroWrapper_ = WithAsyncStackCoroutine();
-    return awaiter_.await_resume();
-  }
+      -> decltype(std::declval<Awaiter&>().await_resume()) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Awaiter2 = Awaiter>
   auto await_resume_try() noexcept(
       noexcept(std::declval<Awaiter2&>().await_resume_try()))
-      -> decltype(std::declval<Awaiter2&>().await_resume_try()) {
-    coroWrapper_ = WithAsyncStackCoroutine();
-    return awaiter_.await_resume_try();
-  }
+      -> decltype(std::declval<Awaiter2&>().await_resume_try()) { __builtin_trap() /* STUB: not implemented */; }
 
 #if FOLLY_HAS_RESULT
   template <typename Awaiter2 = Awaiter>
   auto await_resume_result() noexcept(
       noexcept(FOLLY_DECLVAL(Awaiter2&).await_resume_result()))
-      -> decltype(FOLLY_DECLVAL(Awaiter2&).await_resume_result()) {
-    coroWrapper_ = WithAsyncStackCoroutine();
-    return awaiter_.await_resume_result();
-  }
+      -> decltype(FOLLY_DECLVAL(Awaiter2&).await_resume_result()) { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
  private:
@@ -209,16 +134,11 @@ template <typename Awaitable>
 class WithAsyncStackAwaitable {
  public:
   explicit WithAsyncStackAwaitable(Awaitable&& awaitable)
-      : awaitable_(static_cast<Awaitable&&>(awaitable)) {}
+      : awaitable_(static_cast<Awaitable&&>(awaitable)) { __builtin_trap() /* STUB: not implemented */; }
 
-  WithAsyncStackAwaiter<Awaitable&> operator co_await() & {
-    return WithAsyncStackAwaiter<Awaitable&>{awaitable_};
-  }
+  WithAsyncStackAwaiter<Awaitable&> operator co_await() & { __builtin_trap() /* STUB: not implemented */; }
 
-  WithAsyncStackAwaiter<Awaitable> operator co_await() && {
-    return WithAsyncStackAwaiter<Awaitable>{
-        static_cast<Awaitable&&>(awaitable_)};
-  }
+  WithAsyncStackAwaiter<Awaitable> operator co_await() && { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   Awaitable awaitable_;
@@ -233,10 +153,7 @@ struct WithAsyncStackFunction {
           int> = 0>
   auto operator()(Awaitable&& awaitable) const noexcept(
       folly::is_nothrow_tag_invocable_v<WithAsyncStackFunction, Awaitable>)
-      -> folly::tag_invoke_result_t<WithAsyncStackFunction, Awaitable> {
-    return folly::tag_invoke(
-        WithAsyncStackFunction{}, static_cast<Awaitable&&>(awaitable));
-  }
+      -> folly::tag_invoke_result_t<WithAsyncStackFunction, Awaitable> { __builtin_trap() /* STUB: not implemented */; }
 
   // Fallback implementation. Wraps the awaitable in the
   // WithAsyncStackAwaitable which just saves/restores the
@@ -248,10 +165,7 @@ struct WithAsyncStackFunction {
           int> = 0,
       std::enable_if_t<folly::coro::is_awaitable_v<Awaitable>, int> = 0>
   WithAsyncStackAwaitable<Awaitable> operator()(Awaitable&& awaitable) const
-      noexcept(std::is_nothrow_move_constructible_v<Awaitable>) {
-    return WithAsyncStackAwaitable<Awaitable>{
-        static_cast<Awaitable&&>(awaitable)};
-  }
+      noexcept(std::is_nothrow_move_constructible_v<Awaitable>) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail

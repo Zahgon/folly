@@ -35,7 +35,5 @@ namespace folly::settings {
  */
 template <typename T, std::atomic<uint64_t>* Ptr, typename Tag>
 observer::Observer<T> getObserver(
-    settings::detail::SettingWrapper<T, Ptr, Tag> setting) {
-  return setting.observer();
-}
+    settings::detail::SettingWrapper<T, Ptr, Tag> setting) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace folly::settings

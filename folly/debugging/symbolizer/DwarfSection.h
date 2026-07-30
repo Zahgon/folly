@@ -31,7 +31,7 @@ namespace symbolizer {
  */
 class DwarfSection {
  public:
-  DwarfSection() : is64Bit_(false) {}
+  DwarfSection() : is64Bit_(false) { __builtin_trap() /* STUB: not implemented */; }
 
   explicit DwarfSection(folly::StringPiece d);
 
@@ -42,7 +42,7 @@ class DwarfSection {
   bool next(folly::StringPiece& chunk);
 
   /** Is the current chunk 64 bit? */
-  bool is64Bit() const { return is64Bit_; }
+  bool is64Bit() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   // Yes, 32- and 64- bit sections may coexist.  Yikes!

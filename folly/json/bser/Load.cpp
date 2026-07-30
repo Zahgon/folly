@@ -26,234 +26,35 @@ namespace bser {
 static dynamic parseBser(Cursor& curs, size_t remaining_depth);
 
 template <typename... ARGS>
-[[noreturn]] static void throwDecodeError(Cursor& curs, ARGS&&... args) {
-  throw BserDecodeError(
-      folly::to<std::string>(
-          std::forward<ARGS>(args)...,
-          " with ",
-          curs.length(),
-          " bytes remaining in cursor"));
-}
+[[noreturn]] static void throwDecodeError(Cursor& curs, ARGS&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
-static int64_t decodeInt(Cursor& curs) {
-  auto enc = (BserType)curs.read<int8_t>();
-  switch (enc) {
-    case BserType::Int8:
-      return curs.read<int8_t>();
-    case BserType::Int16:
-      return curs.read<int16_t>();
-    case BserType::Int32:
-      return curs.read<int32_t>();
-    case BserType::Int64:
-      return curs.read<int64_t>();
-    case BserType::Array:
-    case BserType::Object:
-    case BserType::String:
-    case BserType::Real:
-    case BserType::True:
-    case BserType::False:
-    case BserType::Null:
-    case BserType::Template:
-    case BserType::Skip:
-    default:
-      throwDecodeError(
-          curs, "invalid integer encoding detected (", (int8_t)enc, ")");
-  }
-}
+static int64_t decodeInt(Cursor& curs) { __builtin_trap() /* STUB: not implemented */; }
 
-static std::string decodeString(Cursor& curs) {
-  auto len = decodeInt(curs);
-  std::string str;
+static std::string decodeString(Cursor& curs) { __builtin_trap() /* STUB: not implemented */; }
 
-  if (len < 0) {
-    throw std::range_error("string length must not be negative");
-  }
+static dynamic decodeArray(Cursor& curs, size_t remaining_depth) { __builtin_trap() /* STUB: not implemented */; }
 
-  // We could use Cursor::readFixedString() here, but we'd like
-  // to throw our own exception with some increased diagnostics.
-  str.resize(len);
+static dynamic decodeObject(Cursor& curs, size_t remaining_depth) { __builtin_trap() /* STUB: not implemented */; }
 
-  // The start of the string data, mutable.
-  auto* dest = &str[0];
+static dynamic decodeTemplate(Cursor& curs, size_t remaining_depth) { __builtin_trap() /* STUB: not implemented */; }
 
-  auto pulled = curs.pullAtMost(dest, len);
-  if (pulled != size_t(len)) {
-    // Saw this case when decodeHeader was returning the incorrect length
-    // and we were splitting off too few bytes from the IOBufQueue
-    throwDecodeError(
-        curs,
-        "no data available while decoding a string, header was "
-        "not decoded properly");
-  }
+static dynamic parseBser(Cursor& curs, size_t remaining_depth) { __builtin_trap() /* STUB: not implemented */; }
 
-  return str;
-}
+static size_t decodeHeader(Cursor& curs) { __builtin_trap() /* STUB: not implemented */; }
 
-static dynamic decodeArray(Cursor& curs, size_t remaining_depth) {
-  dynamic arr = dynamic::array();
-  auto size = decodeInt(curs);
-  while (size-- > 0) {
-    arr.push_back(parseBser(curs, remaining_depth));
-  }
-  return arr;
-}
+size_t decodePduLength(const folly::IOBuf* buf) { __builtin_trap() /* STUB: not implemented */; }
 
-static dynamic decodeObject(Cursor& curs, size_t remaining_depth) {
-  dynamic obj = dynamic::object;
-  auto size = decodeInt(curs);
-  while (size-- > 0) {
-    if ((BserType)curs.read<int8_t>() != BserType::String) {
-      throwDecodeError(curs, "expected String");
-    }
-    auto key = decodeString(curs);
-    auto keyv = StringPiece(key); // to evade MSVC C4866
-    obj[keyv] = parseBser(curs, remaining_depth);
-  }
-  return obj;
-}
+folly::dynamic parseBser(const IOBuf* buf) { __builtin_trap() /* STUB: not implemented */; }
 
-static dynamic decodeTemplate(Cursor& curs, size_t remaining_depth) {
-  dynamic arr = folly::dynamic::array;
+folly::dynamic parseBser(ByteRange str) { __builtin_trap() /* STUB: not implemented */; }
 
-  // List of property names
-  if ((BserType)curs.read<int8_t>() != BserType::Array) {
-    throw std::runtime_error("Expected array encoding for property names");
-  }
-  auto names = decodeArray(curs, remaining_depth);
+folly::dynamic parseBser(StringPiece str) { __builtin_trap() /* STUB: not implemented */; }
 
-  auto size = decodeInt(curs);
+folly::dynamic parseBser(const IOBuf* buf, bser_deserialization_options opts) { __builtin_trap() /* STUB: not implemented */; }
 
-  while (size-- > 0) {
-    dynamic obj = dynamic::object;
+folly::dynamic parseBser(ByteRange str, bser_deserialization_options opts) { __builtin_trap() /* STUB: not implemented */; }
 
-    for (auto& name : names) {
-      StringPiece keyv = name.getString(); // to evade MSVC C4866
-      auto bytes = curs.peekBytes();
-      if ((BserType)bytes.at(0) == BserType::Skip) {
-        obj[keyv] = nullptr;
-        curs.skipAtMost(1);
-        continue;
-      }
-
-      obj[keyv] = parseBser(curs, remaining_depth);
-    }
-
-    arr.push_back(std::move(obj));
-  }
-
-  return arr;
-}
-
-static dynamic parseBser(Cursor& curs, size_t remaining_depth) {
-  if (remaining_depth == 0) {
-    throw BserDecodeError("BSER recursion depth limit exceeded");
-  }
-  switch ((BserType)curs.read<int8_t>()) {
-    case BserType::Int8:
-      return curs.read<int8_t>();
-    case BserType::Int16:
-      return curs.read<int16_t>();
-    case BserType::Int32:
-      return curs.read<int32_t>();
-    case BserType::Int64:
-      return curs.read<int64_t>();
-    case BserType::Real: {
-      double dval;
-      curs.pull((void*)&dval, sizeof(dval));
-      return dval;
-    }
-    case BserType::Null:
-      return nullptr;
-    case BserType::True:
-      return (bool)true;
-    case BserType::False:
-      return (bool)false;
-    case BserType::String:
-      return decodeString(curs);
-    case BserType::Array:
-      return decodeArray(curs, remaining_depth - 1);
-    case BserType::Object:
-      return decodeObject(curs, remaining_depth - 1);
-    case BserType::Template:
-      return decodeTemplate(curs, remaining_depth - 1);
-    case BserType::Skip:
-      throw std::runtime_error(
-          "Skip not valid at this location in the bser stream");
-    default:
-      throw std::runtime_error("invalid bser encoding");
-  }
-}
-
-static size_t decodeHeader(Cursor& curs) {
-  char header[sizeof(kMagic)];
-  curs.pull(header, sizeof(header));
-  if (memcmp(header, kMagic, sizeof(kMagic))) {
-    throw std::runtime_error("invalid BSER magic header");
-  }
-
-  auto enc = (BserType)curs.peekBytes().at(0);
-  size_t int_size;
-  switch (enc) {
-    case BserType::Int8:
-      int_size = 1;
-      break;
-    case BserType::Int16:
-      int_size = 2;
-      break;
-    case BserType::Int32:
-      int_size = 4;
-      break;
-    case BserType::Int64:
-      int_size = 8;
-      break;
-    case BserType::Array:
-    case BserType::Object:
-    case BserType::String:
-    case BserType::Real:
-    case BserType::True:
-    case BserType::False:
-    case BserType::Null:
-    case BserType::Template:
-    case BserType::Skip:
-    default:
-      int_size = 0;
-  }
-
-  return int_size + 3 /* magic + int type */ + decodeInt(curs);
-}
-
-size_t decodePduLength(const folly::IOBuf* buf) {
-  Cursor curs(buf);
-  return decodeHeader(curs);
-}
-
-folly::dynamic parseBser(const IOBuf* buf) {
-  return parseBser(buf, bser_deserialization_options{});
-}
-
-folly::dynamic parseBser(ByteRange str) {
-  return parseBser(str, bser_deserialization_options{});
-}
-
-folly::dynamic parseBser(StringPiece str) {
-  return parseBser(str, bser_deserialization_options{});
-}
-
-folly::dynamic parseBser(const IOBuf* buf, bser_deserialization_options opts) {
-  Cursor curs(buf);
-
-  decodeHeader(curs);
-  return parseBser(curs, opts.max_depth);
-}
-
-folly::dynamic parseBser(ByteRange str, bser_deserialization_options opts) {
-  auto buf = IOBuf::wrapBuffer(str.data(), str.size());
-  return parseBser(&*buf, opts);
-}
-
-folly::dynamic parseBser(StringPiece str, bser_deserialization_options opts) {
-  return parseBser(ByteRange((uint8_t*)str.data(), str.size()), opts);
-}
+folly::dynamic parseBser(StringPiece str, bser_deserialization_options opts) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace bser
 } // namespace folly
 

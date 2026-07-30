@@ -28,35 +28,17 @@ template <typename T, template <typename> class Atom = std::atomic>
 class HazptrWideCAS {
   struct Node : public hazptr_obj_base<Node, Atom> {
     T val_;
-    explicit Node(T v = {}) : val_(v) {}
+    explicit Node(T v = {}) : val_(v) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   Atom<Node*> node_;
 
  public:
-  HazptrWideCAS() : node_(new Node()) {}
+  HazptrWideCAS() : node_(new Node()) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~HazptrWideCAS() { delete node_.load(std::memory_order_relaxed); }
+  ~HazptrWideCAS() { __builtin_trap() /* STUB: not implemented */; }
 
-  bool cas(T& u, T& v) {
-    Node* n = new Node(v);
-    hazptr_holder<Atom> hptr = make_hazard_pointer<Atom>();
-    Node* p;
-    while (true) {
-      p = hptr.protect(node_);
-      if (p->val_ != u) {
-        delete n;
-        return false;
-      }
-      if (node_.compare_exchange_weak(
-              p, n, std::memory_order_release, std::memory_order_relaxed)) {
-        break;
-      }
-    }
-    hptr.reset_protection();
-    p->retire();
-    return true;
-  }
+  bool cas(T& u, T& v) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace folly

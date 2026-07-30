@@ -42,44 +42,26 @@ class ChannelCallbackProcessorImpl : public ChannelCallbackProcessor {
       : receiver_(std::move(receiver)),
         executor_(std::move(executor)),
         onNext_(std::move(onNext)),
-        cancelSource_(folly::CancellationSource::invalid()) {}
+        cancelSource_(folly::CancellationSource::invalid()) { __builtin_trap() /* STUB: not implemented */; }
 
-  void start(std::optional<detail::ReceiverQueue<TValue>> buffer) {
-    co_withExecutor(
-        executor_,
-        runCoroutineWithCancellation(
-            processAllAvailableValues(std::move(buffer))))
-        .start();
-  }
+  void start(std::optional<detail::ReceiverQueue<TValue>> buffer) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   /**
    * Called when the handle is destroyed.
    */
-  void onHandleDestroyed() override {
-    executor_->add([=, this]() { processHandleDestroyed(); });
-  }
+  void onHandleDestroyed() override { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Called when the channel we are listening to has an update.
    */
-  void consume(ChannelBridgeBase*) override {
-    co_withExecutor(
-        executor_, runCoroutineWithCancellation(processAllAvailableValues()))
-        .start();
-  }
+  void consume(ChannelBridgeBase*) override { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Called after we cancelled the input channel (which happens after the handle
    * is destroyed).
    */
-  void canceled(ChannelBridgeBase*) override {
-    co_withExecutor(
-        executor_,
-        runCoroutineWithCancellation(
-            processReceiverCancelled(true /* fromHandleDestruction */)))
-        .start();
-  }
+  void canceled(ChannelBridgeBase*) override { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Processes all available values from the input receiver (starting from the
@@ -89,51 +71,13 @@ class ChannelCallbackProcessorImpl : public ChannelCallbackProcessor {
    * we will process cancellation for the input receiver.
    */
   folly::coro::Task<void> processAllAvailableValues(
-      std::optional<ReceiverQueue<TValue>> buffer = std::nullopt) {
-    bool closed = buffer.has_value()
-        ? !co_await processValues(std::move(buffer.value()))
-        : false;
-    while (!closed) {
-      if (receiver_->receiverWait(this)) {
-        // There are no more values available right now, but more values may
-        // come in the future. We will stop processing for now, until we
-        // re-start processing when the consume() callback is fired.
-        break;
-      }
-      auto values = receiver_->receiverGetValues();
-      CHECK(!values.empty());
-      closed = !co_await processValues(std::move(values));
-    }
-    if (closed) {
-      // The input receiver was closed.
-      receiver_->receiverCancel();
-      co_await processReceiverCancelled(false /* fromHandleDestruction */);
-    }
-  }
+      std::optional<ReceiverQueue<TValue>> buffer = std::nullopt) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Processes values from the channel. Returns false if the channel has been
    * closed, so the caller can stop processing values from it.
    */
-  folly::coro::Task<bool> processValues(ReceiverQueue<TValue> values) {
-    auto cancelToken = co_await folly::coro::co_current_cancellation_token;
-    while (!values.empty()) {
-      if (cancelToken.isCancellationRequested()) {
-        co_return true;
-      }
-      auto result = std::move(values.front());
-      values.pop();
-      bool closed = !result.hasValue();
-      if (!co_await callCallback(std::move(result))) {
-        closed = true;
-      }
-      if (closed) {
-        co_return false;
-      }
-      co_await folly::coro::co_reschedule_on_current_executor;
-    }
-    co_return true;
-  }
+  folly::coro::Task<bool> processValues(ReceiverQueue<TValue> values) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Process cancellation of the input receiver.
@@ -143,84 +87,32 @@ class ChannelCallbackProcessorImpl : public ChannelCallbackProcessor {
    *    a folly::OperationCancelled exception. This will be false if the
    *    cancellation was prompted by the closure of the channel.
    */
-  folly::coro::Task<void> processReceiverCancelled(bool fromHandleDestruction) {
-    CHECK_EQ(getReceiverState(), ChannelState::CancellationTriggered);
-    receiver_ = nullptr;
-    if (fromHandleDestruction) {
-      co_await callCallback(
-          Try<TValue>(
-              folly::make_exception_wrapper<folly::OperationCancelled>()));
-    }
-    maybeDelete();
-  }
+  folly::coro::Task<void> processReceiverCancelled(bool fromHandleDestruction) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Processes the destruction of the handle.
    */
-  void processHandleDestroyed() {
-    CHECK(!handleDestroyed_);
-    handleDestroyed_ = true;
-    cancelSource_.requestCancellation();
-    if (getReceiverState() == ChannelState::Active) {
-      receiver_->receiverCancel();
-    }
-    maybeDelete();
-  }
+  void processHandleDestroyed() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Deletes this object if we have already processed cancellation for the
    * receiver and the handle.
    */
-  void maybeDelete() {
-    if (getReceiverState() == ChannelState::CancellationProcessed &&
-        handleDestroyed_) {
-      delete this;
-    }
-  }
+  void maybeDelete() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Calls the user's callback with the given result.
    */
-  folly::coro::Task<bool> callCallback(Try<TValue> result) {
-    auto retVal = co_await folly::coro::co_awaitTry(onNext_(std::move(result)));
-    if (retVal.template hasException<folly::OperationCancelled>()) {
-      co_return false;
-    } else if (retVal.hasException()) {
-      LOG(FATAL) << fmt::format(
-          "Encountered exception from callback when consuming channel of "
-          "type {}: {}",
-          typeid(TValue).name(),
-          retVal.exception().what());
-    }
-    co_return retVal.value();
-  }
+  folly::coro::Task<bool> callCallback(Try<TValue> result) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Runs the given coroutine while listening for cancellation triggered by the
    * handle's destruction.
    */
   folly::coro::Task<void> runCoroutineWithCancellation(
-      folly::coro::Task<void> task) {
-    cancelSource_ = folly::CancellationSource();
-    if (handleDestroyed_) {
-      // The handle was already destroyed before we even started the coroutine.
-      // Request cancellation so that the user's callback knows to stop quickly.
-      cancelSource_.requestCancellation();
-    }
-    auto token = cancelSource_.getToken();
-    auto retVal = co_await folly::coro::co_awaitTry(
-        folly::coro::co_withCancellation(token, std::move(task)));
-    CHECK(!retVal.hasException()) << fmt::format(
-        "Unexpected exception when running coroutine: {}",
-        retVal.exception().what());
-    if (!token.isCancellationRequested()) {
-      cancelSource_ = folly::CancellationSource::invalid();
-    }
-  }
+      folly::coro::Task<void> task) { __builtin_trap() /* STUB: not implemented */; }
 
-  ChannelState getReceiverState() {
-    return detail::getReceiverState(receiver_.get());
-  }
+  ChannelState getReceiverState() { __builtin_trap() /* STUB: not implemented */; }
 
   ChannelBridgePtr<TValue> receiver_;
   folly::Executor::KeepAlive<folly::SequencedExecutor> executor_;
@@ -237,14 +129,6 @@ template <typename TReceiver, typename OnNextFunc, typename TValue>
 ChannelCallbackHandle consumeChannelWithCallback(
     TReceiver receiver,
     folly::Executor::KeepAlive<folly::SequencedExecutor> executor,
-    OnNextFunc onNext) {
-  detail::ChannelCallbackProcessorImpl<TValue, OnNextFunc>* processor = nullptr;
-  auto [unbufferedReceiver, buffer] =
-      detail::receiverUnbuffer(std::move(receiver));
-  processor = new detail::ChannelCallbackProcessorImpl<TValue, OnNextFunc>(
-      std::move(unbufferedReceiver), std::move(executor), std::move(onNext));
-  processor->start(std::move(buffer));
-  return ChannelCallbackHandle(processor);
-}
+    OnNextFunc onNext) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace channels
 } // namespace folly

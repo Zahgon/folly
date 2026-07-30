@@ -133,9 +133,7 @@ class ShutdownSocketSet {
 
   struct Free {
     template <class T>
-    void operator()(T* ptr) const {
-      ::free(ptr);
-    }
+    void operator()(T* ptr) const { __builtin_trap() /* STUB: not implemented */; }
   };
 
   size_t const capacity_;

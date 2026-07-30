@@ -22,19 +22,12 @@
 namespace folly {
 namespace portability {
 namespace sched {
-int sched_yield() {
-  std::this_thread::yield();
-  return 0;
-}
+int sched_yield() { __builtin_trap() /* STUB: not implemented */; }
 
 // There is only 1 scheduling policy on Windows
-int sched_get_priority_min(int) {
-  return -15;
-}
+int sched_get_priority_min(int) { __builtin_trap() /* STUB: not implemented */; }
 
-int sched_get_priority_max(int) {
-  return 15;
-}
+int sched_get_priority_max(int) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace sched
 } // namespace portability
 } // namespace folly

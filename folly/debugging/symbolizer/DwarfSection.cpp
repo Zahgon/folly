@@ -23,33 +23,10 @@
 namespace folly {
 namespace symbolizer {
 
-DwarfSection::DwarfSection(folly::StringPiece d) : is64Bit_(false), data_(d) {}
+DwarfSection::DwarfSection(folly::StringPiece d) : is64Bit_(false), data_(d) { __builtin_trap() /* STUB: not implemented */; }
 
 // Next chunk in section
-bool DwarfSection::next(folly::StringPiece& chunk) {
-  chunk = data_;
-  if (chunk.empty()) {
-    return false;
-  }
-
-  // Initial length is a uint32_t value for a 32-bit section, and
-  // a 96-bit value (0xffffffff followed by the 64-bit length) for a 64-bit
-  // section.
-  auto initialLength = read<uint32_t>(chunk);
-  is64Bit_ = (initialLength == uint32_t(-1));
-  auto length = is64Bit_ ? read<uint64_t>(chunk) : initialLength;
-  if (length > chunk.size()) {
-    FOLLY_SAFE_DFATAL(
-        "invalid DWARF section, length: ",
-        length,
-        " chunk.size(): ",
-        chunk.size());
-    return false;
-  }
-  chunk.reset(chunk.data(), length);
-  data_.assign(chunk.end(), data_.end());
-  return true;
-}
+bool DwarfSection::next(folly::StringPiece& chunk) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace symbolizer
 } // namespace folly

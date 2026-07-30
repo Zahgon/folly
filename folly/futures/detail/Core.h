@@ -51,18 +51,10 @@ enum class State : uint8_t {
   Done = 1 << 5,
   Empty = 1 << 6,
 };
-constexpr State operator&(State a, State b) {
-  return State(uint8_t(a) & uint8_t(b));
-}
-constexpr State operator|(State a, State b) {
-  return State(uint8_t(a) | uint8_t(b));
-}
-constexpr State operator^(State a, State b) {
-  return State(uint8_t(a) ^ uint8_t(b));
-}
-constexpr State operator~(State a) {
-  return State(~uint8_t(a));
-}
+constexpr State operator&(State a, State b) { return {}; }
+constexpr State operator|(State a, State b) { return {}; }
+constexpr State operator^(State a, State b) { return {}; }
+constexpr State operator~(State a) { return {}; }
 
 class DeferredExecutor;
 
@@ -84,17 +76,13 @@ class KeepAliveOrDeferred {
   using DW = DeferredWrapper;
 
  public:
-  KeepAliveOrDeferred() noexcept : state_(State::Deferred), deferred_(DW{}) {}
+  KeepAliveOrDeferred() noexcept : state_(State::Deferred), deferred_(DW{}) { __builtin_trap() /* STUB: not implemented */; }
 
   /* implicit */ KeepAliveOrDeferred(KA ka) noexcept
-      : state_(State::KeepAlive) {
-    ::new (&keepAlive_) KA{std::move(ka)};
-  }
+      : state_(State::KeepAlive) { __builtin_trap() /* STUB: not implemented */; }
 
   /* implicit */ KeepAliveOrDeferred(DW deferred) noexcept
-      : state_(State::Deferred) {
-    ::new (&deferred_) DW{std::move(deferred)};
-  }
+      : state_(State::Deferred) { __builtin_trap() /* STUB: not implemented */; }
 
   KeepAliveOrDeferred(KeepAliveOrDeferred&& other) noexcept;
 
@@ -128,13 +116,9 @@ class KeepAliveOrDeferred {
   };
 };
 
-inline bool KeepAliveOrDeferred::isDeferred() const noexcept {
-  return state_ == State::Deferred;
-}
+inline bool KeepAliveOrDeferred::isDeferred() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline bool KeepAliveOrDeferred::isKeepAlive() const noexcept {
-  return state_ == State::KeepAlive;
-}
+inline bool KeepAliveOrDeferred::isKeepAlive() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Defer work until executor is actively boosted.
@@ -199,9 +183,9 @@ class InterruptHandlerImpl final : public InterruptHandler {
   template <typename R>
   explicit InterruptHandlerImpl(R&& f) noexcept(
       noexcept(F(static_cast<R&&>(f))))
-      : f_(static_cast<R&&>(f)) {}
+      : f_(static_cast<R&&>(f)) { __builtin_trap() /* STUB: not implemented */; }
 
-  void handle(const folly::exception_wrapper& ew) override { f_(ew); }
+  void handle(const folly::exception_wrapper& ew) override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   F f_;
@@ -354,12 +338,7 @@ class CoreBase {
   CoreBase& operator=(CoreBase&&) = delete;
 
   /// May call from any thread
-  bool hasCallback() const noexcept {
-    constexpr auto allowed = State::OnlyCallback |
-        State::OnlyCallbackAllowInline | State::Done | State::Empty;
-    auto const state = state_.load(std::memory_order_acquire);
-    return State() != (state & allowed);
-  }
+  bool hasCallback() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// May call from any thread
   ///
@@ -373,30 +352,22 @@ class CoreBase {
   /// True if state is OnlyResult or Done.
   ///
   /// Identical to `this->hasResult()`
-  bool ready() const noexcept { return hasResult(); }
+  bool ready() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Called by a destructing Future (in the consumer thread, by definition).
   /// Calls `delete this` if there are no more references to `this`
   /// (including if `detachPromise()` is called previously or concurrently).
-  void detachFuture() noexcept { detachOne(); }
+  void detachFuture() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Called by a destructing Promise (in the producer thread, by definition).
   /// Calls `delete this` if there are no more references to `this`
   /// (including if `detachFuture()` is called previously or concurrently).
-  void detachPromise() noexcept {
-    DCHECK(hasResult());
-    detachOne();
-  }
+  void detachPromise() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Call only from consumer thread, either before attaching a callback or
   /// after the callback has already been invoked, but not concurrently with
   /// anything which might trigger invocation of the callback.
-  void setExecutor(KeepAliveOrDeferred&& x) {
-    DCHECK(
-        state_ != State::OnlyCallback &&
-        state_ != State::OnlyCallbackAllowInline);
-    executor_ = std::move(x);
-  }
+  void setExecutor(KeepAliveOrDeferred&& x) { __builtin_trap() /* STUB: not implemented */; }
 
   Executor* getExecutor() const;
 
@@ -431,67 +402,11 @@ class CoreBase {
   ///   asynchronously (in the consumer thread) after the producer thread calls
   ///   `setResult()`.
   template <typename F>
-  void setInterruptHandler(F&& fn) {
-    using handler_type = InterruptHandlerImpl<std::decay_t<F>>;
-    if (hasResult()) {
-      return;
-    }
-    handler_type* handler = nullptr;
-    auto interrupt = interrupt_.load(std::memory_order_acquire);
-    FOLLY_EXHAUSTIVE_SWITCH({
-      switch (interrupt & InterruptMask) {
-        case InterruptInitial: { // store the handler
-          assert(!interrupt);
-          handler = new handler_type(static_cast<F&&>(fn));
-          auto exchanged = folly::atomic_compare_exchange_strong_explicit(
-              &interrupt_,
-              &interrupt,
-              reinterpret_cast<uintptr_t>(handler) | InterruptHasHandler,
-              std::memory_order_release,
-              std::memory_order_acquire);
-          if (exchanged) {
-            return;
-          }
-          // lost the race!
-          if (interrupt & InterruptHasHandler) {
-            terminate_with<std::logic_error>("set-interrupt-handler race");
-          }
-          assert(interrupt & InterruptHasObject);
-          [[fallthrough]];
-        }
-        case InterruptHasObject: { // invoke over the stored object
-          auto exchanged = interrupt_.compare_exchange_strong(
-              interrupt, InterruptTerminal, std::memory_order_relaxed);
-          if (!exchanged) {
-            terminate_with<std::logic_error>("set-interrupt-handler race");
-          }
-          auto pointer = interrupt & ~InterruptMask;
-          auto object = reinterpret_cast<exception_wrapper*>(pointer);
-          if (handler) {
-            handler->handle(*object);
-            delete handler;
-          } else {
-            // mimic constructing and invoking a handler: 1 copy; non-const
-            // invoke
-            auto fn_ = static_cast<F&&>(fn);
-            fn_(std::as_const(*object));
-          }
-          delete object;
-          return;
-        }
-        case InterruptHasHandler: // fail all calls after the first
-          terminate_with<std::logic_error>("set-interrupt-handler duplicate");
-        case InterruptTerminal: // fail all calls after the first
-          terminate_with<std::logic_error>("set-interrupt-handler after done");
-        default:
-          folly::assume_unreachable();
-      }
-    }); // FOLLY_EXHAUSTIVE_SWITCH
-  }
+  void setInterruptHandler(F&& fn) { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   CoreBase(State state, unsigned char attached) noexcept
-      : state_(state), attached_(attached) {}
+      : state_(state), attached_(attached) { __builtin_trap() /* STUB: not implemented */; }
 
   virtual ~CoreBase();
 
@@ -531,20 +446,9 @@ class CoreBase {
   void derefCallback() noexcept;
 
   template <typename Self>
-  FOLLY_ERASE static Self& walkProxyChainImpl(Self& self) noexcept {
-    DCHECK(self.hasResult());
-    auto core = &self;
-    while (core->state_.load(std::memory_order_relaxed) == State::Proxy) {
-      core = core->proxy_;
-    }
-    return *core;
-  }
-  FOLLY_ERASE CoreBase& walkProxyChain() noexcept {
-    return walkProxyChainImpl(*this);
-  }
-  FOLLY_ERASE CoreBase const& walkProxyChain() const noexcept {
-    return walkProxyChainImpl(*this);
-  }
+  FOLLY_ERASE static Self& walkProxyChainImpl(Self& self) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  FOLLY_ERASE CoreBase& walkProxyChain() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  FOLLY_ERASE CoreBase const& walkProxyChain() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   bool destroyDerived() noexcept;
 
@@ -561,8 +465,8 @@ class CoreBase {
 template <typename T>
 class ResultHolder {
  protected:
-  ResultHolder() {}
-  ~ResultHolder() {}
+  ResultHolder() { __builtin_trap() /* STUB: not implemented */; }
+  ~ResultHolder() { __builtin_trap() /* STUB: not implemented */; }
   // Using a separate base class allows us to control the placement of result_,
   // making sure that it's in the same cache line as the vtable pointer and the
   // callback_ (assuming it's small enough).
@@ -581,18 +485,16 @@ class Core final : private ResultHolder<T>, public CoreBase {
   using Result = Try<T>;
 
   /// State will be Start
-  static Core* make() { return new Core(); }
+  static Core* make() { __builtin_trap() /* STUB: not implemented */; }
 
   /// State will be OnlyResult
   /// Result held will be move-constructed from `t`
-  static Core* make(Try<T>&& t) { return new Core(std::move(t)); }
+  static Core* make(Try<T>&& t) { __builtin_trap() /* STUB: not implemented */; }
 
   /// State will be OnlyResult
   /// Result held will be the `T` constructed from forwarded `args`
   template <typename... Args>
-  static Core<T>* make(std::in_place_t, Args&&... args) {
-    return new Core<T>(std::in_place, static_cast<Args&&>(args)...);
-  }
+  static Core<T>* make(std::in_place_t, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Call only from consumer thread (since the consumer thread can modify the
   ///   referenced Try object; see non-const overloads of `future.result()`,
@@ -613,12 +515,8 @@ class Core final : private ResultHolder<T>, public CoreBase {
   ///   but the referenced result may or may not have been modified, including
   ///   possibly moved-out, depending on what the callback did; some but not
   ///   all callbacks modify (possibly move-out) the result.)
-  Try<T>& getTry() {
-    return static_cast<decltype(*this)&>(walkProxyChain()).result_;
-  }
-  Try<T> const& getTry() const {
-    return static_cast<decltype(*this)&>(walkProxyChain()).result_;
-  }
+  Try<T>& getTry() { __builtin_trap() /* STUB: not implemented */; }
+  Try<T> const& getTry() const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Call only from consumer thread.
   /// Call only once - else undefined behavior.
@@ -632,17 +530,7 @@ class Core final : private ResultHolder<T>, public CoreBase {
   void setCallback(
       F&& func,
       std::shared_ptr<folly::RequestContext>&& context,
-      futures::detail::InlineContinuation allowInline) {
-    Callback callback =
-        [func_2 = static_cast<F&&>(func)](
-            CoreBase& coreBase,
-            Executor::KeepAlive<>&& ka,
-            exception_wrapper* ew) mutable {
-          func_2(std::move(ka), setCallbackGetResult(coreBase, ew));
-        };
-
-    setCallback_(std::move(callback), std::move(context), allowInline);
-  }
+      futures::detail::InlineContinuation allowInline) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Call only from producer thread.
   /// Call only once - else undefined behavior.
@@ -652,9 +540,7 @@ class Core final : private ResultHolder<T>, public CoreBase {
   /// If it transitions to Done, synchronously initiates a call to the callback,
   /// and might also synchronously execute that callback (e.g., if there is no
   /// executor or if the executor is inline).
-  void setResult(Try<T>&& t) {
-    setResult(Executor::KeepAlive<>{}, std::move(t));
-  }
+  void setResult(Try<T>&& t) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Call only from producer thread.
   /// Call only once - else undefined behavior.
@@ -665,10 +551,7 @@ class Core final : private ResultHolder<T>, public CoreBase {
   /// and might also synchronously execute that callback (e.g., if there is no
   /// executor, if the executor is inline or if completingKA represents the
   /// same executor as does executor_).
-  void setResult(Executor::KeepAlive<>&& completingKA, Try<T>&& t) {
-    ::new (&this->result_) Result(std::move(t));
-    setResult_(std::move(completingKA));
-  }
+  void setResult(Executor::KeepAlive<>&& completingKA, Try<T>&& t) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Call only from producer thread.
   /// Call only once - else undefined behavior.
@@ -676,56 +559,27 @@ class Core final : private ResultHolder<T>, public CoreBase {
   /// See FSM graph for allowed transitions.
   ///
   /// This can not be called concurrently with setResult().
-  void setProxy(Core* proxy) {
-    // NOTE: We could just expose this from the base, but that accepts any
-    // CoreBase, while we want to enforce the same Core<T> in the interface.
-    setProxy_(proxy);
-  }
+  void setProxy(Core* proxy) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  Core() : CoreBase(State::Start, 2) {}
+  Core() : CoreBase(State::Start, 2) { __builtin_trap() /* STUB: not implemented */; }
 
-  explicit Core(Try<T>&& t) : CoreBase(State::OnlyResult, 1) {
-    new (&this->result_) Result(std::move(t));
-  }
+  explicit Core(Try<T>&& t) : CoreBase(State::OnlyResult, 1) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename... Args>
   explicit Core(std::in_place_t, Args&&... args) noexcept(
       std::is_nothrow_constructible<T, Args&&...>::value)
-      : CoreBase(State::OnlyResult, 1) {
-    new (&this->result_) Result(std::in_place, static_cast<Args&&>(args)...);
-  }
+      : CoreBase(State::OnlyResult, 1) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~Core() override {
-    if (destroyDerived()) {
-      this->result_.~Result();
-    }
-  }
+  ~Core() override { __builtin_trap() /* STUB: not implemented */; }
 
   static Try<T>&& setCallbackGetResult(
-      CoreBase& coreBase, exception_wrapper* ew) {
-    auto& core = static_cast<Core&>(coreBase);
-    if (ew != nullptr) {
-      core.result_.emplaceException(std::move(*ew));
-    }
-    return std::move(core.result_);
-  }
+      CoreBase& coreBase, exception_wrapper* ew) { __builtin_trap() /* STUB: not implemented */; }
 };
 
-inline Executor* CoreBase::getExecutor() const {
-  if (!executor_.isKeepAlive()) {
-    return nullptr;
-  }
-  return executor_.getKeepAliveExecutor();
-}
+inline Executor* CoreBase::getExecutor() const { __builtin_trap() /* STUB: not implemented */; }
 
-inline DeferredExecutor* CoreBase::getDeferredExecutor() const {
-  if (!executor_.isDeferred()) {
-    return {};
-  }
-
-  return executor_.getDeferredExecutor();
-}
+inline DeferredExecutor* CoreBase::getDeferredExecutor() const { __builtin_trap() /* STUB: not implemented */; }
 
 #if FOLLY_USE_EXTERN_FUTURE_UNIT
 // limited to the instances unconditionally forced by the futures library

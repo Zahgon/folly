@@ -52,16 +52,10 @@ class [[nodiscard]] rich_error final
   using Base = detail::rich_error_with_partial_message<UserBase>;
 
   void only_rich_error_may_instantiate(
-      rich_error_base::only_rich_error_may_instantiate_t) override {}
+      rich_error_base::only_rich_error_may_instantiate_t) override { __builtin_trap() /* STUB: not implemented */; }
 
  public:
-  const char* what() const noexcept override {
-    // These assertions are under `what()` since this virtual member **must** be
-    // instantiated together with the class template. Has a manual test.
-    detail::static_assert_is_valid_rich_error_type<UserBase>(this);
-    auto msg = Base::partial_message();
-    return msg[0] ? msg : pretty_name<rich_error>();
-  }
+  const char* what() const noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
   rich_error() = default;
 
@@ -71,10 +65,10 @@ class [[nodiscard]] rich_error final
         !std::is_same_v<rich_error, std::remove_cvref_t<T>> &&
         !std::is_same_v<detail::immortal_rich_error_private_t, T>)
   explicit rich_error(T&& t, Ts&&... ts)
-      : Base{static_cast<T&&>(t), static_cast<Ts&&>(ts)...} {}
+      : Base{static_cast<T&&>(t), static_cast<Ts&&>(ts)...} { __builtin_trap() /* STUB: not implemented */; }
 
   rich_error(detail::immortal_rich_error_private_t, const Base& that)
-      : Base{that} {}
+      : Base{that} { __builtin_trap() /* STUB: not implemented */; }
 
   // This isn't `Base` because `immortal_rich_error` will wrap it again.
   using folly_detail_base_of_rich_error = UserBase;

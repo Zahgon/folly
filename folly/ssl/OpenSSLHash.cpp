@@ -23,11 +23,7 @@ namespace folly {
 namespace ssl {
 
 [[noreturn]] void OpenSSLHash::check_out_size_throw(
-    size_t size, MutableByteRange out) {
-  throw std::invalid_argument(
-      fmt::format(
-          "expected out of size {} but was of size {}", size, out.size()));
-}
+    size_t size, MutableByteRange out) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace ssl
 } // namespace folly

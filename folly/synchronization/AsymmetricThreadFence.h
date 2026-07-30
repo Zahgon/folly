@@ -37,13 +37,7 @@ namespace folly {
 //  mimic: std::experimental::asymmetric_thread_fence_light, p1202r4
 //  http://www.open-std.org/jtc1/sc22/wg21/docs/papers/2022/p1202r4.pdf
 struct asymmetric_thread_fence_light_fn {
-  FOLLY_ALWAYS_INLINE void operator()(std::memory_order order) const noexcept {
-    if (kIsLinux) {
-      asm_volatile_memory();
-    } else {
-      std::atomic_thread_fence(order);
-    }
-  }
+  FOLLY_ALWAYS_INLINE void operator()(std::memory_order order) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 inline constexpr asymmetric_thread_fence_light_fn
     asymmetric_thread_fence_light{};
@@ -63,13 +57,7 @@ inline constexpr asymmetric_thread_fence_light_fn
 //  mimic: std::experimental::asymmetric_thread_fence_heavy, p1202r4
 //  http://www.open-std.org/jtc1/sc22/wg21/docs/papers/2022/p1202r4.pdf
 struct asymmetric_thread_fence_heavy_fn {
-  FOLLY_ALWAYS_INLINE void operator()(std::memory_order order) const noexcept {
-    if (kIsLinux) {
-      impl_(order);
-    } else {
-      std::atomic_thread_fence(order);
-    }
-  }
+  FOLLY_ALWAYS_INLINE void operator()(std::memory_order order) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   static void impl_(std::memory_order) noexcept;

@@ -23,101 +23,13 @@
 
 namespace folly {
 
-JemallocNodumpAllocator::JemallocNodumpAllocator(State state) {
-  if (state == State::ENABLED && extend_and_setup_arena()) {
-    LOG(INFO) << "Set up arena: " << arena_index_;
-  }
-}
+JemallocNodumpAllocator::JemallocNodumpAllocator(State state) { __builtin_trap() /* STUB: not implemented */; }
 
-bool JemallocNodumpAllocator::extend_and_setup_arena() {
-#ifdef FOLLY_JEMALLOC_NODUMP_ALLOCATOR_SUPPORTED
-  if (mallctl == nullptr) {
-    // Not linked with jemalloc.
-    return false;
-  }
+bool JemallocNodumpAllocator::extend_and_setup_arena() { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t len = sizeof(arena_index_);
-  if (auto ret = mallctl(
-#ifdef FOLLY_JEMALLOC_NODUMP_ALLOCATOR_CHUNK
-          "arenas.extend"
-#else
-          "arenas.create"
-#endif
-          ,
-          &arena_index_,
-          &len,
-          nullptr,
-          0)) {
-    LOG(FATAL) << "Unable to extend arena: " << errnoStr(ret);
-  }
-  flags_ = MALLOCX_ARENA(arena_index_) | MALLOCX_TCACHE_NONE;
+void* JemallocNodumpAllocator::allocate(size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
-#ifdef FOLLY_JEMALLOC_NODUMP_ALLOCATOR_CHUNK
-  const auto key =
-      folly::to<std::string>("arena.", arena_index_, ".chunk_hooks");
-  chunk_hooks_t hooks;
-  len = sizeof(hooks);
-  // Read the existing hooks
-  if (auto ret = mallctl(key.c_str(), &hooks, &len, nullptr, 0)) {
-    LOG(FATAL) << "Unable to get the hooks: " << errnoStr(ret);
-  }
-  if (original_alloc_ == nullptr) {
-    original_alloc_ = hooks.alloc;
-  } else {
-    DCHECK_EQ(original_alloc_, hooks.alloc);
-  }
-
-  // Set the custom hook
-  hooks.alloc = &JemallocNodumpAllocator::alloc;
-  if (auto ret =
-          mallctl(key.c_str(), nullptr, nullptr, &hooks, sizeof(hooks))) {
-    LOG(FATAL) << "Unable to set the hooks: " << errnoStr(ret);
-  }
-#else
-  const auto key =
-      folly::to<std::string>("arena.", arena_index_, ".extent_hooks");
-  extent_hooks_t* hooks;
-  len = sizeof(hooks);
-  // Read the existing hooks
-  if (auto ret = mallctl(key.c_str(), &hooks, &len, nullptr, 0)) {
-    LOG(FATAL) << "Unable to get the hooks: " << errnoStr(ret);
-  }
-  if (original_alloc_ == nullptr) {
-    original_alloc_ = hooks->alloc;
-  } else {
-    DCHECK_EQ(original_alloc_, hooks->alloc);
-  }
-
-  // Set the custom hook
-  extent_hooks_ = *hooks;
-  extent_hooks_.alloc = &JemallocNodumpAllocator::alloc;
-  extent_hooks_t* new_hooks = &extent_hooks_;
-  if (auto ret = mallctl(
-          key.c_str(), nullptr, nullptr, &new_hooks, sizeof(new_hooks))) {
-    LOG(FATAL) << "Unable to set the hooks: " << errnoStr(ret);
-  }
-#endif
-
-  const auto arenaNameKey =
-      folly::to<std::string>("arena.", arena_index_, ".name");
-  const char* arenaNameStr = "FollyJemallocNodumpAllocator";
-  // Note that the mallctl return value is ignored because the name setting is
-  // best effort and can fail on older versions of jemalloc.
-  mallctl(arenaNameKey.c_str(), nullptr, nullptr, &arenaNameStr, sizeof(void*));
-
-  return true;
-#else // FOLLY_JEMALLOC_NODUMP_ALLOCATOR_SUPPORTED
-  return false;
-#endif // FOLLY_JEMALLOC_NODUMP_ALLOCATOR_SUPPORTED
-}
-
-void* JemallocNodumpAllocator::allocate(size_t size) {
-  return mallocx != nullptr ? mallocx(size, flags_) : malloc(size);
-}
-
-void* JemallocNodumpAllocator::reallocate(void* p, size_t size) {
-  return rallocx != nullptr ? rallocx(p, size, flags_) : realloc(p, size);
-}
+void* JemallocNodumpAllocator::reallocate(void* p, size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
 #ifdef FOLLY_JEMALLOC_NODUMP_ALLOCATOR_SUPPORTED
 
@@ -136,40 +48,14 @@ void* JemallocNodumpAllocator::alloc(
     size_t alignment,
     bool* zero,
     bool* commit,
-    unsigned arena_ind) {
-  void* result = original_alloc_(
-      JEMALLOC_CHUNK_OR_EXTENT,
-#ifdef FOLLY_JEMALLOC_NODUMP_ALLOCATOR_EXTENT
-      new_addr,
-#endif
-      size,
-      alignment,
-      zero,
-      commit,
-      arena_ind);
-  if (result != nullptr) {
-    if (auto ret = madvise(result, size, MADV_DONTDUMP)) {
-      VLOG(1) << "Unable to madvise(MADV_DONTDUMP): " << errnoStr(ret);
-    }
-  }
-
-  return result;
-}
+    unsigned arena_ind) { __builtin_trap() /* STUB: not implemented */; }
 
 #endif // FOLLY_JEMALLOC_NODUMP_ALLOCATOR_SUPPORTED
 
-void JemallocNodumpAllocator::deallocate(void* p, size_t) {
-  dallocx != nullptr ? dallocx(p, flags_) : free(p);
-}
+void JemallocNodumpAllocator::deallocate(void* p, size_t) { __builtin_trap() /* STUB: not implemented */; }
 
-void JemallocNodumpAllocator::deallocate(void* p, void* userData) {
-  const auto flags = reinterpret_cast<uint64_t>(userData);
-  dallocx != nullptr ? dallocx(p, static_cast<int>(flags)) : free(p);
-}
+void JemallocNodumpAllocator::deallocate(void* p, void* userData) { __builtin_trap() /* STUB: not implemented */; }
 
-JemallocNodumpAllocator& globalJemallocNodumpAllocator() {
-  static auto instance = new JemallocNodumpAllocator();
-  return *instance;
-}
+JemallocNodumpAllocator& globalJemallocNodumpAllocator() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

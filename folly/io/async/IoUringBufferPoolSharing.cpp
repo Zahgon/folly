@@ -38,92 +38,17 @@ struct EbBackend {
   IoUringBackend* backend;
 };
 
-bool compareByZcRxQueueId(const EbBackend& a, const EbBackend& b) {
-  auto aq = a.backend->options().zcRxQueueId;
-  auto bq = b.backend->options().zcRxQueueId;
-  if (aq < 0 && bq < 0) {
-    return false;
-  }
-  if (aq < 0) {
-    return false;
-  }
-  if (bq < 0) {
-    return true;
-  }
-  return aq < bq;
-}
+bool compareByZcRxQueueId(const EbBackend& a, const EbBackend& b) { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
 bool setupIoUringBufferPoolSharingImpl(
     size_t numIoThreads,
     folly::FunctionRef<folly::EventBase*(size_t)> getEventBase,
-    size_t numHwQueues) {
-#if !FOLLY_HAS_LIBURING
-  (void)numIoThreads;
-  (void)getEventBase;
-  (void)numHwQueues;
-  LOG(FATAL) << "Buffer pool sharing is only supported on Linux";
-#else
-  CHECK_GT(numIoThreads, 0) << "need at least one IO thread";
-  CHECK_GT(numHwQueues, 0)
-      << "need at least 1 hw queue but passing: " << numHwQueues;
-
-  std::vector<EbBackend> entries;
-  entries.reserve(numIoThreads);
-  for (size_t i = 0; i < numIoThreads; ++i) {
-    auto* evb = getEventBase(i);
-    auto* backend = dynamic_cast<IoUringBackend*>(evb->getBackend());
-    CHECK(backend) << "EventBase at index " << i
-                   << " does not have IoUringBackend";
-    entries.push_back({evb, backend});
-  }
-
-  std::sort(entries.begin(), entries.end(), compareByZcRxQueueId);
-
-  size_t numOwners = std::min(numHwQueues, entries.size());
-
-  for (size_t i = 0; i < numOwners; ++i) {
-    auto* evb = entries[i].evb;
-    auto* backend = entries[i].backend;
-    evb->runInEventBaseThreadAndWait([backend, i] {
-      if (!backend->zcBufferPool()) {
-        CHECK(backend->createZcBufferPool())
-            << "Failed to create zero-copy buffer pool for EventBase at index "
-            << i;
-      }
-    });
-  }
-
-  if (numHwQueues >= entries.size()) {
-    // Every backend has its own HW queue, no sharing needed.
-    return true;
-  }
-
-  for (size_t i = numHwQueues; i < entries.size(); ++i) {
-    size_t ownerIdx = (i - numHwQueues) % numOwners;
-    std::optional<IoUringZeroCopyBufferPool::ExportHandle> handle;
-    entries[ownerIdx].evb->runInEventBaseThreadAndWait(
-        [&handle, backend = entries[ownerIdx].backend] {
-          handle.emplace(backend->exportZcBufferPool());
-        });
-    entries[i].evb->runInEventBaseThreadAndWait(
-        [&handle, backend = entries[i].backend, i, ownerIdx] {
-          CHECK(backend->importZcBufferPool(std::move(handle.value())))
-              << "Failed to import buffer pool handle into EventBase at index "
-              << i << " from owner at index " << ownerIdx;
-        });
-  }
-
-  return true;
-#endif
-}
+    size_t numHwQueues) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
 bool setupIoUringBufferPoolSharing(
-    std::vector<folly::EventBase*>& eventBases, size_t numHwQueues) {
-  return setupIoUringBufferPoolSharingImpl(
-      eventBases.size(), [&](size_t i) { return eventBases[i]; }, numHwQueues);
-}
+    std::vector<folly::EventBase*>& eventBases, size_t numHwQueues) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

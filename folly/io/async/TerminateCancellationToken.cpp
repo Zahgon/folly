@@ -31,26 +31,12 @@ namespace {
  */
 class ScopedTerminateSignalHandler : private AsyncSignalHandler {
  public:
-  ScopedTerminateSignalHandler() : AsyncSignalHandler(nullptr) {
-    attachEventBase(scopedEventBase_.getEventBase());
-    // To prevent data race with unregisterSignalHandler
-    scopedEventBase_.getEventBase()->runInEventBaseThreadAndWait([this]() {
-      registerSignalHandler(SIGTERM);
-      registerSignalHandler(SIGINT);
-    });
-  }
+  ScopedTerminateSignalHandler() : AsyncSignalHandler(nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
-  CancellationToken getCancellationToken() {
-    return cancellationSource_.getToken();
-  }
+  CancellationToken getCancellationToken() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  void signalReceived(int) noexcept override {
-    // Unregister signal handler as we want to handle the signal only once
-    unregisterSignalHandler(SIGTERM);
-    unregisterSignalHandler(SIGINT);
-    cancellationSource_.requestCancellation();
-  }
+  void signalReceived(int) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
   ScopedEventBaseThread scopedEventBase_;
   CancellationSource cancellationSource_;
@@ -60,14 +46,6 @@ folly::Singleton<ScopedTerminateSignalHandler> singletonSignalHandler;
 
 } // namespace
 
-CancellationToken getTerminateCancellationToken() {
-  auto signalHandler = singletonSignalHandler.try_get();
-  if (signalHandler == nullptr) {
-    CancellationSource cs;
-    cs.requestCancellation();
-    return cs.getToken();
-  }
-  return signalHandler->getCancellationToken();
-}
+CancellationToken getTerminateCancellationToken() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

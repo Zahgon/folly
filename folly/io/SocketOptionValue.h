@@ -27,9 +27,9 @@ namespace folly {
  */
 class SocketOptionValue {
  public:
-  /* implicit */ SocketOptionValue(int val) : val_(val) {}
-  /* implicit */ SocketOptionValue(const std::string& val) : val_(val) {}
-  SocketOptionValue() : val_(0) {}
+  /* implicit */ SocketOptionValue(int val) : val_(val) { __builtin_trap() /* STUB: not implemented */; }
+  /* implicit */ SocketOptionValue(const std::string& val) : val_(val) { __builtin_trap() /* STUB: not implemented */; }
+  SocketOptionValue() : val_(0) { __builtin_trap() /* STUB: not implemented */; }
 
   // Return true if container holds int
   bool hasInt() const;

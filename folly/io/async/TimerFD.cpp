@@ -26,94 +26,37 @@ namespace folly {
 #ifdef FOLLY_HAVE_TIMERFD
 // TimerFD
 TimerFD::TimerFD(folly::EventBase* eventBase)
-    : TimerFD(eventBase, createTimerFd()) {}
+    : TimerFD(eventBase, createTimerFd()) { __builtin_trap() /* STUB: not implemented */; }
 
 TimerFD::TimerFD(folly::EventBase* eventBase, int fd)
-    : folly::EventHandler(eventBase, NetworkSocket::fromFd(fd)), fd_(fd) {
-  if (fd_ > 0) {
-    registerHandler(folly::EventHandler::READ | folly::EventHandler::PERSIST);
-  }
-}
+    : folly::EventHandler(eventBase, NetworkSocket::fromFd(fd)), fd_(fd) { __builtin_trap() /* STUB: not implemented */; }
 
-TimerFD::~TimerFD() {
-  cancel();
-  close();
-}
+TimerFD::~TimerFD() { __builtin_trap() /* STUB: not implemented */; }
 
-void TimerFD::close() {
-  unregisterHandler();
+void TimerFD::close() { __builtin_trap() /* STUB: not implemented */; }
 
-  if (fd_ > 0) {
-    detachEventBase();
-    changeHandlerFD(NetworkSocket());
-    fileops::close(fd_);
-    fd_ = -1;
-  }
-}
+void TimerFD::schedule(std::chrono::microseconds timeout) { __builtin_trap() /* STUB: not implemented */; }
 
-void TimerFD::schedule(std::chrono::microseconds timeout) {
-  // schedule(0) will stop the timer otherwise
-  setTimer(timeout.count() ? timeout : std::chrono::microseconds(1));
-}
+void TimerFD::cancel() { __builtin_trap() /* STUB: not implemented */; }
 
-void TimerFD::cancel() {
-  setTimer(std::chrono::microseconds(0));
-}
+bool TimerFD::setTimer(std::chrono::microseconds useconds) { __builtin_trap() /* STUB: not implemented */; }
 
-bool TimerFD::setTimer(std::chrono::microseconds useconds) {
-  if (fd_ <= 0) {
-    return false;
-  }
+void TimerFD::handlerReady(uint16_t events) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  struct itimerspec val;
-  val.it_interval = {0, 0};
-  val.it_value.tv_sec =
-      std::chrono::duration_cast<std::chrono::seconds>(useconds).count();
-  val.it_value.tv_nsec =
-      std::chrono::duration_cast<std::chrono::nanoseconds>(useconds).count() %
-      1000000000LL;
-
-  return (0 == ::timerfd_settime(fd_, 0, &val, nullptr));
-}
-
-void TimerFD::handlerReady(uint16_t events) noexcept {
-  DestructorGuard dg(this);
-
-  auto relevantEvents = uint16_t(events & folly::EventHandler::READ_WRITE);
-  if (relevantEvents == folly::EventHandler::READ ||
-      relevantEvents == folly::EventHandler::READ_WRITE) {
-    uint64_t data = 0;
-    ssize_t num = folly::readNoInt(fd_, &data, sizeof(data));
-    if (num == sizeof(data)) {
-      onTimeout();
-    }
-  }
-}
-
-int TimerFD::createTimerFd() {
-  return ::timerfd_create(CLOCK_MONOTONIC, TFD_NONBLOCK | TFD_CLOEXEC);
-}
+int TimerFD::createTimerFd() { __builtin_trap() /* STUB: not implemented */; }
 #else
-TimerFD::TimerFD(folly::EventBase* eventBase) : timeout_(eventBase, this) {}
+TimerFD::TimerFD(folly::EventBase* eventBase) : timeout_(eventBase, this) { __builtin_trap() /* STUB: not implemented */; }
 
-TimerFD::~TimerFD() {
-  // cancel has to be called from the derived classes !!!
-}
+TimerFD::~TimerFD() { __builtin_trap() /* STUB: not implemented */; }
 
-void TimerFD::schedule(std::chrono::microseconds timeout) {
-  timeout_.scheduleTimeoutHighRes(timeout);
-}
+void TimerFD::schedule(std::chrono::microseconds timeout) { __builtin_trap() /* STUB: not implemented */; }
 
-void TimerFD::cancel() {
-  timeout_.cancelTimeout();
-}
+void TimerFD::cancel() { __builtin_trap() /* STUB: not implemented */; }
 
 TimerFD::TimerFDAsyncTimeout::TimerFDAsyncTimeout(
     folly::EventBase* eventBase, TimerFD* timerFd)
-    : folly::AsyncTimeout(eventBase), timerFd_(timerFd) {}
+    : folly::AsyncTimeout(eventBase), timerFd_(timerFd) { __builtin_trap() /* STUB: not implemented */; }
 
-void TimerFD::TimerFDAsyncTimeout::timeoutExpired() noexcept {
-  timerFd_->onTimeout();
-}
+void TimerFD::TimerFDAsyncTimeout::timeoutExpired() noexcept { __builtin_trap() /* STUB: not implemented */; }
 #endif
 } // namespace folly

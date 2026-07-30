@@ -26,39 +26,8 @@ using std::string;
 
 namespace folly {
 
-bool FileWriterFactory::processOption(StringPiece name, StringPiece value) {
-  if (name == "async") {
-    async_ = to<bool>(value);
-    return true;
-  } else if (name == "max_buffer_size") {
-    auto size = to<size_t>(value);
-    if (size == 0) {
-      throw std::invalid_argument(to<string>("must be a positive integer"));
-    }
-    maxBufferSize_ = size;
-    return true;
-  } else {
-    return false;
-  }
-}
+bool FileWriterFactory::processOption(StringPiece name, StringPiece value) { __builtin_trap() /* STUB: not implemented */; }
 
-std::shared_ptr<LogWriter> FileWriterFactory::createWriter(File file) {
-  // Determine whether we should use ImmediateFileWriter or AsyncFileWriter
-  if (async_) {
-    auto asyncWriter = make_shared<AsyncFileWriter>(std::move(file));
-    if (maxBufferSize_.has_value()) {
-      asyncWriter->setMaxBufferSize(maxBufferSize_.value());
-    }
-    return asyncWriter;
-  } else {
-    if (maxBufferSize_.has_value()) {
-      throw std::invalid_argument(
-          to<string>(
-              "the \"max_buffer_size\" option is only valid for async file "
-              "handlers"));
-    }
-    return make_shared<ImmediateFileWriter>(std::move(file));
-  }
-}
+std::shared_ptr<LogWriter> FileWriterFactory::createWriter(File file) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

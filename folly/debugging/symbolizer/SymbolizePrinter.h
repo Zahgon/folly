@@ -68,26 +68,22 @@ class SymbolizePrinter {
   /**
    * Print a string, no endling newline.
    */
-  void print(StringPiece sp) { doPrint(sp); }
+  void print(StringPiece sp) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Print multiple frames on separate lines, skipping the first
    * skip addresses.
    */
   template <size_t N>
-  void println(const FrameArray<N>& fa, size_t skip = 0) {
-    if (skip < fa.frameCount) {
-      println(fa.frames + skip, fa.frameCount - skip);
-    }
-  }
+  void println(const FrameArray<N>& fa, size_t skip = 0) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * If output buffered inside this class, send it to the output stream, so that
    * any output done in other ways appears after this.
    */
-  virtual void flush() {}
+  virtual void flush() { __builtin_trap() /* STUB: not implemented */; }
 
-  virtual ~SymbolizePrinter() {}
+  virtual ~SymbolizePrinter() { __builtin_trap() /* STUB: not implemented */; }
 
   enum Options {
     // Skip file and line information
@@ -115,7 +111,7 @@ class SymbolizePrinter {
 
  protected:
   explicit SymbolizePrinter(int options, bool isTty = false)
-      : options_(options), isTty_(isTty) {}
+      : options_(options), isTty_(isTty) { __builtin_trap() /* STUB: not implemented */; }
 
   const int options_;
   const bool isTty_;
@@ -186,11 +182,11 @@ class FILESymbolizePrinter : public SymbolizePrinter {
 class StringSymbolizePrinter : public SymbolizePrinter {
  public:
   explicit StringSymbolizePrinter(int options = 0)
-      : SymbolizePrinter(options) {}
+      : SymbolizePrinter(options) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::string str() const { return buf_.toStdString(); }
-  const fbstring& fbstr() const { return buf_; }
-  fbstring moveFbString() { return std::move(buf_); }
+  std::string str() const { __builtin_trap() /* STUB: not implemented */; }
+  const fbstring& fbstr() const { __builtin_trap() /* STUB: not implemented */; }
+  fbstring moveFbString() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   void doPrint(StringPiece sp) override;

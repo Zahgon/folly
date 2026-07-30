@@ -23,56 +23,17 @@ namespace folly {
 /* static */ Executor::KeepAlive<TimekeeperScheduledExecutor>
 TimekeeperScheduledExecutor::create(
     Executor::KeepAlive<> parent,
-    Function<std::shared_ptr<Timekeeper>()> getTimekeeper) {
-  return makeKeepAlive<TimekeeperScheduledExecutor>(
-      new TimekeeperScheduledExecutor(
-          std::move(parent), std::move(getTimekeeper)));
-}
+    Function<std::shared_ptr<Timekeeper>()> getTimekeeper) { __builtin_trap() /* STUB: not implemented */; }
 
-void TimekeeperScheduledExecutor::run(Func func) {
-  invokeCatchingExns(
-      "TimekeeperScheduledExecutor: func", std::exchange(func, {}));
-}
+void TimekeeperScheduledExecutor::run(Func func) { __builtin_trap() /* STUB: not implemented */; }
 
-void TimekeeperScheduledExecutor::add(Func func) {
-  parent_->add(
-      [keepAlive = getKeepAliveToken(this), f = std::move(func)]() mutable {
-        keepAlive->run(std::move(f));
-      });
-}
+void TimekeeperScheduledExecutor::add(Func func) { __builtin_trap() /* STUB: not implemented */; }
 
 void TimekeeperScheduledExecutor::scheduleAt(
-    Func&& func, ScheduledExecutor::TimePoint const& t) {
-  auto delay = std::chrono::duration_cast<folly::HighResDuration>(
-      t - std::chrono::steady_clock::now());
-  if (delay.count() > 0) {
-    auto tk = getTimekeeper_();
-    if (FOLLY_UNLIKELY(!tk)) {
-      throw TimekeeperScheduledExecutorNoTimekeeper();
-    }
-    tk->after(delay)
-        .via(parent_.copy())
-        .thenValue([keepAlive = getKeepAliveToken(this), f = std::move(func)](
-                       auto&&) mutable { keepAlive->run(std::move(f)); });
-  } else {
-    add(std::move(func));
-  }
-}
+    Func&& func, ScheduledExecutor::TimePoint const& t) { __builtin_trap() /* STUB: not implemented */; }
 
-bool TimekeeperScheduledExecutor::keepAliveAcquire() noexcept {
-  auto keepAliveCounter =
-      keepAliveCounter_.fetch_add(1, std::memory_order_relaxed);
-  DCHECK(keepAliveCounter > 0);
-  return true;
-}
+bool TimekeeperScheduledExecutor::keepAliveAcquire() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void TimekeeperScheduledExecutor::keepAliveRelease() noexcept {
-  auto keepAliveCounter =
-      keepAliveCounter_.fetch_sub(1, std::memory_order_acq_rel);
-  DCHECK(keepAliveCounter > 0);
-  if (keepAliveCounter == 1) {
-    delete this;
-  }
-}
+void TimekeeperScheduledExecutor::keepAliveRelease() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

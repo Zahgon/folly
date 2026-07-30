@@ -25,7 +25,7 @@ namespace {
 
 struct poison {};
 
-[[maybe_unused]] FOLLY_ERASE void memrchr(poison) noexcept {}
+[[maybe_unused]] FOLLY_ERASE void memrchr(poison) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
@@ -33,20 +33,9 @@ namespace folly {
 
 namespace detail {
 
-void* memrchr_fallback(void* s, int c, std::size_t len) noexcept {
-  return const_cast<void*>(
-      memrchr_fallback(const_cast<void const*>(s), c, len));
-}
+void* memrchr_fallback(void* s, int c, std::size_t len) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void const* memrchr_fallback(void const* s, int c, std::size_t len) noexcept {
-  auto const ss = static_cast<unsigned char const*>(s);
-  for (auto it = ss + len - 1; it >= ss; --it) {
-    if (*it == static_cast<unsigned char>(c)) {
-      return it;
-    }
-  }
-  return nullptr;
-}
+void const* memrchr_fallback(void const* s, int c, std::size_t len) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 namespace {
 
@@ -63,22 +52,10 @@ constexpr invoke_memrchr_fn invoke_memrchr{};
 
 } // namespace detail
 
-void* memrchr(void* s, int c, std::size_t len) noexcept {
-  return detail::invoke_memrchr(s, c, len);
-}
-void const* memrchr(void const* s, int c, std::size_t len) noexcept {
-  return detail::invoke_memrchr(s, c, len);
-}
+void* memrchr(void* s, int c, std::size_t len) noexcept { __builtin_trap() /* STUB: not implemented */; }
+void const* memrchr(void const* s, int c, std::size_t len) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 std::size_t strlcpy(
-    char* const dest, char const* const src, std::size_t const size) {
-  std::size_t const len = std::strlen(src);
-  if (size != 0) {
-    std::size_t const n = std::min(len, size - 1); // always null terminate!
-    std::memcpy(dest, src, n);
-    dest[n] = '\0';
-  }
-  return len;
-}
+    char* const dest, char const* const src, std::size_t const size) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

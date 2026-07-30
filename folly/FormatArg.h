@@ -67,11 +67,7 @@ struct FormatArg {
         widthIndex(kNoIndex),
         precision(kDefaultPrecision),
         presentation(kDefaultPresentation),
-        nextKeyMode_(NextKeyMode::NONE) {
-    if (!sp.empty()) {
-      initSlow();
-    }
-  }
+        nextKeyMode_(NextKeyMode::NONE) { __builtin_trap() /* STUB: not implemented */; }
 
   enum class Type {
     INTEGER,
@@ -89,12 +85,7 @@ struct FormatArg {
    * arguments to enforce, formatted using folly::to<std::string>.
    */
   template <typename Check, typename... Args>
-  void enforce(Check const& v, Args&&... args) const {
-    static_assert(std::is_constructible<bool, Check>::value, "not castable");
-    if (FOLLY_UNLIKELY(!v)) {
-      error(static_cast<Args&&>(args)...);
-    }
-  }
+  void enforce(Check const& v, Args&&... args) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename... Args>
   [[noreturn]] void error(Args&&... args) const;
@@ -181,9 +172,7 @@ struct FormatArg {
   /**
    * Is the entire key empty?
    */
-  bool keyEmpty() const {
-    return nextKeyMode_ == NextKeyMode::NONE && key_.empty();
-  }
+  bool keyEmpty() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Split an key component from "key", which must be non-empty and a valid
@@ -191,17 +180,9 @@ struct FormatArg {
    */
   int splitIntKey();
 
-  void setNextIntKey(int val) {
-    assert(nextKeyMode_ == NextKeyMode::NONE);
-    nextKeyMode_ = NextKeyMode::INT;
-    nextIntKey_ = val;
-  }
+  void setNextIntKey(int val) { __builtin_trap() /* STUB: not implemented */; }
 
-  void setNextKey(StringPiece val) {
-    assert(nextKeyMode_ == NextKeyMode::NONE);
-    nextKeyMode_ = NextKeyMode::STRING;
-    nextKey_ = val;
-  }
+  void setNextKey(StringPiece val) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   void initSlow();
@@ -220,66 +201,14 @@ struct FormatArg {
 };
 
 template <typename... Args>
-[[noreturn]] inline void FormatArg::error(Args&&... args) const {
-  // take advantage of throw_exception decaying char const (&)[N} to char const*
-  // as a special case of the facility
-  throw_exception<BadFormatArg>(
-      BadFormatArg::ErrorStrTag{}, fullArgString, static_cast<Args&&>(args)...);
-}
+[[noreturn]] inline void FormatArg::error(Args&&... args) const { __builtin_trap() /* STUB: not implemented */; }
 
 template <bool emptyOk>
-inline StringPiece FormatArg::splitKey() {
-  enforce(nextKeyMode_ != NextKeyMode::INT, "integer key expected");
-  return doSplitKey<emptyOk>();
-}
+inline StringPiece FormatArg::splitKey() { __builtin_trap() /* STUB: not implemented */; }
 
 template <bool emptyOk>
-inline StringPiece FormatArg::doSplitKey() {
-  if (nextKeyMode_ == NextKeyMode::STRING) {
-    nextKeyMode_ = NextKeyMode::NONE;
-    if (!emptyOk) { // static
-      enforce(!nextKey_.empty(), "non-empty key required");
-    }
-    return nextKey_;
-  }
+inline StringPiece FormatArg::doSplitKey() { __builtin_trap() /* STUB: not implemented */; }
 
-  if (key_.empty()) {
-    if (!emptyOk) { // static
-      error("non-empty key required");
-    }
-    return StringPiece();
-  }
-
-  const char* b = key_.begin();
-  const char* e = key_.end();
-  const char* p;
-  if (e[-1] == ']') {
-    --e;
-    p = static_cast<const char*>(memchr(b, '[', size_t(e - b)));
-    enforce(p != nullptr, "unmatched ']'");
-  } else {
-    p = static_cast<const char*>(memchr(b, '.', size_t(e - b)));
-  }
-  if (p) {
-    key_.assign(p + 1, e);
-  } else {
-    p = e;
-    key_.clear();
-  }
-  if (!emptyOk) { // static
-    enforce(b != p, "non-empty key required");
-  }
-  return StringPiece(b, p);
-}
-
-inline int FormatArg::splitIntKey() {
-  if (nextKeyMode_ == NextKeyMode::INT) {
-    nextKeyMode_ = NextKeyMode::NONE;
-    return nextIntKey_;
-  }
-  auto result = tryTo<int>(doSplitKey<true>());
-  enforce(result, "integer key required");
-  return *result;
-}
+inline int FormatArg::splitIntKey() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

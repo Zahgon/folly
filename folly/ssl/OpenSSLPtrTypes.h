@@ -98,9 +98,7 @@ FOLLY_SSL_DETAIL_DEFINE_PTR_TYPE(HmacCtx, HMAC_CTX, HMAC_CTX_free);
 FOLLY_SSL_DETAIL_DEFINE_PTR_TYPE(BioMethod, BIO_METHOD, BIO_meth_free);
 FOLLY_SSL_DETAIL_DEFINE_PTR_TYPE(Bio, BIO, BIO_vfree);
 FOLLY_SSL_DETAIL_DEFINE_PTR_TYPE(BioChain, BIO, BIO_free_all);
-inline void BIO_free_fb(BIO* bio) {
-  CHECK_EQ(1, BIO_free(bio));
-}
+inline void BIO_free_fb(BIO* bio) { __builtin_trap() /* STUB: not implemented */; }
 using BioDeleterFb = folly::static_function_deleter<BIO, &BIO_free_fb>;
 using BioUniquePtrFb = std::unique_ptr<BIO, BioDeleterFb>;
 
@@ -171,18 +169,12 @@ template <
     class ElementType,
     void (*ElementDestructor)(ElementType*)>
 struct OpenSSLOwnedStackDeleter {
-  void operator()(StackType* stack) const {
-    OPENSSL_sk_pop_free(
-        reinterpret_cast<OPENSSL_STACK*>(stack),
-        reinterpret_cast<OPENSSL_sk_freefunc>(ElementDestructor));
-  }
+  void operator()(StackType* stack) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <class StackType>
 struct OpenSSLBorrowedStackDestructor {
-  void operator()(StackType* stack) {
-    OPENSSL_sk_free(reinterpret_cast<OPENSSL_STACK*>(stack));
-  }
+  void operator()(StackType* stack) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail

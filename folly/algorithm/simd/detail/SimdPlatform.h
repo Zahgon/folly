@@ -116,106 +116,40 @@ struct SimdPlatformCommon {
 template <typename Platform>
 template <typename Ignore>
 FOLLY_ERASE auto SimdPlatformCommon<Platform>::loada(
-    const scalar_t* ptr, [[maybe_unused]] Ignore ignore) -> reg_t {
-  if constexpr (std::is_same_v<ignore_none, Ignore>) {
-    // There is not point to aligned load instructions
-    // on modern cpus. Arm doesn't even have any.
-    return loadu(ptr, ignore_none{});
-  } else {
-    // We have a precondition: at least one element is loaded.
-    // From this we can prove that we can unsafely load from
-    // and aligned address.
-    //
-    // Here is an explanation from Stephen Canon:
-    // https://stackoverflow.com/questions/25566302/vectorized-strlen-getting-away-with-reading-unallocated-memory
-    if constexpr (!kIsSanitizeAddress) {
-      return unsafeLoadu(ptr, ignore_none{});
-    } else {
-      // If the sanitizers are enabled, we want to trigger the issues.
-      // We also want to match the garbage values with/without asan,
-      // so that testing works on the same values as prod.
-      scalar_t buf[kCardinal];
-      std::memcpy(
-          buf + ignore.first,
-          ptr + ignore.first,
-          (kCardinal - ignore.first - ignore.last) * sizeof(scalar_t));
-
-      auto testAgainst = loadu(buf, ignore_none{});
-      auto res = unsafeLoadu(ptr, ignore_none{});
-
-      // Extra sanity check.
-      FOLLY_SAFE_CHECK(all(Platform::equal(res, testAgainst), ignore));
-      return res;
-    }
-  }
-}
+    const scalar_t* ptr, [[maybe_unused]] Ignore ignore) -> reg_t { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Platform>
 FOLLY_ERASE auto SimdPlatformCommon<Platform>::loadu(
-    const scalar_t* ptr, ignore_none) -> reg_t {
-  return Platform::loadu(ptr);
-}
+    const scalar_t* ptr, ignore_none) -> reg_t { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Platform>
 FOLLY_ERASE auto SimdPlatformCommon<Platform>::unsafeLoadu(
-    const scalar_t* ptr, ignore_none) -> reg_t {
-  return Platform::unsafeLoadu(ptr);
-}
+    const scalar_t* ptr, ignore_none) -> reg_t { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Platform>
 FOLLY_ERASE auto SimdPlatformCommon<Platform>::equal(reg_t reg, scalar_t x)
-    -> logical_t {
-  return Platform::equal(reg, Platform::broadcast(x));
-}
+    -> logical_t { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Platform>
 FOLLY_ERASE auto SimdPlatformCommon<Platform>::less_equal(reg_t reg, scalar_t x)
-    -> logical_t {
-  static_assert(std::is_same_v<scalar_t, std::uint8_t>, "not implemented");
-  return Platform::less_equal(reg, Platform::broadcast(x));
-}
+    -> logical_t { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Platform>
 template <typename Ignore>
 FOLLY_ERASE bool SimdPlatformCommon<Platform>::any(
-    logical_t logical, Ignore ignore) {
-  if constexpr (std::is_same_v<Ignore, ignore_none>) {
-    return Platform::any(logical);
-  } else {
-    return movemask<scalar_t>(logical, ignore).first;
-  }
-}
+    logical_t logical, Ignore ignore) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Platform>
 template <typename Ignore>
 FOLLY_ERASE bool SimdPlatformCommon<Platform>::all(
-    logical_t logical, Ignore ignore) {
-  if constexpr (std::is_same_v<Ignore, ignore_none>) {
-    return Platform::all(logical);
-  } else {
-    auto [bits, bitsPerElement] = movemask<scalar_t>(logical, ignore_none{});
-
-    auto expected = n_least_significant_bits<decltype(bits)>(
-        bitsPerElement * (kCardinal - ignore.last));
-    expected =
-        clear_n_least_significant_bits(expected, ignore.first * bitsPerElement);
-
-    return (bits & expected) == expected;
-  }
-}
+    logical_t logical, Ignore ignore) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Platform>
 FOLLY_ERASE auto SimdPlatformCommon<Platform>::logical_or(
-    logical_t x, logical_t y) -> logical_t {
-  return Platform::logical_or(x, y);
-}
+    logical_t x, logical_t y) -> logical_t { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Platform>
-FOLLY_ERASE auto SimdPlatformCommon<Platform>::toArray(reg_t x) {
-  std::array<scalar_t, kCardinal> res;
-  std::memcpy(&res, &x, sizeof(x));
-  return res;
-}
+FOLLY_ERASE auto SimdPlatformCommon<Platform>::toArray(reg_t x) { __builtin_trap() /* STUB: not implemented */; }
 
 #endif
 
@@ -230,67 +164,29 @@ struct SimdSse42PlatformSpecific {
   static constexpr std::size_t kCardinal = sizeof(reg_t) / sizeof(scalar_t);
 
   FOLLY_ERASE
-  static reg_t loadu(const scalar_t* p) {
-    return _mm_loadu_si128(reinterpret_cast<const reg_t*>(p));
-  }
+  static reg_t loadu(const scalar_t* p) { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_ERASE
-  static reg_t unsafeLoadu(const scalar_t* p) {
-    return folly::detail::_mm_loadu_si128_unchecked(
-        reinterpret_cast<const reg_t*>(p));
-  }
+  static reg_t unsafeLoadu(const scalar_t* p) { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_ERASE
-  static reg_t broadcast(scalar_t x) {
-    if constexpr (std::is_same_v<scalar_t, std::uint8_t>) {
-      return _mm_set1_epi8(x);
-    } else if constexpr (std::is_same_v<scalar_t, std::uint16_t>) {
-      return _mm_set1_epi16(x);
-    } else if constexpr (std::is_same_v<scalar_t, std::uint32_t>) {
-      return _mm_set1_epi32(x);
-    } else if constexpr (std::is_same_v<scalar_t, std::uint64_t>) {
-      return _mm_set1_epi64x(x);
-    }
-  }
+  static reg_t broadcast(scalar_t x) { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_ERASE
-  static logical_t equal(reg_t x, reg_t y) {
-    if constexpr (std::is_same_v<scalar_t, std::uint8_t>) {
-      return _mm_cmpeq_epi8(x, y);
-    } else if constexpr (std::is_same_v<scalar_t, std::uint16_t>) {
-      return _mm_cmpeq_epi16(x, y);
-    } else if constexpr (std::is_same_v<scalar_t, std::uint32_t>) {
-      return _mm_cmpeq_epi32(x, y);
-    } else if constexpr (std::is_same_v<scalar_t, std::uint64_t>) {
-      return _mm_cmpeq_epi64(x, y);
-    }
-  }
+  static logical_t equal(reg_t x, reg_t y) { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_ERASE
-  static logical_t less_equal(reg_t x, reg_t y) {
-    static_assert(
-        std::is_same_v<std::uint8_t, scalar_t>, "other types not implemented");
-    // No unsigned comparisons on x86
-    // less equal <=> equal (min)
-    reg_t min = _mm_min_epu8(x, y);
-    return equal(x, min);
-  }
+  static logical_t less_equal(reg_t x, reg_t y) { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_ERASE
-  static logical_t logical_or(logical_t x, logical_t y) {
-    return _mm_or_si128(x, y);
-  }
+  static logical_t logical_or(logical_t x, logical_t y) { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_ERASE
-  static bool any(logical_t log) { return movemask<scalar_t>(log).first; }
+  static bool any(logical_t log) { __builtin_trap() /* STUB: not implemented */; }
 
 #if 0 // disabled until we have a test where this is relevant
   FOLLY_ERASE
-  static bool all(logical_t log) {
-    auto [bits, bitsPerElement] = movemask<scalar_t>(log);
-    return movemask<scalar_t>(log) ==
-        n_least_significant_bits<decltype(bits)>(kCardinal * bitsPerElement);
-  }
+  static bool all(logical_t log) { __builtin_trap() /* STUB: not implemented */; }
 #endif
 };
 
@@ -310,66 +206,29 @@ struct SimdAvx2PlatformSpecific {
   static constexpr std::size_t kCardinal = sizeof(reg_t) / sizeof(scalar_t);
 
   FOLLY_ERASE
-  static reg_t loadu(const scalar_t* p) {
-    return _mm256_loadu_si256(reinterpret_cast<const reg_t*>(p));
-  }
+  static reg_t loadu(const scalar_t* p) { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_ERASE
-  static reg_t unsafeLoadu(const scalar_t* p) {
-    return folly::detail::_mm256_loadu_si256_unchecked(
-        reinterpret_cast<const reg_t*>(p));
-  }
+  static reg_t unsafeLoadu(const scalar_t* p) { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_ERASE
-  static reg_t broadcast(scalar_t x) {
-    if constexpr (std::is_same_v<scalar_t, std::uint8_t>) {
-      return _mm256_set1_epi8(x);
-    } else if constexpr (std::is_same_v<scalar_t, std::uint16_t>) {
-      return _mm256_set1_epi16(x);
-    } else if constexpr (std::is_same_v<scalar_t, std::uint32_t>) {
-      return _mm256_set1_epi32(x);
-    } else if constexpr (std::is_same_v<scalar_t, std::uint64_t>) {
-      return _mm256_set1_epi64x(x);
-    }
-  }
+  static reg_t broadcast(scalar_t x) { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_ERASE
-  static logical_t equal(reg_t x, reg_t y) {
-    if constexpr (std::is_same_v<scalar_t, std::uint8_t>) {
-      return _mm256_cmpeq_epi8(x, y);
-    } else if constexpr (std::is_same_v<scalar_t, std::uint16_t>) {
-      return _mm256_cmpeq_epi16(x, y);
-    } else if constexpr (std::is_same_v<scalar_t, std::uint32_t>) {
-      return _mm256_cmpeq_epi32(x, y);
-    } else if constexpr (std::is_same_v<scalar_t, std::uint64_t>) {
-      return _mm256_cmpeq_epi64(x, y);
-    }
-  }
+  static logical_t equal(reg_t x, reg_t y) { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_ERASE
-  static logical_t less_equal(reg_t x, reg_t y) {
-    static_assert(
-        std::is_same_v<std::uint8_t, scalar_t>, "other types not implemented");
-    // See SSE comment
-    reg_t min = _mm256_min_epu8(x, y);
-    return _mm256_cmpeq_epi8(x, min);
-  }
+  static logical_t less_equal(reg_t x, reg_t y) { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_ERASE
-  static logical_t logical_or(logical_t x, logical_t y) {
-    return _mm256_or_si256(x, y);
-  }
+  static logical_t logical_or(logical_t x, logical_t y) { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_ERASE
-  static bool any(logical_t log) { return simd::movemask<scalar_t>(log).first; }
+  static bool any(logical_t log) { __builtin_trap() /* STUB: not implemented */; }
 
 #if 0 // disabled until we have a test where this is relevant
   FOLLY_ERASE
-  static bool all(logical_t log) {
-    auto [bits, bitsPerElement] = movemask<scalar_t>(log);
-    return movemask<scalar_t>(log) ==
-        n_least_significant_bits<decltype(bits)>(kCardinal * bitsPerElement);
-  }
+  static bool all(logical_t log) { __builtin_trap() /* STUB: not implemented */; }
 #endif
 };
 
@@ -393,107 +252,33 @@ struct SimdAarch64PlatformSpecific {
   using scalar_t = T;
 
   FOLLY_ERASE
-  static auto loadu(const scalar_t* p) {
-    if constexpr (std::is_same_v<scalar_t, std::uint8_t>) {
-      return vld1q_u8(p);
-    } else if constexpr (std::is_same_v<scalar_t, std::uint16_t>) {
-      return vld1q_u16(p);
-    } else if constexpr (std::is_same_v<scalar_t, std::uint32_t>) {
-      return vld1q_u32(p);
-    } else if constexpr (std::is_same_v<scalar_t, std::uint64_t>) {
-      return vld1q_u64(p);
-    }
-  }
+  static auto loadu(const scalar_t* p) { __builtin_trap() /* STUB: not implemented */; }
 
   using reg_t = decltype(loadu(nullptr));
   using logical_t = reg_t;
 
   FOLLY_DISABLE_SANITIZERS
   FOLLY_ERASE
-  static reg_t unsafeLoadu(const scalar_t* p) {
-    if constexpr (std::is_same_v<scalar_t, std::uint8_t>) {
-      return vld1q_u8(p);
-    } else if constexpr (std::is_same_v<scalar_t, std::uint16_t>) {
-      return vld1q_u16(p);
-    } else if constexpr (std::is_same_v<scalar_t, std::uint32_t>) {
-      return vld1q_u32(p);
-    } else if constexpr (std::is_same_v<scalar_t, std::uint64_t>) {
-      return vld1q_u64(p);
-    }
-  }
+  static reg_t unsafeLoadu(const scalar_t* p) { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_ERASE
-  static reg_t broadcast(scalar_t x) {
-    if constexpr (std::is_same_v<scalar_t, std::uint8_t>) {
-      return vdupq_n_u8(x);
-    } else if constexpr (std::is_same_v<scalar_t, std::uint16_t>) {
-      return vdupq_n_u16(x);
-    } else if constexpr (std::is_same_v<scalar_t, std::uint32_t>) {
-      return vdupq_n_u32(x);
-    } else if constexpr (std::is_same_v<scalar_t, std::uint64_t>) {
-      return vdupq_n_u64(x);
-    }
-  }
+  static reg_t broadcast(scalar_t x) { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_ERASE
-  static logical_t equal(reg_t x, reg_t y) {
-    if constexpr (std::is_same_v<scalar_t, std::uint8_t>) {
-      return vceqq_u8(x, y);
-    } else if constexpr (std::is_same_v<scalar_t, std::uint16_t>) {
-      return vceqq_u16(x, y);
-    } else if constexpr (std::is_same_v<scalar_t, std::uint32_t>) {
-      return vceqq_u32(x, y);
-    } else if constexpr (std::is_same_v<scalar_t, std::uint64_t>) {
-      return vceqq_u64(x, y);
-    }
-  }
+  static logical_t equal(reg_t x, reg_t y) { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_ERASE
-  static logical_t less_equal(reg_t x, reg_t y) {
-    if constexpr (std::is_same_v<scalar_t, std::uint8_t>) {
-      return vcleq_u8(x, y);
-    } else if constexpr (std::is_same_v<scalar_t, std::uint16_t>) {
-      return vcleq_u16(x, y);
-    } else if constexpr (std::is_same_v<scalar_t, std::uint32_t>) {
-      return vcleq_u32(x, y);
-    } else if constexpr (std::is_same_v<scalar_t, std::uint64_t>) {
-      return vcleq_u64(x, y);
-    }
-  }
+  static logical_t less_equal(reg_t x, reg_t y) { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_ALWAYS_INLINE
-  static logical_t logical_or(logical_t x, logical_t y) {
-    if constexpr (std::is_same_v<scalar_t, std::uint8_t>) {
-      return vorrq_u8(x, y);
-    } else if constexpr (std::is_same_v<scalar_t, std::uint16_t>) {
-      return vorrq_u16(x, y);
-    } else if constexpr (std::is_same_v<scalar_t, std::uint32_t>) {
-      return vorrq_u32(x, y);
-    } else if constexpr (std::is_same_v<scalar_t, std::uint64_t>) {
-      return vorrq_u64(x, y);
-    }
-  }
+  static logical_t logical_or(logical_t x, logical_t y) { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_ALWAYS_INLINE
-  static bool any(logical_t log) {
-    // https://github.com/dotnet/runtime/pull/75864
-    auto u32 = std::bit_cast<uint32x4_t>(log);
-    u32 = vpmaxq_u32(u32, u32);
-    auto u64 = std::bit_cast<uint64x2_t>(u32);
-    return vgetq_lane_u64(u64, 0);
-  }
+  static bool any(logical_t log) { __builtin_trap() /* STUB: not implemented */; }
 
 #if 0 // disabled until we have a test where this is relevant
   FOLLY_ERASE
-  static bool all(logical_t log) {
-    // Not quite what they did in .Net runtime, but
-    // should be close.
-    // https://github.com/dotnet/runtime/pull/75864
-    auto u32 = std::bit_cast<uint32x4_t>(log);
-    u32 = vpminq_u32(u32, u32);
-    auto u64 = std::bit_cast<uint64x2_t>(u32);
-    return u64 == n_least_significant_bits<std::uint64_t>(64);
-  }
+  static bool all(logical_t log) { __builtin_trap() /* STUB: not implemented */; }
 #endif
 };
 

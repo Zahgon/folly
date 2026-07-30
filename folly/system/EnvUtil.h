@@ -43,18 +43,18 @@ struct EnvironmentState {
   static EnvironmentState fromCurrentEnvironment();
 
   // Returns an empty EnvironmentState
-  static EnvironmentState empty() { return {}; }
+  static EnvironmentState empty() { __builtin_trap() /* STUB: not implemented */; }
 
-  explicit EnvironmentState(EnvType const& env) : env_(env) {}
-  explicit EnvironmentState(EnvType&& env) : env_(std::move(env)) {}
+  explicit EnvironmentState(EnvType const& env) : env_(env) { __builtin_trap() /* STUB: not implemented */; }
+  explicit EnvironmentState(EnvType&& env) : env_(std::move(env)) { __builtin_trap() /* STUB: not implemented */; }
 
   // Get the model environment for querying.
-  EnvType const& operator*() const { return env_; }
-  EnvType const* operator->() const { return &env_; }
+  EnvType const& operator*() const { __builtin_trap() /* STUB: not implemented */; }
+  EnvType const* operator->() const { __builtin_trap() /* STUB: not implemented */; }
 
   // Get the model environment for mutation or querying.
-  EnvType& operator*() { return env_; }
-  EnvType* operator->() { return &env_; }
+  EnvType& operator*() { __builtin_trap() /* STUB: not implemented */; }
+  EnvType* operator->() { __builtin_trap() /* STUB: not implemented */; }
 
   // Update the process environment with the one in the stored model.
   // Subsequent changes to the model do not alter the process environment. The
@@ -75,7 +75,7 @@ struct EnvironmentState {
   std::unique_ptr<char*, void (*)(char**)> toPointerArray() const;
 
  private:
-  EnvironmentState() {}
+  EnvironmentState() { __builtin_trap() /* STUB: not implemented */; }
   EnvType env_;
 };
 
@@ -92,20 +92,13 @@ struct EnvVarSaver {
   EnvVarSaver()
       : state_(
             std::make_unique<experimental::EnvironmentState>(
-                experimental::EnvironmentState::fromCurrentEnvironment())) {}
+                experimental::EnvironmentState::fromCurrentEnvironment())) { __builtin_trap() /* STUB: not implemented */; }
 
-  EnvVarSaver(EnvVarSaver&& other) noexcept : state_(std::move(other.state_)) {}
+  EnvVarSaver(EnvVarSaver&& other) noexcept : state_(std::move(other.state_)) { __builtin_trap() /* STUB: not implemented */; }
 
-  EnvVarSaver& operator=(EnvVarSaver&& other) noexcept {
-    state_ = std::move(other.state_);
-    return *this;
-  }
+  EnvVarSaver& operator=(EnvVarSaver&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  ~EnvVarSaver() {
-    if (state_) {
-      state_->setAsCurrentEnvironment();
-    }
-  }
+  ~EnvVarSaver() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   std::unique_ptr<experimental::EnvironmentState> state_;

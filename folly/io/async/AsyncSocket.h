@@ -257,16 +257,12 @@ class AsyncSocket
   struct WriteRequestTag {
     struct EmptyDummy {};
 
-    explicit WriteRequestTag(EmptyDummy) : buf_(nullptr) {}
-    explicit WriteRequestTag(folly::IOBuf* buf) : buf_(buf) {}
+    explicit WriteRequestTag(EmptyDummy) : buf_(nullptr) { __builtin_trap() /* STUB: not implemented */; }
+    explicit WriteRequestTag(folly::IOBuf* buf) : buf_(buf) { __builtin_trap() /* STUB: not implemented */; }
 
-    bool operator==(const WriteRequestTag& other) const {
-      // Remember to also update std::hash<folly::AsyncSocket::WriteRequestTag>
-      // and ostream operator<<
-      return buf_ == other.buf_;
-    }
+    bool operator==(const WriteRequestTag& other) const { __builtin_trap() /* STUB: not implemented */; }
 
-    [[nodiscard]] bool empty() const noexcept { return buf_ == nullptr; }
+    [[nodiscard]] bool empty() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     friend struct std::hash<WriteRequestTag>;
@@ -294,9 +290,7 @@ class AsyncSocket
      *
      * @param flags     Write flags requested for the given write operation
      */
-    int getFlags(folly::WriteFlags flags, bool zeroCopyEnabled) noexcept {
-      return getFlagsImpl(flags, getDefaultFlags(flags, zeroCopyEnabled));
-    }
+    int getFlags(folly::WriteFlags flags, bool zeroCopyEnabled) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * getAncillaryData() will be invoked to initialize ancillary data buffer
@@ -350,7 +344,7 @@ class AsyncSocket
      * not transmit tag-associated FDs twice.  Per POSIX, ancillary data are
      * transmitted together with the first data byte.
      */
-    virtual void wroteBytes(const WriteRequestTag&) noexcept {}
+    virtual void wroteBytes(const WriteRequestTag&) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     // This is not an OS limitation (see `/proc/sys/net/core/optmem_max` on
     // Linux) but is done only because today's `AsyncSocket` implementation
@@ -376,9 +370,7 @@ class AsyncSocket
      * @param defaultflags A set of message flags returned by getDefaultFlags()
      *                     method for the given "flags" mask.
      */
-    virtual int getFlagsImpl(folly::WriteFlags /*flags*/, int defaultFlags) {
-      return defaultFlags;
-    }
+    virtual int getFlagsImpl(folly::WriteFlags /*flags*/, int defaultFlags) { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * getDefaultFlags() will be invoked by  getFlags(folly::WriteFlags flags)
@@ -550,9 +542,7 @@ class AsyncSocket
    * This passes in the correct destructor object, since AsyncSocket's
    * destructor is protected and cannot be invoked directly.
    */
-  static UniquePtr newSocket(EventBase* evb) {
-    return UniquePtr{new AsyncSocket(evb)};
-  }
+  static UniquePtr newSocket(EventBase* evb) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Helper function to create an AsyncSocket.
@@ -561,10 +551,7 @@ class AsyncSocket
       EventBase* evb,
       const folly::SocketAddress& address,
       uint32_t connectTimeout = 0,
-      bool useZeroCopy = false) {
-    return UniquePtr{
-        new AsyncSocket(evb, address, connectTimeout, useZeroCopy)};
-  }
+      bool useZeroCopy = false) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Helper function to create an AsyncSocket.
@@ -574,10 +561,7 @@ class AsyncSocket
       const std::string& ip,
       uint16_t port,
       uint32_t connectTimeout = 0,
-      bool useZeroCopy = false) {
-    return UniquePtr{
-        new AsyncSocket(evb, ip, port, connectTimeout, useZeroCopy)};
-  }
+      bool useZeroCopy = false) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Helper function to create an AsyncSocket.
@@ -585,9 +569,7 @@ class AsyncSocket
   static UniquePtr newSocket(
       EventBase* evb,
       NetworkSocket fd,
-      const SocketAddress* peerAddress = nullptr) {
-    return UniquePtr{new AsyncSocket(evb, fd, 0, peerAddress)};
-  }
+      const SocketAddress* peerAddress = nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Destroy the socket.
@@ -602,12 +584,12 @@ class AsyncSocket
   /**
    * Get the EventBase used by this socket.
    */
-  EventBase* getEventBase() const override { return eventBase_; }
+  EventBase* getEventBase() const override { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the network socket used by the AsyncSocket.
    */
-  NetworkSocket getNetworkSocket() const override { return fd_; }
+  NetworkSocket getNetworkSocket() const override { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Extract the file descriptor from the AsyncSocket.
@@ -686,7 +668,7 @@ class AsyncSocket
    * @return Returns the current send timeout, in milliseconds.  A return value
    *         of 0 indicates that no timeout is set.
    */
-  uint32_t getSendTimeout() const override { return sendTimeout_; }
+  uint32_t getSendTimeout() const override { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set the maximum number of reads to execute from the underlying
@@ -698,7 +680,7 @@ class AsyncSocket
    * @param maxReads  Maximum number of reads per data-available event;
    *                  a value of zero means unlimited.
    */
-  void setMaxReadsPerEvent(uint16_t maxReads) { maxReadsPerEvent_ = maxReads; }
+  void setMaxReadsPerEvent(uint16_t maxReads) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the maximum number of reads this object will execute from
@@ -708,7 +690,7 @@ class AsyncSocket
    * @returns Maximum number of reads per data-available event; a value
    *          of zero means unlimited.
    */
-  uint16_t getMaxReadsPerEvent() const { return maxReadsPerEvent_; }
+  uint16_t getMaxReadsPerEvent() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set a pointer to ErrMessageCallback implementation which will be
@@ -766,9 +748,7 @@ class AsyncSocket
    * Override can be used by unit tests to intercept and mock netops:: calls.
    */
   virtual void setOverrideNetOpsDispatcher(
-      std::shared_ptr<netops::Dispatcher> dispatcher) {
-    netops_.setOverride(std::move(dispatcher));
-  }
+      std::shared_ptr<netops::Dispatcher> dispatcher) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns override netops::Dispatcher being used for netops:: calls.
@@ -777,9 +757,7 @@ class AsyncSocket
    * Override can be used by unit tests to intercept and mock netops:: calls.
    */
   virtual std::shared_ptr<netops::Dispatcher> getOverrideNetOpsDispatcher()
-      const {
-    return netops_.getOverride();
-  }
+      const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Override folly::TcpInfoDispatcher to be used for getting TcpInfo.
@@ -789,9 +767,7 @@ class AsyncSocket
    * TcpInfo::initFromFd calls.
    */
   virtual void setOverrideTcpInfoDispatcher(
-      std::shared_ptr<folly::TcpInfoDispatcher> dispatcher) {
-    tcpInfoDispatcher_.setOverride(std::move(dispatcher));
-  }
+      std::shared_ptr<folly::TcpInfoDispatcher> dispatcher) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns override folly::TcpInfoDispatcher being used for tcpinfo calls.
@@ -801,9 +777,7 @@ class AsyncSocket
    * TcpInfo::initFromFd calls.
    */
   virtual std::shared_ptr<folly::TcpInfoDispatcher>
-  getOverrideTcpInfoDispatcher() const {
-    return tcpInfoDispatcher_.getOverride();
-  }
+  getOverrideTcpInfoDispatcher() const { __builtin_trap() /* STUB: not implemented */; }
 
   // Read and write methods
   void setReadCB(ReadCallback* callback) override;
@@ -835,17 +809,15 @@ class AsyncSocket
   createDefaultZeroCopyMemStore(size_t entries, size_t size);
 
   bool setZeroCopy(bool enable) override;
-  bool getZeroCopy() const override { return zeroCopyEnabled_; }
+  bool getZeroCopy() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  uint32_t getZeroCopyBufId() const { return zeroCopyBufId_; }
+  uint32_t getZeroCopyBufId() const { __builtin_trap() /* STUB: not implemented */; }
 
   // Transfers outstanding zero-copy write completion state from `other` (whose
   // fd must already be detached) to this socket during an fd handoff.
   void moveZeroCopyStateFrom(AsyncSocket& other);
 
-  size_t getZeroCopyReenableThreshold() const {
-    return zeroCopyReenableThreshold_;
-  }
+  size_t getZeroCopyReenableThreshold() const { __builtin_trap() /* STUB: not implemented */; }
 
   void setZeroCopyEnableFunc(AsyncWriter::ZeroCopyEnableFunc func) override;
 
@@ -877,7 +849,7 @@ class AsyncSocket
 
   class WriteRequest;
   virtual void writeRequest(WriteRequest* req);
-  void writeRequestReady() { handleWrite(); }
+  void writeRequestReady() { __builtin_trap() /* STUB: not implemented */; }
 
   // Methods inherited from AsyncTransport
   void close() override;
@@ -899,64 +871,44 @@ class AsyncSocket
   void getLocalAddress(folly::SocketAddress* address) const override;
   void getPeerAddress(folly::SocketAddress* address) const override;
 
-  bool isEorTrackingEnabled() const override { return trackEor_; }
+  bool isEorTrackingEnabled() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  void setEorTracking(bool track) override { trackEor_ = track; }
+  void setEorTracking(bool track) override { __builtin_trap() /* STUB: not implemented */; }
 
-  bool connecting() const override { return (state_ == StateEnum::CONNECTING); }
+  bool connecting() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  virtual bool isClosedByPeer() const {
-    return (
-        state_ == StateEnum::CLOSED &&
-        (readErr_ == READ_EOF || readErr_ == READ_ERROR));
-  }
+  virtual bool isClosedByPeer() const { __builtin_trap() /* STUB: not implemented */; }
 
-  virtual bool isClosedBySelf() const {
-    return (
-        state_ == StateEnum::CLOSED &&
-        (readErr_ != READ_EOF && readErr_ != READ_ERROR));
-  }
+  virtual bool isClosedBySelf() const { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t getAppBytesWritten() const override { return appBytesWritten_; }
+  size_t getAppBytesWritten() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t getRawBytesWritten() const override { return rawBytesWritten_; }
+  size_t getRawBytesWritten() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t getAppBytesReceived() const override { return appBytesReceived_; }
+  size_t getAppBytesReceived() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t getRawBytesReceived() const override { return getAppBytesReceived(); }
+  size_t getRawBytesReceived() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t getAppBytesBuffered() const override {
-    return totalAppBytesScheduledForWrite_ - appBytesWritten_;
-  }
-  size_t getRawBytesBuffered() const override { return getAppBytesBuffered(); }
+  size_t getAppBytesBuffered() const override { __builtin_trap() /* STUB: not implemented */; }
+  size_t getRawBytesBuffered() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t getAllocatedBytesBuffered() const override {
-    return allocatedBytesBuffered_;
-  }
+  size_t getAllocatedBytesBuffered() const override { __builtin_trap() /* STUB: not implemented */; }
 
   // End of methods inherited from AsyncTransport
 
-  std::chrono::nanoseconds getConnectTime() const {
-    return connectEndTime_ - connectStartTime_;
-  }
+  std::chrono::nanoseconds getConnectTime() const { __builtin_trap() /* STUB: not implemented */; }
 
-  std::chrono::milliseconds getConnectTimeout() const {
-    return connectTimeout_;
-  }
+  std::chrono::milliseconds getConnectTimeout() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns when connect() started.
    */
-  std::chrono::steady_clock::time_point getConnectStartTime() const {
-    return connectStartTime_;
-  }
+  std::chrono::steady_clock::time_point getConnectStartTime() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns when connect() finished (either successfully or failed).
    */
-  std::chrono::steady_clock::time_point getConnectEndTime() const {
-    return connectEndTime_;
-  }
+  std::chrono::steady_clock::time_point getConnectEndTime() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns when the connection was established.
@@ -969,11 +921,9 @@ class AsyncSocket
    *     constructor. If no time was passed, returns folly::none.
    */
   folly::Optional<std::chrono::steady_clock::time_point>
-  getConnectionEstablishTime() const {
-    return maybeConnectionEstablishTime_;
-  }
+  getConnectionEstablishTime() const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool getTFOAttempted() const { return tfoInfo_.attempted; }
+  bool getTFOAttempted() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns whether or not the attempt to use TFO
@@ -981,7 +931,7 @@ class AsyncSocket
    * mean TFO worked, just that trying to use TFO
    * succeeded.
    */
-  bool getTFOFinished() const { return tfoInfo_.finished; }
+  bool getTFOFinished() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns whether or not TFO attempt succeeded on this
@@ -1088,9 +1038,7 @@ class AsyncSocket
    * @return          same as the return value of getsockopt().
    */
   template <typename T>
-  int getSockOpt(int level, int optname, T* optval, socklen_t* optlen) {
-    return netops_->getsockopt(fd_, level, optname, (void*)optval, optlen);
-  }
+  int getSockOpt(int level, int optname, T* optval, socklen_t* optlen) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Generic API for setting a socket option.
@@ -1101,14 +1049,10 @@ class AsyncSocket
    * @return          same as the return value of setsockopt().
    */
   template <typename T>
-  int setSockOpt(int level, int optname, const T* optval) {
-    return netops_->setsockopt(fd_, level, optname, optval, sizeof(T));
-  }
+  int setSockOpt(int level, int optname, const T* optval) { __builtin_trap() /* STUB: not implemented */; }
 
   int setSockOpt(
-      int level, int optname, const void* optval, socklen_t optsize) override {
-    return netops_->setsockopt(fd_, level, optname, optval, optsize);
-  }
+      int level, int optname, const void* optval, socklen_t optsize) override { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Virtual method for reading a socket option returning integer
@@ -1122,9 +1066,7 @@ class AsyncSocket
    * @return          same as the return value of getsockopt().
    */
   virtual int getSockOptVirtual(
-      int level, int optname, void* optval, socklen_t* optlen) {
-    return netops_->getsockopt(fd_, level, optname, optval, optlen);
-  }
+      int level, int optname, void* optval, socklen_t* optlen) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Virtual method for setting a socket option accepting integer
@@ -1138,36 +1080,21 @@ class AsyncSocket
    * @return          same as the return value of setsockopt().
    */
   virtual int setSockOptVirtual(
-      int level, int optname, void const* optval, socklen_t optlen) {
-    return netops_->setsockopt(fd_, level, optname, optval, optlen);
-  }
+      int level, int optname, void const* optval, socklen_t optlen) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set pre-received data, to be returned to read callback before any data
    * from the socket.
    */
-  void setPreReceivedData(std::unique_ptr<IOBuf> data) override {
-    if (preReceivedData_) {
-      preReceivedData_->prependChain(std::move(data));
-    } else {
-      preReceivedData_ = std::move(data);
-    }
-  }
+  void setPreReceivedData(std::unique_ptr<IOBuf> data) override { __builtin_trap() /* STUB: not implemented */; }
 
-  std::unique_ptr<IOBuf> takePreReceivedData() override {
-    return std::move(preReceivedData_);
-  }
+  std::unique_ptr<IOBuf> takePreReceivedData() override { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Enables TFO behavior on the AsyncSocket if FOLLY_ALLOW_TFO
    * is set.
    */
-  void enableTFO() override {
-    // No-op if folly does not allow tfo
-#if defined(FOLLY_ALLOW_TFO) && FOLLY_ALLOW_TFO
-    tfoInfo_.enabled = true;
-#endif
-  }
+  void enableTFO() override { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Sets TOS or traffic class. Throws an exception on error.
@@ -1178,11 +1105,11 @@ class AsyncSocket
    * This flag controls whether or not IP_BIND_ADDRESS_NO_PORT is enabled for
    * AsyncSocket sockets. This is enabled by default.
    */
-  void setBindAddressNoPort(bool flag) { bindAddressNoPort_ = flag; }
+  void setBindAddressNoPort(bool flag) { __builtin_trap() /* STUB: not implemented */; }
 
-  void disableTransparentTls() override { noTransparentTls_ = true; }
+  void disableTransparentTls() override { __builtin_trap() /* STUB: not implemented */; }
 
-  void disableTSocks() { noTSocks_ = true; }
+  void disableTSocks() { __builtin_trap() /* STUB: not implemented */; }
 
   enum class StateEnum : uint8_t {
     UNINIT,
@@ -1197,9 +1124,7 @@ class AsyncSocket
 
   // Callers should set this prior to connecting the socket for the safest
   // behavior.
-  void setEvbChangedCallback(std::unique_ptr<EvbChangeCallback> cb) {
-    evbChangeCb_ = std::move(cb);
-  }
+  void setEvbChangedCallback(std::unique_ptr<EvbChangeCallback> cb) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Attempt to cache the current local and peer addresses (if not already
@@ -1223,9 +1148,7 @@ class AsyncSocket
   /**
    * Whether socket should be closed on write failure (true by default).
    */
-  void setCloseOnFailedWrite(bool closeOnFailedWrite) {
-    closeOnFailedWrite_ = closeOnFailedWrite;
-  }
+  void setCloseOnFailedWrite(bool closeOnFailedWrite) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get folly::TcpInfo from socket
@@ -1241,10 +1164,10 @@ class AsyncSocket
    * should be checked to determine whether the operation resulted in an error.
    */
   struct WriteResult {
-    explicit WriteResult(ssize_t ret) : writeReturn(ret) {}
+    explicit WriteResult(ssize_t ret) : writeReturn(ret) { __builtin_trap() /* STUB: not implemented */; }
 
     WriteResult(ssize_t ret, std::unique_ptr<const AsyncSocketException> e)
-        : writeReturn(ret), exception(std::move(e)) {}
+        : writeReturn(ret), exception(std::move(e)) { __builtin_trap() /* STUB: not implemented */; }
 
     ssize_t writeReturn;
     std::unique_ptr<const AsyncSocketException> exception;
@@ -1259,10 +1182,10 @@ class AsyncSocket
    * should be checked to determine whether the operation resulted in an error.
    */
   struct ReadResult {
-    explicit ReadResult(ssize_t ret) : readReturn(ret) {}
+    explicit ReadResult(ssize_t ret) : readReturn(ret) { __builtin_trap() /* STUB: not implemented */; }
 
     ReadResult(ssize_t ret, std::unique_ptr<const AsyncSocketException> e)
-        : readReturn(ret), exception(std::move(e)) {}
+        : readReturn(ret), exception(std::move(e)) { __builtin_trap() /* STUB: not implemented */; }
 
     ssize_t readReturn;
     std::unique_ptr<const AsyncSocketException> exception;
@@ -1277,7 +1200,7 @@ class AsyncSocket
         : socket_(socket),
           callbackWithState_(WriteCallbackWithState(callback)),
           releaseIOBufCallback_(
-              callback ? callback->getReleaseIOBufCallback() : nullptr) {}
+              callback ? callback->getReleaseIOBufCallback() : nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
     WriteRequest(AsyncSocket* socket, WriteCallbackWithState callbackWithState)
         : socket_(socket),
@@ -1285,9 +1208,9 @@ class AsyncSocket
           releaseIOBufCallback_(
               callbackWithState.getCallback()
                   ? callbackWithState.getCallback()->getReleaseIOBufCallback()
-                  : nullptr) {}
+                  : nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
-    virtual void start() {}
+    virtual void start() { __builtin_trap() /* STUB: not implemented */; }
 
     virtual void destroy() = 0;
 
@@ -1297,35 +1220,23 @@ class AsyncSocket
 
     virtual bool isComplete() = 0;
 
-    WriteRequest* getNext() const { return next_; }
+    WriteRequest* getNext() const { __builtin_trap() /* STUB: not implemented */; }
 
-    WriteCallback* getCallback() const {
-      return callbackWithState_.getCallback();
-    }
+    WriteCallback* getCallback() const { __builtin_trap() /* STUB: not implemented */; }
 
-    WriteCallbackWithState& getCallbackWithState() {
-      return callbackWithState_;
-    }
+    WriteCallbackWithState& getCallbackWithState() { __builtin_trap() /* STUB: not implemented */; }
 
-    uint32_t getTotalBytesWritten() const { return totalBytesWritten_; }
+    uint32_t getTotalBytesWritten() const { __builtin_trap() /* STUB: not implemented */; }
 
-    void append(WriteRequest* next) {
-      assert(next_ == nullptr);
-      next_ = next;
-    }
+    void append(WriteRequest* next) { __builtin_trap() /* STUB: not implemented */; }
 
-    void fail(const char* fn, const AsyncSocketException& ex) {
-      socket_->failWrite(fn, ex);
-    }
+    void fail(const char* fn, const AsyncSocketException& ex) { __builtin_trap() /* STUB: not implemented */; }
 
-    void bytesWritten(size_t count) {
-      totalBytesWritten_ += uint32_t(count);
-      socket_->appBytesWritten_ += count;
-    }
+    void bytesWritten(size_t count) { __builtin_trap() /* STUB: not implemented */; }
 
    protected:
     // protected destructor, to ensure callers use destroy()
-    virtual ~WriteRequest() {}
+    virtual ~WriteRequest() { __builtin_trap() /* STUB: not implemented */; }
 
     AsyncSocket* socket_; ///< parent socket
     WriteRequest* next_{nullptr}; ///< pointer to next WriteRequest
@@ -1362,25 +1273,18 @@ class AsyncSocket
       /**
        * Enable all events in config.
        */
-      virtual void enableAllEvents() {
-        byteEvents = true;
-        prewrite = true;
-      }
+      virtual void enableAllEvents() { __builtin_trap() /* STUB: not implemented */; }
 
       /**
        * Returns a config where all events are enabled.
        */
-      static Config getConfigAllEventsEnabled() {
-        Config config = {};
-        config.enableAllEvents();
-        return config;
-      }
+      static Config getConfigAllEventsEnabled() { __builtin_trap() /* STUB: not implemented */; }
     };
 
     /**
      * Constructor for observer, uses default config (instrumentation disabled).
      */
-    LegacyLifecycleObserver() : LegacyLifecycleObserver(Config()) {}
+    LegacyLifecycleObserver() : LegacyLifecycleObserver(Config()) { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Constructor for observer.
@@ -1388,7 +1292,7 @@ class AsyncSocket
      * @param config      Config, defaults to auxilary instrumentation disabled.
      */
     explicit LegacyLifecycleObserver(const Config& observerConfig)
-        : observerConfig_(observerConfig) {}
+        : observerConfig_(observerConfig) { __builtin_trap() /* STUB: not implemented */; }
 
     ~LegacyLifecycleObserver() override = default;
 
@@ -1397,7 +1301,7 @@ class AsyncSocket
      *
      * @return            Observer configuration.
      */
-    const Config& getConfig() { return observerConfig_; }
+    const Config& getConfig() { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * observerAttach() will be invoked when an observer is added.
@@ -1470,13 +1374,7 @@ class AsyncSocket
    * @param observer     Observer to add.
    * @return             Whether the observer was added (fails if no list).
    */
-  virtual bool addObserver(Observer* observer) {
-    if (auto list = getAsyncSocketObserverContainer()) {
-      list->addObserver(observer);
-      return true;
-    }
-    return false;
-  }
+  virtual bool addObserver(Observer* observer) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Adds an observer.
@@ -1486,13 +1384,7 @@ class AsyncSocket
    * @param observer     Observer to add.
    * @return             Whether the observer was added (fails if no list).
    */
-  bool addObserver(std::shared_ptr<Observer> observer) {
-    if (auto list = getAsyncSocketObserverContainer()) {
-      list->addObserver(std::move(observer));
-      return true;
-    }
-    return false;
-  }
+  bool addObserver(std::shared_ptr<Observer> observer) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Removes an observer.
@@ -1500,12 +1392,7 @@ class AsyncSocket
    * @param observer     Observer to remove.
    * @return             Whether the observer was found and removed.
    */
-  virtual bool removeObserver(Observer* observer) {
-    if (auto list = getAsyncSocketObserverContainer()) {
-      return list->removeObserver(observer);
-    }
-    return false;
-  }
+  virtual bool removeObserver(Observer* observer) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Removes an observer.
@@ -1513,24 +1400,14 @@ class AsyncSocket
    * @param observer     Observer to remove.
    * @return             Whether the observer was found and removed.
    */
-  virtual bool removeObserver(std::shared_ptr<Observer> observer) {
-    if (auto list = getAsyncSocketObserverContainer()) {
-      return list->removeObserver(std::move(observer));
-    }
-    return false;
-  }
+  virtual bool removeObserver(std::shared_ptr<Observer> observer) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get number of observers.
    *
    * @return             Number of observers.
    */
-  [[nodiscard]] virtual size_t numObservers() {
-    if (auto list = getAsyncSocketObserverContainer()) {
-      return list->numObservers();
-    }
-    return 0;
-  }
+  [[nodiscard]] virtual size_t numObservers() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns list of attached observers that are of type T.
@@ -1538,21 +1415,14 @@ class AsyncSocket
    * @return             Attached observers of type T.
    */
   template <typename T = Observer>
-  std::vector<T*> findObservers() {
-    if (auto list = getAsyncSocketObserverContainer()) {
-      return list->findObservers<T>();
-    }
-    return {};
-  }
+  std::vector<T*> findObservers() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   /**
    * Returns the AsyncSocketObserverContainer or nullptr if not available.
    */
   [[nodiscard]] AsyncSocketObserverContainer*
-  getAsyncSocketObserverContainer() {
-    return &observerContainer_;
-  }
+  getAsyncSocketObserverContainer() { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   /**
@@ -1619,9 +1489,9 @@ class AsyncSocket
   class WriteTimeout : public AsyncTimeout {
    public:
     WriteTimeout(AsyncSocket* socket, EventBase* eventBase)
-        : AsyncTimeout(eventBase), socket_(socket) {}
+        : AsyncTimeout(eventBase), socket_(socket) { __builtin_trap() /* STUB: not implemented */; }
 
-    void timeoutExpired() noexcept override { socket_->timeoutExpired(); }
+    void timeoutExpired() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     AsyncSocket* socket_;
@@ -1630,13 +1500,11 @@ class AsyncSocket
   class IoHandler : public EventHandler {
    public:
     IoHandler(AsyncSocket* socket, EventBase* eventBase)
-        : EventHandler(eventBase, NetworkSocket()), socket_(socket) {}
+        : EventHandler(eventBase, NetworkSocket()), socket_(socket) { __builtin_trap() /* STUB: not implemented */; }
     IoHandler(AsyncSocket* socket, EventBase* eventBase, NetworkSocket fd)
-        : EventHandler(eventBase, fd), socket_(socket) {}
+        : EventHandler(eventBase, fd), socket_(socket) { __builtin_trap() /* STUB: not implemented */; }
 
-    void handlerReady(uint16_t events) noexcept override {
-      socket_->ioReady(events);
-    }
+    void handlerReady(uint16_t events) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     AsyncSocket* socket_;
@@ -1646,11 +1514,8 @@ class AsyncSocket
 
   class ImmediateReadCB : public folly::EventBase::LoopCallback {
    public:
-    explicit ImmediateReadCB(AsyncSocket* socket) : socket_(socket) {}
-    void runLoopCallback() noexcept override {
-      DestructorGuard dg(socket_);
-      socket_->checkForImmediateRead();
-    }
+    explicit ImmediateReadCB(AsyncSocket* socket) : socket_(socket) { __builtin_trap() /* STUB: not implemented */; }
+    void runLoopCallback() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     AsyncSocket* socket_;
@@ -1660,25 +1525,12 @@ class AsyncSocket
    * Schedule checkForImmediateRead to be executed in the next loop
    * iteration.
    */
-  void scheduleImmediateRead() noexcept {
-    if (good()) {
-      eventBase_->runInLoop(&immediateReadHandler_);
-    }
-  }
+  void scheduleImmediateRead() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Schedule handleInitalReadWrite to run in the next iteration.
    */
-  void scheduleInitialReadWrite() noexcept {
-    if (good()) {
-      DestructorGuard dg(this);
-      eventBase_->runInLoop([this, dg] {
-        if (good()) {
-          handleInitialReadWrite();
-        }
-      });
-    }
-  }
+  void scheduleInitialReadWrite() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   void drainErrorQueue() noexcept;
 
@@ -1870,7 +1722,7 @@ class AsyncSocket
   bool isZeroCopyMsg(const cmsghdr& cmsg) const;
   void processZeroCopyMsg(const cmsghdr& cmsg);
 
-  uint32_t getNextZeroCopyBufId() { return zeroCopyBufId_++; }
+  uint32_t getNextZeroCopyBufId() { __builtin_trap() /* STUB: not implemented */; }
   void adjustZeroCopyFlags(folly::WriteFlags& flags);
   void addZeroCopyBuf(
       std::unique_ptr<folly::IOBuf>&& buf, ReleaseIOBufCallback* cb);
@@ -2089,7 +1941,5 @@ std::ostream& operator<<(
 template <>
 struct std::hash<folly::AsyncSocket::WriteRequestTag> {
   std::size_t operator()(
-      const folly::AsyncSocket::WriteRequestTag& writeTag) const {
-    return std::hash<const folly::IOBuf*>{}(writeTag.buf_);
-  }
+      const folly::AsyncSocket::WriteRequestTag& writeTag) const { __builtin_trap() /* STUB: not implemented */; }
 };

@@ -120,62 +120,29 @@ class SingletonThreadLocal {
     Object object{MakeFn{}()};
   };
   struct Wrapper : ObjectWrapper, State::Tracking {
-    /* implicit */ operator T&() { return ObjectWrapper::object; }
+    /* implicit */ operator T&() { __builtin_trap() /* STUB: not implemented */; }
   };
 
   using WrapperTL = ThreadLocal<Wrapper, TLTag>;
 
   struct LocalLifetime : State::LocalLifetime {
-    ~LocalLifetime() { destroy(getWrapper()); }
+    ~LocalLifetime() { __builtin_trap() /* STUB: not implemented */; }
   };
 
   SingletonThreadLocal() = delete;
 
-  FOLLY_ALWAYS_INLINE static WrapperTL& getWrapperTL() {
-    (void)unique; // force the object not to be thrown out as unused
-    return detail::createGlobal<WrapperTL, Tag>();
-  }
+  FOLLY_ALWAYS_INLINE static WrapperTL& getWrapperTL() { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_NOINLINE static Wrapper& getWrapper() { return *getWrapperTL(); }
+  FOLLY_NOINLINE static Wrapper& getWrapper() { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_NOINLINE static Wrapper& getSlow(LocalCache& cache) {
-    auto& wrapper = getWrapper();
-    if (threadlocal_detail::StaticMetaBase::dying()) {
-      return wrapper;
-    }
-    static thread_local LocalLifetime lifetime;
-    lifetime.track(cache, wrapper, &wrapper.object); // idempotent
-    return wrapper;
-  }
+  FOLLY_NOINLINE static Wrapper& getSlow(LocalCache& cache) { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_EXPORT FOLLY_ALWAYS_INLINE static LocalCache& getLocalCache() {
-    static thread_local LocalCache cache;
-    return cache;
-  }
+  FOLLY_EXPORT FOLLY_ALWAYS_INLINE static LocalCache& getLocalCache() { __builtin_trap() /* STUB: not implemented */; }
 
  public:
-  FOLLY_ALWAYS_INLINE static T& get() {
-    if (kIsMobile) {
-      return getWrapper();
-    }
-    auto& cache = getLocalCache();
-    auto* object = static_cast<Object*>(cache.object);
-    return FOLLY_LIKELY(!!object) ? *object : getSlow(cache).object;
-  }
+  FOLLY_ALWAYS_INLINE static T& get() { __builtin_trap() /* STUB: not implemented */; }
 
-  static T* try_get() {
-    if (!kIsMobile) {
-      auto& cache = getLocalCache();
-      if (auto* object = static_cast<Object*>(cache.object)) {
-        return object;
-      }
-    }
-    if (threadlocal_detail::StaticMetaBase::dying()) {
-      return nullptr;
-    }
-    auto* wrapper = getWrapperTL().get_existing();
-    return wrapper ? &static_cast<T&>(*wrapper) : nullptr;
-  }
+  static T* try_get() { __builtin_trap() /* STUB: not implemented */; }
 
   class Accessor {
    private:
@@ -185,7 +152,7 @@ class SingletonThreadLocal {
 
     Inner inner_;
 
-    explicit Accessor(Inner inner) noexcept : inner_(std::move(inner)) {}
+    explicit Accessor(Inner inner) noexcept : inner_(std::move(inner)) { __builtin_trap() /* STUB: not implemented */; }
 
    public:
     friend class SingletonThreadLocal<T, Tag, Make, TLTag>;
@@ -201,13 +168,11 @@ class SingletonThreadLocal {
      public:
       friend class Accessor;
 
-      T& dereference() const {
-        return const_cast<Iterator*>(this)->base()->object;
-      }
+      T& dereference() const { __builtin_trap() /* STUB: not implemented */; }
 
-      std::thread::id getThreadId() const { return this->base().getThreadId(); }
+      std::thread::id getThreadId() const { __builtin_trap() /* STUB: not implemented */; }
 
-      uint64_t getOSThreadId() const { return this->base().getOSThreadId(); }
+      uint64_t getOSThreadId() const { __builtin_trap() /* STUB: not implemented */; }
     };
 
     Accessor(const Accessor&) = delete;
@@ -215,15 +180,13 @@ class SingletonThreadLocal {
     Accessor(Accessor&&) = default;
     Accessor& operator=(Accessor&&) = default;
 
-    Iterator begin() const { return Iterator(inner_.begin()); }
+    Iterator begin() const { __builtin_trap() /* STUB: not implemented */; }
 
-    Iterator end() const { return Iterator(inner_.end()); }
+    Iterator end() const { __builtin_trap() /* STUB: not implemented */; }
   };
 
   // Must use a unique Tag, takes a lock that is one per Tag
-  static Accessor accessAllThreads() {
-    return Accessor(getWrapperTL().accessAllThreads());
-  }
+  static Accessor accessAllThreads() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 FOLLY_PUSH_WARNING

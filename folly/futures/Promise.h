@@ -361,9 +361,7 @@ class Promise {
   /// - `isFulfilled() == true`
   /// - `valid() == true` (unchanged)
   template <class B = T>
-  typename std::enable_if<std::is_same<Unit, B>::value, void>::type setValue() {
-    setTry(Try<T>(T()));
-  }
+  typename std::enable_if<std::is_same<Unit, B>::value, void>::type setValue() { __builtin_trap() /* STUB: not implemented */; }
 
   /// Fulfill the Promise with the specified value using perfect forwarding.
   ///
@@ -425,7 +423,7 @@ class Promise {
 
   /// true if this has a shared state;
   ///   false if this has been consumed/moved-out.
-  bool valid() const noexcept { return core_ != nullptr; }
+  bool valid() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// True if either this promise was fulfilled or is invalid.
   ///
@@ -457,16 +455,11 @@ class Promise {
   //
   // Implementation methods should usually use this instead of `this->core_`.
   // The latter should be used only when you need the possibly-null pointer.
-  Core& getCore() { return getCoreImpl(core_); }
-  Core const& getCore() const { return getCoreImpl(core_); }
+  Core& getCore() { __builtin_trap() /* STUB: not implemented */; }
+  Core const& getCore() const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename CoreT>
-  static CoreT& getCoreImpl(CoreT* core) {
-    if (!core) {
-      throw_exception<PromiseInvalid>();
-    }
-    return *core;
-  }
+  static CoreT& getCoreImpl(CoreT* core) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Fulfill the Promise with the specified Try (value or exception) and
   /// propagate the completing executor.
@@ -482,7 +475,7 @@ class Promise {
   void detach();
 
   Promise(futures::detail::MakeRetrievedFromStolenCoreTag, Core& core) noexcept
-      : retrieved_{true}, core_{&core} {}
+      : retrieved_{true}, core_{&core} { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace folly

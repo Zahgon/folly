@@ -60,86 +60,37 @@ class BasePromise {
   // Implementation of `await_transform(co_safe_point_t)`
   template <typename Awaiter, typename Promise>
   variant_awaitable<Awaiter, ready_awaitable<>> do_safe_point(
-      Promise& promise) noexcept {
-    if (cancelToken_.isCancellationRequested()) {
-      return promise.yield_value(co_stopped_may_throw);
-    }
-    return ready_awaitable<>{};
-  }
+      Promise& promise) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // Async generator & task specialize this to check the type of Promise
   template <typename Promise>
   static std::optional<ExtendedCoroutineHandle::ErrorHandle>
-  getErrorHandleUncheckedImpl(Promise& me, exception_wrapper& ex) {
-    if (me.bypassThrowing_.shouldBypassFor(ex)) {
-      auto finalAwaiter = me.yield_value(co_error(std::move(ex)));
-      DCHECK(!finalAwaiter.await_ready());
-      return ExtendedCoroutineHandle::ErrorHandle{
-          finalAwaiter.await_suspend_promise(me),
-          // finalAwaiter.await_suspend pops a frame
-          me.getAsyncFrame().getParentFrame()};
-    }
-    return std::nullopt;
-  }
+  getErrorHandleUncheckedImpl(Promise& me, exception_wrapper& ex) { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   template <
       typename Awaitable,
       std::enable_if_t<!folly::ext::must_use_immediately_v<Awaitable>, int> = 0>
-  auto await_transform(Awaitable&& awaitable) {
-    bypassThrowing_.maybeActivate<Awaitable>();
-    return folly::coro::co_withAsyncStack(
-        folly::coro::co_viaIfAsync(
-            executor_.get_alias(),
-            folly::coro::co_withCancellation(
-                cancelToken_, static_cast<Awaitable&&>(awaitable))));
-  }
+  auto await_transform(Awaitable&& awaitable) { __builtin_trap() /* STUB: not implemented */; }
   template <
       typename Awaitable,
       std::enable_if_t<folly::ext::must_use_immediately_v<Awaitable>, int> = 0>
-  auto await_transform(Awaitable awaitable) {
-    bypassThrowing_.maybeActivate<Awaitable>();
-    return folly::coro::co_withAsyncStack(
-        folly::coro::co_viaIfAsync(
-            executor_.get_alias(),
-            folly::coro::co_withCancellation(
-                cancelToken_,
-                folly::ext::must_use_immediately_unsafe_mover(
-                    std::move(awaitable))())));
-  }
+  auto await_transform(Awaitable awaitable) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Awaitable>
-  auto await_transform(NothrowAwaitable<Awaitable> awaitable) {
-    bypassThrowing_.requestDueToNothrow<Awaitable>();
-    return await_transform(
-        folly::ext::must_use_immediately_unsafe_mover(awaitable.unwrap())());
-  }
+  auto await_transform(NothrowAwaitable<Awaitable> awaitable) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Awaitable>
-  auto await_transform(ValueOrError<Awaitable> awaitable) {
-    bypassThrowing_.template requestDueToValueOrError<Awaitable>();
-    return await_transform(std::move(awaitable).toValueOrErrorImpl());
-  }
+  auto await_transform(ValueOrError<Awaitable> awaitable) { __builtin_trap() /* STUB: not implemented */; }
 
-  auto await_transform(co_current_executor_t) noexcept {
-    return ready_awaitable<folly::Executor*>{executor_.get()};
-  }
+  auto await_transform(co_current_executor_t) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  auto await_transform(co_current_cancellation_token_t) noexcept {
-    return ready_awaitable<const folly::CancellationToken&>{cancelToken_};
-  }
+  auto await_transform(co_current_cancellation_token_t) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // End-users can do this via `co_withCancellation`.
-  void setCancellationToken(folly::CancellationToken cancelToken) noexcept {
-    // Only keep the first cancellation token.  This is usually the inner-most
-    // cancellation scope of the consumer's calling context.
-    if (!hasCancelTokenOverride_) {
-      cancelToken_ = std::move(cancelToken);
-      hasCancelTokenOverride_ = true;
-    }
-  }
+  void setCancellationToken(folly::CancellationToken cancelToken) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::AsyncStackFrame& getAsyncFrame() noexcept { return asyncFrame_; }
+  folly::AsyncStackFrame& getAsyncFrame() noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace folly::coro::detail

@@ -70,13 +70,7 @@ void appendRawObjectInfo(
  *   [AnotherClass of size 8: f9 48 78 85 56 54 8f 54]
  */
 template <typename Arg>
-inline void appendRawObjectInfo(std::string& str, const Arg* arg) {
-  detail::appendRawObjectInfo(
-      str,
-      FOLLY_TYPE_INFO_OF(*arg),
-      reinterpret_cast<const uint8_t*>(arg),
-      sizeof(*arg));
-}
+inline void appendRawObjectInfo(std::string& str, const Arg* arg) { __builtin_trap() /* STUB: not implemented */; }
 
 /*
  * Helper functions for object to string conversion.
@@ -102,28 +96,20 @@ auto appendObjectToString(std::string& str, const Arg* arg, int /*unused*/)
 
 template <typename Arg>
 inline void appendObjectToString(
-    std::string& str, const Arg* arg, long /*unused*/) {
-  ::folly::logging::appendRawObjectInfo(str, arg);
-}
+    std::string& str, const Arg* arg, long /*unused*/) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace detail
 
 /**
  * Convert an arbitrary object to a string for logging purposes.
  */
 template <typename Arg>
-std::string objectToString(const Arg& arg) {
-  std::string result;
-  ::folly::logging::detail::appendObjectToString(result, &arg, 0);
-  return result;
-}
+std::string objectToString(const Arg& arg) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Append an arbitrary object to a string for logging purposes.
  */
 template <typename Arg>
-void appendToString(std::string& result, const Arg& arg) {
-  ::folly::logging::detail::appendObjectToString(result, &arg, 0);
-}
+void appendToString(std::string& result, const Arg& arg) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Append an arbitrary group of objects to a string for logging purposes.
@@ -132,17 +118,13 @@ void appendToString(std::string& result, const Arg& arg) {
  */
 template <typename Arg1, typename... Args>
 void appendToString(
-    std::string& result, const Arg1& arg1, const Args&... remainder) {
-  ::folly::logging::detail::appendObjectToString(result, &arg1, 0);
-  result.append(", ");
-  ::folly::logging::appendToString(result, remainder...);
-}
+    std::string& result, const Arg1& arg1, const Args&... remainder) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Overload when there are no objects to append.
  */
 template <typename Arg = void>
-void appendToString(std::string& /*result*/) {}
+void appendToString(std::string& /*result*/) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace logging
 } // namespace folly

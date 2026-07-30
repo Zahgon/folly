@@ -46,43 +46,18 @@ namespace detail {
 /// the Secret Suffix MAC construction, which depends on the underlying hash
 /// function's collision resistance for its own collision resistance.
 void unique_hash_key_init_process_key_sha256(
-    char const* const context, span<uint8_t, SHA256_DIGEST_LENGTH> const out) {
-  auto const pid = getpid();
-  auto const pidkey = reinterpret_span_cast<uint8_t const>(span{&pid, 1});
-#if defined(__linux__)
-  constexpr size_t auxlen = 16;
-  auto const auxval = getauxval(AT_RANDOM);
-  // NOLINTNEXTLINE(performance-no-int-to-ptr)
-  auto const auxptr = reinterpret_cast<uint8_t const*>(auxval);
-  auto const auxkey = span<uint8_t const>{auxptr, auxlen};
-#endif
-  SHA256_CTX h{};
-  SHA256_Init(&h);
-  SHA256_Update(&h, context, std::strlen(context));
-  SHA256_Update(&h, pidkey.data(), pidkey.size()); // Secret Suffix MAC
-#if defined(__linux__)
-  SHA256_Update(&h, auxkey.data(), auxkey.size()); // Secret Suffix MAC
-#endif
-  SHA256_Final(out.data(), &h);
-}
+    char const* const context, span<uint8_t, SHA256_DIGEST_LENGTH> const out) { __builtin_trap() /* STUB: not implemented */; }
 
 struct unique_hash_key_algo_strong_sha256_init_t { // NOLINT
   uint8_t key[SHA256_DIGEST_LENGTH] = {};
 };
 
 static unique_hash_key_algo_strong_sha256_init_t
-unique_hash_key_algo_strong_sha256_init_impl() {
-  unique_hash_key_algo_strong_sha256_init_t res{};
-  unique_hash_key_init_process_key_sha256(__func__, res.key);
-  return res;
-}
+unique_hash_key_algo_strong_sha256_init_impl() { __builtin_trap() /* STUB: not implemented */; }
 
 // init blake3 hasher with key unique to this process
 static unique_hash_key_algo_strong_sha256_init_t const&
-unique_hash_key_algo_strong_sha256_init() {
-  static auto const object = unique_hash_key_algo_strong_sha256_init_impl();
-  return object;
-}
+unique_hash_key_algo_strong_sha256_init() { __builtin_trap() /* STUB: not implemented */; }
 
 #if __has_include(<blake3.h>)
 
@@ -93,40 +68,18 @@ unique_hash_key_algo_strong_sha256_init() {
 ///
 /// Accepts arbitrarily-sized output, which is required by the xxh3 algo.
 void unique_hash_key_init_process_key_blake3(
-    char const* const context, span<uint8_t> const out) {
-#if defined(__linux__)
-  constexpr size_t auxlen = 16;
-  auto const auxval = getauxval(AT_RANDOM);
-  // NOLINTNEXTLINE(performance-no-int-to-ptr)
-  auto const auxptr = reinterpret_cast<uint8_t const*>(auxval);
-  auto const key = span<uint8_t const>{auxptr, auxlen};
-#else
-  auto const pid = getpid();
-  auto const key = reinterpret_span_cast<uint8_t const>(span{&pid, 1});
-#endif
-  blake3_hasher h{};
-  blake3_hasher_init_derive_key(&h, context);
-  blake3_hasher_update(&h, key.data(), key.size());
-  blake3_hasher_finalize(&h, out.data(), out.size());
-}
+    char const* const context, span<uint8_t> const out) { __builtin_trap() /* STUB: not implemented */; }
 
 struct unique_hash_key_algo_strong_blake3_init_t { // NOLINT
   uint8_t key[BLAKE3_KEY_LEN] = {};
 };
 
 static unique_hash_key_algo_strong_blake3_init_t
-unique_hash_key_algo_strong_blake3_init_impl() {
-  unique_hash_key_algo_strong_blake3_init_t res{};
-  unique_hash_key_init_process_key_blake3(__func__, res.key);
-  return res;
-}
+unique_hash_key_algo_strong_blake3_init_impl() { __builtin_trap() /* STUB: not implemented */; }
 
 // init blake3 hasher with key unique to this process
 static unique_hash_key_algo_strong_blake3_init_t const&
-unique_hash_key_algo_strong_blake3_init() {
-  static auto const object = unique_hash_key_algo_strong_blake3_init_impl();
-  return object;
-}
+unique_hash_key_algo_strong_blake3_init() { __builtin_trap() /* STUB: not implemented */; }
 
 #if __has_include(<xxh3.h>)
 
@@ -136,19 +89,11 @@ struct unique_hash_key_algo_fast_xxh3_init_t { // NOLINT
 };
 
 static unique_hash_key_algo_fast_xxh3_init_t
-unique_hash_key_algo_fast_xxh3_init_impl() {
-  unique_hash_key_algo_fast_xxh3_init_t res{};
-  unique_hash_key_init_process_key_blake3(__func__, res.secret);
-  res.seed = XXH3_64bits(res.secret, sizeof(res.secret));
-  return res;
-}
+unique_hash_key_algo_fast_xxh3_init_impl() { __builtin_trap() /* STUB: not implemented */; }
 
 // init xxh3 hasher with secret/seed unique to this process
 static unique_hash_key_algo_fast_xxh3_init_t const&
-unique_hash_key_algo_fast_xxh3_init() {
-  static auto const object = unique_hash_key_algo_fast_xxh3_init_impl();
-  return object;
-}
+unique_hash_key_algo_fast_xxh3_init() { __builtin_trap() /* STUB: not implemented */; }
 
 template <size_t Size>
 struct unique_hash_key_algo_fast_xxh3_ops;
@@ -173,16 +118,7 @@ template <typename Hash, typename Update>
 FOLLY_ALWAYS_INLINE static void unique_hash_key_hash_items(
     Update const update,
     Hash* const h,
-    span<detail::unique_hash_key_item const> const in) noexcept {
-  for (auto const item : in) {
-    auto const [len, include_len] = item.unpack_len();
-    if (include_len) {
-      auto const buf = reinterpret_cast<uint8_t const*>(&len);
-      update(h, buf, sizeof(len));
-    }
-    update(h, item.buf, len);
-  }
-}
+    span<detail::unique_hash_key_item const> const in) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 
@@ -192,18 +128,7 @@ FOLLY_ALWAYS_INLINE static void unique_hash_key_hash_items(
 template <size_t Size>
 std::array<uint8_t, Size>
 unique_hash_key_algo_strong_sha256_fn<Size>::operator()(
-    span<detail::unique_hash_key_item const> const in) const noexcept {
-  auto const& init = detail::unique_hash_key_algo_strong_sha256_init();
-  SHA256_CTX h;
-  SHA256_Init(&h);
-  detail::unique_hash_key_hash_items(SHA256_Update, &h, in);
-  SHA256_Update(&h, init.key, sizeof(init.key)); // Secret Suffix MAC
-  unsigned char mid[SHA256_DIGEST_LENGTH];
-  SHA256_Final(mid, &h);
-  std::array<uint8_t, Size> out{};
-  std::memcpy(out.data(), mid, out.size());
-  return out;
-}
+    span<detail::unique_hash_key_item const> const in) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template std::array<uint8_t, 8> //
 unique_hash_key_algo_strong_sha256_fn<8>::operator()(
@@ -223,15 +148,7 @@ unique_hash_key_algo_strong_sha256_fn<32>::operator()(
 template <size_t Size>
 std::array<uint8_t, Size>
 unique_hash_key_algo_strong_blake3_fn<Size>::operator()(
-    span<detail::unique_hash_key_item const> const in) const noexcept {
-  auto const& init = detail::unique_hash_key_algo_strong_blake3_init();
-  blake3_hasher h;
-  blake3_hasher_init_keyed(&h, init.key);
-  detail::unique_hash_key_hash_items(blake3_hasher_update, &h, in);
-  std::array<uint8_t, Size> out{};
-  blake3_hasher_finalize(&h, out.data(), out.size());
-  return out;
-}
+    span<detail::unique_hash_key_item const> const in) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template std::array<uint8_t, 8> //
 unique_hash_key_algo_strong_blake3_fn<8>::operator()(
@@ -250,23 +167,7 @@ unique_hash_key_algo_strong_blake3_fn<32>::operator()(
 
 template <size_t Size>
 std::array<uint8_t, Size> unique_hash_key_algo_fast_xxh3_fn<Size>::operator()(
-    span<detail::unique_hash_key_item const> const in) const noexcept {
-  using ops = detail::unique_hash_key_algo_fast_xxh3_ops<Size>;
-  auto const& init = detail::unique_hash_key_algo_fast_xxh3_init();
-  XXH3_state_t h;
-  // ideally, XXH3_{N}bits_reset_withSecretAndSeed - but it may not be available
-  // so we must mimic it with XXH3_{N}bits_reset_withSecret and then setting the
-  // seed directly
-  ops::init(&h, init.secret, sizeof(init.secret));
-  h.seed = init.seed;
-  h.useSeed = true;
-  detail::unique_hash_key_hash_items(ops::update, &h, in);
-  auto v = ops::finalize(&h);
-  static_assert(sizeof(v) == Size);
-  std::array<uint8_t, Size> out{};
-  std::memcpy(out.data(), &v, sizeof(v));
-  return out;
-}
+    span<detail::unique_hash_key_item const> const in) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template std::array<uint8_t, 8> //
 unique_hash_key_algo_fast_xxh3_fn<8>::operator()(

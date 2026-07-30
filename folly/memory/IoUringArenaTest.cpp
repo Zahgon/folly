@@ -24,13 +24,9 @@
 
 using iua = folly::IoUringArena;
 
-static constexpr size_t kb(size_t kilos) {
-  return kilos * 1024;
-}
+static constexpr size_t kb(size_t kilos) { return {}; }
 
-static constexpr size_t mb(size_t megs) {
-  return kb(megs * 1024);
-}
+static constexpr size_t mb(size_t megs) { return {}; }
 
 TEST(IoUringArenaTest, Basic) {
   EXPECT_FALSE(iua::initialized());

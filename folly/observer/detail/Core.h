@@ -60,15 +60,7 @@ class Core : public std::enable_shared_from_this<Core> {
     std::string name;
 
     template <typename F>
-    static CreatorContext create(const F& creator) {
-      CreatorContext context;
-      context.typeInfo = &typeid(F);
-      context.invokeResultTypeInfo = &typeid(decltype(FOLLY_DECLVAL(F&&)()));
-      if constexpr (Has_getNameT_v<F>) {
-        context.name = creator.getName();
-      }
-      return context;
-    }
+    static CreatorContext create(const F& creator) { __builtin_trap() /* STUB: not implemented */; }
   };
   /**
    * Blocks until creator is successfully run by ObserverManager
@@ -83,10 +75,10 @@ class Core : public std::enable_shared_from_this<Core> {
   struct VersionedData {
     using TimePoint = std::chrono::system_clock::time_point;
 
-    VersionedData() {}
+    VersionedData() { __builtin_trap() /* STUB: not implemented */; }
 
     VersionedData(std::shared_ptr<const void> dat, size_t ver, TimePoint timeC)
-        : data(std::move(dat)), version(ver), timeCreated(timeC) {}
+        : data(std::move(dat)), version(ver), timeCreated(timeC) { __builtin_trap() /* STUB: not implemented */; }
 
     std::shared_ptr<const void> data;
     size_t version{0};
@@ -103,12 +95,12 @@ class Core : public std::enable_shared_from_this<Core> {
   /**
    * Gets the version of the observed object.
    */
-  size_t getVersion() const { return version_; }
+  size_t getVersion() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the last version at which the observed object was actually changed.
    */
-  size_t getVersionLastChange() { return versionLastChange_; }
+  size_t getVersionLastChange() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Check if the observed object needs to be re-computed. Returns the version
@@ -124,7 +116,7 @@ class Core : public std::enable_shared_from_this<Core> {
    */
   void setForceRefresh();
 
-  const CreatorContext& getCreatorContext() const { return creatorContext_; }
+  const CreatorContext& getCreatorContext() const { __builtin_trap() /* STUB: not implemented */; }
 
   ~Core();
 
@@ -159,9 +151,7 @@ class Core : public std::enable_shared_from_this<Core> {
   bool forceRefresh_{false};
 
  public:
-  Dependencies getSnapshotOfDependencies() const {
-    return dependencies_.copy();
-  }
+  Dependencies getSnapshotOfDependencies() const { __builtin_trap() /* STUB: not implemented */; }
 };
 } // namespace observer_detail
 } // namespace folly

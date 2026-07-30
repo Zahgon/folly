@@ -35,16 +35,7 @@ namespace detail {
 // [2]: https://en.wikipedia.org/wiki/Address_space_layout_randomization
 class RandomSeed {
  public:
-  static uint64_t seed() {
-    // Abseil's implementation takes an address of static variable. It works
-    // fine, as long as hash values doesn't cross shared object/binary
-    // boundary. Unfortunately, we observed few such cases, so we are taking
-    // address of `std::abort` instead to increase chances of having single
-    // address across multiple shared objects.
-    return kIsDebug
-        ? static_cast<uint64_t>(reinterpret_cast<uintptr_t>(&std::abort))
-        : 0ULL;
-  }
+  static uint64_t seed() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail

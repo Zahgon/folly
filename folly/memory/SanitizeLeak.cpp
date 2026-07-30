@@ -62,8 +62,8 @@ FOLLY_STORAGE_CONSTEXPR lsan_unregister_root_region_t* const //
 namespace {
 
 struct fake_mutex {
-  [[maybe_unused]] void lock() {}
-  [[maybe_unused]] void unlock() {}
+  [[maybe_unused]] void lock() { __builtin_trap() /* STUB: not implemented */; }
+  [[maybe_unused]] void unlock() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // some hardware targets may not have mutexes
@@ -77,43 +77,16 @@ struct LeakedPtrs {
   mutex_type mutex;
   std::unordered_map<void const*, size_t> map;
 
-  static LeakedPtrs& instance() {
-    static auto& ptrs = *new LeakedPtrs();
-    return ptrs;
-  }
+  static LeakedPtrs& instance() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace
 
-void annotate_object_leaked_impl(void const* ptr) {
-  if (ptr == nullptr) {
-    return;
-  }
-  auto& ptrs = LeakedPtrs::instance();
-  std::lock_guard lg(ptrs.mutex);
-  ++ptrs.map[ptr];
-}
+void annotate_object_leaked_impl(void const* ptr) { __builtin_trap() /* STUB: not implemented */; }
 
-void annotate_object_collected_impl(void const* ptr) {
-  if (ptr == nullptr) {
-    return;
-  }
-  auto& ptrs = LeakedPtrs::instance();
-  std::lock_guard lg(ptrs.mutex);
-  if (!--ptrs.map[ptr]) {
-    ptrs.map.erase(ptr);
-  }
-}
+void annotate_object_collected_impl(void const* ptr) { __builtin_trap() /* STUB: not implemented */; }
 
-size_t annotate_object_count_leaked_uncollected_impl() {
-  auto& ptrs = LeakedPtrs::instance();
-  std::lock_guard lg(ptrs.mutex);
-  return std::accumulate(
-      ptrs.map.begin(),
-      ptrs.map.end(),
-      size_t(0),
-      [](size_t accum, auto const& item) { return accum + item.second; });
-}
+size_t annotate_object_count_leaked_uncollected_impl() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 } // namespace folly

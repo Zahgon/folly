@@ -43,43 +43,11 @@ using folly::detail::MemoryIdler;
  */
 class MemoryIdlerTimeout : public AsyncTimeout, public EventBase::LoopCallback {
  public:
-  explicit MemoryIdlerTimeout(EventBase* b) : AsyncTimeout(b), base_(b) {}
+  explicit MemoryIdlerTimeout(EventBase* b) : AsyncTimeout(b), base_(b) { __builtin_trap() /* STUB: not implemented */; }
 
-  void timeoutExpired() noexcept override {
-    idled_ = true;
-    timerRunning_ = false;
-  }
+  void timeoutExpired() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  void runLoopCallback() noexcept override {
-    if (idled_) {
-      if (num_ == 0) {
-        MemoryIdler::flushLocalMallocCaches();
-        MemoryIdler::unmapUnusedStack(MemoryIdler::kDefaultStackToRetain);
-      }
-
-      idled_ = false;
-      num_ = 0;
-    } else {
-      if (!timerRunning_) {
-        timerRunning_ = true;
-        std::chrono::steady_clock::duration idleTimeout =
-            MemoryIdler::defaultIdleTimeout.load(std::memory_order_acquire);
-
-        idleTimeout = MemoryIdler::getVariationTimeout(idleTimeout);
-
-        scheduleTimeout(
-            static_cast<uint32_t>(
-                std::chrono::duration_cast<std::chrono::milliseconds>(
-                    idleTimeout)
-                    .count()));
-      } else {
-        num_++;
-      }
-    }
-
-    // reschedule this callback for the next event loop.
-    base_->runBeforeLoop(this);
-  }
+  void runLoopCallback() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   EventBase* base_;
@@ -92,15 +60,7 @@ class MemoryIdlerTimeout : public AsyncTimeout, public EventBase::LoopCallback {
 
 // IOThreadPoolExecutorBase
 EventBase* IOThreadPoolExecutor::getEventBase(
-    ThreadPoolExecutor::ThreadHandle* h) {
-  auto thread = dynamic_cast<IOThread*>(h);
-
-  if (thread) {
-    return thread->eventBase;
-  }
-
-  return nullptr;
-}
+    ThreadPoolExecutor::ThreadHandle* h) { __builtin_trap() /* STUB: not implemented */; }
 
 // IOThreadPoolExecutor
 IOThreadPoolExecutor::IOThreadPoolExecutor(
@@ -113,7 +73,7 @@ IOThreadPoolExecutor::IOThreadPoolExecutor(
           FLAGS_dynamic_iothreadpoolexecutor ? 0 : numThreads,
           std::move(threadFactory),
           ebm,
-          std::move(options)) {}
+          std::move(options)) { __builtin_trap() /* STUB: not implemented */; }
 
 IOThreadPoolExecutor::IOThreadPoolExecutor(
     size_t maxThreads,
@@ -126,240 +86,39 @@ IOThreadPoolExecutor::IOThreadPoolExecutor(
       isWaitForAll_(options.waitForAll),
       nextThread_(0),
       eventBaseManager_(ebm),
-      maxReadAtOnce_(options.maxReadAtOnce) {
-  setNumThreads(maxThreads);
-  registerThreadPoolExecutor(this);
-  if (options.enableThreadIdCollection) {
-    threadIdCollector_ = std::make_unique<ThreadIdWorkerProvider>();
-  }
-}
+      maxReadAtOnce_(options.maxReadAtOnce) { __builtin_trap() /* STUB: not implemented */; }
 
-IOThreadPoolExecutor::~IOThreadPoolExecutor() {
-  deregisterThreadPoolExecutor(this);
-  stop();
-  destroyTaskObservers();
-}
+IOThreadPoolExecutor::~IOThreadPoolExecutor() { __builtin_trap() /* STUB: not implemented */; }
 
-void IOThreadPoolExecutor::add(Func func) {
-  add(std::move(func), std::chrono::milliseconds(0));
-}
+void IOThreadPoolExecutor::add(Func func) { __builtin_trap() /* STUB: not implemented */; }
 
 void IOThreadPoolExecutor::add(
-    Func func, std::chrono::milliseconds expiration, Func expireCallback) {
-  ensureActiveThreads();
-  std::shared_lock r{threadListLock_};
-  if (threadList_.get().empty()) {
-    throw std::runtime_error("No threads available");
-  }
-  auto ioThread = pickThread();
-
-  auto task = Task(
-      std::move(func),
-      folly::RequestContext::saveContext(),
-      expiration,
-      std::move(expireCallback));
-  registerTaskEnqueue(task);
-  auto wrappedFunc = [this, ioThread, task = std::move(task)]() mutable {
-    runTask(ioThread, std::move(task));
-    ioThread->pendingTasks--;
-  };
-
-  ioThread->pendingTasks++;
-  ioThread->eventBase->runInEventBaseThread(std::move(wrappedFunc));
-}
+    Func func, std::chrono::milliseconds expiration, Func expireCallback) { __builtin_trap() /* STUB: not implemented */; }
 
 std::shared_ptr<IOThreadPoolExecutor::IOThread>
-IOThreadPoolExecutor::pickThread() {
-  auto& me = *thisThread_;
-  auto& ths = threadList_.get();
-  // When new task is added to IOThreadPoolExecutor, a thread is chosen for it
-  // to be executed on, thisThread_ is by default chosen, however, if the new
-  // task is added by the clean up operations on thread destruction, thisThread_
-  // is not an available thread anymore, thus, always check whether or not
-  // thisThread_ is an available thread before choosing it.
-  if (me && threadList_.contains(me)) {
-    return me;
-  }
-  auto n = ths.size();
-  if (n == 0) {
-    // XXX I think the only way this can happen is if somebody calls
-    // getEventBase (1) from one of the executor's threads while the executor
-    // is stopping or getting downsized to zero or (2) from outside the executor
-    // when it has no threads. In the first case, it's not obvious what the
-    // correct behavior should be-- do we really want to return ourselves even
-    // though we're about to exit? (The comment above seems to imply no.) In
-    // the second case, `!me` so we'll crash anyway.
-    return me;
-  }
-  auto thread = ths[nextThread_++ % n];
-  return std::static_pointer_cast<IOThread>(thread);
-}
+IOThreadPoolExecutor::pickThread() { __builtin_trap() /* STUB: not implemented */; }
 
-EventBase* IOThreadPoolExecutor::getEventBase() {
-  ensureActiveThreads();
-  std::shared_lock r{threadListLock_};
-  if (threadList_.get().empty()) {
-    throw std::runtime_error("No threads available");
-  }
-  return pickThread()->eventBase;
-}
+EventBase* IOThreadPoolExecutor::getEventBase() { __builtin_trap() /* STUB: not implemented */; }
 
 std::vector<Executor::KeepAlive<EventBase>>
-IOThreadPoolExecutor::getAllEventBases() {
-  ensureMaxActiveThreads();
-  std::vector<Executor::KeepAlive<EventBase>> evbs;
-  std::shared_lock r{threadListLock_};
-  const auto& threads = threadList_.get();
-  evbs.reserve(threads.size());
-  for (const auto& thr : threads) {
-    evbs.emplace_back(static_cast<IOThread&>(*thr).eventBase);
-  }
-  return evbs;
-}
+IOThreadPoolExecutor::getAllEventBases() { __builtin_trap() /* STUB: not implemented */; }
 
-EventBaseManager* IOThreadPoolExecutor::getEventBaseManager() {
-  return eventBaseManager_;
-}
+EventBaseManager* IOThreadPoolExecutor::getEventBaseManager() { __builtin_trap() /* STUB: not implemented */; }
 
-std::shared_ptr<ThreadPoolExecutor::Thread> IOThreadPoolExecutor::makeThread() {
-  return std::make_shared<IOThread>();
-}
+std::shared_ptr<ThreadPoolExecutor::Thread> IOThreadPoolExecutor::makeThread() { __builtin_trap() /* STUB: not implemented */; }
 
-void IOThreadPoolExecutor::threadRun(ThreadPtr thread) {
-  this->threadPoolHook_.registerThread();
-
-  const auto& ioThread = *thisThread_ =
-      std::static_pointer_cast<IOThread>(thread);
-  ioThread->eventBase = eventBaseManager_->getEventBase();
-  if (maxReadAtOnce_) {
-    ioThread->eventBase->setMaxReadAtOnce(*maxReadAtOnce_);
-  }
-
-  auto tid = folly::getOSThreadID();
-  if (threadIdCollector_) {
-    threadIdCollector_->addTid(tid);
-  }
-  SCOPE_EXIT {
-    if (threadIdCollector_) {
-      threadIdCollector_->removeTid(tid);
-    }
-  };
-
-  auto idler = std::make_unique<MemoryIdlerTimeout>(ioThread->eventBase);
-  ioThread->eventBase->runBeforeLoop(idler.get());
-
-  // Post initBaton from inside the event loop. This guarantees loopTid_
-  // is set before afterConstructThreads returns, preventing the TOCTOU
-  // race where isInEventBaseThread() sees kNotRunningTid but loopTid_
-  // changes before dcheckIsInEventBaseThread() runs.
-  ioThread->eventBase->runInEventBaseThread([thread] {
-    thread->initBaton.post();
-  });
-
-  // Poll readyBaton without blocking the event loop. Observer
-  // registration (between initBaton and readyBaton) may call
-  // runInEventBaseThreadAndWait, so blocking would deadlock. In normal
-  // operation readyBaton is posted within microseconds of initBaton.
-  // In the rollback case, cancelledBeforeReady terminates the loop.
-  struct ReadyCheck : EventBase::LoopCallback {
-    ThreadPtr thread_;
-    IOThread* ioThread_{};
-    void runLoopCallback() noexcept override {
-      if (thread_->readyBaton.try_wait()) {
-        if (thread_->cancelledBeforeReady) {
-          ioThread_->shouldRun = false;
-          ioThread_->eventBase->terminateLoopSoon();
-        }
-      } else {
-        ioThread_->eventBase->runBeforeLoop(this);
-      }
-    }
-  };
-
-  {
-    ReadyCheck readyCheck;
-    readyCheck.thread_ = std::move(thread);
-    readyCheck.ioThread_ = ioThread.get();
-    ioThread->eventBase->runBeforeLoop(&readyCheck);
-
-    ExecutorBlockingGuard guard{
-        ExecutorBlockingGuard::TrackTag{}, this, getName()};
-    while (ioThread->shouldRun) {
-      ioThread->eventBase->loopForever();
-    }
-    if (isJoin_) {
-      while (ioThread->pendingTasks > 0) {
-        ioThread->eventBase->loopOnce();
-      }
-    }
-    readyCheck.cancelLoopCallback();
-    idler.reset();
-    if (isWaitForAll_) {
-      // some tasks, like thrift asynchronous calls, create additional
-      // event base hookups, let's wait till all of them complete.
-      ioThread->eventBase->loop();
-    }
-  }
-
-  std::lock_guard guard(ioThread->eventBaseShutdownMutex_);
-  ioThread->eventBase = nullptr;
-  eventBaseManager_->clearEventBase();
-}
+void IOThreadPoolExecutor::threadRun(ThreadPtr thread) { __builtin_trap() /* STUB: not implemented */; }
 
 // threadListLock_ is writelocked
-void IOThreadPoolExecutor::stopThreads(size_t n) {
-  std::vector<ThreadPtr> stoppedThreads;
-  stoppedThreads.reserve(n);
-  for (size_t i = 0; i < n; i++) {
-    const auto ioThread =
-        std::static_pointer_cast<IOThread>(threadList_.get()[i]);
-    for (auto& o : observers_) {
-      o->threadStopped(ioThread.get());
-      handleObserverUnregisterThread(ioThread.get(), *o);
-    }
-    ioThread->shouldRun = false;
-    stoppedThreads.push_back(ioThread);
-    std::lock_guard guard(ioThread->eventBaseShutdownMutex_);
-    if (ioThread->eventBase) {
-      ioThread->eventBase->terminateLoopSoon();
-    }
-  }
-  for (const auto& thread : stoppedThreads) {
-    stoppedThreadProcessedTasks_ += thread->processedTasks;
-    thread->processedTasks = 0;
-    stoppedThreads_.add(folly::copy(thread));
-    threadList_.remove(thread);
-  }
-}
+void IOThreadPoolExecutor::stopThreads(size_t n) { __builtin_trap() /* STUB: not implemented */; }
 
 // threadListLock_ is readlocked
-size_t IOThreadPoolExecutor::getPendingTaskCountImpl() const {
-  size_t count = 0;
-  for (const auto& thread : threadList_.get()) {
-    auto ioThread = std::static_pointer_cast<IOThread>(thread);
-    size_t pendingTasks = ioThread->pendingTasks;
-    if (pendingTasks > 0 && !ioThread->idle.load(std::memory_order_relaxed)) {
-      pendingTasks--;
-    }
-    count += pendingTasks;
-  }
-  return count;
-}
+size_t IOThreadPoolExecutor::getPendingTaskCountImpl() const { __builtin_trap() /* STUB: not implemented */; }
 
 void IOThreadPoolExecutor::handleObserverRegisterThread(
-    ThreadHandle* h, Observer& observer) noexcept {
-  auto thread = CHECK_NOTNULL(dynamic_cast<IOThread*>(h));
-  if (auto ioObserver = dynamic_cast<IOObserver*>(&observer)) {
-    ioObserver->registerEventBase(*thread->eventBase);
-  }
-}
+    ThreadHandle* h, Observer& observer) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void IOThreadPoolExecutor::handleObserverUnregisterThread(
-    ThreadHandle* h, Observer& observer) noexcept {
-  auto thread = CHECK_NOTNULL(dynamic_cast<IOThread*>(h));
-  if (auto ioObserver = dynamic_cast<IOObserver*>(&observer)) {
-    ioObserver->unregisterEventBase(*thread->eventBase);
-  }
-}
+    ThreadHandle* h, Observer& observer) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

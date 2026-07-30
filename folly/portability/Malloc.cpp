@@ -20,12 +20,8 @@
 #if defined(__APPLE__) && !defined(FOLLY_HAVE_MALLOC_USABLE_SIZE)
 #include <malloc/malloc.h> // @manual
 
-extern "C" size_t malloc_usable_size(void* ptr) {
-  return malloc_size(ptr);
-}
+extern "C" size_t malloc_usable_size(void* ptr) { __builtin_trap() /* STUB: not implemented */; }
 #elif defined(_WIN32)
-extern "C" size_t malloc_usable_size(void* addr) {
-  return _msize(addr);
-}
+extern "C" size_t malloc_usable_size(void* addr) { __builtin_trap() /* STUB: not implemented */; }
 #endif
 #endif

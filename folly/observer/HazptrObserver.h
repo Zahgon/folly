@@ -53,10 +53,7 @@ class HazptrObserver {
     template <typename State>
     explicit HazptrSnapshot(
         const Atom<State*>& state, hazptr_domain<Atom>& domain)
-        : holder_() {
-      make(holder_, domain);
-      ptr_ = get(holder_).protect(state)->snapshot_.get();
-    }
+        : holder_() { __builtin_trap() /* STUB: not implemented */; }
 
     const T& operator*() const [[FOLLY_ATTR_CLANG_LIFETIMEBOUND]] {
       return *get();
@@ -67,16 +64,10 @@ class HazptrObserver {
     const T* get() const [[FOLLY_ATTR_CLANG_LIFETIMEBOUND]] { return ptr_; }
 
    private:
-    static void make(hazptr_holder<Atom>& holder, hazptr_domain<Atom>& domain) {
-      holder = folly::make_hazard_pointer(domain);
-    }
-    static void make(hazptr_local<1, Atom>&, hazptr_domain<Atom>&) {}
-    static hazptr_holder<Atom>& get(hazptr_holder<Atom>& holder) {
-      return holder;
-    }
-    static hazptr_holder<Atom>& get(hazptr_local<1>& holder) {
-      return holder[0];
-    }
+    static void make(hazptr_holder<Atom>& holder, hazptr_domain<Atom>& domain) { __builtin_trap() /* STUB: not implemented */; }
+    static void make(hazptr_local<1, Atom>&, hazptr_domain<Atom>&) { __builtin_trap() /* STUB: not implemented */; }
+    static hazptr_holder<Atom>& get(hazptr_holder<Atom>& holder) { __builtin_trap() /* STUB: not implemented */; }
+    static hazptr_holder<Atom>& get(hazptr_local<1>& holder) { __builtin_trap() /* STUB: not implemented */; }
 
     Holder holder_;
     const T* ptr_;
@@ -109,43 +100,19 @@ class HazptrObserver {
                 oldState->retire(domain);
               }
               return folly::unit;
-            })) {}
+            })) { __builtin_trap() /* STUB: not implemented */; }
 
   // updateObserver_ captures this, so we cannot move it, hence only the copy
   // constructor is defined (moves will fall back to copy).
   HazptrObserver(const HazptrObserver& r)
-      : HazptrObserver(r.observer_, r.domain_) {}
-  HazptrObserver& operator=(const HazptrObserver& r) {
-    if (&r != this) {
-      this->~HazptrObserver();
-      new (this) HazptrObserver(r);
-    }
-    return *this;
-  }
+      : HazptrObserver(r.observer_, r.domain_) { __builtin_trap() /* STUB: not implemented */; }
+  HazptrObserver& operator=(const HazptrObserver& r) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~HazptrObserver() {
-    *alive_->wlock() = false;
-    auto* state = state_.load(std::memory_order_acquire);
-    if (state) {
-      state->retire(domain_);
-    }
-  }
+  ~HazptrObserver() { __builtin_trap() /* STUB: not implemented */; }
 
-  DefaultSnapshot getSnapshot() const {
-    if (FOLLY_UNLIKELY(observer_detail::ObserverManager::inManagerThread())) {
-      // Wait for updates
-      updateObserver_.getSnapshot();
-    }
-    return DefaultSnapshot(state_, domain_);
-  }
+  DefaultSnapshot getSnapshot() const { __builtin_trap() /* STUB: not implemented */; }
 
-  LocalSnapshot getLocalSnapshot() const {
-    if (FOLLY_UNLIKELY(observer_detail::ObserverManager::inManagerThread())) {
-      // Wait for updates
-      updateObserver_.getSnapshot();
-    }
-    return LocalSnapshot(state_, domain_);
-  }
+  LocalSnapshot getLocalSnapshot() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Invoke a function with the current observed value. The snapshot is held
@@ -160,16 +127,13 @@ class HazptrObserver {
    */
   template <typename F>
   std::decay_t<std::invoke_result_t<F, const T&>> with(F&& f) const
-      noexcept(noexcept(static_cast<F&&>(f)(std::declval<const T&>()))) {
-    auto snapshot = getSnapshot();
-    return static_cast<F&&>(f)(*snapshot);
-  }
+      noexcept(noexcept(static_cast<F&&>(f)(std::declval<const T&>()))) { __builtin_trap() /* STUB: not implemented */; }
 
-  const Observer<T>& getUnderlyingObserver() const { return observer_; }
+  const Observer<T>& getUnderlyingObserver() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   struct State : public hazptr_obj_base<State, Atom> {
-    explicit State(Snapshot<T> snapshot) : snapshot_(std::move(snapshot)) {}
+    explicit State(Snapshot<T> snapshot) : snapshot_(std::move(snapshot)) { __builtin_trap() /* STUB: not implemented */; }
 
     Snapshot<T> snapshot_;
   };
@@ -186,14 +150,10 @@ class HazptrObserver {
  * Same as makeObserver(...), but creates HazptrObserver.
  */
 template <typename T>
-HazptrObserver<T> makeHazptrObserver(Observer<T> observer) {
-  return HazptrObserver<T>(std::move(observer));
-}
+HazptrObserver<T> makeHazptrObserver(Observer<T> observer) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename F>
-auto makeHazptrObserver(F&& creator) {
-  return makeHazptrObserver(makeObserver(std::forward<F>(creator)));
-}
+auto makeHazptrObserver(F&& creator) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace observer
 } // namespace folly

@@ -24,25 +24,12 @@ using rust::Str;
 
 namespace facebook::rust {
 
-void mallctlWriteBool(Str cmd, bool value) {
-  std::string cmdStr(cmd);
-  folly::mallctlWrite(cmdStr.data(), value);
-}
+void mallctlWriteBool(Str cmd, bool value) { __builtin_trap() /* STUB: not implemented */; }
 
-void mallctlWriteString(Str cmd, Str value) {
-  std::string cmdStr(cmd);
-  std::string valueStr(value);
-  folly::mallctlWrite(cmdStr.data(), valueStr.data());
-}
+void mallctlWriteString(Str cmd, Str value) { __builtin_trap() /* STUB: not implemented */; }
 
-void mallctlReadBool(Str cmd, bool& value) {
-  std::string cmdStr(cmd);
-  folly::mallctlRead(cmdStr.data(), &value);
-}
+void mallctlReadBool(Str cmd, bool& value) { __builtin_trap() /* STUB: not implemented */; }
 
-void mallctlCall(Str cmd) {
-  std::string cmdStr(cmd);
-  folly::mallctlCall(cmdStr.data());
-}
+void mallctlCall(Str cmd) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace facebook::rust

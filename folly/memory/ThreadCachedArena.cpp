@@ -23,31 +23,12 @@ namespace folly {
 ThreadCachedArena::ThreadCachedArena(size_t minBlockSize, size_t maxAlign)
     : minBlockSize_(minBlockSize),
       maxAlign_(maxAlign),
-      zombies_(std::in_place, minBlockSize, SysArena::kNoSizeLimit, maxAlign) {}
+      zombies_(std::in_place, minBlockSize, SysArena::kNoSizeLimit, maxAlign) { __builtin_trap() /* STUB: not implemented */; }
 
-SysArena* ThreadCachedArena::allocateThreadLocalArena() {
-  auto arena = new SysArena(minBlockSize_, SysArena::kNoSizeLimit, maxAlign_);
-  auto disposer = [this](SysArena* t, TLPDestructionMode mode) {
-    std::unique_ptr<SysArena> tp(t); // ensure it gets deleted
-    if (mode == TLPDestructionMode::THIS_THREAD) {
-      zombify(std::move(*t));
-    }
-  };
-  arena_.reset(arena, disposer);
-  return arena;
-}
+SysArena* ThreadCachedArena::allocateThreadLocalArena() { __builtin_trap() /* STUB: not implemented */; }
 
-void ThreadCachedArena::zombify(SysArena&& arena) {
-  zombies_.wlock()->merge(std::move(arena));
-}
+void ThreadCachedArena::zombify(SysArena&& arena) { __builtin_trap() /* STUB: not implemented */; }
 
-size_t ThreadCachedArena::totalSize() const {
-  size_t result = sizeof(ThreadCachedArena);
-  for (const auto& arena : arena_.accessAllThreads()) {
-    result += arena.totalSize();
-  }
-  result += zombies_.rlock()->totalSize() - sizeof(SysArena);
-  return result;
-}
+size_t ThreadCachedArena::totalSize() const { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

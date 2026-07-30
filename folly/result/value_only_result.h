@@ -98,7 +98,7 @@ class value_only_result_crtp {
 
   template <typename V>
   value_only_result_crtp(std::in_place_t, V&& v)
-      : value_(static_cast<V&&>(v)) {}
+      : value_(static_cast<V&&>(v)) { __builtin_trap() /* STUB: not implemented */; }
 
   ~value_only_result_crtp() = default;
 
@@ -116,9 +116,7 @@ class value_only_result_crtp {
     requires(
         !std::is_rvalue_reference_v<T> &&
         (std::is_void_v<T> || std::is_copy_constructible_v<T>))
-  {
-    return static_cast<Derived&>(*this);
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
   // The `const`-safety constraints are explained on `result::copy`.
   [[deprecated(
       "value_only_result<T> is copyable;"
@@ -128,9 +126,7 @@ class value_only_result_crtp {
         (!std::is_reference_v<T> ||
          std::is_const_v<std::remove_reference_t<T>>) &&
         (std::is_void_v<T> || std::is_copy_constructible_v<T>))
-  {
-    return static_cast<const Derived&>(*this);
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
   // Leaf classes provide copy ctors with deep-const constraints for refs.
   value_only_result_crtp(const value_only_result_crtp&) = default;
   value_only_result_crtp& operator=(const value_only_result_crtp&) = default;
@@ -139,8 +135,8 @@ class value_only_result_crtp {
   // conversion" from `result.h`.  That's because it seems very unlikely that
   // types would have implicit `U1` -> `value_only_result<U2>` conversions.
 
-  [[nodiscard]] bool has_value() const { return true; }
-  [[nodiscard]] bool has_stopped() const { return false; }
+  [[nodiscard]] bool has_value() const { __builtin_trap() /* STUB: not implemented */; }
+  [[nodiscard]] bool has_stopped() const { __builtin_trap() /* STUB: not implemented */; }
 
   // Only provide `==` since less/greater doesn't make sense for `result`.
   bool operator==(const value_only_result_crtp&) const = default;
@@ -182,7 +178,7 @@ class [[nodiscard]]
   // Copy from mutable `value_only_result&`: non-const lvalue refs.
   value_only_result(value_only_result& that)
     requires(is_mutable_lref_v)
-      : base{that} {}
+      : base{that} { __builtin_trap() /* STUB: not implemented */; }
 
   // Copy-assign from `const value_only_result&`.
   value_only_result& operator=(const value_only_result&)
@@ -195,15 +191,12 @@ class [[nodiscard]]
     requires(
         is_mutable_lref_v &&
         std::is_assignable_v<ref_wrapped_t&, ref_wrapped_t>)
-  {
-    this->value_ = that.value_;
-    return *this;
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
 
   /// Copy- & move-conversion from a reference wrapper.
   /* implicit */ value_only_result(ref_wrapped_t t) noexcept
     requires std::is_reference_v<T>
-      : base{std::in_place, std::move(t)} {}
+      : base{std::in_place, std::move(t)} { __builtin_trap() /* STUB: not implemented */; }
 
   /// Move-construct `value_only_result<T>` from the underlying value type `T`.
   /* implicit */ value_only_result(T&& t) noexcept(
@@ -211,15 +204,12 @@ class [[nodiscard]]
     requires(
         !is_instantiation_of_v<value_only_result, std::remove_cvref_t<T>> &&
         !std::is_reference_v<T> && std::is_constructible_v<ref_wrapped_t, T &&>)
-      : base{std::in_place, std::move(t)} {}
+      : base{std::in_place, std::move(t)} { __builtin_trap() /* STUB: not implemented */; }
   value_only_result& operator=(T&& t) noexcept(
       std::is_nothrow_assignable_v<ref_wrapped_t, T&&>)
     requires(
         !std::is_reference_v<T> && std::is_assignable_v<ref_wrapped_t, T &&>)
-  {
-    this->value_ = std::move(t);
-    return *this;
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
 
   /// Copy underlying `T`, but ONLY when small & trivially copyable.
   /* implicit */ value_only_result(const T& t) noexcept(
@@ -229,7 +219,7 @@ class [[nodiscard]]
         std::is_constructible_v<ref_wrapped_t, const T&> &&
         std::is_trivially_copyable_v<T> &&
         sizeof(T) <= hardware_constructive_interference_size)
-      : base{std::in_place, t} {}
+      : base{std::in_place, t} { __builtin_trap() /* STUB: not implemented */; }
 
   /// Simple copy/move conversion.
   ///
@@ -243,56 +233,38 @@ class [[nodiscard]]
             ref_wrapped_t,
             typename ResultT::storage_type &&>)
   /* implicit */ value_only_result(Arg&& that)
-      : base{std::in_place, std::forward<Arg>(that).value_} {
-    static_assert(is_instantiation_of_v<value_only_result, ResultT>);
-  }
+      : base{std::in_place, std::forward<Arg>(that).value_} { __builtin_trap() /* STUB: not implemented */; }
 
   /// Retrieve non-reference `T` -- `value_or_throw` is a synonym of
   /// `value_only`
 
   [[nodiscard]] const T& value_or_throw() const& noexcept
     requires(!std::is_reference_v<T>)
-  {
-    return this->value_;
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
   [[nodiscard]] const T& value_only() const& noexcept
     requires(!std::is_reference_v<T>)
-  {
-    return this->value_;
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
 
   [[nodiscard]] T& value_or_throw() & noexcept
     requires(!std::is_reference_v<T>)
-  {
-    return this->value_;
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
   [[nodiscard]] T& value_only() & noexcept
     requires(!std::is_reference_v<T>)
-  {
-    return this->value_;
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
 
   [[nodiscard]] const T&& value_or_throw() const&& noexcept
     requires(!std::is_reference_v<T>)
-  {
-    return std::move(this->value_);
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
   [[nodiscard]] const T&& value_only() const&& noexcept
     requires(!std::is_reference_v<T>)
-  {
-    return std::move(this->value_);
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
 
   [[nodiscard]] T&& value_or_throw() && noexcept
     requires(!std::is_reference_v<T>)
-  {
-    return std::move(this->value_);
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
   [[nodiscard]] T&& value_only() && noexcept
     requires(!std::is_reference_v<T>)
-  {
-    return std::move(this->value_);
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
 
   /// Retrieve reference `T` -- `value_or_throw` is a synonym of `value_only`
   ///
@@ -304,51 +276,35 @@ class [[nodiscard]]
 
   [[nodiscard]] like_t<const int&, T> value_or_throw() const& noexcept
     requires std::is_lvalue_reference_v<T>
-  {
-    return std::as_const(this->value_.get());
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
   [[nodiscard]] like_t<const int&, T> value_only() const& noexcept
     requires std::is_lvalue_reference_v<T>
-  {
-    return std::as_const(this->value_.get());
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
 
   [[nodiscard]] T value_or_throw() & noexcept
     requires std::is_lvalue_reference_v<T>
-  {
-    return this->value_.get();
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
 
   [[nodiscard]] T value_only() & noexcept
     requires std::is_lvalue_reference_v<T>
-  {
-    return this->value_.get();
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
 
   [[nodiscard]] T value_only() && noexcept
     requires std::is_lvalue_reference_v<T>
-  {
-    return this->value_.get();
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
   [[nodiscard]] T value_or_throw() && noexcept
     requires std::is_lvalue_reference_v<T>
-  {
-    return this->value_.get();
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
 
   // R-value refs follow `folly::rvalue_reference_wrapper`.  They model
   // single-use references, and thus require `&&` qualification.
 
   [[nodiscard]] T value_or_throw() && noexcept
     requires std::is_rvalue_reference_v<T>
-  {
-    return std::move(this->value_).get();
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
   [[nodiscard]] T value_only() && noexcept
     requires std::is_rvalue_reference_v<T>
-  {
-    return std::move(this->value_).get();
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
 
   /// Pointer to the contained value.
   ///
@@ -358,21 +314,15 @@ class [[nodiscard]]
   /// single-use rvalue references.
   [[nodiscard]] auto get_pointer() const& noexcept
     requires(!std::is_rvalue_reference_v<T>)
-  {
-    return std::addressof(this->value_or_throw());
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
 
   [[nodiscard]] auto get_pointer() & noexcept
     requires(!std::is_rvalue_reference_v<T>)
-  {
-    return std::addressof(this->value_or_throw());
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
 
   void get_pointer() && = delete;
 
-  explicit operator result<T>() && noexcept { // T is nothrow-movable
-    return result<T>{std::move(*this).value_or_throw()};
-  }
+  explicit operator result<T>() && noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename T>
@@ -394,17 +344,17 @@ class [[nodiscard]]
  public:
   using base::value_only_result_crtp;
 
-  value_only_result() : base(std::in_place, unit) {}
+  value_only_result() : base(std::in_place, unit) { __builtin_trap() /* STUB: not implemented */; }
 
   value_only_result(value_only_result&&) = default;
   value_only_result& operator=(value_only_result&&) = default;
   value_only_result(const value_only_result&) = default;
   value_only_result& operator=(const value_only_result&) = default;
 
-  void value_or_throw() const noexcept {}
-  void value_only() const noexcept {}
+  void value_or_throw() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  void value_only() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  explicit operator result<void>() const noexcept { return result<void>{}; }
+  explicit operator result<void>() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace folly

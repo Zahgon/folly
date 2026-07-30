@@ -202,7 +202,7 @@ class AsyncServerSocket : public DelayedDestruction, public AsyncSocketBase {
       acceptError(*ex);
     }
 
-    virtual void acceptError(const std::exception& /* unused */) noexcept {}
+    virtual void acceptError(const std::exception& /* unused */) noexcept { __builtin_trap() /* STUB: not implemented */; }
     FOLLY_POP_WARNING
 
     /**
@@ -225,7 +225,7 @@ class AsyncServerSocket : public DelayedDestruction, public AsyncSocketBase {
      * the initial call to startAccepting() on the AsyncServerSocket has not
      * been made yet).
      */
-    virtual void acceptStarted() noexcept {}
+    virtual void acceptStarted() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * acceptStopped() will be called when this AcceptCallback is removed from
@@ -235,7 +235,7 @@ class AsyncServerSocket : public DelayedDestruction, public AsyncSocketBase {
      * No more calls to connectionAccepted() or acceptError() will be made
      * after acceptStopped() is invoked.
      */
-    virtual void acceptStopped() noexcept {}
+    virtual void acceptStopped() noexcept { __builtin_trap() /* STUB: not implemented */; }
   };
 
   static const uint32_t kDefaultMaxAcceptAtOnce = 30;
@@ -261,10 +261,7 @@ class AsyncServerSocket : public DelayedDestruction, public AsyncSocketBase {
    * @param evb  The EventBase to use for driving the asynchronous I/O.
    */
   static std::shared_ptr<AsyncServerSocket> newSocket(
-      EventBase* evb = nullptr) {
-    return std::shared_ptr<AsyncServerSocket>(
-        new AsyncServerSocket(evb), Destructor());
-  }
+      EventBase* evb = nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
   void setShutdownSocketSet(const std::weak_ptr<ShutdownSocketSet>& wNewSS);
 
@@ -310,7 +307,7 @@ class AsyncServerSocket : public DelayedDestruction, public AsyncSocketBase {
   /**
    * Get the EventBase used by this socket.
    */
-  EventBase* getEventBase() const override { return eventBase_; }
+  EventBase* getEventBase() const override { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Create a AsyncServerSocket from an existing socket file descriptor.
@@ -343,37 +340,19 @@ class AsyncServerSocket : public DelayedDestruction, public AsyncSocketBase {
   /**
    * Return the underlying file descriptor
    */
-  std::vector<NetworkSocket> getNetworkSockets() const {
-    std::vector<NetworkSocket> sockets;
-    for (auto& handler : sockets_) {
-      sockets.push_back(handler.socket_);
-    }
-    return sockets;
-  }
+  std::vector<NetworkSocket> getNetworkSockets() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Backwards compatible getSocket
    *
    * warns if there are more than one socket
    */
-  NetworkSocket getNetworkSocket() const {
-    if (sockets_.size() > 1) {
-      VLOG(2) << "Warning: getSocket can return multiple fds, "
-              << "but getSockets was not called, so only returning the first";
-    }
-    if (sockets_.size() == 0) {
-      return NetworkSocket();
-    } else {
-      return sockets_[0].socket_;
-    }
-  }
+  NetworkSocket getNetworkSocket() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * sets the callback assign function
    */
-  void setCallbackAssignFunction(CallbackAssignFunction func) {
-    callbackAssignFunc_ = std::move(func);
-  }
+  void setCallbackAssignFunction(CallbackAssignFunction func) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * enable zerocopy support for the server sockets -
@@ -475,11 +454,7 @@ class AsyncServerSocket : public DelayedDestruction, public AsyncSocketBase {
    *
    * Throws AsyncSocketException on error.
    */
-  SocketAddress getAddress() const {
-    SocketAddress ret;
-    getAddress(&ret);
-    return ret;
-  }
+  SocketAddress getAddress() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get all the local addresses to which the socket is bound.
@@ -634,7 +609,7 @@ class AsyncServerSocket : public DelayedDestruction, public AsyncSocketBase {
    * Get the maximum number of connections that will be accepted each time
    * around the event loop.
    */
-  uint32_t getMaxAcceptAtOnce() const { return maxAcceptAtOnce_; }
+  uint32_t getMaxAcceptAtOnce() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set the maximum number of connections that will be accepted each time
@@ -650,16 +625,14 @@ class AsyncServerSocket : public DelayedDestruction, public AsyncSocketBase {
    * pauseAccepting() to temporarily pause accepting when your server is
    * overloaded, and then use startAccepting() later to resume accepting.
    */
-  void setMaxAcceptAtOnce(uint32_t numConns) { maxAcceptAtOnce_ = numConns; }
+  void setMaxAcceptAtOnce(uint32_t numConns) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the duration after which new connection messages will be dropped from
    * the NotificationQueue if it has not started processing yet.
    */
   const folly::observer::AtomicObserver<std::chrono::nanoseconds>&
-  getQueueTimeout() const {
-    return queueTimeout_;
-  }
+  getQueueTimeout() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set the duration after which new connection messages will be dropped from
@@ -672,37 +645,31 @@ class AsyncServerSocket : public DelayedDestruction, public AsyncSocketBase {
    * The default value (of 0) means that messages will never expire.
    */
   void setQueueTimeout(
-      folly::observer::Observer<std::chrono::nanoseconds> duration) {
-    queueTimeout_ = duration;
-  }
-  void setQueueTimeout(std::chrono::nanoseconds duration) {
-    setQueueTimeout(folly::observer::makeStaticObserver(duration));
-  }
+      folly::observer::Observer<std::chrono::nanoseconds> duration) { __builtin_trap() /* STUB: not implemented */; }
+  void setQueueTimeout(std::chrono::nanoseconds duration) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the maximum number of unprocessed messages which a NotificationQueue
    * can hold.
    */
-  uint32_t getMaxNumMessagesInQueue() const { return maxNumMsgsInQueue_; }
+  uint32_t getMaxNumMessagesInQueue() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set the maximum number of unprocessed messages in NotificationQueue.
    * No new message will be sent to that NotificationQueue if there are more
    * than such number of unprocessed messages in that queue.
    */
-  void setMaxNumMessagesInQueue(uint32_t num) { maxNumMsgsInQueue_ = num; }
+  void setMaxNumMessagesInQueue(uint32_t num) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the speed of adjusting connection accept rate.
    */
-  double getAcceptRateAdjustSpeed() const { return acceptRateAdjustSpeed_; }
+  double getAcceptRateAdjustSpeed() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set the speed of adjusting connection accept rate.
    */
-  void setAcceptRateAdjustSpeed(double speed) {
-    acceptRateAdjustSpeed_ = speed;
-  }
+  void setAcceptRateAdjustSpeed(double speed) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Enable/Disable TOS reflection for the server socket
@@ -711,7 +678,7 @@ class AsyncServerSocket : public DelayedDestruction, public AsyncSocketBase {
   /**
    * Get TOS reflection for server socket
    */
-  bool getTosReflect() { return tosReflect_; }
+  bool getTosReflect() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set default TOS for listener socket
@@ -721,14 +688,12 @@ class AsyncServerSocket : public DelayedDestruction, public AsyncSocketBase {
   /**
    * Get default TOS for listener socket
    */
-  uint32_t getListenerTos() const { return listenerTos_; }
+  uint32_t getListenerTos() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the number of connections dropped by the AsyncServerSocket
    */
-  std::size_t getNumDroppedConnections() const {
-    return numDroppedConnections_;
-  }
+  std::size_t getNumDroppedConnections() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the current number of unprocessed messages in NotificationQueue.
@@ -738,18 +703,7 @@ class AsyncServerSocket : public DelayedDestruction, public AsyncSocketBase {
    * operation in the correct EventBase if your code is not in the server
    * socket's primary EventBase.
    */
-  int64_t getNumPendingMessagesInQueue() const {
-    if (eventBase_) {
-      eventBase_->dcheckIsInEventBaseThread();
-    }
-    int64_t numMsgs = 0;
-    for (const auto& callback : callbacks_) {
-      if (callback.consumer) {
-        numMsgs += callback.consumer->getQueue().size();
-      }
-    }
-    return numMsgs;
-  }
+  int64_t getNumPendingMessagesInQueue() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set whether or not SO_KEEPALIVE should be enabled on the server socket
@@ -760,53 +714,18 @@ class AsyncServerSocket : public DelayedDestruction, public AsyncSocketBase {
    * been idle for several hours. Applications should almost always have their
    * own, shorter idle timeout.
    */
-  void setKeepAliveEnabled(bool enabled) {
-    keepAliveEnabled_ = enabled;
-
-    for (auto& handler : sockets_) {
-      if (handler.socket_ == NetworkSocket()) {
-        continue;
-      }
-
-      int val = (enabled) ? 1 : 0;
-      if (netops::setsockopt(
-              handler.socket_, SOL_SOCKET, SO_KEEPALIVE, &val, sizeof(val)) !=
-          0) {
-        LOG(ERROR) << "failed to set SO_KEEPALIVE on async server socket: %s"
-                   << errnoStr(errno);
-      }
-    }
-  }
+  void setKeepAliveEnabled(bool enabled) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get whether or not SO_KEEPALIVE is enabled on the server socket.
    */
-  bool getKeepAliveEnabled() const { return keepAliveEnabled_; }
+  bool getKeepAliveEnabled() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set whether or not SO_REUSEPORT should be enabled on the server socket,
    * allowing multiple binds to the same port
    */
-  void setReusePortEnabled(bool enabled) {
-    reusePortEnabled_ = enabled;
-
-    for (auto& handler : sockets_) {
-      if (handler.socket_ == NetworkSocket()) {
-        continue;
-      }
-
-      int val = (enabled) ? 1 : 0;
-      if (netops::setsockopt(
-              handler.socket_, SOL_SOCKET, SO_REUSEPORT, &val, sizeof(val)) !=
-          0) {
-        auto errnoCopy = errno;
-        LOG(ERROR) << "failed to set SO_REUSEPORT on async server socket "
-                   << errnoCopy;
-        folly::throwSystemErrorExplicit(
-            errnoCopy, "failed to set SO_REUSEPORT on async server socket");
-      }
-    }
-  }
+  void setReusePortEnabled(bool enabled) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set whether or not SO_REUSEADDR should be enabled on the server socket,
@@ -818,7 +737,7 @@ class AsyncServerSocket : public DelayedDestruction, public AsyncSocketBase {
   /**
    * Get whether or not SO_REUSEPORT is enabled on the server socket.
    */
-  bool getReusePortEnabled_() const { return reusePortEnabled_; }
+  bool getReusePortEnabled_() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set whether or not IP_FREEBIND is enabled on the server socket. Only
@@ -832,57 +751,50 @@ class AsyncServerSocket : public DelayedDestruction, public AsyncSocketBase {
   /**
    * Get whether or not IP_FREEBIND is enabled on the server socket.
    */
-  bool getIPFreebindEnabled() const { return ipFreebind_; }
+  bool getIPFreebindEnabled() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set whether or not the socket should close during exec() (FD_CLOEXEC). By
    * default, this is enabled
    */
-  void setCloseOnExec(bool closeOnExec) { closeOnExec_ = closeOnExec; }
+  void setCloseOnExec(bool closeOnExec) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get whether or not FD_CLOEXEC is enabled on the server socket.
    */
-  bool getCloseOnExec() const { return closeOnExec_; }
+  bool getCloseOnExec() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Tries to enable TFO if the machine supports it.
    */
-  void setTFOEnabled(bool enabled, uint32_t maxTFOQueueSize) {
-    tfo_ = enabled;
-    tfoMaxQueueSize_ = maxTFOQueueSize;
-  }
+  void setTFOEnabled(bool enabled, uint32_t maxTFOQueueSize) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Do not attempt the transparent TLS handshake
    */
-  void disableTransparentTls() { noTransparentTls_ = true; }
+  void disableTransparentTls() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get whether or not the socket is accepting new connections
    */
-  bool getAccepting() const { return accepting_; }
+  bool getAccepting() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set the ConnectionEventCallback
    */
   void setConnectionEventCallback(
-      ConnectionEventCallback* const connectionEventCallback) {
-    connectionEventCallback_ = connectionEventCallback;
-  }
+      ConnectionEventCallback* const connectionEventCallback) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the ConnectionEventCallback
    */
-  ConnectionEventCallback* getConnectionEventCallback() const {
-    return connectionEventCallback_;
-  }
+  ConnectionEventCallback* getConnectionEventCallback() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Index of the callback with the same EVB as the current
    * AsyncServerSocket instance, if any
    */
-  int getLocalCallbackIndex() const { return localCallbackIndex_; }
+  int getLocalCallbackIndex() const { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   /**
@@ -901,10 +813,7 @@ class AsyncServerSocket : public DelayedDestruction, public AsyncSocketBase {
     std::chrono::steady_clock::time_point deadline;
     std::chrono::steady_clock::time_point timeBeforeEnqueue;
 
-    bool isExpired() const {
-      return deadline.time_since_epoch().count() != 0 &&
-          std::chrono::steady_clock::now() > deadline;
-    }
+    bool isExpired() const { __builtin_trap() /* STUB: not implemented */; }
 
     AtomicNotificationQueueTaskStatus operator()(
         RemoteAcceptor& acceptor) noexcept;
@@ -932,12 +841,9 @@ class AsyncServerSocket : public DelayedDestruction, public AsyncSocketBase {
   class RemoteAcceptor {
     struct Consumer {
       AtomicNotificationQueueTaskStatus operator()(
-          QueueMessage&& msg) noexcept {
-        return std::visit(
-            [this](auto&& visitMsg) { return visitMsg(acceptor_); }, msg);
-      }
+          QueueMessage&& msg) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-      explicit Consumer(RemoteAcceptor& acceptor) : acceptor_(acceptor) {}
+      explicit Consumer(RemoteAcceptor& acceptor) : acceptor_(acceptor) { __builtin_trap() /* STUB: not implemented */; }
       RemoteAcceptor& acceptor_;
     };
 
@@ -952,12 +858,12 @@ class AsyncServerSocket : public DelayedDestruction, public AsyncSocketBase {
         ConnectionEventCallback* connectionEventCallback)
         : callback_(callback),
           connectionEventCallback_(connectionEventCallback),
-          queue_(Consumer(*this)) {}
+          queue_(Consumer(*this)) { __builtin_trap() /* STUB: not implemented */; }
 
     void start(EventBase* eventBase, uint32_t maxAtOnce);
     void stop(EventBase* eventBase, AcceptCallback* callback);
 
-    Queue& getQueue() { return queue_; }
+    Queue& getQueue() { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     AcceptCallback* callback_;
@@ -971,7 +877,7 @@ class AsyncServerSocket : public DelayedDestruction, public AsyncSocketBase {
    */
   struct CallbackInfo {
     CallbackInfo(AcceptCallback* cb, EventBase* evb)
-        : callback(cb), eventBase(evb), consumer(nullptr) {}
+        : callback(cb), eventBase(evb), consumer(nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
     AcceptCallback* callback;
     EventBase* eventBase;
@@ -1004,29 +910,7 @@ class AsyncServerSocket : public DelayedDestruction, public AsyncSocketBase {
   void enterBackoff();
   void backoffTimeoutExpired();
 
-  CallbackInfo* nextCallback(NetworkSocket socket = NetworkSocket()) {
-    if (callbackAssignFunc_ && socket != NetworkSocket()) {
-      auto num = callbackAssignFunc_(this, socket);
-      if (num >= 0) {
-        if (auto it = napiIdToCallback_.find(num);
-            it != napiIdToCallback_.end()) {
-          auto& vec = it->second;
-          auto* info = &vec[napiIdCallbackIndex_[num] % vec.size()];
-          napiIdCallbackIndex_[num] += 1;
-          return info;
-        }
-        return &callbacks_[num % callbacks_.size()];
-      }
-    }
-    CallbackInfo* info = &callbacks_[callbackIndex_];
-
-    ++callbackIndex_;
-    if (callbackIndex_ >= callbacks_.size()) {
-      callbackIndex_ = 0;
-    }
-
-    return info;
-  }
+  CallbackInfo* nextCallback(NetworkSocket socket = NetworkSocket()) { __builtin_trap() /* STUB: not implemented */; }
 
   struct ServerEventHandler : public EventHandler {
     ServerEventHandler(
@@ -1038,33 +922,19 @@ class AsyncServerSocket : public DelayedDestruction, public AsyncSocketBase {
           eventBase_(eventBase),
           socket_(socket),
           parent_(parent),
-          addressFamily_(addressFamily) {}
+          addressFamily_(addressFamily) { __builtin_trap() /* STUB: not implemented */; }
 
     ServerEventHandler(const ServerEventHandler& other)
         : EventHandler(other.eventBase_, other.socket_),
           eventBase_(other.eventBase_),
           socket_(other.socket_),
           parent_(other.parent_),
-          addressFamily_(other.addressFamily_) {}
+          addressFamily_(other.addressFamily_) { __builtin_trap() /* STUB: not implemented */; }
 
-    ServerEventHandler& operator=(const ServerEventHandler& other) {
-      if (this != &other) {
-        eventBase_ = other.eventBase_;
-        socket_ = other.socket_;
-        parent_ = other.parent_;
-        addressFamily_ = other.addressFamily_;
-
-        detachEventBase();
-        attachEventBase(other.eventBase_);
-        changeHandlerFD(other.socket_);
-      }
-      return *this;
-    }
+    ServerEventHandler& operator=(const ServerEventHandler& other) { __builtin_trap() /* STUB: not implemented */; }
 
     // Inherited from EventHandler
-    void handlerReady(uint16_t events) noexcept override {
-      parent_->handlerReady(events, socket_, addressFamily_);
-    }
+    void handlerReady(uint16_t events) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
     EventBase* eventBase_;
     NetworkSocket socket_;

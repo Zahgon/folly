@@ -43,39 +43,26 @@ class Partial {
       -> invoke_result_t<
           like_t<Self&&, F>,
           like_t<Self&&, StoredArg>...,
-          Args&&...> {
-    return std::invoke(
-        std::forward<Self>(self).f_,
-        std::get<I>(std::forward<Self>(self).stored_args_)...,
-        std::forward<Args>(args)...);
-  }
+          Args&&...> { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   template <typename Callable, typename... Args>
   Partial(PartialConstructFromCallable, Callable&& callable, Args&&... args)
       : f_(std::forward<Callable>(callable)),
-        stored_args_(std::forward<Args>(args)...) {}
+        stored_args_(std::forward<Args>(args)...) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename... CArgs>
   auto operator()(CArgs&&... cargs) & -> decltype(invokeForward(
-      std::declval<Partial&>(), Indexes{}, std::declval<CArgs>()...)) {
-    return invokeForward(*this, Indexes{}, std::forward<CArgs>(cargs)...);
-  }
+      std::declval<Partial&>(), Indexes{}, std::declval<CArgs>()...)) { __builtin_trap() /* STUB: not implemented */; }
   template <typename... CArgs>
   auto operator()(CArgs&&... cargs) const& -> decltype(invokeForward(
-      std::declval<const Partial&>(), Indexes{}, std::declval<CArgs>()...)) {
-    return invokeForward(*this, Indexes{}, std::forward<CArgs>(cargs)...);
-  }
+      std::declval<const Partial&>(), Indexes{}, std::declval<CArgs>()...)) { __builtin_trap() /* STUB: not implemented */; }
   template <typename... As>
   auto operator()(As&&... a) && -> decltype(invokeForward(
-      std::declval<Partial&&>(), Indexes{}, std::declval<As>()...)) {
-    return invokeForward(std::move(*this), Indexes{}, std::forward<As>(a)...);
-  }
+      std::declval<Partial&&>(), Indexes{}, std::declval<As>()...)) { __builtin_trap() /* STUB: not implemented */; }
   template <typename... As>
   auto operator()(As&&... as) const&& -> decltype(invokeForward(
-      std::declval<const Partial&&>(), Indexes{}, std::declval<As>()...)) {
-    return invokeForward(std::move(*this), Indexes{}, std::forward<As>(as)...);
-  }
+      std::declval<const Partial&&>(), Indexes{}, std::declval<As>()...)) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   // the stored callable
@@ -114,11 +101,6 @@ template <typename F, typename... Args>
 auto partial(F&& f, Args&&... args)
     -> detail::partial::Partial< //
         typename std::decay<F>::type,
-        typename std::decay<Args>::type...> {
-  return {
-      detail::partial::PartialConstructFromCallable{},
-      std::forward<F>(f),
-      std::forward<Args>(args)...};
-}
+        typename std::decay<Args>::type...> { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

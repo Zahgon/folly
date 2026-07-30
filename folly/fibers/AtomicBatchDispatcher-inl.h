@@ -20,107 +20,33 @@ namespace fibers {
 template <typename InputT, typename ResultT>
 struct AtomicBatchDispatcher<InputT, ResultT>::DispatchBaton {
   DispatchBaton(DispatchFunctionT&& dispatchFunction)
-      : expectedCount_(0), dispatchFunction_(std::move(dispatchFunction)) {}
+      : expectedCount_(0), dispatchFunction_(std::move(dispatchFunction)) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~DispatchBaton() { fulfillPromises(); }
+  ~DispatchBaton() { __builtin_trap() /* STUB: not implemented */; }
 
-  void reserve(size_t numEntries) { optEntries_.reserve(numEntries); }
+  void reserve(size_t numEntries) { __builtin_trap() /* STUB: not implemented */; }
 
-  void setExceptionWrapper(folly::exception_wrapper&& exWrapper) {
-    exceptionWrapper_ = std::move(exWrapper);
-  }
+  void setExceptionWrapper(folly::exception_wrapper&& exWrapper) { __builtin_trap() /* STUB: not implemented */; }
 
-  void setExpectedCount(size_t expectedCount) {
-    assert(expectedCount_ == 0 && "expectedCount_ being set more than once");
-    expectedCount_ = expectedCount;
-    optEntries_.resize(expectedCount_);
-  }
+  void setExpectedCount(size_t expectedCount) { __builtin_trap() /* STUB: not implemented */; }
 
-  Future<ResultT> getFutureResult(InputT&& input, size_t sequenceNumber) {
-    if (sequenceNumber >= optEntries_.size()) {
-      optEntries_.resize(sequenceNumber + 1);
-    }
-    folly::Optional<Entry>& optEntry = optEntries_[sequenceNumber];
-    assert(!optEntry && "Multiple inputs have the same token sequence number");
-    optEntry = Entry(std::move(input));
-    return optEntry->promise.getFuture();
-  }
+  Future<ResultT> getFutureResult(InputT&& input, size_t sequenceNumber) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  void setExceptionResults(folly::exception_wrapper&& ew_) {
-    auto ew = std::move(ew_);
-    for (auto& optEntry : optEntries_) {
-      if (optEntry) {
-        optEntry->promise.setException(ew);
-      }
-    }
-  }
+  void setExceptionResults(folly::exception_wrapper&& ew_) { __builtin_trap() /* STUB: not implemented */; }
 
-  void fulfillPromises() {
-    try {
-      // If an error message is set, set all promises to exception with message
-      if (exceptionWrapper_) {
-        return setExceptionResults(std::move(exceptionWrapper_));
-      }
-
-      // Validate entries count same as expectedCount_
-      assert(
-          optEntries_.size() == expectedCount_ &&
-          "Entries vector did not have expected size");
-      std::vector<size_t> vecTokensNotDispatched;
-      for (size_t i = 0; i < expectedCount_; ++i) {
-        if (!optEntries_[i]) {
-          vecTokensNotDispatched.push_back(i);
-        }
-      }
-      if (!vecTokensNotDispatched.empty()) {
-        return setExceptionResults(
-            make_exception_wrapper<ABDTokenNotDispatchedException>(
-                detail::createABDTokenNotDispatchedExMsg(
-                    vecTokensNotDispatched)));
-      }
-
-      // Create the inputs vector
-      std::vector<InputT> inputs;
-      inputs.reserve(expectedCount_);
-      for (auto& optEntry : optEntries_) {
-        inputs.emplace_back(std::move(optEntry->input));
-      }
-
-      // Call the user provided batch dispatch function to get all results
-      // and make sure that we have the expected number of results returned
-      auto results = dispatchFunction_(std::move(inputs));
-      if (results.size() != expectedCount_) {
-        return setExceptionResults(
-            make_exception_wrapper<ABDUsageException>(
-                detail::createUnexpectedNumResultsABDUsageExMsg(
-                    expectedCount_, results.size())));
-      }
-
-      // Fulfill the promises with the results from the batch dispatch
-      for (size_t i = 0; i < expectedCount_; ++i) {
-        optEntries_[i]->promise.setValue(std::move(results[i]));
-      }
-    } catch (...) {
-      // Set exceptions thrown when executing the user provided dispatch func
-      return setExceptionResults(exception_wrapper{current_exception()});
-    }
-  }
+  void fulfillPromises() { __builtin_trap() /* STUB: not implemented */; }
 
   struct Entry {
     InputT input;
     folly::Promise<ResultT> promise;
 
     Entry(Entry&& other) noexcept
-        : input(std::move(other.input)), promise(std::move(other.promise)) {}
+        : input(std::move(other.input)), promise(std::move(other.promise)) { __builtin_trap() /* STUB: not implemented */; }
 
-    Entry& operator=(Entry&& other) noexcept {
-      input = std::move(other.input);
-      promise = std::move(other.promise);
-      return *this;
-    }
+    Entry& operator=(Entry&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    explicit Entry(InputT&& input_) : input(std::move(input_)) {}
+    explicit Entry(InputT&& input_) : input(std::move(input_)) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   size_t expectedCount_;
@@ -132,77 +58,37 @@ struct AtomicBatchDispatcher<InputT, ResultT>::DispatchBaton {
 template <typename InputT, typename ResultT>
 AtomicBatchDispatcher<InputT, ResultT>::Token::Token(
     std::shared_ptr<DispatchBaton> baton, size_t sequenceNumber)
-    : baton_(std::move(baton)), sequenceNumber_(sequenceNumber) {}
+    : baton_(std::move(baton)), sequenceNumber_(sequenceNumber) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename InputT, typename ResultT>
-size_t AtomicBatchDispatcher<InputT, ResultT>::Token::sequenceNumber() const {
-  return sequenceNumber_;
-}
+size_t AtomicBatchDispatcher<InputT, ResultT>::Token::sequenceNumber() const { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename InputT, typename ResultT>
 Future<ResultT> AtomicBatchDispatcher<InputT, ResultT>::Token::dispatch(
-    InputT input) {
-  auto baton = std::move(baton_);
-  if (!baton) {
-    throw ABDUsageException(
-        "Dispatch called more than once on the same Token object");
-  }
-  return baton->getFutureResult(std::move(input), sequenceNumber_);
-}
+    InputT input) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename InputT, typename ResultT>
 AtomicBatchDispatcher<InputT, ResultT>::AtomicBatchDispatcher(
     DispatchFunctionT&& dispatchFunc)
     : numTokensIssued_(0),
-      baton_(std::make_shared<DispatchBaton>(std::move(dispatchFunc))) {}
+      baton_(std::make_shared<DispatchBaton>(std::move(dispatchFunc))) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename InputT, typename ResultT>
-AtomicBatchDispatcher<InputT, ResultT>::~AtomicBatchDispatcher() {
-  if (baton_) {
-    // Set error here rather than throw because we do not want to throw from
-    // the destructor of AtomicBatchDispatcher
-    baton_->setExceptionWrapper(
-        folly::make_exception_wrapper<ABDCommitNotCalledException>());
-    commit();
-  }
-}
+AtomicBatchDispatcher<InputT, ResultT>::~AtomicBatchDispatcher() { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename InputT, typename ResultT>
-void AtomicBatchDispatcher<InputT, ResultT>::reserve(size_t numEntries) {
-  if (!baton_) {
-    throw ABDUsageException("Cannot call reserve(....) after calling commit()");
-  }
-  baton_->reserve(numEntries);
-}
+void AtomicBatchDispatcher<InputT, ResultT>::reserve(size_t numEntries) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename InputT, typename ResultT>
-auto AtomicBatchDispatcher<InputT, ResultT>::getToken() -> Token {
-  if (!baton_) {
-    throw ABDUsageException("Cannot issue more tokens after calling commit()");
-  }
-  return Token(baton_, numTokensIssued_++);
-}
+auto AtomicBatchDispatcher<InputT, ResultT>::getToken() -> Token { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename InputT, typename ResultT>
-void AtomicBatchDispatcher<InputT, ResultT>::commit() {
-  auto baton = std::move(baton_);
-  if (!baton) {
-    throw ABDUsageException(
-        "Cannot call commit() more than once on the same dispatcher");
-  }
-  baton->setExpectedCount(numTokensIssued_);
-}
+void AtomicBatchDispatcher<InputT, ResultT>::commit() { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename InputT, typename ResultT>
 AtomicBatchDispatcher<InputT, ResultT> createAtomicBatchDispatcher(
     folly::Function<std::vector<ResultT>(std::vector<InputT>&&)> dispatchFunc,
-    size_t initialCapacity) {
-  auto abd = AtomicBatchDispatcher<InputT, ResultT>(std::move(dispatchFunc));
-  if (initialCapacity) {
-    abd.reserve(initialCapacity);
-  }
-  return abd;
-}
+    size_t initialCapacity) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace fibers
 } // namespace folly

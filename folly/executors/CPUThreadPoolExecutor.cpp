@@ -58,55 +58,30 @@ CPUThreadPoolExecutor::CPUTask::CPUTask(
           std::move(context),
           expiration,
           std::move(expireCallback),
-          pri) {}
+          pri) { __builtin_trap() /* STUB: not implemented */; }
 
 CPUThreadPoolExecutor::CPUTask::CPUTask()
-    : Task(nullptr, nullptr, std::chrono::milliseconds(0), nullptr) {}
+    : Task(nullptr, nullptr, std::chrono::milliseconds(0), nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
 /* static */ auto CPUThreadPoolExecutor::makeDefaultQueue()
-    -> std::unique_ptr<BlockingQueue<CPUTask>> {
-  return FLAGS_folly_cputhreadpoolexecutor_use_throttled_lifo_sem
-      ? makeThrottledLifoSemQueue()
-      : makeLifoSemQueue();
-}
+    -> std::unique_ptr<BlockingQueue<CPUTask>> { __builtin_trap() /* STUB: not implemented */; }
 
 /* static */ auto CPUThreadPoolExecutor::makeDefaultPriorityQueue(
-    int8_t numPriorities) -> std::unique_ptr<BlockingQueue<CPUTask>> {
-  return FLAGS_folly_cputhreadpoolexecutor_use_throttled_lifo_sem
-      ? makeThrottledLifoSemPriorityQueue(numPriorities)
-      : makeLifoSemPriorityQueue(numPriorities);
-}
+    int8_t numPriorities) -> std::unique_ptr<BlockingQueue<CPUTask>> { __builtin_trap() /* STUB: not implemented */; }
 
 /* static */ auto CPUThreadPoolExecutor::makeLifoSemQueue()
-    -> std::unique_ptr<BlockingQueue<CPUTask>> {
-  return std::make_unique<UnboundedBlockingQueue<CPUTask, LifoSem>>();
-}
+    -> std::unique_ptr<BlockingQueue<CPUTask>> { __builtin_trap() /* STUB: not implemented */; }
 
 /* static */ auto CPUThreadPoolExecutor::makeLifoSemPriorityQueue(
-    int8_t numPriorities) -> std::unique_ptr<BlockingQueue<CPUTask>> {
-  CHECK_GT(numPriorities, 0) << "Number of priorities should be positive";
-  return std::make_unique<PriorityUnboundedBlockingQueue<CPUTask, LifoSem>>(
-      numPriorities);
-}
+    int8_t numPriorities) -> std::unique_ptr<BlockingQueue<CPUTask>> { __builtin_trap() /* STUB: not implemented */; }
 
 /* static */ auto CPUThreadPoolExecutor::makeThrottledLifoSemQueue(
     std::chrono::nanoseconds wakeUpInterval)
-    -> std::unique_ptr<BlockingQueue<CPUTask>> {
-  ThrottledLifoSem::Options opts;
-  opts.wakeUpInterval = wakeUpInterval;
-  return std::make_unique<UnboundedBlockingQueue<CPUTask, ThrottledLifoSem>>(
-      opts);
-}
+    -> std::unique_ptr<BlockingQueue<CPUTask>> { __builtin_trap() /* STUB: not implemented */; }
 
 /* static */ auto CPUThreadPoolExecutor::makeThrottledLifoSemPriorityQueue(
     int8_t numPriorities, std::chrono::nanoseconds wakeUpInterval)
-    -> std::unique_ptr<BlockingQueue<CPUTask>> {
-  ThrottledLifoSem::Options opts;
-  opts.wakeUpInterval = wakeUpInterval;
-  return std::make_unique<
-      PriorityUnboundedBlockingQueue<CPUTask, ThrottledLifoSem>>(
-      numPriorities, opts);
-}
+    -> std::unique_ptr<BlockingQueue<CPUTask>> { __builtin_trap() /* STUB: not implemented */; }
 
 CPUThreadPoolExecutor::CPUThreadPoolExecutor(
     size_t numThreads,
@@ -118,7 +93,7 @@ CPUThreadPoolExecutor::CPUThreadPoolExecutor(
               numThreads, FLAGS_dynamic_cputhreadpoolexecutor ? 0 : numThreads),
           std::move(taskQueue),
           std::move(threadFactory),
-          std::move(opt)) {}
+          std::move(opt)) { __builtin_trap() /* STUB: not implemented */; }
 
 CPUThreadPoolExecutor::CPUThreadPoolExecutor(
     std::pair<size_t, size_t> numThreads,
@@ -128,13 +103,7 @@ CPUThreadPoolExecutor::CPUThreadPoolExecutor(
     : ThreadPoolExecutor(
           numThreads.first, numThreads.second, std::move(threadFactory)),
       taskQueue_(std::move(taskQueue)),
-      prohibitBlockingOnThreadPools_{opt.blocking} {
-  setNumThreads(numThreads.first);
-  if (numThreads.second == 0) {
-    minThreads_.store(1, std::memory_order_relaxed);
-  }
-  registerThreadPoolExecutor(this);
-}
+      prohibitBlockingOnThreadPools_{opt.blocking} { __builtin_trap() /* STUB: not implemented */; }
 
 CPUThreadPoolExecutor::CPUThreadPoolExecutor(
     size_t numThreads,
@@ -144,7 +113,7 @@ CPUThreadPoolExecutor::CPUThreadPoolExecutor(
           std::make_pair(
               numThreads, FLAGS_dynamic_cputhreadpoolexecutor ? 0 : numThreads),
           std::move(threadFactory),
-          std::move(opt)) {}
+          std::move(opt)) { __builtin_trap() /* STUB: not implemented */; }
 
 CPUThreadPoolExecutor::CPUThreadPoolExecutor(
     std::pair<size_t, size_t> numThreads,
@@ -154,13 +123,13 @@ CPUThreadPoolExecutor::CPUThreadPoolExecutor(
           numThreads,
           makeDefaultQueue(),
           std::move(threadFactory),
-          std::move(opt)) {}
+          std::move(opt)) { __builtin_trap() /* STUB: not implemented */; }
 
 CPUThreadPoolExecutor::CPUThreadPoolExecutor(size_t numThreads, Options opt)
     : CPUThreadPoolExecutor(
           numThreads,
           std::make_shared<NamedThreadFactory>("CPUThreadPool"),
-          std::move(opt)) {}
+          std::move(opt)) { __builtin_trap() /* STUB: not implemented */; }
 
 CPUThreadPoolExecutor::CPUThreadPoolExecutor(
     size_t numThreads,
@@ -171,7 +140,7 @@ CPUThreadPoolExecutor::CPUThreadPoolExecutor(
           numThreads,
           makeDefaultPriorityQueue(numPriorities),
           std::move(threadFactory),
-          std::move(opt)) {}
+          std::move(opt)) { __builtin_trap() /* STUB: not implemented */; }
 
 CPUThreadPoolExecutor::CPUThreadPoolExecutor(
     size_t numThreads,
@@ -184,21 +153,9 @@ CPUThreadPoolExecutor::CPUThreadPoolExecutor(
           std::make_unique<PriorityLifoSemMPMCQueue<CPUTask>>(
               numPriorities, maxQueueSize),
           std::move(threadFactory),
-          std::move(opt)) {}
+          std::move(opt)) { __builtin_trap() /* STUB: not implemented */; }
 
-CPUThreadPoolExecutor::~CPUThreadPoolExecutor() {
-  deregisterThreadPoolExecutor(this);
-  stop();
-  destroyTaskObservers();
-  CHECK(threadsToStop_ == 0);
-  if (getNumPriorities() == 1) {
-    delete queueObservers_[0];
-  } else {
-    for (auto& observer : queueObservers_) {
-      delete observer.load(std::memory_order_relaxed);
-    }
-  }
-}
+CPUThreadPoolExecutor::~CPUThreadPoolExecutor() { __builtin_trap() /* STUB: not implemented */; }
 
 QueueObserver* FOLLY_NULLABLE
 CPUThreadPoolExecutor::getQueueObserver(int8_t pri) {
@@ -226,165 +183,42 @@ CPUThreadPoolExecutor::getQueueObserver(int8_t pri) {
   }
 }
 
-void CPUThreadPoolExecutor::add(Func func) {
-  add(std::move(func), std::chrono::milliseconds(0));
-}
+void CPUThreadPoolExecutor::add(Func func) { __builtin_trap() /* STUB: not implemented */; }
 
 void CPUThreadPoolExecutor::add(
-    Func func, std::chrono::milliseconds expiration, Func expireCallback) {
-  CPUTask task(
-      std::move(func),
-      folly::RequestContext::saveContext(),
-      expiration,
-      std::move(expireCallback),
-      0);
-  addImpl(
-      [this](auto&& t) { return taskQueue_->add(std::move(t)); },
-      std::move(task));
-}
+    Func func, std::chrono::milliseconds expiration, Func expireCallback) { __builtin_trap() /* STUB: not implemented */; }
 
-void CPUThreadPoolExecutor::addWithPriority(Func func, int8_t priority) {
-  add(std::move(func), priority, std::chrono::milliseconds(0));
-}
+void CPUThreadPoolExecutor::addWithPriority(Func func, int8_t priority) { __builtin_trap() /* STUB: not implemented */; }
 
 void CPUThreadPoolExecutor::add(
     Func func,
     int8_t priority,
     std::chrono::milliseconds expiration,
-    Func expireCallback) {
-  CHECK_GT(getNumPriorities(), 0);
-  CPUTask task(
-      std::move(func),
-      folly::RequestContext::saveContext(),
-      expiration,
-      std::move(expireCallback),
-      priority);
-  addImpl(
-      [this](auto&& t) {
-        auto pri = t.priority();
-        return taskQueue_->addWithPriority(std::move(t), pri);
-      },
-      std::move(task));
-}
+    Func expireCallback) { __builtin_trap() /* STUB: not implemented */; }
 
-uint8_t CPUThreadPoolExecutor::getNumPriorities() const {
-  return taskQueue_->getNumPriorities();
-}
+uint8_t CPUThreadPoolExecutor::getNumPriorities() const { __builtin_trap() /* STUB: not implemented */; }
 
-size_t CPUThreadPoolExecutor::getTaskQueueSize() const {
-  return taskQueue_->size();
-}
+size_t CPUThreadPoolExecutor::getTaskQueueSize() const { __builtin_trap() /* STUB: not implemented */; }
 
-WorkerProvider* CPUThreadPoolExecutor::getThreadIdCollector() {
-  return threadIdCollector_.get();
-}
+WorkerProvider* CPUThreadPoolExecutor::getThreadIdCollector() { __builtin_trap() /* STUB: not implemented */; }
 
 BlockingQueue<CPUThreadPoolExecutor::CPUTask>*
-CPUThreadPoolExecutor::getTaskQueue() {
-  return taskQueue_.get();
-}
+CPUThreadPoolExecutor::getTaskQueue() { __builtin_trap() /* STUB: not implemented */; }
 
 // Does not need threadListLock_ lock.
-bool CPUThreadPoolExecutor::shouldStopThread(bool isPoison) {
-  auto threadsToStop = threadsToStop_.load(std::memory_order_relaxed);
-  do {
-    if (threadsToStop == 0 ||
-        // If we're joining, do not allow early stopping: only stop threads when
-        // a poison task is received.
-        (!isPoison && isJoin_.load(std::memory_order_acquire))) {
-      return false;
-    }
-  } while (!threadsToStop_.compare_exchange_weak(
-      threadsToStop, threadsToStop - 1, std::memory_order_relaxed));
-  return true;
-}
+bool CPUThreadPoolExecutor::shouldStopThread(bool isPoison) { __builtin_trap() /* STUB: not implemented */; }
 
 // threadListLock_ must be writelocked.
-void CPUThreadPoolExecutor::stopThread(const ThreadPtr& thread) {
-  for (auto& o : observers_) {
-    o->threadStopped(thread.get());
-  }
-  stoppedThreadProcessedTasks_ += thread->processedTasks;
-  thread->processedTasks = 0;
-  threadList_.remove(thread);
-  stoppedThreads_.add(folly::copy(thread));
-}
+void CPUThreadPoolExecutor::stopThread(const ThreadPtr& thread) { __builtin_trap() /* STUB: not implemented */; }
 
-void CPUThreadPoolExecutor::threadRun(ThreadPtr thread) {
-  this->threadPoolHook_.registerThread();
-  folly::Optional<ExecutorBlockingGuard> guard; // optional until C++17
-  if (prohibitBlockingOnThreadPools_ == Options::Blocking::prohibit) {
-    guard.emplace(ExecutorBlockingGuard::ProhibitTag{}, this, getName());
-  } else {
-    guard.emplace(ExecutorBlockingGuard::TrackTag{}, this, getName());
-  }
+void CPUThreadPoolExecutor::threadRun(ThreadPtr thread) { __builtin_trap() /* STUB: not implemented */; }
 
-  thread->initBaton.post();
-  thread->readyBaton.wait();
-  if (thread->cancelledBeforeReady) {
-    return;
-  }
-  threadIdCollector_->addTid(folly::getOSThreadID());
-  // On thread exit, we should remove the thread ID from the tracking list.
-  auto threadIDsGuard = folly::makeGuard([this]() {
-    // The observer could be capturing a stack trace from this thread
-    // so it should block until the collection finishes to exit.
-    threadIdCollector_->removeTid(folly::getOSThreadID());
-  });
-  while (true) {
-    auto task =
-        (threadsCanTimeout_.load(std::memory_order_relaxed) ||
-         FLAGS_folly_cputhreadpoolexecutor_always_dequeue_with_timeout)
-        ? taskQueue_->try_take_for(
-              threadTimeout_.load(std::memory_order_relaxed))
-        : taskQueue_->take();
-
-    // Handle thread stopping, either by task timeout, or by 'poison' task added
-    // by stopThreads().
-    if (bool timeout = !task; FOLLY_UNLIKELY(timeout || !task->func_)) {
-      std::unique_lock w{threadListLock_};
-      if (shouldStopThread(/* isPoison */ !timeout) ||
-          (timeout && tryTimeoutThread())) {
-        stopThread(thread);
-        return;
-      }
-      continue;
-    }
-
-    if (auto queueObserver = getQueueObserver(task->priority())) {
-      queueObserver->onDequeued(task->queueObserverPayload_);
-    }
-    runTask(thread, std::move(task.value()));
-
-    if (shouldStopThread(/* isPoison */ false)) {
-      std::unique_lock w{threadListLock_};
-      stopThread(thread);
-      return;
-    }
-  }
-}
-
-void CPUThreadPoolExecutor::stopThreads(size_t n) {
-  threadsToStop_ += n;
-  for (size_t i = 0; i < n; i++) {
-    taskQueue_->addWithPriority(CPUTask(), Executor::LO_PRI);
-  }
-}
+void CPUThreadPoolExecutor::stopThreads(size_t n) { __builtin_trap() /* STUB: not implemented */; }
 
 // threadListLock_ is read (or write) locked.
-size_t CPUThreadPoolExecutor::getPendingTaskCountImpl() const {
-  return taskQueue_->size();
-}
+size_t CPUThreadPoolExecutor::getPendingTaskCountImpl() const { __builtin_trap() /* STUB: not implemented */; }
 
 std::unique_ptr<folly::QueueObserverFactory>
-CPUThreadPoolExecutor::createQueueObserverFactory() {
-  for (auto& observer : queueObservers_) {
-    observer.store(nullptr, std::memory_order_release);
-  }
-  return QueueObserverFactory::make(
-      "cpu." + getName(),
-      taskQueue_->getNumPriorities(),
-      threadIdCollector_.get());
-}
+CPUThreadPoolExecutor::createQueueObserverFactory() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

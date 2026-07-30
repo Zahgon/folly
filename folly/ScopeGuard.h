@@ -95,16 +95,14 @@ struct ScopeGuardDismissed {};
 
 class ScopeGuardImplBase {
  public:
-  void dismiss() noexcept { dismissed_ = true; }
-  void rehire() noexcept { dismissed_ = false; }
+  void dismiss() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  void rehire() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
-  ScopeGuardImplBase(bool dismissed = false) noexcept : dismissed_(dismissed) {}
+  ScopeGuardImplBase(bool dismissed = false) noexcept : dismissed_(dismissed) { __builtin_trap() /* STUB: not implemented */; }
 
   [[noreturn]] static void terminate() noexcept;
-  static ScopeGuardImplBase makeEmptyScopeGuard() noexcept {
-    return ScopeGuardImplBase{};
-  }
+  static ScopeGuardImplBase makeEmptyScopeGuard() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   bool dismissed_;
 };
@@ -117,72 +115,47 @@ class ScopeGuardImpl : public ScopeGuardImplBase {
       : ScopeGuardImpl(
             std::as_const(fn),
             makeFailsafe(
-                std::is_nothrow_copy_constructible<FunctionType>{}, &fn)) {}
+                std::is_nothrow_copy_constructible<FunctionType>{}, &fn)) { __builtin_trap() /* STUB: not implemented */; }
 
   explicit ScopeGuardImpl(const FunctionType& fn) noexcept(
       std::is_nothrow_copy_constructible_v<FunctionType>)
       : ScopeGuardImpl(
             fn,
             makeFailsafe(
-                std::is_nothrow_copy_constructible<FunctionType>{}, &fn)) {}
+                std::is_nothrow_copy_constructible<FunctionType>{}, &fn)) { __builtin_trap() /* STUB: not implemented */; }
 
   explicit ScopeGuardImpl(FunctionType&& fn) noexcept(
       std::is_nothrow_move_constructible_v<FunctionType>)
       : ScopeGuardImpl(
             std::move_if_noexcept(fn),
             makeFailsafe(
-                std::is_nothrow_move_constructible<FunctionType>{}, &fn)) {}
+                std::is_nothrow_move_constructible<FunctionType>{}, &fn)) { __builtin_trap() /* STUB: not implemented */; }
 
   explicit ScopeGuardImpl(FunctionType&& fn, ScopeGuardDismissed) noexcept(
       std::is_nothrow_move_constructible_v<FunctionType>)
       // No need for failsafe in this case, as the guard is dismissed.
-      : ScopeGuardImplBase{true}, function_(std::forward<FunctionType>(fn)) {}
+      : ScopeGuardImplBase{true}, function_(std::forward<FunctionType>(fn)) { __builtin_trap() /* STUB: not implemented */; }
 
   ScopeGuardImpl(ScopeGuardImpl&& other) noexcept(
       std::is_nothrow_move_constructible_v<FunctionType>)
-      : function_(std::move_if_noexcept(other.function_)) {
-    // If the above line attempts a copy and the copy throws, other is
-    // left owning the cleanup action and will execute it (or not) depending
-    // on the value of other.dismissed_. The following lines only execute
-    // if the move/copy succeeded, in which case *this assumes ownership of
-    // the cleanup action and dismisses other.
-    dismissed_ = std::exchange(other.dismissed_, true);
-  }
+      : function_(std::move_if_noexcept(other.function_)) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~ScopeGuardImpl() noexcept(InvokeNoexcept) {
-    if (!dismissed_) {
-      execute();
-    }
-  }
+  ~ScopeGuardImpl() noexcept(InvokeNoexcept) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  static ScopeGuardImplBase makeFailsafe(std::true_type, const void*) noexcept {
-    return makeEmptyScopeGuard();
-  }
+  static ScopeGuardImplBase makeFailsafe(std::true_type, const void*) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Fn>
   static auto makeFailsafe(std::false_type, Fn* fn) noexcept
-      -> ScopeGuardImpl<decltype(std::ref(*fn)), InvokeNoexcept> {
-    return ScopeGuardImpl<decltype(std::ref(*fn)), InvokeNoexcept>{
-        std::ref(*fn)};
-  }
+      -> ScopeGuardImpl<decltype(std::ref(*fn)), InvokeNoexcept> { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Fn>
   explicit ScopeGuardImpl(Fn&& fn, ScopeGuardImplBase&& failsafe)
-      : ScopeGuardImplBase{}, function_(std::forward<Fn>(fn)) {
-    failsafe.dismiss();
-  }
+      : ScopeGuardImplBase{}, function_(std::forward<Fn>(fn)) { __builtin_trap() /* STUB: not implemented */; }
 
   void* operator new(std::size_t) = delete;
 
-  void execute() noexcept(InvokeNoexcept) {
-    if constexpr (InvokeNoexcept) {
-      static_assert(std::is_same_v<void, decltype(function_())>);
-      catch_exception(function_, &terminate);
-    } else {
-      function_();
-    }
-  }
+  void execute() noexcept(InvokeNoexcept) { __builtin_trap() /* STUB: not implemented */; }
 
   FunctionType function_;
 };
@@ -210,9 +183,7 @@ using ScopeGuardImplDecay = ScopeGuardImpl<std::decay_t<F>, INE>;
  */
 template <typename F>
 [[nodiscard]] detail::ScopeGuardImplDecay<F, true> makeGuard(F&& f) noexcept(
-    noexcept(detail::ScopeGuardImplDecay<F, true>(static_cast<F&&>(f)))) {
-  return detail::ScopeGuardImplDecay<F, true>(static_cast<F&&>(f));
-}
+    noexcept(detail::ScopeGuardImplDecay<F, true>(static_cast<F&&>(f)))) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Create a scope guard in the dismissed state.
@@ -226,10 +197,7 @@ template <typename F>
 [[nodiscard]] detail::ScopeGuardImplDecay<F, true>
 makeDismissedGuard(F&& f) noexcept(
     noexcept(detail::ScopeGuardImplDecay<F, true>(
-        static_cast<F&&>(f), detail::ScopeGuardDismissed{}))) {
-  return detail::ScopeGuardImplDecay<F, true>(
-      static_cast<F&&>(f), detail::ScopeGuardDismissed{});
-}
+        static_cast<F&&>(f), detail::ScopeGuardDismissed{}))) { __builtin_trap() /* STUB: not implemented */; }
 
 namespace detail {
 
@@ -247,18 +215,14 @@ namespace detail {
 template <typename FunctionType, bool ExecuteOnException>
 class ScopeGuardForNewException {
  public:
-  explicit ScopeGuardForNewException(const FunctionType& fn) : guard_(fn) {}
+  explicit ScopeGuardForNewException(const FunctionType& fn) : guard_(fn) { __builtin_trap() /* STUB: not implemented */; }
 
   explicit ScopeGuardForNewException(FunctionType&& fn)
-      : guard_(std::move(fn)) {}
+      : guard_(std::move(fn)) { __builtin_trap() /* STUB: not implemented */; }
 
   ScopeGuardForNewException(ScopeGuardForNewException&& other) = default;
 
-  ~ScopeGuardForNewException() noexcept(ExecuteOnException) {
-    if (ExecuteOnException != (exceptionCounter_ < uncaught_exceptions())) {
-      guard_.dismiss();
-    }
-  }
+  ~ScopeGuardForNewException() noexcept(ExecuteOnException) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   void* operator new(std::size_t) = delete;
@@ -275,10 +239,7 @@ enum class ScopeGuardOnFail {};
 
 template <typename FunctionType>
 ScopeGuardForNewException<std::decay_t<FunctionType>, true> operator+(
-    detail::ScopeGuardOnFail, FunctionType&& fn) {
-  return ScopeGuardForNewException<std::decay_t<FunctionType>, true>(
-      std::forward<FunctionType>(fn));
-}
+    detail::ScopeGuardOnFail, FunctionType&& fn) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Internal use for the macro SCOPE_SUCCESS below
@@ -287,10 +248,7 @@ enum class ScopeGuardOnSuccess {};
 
 template <typename FunctionType>
 ScopeGuardForNewException<std::decay_t<FunctionType>, false> operator+(
-    ScopeGuardOnSuccess, FunctionType&& fn) {
-  return ScopeGuardForNewException<std::decay_t<FunctionType>, false>(
-      std::forward<FunctionType>(fn));
-}
+    ScopeGuardOnSuccess, FunctionType&& fn) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Internal use for the macro SCOPE_EXIT below
@@ -299,10 +257,7 @@ enum class ScopeGuardOnExit {};
 
 template <typename FunctionType>
 ScopeGuardImpl<std::decay_t<FunctionType>, true> operator+(
-    detail::ScopeGuardOnExit, FunctionType&& fn) {
-  return ScopeGuardImpl<std::decay_t<FunctionType>, true>(
-      std::forward<FunctionType>(fn));
-}
+    detail::ScopeGuardOnExit, FunctionType&& fn) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace detail
 
 } // namespace folly

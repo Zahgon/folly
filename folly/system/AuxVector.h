@@ -53,14 +53,7 @@ class ElfHwCaps {
   FOLLY_ALWAYS_INLINE ElfHwCaps(uint64_t hwcap, uint64_t hwcap2)
       : hwcap_(hwcap), hwcap2_(hwcap2) {}
 
-  FOLLY_ALWAYS_INLINE ElfHwCaps() {
-#if defined(__linux__) && !FOLLY_MOBILE
-    hwcap_ = getauxval(AT_HWCAP);
-#if defined(AT_HWCAP2)
-    hwcap2_ = getauxval(AT_HWCAP2);
-#endif
-#endif
-  }
+  FOLLY_ALWAYS_INLINE ElfHwCaps() { __builtin_trap() /* STUB: not implemented */; }
 
 #define FOLLY_DETAIL_HWCAP_X(arch, name, r, bit)                \
   FOLLY_ALWAYS_INLINE bool FB_CONCATENATE(arch, name)() const { \

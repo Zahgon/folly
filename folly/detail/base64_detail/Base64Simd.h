@@ -33,70 +33,18 @@ namespace folly::detail::base64_detail {
 
 template <typename PlatformDelegate, bool isURL>
 FOLLY_ALWAYS_INLINE char* base64SimdEncodeImpl(
-    const char* f, const char* l, char* o) noexcept {
-  static constexpr std::size_t kRegisterSize = PlatformDelegate::kRegisterSize;
-  static constexpr std::size_t kInputAdvance = kRegisterSize * 3 / 4;
-  static constexpr auto* kEncodeTable = isURL
-      ? constants::kEncodeURLTable.data()
-      : constants::kEncodeTable.data();
-
-  while (static_cast<std::size_t>(l - f) >= kRegisterSize) {
-    auto loaded = PlatformDelegate::loadu(f);
-    auto idxs = PlatformDelegate::encodeToIndexes(loaded);
-    auto encoded = PlatformDelegate::lookupByIndex(idxs, kEncodeTable);
-    PlatformDelegate::storeu(o, encoded);
-    f += kInputAdvance;
-    o += kRegisterSize;
-  }
-
-  if constexpr (isURL) {
-    return base64URLEncodeScalar(f, l, o);
-  } else {
-    return base64EncodeScalar(f, l, o);
-  }
-}
+    const char* f, const char* l, char* o) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename PlatformDelegate>
 FOLLY_ALWAYS_INLINE char* base64SimdEncode(
-    const char* f, const char* l, char* o) noexcept {
-  return base64SimdEncodeImpl<PlatformDelegate, /*isURL*/ false>(f, l, o);
-}
+    const char* f, const char* l, char* o) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename PlatformDelegate>
 FOLLY_ALWAYS_INLINE char* base64URLSimdEncode(
-    const char* f, const char* l, char* o) noexcept {
-  return base64SimdEncodeImpl<PlatformDelegate, /*isURL*/ true>(f, l, o);
-}
+    const char* f, const char* l, char* o) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename PlatformDelegate>
 FOLLY_ALWAYS_INLINE Base64DecodeResult
-base64SimdDecode(const char* f, const char* l, char* o) noexcept {
-  static constexpr std::size_t kRegisterSize = PlatformDelegate::kRegisterSize;
-  static constexpr std::size_t kOutputAdvance = kRegisterSize * 3 / 4;
-
-  static_assert(kRegisterSize >= 16);
-  static_assert(kRegisterSize % 4 == 0);
-  static_assert(kOutputAdvance * 2 > kRegisterSize);
-
-  // See proof why this is good enough in the readme.
-  static constexpr std::size_t kSimdLimit = kRegisterSize * 3 / 2;
-
-  auto errorAccumulator = PlatformDelegate::initError();
-  while (static_cast<std::size_t>(l - f) >= kSimdLimit) {
-    auto reg = PlatformDelegate::loadu(f);
-    auto idxs = PlatformDelegate::decodeToIndex(reg, errorAccumulator);
-    auto cvtd = PlatformDelegate::packIndexesToBytes(idxs);
-    PlatformDelegate::storeu(o, cvtd);
-
-    f += kRegisterSize;
-    o += kOutputAdvance;
-  }
-
-  if (PlatformDelegate::hasErrors(errorAccumulator)) {
-    return {false, o};
-  }
-
-  return base64DecodeSWAR(f, l, o);
-}
+base64SimdDecode(const char* f, const char* l, char* o) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly::detail::base64_detail

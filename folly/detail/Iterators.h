@@ -77,42 +77,28 @@ class IteratorFacade {
   using difference_type = std::ptrdiff_t;
   using iterator_category = Tag;
 
-  friend bool operator==(D const& lhs, D const& rhs) { return equal(lhs, rhs); }
+  friend bool operator==(D const& lhs, D const& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
-  friend bool operator!=(D const& lhs, D const& rhs) { return !(lhs == rhs); }
+  friend bool operator!=(D const& lhs, D const& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
-  V& operator*() const { return asDerivedConst().dereference(); }
+  V& operator*() const { __builtin_trap() /* STUB: not implemented */; }
 
-  V* operator->() const { return std::addressof(operator*()); }
+  V* operator->() const { __builtin_trap() /* STUB: not implemented */; }
 
-  D& operator++() {
-    asDerived().increment();
-    return asDerived();
-  }
+  D& operator++() { __builtin_trap() /* STUB: not implemented */; }
 
-  D operator++(int) {
-    auto ret = asDerived(); // copy
-    asDerived().increment();
-    return ret;
-  }
+  D operator++(int) { __builtin_trap() /* STUB: not implemented */; }
 
-  D& operator--() {
-    asDerived().decrement();
-    return asDerived();
-  }
+  D& operator--() { __builtin_trap() /* STUB: not implemented */; }
 
-  D operator--(int) {
-    auto ret = asDerived(); // copy
-    asDerived().decrement();
-    return ret;
-  }
+  D operator--(int) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  D& asDerived() { return static_cast<D&>(*this); }
+  D& asDerived() { __builtin_trap() /* STUB: not implemented */; }
 
-  D const& asDerivedConst() const { return static_cast<D const&>(*this); }
+  D const& asDerivedConst() const { __builtin_trap() /* STUB: not implemented */; }
 
-  static bool equal(D const& lhs, D const& rhs) { return lhs.equal(rhs); }
+  static bool equal(D const& lhs, D const& rhs) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -135,18 +121,18 @@ class IteratorAdaptor : public IteratorFacade<D, V, Tag> {
   using difference_type = typename Super::difference_type;
 
   IteratorAdaptor() = default;
-  explicit IteratorAdaptor(I base) : base_(std::move(base)) {}
+  explicit IteratorAdaptor(I base) : base_(std::move(base)) { __builtin_trap() /* STUB: not implemented */; }
 
-  void increment() { ++base_; }
+  void increment() { __builtin_trap() /* STUB: not implemented */; }
 
-  void decrement() { --base_; }
+  void decrement() { __builtin_trap() /* STUB: not implemented */; }
 
-  V& dereference() const { return *base_; }
+  V& dereference() const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool equal(D const& rhs) const { return base_ == rhs.base_; }
+  bool equal(D const& rhs) const { __builtin_trap() /* STUB: not implemented */; }
 
-  I const& base() const { return base_; }
-  I& base() { return base_; }
+  I const& base() const { __builtin_trap() /* STUB: not implemented */; }
+  I& base() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   I base_;

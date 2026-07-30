@@ -36,9 +36,7 @@ namespace detail {
 #ifdef __SSE2__
 // static
 template <>
-bool MathOperation<MathEngine::SSE2>::isImplemented() {
-  return true;
-}
+bool MathOperation<MathEngine::SSE2>::isImplemented() { __builtin_trap() /* STUB: not implemented */; }
 
 // static
 template <>
@@ -47,55 +45,7 @@ void MathOperation<MathEngine::SSE2>::add(
     size_t bitsPerElement,
     ByteRange b1,
     ByteRange b2,
-    MutableByteRange out) {
-  DCHECK_EQ(b1.size(), b2.size());
-  DCHECK_EQ(b1.size(), out.size());
-  DCHECK_EQ(0, b1.size() % kCacheLineSize);
-  static_assert(
-      kCacheLineSize % sizeof(__m128i) == 0,
-      "kCacheLineSize must be a multiple of sizeof(__m128i)");
-  static constexpr size_t kValsPerCacheLine = kCacheLineSize / sizeof(__m128i);
-  static_assert(
-      kValsPerCacheLine > 0, "kCacheLineSize must be >= sizeof(__m128i)");
-
-  // gcc issues 'ignoring attributes on template argument' warning if
-  // __m128i is used below, so have to type explicitly
-  alignas(kCacheLineSize) std::array<
-      long long __attribute__((__vector_size__(sizeof(__m128i)))),
-      kValsPerCacheLine>
-      results;
-
-  // Note: SSE2 is Intel x86(_64) only which is little-endian, so we don't need
-  // the Endian::little() conversions when loading or storing data.
-  if (bitsPerElement == 16 || bitsPerElement == 32) {
-    for (size_t pos = 0; pos < b1.size(); pos += kCacheLineSize) {
-      auto v1p = reinterpret_cast<const __m128i*>(b1.data() + pos);
-      auto v2p = reinterpret_cast<const __m128i*>(b2.data() + pos);
-      for (size_t i = 0; i < kValsPerCacheLine; ++i) {
-        __m128i v1 = _mm_load_si128(v1p + i);
-        __m128i v2 = _mm_load_si128(v2p + i);
-        if (bitsPerElement == 16) {
-          results[i] = _mm_add_epi16(v1, v2);
-        } else { // bitsPerElement == 32
-          results[i] = _mm_add_epi32(v1, v2);
-        }
-      }
-      std::memcpy(out.data() + pos, results.data(), sizeof(results));
-    }
-  } else {
-    __m128i mask = _mm_set_epi64x(dataMask, dataMask);
-    for (size_t pos = 0; pos < b1.size(); pos += kCacheLineSize) {
-      auto v1p = reinterpret_cast<const __m128i*>(b1.data() + pos);
-      auto v2p = reinterpret_cast<const __m128i*>(b2.data() + pos);
-      for (size_t i = 0; i < kValsPerCacheLine; ++i) {
-        __m128i v1 = _mm_load_si128(v1p + i);
-        __m128i v2 = _mm_load_si128(v2p + i);
-        results[i] = _mm_and_si128(_mm_add_epi64(v1, v2), mask);
-      }
-      std::memcpy(out.data() + pos, results.data(), sizeof(results));
-    }
-  }
-}
+    MutableByteRange out) { __builtin_trap() /* STUB: not implemented */; }
 
 // static
 template <>
@@ -104,115 +54,21 @@ void MathOperation<MathEngine::SSE2>::sub(
     size_t bitsPerElement,
     ByteRange b1,
     ByteRange b2,
-    MutableByteRange out) {
-  DCHECK_EQ(b1.size(), b2.size());
-  DCHECK_EQ(b1.size(), out.size());
-  DCHECK_EQ(0, b1.size() % kCacheLineSize);
-  static_assert(
-      kCacheLineSize % sizeof(__m128i) == 0,
-      "kCacheLineSize must be a multiple of sizeof(__m128i)");
-  static constexpr size_t kValsPerCacheLine = kCacheLineSize / sizeof(__m128i);
-  static_assert(
-      kValsPerCacheLine > 0, "kCacheLineSize must be >= sizeof(__m128i)");
-  // gcc issues 'ignoring attributes on template argument' warning if
-  // __m128i is used below, so have to type explicitly
-  alignas(kCacheLineSize) std::array<
-      long long __attribute__((__vector_size__(sizeof(__m128i)))),
-      kValsPerCacheLine>
-      results;
-
-  // Note: SSE2 is Intel x86(_64) only which is little-endian, so we don't need
-  // the Endian::little() conversions when loading or storing data.
-  if (bitsPerElement == 16 || bitsPerElement == 32) {
-    for (size_t pos = 0; pos < b1.size(); pos += kCacheLineSize) {
-      auto v1p = reinterpret_cast<const __m128i*>(b1.data() + pos);
-      auto v2p = reinterpret_cast<const __m128i*>(b2.data() + pos);
-      for (size_t i = 0; i < kValsPerCacheLine; ++i) {
-        __m128i v1 = _mm_load_si128(v1p + i);
-        __m128i v2 = _mm_load_si128(v2p + i);
-        if (bitsPerElement == 16) {
-          results[i] = _mm_sub_epi16(v1, v2);
-        } else { // bitsPerElement == 32
-          results[i] = _mm_sub_epi32(v1, v2);
-        }
-      }
-      std::memcpy(out.data() + pos, results.data(), sizeof(results));
-    }
-  } else {
-    __m128i mask = _mm_set_epi64x(dataMask, dataMask);
-    __m128i paddingMask = _mm_set_epi64x(~dataMask, ~dataMask);
-    for (size_t pos = 0; pos < b1.size(); pos += kCacheLineSize) {
-      auto v1p = reinterpret_cast<const __m128i*>(b1.data() + pos);
-      auto v2p = reinterpret_cast<const __m128i*>(b2.data() + pos);
-      for (size_t i = 0; i < kValsPerCacheLine; ++i) {
-        __m128i v1 = _mm_load_si128(v1p + i);
-        __m128i v2 = _mm_load_si128(v2p + i);
-        __m128i negV2 = _mm_and_si128(_mm_sub_epi64(paddingMask, v2), mask);
-        results[i] = _mm_and_si128(_mm_add_epi64(v1, negV2), mask);
-      }
-      std::memcpy(out.data() + pos, results.data(), sizeof(results));
-    }
-  }
-}
+    MutableByteRange out) { __builtin_trap() /* STUB: not implemented */; }
 
 template <>
 void MathOperation<MathEngine::SSE2>::clearPaddingBits(
-    uint64_t dataMask, MutableByteRange buf) {
-  if (dataMask == 0xffffffffffffffffULL) {
-    return;
-  }
-  DCHECK_EQ(0, buf.size() % kCacheLineSize);
-  static_assert(
-      kCacheLineSize % sizeof(__m128i) == 0,
-      "kCacheLineSize must be a multiple of sizeof(__m128i)");
-  static constexpr size_t kValsPerCacheLine = kCacheLineSize / sizeof(__m128i);
-  static_assert(
-      kValsPerCacheLine > 0, "kCacheLineSize must be >= sizeof(__m128i)");
-
-  // gcc issues 'ignoring attributes on template argument' warning if
-  // __m128i is used below, so have to type explicitly
-  alignas(kCacheLineSize) std::array<
-      long long __attribute__((__vector_size__(sizeof(__m128i)))),
-      kValsPerCacheLine>
-      results;
-
-  __m128i mask = _mm_set_epi64x(dataMask, dataMask);
-  for (size_t pos = 0; pos < buf.size(); pos += kCacheLineSize) {
-    auto p = reinterpret_cast<const __m128i*>(buf.data() + pos);
-    for (size_t i = 0; i < kValsPerCacheLine; ++i) {
-      results[i] = _mm_and_si128(_mm_load_si128(p + i), mask);
-    }
-    std::memcpy(buf.data() + pos, results.data(), sizeof(results));
-  }
-}
+    uint64_t dataMask, MutableByteRange buf) { __builtin_trap() /* STUB: not implemented */; }
 
 template <>
 bool MathOperation<MathEngine::SSE2>::checkPaddingBits(
-    uint64_t dataMask, ByteRange buf) {
-  if (dataMask == 0xffffffffffffffffULL) {
-    return true;
-  }
-  DCHECK_EQ(0, buf.size() % sizeof(__m128i));
-  __m128i paddingMask = _mm_set_epi64x(~dataMask, ~dataMask);
-  static const __m128i kZero = _mm_setzero_si128();
-  for (size_t pos = 0; pos < buf.size(); pos += sizeof(__m128i)) {
-    __m128i val =
-        _mm_load_si128(reinterpret_cast<const __m128i*>(buf.data() + pos));
-    __m128i paddingBits = _mm_and_si128(val, paddingMask);
-    if (sodium_memcmp(&paddingBits, &kZero, sizeof(kZero)) != 0) {
-      return false;
-    }
-  }
-  return true;
-}
+    uint64_t dataMask, ByteRange buf) { __builtin_trap() /* STUB: not implemented */; }
 
 #else // !__SSE2__
 
 // static
 template <>
-bool MathOperation<MathEngine::SSE2>::isImplemented() {
-  return false;
-}
+bool MathOperation<MathEngine::SSE2>::isImplemented() { __builtin_trap() /* STUB: not implemented */; }
 
 // static
 template <>
@@ -221,12 +77,7 @@ void MathOperation<MathEngine::SSE2>::add(
     size_t bitsPerElement,
     ByteRange /* b1 */,
     ByteRange /* b2 */,
-    MutableByteRange /* out */) {
-  if (bitsPerElement != 0) { // hack to defeat [[noreturn]] compiler warning
-    LOG(FATAL) << "Unimplemented function MathOperation<MathEngine::SSE2>::"
-               << "add() called";
-  }
-}
+    MutableByteRange /* out */) { __builtin_trap() /* STUB: not implemented */; }
 
 // static
 template <>
@@ -235,32 +86,15 @@ void MathOperation<MathEngine::SSE2>::sub(
     size_t bitsPerElement,
     ByteRange /* b1 */,
     ByteRange /* b2 */,
-    MutableByteRange /* out */) {
-  if (bitsPerElement != 0) { // hack to defeat [[noreturn]] compiler warning
-    LOG(FATAL) << "Unimplemented function MathOperation<MathEngine::SSE2>::"
-               << "sub() called";
-  }
-}
+    MutableByteRange /* out */) { __builtin_trap() /* STUB: not implemented */; }
 
 template <>
 void MathOperation<MathEngine::SSE2>::clearPaddingBits(
-    uint64_t /* dataMask */, MutableByteRange buf) {
-  if (buf.data() != nullptr) { // hack to defeat [[noreturn]] compiler warning
-    LOG(FATAL) << "Unimplemented function MathOperation<MathEngine::SSE2>::"
-               << "clearPaddingBits() called";
-  }
-  return; // not reached
-}
+    uint64_t /* dataMask */, MutableByteRange buf) { __builtin_trap() /* STUB: not implemented */; }
 
 template <>
 bool MathOperation<MathEngine::SSE2>::checkPaddingBits(
-    uint64_t /* dataMask */, ByteRange buf) {
-  if (buf.data() != nullptr) { // hack to defeat [[noreturn]] compiler warning
-    LOG(FATAL) << "Unimplemented function MathOperation<MathEngine::SSE2>::"
-               << "checkPaddingBits() called";
-  }
-  return false;
-}
+    uint64_t /* dataMask */, ByteRange buf) { __builtin_trap() /* STUB: not implemented */; }
 
 #endif // __SSE2__
 

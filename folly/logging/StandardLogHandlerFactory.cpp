@@ -34,26 +34,9 @@ class GlogFormatterFactory
     : public StandardLogHandlerFactory::FormatterFactory {
  public:
   bool processOption(
-      StringPiece name /* name */, StringPiece value /* value */) override {
-    if (name == "log_thread_name") {
-      auto expectedLogThreadName = folly::tryTo<bool>(value);
-      if (expectedLogThreadName.hasValue()) {
-        log_thread_name_ = expectedLogThreadName.value();
-      } else {
-        throw std::invalid_argument(
-            to<string>(
-                "unknown log_thread_name type \"",
-                value,
-                "\". Needs to be true/false or 1/0"));
-      }
-      return true;
-    }
-    return false;
-  }
+      StringPiece name /* name */, StringPiece value /* value */) override { __builtin_trap() /* STUB: not implemented */; }
   std::shared_ptr<LogFormatter> createFormatter(
-      const std::shared_ptr<LogWriter>& /* logWriter */) override {
-    return std::make_shared<GlogStyleFormatter>(log_thread_name_);
-  }
+      const std::shared_ptr<LogWriter>& /* logWriter */) override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   bool log_thread_name_{false};
@@ -64,45 +47,10 @@ class CustomLogFormatterFactory
  public:
   enum Colored { ALWAYS, AUTO, NEVER };
 
-  bool processOption(StringPiece name, StringPiece value) override {
-    if (name == "log_format") {
-      format_ = value.str();
-      return true;
-    } else if (name == "colored") {
-      if (value == "always") {
-        colored_ = ALWAYS;
-      } else if (value == "auto") {
-        colored_ = AUTO;
-      } else if (value == "never") {
-        colored_ = NEVER;
-      } else {
-        throw std::invalid_argument(
-            to<string>(
-                "unknown colored type \"",
-                value,
-                "\". Needs to be always/never/auto"));
-      }
-      return true;
-    }
-    return false;
-  }
+  bool processOption(StringPiece name, StringPiece value) override { __builtin_trap() /* STUB: not implemented */; }
 
   std::shared_ptr<LogFormatter> createFormatter(
-      const std::shared_ptr<LogWriter>& logWriter) override {
-    bool colored = false;
-    switch (colored_) {
-      case ALWAYS:
-        colored = true;
-        break;
-      case AUTO:
-        colored = logWriter->ttyOutput();
-        break;
-      case NEVER:
-        colored = false;
-        break;
-    }
-    return std::make_shared<CustomLogFormatter>(format_, colored);
-  }
+      const std::shared_ptr<LogWriter>& logWriter) override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   std::string format_;
@@ -111,106 +59,12 @@ class CustomLogFormatterFactory
 } // namespace
 
 std::shared_ptr<StandardLogHandler> StandardLogHandlerFactory::createHandler(
-    StringPiece type, WriterFactory* writerFactory, const Options& options) {
-  std::unique_ptr<FormatterFactory> formatterFactory;
-
-  // Get the log formatter type
-  auto* formatterType = get_ptr(options, "formatter");
-  if (!formatterType || *formatterType == "glog") {
-    formatterFactory = std::make_unique<GlogFormatterFactory>();
-  } else if (!formatterType || *formatterType == "custom") {
-    formatterFactory = std::make_unique<CustomLogFormatterFactory>();
-  } else {
-    throw std::invalid_argument(
-        to<string>("unknown log formatter type \"", *formatterType, "\""));
-  }
-  return createHandler(type, writerFactory, formatterFactory.get(), options);
-}
+    StringPiece type, WriterFactory* writerFactory, const Options& options) { __builtin_trap() /* STUB: not implemented */; }
 
 std::shared_ptr<StandardLogHandler> StandardLogHandlerFactory::createHandler(
     StringPiece type,
     WriterFactory* writerFactory,
     FormatterFactory* formatterFactory,
-    const Options& options) {
-  Optional<LogLevel> logLevel;
-  Optional<LogLevel> syncLevel;
-
-  // Process the log formatter and log handler options
-  std::vector<string> errors;
-  for (const auto& entry : options) {
-    bool handled = false;
-    try {
-      // Allow both the formatterFactory and writerFactory to consume an
-      // option.  In general they probably should have mutually exclusive
-      // option names, but we don't give precedence to one over the other here.
-      handled |= formatterFactory->processOption(entry.first, entry.second);
-      handled |= writerFactory->processOption(entry.first, entry.second);
-    } catch (const std::exception& ex) {
-      errors.push_back(
-          to<string>(
-              "error processing option \"", entry.first, "\": ", ex.what()));
-      continue;
-    }
-
-    // We explicitly processed the "formatter" option above.
-    handled |= handled || (entry.first == "formatter");
-
-    if (entry.first == "level") {
-      try {
-        logLevel = stringToLogLevel(entry.second);
-      } catch (const std::exception& ex) {
-        errors.push_back(
-            to<string>(
-                "unable to parse value for option \"",
-                entry.first,
-                "\": ",
-                ex.what()));
-      }
-      handled = true;
-    } else if (entry.first == "sync_level") {
-      // Process the "sync_level" option.
-      try {
-        syncLevel = stringToLogLevel(entry.second);
-      } catch (const std::exception& ex) {
-        errors.push_back(
-            to<string>(
-                "unable to parse value for option \"",
-                entry.first,
-                "\": ",
-                ex.what()));
-      }
-      handled = true;
-    }
-
-    // Complain about unknown options.
-    if (!handled) {
-      errors.push_back(to<string>("unknown option \"", entry.first, "\""));
-    }
-  }
-
-  if (!errors.empty()) {
-    throw std::invalid_argument(join(", ", errors));
-  }
-
-  // Construct the formatter and writer
-  auto writer = writerFactory->createWriter();
-  auto formatter = formatterFactory->createFormatter(writer);
-
-  std::shared_ptr<StandardLogHandler> logHandler;
-
-  if (syncLevel) {
-    logHandler = std::make_shared<StandardLogHandler>(
-        LogHandlerConfig{type, options}, formatter, writer, *syncLevel);
-  } else {
-    logHandler = std::make_shared<StandardLogHandler>(
-        LogHandlerConfig{type, options}, formatter, writer);
-  }
-
-  if (logLevel) {
-    logHandler->setLevel(*logLevel);
-  }
-
-  return logHandler;
-}
+    const Options& options) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

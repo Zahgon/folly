@@ -129,7 +129,7 @@ enum class CodecType {
 
 class Codec {
  public:
-  virtual ~Codec() {}
+  virtual ~Codec() { __builtin_trap() /* STUB: not implemented */; }
 
   static constexpr uint64_t UNLIMITED_UNCOMPRESSED_LENGTH = uint64_t(-1);
   /**
@@ -143,7 +143,7 @@ class Codec {
   /**
    * Return the codec's type.
    */
-  CodecType type() const { return type_; }
+  CodecType type() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Does this codec need the exact uncompressed length on decompression?
@@ -274,7 +274,7 @@ class Codec {
 
 class StreamCodec : public Codec {
  public:
-  ~StreamCodec() override {}
+  ~StreamCodec() override { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Does the codec need the data length before compression streaming?
@@ -400,13 +400,11 @@ class StreamCodec : public Codec {
       CodecType type,
       folly::Optional<int> level = folly::none,
       folly::StringPiece name = {})
-      : Codec(type, std::move(level), name) {}
+      : Codec(type, std::move(level), name) { __builtin_trap() /* STUB: not implemented */; }
 
   // Returns the uncompressed length last passed to resetStream() or none if it
   // hasn't been called yet.
-  folly::Optional<uint64_t> uncompressedLength() const {
-    return uncompressedLength_;
-  }
+  folly::Optional<uint64_t> uncompressedLength() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   // default: Implemented using the streaming API.

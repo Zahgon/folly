@@ -27,15 +27,10 @@ namespace folly {
 class WriteCallbackWithState {
  public:
   explicit WriteCallbackWithState(AsyncWriter::WriteCallback* callback)
-      : callback_(callback) {}
-  AsyncWriter::WriteCallback* getCallback() const { return callback_; }
+      : callback_(callback) { __builtin_trap() /* STUB: not implemented */; }
+  AsyncWriter::WriteCallback* getCallback() const { __builtin_trap() /* STUB: not implemented */; }
 
-  void notifyOnWrite() noexcept {
-    if (callback_ && !writeInProgress_) {
-      callback_->writeStarting();
-    }
-    writeInProgress_ = true;
-  }
+  void notifyOnWrite() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   AsyncWriter::WriteCallback* callback_{nullptr};

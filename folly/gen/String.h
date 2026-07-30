@@ -53,19 +53,13 @@ class SplitTo;
 // make this a template so we don't require StringResplitter to be complete
 // until use
 template <class S = detail::StringResplitter>
-S resplit(char delimiter, bool keepDelimiter = false) {
-  return S(delimiter, keepDelimiter);
-}
+S resplit(char delimiter, bool keepDelimiter = false) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class S = detail::SplitStringSource<char>>
-S split(const StringPiece source, char delimiter) {
-  return S(source, delimiter);
-}
+S split(const StringPiece source, char delimiter) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class S = detail::SplitStringSource<StringPiece>>
-S split(StringPiece source, StringPiece delimiter) {
-  return S(source, delimiter);
-}
+S split(StringPiece source, StringPiece delimiter) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * EOL terms ("\r", "\n", or "\r\n").
@@ -77,9 +71,7 @@ class MixedNewlines {};
  * @see split().
  */
 template <class S = detail::SplitStringSource<MixedNewlines>>
-S lines(StringPiece source) {
-  return S(source, MixedNewlines{});
-}
+S lines(StringPiece source) { __builtin_trap() /* STUB: not implemented */; }
 
 /*
  * Joins a sequence of tokens into a string, with the chosen delimiter.
@@ -98,16 +90,12 @@ template <
     class Output = folly::fbstring,
     class Delimiter,
     class Unsplit = detail::Unsplit<Delimiter, Output>>
-Unsplit unsplit(const Delimiter& delimiter) {
-  return Unsplit(delimiter);
-}
+Unsplit unsplit(const Delimiter& delimiter) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class Output = folly::fbstring,
     class Unsplit = detail::Unsplit<fbstring, Output>>
-Unsplit unsplit(const char* delimiter) {
-  return Unsplit(delimiter);
-}
+Unsplit unsplit(const char* delimiter) { __builtin_trap() /* STUB: not implemented */; }
 
 /*
  * Joins a sequence of tokens into a string, appending them to the output
@@ -127,49 +115,28 @@ template <
     class Delimiter,
     class OutputBuffer,
     class UnsplitBuffer = detail::UnsplitBuffer<Delimiter, OutputBuffer>>
-UnsplitBuffer unsplit(Delimiter delimiter, OutputBuffer* outputBuffer) {
-  return UnsplitBuffer(delimiter, outputBuffer);
-}
+UnsplitBuffer unsplit(Delimiter delimiter, OutputBuffer* outputBuffer) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class OutputBuffer,
     class UnsplitBuffer = detail::UnsplitBuffer<fbstring, OutputBuffer>>
-UnsplitBuffer unsplit(const char* delimiter, OutputBuffer* outputBuffer) {
-  return UnsplitBuffer(delimiter, outputBuffer);
-}
+UnsplitBuffer unsplit(const char* delimiter, OutputBuffer* outputBuffer) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class... Targets>
 detail::Map<detail::SplitTo<std::tuple<Targets...>, char, Targets...>>
-eachToTuple(char delim) {
-  return detail::Map<detail::SplitTo<std::tuple<Targets...>, char, Targets...>>(
-      detail::SplitTo<std::tuple<Targets...>, char, Targets...>(delim));
-}
+eachToTuple(char delim) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class... Targets>
 detail::Map<detail::SplitTo<std::tuple<Targets...>, fbstring, Targets...>>
-eachToTuple(StringPiece delim) {
-  return detail::Map<
-      detail::SplitTo<std::tuple<Targets...>, fbstring, Targets...>>(
-      detail::SplitTo<std::tuple<Targets...>, fbstring, Targets...>(
-          to<fbstring>(delim)));
-}
+eachToTuple(StringPiece delim) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class First, class Second>
 detail::Map<detail::SplitTo<std::pair<First, Second>, char, First, Second>>
-eachToPair(char delim) {
-  return detail::Map<
-      detail::SplitTo<std::pair<First, Second>, char, First, Second>>(
-      detail::SplitTo<std::pair<First, Second>, char, First, Second>(delim));
-}
+eachToPair(char delim) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class First, class Second>
 detail::Map<detail::SplitTo<std::pair<First, Second>, fbstring, First, Second>>
-eachToPair(StringPiece delim) {
-  return detail::Map<
-      detail::SplitTo<std::pair<First, Second>, fbstring, First, Second>>(
-      detail::SplitTo<std::pair<First, Second>, fbstring, First, Second>(
-          to<fbstring>(delim)));
-}
+eachToPair(StringPiece delim) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Outputs exactly the same bytes as the input stream, in different chunks.
@@ -204,7 +171,7 @@ class StreamSplitter {
       : buffer_(IOBuf::CREATE, initialCapacity),
         delimiter_(delimiter),
         maxLength_(maxLength),
-        pieceCb_(std::move(pieceCb)) {}
+        pieceCb_(std::move(pieceCb)) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Consume any incomplete last line (may be empty). Do this before
@@ -237,9 +204,7 @@ class StreamSplitter {
 
 template <class Callback> // Helper to enable template deduction
 StreamSplitter<Callback> streamSplitter(
-    char delimiter, Callback&& pieceCb, uint64_t capacity = 0) {
-  return StreamSplitter<Callback>(delimiter, std::move(pieceCb), capacity);
-}
+    char delimiter, Callback&& pieceCb, uint64_t capacity = 0) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace gen
 } // namespace folly

@@ -93,138 +93,20 @@ Expected<uint64_t, DecodeVarintError> tryDecodeVarint(Range<T*>& data);
  * if x <  0, encodeZigZag(x) == -2*x - 1
  */
 
-inline uint64_t encodeZigZag(int64_t val) {
-  // Bit-twiddling magic stolen from the Google protocol buffer document;
-  // val >> 63 is an arithmetic shift because val is signed
-  auto uval = static_cast<uint64_t>(val);
-  return static_cast<uint64_t>((uval << 1) ^ (val >> 63));
-}
+inline uint64_t encodeZigZag(int64_t val) { __builtin_trap() /* STUB: not implemented */; }
 
-inline int64_t decodeZigZag(uint64_t val) {
-  return static_cast<int64_t>((val >> 1) ^ -(val & 1));
-}
+inline int64_t decodeZigZag(uint64_t val) { __builtin_trap() /* STUB: not implemented */; }
 
 // Implementation below
 
-inline size_t encodeVarint(uint64_t val, uint8_t* buf) {
-  uint8_t* p = buf;
-  while (val >= 128) {
-    *p++ = 0x80 | (val & 0x7f);
-    val >>= 7;
-  }
-  *p++ = uint8_t(val);
-  return size_t(p - buf);
-}
+inline size_t encodeVarint(uint64_t val, uint8_t* buf) { __builtin_trap() /* STUB: not implemented */; }
 
-inline int encodeVarintSize(uint64_t val) {
-  if (folly::kIsArchAmd64) {
-    // __builtin_clzll is undefined for 0
-    int highBit = 64 - __builtin_clzll(val | 1);
-    return (highBit + 6) / 7;
-  } else {
-    int s = 1;
-    while (val >= 128) {
-      ++s;
-      val >>= 7;
-    }
-    return s;
-  }
-}
+inline int encodeVarintSize(uint64_t val) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-inline uint64_t decodeVarint(Range<T*>& data) {
-  auto expected = tryDecodeVarint(data);
-  if (!expected) {
-    throw std::invalid_argument(
-        expected.error() == DecodeVarintError::TooManyBytes
-            ? "Invalid varint value: too many bytes."
-            : "Invalid varint value: too few bytes.");
-  }
-  return *expected;
-}
+inline uint64_t decodeVarint(Range<T*>& data) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-inline Expected<uint64_t, DecodeVarintError> tryDecodeVarint(Range<T*>& data) {
-  static_assert(
-      std::is_same<typename std::remove_cv<T>::type, char>::value ||
-          std::is_same<typename std::remove_cv<T>::type, unsigned char>::value,
-      "Only character ranges are supported");
-
-  const int8_t* begin = reinterpret_cast<const int8_t*>(data.begin());
-  const int8_t* end = reinterpret_cast<const int8_t*>(data.end());
-  const int8_t* p = begin;
-  uint64_t val = 0;
-
-  // end is always greater than or equal to begin, so this subtraction is safe
-  if (FOLLY_LIKELY(size_t(end - begin) >= kMaxVarintLength64)) { // fast path
-    int64_t b;
-    do {
-      b = *p++;
-      val = (b & 0x7f);
-      if (b >= 0) {
-        break;
-      }
-      b = *p++;
-      val |= (b & 0x7f) << 7;
-      if (b >= 0) {
-        break;
-      }
-      b = *p++;
-      val |= (b & 0x7f) << 14;
-      if (b >= 0) {
-        break;
-      }
-      b = *p++;
-      val |= (b & 0x7f) << 21;
-      if (b >= 0) {
-        break;
-      }
-      b = *p++;
-      val |= (b & 0x7f) << 28;
-      if (b >= 0) {
-        break;
-      }
-      b = *p++;
-      val |= (b & 0x7f) << 35;
-      if (b >= 0) {
-        break;
-      }
-      b = *p++;
-      val |= (b & 0x7f) << 42;
-      if (b >= 0) {
-        break;
-      }
-      b = *p++;
-      val |= (b & 0x7f) << 49;
-      if (b >= 0) {
-        break;
-      }
-      b = *p++;
-      val |= (b & 0x7f) << 56;
-      if (b >= 0) {
-        break;
-      }
-      b = *p++;
-      val |= (b & 0x01) << 63;
-      if (b >= 0) {
-        break;
-      }
-      return makeUnexpected(DecodeVarintError::TooManyBytes);
-    } while (false);
-  } else {
-    int shift = 0;
-    while (p != end && *p < 0) {
-      val |= static_cast<uint64_t>(*p++ & 0x7f) << shift;
-      shift += 7;
-    }
-    if (p == end) {
-      return makeUnexpected(DecodeVarintError::TooFewBytes);
-    }
-    val |= static_cast<uint64_t>(*p++) << shift;
-  }
-
-  data.uncheckedAdvance(p - begin);
-  return val;
-}
+inline Expected<uint64_t, DecodeVarintError> tryDecodeVarint(Range<T*>& data) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

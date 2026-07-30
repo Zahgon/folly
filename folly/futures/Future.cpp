@@ -32,65 +32,24 @@ namespace futures {
 
 namespace detail {
 
-void WithinInterruptHandler::operator()(exception_wrapper const& ew) const {
-  if (auto locked = ptr.lock()) {
-    locked->raise(ew);
-  }
-}
+void WithinInterruptHandler::operator()(exception_wrapper const& ew) const { __builtin_trap() /* STUB: not implemented */; }
 
-void WithinAfterFutureCallback::operator()(Try<Unit>&& t) {
-  if (t.hasException() &&
-      t.exception().is_compatible_with<FutureCancellation>()) {
-    // This got cancelled by thisFuture so we can just return.
-    return;
-  }
-
-  auto lockedCtx = ctx.lock();
-  if (!lockedCtx) {
-    // ctx already released. "this" completed first, cancel "after"
-    return;
-  }
-  // "after" completed first, cancel "this"
-  lockedCtx->thisFuture.raise(FutureTimeout());
-  if (!lockedCtx->token.exchange(true, std::memory_order_relaxed)) {
-    auto& exn = t.hasException() ? t.exception() : lockedCtx->exception;
-    lockedCtx->doPromiseSetException(*lockedCtx, std::move(exn));
-  }
-}
+void WithinAfterFutureCallback::operator()(Try<Unit>&& t) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 
-SemiFuture<Unit> sleep(HighResDuration dur, Timekeeper* tk) {
-  std::shared_ptr<Timekeeper> tks;
-  if (FOLLY_LIKELY(!tk)) {
-    tks = folly::detail::getTimekeeperSingleton();
-    tk = tks.get();
-  }
+SemiFuture<Unit> sleep(HighResDuration dur, Timekeeper* tk) { __builtin_trap() /* STUB: not implemented */; }
 
-  if (FOLLY_UNLIKELY(!tk)) {
-    return makeSemiFuture<Unit>(FutureNoTimekeeper());
-  }
-
-  return tk->after(dur);
-}
-
-Future<Unit> sleepUnsafe(HighResDuration dur, Timekeeper* tk) {
-  return sleep(dur, tk).toUnsafeFuture();
-}
+Future<Unit> sleepUnsafe(HighResDuration dur, Timekeeper* tk) { __builtin_trap() /* STUB: not implemented */; }
 
 namespace {
 template <typename Ptr>
 class FutureWaiter : public fibers::Baton::Waiter {
  public:
   FutureWaiter(Promise<Unit> promise, Ptr baton)
-      : promise_(std::move(promise)), baton_(std::move(baton)) {
-    baton_->setWaiter(*this);
-  }
+      : promise_(std::move(promise)), baton_(std::move(baton)) { __builtin_trap() /* STUB: not implemented */; }
 
-  void post() override {
-    promise_.setValue();
-    delete this;
-  }
+  void post() override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   Promise<Unit> promise_;
@@ -98,20 +57,8 @@ class FutureWaiter : public fibers::Baton::Waiter {
 };
 } // namespace
 
-SemiFuture<Unit> wait(std::unique_ptr<fibers::Baton> baton) {
-  Promise<Unit> promise;
-  auto sf = promise.getSemiFuture();
-  new FutureWaiter<std::unique_ptr<fibers::Baton>>(
-      std::move(promise), std::move(baton));
-  return sf;
-}
-SemiFuture<Unit> wait(std::shared_ptr<fibers::Baton> baton) {
-  Promise<Unit> promise;
-  auto sf = promise.getSemiFuture();
-  new FutureWaiter<std::shared_ptr<fibers::Baton>>(
-      std::move(promise), std::move(baton));
-  return sf;
-}
+SemiFuture<Unit> wait(std::unique_ptr<fibers::Baton> baton) { __builtin_trap() /* STUB: not implemented */; }
+SemiFuture<Unit> wait(std::shared_ptr<fibers::Baton> baton) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace futures
 
@@ -119,34 +66,17 @@ namespace detail {
 
 FOLLY_EXPORT FOLLY_ALWAYS_INLINE
     folly::Singleton<Timekeeper, TimekeeperSingletonTag>&
-    getOrCreateTimekeeperSingleton() {
-  using TimekeeperSingleton =
-      folly::Singleton<Timekeeper, TimekeeperSingletonTag>;
-  static TimekeeperSingleton sTimekeeperSingleton([]() -> Timekeeper* {
-    if (FLAGS_folly_futures_use_thread_wheel_timekeeper) {
-      return new ThreadWheelTimekeeper;
-    } else {
-      return new HeapTimekeeper;
-    }
-  });
-  return sTimekeeperSingleton;
-}
+    getOrCreateTimekeeperSingleton() { __builtin_trap() /* STUB: not implemented */; }
 
 namespace {
 class TimekeeperSingletonInstantiator {
  public:
-  TimekeeperSingletonInstantiator() {
-    // call this function to force the timekeeper singleton to be created
-    folly::detail::getOrCreateTimekeeperSingleton();
-  }
+  TimekeeperSingletonInstantiator() { __builtin_trap() /* STUB: not implemented */; }
 };
 TimekeeperSingletonInstantiator gTimekeeperSingletonInstantiator;
 } // namespace
 
-std::shared_ptr<Timekeeper> getTimekeeperSingleton() {
-  (void)gTimekeeperSingletonInstantiator;
-  return getOrCreateTimekeeperSingleton().try_get();
-}
+std::shared_ptr<Timekeeper> getTimekeeperSingleton() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 

@@ -39,9 +39,9 @@ class SSLException : public folly::AsyncSocketException {
 
   explicit SSLException(SSLError error);
 
-  SSLError getSSLError() const { return sslError; }
+  SSLError getSSLError() const { __builtin_trap() /* STUB: not implemented */; }
 
-  unsigned long getInternalSSLError() const { return sslInternalErrorCode; }
+  unsigned long getInternalSSLError() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   SSLError sslError;

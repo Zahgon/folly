@@ -41,9 +41,7 @@ struct order_preserving_reinsertion_view_fn {
   template <typename Container>
   FOLLY_ERASE constexpr auto operator()(Container const& container) const
       noexcept(is_nothrow_tag_invocable_v<fn, Container const&>)
-          -> tag_invoke_result_t<fn, Container const&> {
-    return tag_invoke(*this, container);
-  }
+          -> tag_invoke_result_t<fn, Container const&> { return {}; }
 };
 FOLLY_DEFINE_CPO(
     order_preserving_reinsertion_view_fn, order_preserving_reinsertion_view)
@@ -62,15 +60,11 @@ struct order_preserving_reinsertion_view_or_default_fn {
     requires is_tag_invocable_v<fn, Container const&>
   FOLLY_ERASE constexpr auto operator()(Container const& container) const
       noexcept(is_nothrow_tag_invocable_v<fn, Container const&>)
-          -> tag_invoke_result_t<fn, Container const&> {
-    return tag_invoke(fn{}, container);
-  }
+          -> tag_invoke_result_t<fn, Container const&> { return {}; }
   template <typename Container>
     requires(!is_tag_invocable_v<fn, Container const&>)
   FOLLY_ERASE constexpr Container const& operator()(
-      Container const& container) const noexcept {
-    return container;
-  }
+      Container const& container) const noexcept { return {}; }
 };
 FOLLY_DEFINE_CPO(
     order_preserving_reinsertion_view_or_default_fn,

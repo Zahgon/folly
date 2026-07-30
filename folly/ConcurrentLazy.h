@@ -52,13 +52,11 @@ struct ConcurrentLazy {
     requires std::constructible_from<Ctor, F>
   explicit ConcurrentLazy(F&& f) noexcept(
       std::is_nothrow_constructible_v<Ctor, F>)
-      : ctor_(static_cast<F&&>(f)) {}
+      : ctor_(static_cast<F&&>(f)) { __builtin_trap() /* STUB: not implemented */; }
 
-  const result_type& operator()() const {
-    return value_.try_emplace_with(std::ref(ctor_));
-  }
+  const result_type& operator()() const { __builtin_trap() /* STUB: not implemented */; }
 
-  result_type& operator()() { return value_.try_emplace_with(std::ref(ctor_)); }
+  result_type& operator()() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   mutable folly::DelayedInit<result_type> value_;
@@ -66,8 +64,6 @@ struct ConcurrentLazy {
 };
 
 template <class Func>
-ConcurrentLazy<remove_cvref_t<Func>> concurrent_lazy(Func&& func) {
-  return ConcurrentLazy<remove_cvref_t<Func>>(static_cast<Func&&>(func));
-}
+ConcurrentLazy<remove_cvref_t<Func>> concurrent_lazy(Func&& func) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

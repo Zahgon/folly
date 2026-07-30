@@ -28,103 +28,21 @@ class TLRefCount {
 
   TLRefCount()
       : localCount_([&]() { return LocalRefCount(*this); }),
-        collectGuard_(this, [](void*) {}) {}
+        collectGuard_(this, [](void*) {}) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~TLRefCount() noexcept {
-    assert(globalCount_.load() == 0);
-    assert(state_.load() == State::GLOBAL);
-  }
+  ~TLRefCount() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // This can't increment from 0.
-  Int operator++() noexcept {
-    auto& localCount = *localCount_;
+  Int operator++() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    if (++localCount) {
-      return 42;
-    }
+  Int operator--() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    if (state_.load() == State::GLOBAL_TRANSITION) {
-      std::lock_guard lg(globalMutex_);
-    }
+  Int operator*() const { __builtin_trap() /* STUB: not implemented */; }
 
-    assert(state_.load() == State::GLOBAL);
-
-    auto value = globalCount_.load();
-    do {
-      if (value == 0) {
-        return 0;
-      }
-    } while (!globalCount_.compare_exchange_weak(value, value + 1));
-
-    return value + 1;
-  }
-
-  Int operator--() noexcept {
-    auto& localCount = *localCount_;
-
-    if (--localCount) {
-      return 42;
-    }
-
-    if (state_.load() == State::GLOBAL_TRANSITION) {
-      std::lock_guard lg(globalMutex_);
-    }
-
-    assert(state_.load() == State::GLOBAL);
-
-    return globalCount_-- - 1;
-  }
-
-  Int operator*() const {
-    if (state_ != State::GLOBAL) {
-      return 42;
-    }
-    return globalCount_.load();
-  }
-
-  void useGlobal() noexcept {
-    std::array<TLRefCount*, 1> ptrs{{this}};
-    useGlobal(ptrs);
-  }
+  void useGlobal() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Container>
-  static void useGlobal(const Container& refCountPtrs) {
-#ifdef FOLLY_SANITIZE_THREAD
-    // TSAN has a limitation for the number of locks held concurrently, so it's
-    // safer to call useGlobal() serially.
-    if (refCountPtrs.size() > 1) {
-      for (auto refCountPtr : refCountPtrs) {
-        refCountPtr->useGlobal();
-      }
-      return;
-    }
-#endif
-
-    std::vector<std::unique_lock<std::mutex>> lgs_;
-    for (auto refCountPtr : refCountPtrs) {
-      lgs_.emplace_back(refCountPtr->globalMutex_);
-
-      refCountPtr->state_ = State::GLOBAL_TRANSITION;
-    }
-
-    asymmetric_thread_fence_heavy(std::memory_order_seq_cst);
-
-    for (auto refCountPtr : refCountPtrs) {
-      std::weak_ptr<void> collectGuardWeak = refCountPtr->collectGuard_;
-
-      // Make sure we can't create new LocalRefCounts
-      refCountPtr->collectGuard_.reset();
-
-      while (!collectGuardWeak.expired()) {
-        auto accessor = refCountPtr->localCount_.accessAllThreads();
-        for (auto& count : accessor) {
-          count.collect();
-        }
-      }
-
-      refCountPtr->state_ = State::GLOBAL;
-    }
-  }
+  static void useGlobal(const Container& refCountPtrs) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   using AtomicInt = std::atomic<Int>;
@@ -137,77 +55,18 @@ class TLRefCount {
 
   class LocalRefCount {
    public:
-    explicit LocalRefCount(TLRefCount& refCount) : refCount_(refCount) {
-      std::lock_guard lg(refCount.globalMutex_);
+    explicit LocalRefCount(TLRefCount& refCount) : refCount_(refCount) { __builtin_trap() /* STUB: not implemented */; }
 
-      collectGuard_ = refCount.collectGuard_;
-    }
+    ~LocalRefCount() { __builtin_trap() /* STUB: not implemented */; }
 
-    ~LocalRefCount() { collect(); }
+    void collect() { __builtin_trap() /* STUB: not implemented */; }
 
-    void collect() {
-      {
-        std::lock_guard lg(collectMutex_);
+    bool operator++() { __builtin_trap() /* STUB: not implemented */; }
 
-        if (!collectGuard_) {
-          return;
-        }
-
-        collectCount_ = count_.load();
-        refCount_.globalCount_.fetch_add(collectCount_);
-        collectGuard_.reset();
-      }
-      // Once we exit collect(), it's possible TLRefCount may be deleted by our
-      // user since the global count may reach zero. We must therefore ensure
-      // that the thread corresponding to this LocalRefCount is not still
-      // executing the update() function. We wait on inUpdate_ to ensure this.
-      // We won't have to worry about further update() calls beyond this point,
-      // because the state is already non-LOCAL. We also don't need to worry
-      // about if a thread is in an update() call but have not gotten around to
-      // setting inUpdate_ to true yet, because then count_ has also not been
-      // updated and we couldn't reach global zero in that case.
-      folly::detail::Sleeper sleeper;
-      while (inUpdate_.load(std::memory_order_acquire)) {
-        sleeper.wait();
-      }
-    }
-
-    bool operator++() { return update(1); }
-
-    bool operator--() { return update(-1); }
+    bool operator--() { __builtin_trap() /* STUB: not implemented */; }
 
    private:
-    bool update(Int delta) {
-      if (FOLLY_UNLIKELY(refCount_.state_.load() != State::LOCAL)) {
-        return false;
-      }
-
-      // This is equivalent to atomic fetch_add. We know that this operation
-      // is always performed from a single thread.
-      // asymmetric_thread_fence_light() makes things faster than atomic
-      // fetch_add on platforms with native support.
-      auto count = count_.load(std::memory_order_relaxed) + delta;
-      inUpdate_.store(true, std::memory_order_relaxed);
-      SCOPE_EXIT {
-        inUpdate_.store(false, std::memory_order_release);
-      };
-      count_.store(count, std::memory_order_release);
-
-      asymmetric_thread_fence_light(std::memory_order_seq_cst);
-
-      if (FOLLY_UNLIKELY(refCount_.state_.load() != State::LOCAL)) {
-        std::lock_guard lg(collectMutex_);
-
-        if (collectGuard_) {
-          return true;
-        }
-        if (collectCount_ != count) {
-          return false;
-        }
-      }
-
-      return true;
-    }
+    bool update(Int delta) { __builtin_trap() /* STUB: not implemented */; }
 
     AtomicInt count_{0};
     std::atomic<bool> inUpdate_{false};

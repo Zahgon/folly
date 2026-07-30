@@ -28,72 +28,10 @@ namespace {
 // Practically same code that is for constexpr version, but these use SWAR
 // tables to avoid having extra constants.
 char* base64DecodeTailSWAR(
-    const char* f, char* o, std::uint32_t& errorAccumulator) {
-  const auto& table = constants::kBase64SwarDecodeTable[0];
-
-  std::uint32_t aaa = table[atAsU8(f, 0)];
-  std::uint32_t bbb = table[atAsU8(f, 1)];
-
-  *o++ = static_cast<char>((aaa) | (bbb >> 6));
-  errorAccumulator |= aaa | bbb;
-
-  if (f[2] == '=' && f[3] == '=') {
-    if (bbb & 0x3c) {
-      errorAccumulator = constants::kSwarDecodeErrorMarker;
-    }
-    return o;
-  }
-
-  std::uint32_t ccc = table[atAsU8(f, 2)];
-  *o++ = static_cast<char>((bbb << 2) | (ccc >> 4));
-  errorAccumulator |= ccc;
-
-  if (f[3] == '=') {
-    if (ccc & 0xc) {
-      errorAccumulator = constants::kSwarDecodeErrorMarker;
-    }
-    return o;
-  }
-
-  std::uint32_t ddd = table[atAsU8(f, 3)];
-  *o++ = static_cast<char>((ccc << 4) | ddd >> 2);
-  errorAccumulator |= ddd;
-
-  return o;
-}
+    const char* f, char* o, std::uint32_t& errorAccumulator) { __builtin_trap() /* STUB: not implemented */; }
 
 char* base64URLDecodeTailSWAR(
-    const char* f, const char* l, char* o, std::uint32_t& errorAccumulator) {
-  base64URLDecodeStripValidPadding(f, l);
-
-  const auto& table = constants::kBase64SwarURLDecodeTable[0];
-
-  std::uint32_t aaa = table[atAsU8(f, 0)];
-  std::uint32_t bbb = table[atAsU8(f, 1)];
-
-  *o++ = static_cast<char>((aaa) | (bbb >> 6));
-  errorAccumulator |= aaa | bbb;
-
-  f += 2;
-  if (f == l) {
-    return o;
-  }
-
-  std::uint32_t ccc = table[atAsU8(f, 0)];
-  *o++ = static_cast<char>((bbb << 2) | (ccc >> 4));
-  errorAccumulator |= ccc;
-  ++f;
-
-  if (f == l) {
-    return o;
-  }
-
-  std::uint32_t ddd = table[atAsU8(f, 0)];
-  *o++ = static_cast<char>((ccc << 4) | ddd >> 2);
-  errorAccumulator |= ddd;
-
-  return o;
-}
+    const char* f, const char* l, char* o, std::uint32_t& errorAccumulator) { __builtin_trap() /* STUB: not implemented */; }
 
 template <bool isURL>
 constexpr auto kBase64SwarDecodeTable = isURL
@@ -102,60 +40,14 @@ constexpr auto kBase64SwarDecodeTable = isURL
 
 template <bool isURL>
 std::uint32_t base64DecodeSWARMainLoop(
-    const char*& f, const char* l, char*& o) noexcept {
-  std::uint32_t errorAccumulator = 0;
-
-  while (l - f > 4) {
-    std::uint32_t r = //
-        kBase64SwarDecodeTable<isURL>[0][atAsU8(f, 0)] |
-        kBase64SwarDecodeTable<isURL>[1][atAsU8(f, 1)] |
-        kBase64SwarDecodeTable<isURL>[2][atAsU8(f, 2)] |
-        kBase64SwarDecodeTable<isURL>[3][atAsU8(f, 3)];
-
-    errorAccumulator |= r;
-    std::memcpy(o, &r, sizeof(r));
-
-    f += 4;
-    o += 3;
-  }
-
-  return errorAccumulator;
-}
+    const char*& f, const char* l, char*& o) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
 Base64DecodeResult base64DecodeSWAR(
-    const char* f, const char* l, char* o) noexcept {
-  if (f == l) {
-    return {true, o};
-  }
-  if ((l - f) % 4) {
-    return {false, o};
-  }
-
-  std::uint32_t errorAccumulator =
-      base64DecodeSWARMainLoop</*isURL*/ false>(f, l, o);
-
-  o = base64DecodeTailSWAR(f, o, errorAccumulator);
-
-  return {errorAccumulator != constants::kSwarDecodeErrorMarker, o};
-}
+    const char* f, const char* l, char* o) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 Base64DecodeResult base64URLDecodeSWAR(
-    const char* f, const char* l, char* o) noexcept {
-  if (f == l) {
-    return {true, o};
-  }
-
-  if ((l - f) % 4 == 1) {
-    return {false, o};
-  }
-
-  std::uint32_t errorAccumulator =
-      base64DecodeSWARMainLoop</*isURL*/ true>(f, l, o);
-
-  o = base64URLDecodeTailSWAR(f, l, o, errorAccumulator);
-  return {errorAccumulator != constants::kSwarDecodeErrorMarker, o};
-}
+    const char* f, const char* l, char* o) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly::detail::base64_detail

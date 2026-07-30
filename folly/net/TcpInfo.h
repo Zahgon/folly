@@ -110,7 +110,7 @@ struct TcpInfo {
     // On supported platforms, whether to fetch socket buffer utilization.
     bool getMemInfo{false};
 
-    LookupOptions() {}
+    LookupOptions() { __builtin_trap() /* STUB: not implemented */; }
   };
 
   /**
@@ -206,8 +206,8 @@ struct TcpInfo {
   Optional<size_t> sendBufInUseBytes() const;
   Optional<size_t> recvBufInUseBytes() const;
 
-  void setSendBufInUseBytes(int numBytes) { maybeSendBufInUseBytes = numBytes; }
-  void setRecvBufInUseBytes(int numBytes) { maybeRecvBufInUseBytes = numBytes; }
+  void setSendBufInUseBytes(int numBytes) { __builtin_trap() /* STUB: not implemented */; }
+  void setRecvBufInUseBytes(int numBytes) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   /**
@@ -217,14 +217,7 @@ struct TcpInfo {
    */
   template <typename T1, typename T2>
   static const T1* getFieldAsPtr(
-      const T2& tgtStruct, const int tgtBytesRead, T1 T2::* field) {
-    if (field != nullptr && tgtBytesRead > 0 &&
-        getTcpInfoFieldOffset(field) + sizeof(tgtStruct.*field) <=
-            (unsigned long)tgtBytesRead) {
-      return &(tgtStruct.*field);
-    }
-    return nullptr;
-  }
+      const T2& tgtStruct, const int tgtBytesRead, T1 T2::* field) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the offset of a field in a struct.
@@ -236,13 +229,7 @@ struct TcpInfo {
    *    https://gist.github.com/graphitemaster/494f21190bb2c63c5516
    */
   template <typename T1, typename T2>
-  static size_t constexpr getTcpInfoFieldOffset(T1 T2::* field) {
-    static_assert(
-        std::is_standard_layout<T1>() && std::is_trivial<T1>(),
-        "Object type is not standard layout or trivial");
-    constexpr T2 dummy{};
-    return size_t(&(dummy.*field)) - size_t(&dummy);
-  }
+  static size_t constexpr getTcpInfoFieldOffset(T1 T2::* field) { return {}; }
 
   /**
    * Converts an optional containing a value with units bits/s to byte/s.
@@ -250,12 +237,7 @@ struct TcpInfo {
    * If input optional is empty, returns empty.
    */
   static Optional<uint64_t> bytesPerSecondToBitsPerSecond(
-      const Optional<uint64_t>& bytesPerSecondOpt) {
-    if (bytesPerSecondOpt.hasValue()) {
-      return bytesPerSecondOpt.value() * 8;
-    }
-    return folly::none;
-  }
+      const Optional<uint64_t>& bytesPerSecondOpt) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Initializes the congestion control fields in passed WrappedTcpInfo.
@@ -281,7 +263,7 @@ struct TcpInfo {
 
   TcpInfo() = default;
   explicit TcpInfo(const tcp_info& tInfo)
-      : tcpInfo(tInfo), tcpInfoBytesRead{sizeof(TcpInfo::tcp_info)} {}
+      : tcpInfo(tInfo), tcpInfoBytesRead{sizeof(TcpInfo::tcp_info)} { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns pointer containing requested field from tcp_info struct.
@@ -293,9 +275,7 @@ struct TcpInfo {
    * use accessors, such as bytesSent().
    */
   template <typename T1>
-  const T1* getFieldAsPtr(T1 tcp_info::* field) const {
-    return getFieldAsPtr(tcpInfo, tcpInfoBytesRead, field);
-  }
+  const T1* getFieldAsPtr(T1 tcp_info::* field) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns Optional<uint64_t> containing requested field from tcp_info struct.
@@ -307,12 +287,7 @@ struct TcpInfo {
    * use accessors such as bytesSent().
    */
   template <typename T1>
-  folly::Optional<uint64_t> getFieldAsOptUInt64(T1 tcp_info::* field) const {
-    if (auto ptr = getFieldAsPtr(field)) {
-      return *ptr;
-    }
-    return folly::none;
-  }
+  folly::Optional<uint64_t> getFieldAsOptUInt64(T1 tcp_info::* field) const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   // tcp_info struct for this system, may be backported.
@@ -343,12 +318,7 @@ struct TcpInfo {
    */
   template <typename T1>
   folly::Optional<uint64_t> getFieldAsOptUInt64(
-      T1 tcp_bbr_info::* field) const {
-    if (maybeCcInfo.has_value() && ccNameEnum() == CongestionControlName::BBR) {
-      return getFieldAsOptUInt64(maybeCcInfo.value().bbr, field);
-    }
-    return folly::none;
-  }
+      T1 tcp_bbr_info::* field) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns Optional<uint64_t> containing requested field from Vegas struct.
@@ -358,13 +328,7 @@ struct TcpInfo {
    */
   template <typename T1>
   folly::Optional<uint64_t> getFieldAsOptUInt64(
-      T1 tcpvegas_info::* field) const {
-    if (maybeCcInfo.hasValue() &&
-        ccNameEnum() == CongestionControlName::VEGAS) {
-      return getFieldAsOptUInt64(maybeCcInfo.value().vegas, field);
-    }
-    return folly::none;
-  }
+      T1 tcpvegas_info::* field) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns Optional<uint64_t> containing requested field from DCTCP struct.
@@ -374,15 +338,7 @@ struct TcpInfo {
    */
   template <typename T1>
   const folly::Optional<uint64_t> getFieldAsOptUInt64(
-      T1 tcp_dctcp_info::* field) const {
-    if (maybeCcInfo.has_value() &&
-        (ccNameEnum() == CongestionControlName::DCTCP ||
-         ccNameEnum() == CongestionControlName::DCTCP_CUBIC ||
-         ccNameEnum() == CongestionControlName::DCTCP_RENO)) {
-      return getFieldAsOptUInt64(maybeCcInfo.value().dctcp, field);
-    }
-    return folly::none;
-  }
+      T1 tcp_dctcp_info::* field) const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   /**
@@ -396,14 +352,7 @@ struct TcpInfo {
    */
   template <typename T1, typename T2>
   folly::Optional<uint64_t> getFieldAsOptUInt64(
-      const T2& tgtStruct, T1 T2::* field) const {
-    if (field != nullptr && tcpCcInfoBytesRead > 0 &&
-        getTcpInfoFieldOffset(field) + sizeof(tgtStruct.*field) <=
-            (unsigned long)tcpCcInfoBytesRead) {
-      return folly::Optional<uint64_t>(tgtStruct.*field);
-    }
-    return folly::none;
-  }
+      const T2& tgtStruct, T1 T2::* field) const { __builtin_trap() /* STUB: not implemented */; }
 
   // raw congestion control algorithm name returned by underlying platform
   folly::Optional<std::string> maybeCcNameRaw;

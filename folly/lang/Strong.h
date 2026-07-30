@@ -71,7 +71,7 @@ class strong {
         // Avoid touching the standard ctors
         !std::derived_from<std::remove_cvref_t<Head>, strong>)
   explicit constexpr strong(Head&& head, Tail&&... tail)
-      : value_{std::forward<Head>(head), std::forward<Tail>(tail)...} {}
+      : value_{std::forward<Head>(head), std::forward<Tail>(tail)...} { }
 
   // Comparable iff the underlying type is.
   friend bool operator==(const strong&, const strong&) = default;
@@ -82,26 +82,22 @@ class strong {
   // prevent implicit conversions from other types (`strong<int>` vs `double`).
   template <typename U>
     requires std::same_as<std::remove_cvref_t<U>, T>
-  friend constexpr bool operator==(const strong& st, U&& underlying) {
-    return st.value_ == underlying;
-  }
+  friend constexpr bool operator==(const strong& st, U&& underlying) { return {}; }
   template <typename U>
     requires std::same_as<std::remove_cvref_t<U>, T>
-  friend constexpr auto operator<=>(const strong& st, U&& underlying) {
-    return st.value_ <=> underlying;
-  }
+  friend constexpr auto operator<=>(const strong& st, U&& underlying) { return {}; }
 
   // Explicitly convertible to the underlying type
-  explicit constexpr operator T&() & { return value_; }
-  explicit constexpr operator T const&() const& { return value_; }
-  explicit constexpr operator T&&() && { return std::move(value_); }
-  explicit constexpr operator T const&&() const&& { return std::move(value_); }
+  explicit constexpr operator T&() & { return {}; }
+  explicit constexpr operator T const&() const& { return {}; }
+  explicit constexpr operator T&&() && { return {}; }
+  explicit constexpr operator T const&&() const&& { return {}; }
 
   // Access the underlying type
-  constexpr T& value() & { return value_; }
-  constexpr const T& value() const& { return value_; }
-  constexpr T&& value() && { return std::move(value_); }
-  constexpr const T&& value() const&& { return std::move(value_); }
+  constexpr T& value() & { return {}; }
+  constexpr const T& value() const& { return {}; }
+  constexpr T&& value() && { return {}; }
+  constexpr const T&& value() const&& { return {}; }
 };
 
 /// `strong_derefable<T, Tag>` - a strong type with pointer-like dereference
@@ -114,21 +110,19 @@ class strong_derefable : public strong<T, Tag> {
  public:
   using strong<T, Tag>::strong;
 
-  constexpr const T& operator*() const& { return this->value(); }
-  constexpr T& operator*() & { return this->value(); }
-  constexpr const T&& operator*() const&& { return std::move(*this).value(); }
-  constexpr T&& operator*() && { return std::move(*this).value(); }
+  constexpr const T& operator*() const& { return {}; }
+  constexpr T& operator*() & { return {}; }
+  constexpr const T&& operator*() const&& { return {}; }
+  constexpr T&& operator*() && { return {}; }
 
-  constexpr const T* operator->() const { return &this->value(); }
-  constexpr T* operator->() { return &this->value(); }
+  constexpr const T* operator->() const { return {}; }
+  constexpr T* operator->() { return {}; }
 };
 
 // Strong types support `ostream` iff the underlying type supports it.
 template <typename T, typename Tag>
 auto operator<<(std::ostream& os, const strong<T, Tag>& st)
-    -> decltype(os << st.value()) {
-  return os << st.value();
-}
+    -> decltype(os << st.value()) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
 concept is_strong =
@@ -148,9 +142,7 @@ template <typename T>
         } -> std::convertible_to<std::size_t>;
       })
 struct std::hash<T> {
-  size_t operator()(const T& st) const {
-    return std::hash<typename T::underlying_type>{}(st.value());
-  }
+  size_t operator()(const T& st) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // Strong types are formattable iff the underlying type is.
@@ -159,7 +151,5 @@ template <typename T>
       folly::is_strong<T> &&
       fmt::is_formattable<typename T::underlying_type>::value)
 struct fmt::formatter<T> : fmt::formatter<typename T::underlying_type> {
-  auto format(const T& st, auto& ctx) const {
-    return fmt::formatter<typename T::underlying_type>::format(st.value(), ctx);
-  }
+  auto format(const T& st, auto& ctx) const { __builtin_trap() /* STUB: not implemented */; }
 };

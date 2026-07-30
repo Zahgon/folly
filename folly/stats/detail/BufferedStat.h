@@ -41,7 +41,7 @@ class BufferedStat {
       size_t bufferSize,
       size_t digestSize);
 
-  virtual ~BufferedStat() {}
+  virtual ~BufferedStat() { __builtin_trap() /* STUB: not implemented */; }
 
   void append(double value, TimePoint now = ClockT::now());
 
@@ -59,14 +59,10 @@ class BufferedStat {
 
    public:
     explicit AtomicTimePoint(TimePoint value)
-        : rep_{value.time_since_epoch().count()} {}
+        : rep_{value.time_since_epoch().count()} { __builtin_trap() /* STUB: not implemented */; }
 
-    TimePoint load(std::memory_order order) const {
-      return TimePoint(Duration(rep_.load(order)));
-    }
-    void store(TimePoint value, std::memory_order order) {
-      rep_.store(value.time_since_epoch().count(), order);
-    }
+    TimePoint load(std::memory_order order) const { __builtin_trap() /* STUB: not implemented */; }
+    void store(TimePoint value, std::memory_order order) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   const typename ClockT::duration bufferDuration_;
@@ -172,7 +168,7 @@ class BufferedMultiSlidingWindow : public BufferedStat<DigestT, ClockT> {
 
   struct Digests {
     Digests(DigestT at, std::vector<std::vector<DigestT>> ws)
-        : allTime(std::move(at)), windows(std::move(ws)) {}
+        : allTime(std::move(at)), windows(std::move(ws)) { __builtin_trap() /* STUB: not implemented */; }
 
     DigestT allTime;
     std::vector<std::vector<DigestT>> windows;

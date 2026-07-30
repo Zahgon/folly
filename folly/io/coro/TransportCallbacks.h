@@ -40,17 +40,14 @@ class ConnectCallback
       public folly::AsyncSocketTransport::ConnectCallback {
  public:
   explicit ConnectCallback(folly::AsyncSocketTransport& socket)
-      : TransportCallbackBase(socket), socket_(socket) {}
+      : TransportCallbackBase(socket), socket_(socket) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  void cancel() noexcept override { socket_.cancelConnect(); }
+  void cancel() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  void connectSuccess() noexcept override { post(); }
+  void connectSuccess() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  void connectErr(const folly::AsyncSocketException& ex) noexcept override {
-    storeException(ex);
-    post();
-  }
+  void connectErr(const folly::AsyncSocketException& ex) noexcept override { __builtin_trap() /* STUB: not implemented */; }
   folly::AsyncSocketTransport& socket_;
 };
 
@@ -74,9 +71,7 @@ class ReadCallback
       folly::AsyncTransport& transport,
       folly::MutableByteRange buf,
       std::chrono::milliseconds timeout)
-      : TransportCallbackBase(transport), buf_{buf}, timeout_(timeout) {
-    scheduleTimeout(timer);
-  }
+      : TransportCallbackBase(transport), buf_{buf}, timeout_(timeout) { __builtin_trap() /* STUB: not implemented */; }
 
   ReadCallback(
       folly::HHWheelTimer& timer,
@@ -89,15 +84,9 @@ class ReadCallback
         readBuf_(readBuf),
         minReadSize_(minReadSize),
         newAllocationSize_(newAllocationSize),
-        timeout_(timeout) {
-    scheduleTimeout(timer);
-  }
+        timeout_(timeout) { __builtin_trap() /* STUB: not implemented */; }
 
-  void scheduleTimeout(folly::HHWheelTimer& timer) {
-    if (timeout_.count() > 0) {
-      timer.scheduleTimeout(this, timeout_);
-    }
-  }
+  void scheduleTimeout(folly::HHWheelTimer& timer) { __builtin_trap() /* STUB: not implemented */; }
 
   // how much was read during operation
   size_t length{0};
@@ -112,87 +101,32 @@ class ReadCallback
   // initial timeout configured on ReadCallback
   std::chrono::milliseconds timeout_;
 
-  void cancel() noexcept override {
-    transport_.setReadCB(nullptr);
-    cancelTimeout();
-  }
+  void cancel() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
   //
   // ReadCallback methods
   //
-  bool isBufferMovable() noexcept override { return readBuf_; }
+  bool isBufferMovable() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
   void readBufferAvailable(
-      std::unique_ptr<folly::IOBuf> readBuf) noexcept override {
-    CHECK(readBuf_);
-    readBuf_->append(std::move(readBuf));
-    post();
-  }
+      std::unique_ptr<folly::IOBuf> readBuf) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
   // this is called right before readDataAvailable(), always
   // in the same sequence
-  void getReadBuffer(void** buf, size_t* len) override {
-    if (readBuf_) {
-      auto rbuf = readBuf_->preallocate(minReadSize_, newAllocationSize_);
-      *buf = rbuf.first;
-      *len = rbuf.second;
-    } else {
-      VLOG(5) << "getReadBuffer, size: " << buf_.size();
-      *buf = buf_.begin() + length;
-      *len = buf_.size() - length;
-    }
-  }
+  void getReadBuffer(void** buf, size_t* len) override { __builtin_trap() /* STUB: not implemented */; }
 
   // once we get actual data, uninstall callback and clear timeout
-  void readDataAvailable(size_t len) noexcept override {
-    VLOG(5) << "readDataAvailable: " << len << " bytes";
-    length += len;
-    if (readBuf_) {
-      readBuf_->postallocate(len);
-    } else if (length == buf_.size()) {
-      transport_.setReadCB(nullptr);
-      cancelTimeout();
-    }
-    post();
-  }
+  void readDataAvailable(size_t len) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  void readEOF() noexcept override {
-    VLOG(5) << "readEOF()";
-    // disable callbacks
-    transport_.setReadCB(nullptr);
-    cancelTimeout();
-    eof = true;
-    post();
-  }
+  void readEOF() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  void readErr(const folly::AsyncSocketException& ex) noexcept override {
-    VLOG(5) << "readErr()";
-    // disable callbacks
-    transport_.setReadCB(nullptr);
-    cancelTimeout();
-    storeException(ex);
-    post();
-  }
+  void readErr(const folly::AsyncSocketException& ex) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
   //
   // AsyncTimeout method
   //
 
-  void timeoutExpired() noexcept override {
-    VLOG(5) << "timeoutExpired()";
-
-    using Error = folly::AsyncSocketException::AsyncSocketExceptionType;
-
-    // uninstall read callback. it takes another read to bring it back.
-    transport_.setReadCB(nullptr);
-    // If the timeout fires but this ReadCallback did get some data, ignore it.
-    // post() has already happend from readDataAvailable.
-    if (length == 0) {
-      error_ = folly::make_exception_wrapper<folly::AsyncSocketException>(
-          Error::TIMED_OUT, "Timed out waiting for data", errno);
-      post();
-    }
-  }
+  void timeoutExpired() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 //
@@ -204,30 +138,22 @@ class WriteCallback
       public folly::AsyncTransport::WriteCallback {
  public:
   explicit WriteCallback(folly::AsyncTransport& transport)
-      : TransportCallbackBase(transport) {}
+      : TransportCallbackBase(transport) { __builtin_trap() /* STUB: not implemented */; }
   ~WriteCallback() override = default;
 
   size_t bytesWritten{0};
   std::optional<folly::AsyncSocketException> error;
 
  private:
-  void cancel() noexcept override { transport_.closeWithReset(); }
+  void cancel() noexcept override { __builtin_trap() /* STUB: not implemented */; }
   //
   // Methods of WriteCallback
   //
 
-  void writeSuccess() noexcept override {
-    VLOG(5) << "writeSuccess";
-    post();
-  }
+  void writeSuccess() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
   void writeErr(
-      size_t bytes, const folly::AsyncSocketException& ex) noexcept override {
-    VLOG(5) << "writeErr, wrote " << bytesWritten << " bytes";
-    bytesWritten = bytes;
-    error = ex;
-    post();
-  }
+      size_t bytes, const folly::AsyncSocketException& ex) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace coro

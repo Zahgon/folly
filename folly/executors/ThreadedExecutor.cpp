@@ -29,57 +29,16 @@ namespace folly {
 
 ThreadedExecutor::ThreadedExecutor(std::shared_ptr<ThreadFactory> threadFactory)
     : threadFactory_(std::move(threadFactory)),
-      controlThread_([this] { control(); }) {}
+      controlThread_([this] { control(); }) { __builtin_trap() /* STUB: not implemented */; }
 
-ThreadedExecutor::~ThreadedExecutor() {
-  stopping_.store(true, std::memory_order_release);
-  controlMessages_.enqueue({Message::Type::StopControl, {}, {}});
-  controlThread_.join();
-  CHECK(running_.empty());
-  CHECK(controlMessages_.empty());
-}
+ThreadedExecutor::~ThreadedExecutor() { __builtin_trap() /* STUB: not implemented */; }
 
-void ThreadedExecutor::add(Func func) {
-  CHECK(!stopping_.load(std::memory_order_acquire));
-  controlMessages_.enqueue({Message::Type::Start, std::move(func), {}});
-}
+void ThreadedExecutor::add(Func func) { __builtin_trap() /* STUB: not implemented */; }
 
-std::shared_ptr<ThreadFactory> ThreadedExecutor::newDefaultThreadFactory() {
-  return std::make_shared<NamedThreadFactory>("Threaded");
-}
+std::shared_ptr<ThreadFactory> ThreadedExecutor::newDefaultThreadFactory() { __builtin_trap() /* STUB: not implemented */; }
 
-void ThreadedExecutor::work(Func& func) {
-  invokeCatchingExns("ThreadedExecutor: func", std::exchange(func, {}));
-  controlMessages_.enqueue(
-      {Message::Type::Join, {}, std::this_thread::get_id()});
-}
+void ThreadedExecutor::work(Func& func) { __builtin_trap() /* STUB: not implemented */; }
 
-void ThreadedExecutor::control() {
-  folly::setThreadName("ThreadedCtrl");
-  bool controlStopping = false;
-  while (!(controlStopping && running_.empty())) {
-    auto msg = controlMessages_.dequeue();
-    switch (msg.type) {
-      case Message::Type::Start: {
-        auto th = threadFactory_->newThread(
-            [this, func = std::move(msg.startFunc)]() mutable { work(func); });
-        auto id = th.get_id();
-        running_[id] = std::move(th);
-        break;
-      }
-      case Message::Type::Join: {
-        auto it = running_.find(msg.joinTid);
-        CHECK(it != running_.end());
-        it->second.join();
-        running_.erase(it);
-        break;
-      }
-      case Message::Type::StopControl: {
-        CHECK(!std::exchange(controlStopping, true));
-        break;
-      }
-    }
-  }
-}
+void ThreadedExecutor::control() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

@@ -46,16 +46,14 @@ class StreamingStats final {
   };
 
   template <class Iterator>
-  StreamingStats(Iterator first, Iterator last) noexcept {
-    add(first, last);
-  }
+  StreamingStats(Iterator first, Iterator last) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   explicit StreamingStats(StreamingState state)
       : count_(state.count),
         mean_(state.mean),
         m2_(state.m2),
         min_(state.min),
-        max_(state.max) {}
+        max_(state.max) { __builtin_trap() /* STUB: not implemented */; }
 
   StreamingStats() = default;
 
@@ -63,107 +61,40 @@ class StreamingStats final {
 
   /// Add sample data via iteratation
   template <class Iterator>
-  void add(Iterator first, Iterator last) noexcept {
-    for (auto it = first; it != last; ++it) {
-      add(*it);
-    }
-  }
+  void add(Iterator first, Iterator last) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Add a single sample
-  void add(SampleDataType value) noexcept {
-    max_ = std::max(max_, value);
-    min_ = std::min(min_, value);
-    ++count_;
-    StatsType const delta = value - mean_;
-    mean_ += delta / count_;
-    StatsType const delta2 = value - mean_;
-    m2_ += delta * delta2;
-  }
+  void add(SampleDataType value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Merge with an existing StreamingStats object
-  void merge(StreamingStats const& other) {
-    if (other.count_ == 0) {
-      return;
-    }
-    max_ = std::max(max_, other.max_);
-    min_ = std::min(min_, other.min_);
-    size_t const new_size = count_ + other.count_;
-    StatsType const new_mean =
-        (mean_ * count_ + other.mean_ * other.count_) / new_size;
-    // Each cumulant must be corrected.
-    //   * from: sum((x_i - mean_)²)
-    //   * to:   sum((x_i - new_mean)²)
-    auto delta = [&](auto const& stats) {
-      return stats.count_ *
-          (new_mean * (new_mean - 2 * stats.mean_) + stats.mean_ * stats.mean_);
-    };
-    m2_ = m2_ + delta(*this) + other.m2_ + delta(other);
-    mean_ = new_mean;
-    count_ = new_size;
-  }
+  void merge(StreamingStats const& other) { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t count() const noexcept { return count_; }
+  size_t count() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  SampleDataType minimum() const {
-    checkMinimumDataSize(1);
-    return min_;
-  }
+  SampleDataType minimum() const { __builtin_trap() /* STUB: not implemented */; }
 
-  SampleDataType maximum() const {
-    checkMinimumDataSize(1);
-    return max_;
-  }
+  SampleDataType maximum() const { __builtin_trap() /* STUB: not implemented */; }
 
-  StatsType mean() const {
-    checkMinimumDataSize(1);
-    return mean_;
-  }
+  StatsType mean() const { __builtin_trap() /* STUB: not implemented */; }
 
-  StatsType m2() const {
-    checkMinimumDataSize(1);
-    return m2_;
-  }
+  StatsType m2() const { __builtin_trap() /* STUB: not implemented */; }
 
-  StatsType populationVariance() const {
-    checkMinimumDataSize(2);
-    return var_(0);
-  }
+  StatsType populationVariance() const { __builtin_trap() /* STUB: not implemented */; }
 
-  StatsType sampleVariance() const {
-    checkMinimumDataSize(2);
-    return var_(1);
-  }
+  StatsType sampleVariance() const { __builtin_trap() /* STUB: not implemented */; }
 
-  StatsType populationStandardDeviation() const {
-    checkMinimumDataSize(2);
-    return std_(0);
-  }
+  StatsType populationStandardDeviation() const { __builtin_trap() /* STUB: not implemented */; }
 
-  StatsType sampleStandardDeviation() const {
-    checkMinimumDataSize(2);
-    return std_(1);
-  }
+  StatsType sampleStandardDeviation() const { __builtin_trap() /* STUB: not implemented */; }
 
-  StreamingState state() const {
-    StreamingState state;
-    state.count = count_;
-    state.m2 = m2_;
-    state.max = max_;
-    state.mean = mean_;
-    state.min = min_;
-    return state;
-  }
+  StreamingState state() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  void checkMinimumDataSize(size_t const minElements) const {
-    if (count_ < minElements) {
-      throw_exception<std::logic_error>("stats: unavailable with no samples");
-    }
-  }
+  void checkMinimumDataSize(size_t const minElements) const { __builtin_trap() /* STUB: not implemented */; }
 
-  StatsType var_(size_t bias) const noexcept { return m2_ / (count_ - bias); }
+  StatsType var_(size_t bias) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  StatsType std_(size_t bias) const noexcept { return std::sqrt(var_(bias)); }
+  StatsType std_(size_t bias) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   size_t count_ = 0;
   StatsType mean_ = 0;

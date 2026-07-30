@@ -43,14 +43,9 @@ namespace detail {
 class Barrier {
  public:
   explicit Barrier(std::size_t initialCount = 0) noexcept
-      : count_(initialCount) {}
+      : count_(initialCount) { __builtin_trap() /* STUB: not implemented */; }
 
-  void add(std::size_t count = 1) noexcept {
-    [[maybe_unused]] std::size_t oldCount =
-        count_.fetch_add(count, std::memory_order_relaxed);
-    // Check we didn't overflow the count.
-    assert(SIZE_MAX - oldCount >= count);
-  }
+  void add(std::size_t count = 1) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // Query the number of remaining tasks that the barrier is waiting
   // for. This indicates the number of arrive() calls that must be
@@ -59,92 +54,39 @@ class Barrier {
   // Note that this should just be used as an approximate guide
   // for the number of outstanding tasks. This value may be out
   // of date immediately upon being returned.
-  std::size_t remaining() const noexcept {
-    return count_.load(std::memory_order_acquire);
-  }
+  std::size_t remaining() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   [[nodiscard]] coroutine_handle<> arrive(
-      folly::AsyncStackFrame& currentFrame) noexcept {
-    auto& stackRoot = *currentFrame.getStackRoot();
-    folly::deactivateAsyncStackFrame(currentFrame);
+      folly::AsyncStackFrame& currentFrame) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    const std::size_t oldCount = count_.fetch_sub(1, std::memory_order_acq_rel);
-
-    // Invalid to call arrive() if you haven't previously incremented the
-    // counter using .add().
-    assert(oldCount >= 1);
-
-    if (oldCount == 1) {
-      if (asyncFrame_ != nullptr) {
-        folly::activateAsyncStackFrame(stackRoot, *asyncFrame_);
-      }
-      return std::exchange(continuation_, {});
-    } else {
-      return coro::noop_coroutine();
-    }
-  }
-
-  [[nodiscard]] coroutine_handle<> arrive() noexcept {
-    const std::size_t oldCount = count_.fetch_sub(1, std::memory_order_acq_rel);
-
-    // Invalid to call arrive() if you haven't previously incremented the
-    // counter using .add().
-    assert(oldCount >= 1);
-
-    if (oldCount == 1) {
-      auto coro = std::exchange(continuation_, {});
-      if (asyncFrame_ != nullptr) {
-        folly::resumeCoroutineWithNewAsyncStackRoot(coro, *asyncFrame_);
-        return coro::noop_coroutine();
-      } else {
-        return coro;
-      }
-    } else {
-      return coro::noop_coroutine();
-    }
-  }
+  [[nodiscard]] coroutine_handle<> arrive() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   class Awaiter {
    public:
-    explicit Awaiter(Barrier& barrier) noexcept : barrier_(barrier) {}
+    explicit Awaiter(Barrier& barrier) noexcept : barrier_(barrier) { __builtin_trap() /* STUB: not implemented */; }
 
-    bool await_ready() noexcept { return false; }
+    bool await_ready() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     template <typename Promise>
     coroutine_handle<> await_suspend(
-        coroutine_handle<Promise> continuation) noexcept {
-      if constexpr (detail::promiseHasAsyncFrame_v<Promise>) {
-        barrier_.setContinuation(
-            continuation, &continuation.promise().getAsyncFrame());
-        return barrier_.arrive(continuation.promise().getAsyncFrame());
-      } else {
-        barrier_.setContinuation(continuation, nullptr);
-        return barrier_.arrive();
-      }
-    }
+        coroutine_handle<Promise> continuation) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    void await_resume() noexcept {}
+    void await_resume() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     friend Awaiter tag_invoke(
-        cpo_t<co_withAsyncStack>, Awaiter&& awaiter) noexcept {
-      return Awaiter{awaiter.barrier_};
-    }
+        cpo_t<co_withAsyncStack>, Awaiter&& awaiter) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     Barrier& barrier_;
   };
 
  public:
-  auto arriveAndWait() noexcept { return Awaiter{*this}; }
+  auto arriveAndWait() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   void setContinuation(
       coroutine_handle<> continuation,
-      folly::AsyncStackFrame* parentFrame) noexcept {
-    assert(!continuation_);
-    continuation_ = continuation;
-    asyncFrame_ = parentFrame;
-  }
+      folly::AsyncStackFrame* parentFrame) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   std::atomic<std::size_t> count_;

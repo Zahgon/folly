@@ -36,7 +36,7 @@ namespace fibers {
 class SemaphoreBase {
  public:
   explicit SemaphoreBase(size_t tokenCount)
-      : capacity_(tokenCount), tokens_(int64_t(capacity_)) {}
+      : capacity_(tokenCount), tokens_(int64_t(capacity_)) { __builtin_trap() /* STUB: not implemented */; }
 
   SemaphoreBase(const SemaphoreBase&) = delete;
   SemaphoreBase(SemaphoreBase&&) = delete;
@@ -44,7 +44,7 @@ class SemaphoreBase {
   SemaphoreBase& operator=(SemaphoreBase&&) = delete;
 
   struct Waiter {
-    explicit Waiter(int64_t tokens = 1) noexcept : tokens_{tokens} {}
+    explicit Waiter(int64_t tokens = 1) noexcept : tokens_{tokens} { __builtin_trap() /* STUB: not implemented */; }
 
     // The baton will be signalled when this waiter acquires the semaphore.
     Baton baton;

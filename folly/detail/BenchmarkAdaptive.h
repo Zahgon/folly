@@ -44,69 +44,34 @@ struct PercentileCI {
   double hi;
   double estimate;
 
-  double relWidth() const {
-    if (estimate == 0) {
-      LOG(WARNING) << "relWidth called with zero estimate";
-      return 100.0;
-    }
-    return (hi - lo) / estimate * 100.0;
-  }
+  double relWidth() const { __builtin_trap() /* STUB: not implemented */; }
 
-  double width() const { return hi - lo; }
+  double width() const { __builtin_trap() /* STUB: not implemented */; }
 };
 
-inline double precisionBudgetNs(double estimate, double targetPrecisionPct) {
-  return std::max(
-      kBenchmarkPrecisionFloorNs, targetPrecisionPct / 100.0 * estimate);
-}
+inline double precisionBudgetNs(double estimate, double targetPrecisionPct) { __builtin_trap() /* STUB: not implemented */; }
 
 // Sample container with statistical methods. Sorts on construction.
 class SortedSamples {
  public:
   explicit SortedSamples(std::vector<double> samples)
-      : samples_(std::move(samples)) {
-    std::sort(samples_.begin(), samples_.end());
-  }
+      : samples_(std::move(samples)) { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t size() const { return samples_.size(); }
+  size_t size() const { __builtin_trap() /* STUB: not implemented */; }
 
   // Returns the value at the given percentile (0-100).
   // Uses linear interpolation between floor and ceil indices.
-  double percentile(double pct) const {
-    CHECK_GE(samples_.size(), 1) << "percentile requires at least 1 sample";
-    double pos = (samples_.size() - 1) * pct / 100.0;
-    size_t lo = static_cast<size_t>(std::floor(pos));
-    size_t hi = static_cast<size_t>(std::ceil(pos));
-    double frac = pos - lo;
-    return samples_[lo] * (1.0 - frac) + samples_[hi] * frac;
-  }
+  double percentile(double pct) const { __builtin_trap() /* STUB: not implemented */; }
 
   // Returns CI bounds and estimate for the given percentile.
   //
   // Normal approximation to binomial distribution of order statistics.  The
   // expected position of the p-quantile is (n-1)*p with SE = sqrt(n*p*(1-p)).
   // Conservative for small n, but adequate for n >= 20 that's typical here.
-  PercentileCI percentileCI(double pct, double zScore = 1.96) const {
-    CHECK_GE(samples_.size(), 2) << "percentileCI requires at least 2 samples";
-    size_t n = samples_.size();
-    double q = pct / 100.0;
-
-    // SE of order statistic position under binomial distribution
-    double positionSE = std::sqrt(n * q * (1 - q));
-    double pos = (n - 1) * q;
-
-    // Convert position bounds back to percentiles
-    double loPct = std::max(0.0, (pos - zScore * positionSE) / (n - 1) * 100.0);
-    double hiPct =
-        std::min(100.0, (pos + zScore * positionSE) / (n - 1) * 100.0);
-
-    return {percentile(loPct), percentile(hiPct), percentile(pct)};
-  }
+  PercentileCI percentileCI(double pct, double zScore = 1.96) const { __builtin_trap() /* STUB: not implemented */; }
 
   // Convenience method: returns CI relative width, or 100.0 if < 2 samples.
-  double percentileCIRelWidth(double pct, double zScore = 1.96) const {
-    return samples_.size() >= 2 ? percentileCI(pct, zScore).relWidth() : 100.0;
-  }
+  double percentileCIRelWidth(double pct, double zScore = 1.96) const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   std::vector<double> samples_;
@@ -138,13 +103,7 @@ struct AdaptiveOptions {
   bool verbose;
   bool quiet;
 
-  std::string toString() const {
-    std::ostringstream oss;
-    oss << "sliceUsec=" << sliceUsec << " targetPercentile=" << targetPercentile
-        << " targetPrecisionPct=" << targetPrecisionPct << " minSamples="
-        << minSamples << " minSecs=" << minSecs << " maxSecs=" << maxSecs;
-    return oss.str();
-  }
+  std::string toString() const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct AdaptiveResult {

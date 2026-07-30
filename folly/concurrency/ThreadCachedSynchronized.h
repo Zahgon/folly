@@ -81,7 +81,7 @@ class thread_cached_synchronized {
     truth_state(A&&... a) noexcept(
         std::is_nothrow_constructible<Mutex>{} &&
         std::is_nothrow_constructible<value_type, A...>{})
-        : value{static_cast<A&&>(a)...} {}
+        : value{static_cast<A&&>(a)...} { __builtin_trap() /* STUB: not implemented */; }
   };
 
   struct cache_state {
@@ -91,7 +91,7 @@ class thread_cached_synchronized {
     template <typename... A>
     cache_state(A&&... a) //
         noexcept(std::is_nothrow_constructible<value_type, A...>{})
-        : value{static_cast<A&&>(a)...} {}
+        : value{static_cast<A&&>(a)...} { __builtin_trap() /* STUB: not implemented */; }
   };
   using tlp_cache_state = ThreadLocalPtr<cache_state>;
 
@@ -106,119 +106,66 @@ class thread_cached_synchronized {
 
  public:
   template <typename A = value_type, if_<std::is_constructible<A>{}> = 0>
-  thread_cached_synchronized() noexcept(nx<>) : truth_{std::in_place} {}
+  thread_cached_synchronized() noexcept(nx<>) : truth_{std::in_place} { __builtin_trap() /* STUB: not implemented */; }
   explicit thread_cached_synchronized(value_type const& a) //
       noexcept(nx<value_type const&>)
-      : truth_{a} {}
+      : truth_{a} { __builtin_trap() /* STUB: not implemented */; }
   explicit thread_cached_synchronized(value_type&& a) noexcept(nx<value_type&&>)
-      : truth_{static_cast<value_type&&>(a)} {}
+      : truth_{static_cast<value_type&&>(a)} { __builtin_trap() /* STUB: not implemented */; }
   template <typename A, if_<std::is_constructible<value_type, A>{}> = 0>
   explicit thread_cached_synchronized(A&& a) noexcept(nx<A&&>)
-      : truth_{static_cast<A&&>(a)} {}
+      : truth_{static_cast<A&&>(a)} { __builtin_trap() /* STUB: not implemented */; }
   template <typename... A, if_<std::is_constructible<value_type, A...>{}> = 0>
   explicit thread_cached_synchronized(std::in_place_t, A&&... a) noexcept(
       nx<A&&...>)
-      : truth_{static_cast<A&&>(a)...} {}
+      : truth_{static_cast<A&&>(a)...} { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename A, if_<std::is_assignable<value_type&, A>{}> = 0>
-  thread_cached_synchronized& operator=(A && a) noexcept(false) {
-    store(static_cast<A&&>(a));
-    return *this;
-  }
+  thread_cached_synchronized& operator=(A && a) noexcept(false) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename A = value_type>
-  void store(A&& a = A{}) {
-    mutate([&](auto& value) { value = static_cast<A&&>(a); });
-  }
+  void store(A&& a = A{}) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename A = value_type>
-  value_type exchange(A&& a = A{}) {
-    return mutate([&](auto& value) { //
-      return std::exchange(value, static_cast<A&&>(a));
-    });
-  }
+  value_type exchange(A&& a = A{}) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename A>
-  bool compare_exchange(value_type& expected, A&& desired) {
-    return mutate_cx(expected, static_cast<A&&>(desired));
-  }
+  bool compare_exchange(value_type& expected, A&& desired) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename A>
-  void swap(A& that) noexcept(false) {
-    mutate([&](auto& value) { access::swap(value, that); });
-  }
+  void swap(A& that) noexcept(false) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename A, if_<is_invocable_v<swap_fn, value_type&, A&>> = 0>
-  friend void swap(thread_cached_synchronized& self, A& that) noexcept(false) {
-    self.swap(that);
-  }
+  friend void swap(thread_cached_synchronized& self, A& that) noexcept(false) { __builtin_trap() /* STUB: not implemented */; }
 
-  value_type const& operator*() const { return ref(); }
-  value_type const* operator->() const { return std::addressof(ref()); }
-  value_type load() const { return std::as_const(ref()); }
-  /* implicit */ operator value_type() const { return load(); }
+  value_type const& operator*() const { __builtin_trap() /* STUB: not implemented */; }
+  value_type const* operator->() const { __builtin_trap() /* STUB: not implemented */; }
+  value_type load() const { __builtin_trap() /* STUB: not implemented */; }
+  /* implicit */ operator value_type() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  void invalidate_caches() {
-    truth_.version = truth_.version + 1; // intentionally not +=
-  }
+  void invalidate_caches() { __builtin_trap() /* STUB: not implemented */; }
 
   // TODO: past C++17, just use if-constexpr in mutate()
   template <
       typename F,
       typename R = invoke_result_t<F, value_type&>,
       if_<std::is_void<R>{}> = 0>
-  R mutate_locked(F f) {
-    f(truth_.value); // value first: mutation may throw
-    invalidate_caches();
-  }
+  R mutate_locked(F f) { __builtin_trap() /* STUB: not implemented */; }
   template <
       typename F,
       typename R = invoke_result_t<F, value_type&>,
       if_<!std::is_void<R>{}> = 0>
-  R mutate_locked(F f) {
-    decltype(auto) ret = f(truth_.value); // value first: mutation may throw
-    invalidate_caches();
-    return ret;
-  }
+  R mutate_locked(F f) { __builtin_trap() /* STUB: not implemented */; }
   template <typename F, typename R = invoke_result_t<F, value_type&>>
-  R mutate(F f) {
-    unique_lock<Mutex> lock{truth_.mutex};
-    return mutate_locked(f);
-  }
+  R mutate(F f) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename A>
-  bool mutate_cx(value_type& expected, A&& desired) {
-    unique_lock<Mutex> lock{truth_.mutex};
-    auto const eq = std::as_const(truth_.value) == std::as_const(expected);
-    if (eq) {
-      truth_.value = // value first: mutation may throw
-          static_cast<A&&>(desired);
-      invalidate_caches();
-    } else {
-      expected = std::as_const(truth_.value);
-    }
-    return eq;
-  }
+  bool mutate_cx(value_type& expected, A&& desired) { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ERASE value_type& ref() const {
-    auto const cache = cache_.get();
-    auto const unexpired = cache && cache->version == truth_.version;
-    return FOLLY_LIKELY(unexpired) ? cache->value : get_slow();
-  }
+  FOLLY_ERASE value_type& ref() const { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_NOINLINE value_type& get_slow() const {
-    hybrid_lock<Mutex> lock{truth_.mutex};
-    auto cache = cache_.get();
-    if (cache == nullptr) {
-      cache = new cache_state{truth_.value}; // value first: copy may throw
-      cache_.reset(cache);
-    } else {
-      cache->value = truth_.value; // value first: copy may throw
-    }
-    cache->version = truth_.version;
-    return cache->value;
-  }
+  FOLLY_NOINLINE value_type& get_slow() const { __builtin_trap() /* STUB: not implemented */; }
 
   mutable truth_state truth_;
   mutable tlp_cache_state cache_;

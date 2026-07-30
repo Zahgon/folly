@@ -28,67 +28,10 @@ namespace folly {
 namespace python {
 namespace {
 // Best effort c-api implementation of repr(obj)
-std::string pyObjectToString(PyObject* obj) {
-  constexpr StringPiece kConversionFail = "Error conversion failed";
-  PyObject* pyStr = nullptr;
-  PyObject* pyBytes = nullptr;
-  SCOPE_EXIT {
-    Py_DecRef(pyStr);
-    Py_DecRef(pyBytes);
-    // Swallow any errors that arise in this function
-    PyErr_Clear();
-  };
-
-  pyStr = PyObject_Repr(obj);
-  if (pyStr == nullptr) {
-    return std::string(kConversionFail);
-  }
-
-  char* cStr = nullptr;
-  pyBytes = PyUnicode_AsEncodedString(pyStr, "utf-8", "strict");
-  if (pyBytes == nullptr) {
-    return std::string(kConversionFail);
-  }
-
-  cStr = PyBytes_AsString(pyBytes);
-
-  if (cStr == nullptr) {
-    return std::string(kConversionFail);
-  }
-
-  return std::string(cStr);
-}
+std::string pyObjectToString(PyObject* obj) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
-void handlePythonError(StringPiece errPrefix) {
-  PyObject* ptype = nullptr;
-  PyObject* pvalue = nullptr;
-  PyObject* ptraceback = nullptr;
-  SCOPE_EXIT {
-    Py_DecRef(ptype);
-    Py_DecRef(pvalue);
-    Py_DecRef(ptraceback);
-  };
-  /**
-   * PyErr_Fetch will clear the error indicator (which *should* be set here, but
-   * let's not assume it is)
-   */
-  PyErr_Fetch(&ptype, &pvalue, &ptraceback);
-
-  if (ptype == nullptr) {
-    throw std::runtime_error(
-        to<std::string>(errPrefix, "No error indicator set"));
-  }
-
-  if (pvalue == nullptr) {
-    throw std::runtime_error(
-        to<std::string>(
-            errPrefix, "Exception of type: ", pyObjectToString(ptype)));
-  }
-
-  throw std::runtime_error(
-      to<std::string>(errPrefix, pyObjectToString(pvalue)));
-}
+void handlePythonError(StringPiece errPrefix) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace python
 } // namespace folly

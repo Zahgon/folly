@@ -78,49 +78,11 @@ void* __folly_memmove_aarch64_sve(void* dst, const void* src, std::size_t len);
 
 [[gnu::no_sanitize_address]]
 decltype(&__folly_memcpy_aarch64) __folly_detail_memcpy_resolve(
-    uint64_t hwcaps, const void* arg2) {
-#if defined(_IFUNC_ARG_HWCAP)
-  if (hwcaps & _IFUNC_ARG_HWCAP && arg2 != nullptr) {
-    const __ifunc_arg_t* args = reinterpret_cast<const __ifunc_arg_t*>(arg2);
-    if (args->_hwcap2 & HWCAP2_MOPS) {
-      return __folly_memcpy_aarch64_mops;
-    }
-  }
-#endif
-
-  if (hwcaps & HWCAP_SVE) {
-    return __folly_memcpy_aarch64_sve;
-  }
-
-  if (hwcaps & HWCAP_ASIMD) {
-    return __folly_memcpy_aarch64_simd;
-  }
-
-  return __folly_memcpy_aarch64;
-}
+    uint64_t hwcaps, const void* arg2) { __builtin_trap() /* STUB: not implemented */; }
 
 [[gnu::no_sanitize_address]]
 decltype(&__folly_memmove_aarch64) __folly_detail_memmove_resolve(
-    uint64_t hwcaps, const void* arg2) {
-#if defined(_IFUNC_ARG_HWCAP)
-  if (hwcaps & _IFUNC_ARG_HWCAP && arg2 != nullptr) {
-    const __ifunc_arg_t* args = reinterpret_cast<const __ifunc_arg_t*>(arg2);
-    if (args->_hwcap2 & HWCAP2_MOPS) {
-      return __folly_memmove_aarch64_mops;
-    }
-  }
-#endif
-
-  if (hwcaps & HWCAP_SVE) {
-    return __folly_memmove_aarch64_sve;
-  }
-
-  if (hwcaps & HWCAP_ASIMD) {
-    return __folly_memmove_aarch64_simd;
-  }
-
-  return __folly_memmove_aarch64;
-}
+    uint64_t hwcaps, const void* arg2) { __builtin_trap() /* STUB: not implemented */; }
 
 [[gnu::ifunc("__folly_detail_memcpy_resolve")]]
 void* __folly_memcpy(void* dst, const void* src, std::size_t size);

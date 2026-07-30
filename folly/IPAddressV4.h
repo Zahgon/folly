@@ -104,9 +104,7 @@ class IPAddressV4 {
   /**
    * Returns the address as a ByteRange.
    */
-  ByteRange toBinary() const {
-    return ByteRange((const unsigned char*)&addr_.inAddr_.s_addr, 4);
-  }
+  ByteRange toBinary() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Create a new IPAddressV4 from a `in-addr.arpa` representation of an IP
@@ -169,19 +167,19 @@ class IPAddressV4 {
   /**
    * Return the uint32_t representation of the address, in network byte order.
    */
-  uint32_t toLong() const { return toAddr().s_addr; }
+  uint32_t toLong() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return the uint32_t representation of the address, in host byte order.
    */
-  uint32_t toLongHBO() const { return ntohl(toLong()); }
+  uint32_t toLongHBO() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns the number of bits in the IP address.
    *
    * @returns 32
    */
-  static constexpr size_t bitCount() { return 32; }
+  static constexpr size_t bitCount() { return {}; }
 
   /**
    * Get a json representation of the IP address.
@@ -195,11 +193,7 @@ class IPAddressV4 {
   /**
    * Returns a hash of the IP address.
    */
-  size_t hash() const {
-    static const uint32_t seed = AF_INET;
-    uint32_t hashed = hash::fnv32_buf(&addr_, 4);
-    return hash::hash_combine(seed, hashed);
-  }
+  size_t hash() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @overloadbrief Check if the IP address is found in the specified CIDR
@@ -220,9 +214,7 @@ class IPAddressV4 {
    * @param [in] cidr   CIDR for subnet (e.g. 24 for /24)
    * @return true if address is part of specified subnet with cidr
    */
-  bool inSubnet(const IPAddressV4& subnet, uint8_t cidr) const {
-    return inSubnetWithMask(subnet, fetchMask(cidr));
-  }
+  bool inSubnet(const IPAddressV4& subnet, uint8_t cidr) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Check if an IPAddressV4 belongs to the subnet with the given mask.
@@ -266,17 +258,12 @@ class IPAddressV4 {
   /**
    * Returns true if the address is all zeros
    */
-  bool isZero() const {
-    constexpr auto zero = ByteArray4{{}};
-    return 0 == std::memcmp(bytes(), zero.data(), zero.size());
-  }
+  bool isZero() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return true if the IP address qualifies as broadcast.
    */
-  bool isLinkLocalBroadcast() const {
-    return (INADDR_BROADCAST == toLongHBO());
-  }
+  bool isLinkLocalBroadcast() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Creates an IPAddressV4 with all but most significant numBits set to
@@ -307,35 +294,25 @@ class IPAddressV4 {
   /**
    * Return the underlying `in_addr` structure
    */
-  in_addr toAddr() const { return addr_.inAddr_; }
+  in_addr toAddr() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return the IP address represented as a `sockaddr_in` struct
    *
    */
-  sockaddr_in toSockAddr() const {
-    sockaddr_in addr;
-    memset(&addr, 0, sizeof(sockaddr_in));
-    addr.sin_family = AF_INET;
-    memcpy(&addr.sin_addr, &addr_.inAddr_, sizeof(in_addr));
-    return addr;
-  }
+  sockaddr_in toSockAddr() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return a ByteArray4 containing the bytes of the IP address.
    */
-  ByteArray4 toByteArray() const {
-    ByteArray4 ba{{0}};
-    std::memcpy(ba.data(), bytes(), 4);
-    return ba;
-  }
+  ByteArray4 toByteArray() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return the fully qualified string representation of the address.
    *
    * This is the same as calling str().
    */
-  std::string toFullyQualified() const { return str(); }
+  std::string toFullyQualified() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Same as toFullyQualified() but append to an output string.
@@ -345,7 +322,7 @@ class IPAddressV4 {
   /**
    * Returns the version of the IP Address (4).
    */
-  uint8_t version() const { return 4; }
+  uint8_t version() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return the mask associated with the given number of bits.
@@ -371,15 +348,13 @@ class IPAddressV4 {
    *
    * @returns 4
    */
-  static size_t byteCount() { return 4; }
+  static size_t byteCount() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the nth most significant bit of the IP address (0-indexed).
    * @param bitIndex n
    */
-  bool getNthMSBit(size_t bitIndex) const {
-    return detail::getNthMSBitImpl(*this, bitIndex, AF_INET);
-  }
+  bool getNthMSBit(size_t bitIndex) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the nth most significant byte of the IP address (0-indexed).
@@ -391,22 +366,18 @@ class IPAddressV4 {
    * Get the nth bit of the IP address (0-indexed).
    * @param bitIndex n
    */
-  bool getNthLSBit(size_t bitIndex) const {
-    return getNthMSBit(bitCount() - bitIndex - 1);
-  }
+  bool getNthLSBit(size_t bitIndex) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the nth byte of the IP address (0-indexed).
    * @param byteIndex n
    */
-  uint8_t getNthLSByte(size_t byteIndex) const {
-    return getNthMSByte(byteCount() - byteIndex - 1);
-  }
+  uint8_t getNthLSByte(size_t byteIndex) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns a pointer to the to IP address bytes, in network byte order.
    */
-  const unsigned char* bytes() const { return addr_.bytes_.data(); }
+  const unsigned char* bytes() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   union AddressStorage {
@@ -415,9 +386,9 @@ class IPAddressV4 {
         "size of in_addr and ByteArray4 are different");
     in_addr inAddr_;
     ByteArray4 bytes_;
-    AddressStorage() { std::memset(this, 0, sizeof(AddressStorage)); }
-    explicit AddressStorage(const ByteArray4 bytes) : bytes_(bytes) {}
-    explicit AddressStorage(const in_addr addr) : inAddr_(addr) {}
+    AddressStorage() { __builtin_trap() /* STUB: not implemented */; }
+    explicit AddressStorage(const ByteArray4 bytes) : bytes_(bytes) { __builtin_trap() /* STUB: not implemented */; }
+    explicit AddressStorage(const in_addr addr) : inAddr_(addr) { __builtin_trap() /* STUB: not implemented */; }
   } addr_;
 
   /**
@@ -451,29 +422,23 @@ void toAppend(IPAddressV4 addr, fbstring* result);
 /**
  * Return true if two addresses are equal.
  */
-inline bool operator==(const IPAddressV4& addr1, const IPAddressV4& addr2) {
-  return (addr1.toLong() == addr2.toLong());
-}
+inline bool operator==(const IPAddressV4& addr1, const IPAddressV4& addr2) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Return true if addr1 != addr2.
  */
-inline bool operator!=(const IPAddressV4& addr1, const IPAddressV4& addr2) {
-  return !(addr1 == addr2);
-}
+inline bool operator!=(const IPAddressV4& addr1, const IPAddressV4& addr2) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Three-way comparison for IPAddressV4.
  */
-inline auto operator<=>(const IPAddressV4& a, const IPAddressV4& b) noexcept {
-  return a.toLongHBO() <=> b.toLongHBO();
-}
+inline auto operator<=>(const IPAddressV4& a, const IPAddressV4& b) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly
 
 namespace std {
 template <>
 struct hash<folly::IPAddressV4> {
-  size_t operator()(const folly::IPAddressV4 addr) const { return addr.hash(); }
+  size_t operator()(const folly::IPAddressV4 addr) const { __builtin_trap() /* STUB: not implemented */; }
 };
 } // namespace std

@@ -48,42 +48,21 @@ class IOBufIovecBuilder {
    * is freed only when all IOBufs referring to it have been destroyed.
    */
   struct RefCountMem {
-    explicit RefCountMem(size_t size) {
-      len_ = folly::goodMallocSize(size);
-      mem_ = ::malloc(len_);
-    }
+    explicit RefCountMem(size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
-    ~RefCountMem() { folly::sizedFree(mem_, len_); }
+    ~RefCountMem() { __builtin_trap() /* STUB: not implemented */; }
 
-    void* usableMem() const { return static_cast<uint8_t*>(mem_) + used_; }
+    void* usableMem() const { __builtin_trap() /* STUB: not implemented */; }
 
-    size_t usableSize() const { return len_ - used_; }
+    size_t usableSize() const { __builtin_trap() /* STUB: not implemented */; }
 
-    void incUsedMem(size_t len) {
-      used_ += len;
-      DCHECK_LE(used_, len_);
-    }
+    void incUsedMem(size_t len) { __builtin_trap() /* STUB: not implemented */; }
 
-    static void freeMem(void* buf, void* userData) {
-      std::ignore = buf;
-      reinterpret_cast<RefCountMem*>(userData)->decRef();
-    }
+    static void freeMem(void* buf, void* userData) { __builtin_trap() /* STUB: not implemented */; }
 
-    void addRef() { refcount_.fetch_add(1, std::memory_order_acq_rel); }
+    void addRef() { __builtin_trap() /* STUB: not implemented */; }
 
-    void decRef() {
-      // Avoid doing atomic decrement if the refcount is 1.
-      // This is safe, because it means this is the last reference
-      // Anything trying to copy it is already undefined behavior.
-      if (refcount_.load(std::memory_order_acquire) > 1) {
-        size_t newcnt = refcount_.fetch_sub(1, std::memory_order_acq_rel) - 1;
-        if (newcnt > 0) {
-          return;
-        }
-      }
-
-      delete this;
-    }
+    void decRef() { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     std::atomic<size_t> refcount_{1};
@@ -97,11 +76,7 @@ class IOBufIovecBuilder {
     static constexpr size_t kDefaultBlockSize = 16 * 1024;
     size_t blockSize_{kDefaultBlockSize};
 
-    Options& setBlockSize(size_t blockSize) {
-      blockSize_ = blockSize;
-
-      return *this;
-    }
+    Options& setBlockSize(size_t blockSize) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   IOBufIovecBuilder() = delete;
@@ -111,12 +86,8 @@ class IOBufIovecBuilder {
   IOBufIovecBuilder& operator=(const IOBufIovecBuilder&) = delete;
   IOBufIovecBuilder& operator=(IOBufIovecBuilder&&) = delete;
 
-  explicit IOBufIovecBuilder(const Options& options) : options_(options) {}
-  ~IOBufIovecBuilder() {
-    for (auto& buf : buffers_) {
-      buf->decRef();
-    }
-  }
+  explicit IOBufIovecBuilder(const Options& options) : options_(options) { __builtin_trap() /* STUB: not implemented */; }
+  ~IOBufIovecBuilder() { __builtin_trap() /* STUB: not implemented */; }
 
   using IoVecVec = std::vector<struct iovec>;
   /**

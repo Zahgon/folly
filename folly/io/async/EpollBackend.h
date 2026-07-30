@@ -36,20 +36,17 @@ class EpollBackend : public EventBaseBackendBase {
   struct Options {
     size_t numLoopEvents{128};
 
-    Options& setNumLoopEvents(size_t val) {
-      numLoopEvents = val;
-      return *this;
-    }
+    Options& setNumLoopEvents(size_t val) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   explicit EpollBackend(Options options);
   ~EpollBackend() override;
 
-  int getEpollFd() const { return epollFd_; }
+  int getEpollFd() const { __builtin_trap() /* STUB: not implemented */; }
 
-  int getPollableFd() const override { return epollFd_; }
+  int getPollableFd() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  event_base* getEventBase() override { return nullptr; }
+  event_base* getEventBase() override { __builtin_trap() /* STUB: not implemented */; }
 
   // Returns a non-standard value 2 when called with EVLOOP_NONBLOCK and the
   // loop would block if called in a blocking fashion.
@@ -59,7 +56,7 @@ class EpollBackend : public EventBaseBackendBase {
   int eb_event_add(Event& event, const struct timeval* timeout) override;
   int eb_event_del(Event& event) override;
 
-  bool eb_event_active(Event&, int) override { return false; }
+  bool eb_event_active(Event&, int) override { __builtin_trap() /* STUB: not implemented */; }
 
   bool setEdgeTriggered(Event& event) override;
 
@@ -75,9 +72,9 @@ class EpollBackend : public EventBaseBackendBase {
 
     ~SocketPair();
 
-    int readFd() const { return fds_[1]; }
+    int readFd() const { __builtin_trap() /* STUB: not implemented */; }
 
-    int writeFd() const { return fds_[0]; }
+    int writeFd() const { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     std::array<int, 2> fds_{{-1, -1}};

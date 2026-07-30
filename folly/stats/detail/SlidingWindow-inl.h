@@ -24,54 +24,25 @@ namespace detail {
 template <typename BucketT>
 SlidingWindow<BucketT>::SlidingWindow(
     Function<BucketT(void)> fn, size_t numBuckets)
-    : fn_(std::move(fn)), curHead_(0) {
-  buckets_.reserve(numBuckets);
-  for (size_t i = 0; i < numBuckets; ++i) {
-    buckets_.push_back(fn_());
-  }
-  std::reverse(buckets_.begin(), buckets_.end());
-}
+    : fn_(std::move(fn)), curHead_(0) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename BucketT>
 SlidingWindow<BucketT>::SlidingWindow(SlidingWindow<BucketT>&& rhs)
     : fn_(std::move(rhs.fn_)),
       buckets_(std::move(rhs.buckets_)),
-      curHead_(rhs.curHead_) {}
+      curHead_(rhs.curHead_) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename BucketT>
-std::vector<BucketT> SlidingWindow<BucketT>::get() const {
-  std::vector<BucketT> buckets;
-  buckets.reserve(buckets_.size());
-  buckets.insert(buckets.end(), buckets_.begin() + curHead_, buckets_.end());
-  buckets.insert(buckets.end(), buckets_.begin(), buckets_.begin() + curHead_);
-  return buckets;
-}
+std::vector<BucketT> SlidingWindow<BucketT>::get() const { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename BucketT>
-const BucketT& SlidingWindow<BucketT>::front() const {
-  return buckets_[curHead_];
-}
+const BucketT& SlidingWindow<BucketT>::front() const { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename BucketT>
-void SlidingWindow<BucketT>::set(size_t idx, BucketT bucket) {
-  if (idx < buckets_.size()) {
-    idx = (curHead_ + idx) % buckets_.size();
-    buckets_[idx] = std::move(bucket);
-  }
-}
+void SlidingWindow<BucketT>::set(size_t idx, BucketT bucket) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename BucketT>
-void SlidingWindow<BucketT>::slide(size_t nBuckets) {
-  nBuckets = std::min(nBuckets, buckets_.size());
-  for (size_t i = 0; i < nBuckets; ++i) {
-    if (curHead_ == 0) {
-      curHead_ = buckets_.size() - 1;
-    } else {
-      curHead_--;
-    }
-    buckets_[curHead_] = fn_();
-  }
-}
+void SlidingWindow<BucketT>::slide(size_t nBuckets) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 } // namespace folly

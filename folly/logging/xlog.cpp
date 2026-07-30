@@ -32,32 +32,7 @@ bool const xlog_support_buck2 = false;
 } // namespace detail
 
 namespace detail {
-size_t& xlogEveryNThreadEntry(void const* const key) {
-  using Map = std::unordered_map<void const*, size_t>;
-
-  static auto pkey = [] {
-    pthread_key_t k;
-    pthread_key_create(&k, [](void* arg) {
-      auto& map = *static_cast<Map**>(arg);
-      delete map;
-      // This destructor occurs during some arbitrary stage of thread teardown.
-      // But some subsequent stage may invoke this function again! In which case
-      // the map, which has already been deleted, must be recreated and a fresh
-      // counter returned. Clearing the map pointer here signals that the map
-      // has been deleted and that the next call to this function in the same
-      // thread must recreate the map.
-      map = nullptr;
-    });
-    return k;
-  }();
-  thread_local Map* map;
-
-  if (!map) {
-    pthread_setspecific(pkey, &map);
-    map = new Map();
-  }
-  return (*map)[key];
-}
+size_t& xlogEveryNThreadEntry(void const* const key) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace detail
 
 namespace {
@@ -70,88 +45,24 @@ namespace {
  * We want to strip off everything up to and including the "buck-headers" or
  * "buck-private-headers" component.
  */
-[[maybe_unused]] StringPiece stripBuckV2Prefix(StringPiece filename) {
-  static constexpr StringPiece commonPrefix("/buck-");
-  static constexpr StringPiece headerPrefix("headers/");
-  static constexpr StringPiece privatePrefix("private-headers/");
-
-  size_t idx = 0;
-  while (true) {
-    // Look for directory strings starting with "/buck-"
-    auto end = filename.find(commonPrefix, idx);
-    if (end == StringPiece::npos) {
-      // We were unable to find where the buck-out prefix should end.
-      return filename;
-    }
-
-    // Check if this directory is either "/buck-headers/" or
-    // "/buck-private-headers/".  If so, return the path stripped to here.
-    const auto remainder = filename.subpiece(end + commonPrefix.size());
-    if (remainder.startsWith(headerPrefix)) {
-      return remainder.subpiece(headerPrefix.size());
-    }
-    if (remainder.startsWith(privatePrefix)) {
-      return remainder.subpiece(privatePrefix.size());
-    }
-
-    // This directory was "/buck-something-else".  Keep looking.
-    idx = end + 1;
-  }
-}
+[[maybe_unused]] StringPiece stripBuckV2Prefix(StringPiece filename) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
-StringPiece getXlogCategoryNameForFile(StringPiece filename) {
-  // Buck mangles the directory layout for header files.  Rather than including
-  // them from their original location, it moves them into deep directories
-  // inside buck-out, and includes them from there.
-  //
-  // If this path looks like a buck header directory, try to strip off the
-  // buck-specific portion.
-  if (detail::xlog_support_buck2) {
-    if (filename.startsWith("buck-out/v2/")) {
-      filename = stripBuckV2Prefix(filename);
-    }
-  }
-
-  return filename;
-}
+StringPiece getXlogCategoryNameForFile(StringPiece filename) { __builtin_trap() /* STUB: not implemented */; }
 
 template <bool IsInHeaderFile>
 LogLevel XlogLevelInfo<IsInHeaderFile>::loadLevelFull(
-    folly::StringPiece categoryName, bool isOverridden) {
-  auto currentLevel = level_.load(std::memory_order_acquire);
-  if (FOLLY_UNLIKELY(currentLevel == ::folly::LogLevel::UNINITIALIZED)) {
-    return LoggerDB::get().xlogInit(
-        isOverridden ? categoryName : getXlogCategoryNameForFile(categoryName),
-        &level_,
-        nullptr);
-  }
-  return currentLevel;
-}
+    folly::StringPiece categoryName, bool isOverridden) { __builtin_trap() /* STUB: not implemented */; }
 
 template <bool IsInHeaderFile>
 LogCategory* XlogCategoryInfo<IsInHeaderFile>::init(
-    folly::StringPiece categoryName, bool isOverridden) {
-  return LoggerDB::get().xlogInitCategory(
-      isOverridden ? categoryName : getXlogCategoryNameForFile(categoryName),
-      &category_,
-      &isInitialized_);
-}
+    folly::StringPiece categoryName, bool isOverridden) { __builtin_trap() /* STUB: not implemented */; }
 
 LogLevel XlogLevelInfo<false>::loadLevelFull(
     folly::StringPiece categoryName,
     bool isOverridden,
-    XlogFileScopeInfo* fileScopeInfo) {
-  auto currentLevel = fileScopeInfo->level.load(std::memory_order_acquire);
-  if (FOLLY_UNLIKELY(currentLevel == ::folly::LogLevel::UNINITIALIZED)) {
-    return LoggerDB::get().xlogInit(
-        isOverridden ? categoryName : getXlogCategoryNameForFile(categoryName),
-        &fileScopeInfo->level,
-        &fileScopeInfo->category);
-  }
-  return currentLevel;
-}
+    XlogFileScopeInfo* fileScopeInfo) { __builtin_trap() /* STUB: not implemented */; }
 
 // Explicitly instantiations of XlogLevelInfo and XlogCategoryInfo
 template class XlogLevelInfo<true>;

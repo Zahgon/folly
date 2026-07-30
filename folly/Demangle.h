@@ -43,9 +43,7 @@ bool demangle_build_has_liberty() noexcept;
  * This function may allocate memory (and therefore throw std::bad_alloc).
  */
 fbstring demangle(const char* name);
-inline fbstring demangle(const std::type_info& type) {
-  return demangle(type.name());
-}
+inline fbstring demangle(const std::type_info& type) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Return the demangled (prettified) version of a C++ type in a user-provided
@@ -66,8 +64,6 @@ inline fbstring demangle(const std::type_info& type) {
  * version returns the original, mangled name.
  */
 size_t demangle(const char* name, char* out, size_t outSize);
-inline size_t demangle(const std::type_info& type, char* buf, size_t bufSize) {
-  return demangle(type.name(), buf, bufSize);
-}
+inline size_t demangle(const std::type_info& type, char* buf, size_t bufSize) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

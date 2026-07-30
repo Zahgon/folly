@@ -181,22 +181,16 @@ template <class... Ts, template <class...> class U>
 struct IsInstanceOf<U<Ts...>, U> : std::true_type {};
 
 template <class Then>
-decltype(auto) if_constexpr(std::true_type, Then then) {
-  return then(Identity{});
-}
+decltype(auto) if_constexpr(std::true_type, Then then) { }
 
 template <class Then>
-void if_constexpr(std::false_type, Then) {}
+void if_constexpr(std::false_type, Then) { }
 
 template <class Then, class Else>
-decltype(auto) if_constexpr(std::true_type, Then then, Else) {
-  return then(Identity{});
-}
+decltype(auto) if_constexpr(std::true_type, Then then, Else) { }
 
 template <class Then, class Else>
-decltype(auto) if_constexpr(std::false_type, Then, Else else_) {
-  return else_(Identity{});
-}
+decltype(auto) if_constexpr(std::false_type, Then, Else else_) { }
 
 enum class Op : short { eNuke, eMove, eCopy, eType, eAddr, eRefr };
 
@@ -248,9 +242,7 @@ using SubsumptionsOf = TypeReverseUnique<_t<SubsumptionsOf_<I>>>;
 
 struct Bottom {
   template <class T>
-  [[noreturn]] /* implicit */ operator T&&() const {
-    std::terminate();
-  }
+  [[noreturn]] /* implicit */ operator T&&() const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 using ArchetypeNode = MetaQuote<InterfaceOf>;
@@ -267,9 +259,7 @@ struct ArchetypeBase : Bottom {
   template <class T>
   /* implicit */ ArchetypeBase(T&&);
   template <std::size_t, class... As>
-  [[noreturn]] Bottom _polyCall_(As&&...) const {
-    std::terminate();
-  }
+  [[noreturn]] Bottom _polyCall_(As&&...) const { __builtin_trap() /* STUB: not implemented */; }
 
   friend bool operator==(ArchetypeBase const&, ArchetypeBase const&);
   friend bool operator!=(ArchetypeBase const&, ArchetypeBase const&);
@@ -307,8 +297,8 @@ struct ArchetypeRoot : ArchetypeBase {
 struct Data {
   Data() = default;
   // Suppress compiler-generated copy ops to not copy anything:
-  Data(Data const&) {}
-  Data& operator=(Data const&) { return *this; }
+  Data(Data const&) { __builtin_trap() /* STUB: not implemented */; }
+  Data& operator=(Data const&) { __builtin_trap() /* STUB: not implemented */; }
   union {
     void* pobj_ = nullptr;
     folly::aligned_storage_for_t<double[2]> buff_;
@@ -385,42 +375,19 @@ using FnPtr = R (*)(Args...);
 
 struct ThrowThunk {
   template <class R, class... Args>
-  constexpr /* implicit */ operator FnPtr<R, Args...>() const noexcept {
-    struct _ {
-      static R call(Args...) { throw_exception<BadPolyAccess>(); }
-    };
-    return &_::call;
-  }
+  constexpr /* implicit */ operator FnPtr<R, Args...>() const noexcept { return {}; }
 };
 
-inline constexpr ThrowThunk throw_() noexcept {
-  return ThrowThunk{};
-}
+inline constexpr ThrowThunk throw_() noexcept { return {}; }
 
 template <class T>
-inline constexpr bool inSitu() noexcept {
-  return !std::is_reference<T>::value &&
-      sizeof(std::decay_t<T>) <= sizeof(Data) &&
-      std::is_nothrow_move_constructible<std::decay_t<T>>::value;
-}
+inline constexpr bool inSitu() noexcept { return {}; }
 
 template <class T>
-T& get(Data& d) noexcept {
-  if (inSitu<T>()) {
-    return *(std::add_pointer_t<T>)static_cast<void*>(&d.buff_);
-  } else {
-    return *static_cast<std::add_pointer_t<T>>(d.pobj_);
-  }
-}
+T& get(Data& d) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-T const& get(Data const& d) noexcept {
-  if (inSitu<T>()) {
-    return *(std::add_pointer_t<T const>)static_cast<void const*>(&d.buff_);
-  } else {
-    return *static_cast<std::add_pointer_t<T const>>(d.pobj_);
-  }
-}
+T const& get(Data const& d) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 enum class State : short { eEmpty, eInSitu, eOnHeap };
 
@@ -431,16 +398,7 @@ template <class T>
 struct IsPolyRef<Poly<T&>> : std::true_type {};
 
 template <class Arg, class U>
-decltype(auto) convert(U&& u) {
-  return detail::if_constexpr(
-      StrictConjunction<
-          IsPolyRef<remove_cvref_t<U>>,
-          Negation<std::is_convertible<U, Arg>>>(),
-      [&](auto id) -> decltype(auto) {
-        return poly_cast<remove_cvref_t<Arg>>(id(u).get());
-      },
-      [&](auto id) -> U&& { return static_cast<U&&>(id(u)); });
-}
+decltype(auto) convert(U&& u) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Fun>
 struct IsConstMember : std::false_type {};
@@ -465,9 +423,7 @@ template <
     class = Bool<true>>
 struct ThunkFn {
   template <class R, class D, class... As>
-  constexpr /* implicit */ operator FnPtr<R, D&, As...>() const noexcept {
-    return nullptr;
-  }
+  constexpr /* implicit */ operator FnPtr<R, D&, As...>() const noexcept { return {}; }
 };
 
 template <class T, auto User, class I, class... Args>
@@ -480,15 +436,7 @@ struct ThunkFn<
         !std::is_const<std::remove_reference_t<T>>::value ||
         IsConstMember<decltype(User)>::value>> {
   template <class R, class D, class... As>
-  constexpr /* implicit */ operator FnPtr<R, D&, As...>() const noexcept {
-    struct _ {
-      static R call(D& d, As... as) {
-        return std::invoke(
-            User, get<T>(d), convert<Args>(static_cast<As&&>(as))...);
-      }
-    };
-    return &_::call;
-  }
+  constexpr /* implicit */ operator FnPtr<R, D&, As...>() const noexcept { return {}; }
 };
 
 template <
@@ -498,132 +446,38 @@ template <
 struct VTable;
 
 template <class T, auto User, class I>
-inline constexpr ThunkFn<T, User, I> thunk_() noexcept {
-  return ThunkFn<T, User, I>{};
-}
+inline constexpr ThunkFn<T, User, I> thunk_() noexcept { return {}; }
 
 template <class I>
-constexpr VTable<I> const* vtable() noexcept {
-  return &StaticConst<VTable<I>>::value;
-}
+constexpr VTable<I> const* vtable() noexcept { return {}; }
 
 template <class I, class T>
 struct VTableFor : VTable<I> {
-  constexpr VTableFor() noexcept : VTable<I>{Type<T>{}} {}
+  constexpr VTableFor() noexcept : VTable<I>{Type<T>{}} { }
 };
 
 template <class I, class T>
-constexpr VTable<I> const* vtableFor() noexcept {
-  return &StaticConst<VTableFor<I, T>>::value;
-}
+constexpr VTable<I> const* vtableFor() noexcept { return {}; }
 
 template <class I, class T>
-constexpr void* vtableForRef(RefType ref) {
-  switch (ref) {
-    case RefType::eRvalue:
-      return const_cast<VTable<I>*>(vtableFor<I, T&&>());
-    case RefType::eLvalue:
-      return const_cast<VTable<I>*>(vtableFor<I, T&>());
-    case RefType::eConstLvalue:
-      return const_cast<VTable<I>*>(vtableFor<I, T const&>());
-  }
-  return nullptr;
-}
+constexpr void* vtableForRef(RefType ref) { }
 
 template <
     class I,
     class T,
     std::enable_if_t<std::is_reference<T>::value, int> = 0>
-void* execOnHeap(Op op, Data* from, void* to) {
-  switch (op) {
-    case Op::eNuke:
-      break;
-    case Op::eMove:
-    case Op::eCopy:
-      static_cast<Data*>(to)->pobj_ = from->pobj_;
-      break;
-    case Op::eType:
-      return const_cast<void*>(static_cast<void const*>(&typeid(T)));
-    case Op::eAddr:
-      if (*static_cast<std::type_info const*>(to) == typeid(T)) {
-        return from->pobj_;
-      }
-      throw_exception<BadPolyCast>();
-    case Op::eRefr:
-      return vtableForRef<I, remove_cvref_t<T>>(
-          static_cast<RefType>(reinterpret_cast<std::uintptr_t>(to)));
-  }
-  return nullptr;
-}
+void* execOnHeap(Op op, Data* from, void* to) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class I,
     class T,
     std::enable_if_t<Negation<std::is_reference<T>>::value, int> = 0>
-void* execOnHeap(Op op, Data* from, void* to) {
-  switch (op) {
-    case Op::eNuke:
-      delete &get<T>(*from);
-      break;
-    case Op::eMove:
-      static_cast<Data*>(to)->pobj_ = std::exchange(from->pobj_, nullptr);
-      break;
-    case Op::eCopy:
-      detail::if_constexpr(std::is_copy_constructible<T>(), [&](auto id) {
-        static_cast<Data*>(to)->pobj_ = new T(id(get<T>(*from)));
-      });
-      break;
-    case Op::eType:
-      return const_cast<void*>(static_cast<void const*>(&typeid(T)));
-    case Op::eAddr:
-      if (*static_cast<std::type_info const*>(to) == typeid(T)) {
-        return from->pobj_;
-      }
-      throw_exception<BadPolyCast>();
-    case Op::eRefr:
-      return vtableForRef<I, remove_cvref_t<T>>(
-          static_cast<RefType>(reinterpret_cast<std::uintptr_t>(to)));
-  }
-  return nullptr;
-}
+void* execOnHeap(Op op, Data* from, void* to) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class I, class T>
-void* execInSitu(Op op, Data* from, void* to) {
-  switch (op) {
-    case Op::eNuke:
-      get<T>(*from).~T();
-      break;
-    case Op::eMove:
-      ::new (static_cast<void*>(&static_cast<Data*>(to)->buff_))
-          T(std::move(get<T>(*from)));
-      get<T>(*from).~T();
-      break;
-    case Op::eCopy:
-      detail::if_constexpr(std::is_copy_constructible<T>(), [&](auto id) {
-        ::new (static_cast<void*>(&static_cast<Data*>(to)->buff_))
-            T(id(get<T>(*from)));
-      });
-      break;
-    case Op::eType:
-      return const_cast<void*>(static_cast<void const*>(&typeid(T)));
-    case Op::eAddr:
-      if (*static_cast<std::type_info const*>(to) == typeid(T)) {
-        return &from->buff_;
-      }
-      throw_exception<BadPolyCast>();
-    case Op::eRefr:
-      return vtableForRef<I, remove_cvref_t<T>>(
-          static_cast<RefType>(reinterpret_cast<std::uintptr_t>(to)));
-  }
-  return nullptr;
-}
+void* execInSitu(Op op, Data* from, void* to) { __builtin_trap() /* STUB: not implemented */; }
 
-inline void* noopExec(Op op, Data*, void*) {
-  if (op == Op::eAddr) {
-    throw_exception<BadPolyAccess>();
-  }
-  return const_cast<void*>(static_cast<void const*>(&typeid(void)));
-}
+inline void* noopExec(Op op, Data*, void*) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class I>
 struct BasePtr {
@@ -631,19 +485,13 @@ struct BasePtr {
 };
 
 template <class I, class T>
-constexpr void* (*getOpsImpl(std::true_type) noexcept)(Op, Data*, void*) {
-  return &execInSitu<I, T>;
-}
+constexpr void* (*getOpsImpl(std::true_type) noexcept)(Op, Data*, void*) { return {}; }
 
 template <class I, class T>
-constexpr void* (*getOpsImpl(std::false_type) noexcept)(Op, Data*, void*) {
-  return &execOnHeap<I, T>;
-}
+constexpr void* (*getOpsImpl(std::false_type) noexcept)(Op, Data*, void*) { return {}; }
 
 template <class I, class T>
-constexpr void* (*getOps() noexcept)(Op, Data*, void*) {
-  return getOpsImpl<I, T>(std::integral_constant<bool, inSitu<T>()>{});
-}
+constexpr void* (*getOps() noexcept)(Op, Data*, void*) { return {}; }
 
 template <class I, auto... Arch, class... S>
 struct VTable<I, PolyMembers<Arch...>, TypeList<S...>>
@@ -654,7 +502,7 @@ struct VTable<I, PolyMembers<Arch...>, TypeList<S...>>
       : BasePtr<S>{vtableFor<S, T>()}...,
         std::tuple<SignatureOf<Arch, I>...>{thunk_<T, User, I>()...},
         state_{inSitu<T>() ? State::eInSitu : State::eOnHeap},
-        ops_{getOps<I, T>()} {}
+        ops_{getOps<I, T>()} { }
 
  public:
   constexpr VTable() noexcept
@@ -662,42 +510,30 @@ struct VTable<I, PolyMembers<Arch...>, TypeList<S...>>
         std::tuple<SignatureOf<Arch, I>...>{
             static_cast<SignatureOf<Arch, I>>(throw_())...},
         state_{State::eEmpty},
-        ops_{&noopExec} {}
+        ops_{&noopExec} { }
 
   template <class T>
   explicit constexpr VTable(Type<T>) noexcept
-      : VTable{Type<T>{}, MembersOf<I, T>{}} {}
+      : VTable{Type<T>{}, MembersOf<I, T>{}} { }
 
   State state_;
   void* (*ops_)(Op, Data*, void*);
 
-  std::tuple<SignatureOf<Arch, I>...>& tuple() { return *this; }
-  const std::tuple<SignatureOf<Arch, I>...>& tuple() const { return *this; }
+  std::tuple<SignatureOf<Arch, I>...>& tuple() { __builtin_trap() /* STUB: not implemented */; }
+  const std::tuple<SignatureOf<Arch, I>...>& tuple() const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <class I>
-constexpr VTable<I> const& select(VTable<_t<Type<I>>> const& vtbl) noexcept {
-  return vtbl;
-}
+constexpr VTable<I> const& select(VTable<_t<Type<I>>> const& vtbl) noexcept { return {}; }
 
 template <class I>
-constexpr VTable<I> const& select(BasePtr<_t<Type<I>>> const& base) noexcept {
-  return *base.vptr_;
-}
+constexpr VTable<I> const& select(BasePtr<_t<Type<I>>> const& base) noexcept { return {}; }
 
 struct PolyAccess {
   template <std::size_t N, typename This, typename... As>
   static auto call(This&& _this, As&&... args)
       -> decltype(static_cast<This&&>(_this).template _polyCall_<N>(
-          static_cast<As&&>(args)...)) {
-    static_assert(
-        !IsInstanceOf<std::decay_t<This>, Poly>::value,
-        "When passing a Poly<> object to call(), you must explicitly "
-        "say which Interface to dispatch to, as in "
-        "call<0, MyInterface>(self, args...)");
-    return static_cast<This&&>(_this).template _polyCall_<N>(
-        static_cast<As&&>(args)...);
-  }
+          static_cast<As&&>(args)...)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Poly>
   using Iface = typename remove_cvref_t<Poly>::_polyInterface_;
@@ -706,51 +542,29 @@ struct PolyAccess {
   static typename remove_cvref_t<Node>::template _polySelf_<Node, Tfx> self_();
 
   template <class T, class Poly, class I = Iface<Poly>>
-  static decltype(auto) cast(Poly&& _this) {
-    using Ret = AddCvrefOf<AddCvrefOf<T, I>, Poly&&>;
-    return static_cast<Ret>(
-        *static_cast<std::add_pointer_t<Ret>>(_this.vptr_->ops_(
-            Op::eAddr,
-            const_cast<Data*>(static_cast<Data const*>(&_this)),
-            const_cast<void*>(static_cast<void const*>(&typeid(T))))));
-  }
+  static decltype(auto) cast(Poly&& _this) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Poly>
-  static decltype(auto) root(Poly&& _this) noexcept {
-    return static_cast<Poly&&>(_this)._polyRoot_();
-  }
+  static decltype(auto) root(Poly&& _this) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <class I>
-  static std::type_info const& type(PolyRoot<I> const& _this) noexcept {
-    return *static_cast<std::type_info const*>(
-        _this.vptr_->ops_(Op::eType, nullptr, nullptr));
-  }
+  static std::type_info const& type(PolyRoot<I> const& _this) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <class I>
   static VTable<remove_cvref_t<I>> const* vtable(
-      PolyRoot<I> const& _this) noexcept {
-    return _this.vptr_;
-  }
+      PolyRoot<I> const& _this) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <class I>
-  static Data* data(PolyRoot<I>& _this) noexcept {
-    return &_this;
-  }
+  static Data* data(PolyRoot<I>& _this) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <class I>
-  static Data const* data(PolyRoot<I> const& _this) noexcept {
-    return &_this;
-  }
+  static Data const* data(PolyRoot<I> const& _this) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <class I>
-  static Poly<I&&> move(PolyRoot<I&> const& _this) noexcept {
-    return Poly<I&&>{_this, Type<I&>{}};
-  }
+  static Poly<I&&> move(PolyRoot<I&> const& _this) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <class I>
-  static Poly<I const&> move(PolyRoot<I const&> const& _this) noexcept {
-    return Poly<I const&>{_this, Type<I const&>{}};
-  }
+  static Poly<I const&> move(PolyRoot<I const&> const& _this) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <class I, class Tail>
@@ -760,16 +574,9 @@ struct PolyNode : Tail {
   using Tail::Tail;
 
   template <std::size_t K, typename... As>
-  decltype(auto) _polyCall_(As&&... as) {
-    // Convert VTable to tuple explicitly to workaround an MSVC bug.
-    return std::get<K>(select<I>(*PolyAccess::vtable(*this)).tuple())(
-        *PolyAccess::data(*this), static_cast<As&&>(as)...);
-  }
+  decltype(auto) _polyCall_(As&&... as) { __builtin_trap() /* STUB: not implemented */; }
   template <std::size_t K, typename... As>
-  decltype(auto) _polyCall_(As&&... as) const {
-    return std::get<K>(select<I>(*PolyAccess::vtable(*this)).tuple())(
-        *PolyAccess::data(*this), static_cast<As&&>(as)...);
-  }
+  decltype(auto) _polyCall_(As&&... as) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct MakePolyNode {
@@ -788,8 +595,8 @@ struct PolyRoot : private PolyBase, private Data {
   using _polyInterface_ = I;
 
  private:
-  PolyRoot& _polyRoot_() noexcept { return *this; }
-  PolyRoot const& _polyRoot_() const noexcept { return *this; }
+  PolyRoot& _polyRoot_() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  PolyRoot const& _polyRoot_() const noexcept { __builtin_trap() /* STUB: not implemented */; }
   VTable<std::decay_t<I>> const* vptr_ = vtable<std::decay_t<I>>();
 };
 
@@ -805,13 +612,9 @@ template <class Fun> // Fun = R(As...) const
 struct Sig {
   template <class T>
   constexpr Fun T::* operator()(Fun T::* t) const
-      /* nolint */ volatile noexcept {
-    return t;
-  }
+      /* nolint */ volatile noexcept { return {}; }
   template <class F, class T>
-  constexpr F T::* operator()(F T::* t) const /* nolint */ volatile noexcept {
-    return t;
-  }
+  constexpr F T::* operator()(F T::* t) const /* nolint */ volatile noexcept { return {}; }
 };
 
 // A function type with no arguments means the user is trying to disambiguate
@@ -822,9 +625,7 @@ struct Sig<R()> : Sig<R() const> {
   using Sig<R() const>::operator();
 
   template <class T>
-  constexpr Fun T::* operator()(Fun T::* t) const noexcept {
-    return t;
-  }
+  constexpr Fun T::* operator()(Fun T::* t) const noexcept { return {}; }
 };
 
 template <class R, class... As>
@@ -833,14 +634,10 @@ struct SigImpl : Sig<R(As...) const> {
   using Sig<R(As...) const>::operator();
 
   template <class T>
-  constexpr Fun T::* operator()(Fun T::* t) const noexcept {
-    return t;
-  }
-  constexpr Fun* operator()(Fun* t) const noexcept { return t; }
+  constexpr Fun T::* operator()(Fun T::* t) const noexcept { return {}; }
+  constexpr Fun* operator()(Fun* t) const noexcept { return {}; }
   template <class F>
-  constexpr F* operator()(F* t) const noexcept {
-    return t;
-  }
+  constexpr F* operator()(F* t) const noexcept { return {}; }
 };
 
 // The user could be trying to disambiguate either a member or a free function.
@@ -855,9 +652,7 @@ struct Sig<R(A&, As...)> : SigImpl<R, A&, As...> {
   using CCFun = R(A const&, As...);
   using SigImpl<R, A&, As...>::operator();
 
-  constexpr CCFun* operator()(CCFun* t) const /* nolint */ volatile noexcept {
-    return t;
-  }
+  constexpr CCFun* operator()(CCFun* t) const /* nolint */ volatile noexcept { return {}; }
 };
 
 template <bool>

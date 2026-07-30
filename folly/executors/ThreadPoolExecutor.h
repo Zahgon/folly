@@ -88,14 +88,9 @@ class ThreadPoolExecutor : public DefaultKeepAliveExecutor {
   virtual void add(
       Func func, std::chrono::milliseconds expiration, Func expireCallback);
 
-  void setThreadFactory(std::shared_ptr<ThreadFactory> threadFactory) {
-    CHECK(numThreads() == 0);
-    threadFactory_ = std::move(threadFactory);
-  }
+  void setThreadFactory(std::shared_ptr<ThreadFactory> threadFactory) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::shared_ptr<ThreadFactory> getThreadFactory() const {
-    return threadFactory_;
-  }
+  std::shared_ptr<ThreadFactory> getThreadFactory() const { __builtin_trap() /* STUB: not implemented */; }
 
   size_t numThreads() const;
   void setNumThreads(size_t numThreads);
@@ -126,7 +121,7 @@ class ThreadPoolExecutor : public DefaultKeepAliveExecutor {
           pendingTaskCount(0),
           totalTaskCount(0),
           processedTaskCount(0),
-          maxIdleTime(0) {}
+          maxIdleTime(0) { __builtin_trap() /* STUB: not implemented */; }
     size_t threadCount, idleThreadCount, activeThreadCount;
     uint64_t pendingTaskCount, totalTaskCount, processedTaskCount;
     std::chrono::nanoseconds maxIdleTime;
@@ -142,10 +137,7 @@ class ThreadPoolExecutor : public DefaultKeepAliveExecutor {
    * clocks. If not available, the function returns 0. This operation can be
    * expensive.
    */
-  std::chrono::nanoseconds getUsedCpuTime() const {
-    std::shared_lock r{threadListLock_};
-    return threadList_.getUsedCpuTime();
-  }
+  std::chrono::nanoseconds getUsedCpuTime() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Base class for threads created with ThreadPoolExecutor.
@@ -166,14 +158,10 @@ class ThreadPoolExecutor : public DefaultKeepAliveExecutor {
    public:
     virtual ~Observer() = default;
 
-    virtual void threadStarted(ThreadHandle*) noexcept {}
-    virtual void threadStopped(ThreadHandle*) noexcept {}
-    virtual void threadPreviouslyStarted(ThreadHandle* h) noexcept {
-      threadStarted(h);
-    }
-    virtual void threadNotYetStopped(ThreadHandle* h) noexcept {
-      threadStopped(h);
-    }
+    virtual void threadStarted(ThreadHandle*) noexcept { __builtin_trap() /* STUB: not implemented */; }
+    virtual void threadStopped(ThreadHandle*) noexcept { __builtin_trap() /* STUB: not implemented */; }
+    virtual void threadPreviouslyStarted(ThreadHandle* h) noexcept { __builtin_trap() /* STUB: not implemented */; }
+    virtual void threadNotYetStopped(ThreadHandle* h) noexcept { __builtin_trap() /* STUB: not implemented */; }
   };
 
   virtual void addObserver(std::shared_ptr<Observer>);
@@ -199,9 +187,9 @@ class ThreadPoolExecutor : public DefaultKeepAliveExecutor {
    public:
     virtual ~TaskObserver() = default;
 
-    virtual void taskEnqueued(const TaskInfo& /* info */) noexcept {}
-    virtual void taskDequeued(const DequeuedTaskInfo& /* info */) noexcept {}
-    virtual void taskProcessed(const ProcessedTaskInfo& /* info */) noexcept {}
+    virtual void taskEnqueued(const TaskInfo& /* info */) noexcept { __builtin_trap() /* STUB: not implemented */; }
+    virtual void taskDequeued(const DequeuedTaskInfo& /* info */) noexcept { __builtin_trap() /* STUB: not implemented */; }
+    virtual void taskProcessed(const ProcessedTaskInfo& /* info */) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     friend class ThreadPoolExecutor;
@@ -219,9 +207,7 @@ class ThreadPoolExecutor : public DefaultKeepAliveExecutor {
   [[deprecated("Use addTaskObserver()")]] void subscribeToTaskStats(
       TaskStatsCallback cb);
 
-  void setThreadDeathTimeout(std::chrono::milliseconds timeout) {
-    threadTimeout_ = timeout;
-  }
+  void setThreadDeathTimeout(std::chrono::milliseconds timeout) { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   // Prerequisite: threadListLock_ writelocked
@@ -239,7 +225,7 @@ class ThreadPoolExecutor : public DefaultKeepAliveExecutor {
         : id(nextId++),
           handle(),
           idle(true),
-          lastActiveTime(std::chrono::steady_clock::now()) {}
+          lastActiveTime(std::chrono::steady_clock::now()) { __builtin_trap() /* STUB: not implemented */; }
 
     ~Thread() override = default;
 
@@ -278,7 +264,7 @@ class ThreadPoolExecutor : public DefaultKeepAliveExecutor {
         Func&& expireCallback,
         int8_t pri = 0);
 
-    int8_t priority() const { return priority_; }
+    int8_t priority() const { __builtin_trap() /* STUB: not implemented */; }
 
     Func func_;
     std::chrono::steady_clock::time_point enqueueTime_;
@@ -295,17 +281,11 @@ class ThreadPoolExecutor : public DefaultKeepAliveExecutor {
   static void fillTaskInfo(const Task& task, TaskInfo& info);
   void registerTaskEnqueue(const Task& task);
   template <class F>
-  void forEachTaskObserver(F&& f) const {
-    auto* taskObserver = taskObservers_.load(std::memory_order_acquire);
-    while (taskObserver != nullptr) {
-      f(*taskObserver);
-      taskObserver = taskObserver->next_;
-    }
-  }
+  void forEachTaskObserver(F&& f) const { __builtin_trap() /* STUB: not implemented */; }
 
   void runTask(const ThreadPtr& thread, Task&& task);
 
-  virtual void validateNumThreads(size_t /* numThreads */) {}
+  virtual void validateNumThreads(size_t /* numThreads */) { __builtin_trap() /* STUB: not implemented */; }
 
   // The function that will be bound to pool threads. It must call
   // thread->initBaton.post() once alive, then thread->readyBaton.wait()
@@ -328,7 +308,7 @@ class ThreadPoolExecutor : public DefaultKeepAliveExecutor {
   void stopAndJoinAllThreads(bool isJoin);
 
   // Create a suitable Thread struct
-  virtual ThreadPtr makeThread() { return std::make_shared<Thread>(); }
+  virtual ThreadPtr makeThread() { __builtin_trap() /* STUB: not implemented */; }
 
   static void registerThreadPoolExecutor(ThreadPoolExecutor* tpe);
   static void deregisterThreadPoolExecutor(ThreadPoolExecutor* tpe);
@@ -343,46 +323,25 @@ class ThreadPoolExecutor : public DefaultKeepAliveExecutor {
   virtual size_t getPendingTaskCountImpl() const = 0;
 
   // Called with threadListLock_ readlocked or writelocked.
-  virtual void handleObserverRegisterThread(ThreadHandle*, Observer&) noexcept {
-  }
+  virtual void handleObserverRegisterThread(ThreadHandle*, Observer&) noexcept { __builtin_trap() /* STUB: not implemented */; }
   virtual void handleObserverUnregisterThread(
-      ThreadHandle*, Observer&) noexcept {}
+      ThreadHandle*, Observer&) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   class ThreadList {
    public:
-    void add(const ThreadPtr& state) {
-      auto it = std::lower_bound(vec_.begin(), vec_.end(), state, Compare{});
-      vec_.insert(it, state);
-    }
+    void add(const ThreadPtr& state) { __builtin_trap() /* STUB: not implemented */; }
 
-    void remove(const ThreadPtr& state) {
-      auto itPair =
-          std::equal_range(vec_.begin(), vec_.end(), state, Compare{});
-      CHECK(itPair.first != vec_.end());
-      CHECK(std::next(itPair.first) == itPair.second);
-      vec_.erase(itPair.first);
-      pastCpuUsed_ += state->usedCpuTime();
-    }
+    void remove(const ThreadPtr& state) { __builtin_trap() /* STUB: not implemented */; }
 
-    bool contains(const ThreadPtr& ts) const {
-      return std::binary_search(vec_.cbegin(), vec_.cend(), ts, Compare{});
-    }
+    bool contains(const ThreadPtr& ts) const { __builtin_trap() /* STUB: not implemented */; }
 
-    const std::vector<ThreadPtr>& get() const { return vec_; }
+    const std::vector<ThreadPtr>& get() const { __builtin_trap() /* STUB: not implemented */; }
 
-    std::chrono::nanoseconds getUsedCpuTime() const {
-      auto acc{pastCpuUsed_};
-      for (const auto& thread : vec_) {
-        acc += thread->usedCpuTime();
-      }
-      return acc;
-    }
+    std::chrono::nanoseconds getUsedCpuTime() const { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     struct Compare {
-      bool operator()(const ThreadPtr& ts1, const ThreadPtr& ts2) const {
-        return ts1->id < ts2->id;
-      }
+      bool operator()(const ThreadPtr& ts1, const ThreadPtr& ts2) const { __builtin_trap() /* STUB: not implemented */; }
     };
     std::vector<ThreadPtr> vec_;
     // cpu time used by threads that are no longer alive
@@ -435,13 +394,7 @@ class ThreadPoolExecutor : public DefaultKeepAliveExecutor {
   // the threadListLock_.
   uint64_t stoppedThreadProcessedTasks_{0};
 
-  bool joinKeepAliveOnce() {
-    if (!std::exchange(keepAliveJoined_, true)) {
-      joinKeepAlive();
-      return true;
-    }
-    return false;
-  }
+  bool joinKeepAliveOnce() { __builtin_trap() /* STUB: not implemented */; }
 
   bool keepAliveJoined_{false};
 

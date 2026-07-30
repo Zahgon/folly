@@ -40,24 +40,9 @@ namespace {
 constexpr std::chrono::milliseconds kTerminateTimeout{500};
 
 std::vector<std::string> prependCommonArgs(
-    const std::vector<std::string>& passed, const test::TemporaryFile* output) {
-  std::vector<std::string> res{std::string(kPerfBinaryPath)};
-  res.insert(res.end(), passed.begin(), passed.end());
+    const std::vector<std::string>& passed, const test::TemporaryFile* output) { __builtin_trap() /* STUB: not implemented */; }
 
-  res.emplace_back("-p");
-  res.push_back(folly::to<std::string>(get_cached_pid()));
-  if (output) {
-    res.emplace_back("--output");
-    res.push_back(output->path().string());
-  }
-  return res;
-}
-
-Subprocess::Options subprocessOptions() {
-  Subprocess::Options res;
-  res.terminateChildOnDestruction(kTerminateTimeout);
-  return res;
-}
+Subprocess::Options subprocessOptions() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
@@ -67,40 +52,17 @@ class PerfScoped::PerfScopedImpl {
       : proc_(
             prependCommonArgs(args, output != nullptr ? &outputFile_ : nullptr),
             subprocessOptions()),
-        output_(output) {}
+        output_(output) { __builtin_trap() /* STUB: not implemented */; }
 
   PerfScopedImpl(const PerfScopedImpl&) = delete;
   PerfScopedImpl(PerfScopedImpl&&) = delete;
   PerfScopedImpl& operator=(const PerfScopedImpl&) = delete;
   PerfScopedImpl& operator=(PerfScopedImpl&&) = delete;
 
-  ~PerfScopedImpl() noexcept {
-    waitUntilAttached();
-
-    proc_.sendSignal(SIGINT);
-    proc_.wait();
-
-    if (output_) {
-      readFile(outputFile_.fd(), *output_);
-    }
-  }
+  ~PerfScopedImpl() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  void waitUntilAttached() {
-    const boost::regex regex{R"(anon_inode:\[perf_event(:\w+)?\])"};
-    const auto slashproc = std::filesystem::path("/proc");
-    const auto fddir = slashproc / folly::to<std::string>(proc_.pid()) / "fd";
-    while (true) {
-      for (const auto& entry : std::filesystem::directory_iterator(fddir)) {
-        std::error_code ec;
-        const auto target = std::filesystem::read_symlink(entry.path(), ec);
-        if (boost::regex_match(target.string(), regex)) {
-          return;
-        }
-      }
-      std::this_thread::yield();
-    }
-  }
+  void waitUntilAttached() { __builtin_trap() /* STUB: not implemented */; }
 
   test::TemporaryFile outputFile_;
   Subprocess proc_;
@@ -109,18 +71,14 @@ class PerfScoped::PerfScopedImpl {
 
 PerfScoped::PerfScoped(
     const std::vector<std::string>& args, std::string* output)
-    : pimpl_(std::make_unique<PerfScopedImpl>(args, output)) {}
+    : pimpl_(std::make_unique<PerfScopedImpl>(args, output)) { __builtin_trap() /* STUB: not implemented */; }
 
 #else // FOLLY_PERF_IS_SUPPORTED
 
 class PerfScoped::PerfScopedImpl {};
 
 PerfScoped::PerfScoped(
-    const std::vector<std::string>& args, std::string* output) {
-  (void)args;
-  (void)output;
-  throw std::runtime_error("Perf is not supported on Windows.");
-}
+    const std::vector<std::string>& args, std::string* output) { __builtin_trap() /* STUB: not implemented */; }
 
 #endif
 

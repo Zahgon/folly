@@ -52,11 +52,7 @@ struct extent_hooks_s {
 namespace folly {
 namespace {
 
-void printError(int err, const char* msg) {
-  int savedErrno = std::exchange(errno, err);
-  PLOG(ERROR) << msg;
-  errno = savedErrno;
-}
+void printError(int err, const char* msg) { __builtin_trap() /* STUB: not implemented */; }
 
 class Arena {
  public:
@@ -64,18 +60,15 @@ class Arena {
 
   void* reserve(size_t size, size_t alignment);
 
-  bool addressInArena(void* address) {
-    auto addr = reinterpret_cast<uintptr_t>(address);
-    return addr >= start_ && addr < end_;
-  }
+  bool addressInArena(void* address) { __builtin_trap() /* STUB: not implemented */; }
 
-  void* base() { return reinterpret_cast<void*>(start_); }
+  void* base() { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t regionSize() { return end_ - start_; }
+  size_t regionSize() { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t freeSpace() { return end_ - freePtr_; }
+  size_t freeSpace() { __builtin_trap() /* STUB: not implemented */; }
 
-  unsigned arenaIndex() { return arenaIndex_; }
+  unsigned arenaIndex() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   static void* allocHook(
@@ -97,95 +90,9 @@ class Arena {
 
 Arena arena;
 
-int Arena::init(size_t size) {
-  const static size_t kPageSize = sysconf(_SC_PAGESIZE);
-  DCHECK(start_ == 0);
-  DCHECK(usingJEMalloc());
+int Arena::init(size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t len = sizeof(arenaIndex_);
-  if (auto ret = mallctl("arenas.create", &arenaIndex_, &len, nullptr, 0)) {
-    printError(ret, "Unable to create jemalloc arena");
-    return 0;
-  }
-
-  // Set grow retained limit to stop jemalloc from
-  // forever increasing the requested size after failed allocations.
-  size_t growRetainedLimit = kPageSize;
-  auto rtlKey =
-      folly::to<std::string>("arena.", arenaIndex_, ".retain_grow_limit");
-  if (auto ret = mallctl(
-          rtlKey.c_str(),
-          nullptr,
-          nullptr,
-          &growRetainedLimit,
-          sizeof(growRetainedLimit))) {
-    printError(ret, "Unable to set growth limit");
-    return 0;
-  }
-
-  auto hooksKey =
-      folly::to<std::string>("arena.", arenaIndex_, ".extent_hooks");
-  extent_hooks_t* hooks;
-  len = sizeof(hooks);
-  if (auto ret = mallctl(hooksKey.c_str(), &hooks, &len, nullptr, 0)) {
-    printError(ret, "Unable to get extent hooks");
-    return 0;
-  }
-  originalAlloc_ = hooks->alloc;
-
-  extentHooks_ = *hooks;
-  extentHooks_.alloc = &allocHook;
-  extent_hooks_t* newHooks = &extentHooks_;
-  if (auto ret = mallctl(
-          hooksKey.c_str(), nullptr, nullptr, &newHooks, sizeof(newHooks))) {
-    printError(ret, "Unable to set extent hooks");
-    return 0;
-  }
-
-  ssize_t decayMs = -1;
-  auto dirtyDecayKey =
-      folly::to<std::string>("arena.", arenaIndex_, ".dirty_decay_ms");
-  if (auto ret = mallctl(
-          dirtyDecayKey.c_str(), nullptr, nullptr, &decayMs, sizeof(decayMs))) {
-    printError(ret, "Unable to set dirty decay");
-    return 0;
-  }
-
-  auto muzzyDecayKey =
-      folly::to<std::string>("arena.", arenaIndex_, ".muzzy_decay_ms");
-  if (auto ret = mallctl(
-          muzzyDecayKey.c_str(), nullptr, nullptr, &decayMs, sizeof(decayMs))) {
-    printError(ret, "Unable to set muzzy decay");
-    return 0;
-  }
-
-  void* ptr = mmap(
-      nullptr,
-      size,
-      PROT_READ | PROT_WRITE,
-      MAP_PRIVATE | MAP_ANONYMOUS | MAP_POPULATE,
-      -1,
-      0);
-  if (ptr == MAP_FAILED) {
-    printError(errno, "mmap failed for IoUringArena");
-    return 0;
-  }
-
-  start_ = freePtr_ = reinterpret_cast<uintptr_t>(ptr);
-  end_ = start_ + size;
-
-  return MALLOCX_ARENA(arenaIndex_) | MALLOCX_TCACHE_NONE;
-}
-
-void* Arena::reserve(size_t size, size_t alignment) {
-  uintptr_t res = folly::align_ceil(freePtr_, alignment);
-  uintptr_t newFreePtr = res + size;
-  if (newFreePtr > end_) {
-    return nullptr;
-  }
-  freePtr_ = newFreePtr;
-  return reinterpret_cast<void*>(res);
-}
+void* Arena::reserve(size_t size, size_t alignment) { __builtin_trap() /* STUB: not implemented */; }
 
 void* Arena::allocHook(
     extent_hooks_t* extent,
@@ -194,82 +101,34 @@ void* Arena::allocHook(
     size_t alignment,
     bool* zero,
     bool* commit,
-    unsigned arena_ind) {
-  void* res = nullptr;
-  if (new_addr == nullptr) {
-    res = arena.reserve(size, alignment);
-  }
-  if (res == nullptr) {
-    res = arena.originalAlloc_(
-        extent, new_addr, size, alignment, zero, commit, arena_ind);
-  } else {
-    if (*zero) {
-      memset(res, 0, size);
-    }
-    *commit = true;
-  }
-  return res;
-}
+    unsigned arena_ind) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
 int IoUringArena::flags_{0};
 
-bool IoUringArena::init(size_t size) {
-  if (ioUringArenaSupported()) {
-    if (flags_ == 0) {
-      flags_ = arena.init(size);
-    }
-  } else {
-    LOG(WARNING) << "IoUringArena not supported";
-  }
-  return flags_ != 0;
-}
+bool IoUringArena::init(size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
-void* IoUringArena::allocate(size_t size) {
-  return ioUringArenaSupported() ? mallocx(size, flags_) : malloc(size);
-}
+void* IoUringArena::allocate(size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
-void* IoUringArena::reallocate(void* p, size_t size) {
-  return ioUringArenaSupported() ? rallocx(p, size, flags_) : realloc(p, size);
-}
+void* IoUringArena::reallocate(void* p, size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
-void IoUringArena::deallocate(void* p, size_t) {
-  ioUringArenaSupported() ? dallocx(p, flags_) : free(p);
-}
+void IoUringArena::deallocate(void* p, size_t) { __builtin_trap() /* STUB: not implemented */; }
 
-bool IoUringArena::initialized() {
-  return flags_ != 0;
-}
+bool IoUringArena::initialized() { __builtin_trap() /* STUB: not implemented */; }
 
-bool IoUringArena::addressInArena(void* address) {
-  return arena.addressInArena(address);
-}
+bool IoUringArena::addressInArena(void* address) { __builtin_trap() /* STUB: not implemented */; }
 
-void* IoUringArena::base() {
-  return arena.base();
-}
+void* IoUringArena::base() { __builtin_trap() /* STUB: not implemented */; }
 
-size_t IoUringArena::regionSize() {
-  return arena.regionSize();
-}
+size_t IoUringArena::regionSize() { __builtin_trap() /* STUB: not implemented */; }
 
-size_t IoUringArena::freeSpace() {
-  return arena.freeSpace();
-}
+size_t IoUringArena::freeSpace() { __builtin_trap() /* STUB: not implemented */; }
 
-unsigned IoUringArena::arenaIndex() {
-  return arena.arenaIndex();
-}
+unsigned IoUringArena::arenaIndex() { __builtin_trap() /* STUB: not implemented */; }
 
-int IoUringArena::flags() {
-  return flags_;
-}
+int IoUringArena::flags() { __builtin_trap() /* STUB: not implemented */; }
 
-bool IoUringArena::ioUringArenaSupported() {
-  static const bool kIoUringArenaSupported{
-      FOLLY_IO_URING_ARENA_SUPPORTED && folly::usingJEMalloc()};
-  return kIoUringArenaSupported;
-}
+bool IoUringArena::ioUringArenaSupported() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

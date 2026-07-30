@@ -84,12 +84,7 @@ struct PicoSpinLock {
    *
    * (This doesn't use a constructor because we want to be a POD.)
    */
-  void init(IntType initialValue = 0) {
-    FOLLY_SAFE_CHECK(!(initialValue & kLockBitMask_));
-    auto ref = make_atomic_ref(lock_);
-    auto val = UIntType(initialValue);
-    ref.store(val, std::memory_order_release);
-  }
+  void init(IntType initialValue = 0) { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Returns the value of the integer we using for our lock, except
@@ -100,11 +95,7 @@ struct PicoSpinLock {
    * get the same guarantees for simultaneous accesses to an integer
    * as you normally get.)
    */
-  IntType getData() const {
-    auto ref = make_atomic_ref(lock_);
-    auto val = ref.load(std::memory_order_relaxed);
-    return val & ~kLockBitMask_;
-  }
+  IntType getData() const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Set the value of the other bits in our integer.
@@ -112,56 +103,28 @@ struct PicoSpinLock {
    * Don't use this when you aren't holding the lock, unless it can be
    * guaranteed that no other threads may be trying to use this.
    */
-  void setData(IntType w) {
-    FOLLY_SAFE_CHECK(!(w & kLockBitMask_));
-    auto ref = make_atomic_ref(lock_);
-    auto val = ref.load(std::memory_order_relaxed);
-    val = (val & kLockBitMask_) | w;
-    ref.store(val, std::memory_order_relaxed);
-  }
+  void setData(IntType w) { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Try to get the lock without blocking: returns whether or not we
    * got it.
    */
-  bool try_lock() const {
-    auto ret = try_lock_internal();
-    annotate_rwlock_try_acquired(
-        this, annotate_rwlock_level::wrlock, ret, __FILE__, __LINE__);
-    return ret;
-  }
+  bool try_lock() const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Block until we can acquire the lock.  Uses Sleeper to wait.
    */
-  void lock() const {
-    detail::Sleeper sleeper;
-    while (!try_lock_internal()) {
-      sleeper.wait();
-    }
-    annotate_rwlock_acquired(
-        this, annotate_rwlock_level::wrlock, __FILE__, __LINE__);
-  }
+  void lock() const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Release the lock, without changing the value of the rest of the
    * integer.
    */
-  void unlock() const {
-    auto ref = make_atomic_ref(lock_);
-    annotate_rwlock_released(
-        this, annotate_rwlock_level::wrlock, __FILE__, __LINE__);
-    auto previous = atomic_fetch_reset(ref, Bit, std::memory_order_release);
-    FOLLY_SAFE_DCHECK(previous);
-  }
+  void unlock() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   // called by lock/try_lock - this is not TSAN aware
-  bool try_lock_internal() const {
-    auto ref = make_atomic_ref(lock_);
-    auto previous = atomic_fetch_set(ref, Bit, std::memory_order_acquire);
-    return !previous;
-  }
+  bool try_lock_internal() const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace folly

@@ -54,39 +54,7 @@ constexpr std::array<uint64_t, 8> kBlake2bIV = {{
 void initStateFromParams(
     crypto_generichash_blake2b_state* _state,
     const detail::Blake2xbParam& param,
-    ByteRange key) {
-#ifdef __LIBSODIUM_BLAKE2B_OPAQUE__
-  auto state = reinterpret_cast<_blake2b_state*>(_state);
-#else
-  crypto_generichash_blake2b_state* state = _state;
-#endif
-  auto p = reinterpret_cast<const uint64_t*>(&param);
-  for (int i = 0; i < 8; ++i) {
-    state->h[i] = kBlake2bIV.data()[i] ^ Endian::little(p[i]);
-  }
-  std::memset(
-      reinterpret_cast<uint8_t*>(state) + sizeof(state->h),
-      0,
-      sizeof(*state) - sizeof(state->h));
-  if (!key.empty()) {
-    if (key.size() < crypto_generichash_blake2b_KEYBYTES_MIN ||
-        key.size() > crypto_generichash_blake2b_KEYBYTES_MAX) {
-      throw std::runtime_error("invalid key size");
-    }
-    std::array<uint8_t, 128> block;
-    memcpy(block.data(), key.data(), key.size());
-    memset(block.data() + key.size(), 0, block.size() - key.size());
-    crypto_generichash_blake2b_update(
-#ifdef __LIBSODIUM_BLAKE2B_OPAQUE__
-        reinterpret_cast<decltype(_state)>(state),
-#else
-        state,
-#endif
-        block.data(),
-        block.size());
-    sodium_memzero(block.data(), block.size()); // erase key from stack
-  }
-}
+    ByteRange key) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace
 
 Blake2xb::Blake2xb()
@@ -94,12 +62,7 @@ Blake2xb::Blake2xb()
       state_{},
       outputLengthKnown_{false},
       initialized_{false},
-      finished_{false} {
-  static const int sodiumInitResult = sodium_init();
-  if (sodiumInitResult == -1) {
-    throw std::runtime_error("sodium_init() failed");
-  }
-}
+      finished_{false} { __builtin_trap() /* STUB: not implemented */; }
 
 Blake2xb::~Blake2xb() = default;
 
@@ -107,101 +70,11 @@ void Blake2xb::init(
     size_t outputLength,
     ByteRange key /* = {} */,
     ByteRange salt /* = {} */,
-    ByteRange personalization /* = {}*/) {
-  if (outputLength == kUnknownOutputLength) {
-    outputLengthKnown_ = false;
-    outputLength = kUnknownOutputLengthMagic;
-  } else if (outputLength > kMaxOutputLength) {
-    throw std::runtime_error("Output length too large");
-  } else {
-    outputLengthKnown_ = true;
-  }
-  std::memset(&param_, 0, sizeof(param_));
-  param_.digestLength = crypto_generichash_blake2b_BYTES_MAX;
-  param_.keyLength = static_cast<uint8_t>(key.size());
-  param_.fanout = 1;
-  param_.depth = 1;
-  param_.xofLength = Endian::little(static_cast<uint32_t>(outputLength));
-  if (!salt.empty()) {
-    if (salt.size() != crypto_generichash_blake2b_SALTBYTES) {
-      throw std::runtime_error("Invalid salt length, must be 16 bytes");
-    }
-    std::memcpy(param_.salt, salt.data(), sizeof(param_.salt));
-  }
-  if (!personalization.empty()) {
-    if (personalization.size() != crypto_generichash_blake2b_PERSONALBYTES) {
-      throw std::runtime_error(
-          "Invalid personalization length, must be 16 bytes");
-    }
-    std::memcpy(
-        param_.personal, personalization.data(), sizeof(param_.personal));
-  }
-  initStateFromParams(&state_, param_, key);
-  initialized_ = true;
-  finished_ = false;
-}
+    ByteRange personalization /* = {}*/) { __builtin_trap() /* STUB: not implemented */; }
 
-void Blake2xb::update(ByteRange data) {
-  if (!initialized_) {
-    throw std::runtime_error("Must call init() before calling update()");
-  } else if (finished_) {
-    throw std::runtime_error("Can't call update() after finish()");
-  }
-  int res =
-      crypto_generichash_blake2b_update(&state_, data.data(), data.size());
-  if (res != 0) {
-    throw std::runtime_error("crypto_generichash_blake2b_update() failed");
-  }
-}
+void Blake2xb::update(ByteRange data) { __builtin_trap() /* STUB: not implemented */; }
 
-void Blake2xb::finish(MutableByteRange out) {
-  if (!initialized_) {
-    throw std::runtime_error("Must call init() before calling finish()");
-  } else if (finished_) {
-    throw std::runtime_error("finish() already called");
-  }
-
-  if (outputLengthKnown_) {
-    auto outLength = static_cast<uint32_t>(out.size());
-    if (outLength != Endian::little(param_.xofLength)) {
-      throw std::runtime_error("out.size() must equal output length");
-    }
-  }
-
-  std::array<uint8_t, crypto_generichash_blake2b_BYTES_MAX> h0;
-  int res = crypto_generichash_blake2b_final(&state_, h0.data(), h0.size());
-  if (res != 0) {
-    throw std::runtime_error("crypto_generichash_blake2b_final() failed");
-  }
-
-  param_.keyLength = 0;
-  param_.fanout = 0;
-  param_.depth = 0;
-  param_.leafLength = Endian::little(
-      static_cast<uint32_t>(crypto_generichash_blake2b_BYTES_MAX));
-  param_.innerLength = crypto_generichash_blake2b_BYTES_MAX;
-  size_t pos = 0;
-  size_t remaining = out.size();
-  while (remaining > 0) {
-    param_.nodeOffset = Endian::little(
-        static_cast<uint32_t>(pos / crypto_generichash_blake2b_BYTES_MAX));
-    size_t len = std::min(
-        static_cast<size_t>(crypto_generichash_blake2b_BYTES_MAX), remaining);
-    param_.digestLength = static_cast<uint8_t>(len);
-    initStateFromParams(&state_, param_, {} /* key */);
-    res = crypto_generichash_blake2b_update(&state_, h0.data(), h0.size());
-    if (res != 0) {
-      throw std::runtime_error("crypto_generichash_blake2b_update() failed");
-    }
-    res = crypto_generichash_blake2b_final(&state_, out.data() + pos, len);
-    if (res != 0) {
-      throw std::runtime_error("crypto_generichash_blake2b_final() failed");
-    }
-    pos += len;
-    remaining -= len;
-  }
-  finished_ = true;
-}
+void Blake2xb::finish(MutableByteRange out) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace crypto
 } // namespace folly

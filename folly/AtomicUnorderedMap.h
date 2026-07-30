@@ -152,41 +152,23 @@ struct AtomicUnorderedInsertMap {
 
   struct ConstIterator {
     ConstIterator(const AtomicUnorderedInsertMap& owner, IndexType slot)
-        : owner_(owner), slot_(slot) {}
+        : owner_(owner), slot_(slot) { __builtin_trap() /* STUB: not implemented */; }
 
     ConstIterator(const ConstIterator&) = default;
     ConstIterator& operator=(const ConstIterator&) = default;
 
-    const value_type& operator*() const {
-      return *owner_.slots_[slot_].keyValue();
-    }
+    const value_type& operator*() const { __builtin_trap() /* STUB: not implemented */; }
 
-    const value_type* operator->() const {
-      return owner_.slots_[slot_].keyValue();
-    }
+    const value_type* operator->() const { __builtin_trap() /* STUB: not implemented */; }
 
     // pre-increment
-    const ConstIterator& operator++() {
-      while (slot_ > 0) {
-        --slot_;
-        if (owner_.slots_[slot_].state() == LINKED) {
-          break;
-        }
-      }
-      return *this;
-    }
+    const ConstIterator& operator++() { __builtin_trap() /* STUB: not implemented */; }
 
     // post-increment
-    ConstIterator operator++(int /* dummy */) {
-      auto prev = *this;
-      ++*this;
-      return prev;
-    }
+    ConstIterator operator++(int /* dummy */) { __builtin_trap() /* STUB: not implemented */; }
 
-    bool operator==(const ConstIterator& rhs) const {
-      return slot_ == rhs.slot_;
-    }
-    bool operator!=(const ConstIterator& rhs) const { return !(*this == rhs); }
+    bool operator==(const ConstIterator& rhs) const { __builtin_trap() /* STUB: not implemented */; }
+    bool operator!=(const ConstIterator& rhs) const { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     const AtomicUnorderedInsertMap& owner_;
@@ -206,37 +188,9 @@ struct AtomicUnorderedInsertMap {
       size_t maxSize,
       float maxLoadFactor = 0.8f,
       const Allocator& alloc = Allocator())
-      : allocator_(alloc) {
-    size_t capacity = size_t(maxSize / std::min(1.0f, maxLoadFactor) + 128);
-    size_t avail = size_t{1} << (8 * sizeof(IndexType) - 2);
-    if (capacity > avail && maxSize < avail) {
-      // we'll do our best
-      capacity = avail;
-    }
-    if (capacity < maxSize || capacity > avail) {
-      throw std::invalid_argument(
-          "AtomicUnorderedInsertMap capacity must fit in IndexType with 2 bits "
-          "left over");
-    }
+      : allocator_(alloc) { __builtin_trap() /* STUB: not implemented */; }
 
-    numSlots_ = capacity;
-    slotMask_ = folly::nextPowTwo(capacity * 4) - 1;
-    allocRequested_ = sizeof(Slot) * capacity;
-    slots_ = reinterpret_cast<Slot*>(allocator_.allocate(allocRequested_));
-    zeroFillSlots();
-    // mark the zero-th slot as in-use but not valid, since that happens
-    // to be our nil value
-    slots_[0].stateUpdate(EMPTY, CONSTRUCTING);
-  }
-
-  ~AtomicUnorderedInsertMap() {
-    if (!SkipKeyValueDeletion) {
-      for (size_t i = 1; i < numSlots_; ++i) {
-        slots_[i].~Slot();
-      }
-    }
-    allocator_.deallocate(reinterpret_cast<char*>(slots_), allocRequested_);
-  }
+  ~AtomicUnorderedInsertMap() { __builtin_trap() /* STUB: not implemented */; }
 
   /// Searches for the key, returning (iter,false) if it is found.
   /// If it is not found calls the functor Func with a void* argument
@@ -258,86 +212,22 @@ struct AtomicUnorderedInsertMap {
   ///    new (raw) std::string(computation(key));
   ///  })->first;
   template <typename Func>
-  std::pair<const_iterator, bool> findOrConstruct(const Key& key, Func&& func) {
-    auto const slot = keyToSlotIdx(key);
-    auto prev = slots_[slot].headAndState_.load(std::memory_order_acquire);
-
-    auto existing = find(key, slot);
-    if (existing != 0) {
-      return std::make_pair(ConstIterator(*this, existing), false);
-    }
-
-    // The copying of key and the calling of func and find can throw exceptions.
-    // Nothing else in this function can throw an exception. In the event of an
-    // exception, deallocate as if the KV was beaten in a concurrent addition.
-    const auto idx = allocateNear(slot);
-    auto guardSlot = folly::makeGuard([&] {
-      slots_[idx].stateUpdate(CONSTRUCTING, EMPTY);
-    });
-    value_type* addr = slots_[idx].keyValue();
-    new (static_cast<void*>(std::addressof(addr->first))) Key(key);
-    auto guardKey = folly::makeGuard([&] { addr->first.~Key(); });
-    new (static_cast<void*>(std::addressof(addr->second))) Value(func());
-    auto guardMapped = folly::makeGuard([&] { addr->second.~Value(); });
-
-    while (true) {
-      slots_[idx].next_ = prev >> 2;
-
-      // we can merge the head update and the CONSTRUCTING -> LINKED update
-      // into a single CAS if slot == idx (which should happen often)
-      auto after = idx << 2;
-      if (slot == idx) {
-        after += LINKED;
-      } else {
-        after += (prev & 3);
-      }
-
-      if (slots_[slot].headAndState_.compare_exchange_strong(prev, after)) {
-        // success
-        if (idx != slot) {
-          slots_[idx].stateUpdate(CONSTRUCTING, LINKED);
-        }
-        guardMapped.dismiss();
-        guardKey.dismiss();
-        guardSlot.dismiss();
-        return std::make_pair(ConstIterator(*this, idx), true);
-      }
-      // compare_exchange_strong updates its first arg on failure, so
-      // there is no need to reread prev
-
-      existing = find(key, slot);
-      if (existing != 0) {
-        // our allocated key and value are no longer needed
-        // and so the guards expire and invoke the cleanups
-        return std::make_pair(ConstIterator(*this, existing), false);
-      }
-    }
-  }
+  std::pair<const_iterator, bool> findOrConstruct(const Key& key, Func&& func) { __builtin_trap() /* STUB: not implemented */; }
 
   /// This isn't really emplace, but it is what we need to test.
   /// Eventually we can duplicate all of the std::pair constructor
   /// forms, including a recursive tuple forwarding template
   /// http://functionalcpp.wordpress.com/2013/08/28/tuple-forwarding/).
   template <class K, class V>
-  std::pair<const_iterator, bool> emplace(const K& key, V&& value) {
-    return findOrConstruct(key, [&] { return Value(std::forward<V>(value)); });
-  }
+  std::pair<const_iterator, bool> emplace(const K& key, V&& value) { __builtin_trap() /* STUB: not implemented */; }
 
-  const_iterator find(const Key& key) const {
-    return ConstIterator(*this, find(key, keyToSlotIdx(key)));
-  }
+  const_iterator find(const Key& key) const { __builtin_trap() /* STUB: not implemented */; }
 
-  const_iterator cbegin() const {
-    IndexType slot = numSlots_ - 1;
-    while (slot > 0 && slots_[slot].state() != LINKED) {
-      --slot;
-    }
-    return ConstIterator(*this, slot);
-  }
-  const_iterator begin() const { return cbegin(); }
+  const_iterator cbegin() const { __builtin_trap() /* STUB: not implemented */; }
+  const_iterator begin() const { __builtin_trap() /* STUB: not implemented */; }
 
-  const_iterator cend() const { return ConstIterator(*this, 0); }
-  const_iterator end() const { return cend(); }
+  const_iterator cend() const { __builtin_trap() /* STUB: not implemented */; }
+  const_iterator end() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   enum : IndexType {
@@ -370,33 +260,15 @@ struct AtomicUnorderedInsertMap {
     /// Key and Value
     aligned_storage_for_t<value_type> raw_;
 
-    ~Slot() {
-      auto s = state();
-      assert(s == EMPTY || s == LINKED);
-      if (s == LINKED) {
-        keyValue()->second.~Value();
-        keyValue()->first.~Key();
-      }
-    }
+    ~Slot() { __builtin_trap() /* STUB: not implemented */; }
 
-    BucketState state() const {
-      return BucketState(headAndState_.load(std::memory_order_acquire) & 3);
-    }
+    BucketState state() const { __builtin_trap() /* STUB: not implemented */; }
 
-    void stateUpdate(BucketState before, BucketState after) {
-      assert(state() == before);
-      headAndState_ += (after - before);
-    }
+    void stateUpdate(BucketState before, BucketState after) { __builtin_trap() /* STUB: not implemented */; }
 
-    value_type* keyValue() {
-      assert(state() != EMPTY);
-      return static_cast<value_type*>(static_cast<void*>(&raw_));
-    }
+    value_type* keyValue() { __builtin_trap() /* STUB: not implemented */; }
 
-    const value_type* keyValue() const {
-      assert(state() != EMPTY);
-      return static_cast<const value_type*>(static_cast<const void*>(&raw_));
-    }
+    const value_type* keyValue() const { __builtin_trap() /* STUB: not implemented */; }
   };
 
   // We manually manage the slot memory so we can bypass initialization
@@ -412,65 +284,20 @@ struct AtomicUnorderedInsertMap {
   Allocator allocator_;
   Slot* slots_;
 
-  IndexType keyToSlotIdx(const Key& key) const {
-    size_t h = hasher()(key);
-    h &= slotMask_;
-    while (h >= numSlots_) {
-      h -= numSlots_;
-    }
-    return h;
-  }
+  IndexType keyToSlotIdx(const Key& key) const { __builtin_trap() /* STUB: not implemented */; }
 
-  IndexType find(const Key& key, IndexType slot) const {
-    KeyEqual ke = {};
-    auto hs = slots_[slot].headAndState_.load(std::memory_order_acquire);
-    for (slot = hs >> 2; slot != 0; slot = slots_[slot].next_) {
-      if (ke(key, slots_[slot].keyValue()->first)) {
-        return slot;
-      }
-    }
-    return 0;
-  }
+  IndexType find(const Key& key, IndexType slot) const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Allocates a slot and returns its index.  Tries to put it near
   /// slots_[start].
-  IndexType allocateNear(IndexType start) {
-    for (IndexType tries = 0; tries < kMaxAllocationTries; ++tries) {
-      auto slot = allocationAttempt(start, tries);
-      auto prev = slots_[slot].headAndState_.load(std::memory_order_acquire);
-      if ((prev & 3) == EMPTY &&
-          slots_[slot].headAndState_.compare_exchange_strong(
-              prev, prev + CONSTRUCTING - EMPTY)) {
-        return slot;
-      }
-    }
-    throw std::bad_alloc();
-  }
+  IndexType allocateNear(IndexType start) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the slot we should attempt to allocate after tries failed
   /// tries, starting from the specified slot.  This is pulled out so we
   /// can specialize it differently during deterministic testing
-  IndexType allocationAttempt(IndexType start, IndexType tries) const {
-    if (FOLLY_LIKELY(tries < 8 && start + tries < numSlots_)) {
-      return IndexType(start + tries);
-    } else {
-      IndexType rv;
-      if (sizeof(IndexType) <= 4) {
-        rv = IndexType(folly::Random::rand32(numSlots_));
-      } else {
-        rv = IndexType(folly::Random::rand64(numSlots_));
-      }
-      assert(rv < numSlots_);
-      return rv;
-    }
-  }
+  IndexType allocationAttempt(IndexType start, IndexType tries) const { __builtin_trap() /* STUB: not implemented */; }
 
-  void zeroFillSlots() {
-    using folly::detail::GivesZeroFilledMemory;
-    if (!GivesZeroFilledMemory<Allocator>::value) {
-      memset(static_cast<void*>(slots_), 0, allocRequested_);
-    }
-  }
+  void zeroFillSlots() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /// AtomicUnorderedInsertMap64 is just a type alias that makes it easier
@@ -505,7 +332,7 @@ template <typename T, template <typename> class Atom = std::atomic>
 struct MutableAtom {
   mutable Atom<T> data;
 
-  explicit MutableAtom(const T& init) : data(init) {}
+  explicit MutableAtom(const T& init) : data(init) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /// MutableData is a tiny wrapper that gives you the option of using an
@@ -514,7 +341,7 @@ struct MutableAtom {
 template <typename T>
 struct MutableData {
   mutable T data;
-  explicit MutableData(const T& init) : data(init) {}
+  explicit MutableData(const T& init) : data(init) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace folly

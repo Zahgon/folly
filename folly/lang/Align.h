@@ -83,14 +83,7 @@ namespace detail {
 // wrong result for `alignof` a `union` with a field of each scalar type.
 template <typename... Ts>
 struct max_align_t_ {
-  static constexpr std::size_t value() {
-    std::size_t const values[] = {0u, alignof(Ts)...};
-    std::size_t r = 0u;
-    for (auto const v : values) {
-      r = r < v ? v : r;
-    }
-    return r;
-  }
+  static constexpr std::size_t value() { return {}; }
 };
 using max_align_v_ = max_align_t_<
     long double,
@@ -214,12 +207,8 @@ struct alignas(cacheline_align_v) cacheline_align_t {};
 /// context-specific restrictions that are not checked here.
 struct valid_align_value_fn {
   static_assert(sizeof(std::size_t) <= sizeof(std::uintptr_t));
-  constexpr bool operator()(std::size_t align) const noexcept {
-    return align && !(align & (align - 1));
-  }
-  constexpr bool operator()(std::align_val_t align) const noexcept {
-    return operator()(static_cast<std::size_t>(align));
-  }
+  constexpr bool operator()(std::size_t align) const noexcept { return {}; }
+  constexpr bool operator()(std::align_val_t align) const noexcept { return {}; }
 };
 inline constexpr valid_align_value_fn valid_align_value;
 
@@ -229,17 +218,10 @@ inline constexpr valid_align_value_fn valid_align_value;
 /// Returns pointer rounded down to the given alignment.
 struct align_floor_fn {
   constexpr std::uintptr_t operator()(
-      std::uintptr_t x, std::size_t alignment) const {
-    assert(valid_align_value(alignment));
-    return x & ~(alignment - 1);
-  }
+      std::uintptr_t x, std::size_t alignment) const { return {}; }
 
   template <typename T>
-  T* operator()(T* x, std::size_t alignment) const {
-    auto asUint = reinterpret_cast<std::uintptr_t>(x);
-    asUint = (*this)(asUint, alignment);
-    return reinterpret_cast<T*>(asUint);
-  }
+  T* operator()(T* x, std::size_t alignment) const { __builtin_trap() /* STUB: not implemented */; }
 };
 inline constexpr align_floor_fn align_floor;
 
@@ -249,18 +231,10 @@ inline constexpr align_floor_fn align_floor;
 /// Returns pointer rounded up to the given alignment.
 struct align_ceil_fn {
   constexpr std::uintptr_t operator()(
-      std::uintptr_t x, std::size_t alignment) const {
-    assert(valid_align_value(alignment));
-    auto alignmentAsInt = static_cast<std::intptr_t>(alignment);
-    return (x + alignmentAsInt - 1) & (-alignmentAsInt);
-  }
+      std::uintptr_t x, std::size_t alignment) const { return {}; }
 
   template <typename T>
-  T* operator()(T* x, std::size_t alignment) const {
-    auto asUint = reinterpret_cast<std::uintptr_t>(x);
-    asUint = (*this)(asUint, alignment);
-    return reinterpret_cast<T*>(asUint);
-  }
+  T* operator()(T* x, std::size_t alignment) const { __builtin_trap() /* STUB: not implemented */; }
 };
 inline constexpr align_ceil_fn align_ceil;
 

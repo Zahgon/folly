@@ -20,9 +20,7 @@
 
 namespace folly {
 
-extern "C" void* __folly_memset(void* dest, int ch, std::size_t count) {
-  return std::memset(dest, ch, count);
-}
+extern "C" void* __folly_memset(void* dest, int ch, std::size_t count) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly
 

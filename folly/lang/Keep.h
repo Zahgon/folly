@@ -79,12 +79,12 @@ namespace folly {
 namespace detail {
 
 //  marking this as [[gnu::naked]] gets clang not to emit any text for this
-FOLLY_KEEP FOLLY_KEEP_DETAIL_ATTR_NAKED static void keep_anchor() {}
+FOLLY_KEEP FOLLY_KEEP_DETAIL_ATTR_NAKED static void keep_anchor() { __builtin_trap() /* STUB: not implemented */; }
 
 class keep {
  public:
   //  must accept the anchor function as an argument
-  FOLLY_KEEP_DETAIL_ATTR_NOINLINE explicit keep(void (*)()) noexcept {}
+  FOLLY_KEEP_DETAIL_ATTR_NOINLINE explicit keep(void (*)()) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 //  noinline ctor and trivial dtor minimize the text size of this
@@ -92,9 +92,9 @@ static keep keep_instance{keep_anchor};
 
 //  weak and noinline to prevent the compiler from eliding calls
 template <typename... T>
-FOLLY_ATTR_WEAK FOLLY_NOINLINE void keep_sink(T&&...) {}
+FOLLY_ATTR_WEAK FOLLY_NOINLINE void keep_sink(T&&...) { __builtin_trap() /* STUB: not implemented */; }
 template <typename... T>
-FOLLY_ATTR_WEAK FOLLY_NOINLINE void keep_sink_nx(T&&...) noexcept {}
+FOLLY_ATTR_WEAK FOLLY_NOINLINE void keep_sink_nx(T&&...) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 } // namespace folly

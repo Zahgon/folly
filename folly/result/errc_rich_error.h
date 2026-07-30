@@ -29,7 +29,7 @@ namespace detail {
 // specializing `fmt::formatter<std::errc>`, which `fmt` may eventually provide.
 struct errc_format_as {
   std::errc code;
-  explicit errc_format_as(std::errc c) : code(c) {}
+  explicit errc_format_as(std::errc c) : code(c) { __builtin_trap() /* STUB: not implemented */; }
 };
 } // namespace detail
 
@@ -59,7 +59,7 @@ using errc_rich_error = coded_rich_error<std::errc>;
 
 template <>
 struct fmt::formatter<folly::detail::errc_format_as> {
-  constexpr auto parse(format_parse_context& ctx) { return ctx.begin(); }
+  constexpr auto parse(format_parse_context& ctx) { return {}; }
   fmt::appender format(
       folly::detail::errc_format_as ec, format_context& ctx) const;
 };

@@ -26,12 +26,7 @@ namespace folly {
 
 namespace detail {
 
-[[noreturn]] void handleMallctlError(const char* fn, const char* cmd, int err) {
-  assert(err != 0);
-  cmd = cmd ? cmd : "<none>";
-  throw_exception<std::runtime_error>(
-      sformat("mallctl[{}] {}: {} ({})", fn, cmd, errnoStr(err), err));
-}
+[[noreturn]] void handleMallctlError(const char* fn, const char* cmd, int err) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 

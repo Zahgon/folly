@@ -94,14 +94,7 @@ FOLLY_ALWAYS_INLINE void x86_cpuid(
 
 FOLLY_ALWAYS_INLINE unsigned int x86_cpuid_max( //
     unsigned int leaf,
-    unsigned int* sig) {
-  unsigned int info[4];
-  x86_cpuid(info, leaf);
-  if (sig) {
-    *sig = info[1]; // ebx
-  }
-  return info[0]; // eax
-}
+    unsigned int* sig) { __builtin_trap() /* STUB: not implemented */; }
 
 enum class x86_cpuid_vendor { unknown, intel, amd };
 
@@ -115,21 +108,7 @@ inline constexpr x86_cpuid_vendor_name x86_cpuid_vendor_names[3] = {
     {"AuthenticAMD"},
 };
 
-FOLLY_ALWAYS_INLINE x86_cpuid_vendor x86_cpuid_get_vendor() {
-  if constexpr (kIsArchX86 || kIsArchAmd64) {
-    unsigned int info[4];
-    x86_cpuid(info, 0);
-    constexpr auto num_names =
-        sizeof(x86_cpuid_vendor_names) / sizeof(x86_cpuid_vendor_name);
-    for (unsigned int i = 1; i < num_names; ++i) {
-      auto& name = x86_cpuid_vendor_names[i].words;
-      if (info[1] == name[0] && info[2] == name[2] && info[3] == name[1]) {
-        return static_cast<x86_cpuid_vendor>(i);
-      }
-    }
-  }
-  return x86_cpuid_vendor::unknown;
-}
+FOLLY_ALWAYS_INLINE x86_cpuid_vendor x86_cpuid_get_vendor() { __builtin_trap() /* STUB: not implemented */; }
 
 struct x86_cpuid_cache_info {
   static inline constexpr unsigned int id_count_max = 32;
@@ -138,57 +117,25 @@ struct x86_cpuid_cache_info {
   unsigned int ebx = 0;
   unsigned int ecx = 0;
 
-  size_t cache_type() const noexcept { return eax & 0x1F; }
-  bool cache_type_data() const noexcept { return cache_type() & 1; }
-  bool cache_type_inst() const noexcept { return cache_type() & 2; }
-  bool cache_type_null() const noexcept { return !cache_type(); }
+  size_t cache_type() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  bool cache_type_data() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  bool cache_type_inst() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  bool cache_type_null() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t level() const noexcept { return (eax >> 5) & 0x7; }
-  size_t line_size() const noexcept { return (ebx & 0xFFF) + 1; }
-  size_t partitions() const noexcept { return ((ebx >> 12) & 0x3FF) + 1; }
-  size_t ways() const noexcept { return ((ebx >> 22) & 0x3FF) + 1; }
-  size_t sets() const noexcept { return ecx + 1; }
-  size_t cache_size() const noexcept {
-    return !cache_type_null() * ways() * partitions() * line_size() * sets();
-  }
+  size_t level() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  size_t line_size() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  size_t partitions() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  size_t ways() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  size_t sets() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  size_t cache_size() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 FOLLY_ALWAYS_INLINE x86_cpuid_cache_info
-x86_cpuid_get_cache_info(x86_cpuid_vendor vend, unsigned int id) {
-  unsigned int info[4];
-  switch (vend) {
-    case x86_cpuid_vendor::unknown:
-      return x86_cpuid_cache_info{};
-    case x86_cpuid_vendor::intel:
-      x86_cpuid(info, /* leaf = */ 4, /* tag = */ id + 1);
-      return x86_cpuid_cache_info{info[0], info[1], info[2]};
-    case x86_cpuid_vendor::amd:
-      x86_cpuid(info, /* leaf = */ 0x8000001D, /* tag = */ id + 1);
-      return x86_cpuid_cache_info{info[0], info[1], info[2]};
-    default:
-      assert(0 && "unsupported x86 vendor");
-      return x86_cpuid_cache_info{};
-  }
-}
+x86_cpuid_get_cache_info(x86_cpuid_vendor vend, unsigned int id) { __builtin_trap() /* STUB: not implemented */; }
 
 FOLLY_ALWAYS_INLINE x86_cpuid_cache_info
-x86_cpuid_get_llc_cache_info(x86_cpuid_vendor vend) {
-  x86_cpuid_cache_info cache_info{};
-  for (unsigned int i = 0; i < x86_cpuid_cache_info::id_count_max; ++i) {
-    auto const info = x86_cpuid_get_cache_info(vend, i);
-    if (info.cache_type_null()) {
-      break;
-    }
-    if (info.cache_type_data()) {
-      cache_info = info;
-    }
-  }
-  return cache_info;
-}
+x86_cpuid_get_llc_cache_info(x86_cpuid_vendor vend) { __builtin_trap() /* STUB: not implemented */; }
 
-FOLLY_ALWAYS_INLINE x86_cpuid_cache_info x86_cpuid_get_llc_cache_info() {
-  auto const vend = x86_cpuid_get_vendor();
-  return x86_cpuid_get_llc_cache_info(vend);
-}
+FOLLY_ALWAYS_INLINE x86_cpuid_cache_info x86_cpuid_get_llc_cache_info() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

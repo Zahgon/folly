@@ -34,172 +34,49 @@
 
 namespace folly {
 
-File::File(int fd, bool ownsFd) noexcept : fd_(fd), ownsFd_(ownsFd) {
-  CHECK_GE(fd, -1) << "fd must be -1 or non-negative";
-  CHECK(fd != -1 || !ownsFd) << "cannot own -1";
-}
+File::File(int fd, bool ownsFd) noexcept : fd_(fd), ownsFd_(ownsFd) { __builtin_trap() /* STUB: not implemented */; }
 
 File::File(const char* name, int flags, mode_t mode)
-    : fd_(fileops::open(name, flags, mode)), ownsFd_(false) {
-  if (fd_ == -1) {
-    throwSystemError(
-        fmt::format(
-            FOLLY_FMT_COMPILE("open(\"{}\", {:#o}, 0{:#o}) failed"),
-            name,
-            flags,
-            mode));
-  }
-  ownsFd_ = true;
-}
+    : fd_(fileops::open(name, flags, mode)), ownsFd_(false) { __builtin_trap() /* STUB: not implemented */; }
 
 File::File(const std::string& name, int flags, mode_t mode)
-    : File(name.c_str(), flags, mode) {}
+    : File(name.c_str(), flags, mode) { __builtin_trap() /* STUB: not implemented */; }
 
 File::File(StringPiece name, int flags, mode_t mode)
-    : File(name.str(), flags, mode) {}
+    : File(name.str(), flags, mode) { __builtin_trap() /* STUB: not implemented */; }
 
-File::File(File&& other) noexcept : fd_(other.fd_), ownsFd_(other.ownsFd_) {
-  other.release();
-}
+File::File(File&& other) noexcept : fd_(other.fd_), ownsFd_(other.ownsFd_) { __builtin_trap() /* STUB: not implemented */; }
 
-File& File::operator=(File&& other) {
-  closeNoThrow();
-  swap(other);
-  return *this;
-}
+File& File::operator=(File&& other) { __builtin_trap() /* STUB: not implemented */; }
 
-File::~File() {
-  auto fd = fd_;
-  if (!closeNoThrow()) { // ignore most errors
-    DCHECK_NE(errno, EBADF)
-        << "closing fd " << fd << ", it may already "
-        << "have been closed. Another time, this might close the wrong FD.";
-  }
-}
+File::~File() { __builtin_trap() /* STUB: not implemented */; }
 
-/* static */ File File::temporary() {
-#ifdef _WIN32
-  // Windows tmpfile_s creates an auto-deleting anonymous temp file and provides
-  // better error reporting than tmpfile().
-  FILE* tmpFile = nullptr;
-  errno_t err = tmpfile_s(&tmpFile);
-  if (err != 0 || !tmpFile) {
-    throwSystemErrorExplicit(err, "tmpfile_s() failed");
-  }
-  SCOPE_EXIT {
-    fclose(tmpFile);
-  };
-  int fd = ::dup(fileno(tmpFile));
-  checkUnixError(fd, "dup() failed");
-  return File(fd, true);
-#else
-  // Use mkstemp rather than tmpfile() because Android bionic's tmpfile()
-  // hardcodes /data/local/tmp and ignores $TMPDIR, failing with EACCES inside
-  // instrumentation test APKs where the process lacks write access to that
-  // directory.  fs::temp_directory_path() reads $TMPDIR and works on all POSIX
-  // platforms.
-  auto tmpPath = fs::temp_directory_path() / "folly_tmp_XXXXXX";
-  std::string pathStr = tmpPath.string();
-  // TODO(nga): consider setting close-on-exec for the resulting FD
-  int fd = ::mkstemp(pathStr.data());
-  checkUnixError(fd, "mkstemp() failed");
-  if (::unlink(pathStr.c_str()) != 0) {
-    auto errnoCopy = errno;
-    ::close(fd);
-    throwSystemErrorExplicit(errnoCopy, "unlink() failed");
-  }
-  return File(fd, true);
-#endif
-}
+/* static */ File File::temporary() { __builtin_trap() /* STUB: not implemented */; }
 
-int File::release() noexcept {
-  int released = fd_;
-  fd_ = -1;
-  ownsFd_ = false;
-  return released;
-}
+int File::release() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void File::swap(File& other) noexcept {
-  using std::swap;
-  swap(fd_, other.fd_);
-  swap(ownsFd_, other.ownsFd_);
-}
+void File::swap(File& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void swap(File& a, File& b) noexcept {
-  a.swap(b);
-}
+void swap(File& a, File& b) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-File File::dup() const {
-  if (fd_ != -1) {
-    int fd = ::dup(fd_);
-    checkUnixError(fd, "dup() failed");
+File File::dup() const { __builtin_trap() /* STUB: not implemented */; }
 
-    return File(fd, true);
-  }
+File File::dupCloseOnExec() const { __builtin_trap() /* STUB: not implemented */; }
 
-  return File();
-}
+void File::close() { __builtin_trap() /* STUB: not implemented */; }
 
-File File::dupCloseOnExec() const {
-  if (fd_ != -1) {
-    int fd;
-#ifdef _WIN32
-    fd = ::dup(fd_);
-#else
-    fd = ::fcntl(fd_, F_DUPFD_CLOEXEC, 0);
-#endif
-    checkUnixError(fd, "dup() failed");
+bool File::closeNoThrow() { __builtin_trap() /* STUB: not implemented */; }
 
-    return File(fd, true);
-  }
+void File::lock() { __builtin_trap() /* STUB: not implemented */; }
+bool File::try_lock() { __builtin_trap() /* STUB: not implemented */; }
+void File::lock_shared() { __builtin_trap() /* STUB: not implemented */; }
+bool File::try_lock_shared() { __builtin_trap() /* STUB: not implemented */; }
 
-  return File();
-}
+void File::doLock(int op) { __builtin_trap() /* STUB: not implemented */; }
 
-void File::close() {
-  if (!closeNoThrow()) {
-    throwSystemError("close() failed");
-  }
-}
+bool File::doTryLock(int op) { __builtin_trap() /* STUB: not implemented */; }
 
-bool File::closeNoThrow() {
-  int r = ownsFd_ ? fileops::close(fd_) : 0;
-  release();
-  return r == 0;
-}
-
-void File::lock() {
-  doLock(LOCK_EX);
-}
-bool File::try_lock() {
-  return doTryLock(LOCK_EX);
-}
-void File::lock_shared() {
-  doLock(LOCK_SH);
-}
-bool File::try_lock_shared() {
-  return doTryLock(LOCK_SH);
-}
-
-void File::doLock(int op) {
-  checkUnixError(flockNoInt(fd_, op), "flock() failed (lock)");
-}
-
-bool File::doTryLock(int op) {
-  int r = flockNoInt(fd_, op | LOCK_NB);
-  // flock returns EWOULDBLOCK if already locked
-  if (r == -1 && errno == EWOULDBLOCK) {
-    return false;
-  }
-  checkUnixError(r, "flock() failed (try_lock)");
-  return true;
-}
-
-void File::unlock() {
-  checkUnixError(flockNoInt(fd_, LOCK_UN), "flock() failed (unlock)");
-}
-void File::unlock_shared() {
-  unlock();
-}
+void File::unlock() { __builtin_trap() /* STUB: not implemented */; }
+void File::unlock_shared() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

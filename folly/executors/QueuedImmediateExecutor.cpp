@@ -23,35 +23,8 @@
 
 namespace folly {
 
-QueuedImmediateExecutor& QueuedImmediateExecutor::instance() {
-  static Indestructible<QueuedImmediateExecutor> instance;
-  return *instance;
-}
+QueuedImmediateExecutor& QueuedImmediateExecutor::instance() { __builtin_trap() /* STUB: not implemented */; }
 
-void QueuedImmediateExecutor::add(Func func) {
-  auto& [running, queue] = *q_;
-  if (running) {
-    queue.push(Task{std::move(func), RequestContext::saveContext()});
-    return;
-  }
-
-  running = true;
-  auto cleanup = makeGuard([&r = running] { r = false; });
-
-  // No need to save/restore request context if this is the first call.
-  invokeCatchingExns("QueuedImmediateExecutor", std::exchange(func, {}));
-
-  if (queue.empty()) {
-    return;
-  }
-
-  RequestContextSaverScopeGuard guard;
-  while (!queue.empty()) {
-    auto& task = queue.front();
-    RequestContext::setContext(std::move(task.ctx));
-    invokeCatchingExns("QueuedImmediateExecutor", std::ref(task.func));
-    queue.pop();
-  }
-}
+void QueuedImmediateExecutor::add(Func func) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

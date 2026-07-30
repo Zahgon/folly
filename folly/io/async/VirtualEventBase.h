@@ -50,7 +50,7 @@ class VirtualEventBase
 
   ~VirtualEventBase() override;
 
-  EventBase& getEventBase() { return *evb_; }
+  EventBase& getEventBase() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Adds the given callback to a queue of things run before destruction
@@ -72,74 +72,40 @@ class VirtualEventBase
    * @see EventBase::runInEventBaseThread
    */
   template <typename F>
-  void runInEventBaseThread(F&& f) noexcept {
-    // KeepAlive token has to be released in the EventBase thread. If
-    // runInEventBaseThread() fails, we can't extract the KeepAlive token
-    // from the callback to properly release it.
-    evb_->runInEventBaseThread(
-        [keepAliveToken = getKeepAliveToken(this),
-         f = std::forward<F>(f)]() mutable { f(); });
-  }
+  void runInEventBaseThread(F&& f) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  HHWheelTimer& timer() { return evb_->timer(); }
+  HHWheelTimer& timer() { __builtin_trap() /* STUB: not implemented */; }
 
   void attachTimeoutManager(
-      AsyncTimeout* obj, TimeoutManager::InternalEnum internal) override {
-    evb_->attachTimeoutManager(obj, internal);
-  }
+      AsyncTimeout* obj, TimeoutManager::InternalEnum internal) override { __builtin_trap() /* STUB: not implemented */; }
 
-  void detachTimeoutManager(AsyncTimeout* obj) override {
-    evb_->detachTimeoutManager(obj);
-  }
+  void detachTimeoutManager(AsyncTimeout* obj) override { __builtin_trap() /* STUB: not implemented */; }
 
   bool scheduleTimeout(
-      AsyncTimeout* obj, TimeoutManager::timeout_type timeout) override {
-    return evb_->scheduleTimeout(obj, timeout);
-  }
+      AsyncTimeout* obj, TimeoutManager::timeout_type timeout) override { __builtin_trap() /* STUB: not implemented */; }
 
-  void cancelTimeout(AsyncTimeout* obj) override { evb_->cancelTimeout(obj); }
+  void cancelTimeout(AsyncTimeout* obj) override { __builtin_trap() /* STUB: not implemented */; }
 
-  void bumpHandlingTime() override { evb_->bumpHandlingTime(); }
+  void bumpHandlingTime() override { __builtin_trap() /* STUB: not implemented */; }
 
-  bool isInTimeoutManagerThread() override {
-    return evb_->isInTimeoutManagerThread();
-  }
+  bool isInTimeoutManagerThread() override { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @see runInEventBaseThread
    */
-  void add(folly::Func f) override { runInEventBaseThread(std::move(f)); }
+  void add(folly::Func f) override { __builtin_trap() /* STUB: not implemented */; }
 
-  bool inRunningEventBaseThread() const {
-    return evb_->inRunningEventBaseThread();
-  }
+  bool inRunningEventBaseThread() const { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
-  bool keepAliveAcquire() noexcept override {
-    auto oldCount = keepAliveCount_.fetch_add(1, std::memory_order_relaxed);
-    DCHECK_NE(oldCount, 0);
-    return true;
-  }
+  bool keepAliveAcquire() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  void keepAliveRelease() noexcept override {
-    auto oldCount = keepAliveCount_.fetch_sub(1, std::memory_order_acq_rel);
-    if (oldCount != 1) {
-      DCHECK_NE(oldCount, 0);
-      return;
-    }
-    if (!evb_->inRunningEventBaseThread()) {
-      evb_->runInEventBaseThreadAlwaysEnqueue([this] { destroyImpl(); });
-    } else {
-      destroyImpl();
-    }
-  }
+  void keepAliveRelease() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   friend class EventBase;
 
-  size_t keepAliveCount() {
-    return keepAliveCount_.load(std::memory_order_acquire);
-  }
+  size_t keepAliveCount() { __builtin_trap() /* STUB: not implemented */; }
 
   std::future<void> destroy();
   void destroyImpl() noexcept;

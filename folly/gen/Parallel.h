@@ -46,17 +46,13 @@ template <
     class Container,
     class Iterator = typename Container::const_iterator,
     class Chunked = detail::ChunkedRangeSource<Iterator>>
-Chunked chunked(const Container& container, int chunkSize = 256) {
-  return Chunked(chunkSize, folly::range(container.begin(), container.end()));
-}
+Chunked chunked(const Container& container, int chunkSize = 256) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class Container,
     class Iterator = typename Container::iterator,
     class Chunked = detail::ChunkedRangeSource<Iterator>>
-Chunked chunked(Container& container, int chunkSize = 256) {
-  return Chunked(chunkSize, folly::range(container.begin(), container.end()));
-}
+Chunked chunked(Container& container, int chunkSize = 256) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * parallel - A parallelization operator.
@@ -85,9 +81,7 @@ Chunked chunked(Container& container, int chunkSize = 256) {
  * summed up to produce the total count.
  */
 template <class Ops, class Parallel = detail::Parallel<Ops>>
-Parallel parallel(Ops ops, size_t threads = 0) {
-  return Parallel(std::move(ops), threads);
-}
+Parallel parallel(Ops ops, size_t threads = 0) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * sub - For sub-summarization of a sequence.
@@ -101,9 +95,7 @@ Parallel parallel(Ops ops, size_t threads = 0) {
  * This is primarily used with 'parallel', as noted above.
  */
 template <class Sink, class Sub = detail::Sub<Sink>>
-Sub sub(Sink sink) {
-  return Sub(std::move(sink));
-}
+Sub sub(Sink sink) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace gen
 } // namespace folly
 

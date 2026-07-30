@@ -25,62 +25,20 @@ namespace folly {
 
 TimedDrivableExecutor::TimedDrivableExecutor() = default;
 
-TimedDrivableExecutor::~TimedDrivableExecutor() noexcept {
-  // Drain on destruction so that if work is added here during the collapse
-  // of a future train, it will propagate.
-  drain();
-}
+TimedDrivableExecutor::~TimedDrivableExecutor() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void TimedDrivableExecutor::add(Func callback) {
-  queue_.enqueue(std::move(callback));
-}
+void TimedDrivableExecutor::add(Func callback) { __builtin_trap() /* STUB: not implemented */; }
 
-void TimedDrivableExecutor::drive() noexcept {
-  wait();
-  run();
-}
+void TimedDrivableExecutor::drive() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-bool TimedDrivableExecutor::try_drive() noexcept {
-  return try_wait() && run() > 0;
-}
+bool TimedDrivableExecutor::try_drive() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-size_t TimedDrivableExecutor::run() noexcept {
-  size_t count = 0;
-  size_t n = queue_.size();
+size_t TimedDrivableExecutor::run() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  // If we have waited already, then func_ may have a value
-  if (func_) {
-    auto f = std::move(func_);
-    f();
-    count = 1;
-  }
+size_t TimedDrivableExecutor::drain() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  while (count < n && queue_.try_dequeue(func_)) {
-    auto f = std::move(func_);
-    f();
-    ++count;
-  }
+void TimedDrivableExecutor::wait() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  return count;
-}
-
-size_t TimedDrivableExecutor::drain() noexcept {
-  size_t tasksRun = 0;
-  size_t tasksForSingleRun = 0;
-  while ((tasksForSingleRun = run()) != 0) {
-    tasksRun += tasksForSingleRun;
-  }
-  return tasksRun;
-}
-
-void TimedDrivableExecutor::wait() noexcept {
-  if (!func_) {
-    queue_.dequeue(func_);
-  }
-}
-
-bool TimedDrivableExecutor::try_wait() noexcept {
-  return func_ || queue_.try_dequeue(func_);
-}
+bool TimedDrivableExecutor::try_wait() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

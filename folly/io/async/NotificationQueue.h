@@ -72,7 +72,7 @@ class NotificationQueue {
             boost::intrusive::cache_last<true>> {
     template <typename MessageTT>
     Node(MessageTT&& msg, std::shared_ptr<RequestContext> ctx)
-        : msg_(std::forward<MessageTT>(msg)), ctx_(std::move(ctx)) {}
+        : msg_(std::forward<MessageTT>(msg)), ctx_(std::move(ctx)) { __builtin_trap() /* STUB: not implemented */; }
     MessageT msg_;
     std::shared_ptr<RequestContext> ctx_;
   };
@@ -90,7 +90,7 @@ class NotificationQueue {
     Consumer()
         : queue_(nullptr),
           destroyedFlagPtr_(nullptr),
-          maxReadAtOnce_(kDefaultMaxReadAtOnce) {}
+          maxReadAtOnce_(kDefaultMaxReadAtOnce) { __builtin_trap() /* STUB: not implemented */; }
 
     // create a consumer in-place, without the need to build new class
     template <typename TCallback>
@@ -113,20 +113,14 @@ class NotificationQueue {
      * a time.  startConsuming() should not be called if this consumer is
      * already consuming.
      */
-    void startConsuming(EventBase* eventBase, NotificationQueue* queue) {
-      init(eventBase, queue);
-      registerHandler(READ | PERSIST);
-    }
+    void startConsuming(EventBase* eventBase, NotificationQueue* queue) { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Same as above but registers this event handler as internal so that it
      * doesn't count towards the pending reader count for the IOLoop.
      */
     void startConsumingInternal(
-        EventBase* eventBase, NotificationQueue* queue) {
-      init(eventBase, queue);
-      registerInternalHandler(READ | PERSIST);
-    }
+        EventBase* eventBase, NotificationQueue* queue) { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Stop consuming messages.
@@ -152,7 +146,7 @@ class NotificationQueue {
      * messages from.  Returns nullptr if the consumer is not currently
      * consuming events from any queue.
      */
-    NotificationQueue* getCurrentQueue() const { return queue_; }
+    NotificationQueue* getCurrentQueue() const { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Set a limit on how many messages this consumer will read each iteration
@@ -164,17 +158,17 @@ class NotificationQueue {
      * A limit of 0 means no limit will be enforced.  If unset, the limit
      * defaults to kDefaultMaxReadAtOnce (defined to 10 above).
      */
-    void setMaxReadAtOnce(uint32_t maxAtOnce) { maxReadAtOnce_ = maxAtOnce; }
-    uint32_t getMaxReadAtOnce() const { return maxReadAtOnce_; }
+    void setMaxReadAtOnce(uint32_t maxAtOnce) { __builtin_trap() /* STUB: not implemented */; }
+    uint32_t getMaxReadAtOnce() const { __builtin_trap() /* STUB: not implemented */; }
 
-    EventBase* getEventBase() { return base_; }
+    EventBase* getEventBase() { __builtin_trap() /* STUB: not implemented */; }
 
     void handlerReady(uint16_t events) noexcept override;
 
    protected:
     void destroy() override;
 
-    ~Consumer() override {}
+    ~Consumer() override { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     /**
@@ -189,24 +183,7 @@ class NotificationQueue {
      */
     void consumeMessages(bool isDrain, size_t* numConsumed = nullptr) noexcept;
 
-    void setActive(bool active, bool shouldLock = false) {
-      if (!queue_) {
-        active_ = active;
-        return;
-      }
-      if (shouldLock) {
-        queue_->spinlock_.lock();
-      }
-      if (!active_ && active) {
-        ++queue_->numActiveConsumers_;
-      } else if (active_ && !active) {
-        --queue_->numActiveConsumers_;
-      }
-      active_ = active;
-      if (shouldLock) {
-        queue_->spinlock_.unlock();
-      }
-    }
+    void setActive(bool active, bool shouldLock = false) { __builtin_trap() /* STUB: not implemented */; }
     void init(EventBase* eventBase, NotificationQueue* queue);
 
     NotificationQueue* queue_;
@@ -218,15 +195,11 @@ class NotificationQueue {
 
   class SimpleConsumer {
    public:
-    explicit SimpleConsumer(NotificationQueue& queue) : queue_(queue) {
-      ++queue_.numConsumers_;
-    }
+    explicit SimpleConsumer(NotificationQueue& queue) : queue_(queue) { __builtin_trap() /* STUB: not implemented */; }
 
-    ~SimpleConsumer() { --queue_.numConsumers_; }
+    ~SimpleConsumer() { __builtin_trap() /* STUB: not implemented */; }
 
-    int getFd() const {
-      return queue_.eventfd_ >= 0 ? queue_.eventfd_ : queue_.pipeFds_[0];
-    }
+    int getFd() const { __builtin_trap() /* STUB: not implemented */; }
 
     template <typename F>
     void consume(F&& f);
@@ -260,80 +233,9 @@ class NotificationQueue {
       : eventfd_(-1),
         pipeFds_{-1, -1},
         advisoryMaxQueueSize_(maxSize),
-        pid_(folly::get_cached_pid()) {
-#if !__has_include(<sys/eventfd.h>)
-    if (fdType == FdType::EVENTFD) {
-      fdType = FdType::PIPE;
-    }
-#endif
+        pid_(folly::get_cached_pid()) { __builtin_trap() /* STUB: not implemented */; }
 
-#if __has_include(<sys/eventfd.h>)
-    if (fdType == FdType::EVENTFD) {
-      eventfd_ = eventfd(0, EFD_CLOEXEC | EFD_NONBLOCK);
-      if (eventfd_ == -1) {
-        if (errno == ENOSYS || errno == EINVAL) {
-          // eventfd not availalble
-          LOG(ERROR)
-              << "failed to create eventfd for NotificationQueue: " << errno
-              << ", falling back to pipe mode (is your kernel " << "> 2.6.30?)";
-          fdType = FdType::PIPE;
-        } else {
-          // some other error
-          folly::throwSystemError(
-              "Failed to create eventfd for "
-              "NotificationQueue",
-              errno);
-        }
-      }
-    }
-#endif
-
-    if (fdType == FdType::PIPE) {
-      if (fileops::pipe(pipeFds_)) {
-        folly::throwSystemError(
-            "Failed to create pipe for NotificationQueue", errno);
-      }
-      try {
-        // put both ends of the pipe into non-blocking mode
-        if (fcntl(pipeFds_[0], F_SETFL, O_RDONLY | O_NONBLOCK) != 0) {
-          folly::throwSystemError(
-              "failed to put NotificationQueue pipe read "
-              "endpoint into non-blocking mode",
-              errno);
-        }
-        if (fcntl(pipeFds_[1], F_SETFL, O_WRONLY | O_NONBLOCK) != 0) {
-          folly::throwSystemError(
-              "failed to put NotificationQueue pipe write "
-              "endpoint into non-blocking mode",
-              errno);
-        }
-      } catch (...) {
-        fileops::close(pipeFds_[0]);
-        fileops::close(pipeFds_[1]);
-        throw;
-      }
-    }
-  }
-
-  ~NotificationQueue() {
-    std::unique_ptr<Node> data;
-    while (!queue_.empty()) {
-      data.reset(&queue_.front());
-      queue_.pop_front();
-    }
-    if (eventfd_ >= 0) {
-      fileops::close(eventfd_);
-      eventfd_ = -1;
-    }
-    if (pipeFds_[0] >= 0) {
-      fileops::close(pipeFds_[0]);
-      pipeFds_[0] = -1;
-    }
-    if (pipeFds_[1] >= 0) {
-      fileops::close(pipeFds_[1]);
-      pipeFds_[1] = -1;
-    }
-  }
+  ~NotificationQueue() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set the advisory maximum queue size.
@@ -343,7 +245,7 @@ class NotificationQueue {
    * message on the queue, ignoring the configured maximum queue size.  This
    * can cause the queue size to exceed the configured maximum.
    */
-  void setMaxQueueSize(uint32_t max) { advisoryMaxQueueSize_ = max; }
+  void setMaxQueueSize(uint32_t max) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Attempt to put a message on the queue if the queue is not already full.
@@ -362,9 +264,7 @@ class NotificationQueue {
    * constructor.
    */
   template <typename MessageTT>
-  void tryPutMessage(MessageTT&& message) {
-    putMessageImpl(std::forward<MessageTT>(message), advisoryMaxQueueSize_);
-  }
+  void tryPutMessage(MessageTT&& message) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * No-throw versions of the above.  Instead returns true on success, false on
@@ -375,10 +275,7 @@ class NotificationQueue {
    * thrown. User code must still catch std::bad_alloc errors.
    */
   template <typename MessageTT>
-  bool tryPutMessageNoThrow(MessageTT&& message) {
-    return putMessageImpl(
-        std::forward<MessageTT>(message), advisoryMaxQueueSize_, false);
-  }
+  bool tryPutMessageNoThrow(MessageTT&& message) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Unconditionally put a message on the queue.
@@ -393,19 +290,13 @@ class NotificationQueue {
    *   - any other exception thrown by the MessageT move/copy constructor.
    */
   template <typename MessageTT>
-  void putMessage(MessageTT&& message) {
-    putMessageImpl(std::forward<MessageTT>(message), 0);
-  }
+  void putMessage(MessageTT&& message) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Put several messages on the queue.
    */
   template <typename InputIteratorT>
-  void putMessages(InputIteratorT first, InputIteratorT last) {
-    using IterCategory =
-        typename std::iterator_traits<InputIteratorT>::iterator_category;
-    putMessagesImpl(first, last, IterCategory());
-  }
+  void putMessages(InputIteratorT first, InputIteratorT last) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Try to immediately pull a message off of the queue, without blocking.
@@ -416,35 +307,9 @@ class NotificationQueue {
    * If no message is available, false will be returned and result will be left
    * unmodified.
    */
-  bool tryConsume(MessageT& result) {
-    SCOPE_EXIT {
-      syncSignalAndQueue();
-    };
+  bool tryConsume(MessageT& result) { __builtin_trap() /* STUB: not implemented */; }
 
-    checkPid();
-    std::unique_ptr<Node> data;
-
-    {
-      std::unique_lock g(spinlock_);
-
-      if (FOLLY_UNLIKELY(queue_.empty())) {
-        return false;
-      }
-
-      data.reset(&queue_.front());
-      queue_.pop_front();
-    }
-
-    result = std::move(data->msg_);
-    RequestContext::setContext(std::move(data->ctx_));
-
-    return true;
-  }
-
-  size_t size() const {
-    std::unique_lock g(spinlock_);
-    return queue_.size();
-  }
+  size_t size() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Check that the NotificationQueue is being used from the correct process.
@@ -459,173 +324,33 @@ class NotificationQueue {
    * check ensures that we catch the problem in the misbehaving child process
    * code, and crash before signalling the parent process.
    */
-  void checkPid() const {
-    if (FOLLY_UNLIKELY(pid_ != folly::get_cached_pid())) {
-      checkPidFail();
-    }
-  }
+  void checkPid() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   // Forbidden copy constructor and assignment operator
   NotificationQueue(NotificationQueue const&) = delete;
   NotificationQueue& operator=(NotificationQueue const&) = delete;
 
-  inline bool checkQueueSize(size_t maxSize, bool throws = true) const {
-    DCHECK(0 == spinlock_.try_lock());
-    if (maxSize > 0 && queue_.size() >= maxSize) {
-      if (throws) {
-        throw std::overflow_error(
-            "unable to add message to NotificationQueue: "
-            "queue is full");
-      }
-      return false;
-    }
-    return true;
-  }
+  inline bool checkQueueSize(size_t maxSize, bool throws = true) const { __builtin_trap() /* STUB: not implemented */; }
 
-  inline bool checkDraining(bool throws = true) {
-    if (FOLLY_UNLIKELY(draining_ && throws)) {
-      throw std::runtime_error("queue is draining, cannot add message");
-    }
-    return draining_;
-  }
+  inline bool checkDraining(bool throws = true) { __builtin_trap() /* STUB: not implemented */; }
 
-  void ensureSignalLocked() const {
-    // semantics: empty fd == empty queue <=> !signal_
-    if (signal_) {
-      return;
-    }
+  void ensureSignalLocked() const { __builtin_trap() /* STUB: not implemented */; }
 
-    ssize_t bytes_written = 0;
-    size_t bytes_expected = 0;
+  void drainSignalsLocked() { __builtin_trap() /* STUB: not implemented */; }
 
-    do {
-      if (eventfd_ >= 0) {
-        // eventfd(2) dictates that we must write a 64-bit integer
-        uint64_t signal = 1;
-        bytes_expected = sizeof(signal);
-        bytes_written = fileops::write(eventfd_, &signal, bytes_expected);
-      } else {
-        uint8_t signal = 1;
-        bytes_expected = sizeof(signal);
-        bytes_written = fileops::write(pipeFds_[1], &signal, bytes_expected);
-      }
-    } while (bytes_written == -1 && errno == EINTR);
+  void ensureSignal() const { __builtin_trap() /* STUB: not implemented */; }
 
-    if (bytes_written == ssize_t(bytes_expected)) {
-      signal_ = true;
-    } else {
-      folly::throwSystemError(
-          "failed to signal NotificationQueue after "
-          "write",
-          errno);
-    }
-  }
-
-  void drainSignalsLocked() {
-    ssize_t bytes_read = 0;
-    if (eventfd_ > 0) {
-      uint64_t message;
-      bytes_read = readNoInt(eventfd_, &message, sizeof(message));
-      CHECK(bytes_read != -1 || errno == EAGAIN);
-    } else {
-      // There should only be one byte in the pipe. To avoid potential leaks we
-      // still drain.
-      uint8_t message[32];
-      ssize_t result;
-      while (
-          (result = readNoInt(pipeFds_[0], &message, sizeof(message))) != -1) {
-        bytes_read += result;
-      }
-      CHECK(result == -1 && errno == EAGAIN);
-      LOG_IF(ERROR, bytes_read > 1)
-          << "[NotificationQueue] Unexpected state while draining pipe: bytes_read="
-          << bytes_read << " bytes, expected <= 1";
-    }
-    LOG_IF(ERROR, (signal_ && bytes_read == 0) || (!signal_ && bytes_read > 0))
-        << "[NotificationQueue] Unexpected state while draining signals: signal_="
-        << signal_ << " bytes_read=" << bytes_read;
-
-    signal_ = false;
-  }
-
-  void ensureSignal() const {
-    std::unique_lock g(spinlock_);
-    ensureSignalLocked();
-  }
-
-  void syncSignalAndQueue() {
-    std::unique_lock g(spinlock_);
-
-    if (queue_.empty()) {
-      drainSignalsLocked();
-    } else {
-      ensureSignalLocked();
-    }
-  }
+  void syncSignalAndQueue() { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename MessageTT>
-  bool putMessageImpl(MessageTT&& message, size_t maxSize, bool throws = true) {
-    checkPid();
-    bool signal = false;
-    {
-      auto data = std::make_unique<Node>(
-          std::forward<MessageTT>(message), RequestContext::saveContext());
-      std::unique_lock g(spinlock_);
-      if (checkDraining(throws) || !checkQueueSize(maxSize, throws)) {
-        return false;
-      }
-      // We only need to signal an event if not all consumers are
-      // awake.
-      if (numActiveConsumers_ < numConsumers_) {
-        signal = true;
-      }
-      queue_.push_back(*data.release());
-      if (signal) {
-        ensureSignalLocked();
-      }
-    }
-    return true;
-  }
+  bool putMessageImpl(MessageTT&& message, size_t maxSize, bool throws = true) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename InputIteratorT>
   void putMessagesImpl(
-      InputIteratorT first, InputIteratorT last, std::input_iterator_tag) {
-    checkPid();
-    bool signal = false;
-    boost::intrusive::slist<Node, boost::intrusive::cache_last<true>> q;
-    try {
-      while (first != last) {
-        auto data = std::make_unique<Node>(
-            std::move(*first), RequestContext::saveContext());
-        q.push_back(*data.release());
-        ++first;
-      }
-      std::unique_lock g(spinlock_);
-      checkDraining();
-      queue_.splice(queue_.end(), q);
-      if (numActiveConsumers_ < numConsumers_) {
-        signal = true;
-      }
-      if (signal) {
-        ensureSignalLocked();
-      }
-    } catch (...) {
-      std::unique_ptr<Node> data;
-      while (!q.empty()) {
-        data.reset(&q.front());
-        q.pop_front();
-      }
-      throw;
-    }
-  }
+      InputIteratorT first, InputIteratorT last, std::input_iterator_tag) { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_NOINLINE void checkPidFail() const {
-    folly::terminate_with<std::runtime_error>(
-        "Pid mismatch. Pid = " +
-        folly::to<std::string>(folly::get_cached_pid()) + ". Expecting " +
-        folly::to<std::string>(pid_));
-  }
+  FOLLY_NOINLINE void checkPidFail() const { __builtin_trap() /* STUB: not implemented */; }
 
   mutable folly::SpinLock spinlock_;
   mutable bool signal_{false};
@@ -640,227 +365,30 @@ class NotificationQueue {
 };
 
 template <typename MessageT>
-void NotificationQueue<MessageT>::Consumer::destroy() {
-  // If we are in the middle of a call to handlerReady(), destroyedFlagPtr_
-  // will be non-nullptr.  Mark the value that it points to, so that
-  // handlerReady() will know the callback is destroyed, and that it cannot
-  // access any member variables anymore.
-  if (destroyedFlagPtr_) {
-    *destroyedFlagPtr_ = true;
-  }
-  stopConsuming();
-  DelayedDestruction::destroy();
-}
+void NotificationQueue<MessageT>::Consumer::destroy() { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename MessageT>
 void NotificationQueue<MessageT>::Consumer::handlerReady(
-    uint16_t /*events*/) noexcept {
-  consumeMessages(false);
-}
+    uint16_t /*events*/) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename MessageT>
 void NotificationQueue<MessageT>::Consumer::consumeMessages(
-    bool isDrain, size_t* numConsumed) noexcept {
-  DestructorGuard dg(this);
-  uint32_t numProcessed = 0;
-  setActive(true);
-  SCOPE_EXIT {
-    if (queue_) {
-      queue_->syncSignalAndQueue();
-    }
-  };
-  SCOPE_EXIT {
-    setActive(false, /* shouldLock = */ true);
-  };
-  SCOPE_EXIT {
-    if (numConsumed != nullptr) {
-      *numConsumed = numProcessed;
-    }
-  };
-  while (true) {
-    // Now pop the message off of the queue.
-    //
-    // We have to manually acquire and release the spinlock here, rather than
-    // using SpinLockHolder since the MessageT has to be constructed while
-    // holding the spinlock and available after we release it.  SpinLockHolder
-    // unfortunately doesn't provide a release() method.  (We can't construct
-    // MessageT first since we have no guarantee that MessageT has a default
-    // constructor.
-    queue_->spinlock_.lock();
-    bool locked = true;
-
-    try {
-      if (FOLLY_UNLIKELY(queue_->queue_.empty())) {
-        // If there is no message, we've reached the end of the queue, return.
-        setActive(false);
-        queue_->spinlock_.unlock();
-        return;
-      }
-
-      // Pull a message off the queue.
-      std::unique_ptr<Node> data;
-      data.reset(&queue_->queue_.front());
-      queue_->queue_.pop_front();
-
-      // Check to see if the queue is empty now.
-      // We use this as an optimization to see if we should bother trying to
-      // loop again and read another message after invoking this callback.
-      bool wasEmpty = queue_->queue_.empty();
-      if (wasEmpty) {
-        setActive(false);
-      }
-
-      // Now unlock the spinlock before we invoke the callback.
-      queue_->spinlock_.unlock();
-      RequestContextScopeGuard rctx(std::move(data->ctx_));
-
-      locked = false;
-
-      // Call the callback
-      bool callbackDestroyed = false;
-      CHECK(destroyedFlagPtr_ == nullptr);
-      destroyedFlagPtr_ = &callbackDestroyed;
-      messageAvailable(std::move(data->msg_));
-      destroyedFlagPtr_ = nullptr;
-
-      // Make sure message destructor is called with the correct RequestContext.
-      data.reset();
-
-      // If the callback was destroyed before it returned, we are done
-      if (callbackDestroyed) {
-        return;
-      }
-
-      // If the callback is no longer installed, we are done.
-      if (queue_ == nullptr) {
-        return;
-      }
-
-      // If we have hit maxReadAtOnce_, we are done.
-      ++numProcessed;
-      if (!isDrain && maxReadAtOnce_ > 0 && numProcessed >= maxReadAtOnce_) {
-        return;
-      }
-
-      // If the queue was empty before we invoked the callback, it's probable
-      // that it is still empty now.  Just go ahead and return, rather than
-      // looping again and trying to re-read from the eventfd.  (If a new
-      // message had in fact arrived while we were invoking the callback, we
-      // will simply be woken up the next time around the event loop and will
-      // process the message then.)
-      if (wasEmpty) {
-        return;
-      }
-    } catch (const std::exception&) {
-      // This catch block is really just to handle the case where the MessageT
-      // constructor throws.  The messageAvailable() callback itself is
-      // declared as noexcept and should never throw.
-      //
-      // If the MessageT constructor does throw we try to handle it as best as
-      // we can, but we can't work miracles.  We will just ignore the error for
-      // now and return.  The next time around the event loop we will end up
-      // trying to read the message again.  If MessageT continues to throw we
-      // will never make forward progress and will keep trying each time around
-      // the event loop.
-      if (locked) {
-        // Unlock the spinlock.
-        queue_->spinlock_.unlock();
-      }
-
-      return;
-    }
-  }
-}
+    bool isDrain, size_t* numConsumed) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename MessageT>
 void NotificationQueue<MessageT>::Consumer::init(
-    EventBase* eventBase, NotificationQueue* queue) {
-  eventBase->dcheckIsInEventBaseThread();
-  assert(queue_ == nullptr);
-  assert(!isHandlerRegistered());
-  queue->checkPid();
-
-  base_ = eventBase;
-
-  queue_ = queue;
-
-  {
-    std::unique_lock g(queue_->spinlock_);
-    queue_->numConsumers_++;
-  }
-  queue_->ensureSignal();
-
-  if (queue_->eventfd_ >= 0) {
-    initHandler(eventBase, folly::NetworkSocket::fromFd(queue_->eventfd_));
-  } else {
-    initHandler(eventBase, folly::NetworkSocket::fromFd(queue_->pipeFds_[0]));
-  }
-}
+    EventBase* eventBase, NotificationQueue* queue) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename MessageT>
-void NotificationQueue<MessageT>::Consumer::stopConsuming() {
-  if (queue_ == nullptr) {
-    assert(!isHandlerRegistered());
-    return;
-  }
-
-  {
-    std::unique_lock g(queue_->spinlock_);
-    queue_->numConsumers_--;
-    setActive(false);
-  }
-
-  assert(isHandlerRegistered());
-  unregisterHandler();
-  detachEventBase();
-  queue_ = nullptr;
-}
+void NotificationQueue<MessageT>::Consumer::stopConsuming() { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename MessageT>
 bool NotificationQueue<MessageT>::Consumer::consumeUntilDrained(
-    size_t* numConsumed) noexcept {
-  DestructorGuard dg(this);
-  {
-    std::unique_lock g(queue_->spinlock_);
-    if (queue_->draining_) {
-      return false;
-    }
-    queue_->draining_ = true;
-  }
-  consumeMessages(true, numConsumed);
-  {
-    std::unique_lock g(queue_->spinlock_);
-    queue_->draining_ = false;
-  }
-  return true;
-}
+    size_t* numConsumed) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename MessageT>
 template <typename F>
-void NotificationQueue<MessageT>::SimpleConsumer::consume(F&& foreach) {
-  SCOPE_EXIT {
-    queue_.syncSignalAndQueue();
-  };
-
-  queue_.checkPid();
-
-  std::unique_ptr<Node> data;
-  {
-    std::unique_lock g(queue_.spinlock_);
-
-    if (FOLLY_UNLIKELY(queue_.queue_.empty())) {
-      return;
-    }
-
-    data.reset(&queue_.queue_.front());
-    queue_.queue_.pop_front();
-  }
-
-  RequestContextScopeGuard rctx(std::move(data->ctx_));
-  foreach(std::move(data->msg_));
-  // Make sure message destructor is called with the correct RequestContext.
-  data.reset();
-}
+void NotificationQueue<MessageT>::SimpleConsumer::consume(F&& foreach) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Creates a NotificationQueue::Consumer wrapping a function object
@@ -875,16 +403,10 @@ struct notification_queue_consumer_wrapper
     : public NotificationQueue<MessageT>::Consumer {
   template <typename UCallback>
   explicit notification_queue_consumer_wrapper(UCallback&& callback)
-      : callback_(std::forward<UCallback>(callback)) {}
+      : callback_(std::forward<UCallback>(callback)) { __builtin_trap() /* STUB: not implemented */; }
 
   // we are being stricter here and requiring noexcept for callback
-  void messageAvailable(MessageT&& message) noexcept override {
-    static_assert(
-        noexcept(std::declval<TCallback>()(std::forward<MessageT>(message))),
-        "callback must be declared noexcept, e.g.: `[]() noexcept {}`");
-
-    callback_(std::forward<MessageT>(message));
-  }
+  void messageAvailable(MessageT&& message) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   TCallback callback_;
@@ -895,10 +417,6 @@ struct notification_queue_consumer_wrapper
 template <typename MessageT>
 template <typename TCallback>
 auto NotificationQueue<MessageT>::Consumer::make(TCallback&& callback)
-    -> UniquePtr {
-  using CB = typename std::decay<TCallback>::type;
-  using W = detail::notification_queue_consumer_wrapper<MessageT, CB>;
-  return makeDelayedDestructionUniquePtr<W>(std::forward<TCallback>(callback));
-}
+    -> UniquePtr { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

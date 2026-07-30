@@ -24,11 +24,7 @@ namespace example {
 
 class ExampleObject {
  public:
-  explicit ExampleObject(folly::StringPiece str) : value_{str.str()} {
-    // All XLOG() statements in this file will log to the category
-    // folly.logging.example.lib
-    XLOGF(DBG1, "ExampleObject({}) constructed at {}", value_, fmt::ptr(this));
-  }
+  explicit ExampleObject(folly::StringPiece str) : value_{str.str()} { __builtin_trap() /* STUB: not implemented */; }
   ~ExampleObject();
 
   void doStuff();

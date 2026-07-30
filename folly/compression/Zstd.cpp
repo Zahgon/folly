@@ -41,26 +41,9 @@ namespace compression {
 namespace zstd {
 namespace {
 
-size_t zstdThrowIfError(size_t rc) {
-  if (!ZSTD_isError(rc)) {
-    return rc;
-  }
-  throw std::runtime_error(
-      to<std::string>("ZSTD returned an error: ", ZSTD_getErrorName(rc)));
-}
+size_t zstdThrowIfError(size_t rc) { __builtin_trap() /* STUB: not implemented */; }
 
-ZSTD_EndDirective zstdTranslateFlush(StreamCodec::FlushOp flush) {
-  switch (flush) {
-    case StreamCodec::FlushOp::NONE:
-      return ZSTD_e_continue;
-    case StreamCodec::FlushOp::FLUSH:
-      return ZSTD_e_flush;
-    case StreamCodec::FlushOp::END:
-      return ZSTD_e_end;
-    default:
-      throw std::invalid_argument("ZSTDStreamCodec: Invalid flush");
-  }
-}
+ZSTD_EndDirective zstdTranslateFlush(StreamCodec::FlushOp flush) { __builtin_trap() /* STUB: not implemented */; }
 
 class ZSTDStreamCodec final : public StreamCodec {
  public:
@@ -96,150 +79,48 @@ class ZSTDStreamCodec final : public StreamCodec {
 
 constexpr uint32_t kZSTDMagicLE = 0xFD2FB528;
 
-std::vector<std::string> ZSTDStreamCodec::validPrefixes() const {
-  return {prefixToStringLE(kZSTDMagicLE)};
-}
+std::vector<std::string> ZSTDStreamCodec::validPrefixes() const { __builtin_trap() /* STUB: not implemented */; }
 
 bool ZSTDStreamCodec::canUncompress(
-    const IOBuf* data, Optional<uint64_t>) const {
-  return dataStartsWithLE(data, kZSTDMagicLE);
-}
+    const IOBuf* data, Optional<uint64_t>) const { __builtin_trap() /* STUB: not implemented */; }
 
-CodecType codecType(Options const& options) {
-  int const level = options.level();
-  DCHECK_NE(level, 0);
-  return level > 0 ? CodecType::ZSTD : CodecType::ZSTD_FAST;
-}
+CodecType codecType(Options const& options) { __builtin_trap() /* STUB: not implemented */; }
 
 ZSTDStreamCodec::ZSTDStreamCodec(Options options)
     : StreamCodec(codecType(options), options.level()),
-      options_(std::move(options)) {}
+      options_(std::move(options)) { __builtin_trap() /* STUB: not implemented */; }
 
-bool ZSTDStreamCodec::doNeedsUncompressedLength() const {
-  return false;
-}
+bool ZSTDStreamCodec::doNeedsUncompressedLength() const { __builtin_trap() /* STUB: not implemented */; }
 
 uint64_t ZSTDStreamCodec::doMaxCompressedLength(
-    uint64_t uncompressedLength) const {
-  return ZSTD_compressBound(uncompressedLength);
-}
+    uint64_t uncompressedLength) const { __builtin_trap() /* STUB: not implemented */; }
 
 Optional<uint64_t> ZSTDStreamCodec::doGetUncompressedLength(
-    IOBuf const* data, Optional<uint64_t> uncompressedLength) const {
-  // Read decompressed size from frame if available in first IOBuf.
-  auto const decompressedSize =
-      ZSTD_getFrameContentSize(data->data(), data->length());
-  if (decompressedSize == ZSTD_CONTENTSIZE_UNKNOWN ||
-      decompressedSize == ZSTD_CONTENTSIZE_ERROR) {
-    return uncompressedLength;
-  }
-  if (uncompressedLength && *uncompressedLength != decompressedSize) {
-    throw std::runtime_error("ZSTD: invalid uncompressed length");
-  }
-  return decompressedSize;
-}
+    IOBuf const* data, Optional<uint64_t> uncompressedLength) const { __builtin_trap() /* STUB: not implemented */; }
 
-void ZSTDStreamCodec::doResetStream() {
-  cctx_.reset(nullptr);
-  dctx_.reset(nullptr);
-}
+void ZSTDStreamCodec::doResetStream() { __builtin_trap() /* STUB: not implemented */; }
 
-void ZSTDStreamCodec::resetCCtx() {
-  DCHECK(cctx_ == nullptr);
-  cctx_ = getZSTD_CCtx(); // Gives us a clean context
-  DCHECK(cctx_ != nullptr);
-  zstdThrowIfError(
-      ZSTD_CCtx_setParametersUsingCCtxParams(cctx_.get(), options_.params()));
-  zstdThrowIfError(ZSTD_CCtx_setPledgedSrcSize(
-      cctx_.get(), uncompressedLength().value_or(ZSTD_CONTENTSIZE_UNKNOWN)));
-}
+void ZSTDStreamCodec::resetCCtx() { __builtin_trap() /* STUB: not implemented */; }
 
 bool ZSTDStreamCodec::doCompressStream(
-    ByteRange& input, MutableByteRange& output, StreamCodec::FlushOp flushOp) {
-  if (cctx_ == nullptr) {
-    resetCCtx();
-  }
-  ZSTD_inBuffer in = {input.data(), input.size(), 0};
-  ZSTD_outBuffer out = {output.data(), output.size(), 0};
-  SCOPE_EXIT {
-    input.uncheckedAdvance(in.pos);
-    output.uncheckedAdvance(out.pos);
-  };
-  size_t const rc = zstdThrowIfError(ZSTD_compressStream2(
-      cctx_.get(), &out, &in, zstdTranslateFlush(flushOp)));
-  switch (flushOp) {
-    case StreamCodec::FlushOp::NONE:
-      return false;
-    case StreamCodec::FlushOp::FLUSH:
-      return rc == 0;
-    case StreamCodec::FlushOp::END:
-      if (rc == 0) {
-        // Surrender our cctx_
-        doResetStream();
-      }
-      return rc == 0;
-    default:
-      throw std::invalid_argument("ZSTD: invalid FlushOp");
-  }
-}
+    ByteRange& input, MutableByteRange& output, StreamCodec::FlushOp flushOp) { __builtin_trap() /* STUB: not implemented */; }
 
-void ZSTDStreamCodec::resetDCtx() {
-  DCHECK(dctx_ == nullptr);
-  dctx_ = getZSTD_DCtx(); // Gives us a clean context
-  DCHECK(dctx_ != nullptr);
-  if (options_.maxWindowSize() != 0) {
-    zstdThrowIfError(
-        ZSTD_DCtx_setMaxWindowSize(dctx_.get(), options_.maxWindowSize()));
-  }
-}
+void ZSTDStreamCodec::resetDCtx() { __builtin_trap() /* STUB: not implemented */; }
 
 bool ZSTDStreamCodec::doUncompressStream(
-    ByteRange& input, MutableByteRange& output, StreamCodec::FlushOp) {
-  if (dctx_ == nullptr) {
-    resetDCtx();
-  }
-  ZSTD_inBuffer in = {input.data(), input.size(), 0};
-  ZSTD_outBuffer out = {output.data(), output.size(), 0};
-  SCOPE_EXIT {
-    input.uncheckedAdvance(in.pos);
-    output.uncheckedAdvance(out.pos);
-  };
-  size_t const rc =
-      zstdThrowIfError(ZSTD_decompressStream(dctx_.get(), &out, &in));
-  if (rc == 0) {
-    // Surrender our dctx_
-    doResetStream();
-  }
-  return rc == 0;
-}
+    ByteRange& input, MutableByteRange& output, StreamCodec::FlushOp) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
-Options::Options(int level) : params_(ZSTD_createCCtxParams()), level_(level) {
-  if (params_ == nullptr) {
-    throw std::bad_alloc{};
-  }
-  zstdThrowIfError(ZSTD_CCtxParams_init(params_.get(), level));
-}
+Options::Options(int level) : params_(ZSTD_createCCtxParams()), level_(level) { __builtin_trap() /* STUB: not implemented */; }
 
-void Options::set(ZSTD_cParameter param, unsigned value) {
-  zstdThrowIfError(ZSTD_CCtxParams_setParameter(params_.get(), param, value));
-  if (param == ZSTD_c_compressionLevel) {
-    level_ = static_cast<int>(value);
-  }
-}
+void Options::set(ZSTD_cParameter param, unsigned value) { __builtin_trap() /* STUB: not implemented */; }
 
-/* static */ void Options::freeCCtxParams(ZSTD_CCtx_params* params) {
-  ZSTD_freeCCtxParams(params);
-}
+/* static */ void Options::freeCCtxParams(ZSTD_CCtx_params* params) { __builtin_trap() /* STUB: not implemented */; }
 
-std::unique_ptr<Codec> getCodec(Options options) {
-  return std::make_unique<ZSTDStreamCodec>(std::move(options));
-}
+std::unique_ptr<Codec> getCodec(Options options) { __builtin_trap() /* STUB: not implemented */; }
 
-std::unique_ptr<StreamCodec> getStreamCodec(Options options) {
-  return std::make_unique<ZSTDStreamCodec>(std::move(options));
-}
+std::unique_ptr<StreamCodec> getStreamCodec(Options options) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace zstd
 } // namespace compression

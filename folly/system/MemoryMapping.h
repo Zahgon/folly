@@ -40,7 +40,7 @@ class MemoryMapping {
   };
 
   struct LockFlags {
-    LockFlags() {}
+    LockFlags() { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Instead of locking all the pages in the mapping before the call returns,
@@ -75,33 +75,15 @@ class MemoryMapping {
    * likely become inaccessible) when the MemoryMapping object is destroyed.
    */
   struct Options {
-    Options() {}
+    Options() { __builtin_trap() /* STUB: not implemented */; }
 
     // Convenience methods; return *this for chaining.
-    Options& setPageSize(off_t v) {
-      pageSize = v;
-      return *this;
-    }
-    Options& setShared(bool v) {
-      shared = v;
-      return *this;
-    }
-    Options& setPrefault(bool v) {
-      prefault = v;
-      return *this;
-    }
-    Options& setReadable(bool v) {
-      readable = v;
-      return *this;
-    }
-    Options& setWritable(bool v) {
-      writable = v;
-      return *this;
-    }
-    Options& setGrow(bool v) {
-      grow = v;
-      return *this;
-    }
+    Options& setPageSize(off_t v) { __builtin_trap() /* STUB: not implemented */; }
+    Options& setShared(bool v) { __builtin_trap() /* STUB: not implemented */; }
+    Options& setPrefault(bool v) { __builtin_trap() /* STUB: not implemented */; }
+    Options& setReadable(bool v) { __builtin_trap() /* STUB: not implemented */; }
+    Options& setWritable(bool v) { __builtin_trap() /* STUB: not implemented */; }
+    Options& setGrow(bool v) { __builtin_trap() /* STUB: not implemented */; }
 
     // Page size. 0 = use appropriate page size.
     // (On Linux, we use a huge page size if the file is on a hugetlbfs
@@ -139,9 +121,7 @@ class MemoryMapping {
 
   // Options to emulate the old WritableMemoryMapping: readable and writable,
   // allow growing the file if mapping past EOF.
-  static Options writable() {
-    return Options().setWritable(true).setGrow(true);
-  }
+  static Options writable() { __builtin_trap() /* STUB: not implemented */; }
 
   enum AnonymousType {
     kAnonymous,
@@ -209,45 +189,34 @@ class MemoryMapping {
    * use with POD or in-place usable types.
    */
   template <class T>
-  Range<const T*> asRange() const {
-    size_t count = data_.size() / sizeof(T);
-    return Range<const T*>(
-        static_cast<const T*>(static_cast<const void*>(data_.data())), count);
-  }
+  Range<const T*> asRange() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * A range of bytes mapped by this mapping.
    */
-  ByteRange range() const { return data_; }
+  ByteRange range() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * A bitwise cast of the mapped bytes as range of mutable values. Only
    * intended for use with POD or in-place usable types.
    */
   template <class T>
-  Range<T*> asWritableRange() const {
-    assert(options_.writable); // you'll segfault anyway...
-    size_t count = data_.size() / sizeof(T);
-    return Range<T*>(static_cast<T*>(static_cast<void*>(data_.data())), count);
-  }
+  Range<T*> asWritableRange() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * A range of mutable bytes mapped by this mapping.
    */
-  MutableByteRange writableRange() const {
-    assert(options_.writable); // you'll segfault anyway...
-    return data_;
-  }
+  MutableByteRange writableRange() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return the memory area where the file was mapped.
    * Deprecated; use range() instead.
    */
-  StringPiece data() const { return asRange<const char>(); }
+  StringPiece data() const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool mlocked() const { return locked_; }
+  bool mlocked() const { __builtin_trap() /* STUB: not implemented */; }
 
-  int fd() const { return file_.fd(); }
+  int fd() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   MemoryMapping();

@@ -30,34 +30,14 @@ std::string getTemporaryFilePathStringWithTemporaryDirectory(
 } // namespace
 
 std::string getTemporaryFilePathString(
-    const std::string& filePath, const std::string& temporaryDirectory) {
-  return temporaryDirectory.empty()
-      ? getTemporaryFilePathStringWithoutTempDirectory(filePath)
-      : getTemporaryFilePathStringWithTemporaryDirectory(temporaryDirectory);
-}
+    const std::string& filePath, const std::string& temporaryDirectory) { __builtin_trap() /* STUB: not implemented */; }
 
 namespace {
 std::string getTemporaryFilePathStringWithoutTempDirectory(
-    const std::string& filePath) {
-  return filePath + std::string{".XXXXXX"};
-}
+    const std::string& filePath) { __builtin_trap() /* STUB: not implemented */; }
 
 std::string getTemporaryFilePathStringWithTemporaryDirectory(
-    const std::string& temporaryDirectory) {
-#if !defined(_WIN32) && !FOLLY_MOBILE
-  return (temporaryDirectory.back() == '/')
-      ? (temporaryDirectory + std::string{"tempForAtomicWrite.XXXXXX"})
-      : (temporaryDirectory + std::string{"/tempForAtomicWrite.XXXXXX"});
-#else
-  // The implementation currently does not support win32 or mobile
-  // for temporary directory based atomic file writes.
-  static_cast<void>(temporaryDirectory);
-  assert(false);
-
-  // return needed to silence -Werror=return-type errors on some builds
-  return std::string{};
-#endif
-}
+    const std::string& temporaryDirectory) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace
 } // namespace fileutil_detail
 } // namespace folly

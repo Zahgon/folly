@@ -26,15 +26,7 @@ template <
     typename... TValue>
 AsyncGenerator<HReference, HValue> concat(
     AsyncGenerator<HReference, HValue> head,
-    AsyncGenerator<TReference, TValue>... tail) {
-  static_assert((std::is_same_v<decltype(head), decltype(tail)> && ...));
-  using list = AsyncGenerator<HReference, HValue>[];
-  for (auto& gen : list{std::move(head), std::move(tail)...}) {
-    while (auto val = co_await gen.next()) {
-      co_yield std::move(val).value();
-    }
-  }
-}
+    AsyncGenerator<TReference, TValue>... tail) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace coro
 } // namespace folly

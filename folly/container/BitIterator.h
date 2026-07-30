@@ -63,10 +63,7 @@ class BitIterator : public bititerator_detail::BitIteratorBase<BaseIter>::type {
   /**
    * Return the number of bits in an element of the underlying iterator.
    */
-  static unsigned int bitsPerBlock() {
-    return std::numeric_limits<typename std::make_unsigned<
-        typename std::iterator_traits<BaseIter>::value_type>::type>::digits;
-  }
+  static unsigned int bitsPerBlock() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Construct a BitIterator that points at a given bit offset (default 0)
@@ -74,22 +71,13 @@ class BitIterator : public bititerator_detail::BitIteratorBase<BaseIter>::type {
    */
   explicit BitIterator(const BaseIter& iter, size_t bitOff = 0)
       : bititerator_detail::BitIteratorBase<BaseIter>::type(iter),
-        bitOffset_(bitOff) {
-    assert(bitOffset_ < bitsPerBlock());
-  }
+        bitOffset_(bitOff) { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t bitOffset() const { return bitOffset_; }
+  size_t bitOffset() const { __builtin_trap() /* STUB: not implemented */; }
 
-  void advanceToNextBlock() {
-    bitOffset_ = 0;
-    ++this->base_reference();
-  }
+  void advanceToNextBlock() { __builtin_trap() /* STUB: not implemented */; }
 
-  BitIterator& operator=(const BaseIter& other) {
-    this->base_reference() = other;
-    bitOffset_ = 0;
-    return *this;
-  }
+  BitIterator& operator=(const BaseIter& other) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   friend class boost::iterator_core_access;
@@ -99,50 +87,19 @@ class BitIterator : public bititerator_detail::BitIteratorBase<BaseIter>::type {
       typename std::iterator_traits<BaseIter>::reference,
       typename std::iterator_traits<BaseIter>::value_type>;
 
-  void advanceInBlock(size_t n) {
-    bitOffset_ += n;
-    assert(bitOffset_ < bitsPerBlock());
-  }
+  void advanceInBlock(size_t n) { __builtin_trap() /* STUB: not implemented */; }
 
-  BitRef dereference() const {
-    return BitRef(*this->base_reference(), bitOffset_);
-  }
+  BitRef dereference() const { __builtin_trap() /* STUB: not implemented */; }
 
-  void advance(ssize_t n) {
-    size_t bpb = bitsPerBlock();
-    ssize_t blocks = n / ssize_t(bpb);
-    bitOffset_ += n % bpb;
-    if (bitOffset_ >= bpb) {
-      bitOffset_ -= bpb;
-      ++blocks;
-    }
-    this->base_reference() += blocks;
-  }
+  void advance(ssize_t n) { __builtin_trap() /* STUB: not implemented */; }
 
-  void increment() {
-    if (++bitOffset_ == bitsPerBlock()) {
-      advanceToNextBlock();
-    }
-  }
+  void increment() { __builtin_trap() /* STUB: not implemented */; }
 
-  void decrement() {
-    if (bitOffset_-- == 0) {
-      bitOffset_ = bitsPerBlock() - 1;
-      --this->base_reference();
-    }
-  }
+  void decrement() { __builtin_trap() /* STUB: not implemented */; }
 
-  bool equal(const BitIterator& other) const {
-    return (
-        bitOffset_ == other.bitOffset_ &&
-        this->base_reference() == other.base_reference());
-  }
+  bool equal(const BitIterator& other) const { __builtin_trap() /* STUB: not implemented */; }
 
-  ssize_t distance_to(const BitIterator& other) const {
-    return ssize_t(
-        (other.base_reference() - this->base_reference()) * bitsPerBlock() +
-        other.bitOffset_ - bitOffset_);
-  }
+  ssize_t distance_to(const BitIterator& other) const { __builtin_trap() /* STUB: not implemented */; }
 
   size_t bitOffset_;
 };
@@ -152,9 +109,7 @@ class BitIterator : public bititerator_detail::BitIteratorBase<BaseIter>::type {
  * auto bi = makeBitIterator(container.begin());
  */
 template <class BaseIter>
-BitIterator<BaseIter> makeBitIterator(const BaseIter& iter) {
-  return BitIterator<BaseIter>(iter);
-}
+BitIterator<BaseIter> makeBitIterator(const BaseIter& iter) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Find first bit set in a range of bit iterators.
@@ -162,41 +117,6 @@ BitIterator<BaseIter> makeBitIterator(const BaseIter& iter) {
  */
 template <class BaseIter>
 BitIterator<BaseIter> findFirstSet(
-    BitIterator<BaseIter> begin, BitIterator<BaseIter> end) {
-  // shortcut to avoid ugly static_cast<>
-  static const typename std::iterator_traits<BaseIter>::value_type one = 1;
-
-  while (begin.base() != end.base()) {
-    typename std::iterator_traits<BaseIter>::value_type v = *begin.base();
-    // mask out the bits that don't matter (< begin.bitOffset)
-    v &= ~((one << begin.bitOffset()) - 1);
-    size_t firstSet = findFirstSet(v);
-    if (firstSet) {
-      --firstSet; // now it's 0-based
-      assert(firstSet >= begin.bitOffset());
-      begin.advanceInBlock(firstSet - begin.bitOffset());
-      return begin;
-    }
-    begin.advanceToNextBlock();
-  }
-
-  // now begin points to the same block as end
-  if (end.bitOffset() != 0) { // assume end is dereferenceable
-    typename std::iterator_traits<BaseIter>::value_type v = *begin.base();
-    // mask out the bits that don't matter (< begin.bitOffset)
-    v &= ~((one << begin.bitOffset()) - 1);
-    // mask out the bits that don't matter (>= end.bitOffset)
-    v &= (one << end.bitOffset()) - 1;
-    size_t firstSet = findFirstSet(v);
-    if (firstSet) {
-      --firstSet; // now it's 0-based
-      assert(firstSet >= begin.bitOffset());
-      begin.advanceInBlock(firstSet - begin.bitOffset());
-      return begin;
-    }
-  }
-
-  return end;
-}
+    BitIterator<BaseIter> begin, BitIterator<BaseIter> end) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

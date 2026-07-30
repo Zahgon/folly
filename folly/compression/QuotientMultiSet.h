@@ -122,10 +122,7 @@ class QuotientMultiSet final {
     size_t begin = 0;
     size_t end = 0;
 
-    explicit operator bool() const {
-      DCHECK_LE(begin, end);
-      return begin < end;
-    }
+    explicit operator bool() const { __builtin_trap() /* STUB: not implemented */; }
   };
 
   class Iterator;
@@ -146,9 +143,7 @@ class QuotientMultiSet final {
   struct Block;
   using BlockPtr = std::unique_ptr<Block, decltype(free)*>;
 
-  const Block* getBlock(size_t blockIndex) const {
-    return Block::get(data_ + blockIndex * blockSize_);
-  }
+  const Block* getBlock(size_t blockIndex) const { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_ALWAYS_INLINE std::pair<uint64_t, const Block*> findRunend(
       uint64_t occupiedRank, uint64_t startPos) const;
@@ -183,21 +178,18 @@ class QuotientMultiSet<Instructions>::Iterator {
   // Skip forward to the first key >= the given key.
   bool skipTo(uint64_t key);
 
-  bool done() const { return pos_ == qms_->numSlots_; }
+  bool done() const { __builtin_trap() /* STUB: not implemented */; }
 
   // Return current key.
-  uint64_t key() const { return key_; }
+  uint64_t key() const { __builtin_trap() /* STUB: not implemented */; }
 
   // Return current position in quotient multiset.
-  size_t pos() const { return pos_; }
+  size_t pos() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   // Position the iterator at the end and return false.
   // Shortcut for use when implementing doNext, etc: return setEnd();
-  bool setEnd() {
-    pos_ = qms_->numSlots_;
-    return false;
-  }
+  bool setEnd() { __builtin_trap() /* STUB: not implemented */; }
 
   // Move to next occupied.
   bool nextOccupied();
@@ -271,14 +263,14 @@ class QuotientMultiSetBuilder final {
   // caller.
   void close(folly::IOBufQueue& buff);
 
-  size_t numReadyBlocks() { return readyBlocks_; }
+  size_t numReadyBlocks() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   using BlockPtr = QuotientMultiSet<>::BlockPtr;
 
   struct BlockWithState {
     BlockWithState(BlockPtr ptr, size_t idx)
-        : block(std::move(ptr)), index(idx), ready(false) {}
+        : block(std::move(ptr)), index(idx), ready(false) { __builtin_trap() /* STUB: not implemented */; }
 
     BlockPtr block;
     size_t index;
@@ -295,10 +287,7 @@ class QuotientMultiSetBuilder final {
   void moveReadyBlocks(IOBufQueue& buff);
 
   // Get block for given block index.
-  BlockWithState& getBlock(uint64_t blockIndex) {
-    CHECK_GE(blockIndex, blocks_.front().index);
-    return blocks_[blockIndex - blocks_.front().index];
-  }
+  BlockWithState& getBlock(uint64_t blockIndex) { __builtin_trap() /* STUB: not implemented */; }
 
   // Number of key bits.
   const size_t keyBits_;

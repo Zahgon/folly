@@ -42,15 +42,7 @@ namespace {
  *  Complete unrolling marks bottom-line (i.e. entire conversion)
  *  improvements of 20%.
  */
-inline const char* findFirstNonDigit(const char* b, const char* e) {
-  for (; b < e; ++b) {
-    auto const c = static_cast<unsigned>(*b) - '0';
-    if (c >= 10) {
-      break;
-    }
-  }
-  return b;
-}
+inline const char* findFirstNonDigit(const char* b, const char* e) { __builtin_trap() /* STUB: not implemented */; }
 
 // Maximum value of number when represented as a string
 template <class T>
@@ -266,133 +258,18 @@ using IsAscii =
 
 // The code in this file that uses tolower() really only cares about
 // 7-bit ASCII characters, so we can take a nice shortcut here.
-inline char tolower_ascii(char in) {
-  return IsAscii::value ? in | 0x20 : char(std::tolower(in));
-}
+inline char tolower_ascii(char in) { __builtin_trap() /* STUB: not implemented */; }
 
-inline bool bool_str_cmp(const char** b, size_t len, const char* value) {
-  // Can't use strncasecmp, since we want to ensure that the full value matches
-  const char* p = *b;
-  const char* e = *b + len;
-  const char* v = value;
-  while (*v != '\0') {
-    if (p == e || tolower_ascii(*p) != *v) { // value is already lowercase
-      return false;
-    }
-    ++p;
-    ++v;
-  }
-
-  *b = p;
-  return true;
-}
+inline bool bool_str_cmp(const char** b, size_t len, const char* value) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
-Expected<bool, ConversionCode> str_to_bool(StringPiece* src) noexcept {
-  auto b = src->begin(), e = src->end();
-  for (;; ++b) {
-    if (b >= e) {
-      return makeUnexpected(ConversionCode::EMPTY_INPUT_STRING);
-    }
-    if ((*b < '\t' || *b > '\r') && *b != ' ') {
-      break;
-    }
-  }
-
-  bool result;
-  auto len = size_t(e - b);
-  switch (*b) {
-    case '0':
-    case '1': {
-      result = false;
-      for (; b < e && isdigit(*b); ++b) {
-        if (result || (*b != '0' && *b != '1')) {
-          return makeUnexpected(ConversionCode::BOOL_OVERFLOW);
-        }
-        result = (*b == '1');
-      }
-      break;
-    }
-    case 'y':
-    case 'Y':
-      result = true;
-      if (!bool_str_cmp(&b, len, "yes")) {
-        ++b; // accept the single 'y' character
-      }
-      break;
-    case 'n':
-    case 'N':
-      result = false;
-      if (!bool_str_cmp(&b, len, "no")) {
-        ++b;
-      }
-      break;
-    case 't':
-    case 'T':
-      result = true;
-      if (!bool_str_cmp(&b, len, "true")) {
-        ++b;
-      }
-      break;
-    case 'f':
-    case 'F':
-      result = false;
-      if (!bool_str_cmp(&b, len, "false")) {
-        ++b;
-      }
-      break;
-    case 'o':
-    case 'O':
-      if (bool_str_cmp(&b, len, "on")) {
-        result = true;
-      } else if (bool_str_cmp(&b, len, "off")) {
-        result = false;
-      } else {
-        return makeUnexpected(ConversionCode::BOOL_INVALID_VALUE);
-      }
-      break;
-    default:
-      return makeUnexpected(ConversionCode::BOOL_INVALID_VALUE);
-  }
-
-  src->assign(b, e);
-
-  return result;
-}
+Expected<bool, ConversionCode> str_to_bool(StringPiece* src) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /// Uses `fast_float::from_chars` to convert from string to an integer.
 template <class Tgt>
 Expected<Tgt, ConversionCode> str_to_floating_fast_float_from_chars(
-    StringPiece* src) noexcept {
-  if (src->empty()) {
-    return makeUnexpected(ConversionCode::EMPTY_INPUT_STRING);
-  }
-
-  // move through leading whitespace characters
-  auto* e = src->end();
-  auto* b = std::find_if_not(src->begin(), e, [](char c) {
-    return (c >= '\t' && c <= '\r') || c == ' ';
-  });
-  if (b == e) {
-    return makeUnexpected(ConversionCode::EMPTY_INPUT_STRING);
-  }
-
-  Tgt result;
-  fast_float::parse_options options{
-      fast_float::chars_format::general |
-      fast_float::chars_format::allow_leading_plus};
-  auto [ptr, ec] = fast_float::from_chars_advanced(b, e, result, options);
-  bool isOutOfRange{ec == std::errc::result_out_of_range};
-  bool isOk{ec == std::errc()};
-  if (!isOk && !isOutOfRange) {
-    return makeUnexpected(ConversionCode::STRING_TO_FLOAT_ERROR);
-  }
-
-  auto numMatchedChars = ptr - src->data();
-  src->advance(numMatchedChars);
-  return result;
-}
+    StringPiece* src) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template Expected<float, ConversionCode>
 str_to_floating_fast_float_from_chars<float>(StringPiece* src) noexcept;
@@ -404,9 +281,7 @@ str_to_floating_fast_float_from_chars<double>(StringPiece* src) noexcept;
  * StringPiece parameter to munch the already-parsed characters.
  */
 template <class Tgt>
-Expected<Tgt, ConversionCode> str_to_floating(StringPiece* src) noexcept {
-  return detail::str_to_floating_fast_float_from_chars<Tgt>(src);
-}
+Expected<Tgt, ConversionCode> str_to_floating(StringPiece* src) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template Expected<float, ConversionCode> str_to_floating<float>(
     StringPiece* src) noexcept;
@@ -425,48 +300,12 @@ class SignedValueHandler;
 template <typename T>
 class SignedValueHandler<T, true> {
  public:
-  ConversionCode init(const char*& b) {
-    negative_ = false;
-    if (!std::isdigit(*b)) {
-      if (*b == '-') {
-        negative_ = true;
-      } else if (FOLLY_UNLIKELY(*b != '+')) {
-        return ConversionCode::INVALID_LEADING_CHAR;
-      }
-      ++b;
-    }
-    return ConversionCode::SUCCESS;
-  }
+  ConversionCode init(const char*& b) { __builtin_trap() /* STUB: not implemented */; }
 
-  ConversionCode overflow() {
-    return negative_
-        ? ConversionCode::NEGATIVE_OVERFLOW
-        : ConversionCode::POSITIVE_OVERFLOW;
-  }
+  ConversionCode overflow() { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename U>
-  Expected<T, ConversionCode> finalize(U value) {
-    T rv;
-    if (negative_) {
-      FOLLY_PUSH_WARNING
-      FOLLY_MSVC_DISABLE_WARNING(4146)
-
-      // unary minus operator applied to unsigned type, result still unsigned
-      rv = T(-value);
-
-      FOLLY_POP_WARNING
-
-      if (FOLLY_UNLIKELY(rv > 0)) {
-        return makeUnexpected(ConversionCode::NEGATIVE_OVERFLOW);
-      }
-    } else {
-      rv = T(value);
-      if (FOLLY_UNLIKELY(rv < 0)) {
-        return makeUnexpected(ConversionCode::POSITIVE_OVERFLOW);
-      }
-    }
-    return rv;
-  }
+  Expected<T, ConversionCode> finalize(U value) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   bool negative_;
@@ -476,11 +315,11 @@ class SignedValueHandler<T, true> {
 template <typename T>
 class SignedValueHandler<T, false> {
  public:
-  ConversionCode init(const char*&) { return ConversionCode::SUCCESS; }
+  ConversionCode init(const char*&) { __builtin_trap() /* STUB: not implemented */; }
 
-  ConversionCode overflow() { return ConversionCode::POSITIVE_OVERFLOW; }
+  ConversionCode overflow() { __builtin_trap() /* STUB: not implemented */; }
 
-  Expected<T, ConversionCode> finalize(T value) { return value; }
+  Expected<T, ConversionCode> finalize(T value) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace
@@ -494,103 +333,7 @@ class SignedValueHandler<T, false> {
  */
 template <class Tgt>
 inline Expected<Tgt, ConversionCode> digits_to(
-    const char* b, const char* const e) noexcept {
-  using UT = make_unsigned_t<Tgt>;
-  assert(b <= e);
-
-  SignedValueHandler<Tgt> sgn;
-
-  auto err = sgn.init(b);
-  if (FOLLY_UNLIKELY(err != ConversionCode::SUCCESS)) {
-    return makeUnexpected(err);
-  }
-
-  auto size = size_t(e - b);
-
-  /* Although the string is entirely made of digits, we still need to
-   * check for overflow.
-   */
-  if (size > std::numeric_limits<UT>::digits10) {
-    // Leading zeros?
-    if (b < e && *b == '0') {
-      for (++b;; ++b) {
-        if (b == e) {
-          return Tgt(0); // just zeros, e.g. "0000"
-        }
-        if (*b != '0') {
-          size = size_t(e - b);
-          break;
-        }
-      }
-    }
-    if (size > std::numeric_limits<UT>::digits10 &&
-        (size != std::numeric_limits<UT>::digits10 + 1 ||
-         strncmp(b, MaxString<UT>::value, size) > 0)) {
-      return makeUnexpected(sgn.overflow());
-    }
-  }
-
-  // Here we know that the number won't overflow when
-  // converted. Proceed without checks.
-
-  UT result = 0;
-
-  for (; e - b >= 4; b += 4) {
-    result *= UT(10000);
-    const int32_t r0 = shift1000[static_cast<size_t>(b[0])];
-    const int32_t r1 = shift100[static_cast<size_t>(b[1])];
-    const int32_t r2 = shift10[static_cast<size_t>(b[2])];
-    const int32_t r3 = shift1[static_cast<size_t>(b[3])];
-    const auto sum = r0 + r1 + r2 + r3;
-    if (sum >= OOR) {
-      goto outOfRange;
-    }
-    result += UT(sum);
-  }
-
-  switch (e - b) {
-    case 3: {
-      const int32_t r0 = shift100[static_cast<size_t>(b[0])];
-      const int32_t r1 = shift10[static_cast<size_t>(b[1])];
-      const int32_t r2 = shift1[static_cast<size_t>(b[2])];
-      const auto sum = r0 + r1 + r2;
-      if (sum >= OOR) {
-        goto outOfRange;
-      }
-      result = UT(1000 * result + sum);
-      break;
-    }
-    case 2: {
-      const int32_t r0 = shift10[static_cast<size_t>(b[0])];
-      const int32_t r1 = shift1[static_cast<size_t>(b[1])];
-      const auto sum = r0 + r1;
-      if (sum >= OOR) {
-        goto outOfRange;
-      }
-      result = UT(100 * result + sum);
-      break;
-    }
-    case 1: {
-      const int32_t sum = shift1[static_cast<size_t>(b[0])];
-      if (sum >= OOR) {
-        goto outOfRange;
-      }
-      result = UT(10 * result + sum);
-      break;
-    }
-    default:
-      assert(b == e);
-      if (size == 0) {
-        return makeUnexpected(ConversionCode::NO_DIGITS);
-      }
-      break;
-  }
-
-  return sgn.finalize(result);
-
-outOfRange:
-  return makeUnexpected(ConversionCode::NON_DIGIT_CHAR);
-}
+    const char* b, const char* const e) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template Expected<char, ConversionCode> digits_to<char>(
     const char*, const char*) noexcept;
@@ -631,52 +374,7 @@ digits_to<unsigned __int128>(const char*, const char*) noexcept;
  * StringPiece parameter to munch the already-parsed characters.
  */
 template <class Tgt>
-Expected<Tgt, ConversionCode> str_to_integral(StringPiece* src) noexcept {
-  using UT = make_unsigned_t<Tgt>;
-
-  auto b = src->data(), past = src->data() + src->size();
-
-  for (;; ++b) {
-    if (FOLLY_UNLIKELY(b >= past)) {
-      return makeUnexpected(ConversionCode::EMPTY_INPUT_STRING);
-    }
-    if ((*b < '\t' || *b > '\r') && *b != ' ') {
-      break;
-    }
-  }
-
-  SignedValueHandler<Tgt> sgn;
-  auto err = sgn.init(b);
-
-  if (FOLLY_UNLIKELY(err != ConversionCode::SUCCESS)) {
-    return makeUnexpected(err);
-  }
-  if (is_signed_v<Tgt> && FOLLY_UNLIKELY(b >= past)) {
-    return makeUnexpected(ConversionCode::NO_DIGITS);
-  }
-  if (FOLLY_UNLIKELY(!isdigit(*b))) {
-    return makeUnexpected(ConversionCode::NON_DIGIT_CHAR);
-  }
-
-  auto m = findFirstNonDigit(b + 1, past);
-
-  auto tmp = digits_to<UT>(b, m);
-
-  if (FOLLY_UNLIKELY(!tmp.hasValue())) {
-    return makeUnexpected(
-        tmp.error() == ConversionCode::POSITIVE_OVERFLOW
-            ? sgn.overflow()
-            : tmp.error());
-  }
-
-  auto res = sgn.finalize(tmp.value());
-
-  if (res.hasValue()) {
-    src->advance(size_t(m - src->data()));
-  }
-
-  return res;
-}
+Expected<Tgt, ConversionCode> str_to_integral(StringPiece* src) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template Expected<char, ConversionCode> str_to_integral<char>(
     StringPiece* src) noexcept;
@@ -711,36 +409,10 @@ template Expected<__int128, ConversionCode> str_to_integral<__int128>(
 template Expected<unsigned __int128, ConversionCode>
 str_to_integral<unsigned __int128>(StringPiece* src) noexcept;
 #endif
-size_t formatDouble(double value, char* buf, size_t bufSize) {
-  auto result = fmt::format_to_n(buf, bufSize, "{}", value);
-  return result.out - buf;
-}
+size_t formatDouble(double value, char* buf, size_t bufSize) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 
-ConversionError makeConversionError(ConversionCode code, StringPiece input) {
-  using namespace detail;
-  static_assert(
-      std::is_unsigned<std::underlying_type<ConversionCode>::type>::value,
-      "ConversionCode should be unsigned");
-  auto index = static_cast<std::size_t>(code);
-  FOLLY_SAFE_CHECK(index < kErrorStrings.size(), "code=", uint64_t(index));
-  const ErrorString& err = kErrorStrings[index];
-  if (code == ConversionCode::EMPTY_INPUT_STRING && input.empty()) {
-    return {err.string, code};
-  }
-  std::string tmp(err.string);
-  tmp.append(": ");
-  if (err.quote) {
-    tmp.append(1, '"');
-  }
-  if (!input.empty()) {
-    tmp.append(input.data(), input.size());
-  }
-  if (err.quote) {
-    tmp.append(1, '"');
-  }
-  return {tmp, code};
-}
+ConversionError makeConversionError(ConversionCode code, StringPiece input) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

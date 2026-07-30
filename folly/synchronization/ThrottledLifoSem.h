@@ -75,78 +75,41 @@ class ThrottledLifoSem {
   // Setting initialValue is equivalent to calling post(initialValue)
   // immediately after construction.
   explicit ThrottledLifoSem(uint32_t initialValue = 0)
-      : ThrottledLifoSem(Options{}, initialValue) {}
+      : ThrottledLifoSem(Options{}, initialValue) { __builtin_trap() /* STUB: not implemented */; }
   explicit ThrottledLifoSem(const Options& options, uint32_t initialValue = 0)
-      : options_(options), state_(initialValue) {}
+      : options_(options), state_(initialValue) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~ThrottledLifoSem() {
-    DCHECK(!(state_.load() & kWakingBit));
-    DCHECK_EQ(state_.load() >> kNumWaitersShift, 0);
-    DCHECK_EQ(waiters_.size(), 0);
-  }
+  ~ThrottledLifoSem() { __builtin_trap() /* STUB: not implemented */; }
 
   // If there are enough waiters to consume the updated value (even though they
   // may not be awoken immediately), updates the value and returns true,
   // otherwise does nothing. Silently saturates if value is already 2^32-1.
-  bool try_post(uint32_t n = 1) { return postImpl</* kTry */ true>(n); }
+  bool try_post(uint32_t n = 1) { __builtin_trap() /* STUB: not implemented */; }
 
   // Always updates the value. Returns true if there are enough waiters to
   // consume the updated value, even though they may not be awoken
   // immediately. Silently saturates if value is already 2^32-1.
-  bool post(uint32_t n = 1) { return postImpl</* kTry */ false>(n); }
+  bool post(uint32_t n = 1) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool try_wait() { return tryWaitImpl<DecrNumWaiters::Never>(); }
+  bool try_wait() { __builtin_trap() /* STUB: not implemented */; }
 
-  void wait(const WaitOptions& opt = {}) {
-    auto const deadline = std::chrono::steady_clock::time_point::max();
-    auto res = try_wait_until(deadline, opt);
-    FOLLY_SAFE_DCHECK(res, "infinity time has passed");
-  }
+  void wait(const WaitOptions& opt = {}) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Rep, typename Period>
   bool try_wait_for(
       const std::chrono::duration<Rep, Period>& timeout,
-      const WaitOptions& opt = {}) {
-    return try_wait_until(timeout + std::chrono::steady_clock::now(), opt);
-  }
+      const WaitOptions& opt = {}) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Clock, typename Duration>
   bool try_wait_until(
       const std::chrono::time_point<Clock, Duration>& deadline,
-      const WaitOptions& opt = {}) {
-    // Fast path, avoid incrementing num waiters if value is positive.
-    if (try_wait()) {
-      return true;
-    }
+      const WaitOptions& opt = {}) { __builtin_trap() /* STUB: not implemented */; }
 
-    state_.fetch_add(kNumWaitersInc, std::memory_order_seq_cst);
-
-    switch (detail::spin_pause_until(deadline, opt, [this] {
-      return tryWaitImpl<DecrNumWaiters::OnSuccess>();
-    })) {
-      case detail::spin_result::success:
-        return true;
-      case detail::spin_result::timeout:
-        return tryWaitOnTimeout();
-      case detail::spin_result::advance:
-        break;
-    }
-
-    return tryWaitUntilSlow(deadline);
-  }
-
-  uint32_t valueGuess() const {
-    return static_cast<uint32_t>(state_.load() & kValueMask);
-  }
+  uint32_t valueGuess() const { __builtin_trap() /* STUB: not implemented */; }
 
   // Returns the number of posts that are not assigned yet to existing
   // waiters. This can be negative if there are more waiters than posts.
-  int64_t excessValueGuess() const {
-    uint64_t state = state_.load(std::memory_order_relaxed);
-    uint64_t value = state & kValueMask;
-    uint64_t numWaiters = state >> kNumWaitersShift;
-    return static_cast<int64_t>(value) - static_cast<int64_t>(numWaiters);
-  }
+  int64_t excessValueGuess() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   friend class ThrottledLifoSemTestHelper;
@@ -156,209 +119,35 @@ class ThrottledLifoSem {
     SafeIntrusiveListHook hook;
   };
 
-  bool casState(uint64_t& oldState, uint64_t newState) {
-    return state_.compare_exchange_weak(
-        oldState,
-        newState,
-        std::memory_order_seq_cst,
-        std::memory_order_relaxed);
-  }
+  bool casState(uint64_t& oldState, uint64_t newState) { __builtin_trap() /* STUB: not implemented */; }
 
   template <bool kTry>
-  bool postImpl(uint32_t n) {
-    uint32_t newValue;
-    uint64_t oldState = state_.load(std::memory_order_relaxed);
-    uint64_t newState;
-    uint64_t numWaiters;
-    while (true) {
-      uint64_t oldValue = oldState & kValueMask;
-      newValue = static_cast<uint32_t>(std::min<uint64_t>(
-          oldValue + n, std::numeric_limits<uint32_t>::max()));
-      newState = (oldState & ~kValueMask) | newValue;
-      numWaiters = newState >> kNumWaitersShift;
-      if (kTry && numWaiters < newValue) {
-        return false;
-      }
-      if (casState(oldState, newState)) {
-        break;
-      }
-    }
-
-    // Avoid trying to wake up a waiter if there is nothing to wake up, or if
-    // there is already an active waking chain. The waking thread will never
-    // release the bit unless the value is 0 (or there is nothing to wake up).
-    if (numWaiters > 0 && !(newState & kWakingBit)) {
-      maybeStartWakingChain();
-    }
-
-    return newValue <= numWaiters;
-  }
+  bool postImpl(uint32_t n) { __builtin_trap() /* STUB: not implemented */; }
 
   enum DecrNumWaiters { Never, OnSuccess, Always };
 
   template <DecrNumWaiters kDecrNumWaiters>
-  bool tryWaitImpl() {
-    auto oldState = state_.load(std::memory_order_relaxed);
-    bool success = (oldState & kValueMask) > 0;
-
-    while (success || kDecrNumWaiters == DecrNumWaiters::Always) {
-      // bool success used to indicate decrement or not (true = 1)
-      auto newState = oldState - success;
-      if (kDecrNumWaiters != DecrNumWaiters::Never) {
-        DCHECK_GT(newState >> kNumWaitersShift, 0);
-        newState -= kNumWaitersInc;
-      }
-      // casState mutates oldstate on CAS failure.
-      if (casState(oldState, newState)) {
-        return success;
-      }
-
-      // recalculate success with new oldState
-      success = (oldState & kValueMask) > 0;
-    }
-    return false;
-  }
+  bool tryWaitImpl() { __builtin_trap() /* STUB: not implemented */; }
 
   // If timed out after incrementing the number of waiters, we may have promised
   // a waiting thread if post() returned true, so we need to give a last look.
-  bool tryWaitOnTimeout() { return tryWaitImpl<DecrNumWaiters::Always>(); }
+  bool tryWaitOnTimeout() { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Clock, typename Duration>
   FOLLY_NOINLINE bool tryWaitUntilSlow(
-      const std::chrono::time_point<Clock, Duration>& deadline) {
-    // After the first iteration we own the waking bit.
-    for (bool ownWaking = false;; ownWaking = true) {
-      Optional<Waiter> waiter;
-      mutex_.lock_combine([&] {
-        if ((ownWaking && !tryReleaseWakingBit()) ||
-            (!ownWaking && tryAcquireWakingBit())) {
-          return;
-        }
-        waiter.emplace();
-        waiters_.push_back(*waiter);
-      });
+      const std::chrono::time_point<Clock, Duration>& deadline) { __builtin_trap() /* STUB: not implemented */; }
 
-      if (!waiter) {
-        // We won the waking state immediately.
-      } else if (!waiter->wakeup.try_wait_until(
-                     deadline,
-                     // Since the wake-ups are throttled, it is almost never
-                     // convenient to spin-wait (the default 2us) for a wake-up.
-                     WaitOptions{}.spin_max({}))) {
-        const auto eraseWaiter = [&] {
-          if (!waiter->hook.is_linked()) {
-            // We lost the race with post(), so we cannot interrupt, we need
-            // to wait for the wakeup which should be arriving imminently.
-            return false;
-          }
-          waiters_.erase(waiters_.iterator_to(*waiter));
-          return true;
-        };
-        if (!mutex_.lock_combine(eraseWaiter)) {
-          // Here we do want to spin, use the default WaitOptions.
-          waiter->wakeup.wait();
-        } else {
-          return tryWaitOnTimeout();
-        }
-      }
-
-      DCHECK(state_.load() & kWakingBit);
-
-      {
-        const auto now = Clock::now();
-        const auto steadyNow =
-            std::is_same<Clock, std::chrono::steady_clock>::value
-            ? now
-            : std::chrono::steady_clock::now();
-        const auto nextWakeup = lastWakeup_ + options_.wakeUpInterval;
-        const auto sleep = std::min(
-            nextWakeup - steadyNow,
-            std::chrono::duration_cast<std::chrono::nanoseconds>(
-                deadline - now));
-        if (sleep.count() > 0) {
-          /* sleep override */ std::this_thread::sleep_for(sleep);
-          // Update with the intended wake-up time instead of the current time,
-          // so if sleep_for oversleeps we'll correct in the next sleep.
-          lastWakeup_ = steadyNow + sleep;
-        } else {
-          lastWakeup_ = steadyNow;
-        }
-      }
-
-      // Same as the other timeout, need to give last look at value.
-      const bool timedout = Clock::now() >= deadline;
-      const bool success = timedout
-          ? tryWaitOnTimeout()
-          : tryWaitImpl<DecrNumWaiters::OnSuccess>();
-      if (success || timedout) {
-        // We are the waking thread, ensure we pass the waking state to another
-        // thread if the value is still > 0 before returning control.
-        if (auto nextWaiter = mutex_.lock_combine([&]() {
-              Waiter* w = nullptr;
-              if (waiters_.empty()) {
-                // Nothing we can do.
-                state_.fetch_and(~kWakingBit, std::memory_order_seq_cst);
-              } else if (!tryReleaseWakingBit()) {
-                w = &waiters_.back();
-                waiters_.pop_back();
-              }
-              return w;
-            })) {
-          nextWaiter->wakeup.post();
-        }
-
-        return success;
-      }
-
-      // Try to back to sleep.
-    }
-  }
-
-  FOLLY_NOINLINE void maybeStartWakingChain() {
-    if (auto waiter = mutex_.lock_combine([&]() {
-          Waiter* w = nullptr;
-          if (!waiters_.empty() && tryAcquireWakingBit()) {
-            w = &waiters_.back();
-            waiters_.pop_back();
-          }
-          return w;
-        })) {
-      waiter->wakeup.post();
-    }
-  }
+  FOLLY_NOINLINE void maybeStartWakingChain() { __builtin_trap() /* STUB: not implemented */; }
 
   // To avoid unnecessary sleeps, we should acquire the waking bit only if the
   // value is > 0.
-  bool tryAcquireWakingBit() {
-    auto oldState = state_.load(std::memory_order_relaxed);
-    while (!(oldState & kWakingBit) && (oldState & kValueMask) > 0) {
-      if (casState(oldState, oldState ^ kWakingBit)) {
-        return true;
-      }
-    }
-    return false;
-  }
+  bool tryAcquireWakingBit() { __builtin_trap() /* STUB: not implemented */; }
 
   // We can release the waking bit only if the value is 0.
-  bool tryReleaseWakingBit() {
-    auto oldState = state_.load(std::memory_order_relaxed);
-    while ((oldState & kValueMask) == 0) {
-      DCHECK(oldState & kWakingBit);
-      if (casState(oldState, oldState ^ kWakingBit)) {
-        return true;
-      }
-    }
-    return false;
-  }
+  bool tryReleaseWakingBit() { __builtin_trap() /* STUB: not implemented */; }
 
   // Should only be used for testing.
-  size_t numWaiters() const {
-    // Do not use the numWaiters in the state because it includes threads that
-    // haven't gone to sleep yet.
-    return mutex_.lock_combine([&]() {
-      return waiters_.size() + ((state_.load() & kWakingBit) != 0);
-    });
-  }
+  size_t numWaiters() const { __builtin_trap() /* STUB: not implemented */; }
 
   const Options options_;
 

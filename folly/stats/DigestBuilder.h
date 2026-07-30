@@ -64,15 +64,9 @@ class DigestBuilder {
     CpuLocalBuffer() noexcept = default;
 
     CpuLocalBuffer(CpuLocalBuffer&& other) noexcept
-        : buffer{std::move(other.buffer)}, digest{std::move(other.digest)} {}
+        : buffer{std::move(other.buffer)}, digest{std::move(other.digest)} { __builtin_trap() /* STUB: not implemented */; }
 
-    CpuLocalBuffer& operator=(CpuLocalBuffer&& other) noexcept {
-      if (this != &other) {
-        buffer = std::move(other.buffer);
-        digest = std::move(other.digest);
-      }
-      return *this;
-    }
+    CpuLocalBuffer& operator=(CpuLocalBuffer&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
   };
 
   //  cpulocalbuffer_alloc custom allocator is necessary until C++17

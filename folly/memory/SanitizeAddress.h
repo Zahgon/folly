@@ -46,10 +46,7 @@ extern sanitizer_finish_switch_fiber_t* const sanitizer_finish_switch_fiber_v;
 //
 //  mimic: __asan_poison_memory_region, llvm compiler-rt
 FOLLY_ALWAYS_INLINE static void asan_poison_memory_region(
-    void const volatile* const addr, std::size_t const size) {
-  auto fun = detail::asan_poison_memory_region_v;
-  return kIsSanitizeAddress && fun ? fun(addr, size) : void();
-}
+    void const volatile* const addr, std::size_t const size) { __builtin_trap() /* STUB: not implemented */; }
 
 //  asan_unpoison_memory_region
 //
@@ -60,10 +57,7 @@ FOLLY_ALWAYS_INLINE static void asan_poison_memory_region(
 //
 //  mimic: __asan_poison_memory_region, llvm compiler-rt
 FOLLY_ALWAYS_INLINE static void asan_unpoison_memory_region(
-    void const volatile* const addr, std::size_t const size) {
-  auto fun = detail::asan_unpoison_memory_region_v;
-  return kIsSanitizeAddress && fun ? fun(addr, size) : void();
-}
+    void const volatile* const addr, std::size_t const size) { __builtin_trap() /* STUB: not implemented */; }
 
 //  asan_region_is_poisoned
 //
@@ -73,10 +67,7 @@ FOLLY_ALWAYS_INLINE static void asan_unpoison_memory_region(
 //
 //  mimic: __asan_region_is_poisoned, llvm compiler-rt
 FOLLY_ALWAYS_INLINE static void* asan_region_is_poisoned(
-    void* const addr, std::size_t const size) {
-  auto fun = detail::asan_region_is_poisoned_v;
-  return kIsSanitizeAddress && fun ? fun(addr, size) : nullptr;
-}
+    void* const addr, std::size_t const size) { __builtin_trap() /* STUB: not implemented */; }
 
 //  asan_address_is_poisoned
 //
@@ -85,10 +76,7 @@ FOLLY_ALWAYS_INLINE static void* asan_region_is_poisoned(
 //
 //  mimic: __asan_address_is_poisoned, llvm compiler-rt
 FOLLY_ALWAYS_INLINE static int asan_address_is_poisoned(
-    void const volatile* const addr) {
-  auto fun = detail::asan_address_is_poisoned_v;
-  return kIsSanitizeAddress && fun ? fun(addr) : 0;
-}
+    void const volatile* const addr) { __builtin_trap() /* STUB: not implemented */; }
 
 //  sanitizer_start_switch_fiber
 //
@@ -97,10 +85,7 @@ FOLLY_ALWAYS_INLINE static int asan_address_is_poisoned(
 //
 //  mimic: __sanitizer_start_switch_fiber, llvm compiler-rt
 FOLLY_ALWAYS_INLINE static void sanitizer_start_switch_fiber(
-    void** const save, void const* const bottom, std::size_t const size) {
-  auto fun = detail::sanitizer_start_switch_fiber_v;
-  return kIsSanitizeAddress && fun ? fun(save, bottom, size) : void();
-}
+    void** const save, void const* const bottom, std::size_t const size) { __builtin_trap() /* STUB: not implemented */; }
 
 //  sanitizer_finish_switch_fiber
 //
@@ -109,9 +94,6 @@ FOLLY_ALWAYS_INLINE static void sanitizer_start_switch_fiber(
 //
 //  mimic: __sanitizer_finish_switch_fiber, llvm compiler-rt
 FOLLY_ALWAYS_INLINE static void sanitizer_finish_switch_fiber(
-    void* const save, void const** const bottom, std::size_t* const size) {
-  auto fun = detail::sanitizer_finish_switch_fiber_v;
-  return kIsSanitizeAddress && fun ? fun(save, bottom, size) : void();
-}
+    void* const save, void const** const bottom, std::size_t* const size) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

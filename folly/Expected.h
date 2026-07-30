@@ -82,31 +82,29 @@ class [[nodiscard]] Unexpected final {
   Unexpected& operator=(const Unexpected&) = default;
   Unexpected& operator=(Unexpected&&) = default;
   [[FOLLY_ATTR_GNU_COLD]] constexpr /* implicit */ Unexpected(const Error& err)
-      : error_(err) {}
+      : error_(err) { return {}; }
   [[FOLLY_ATTR_GNU_COLD]] constexpr /* implicit */ Unexpected(Error&& err)
-      : error_(std::move(err)) {}
+      : error_(std::move(err)) { return {}; }
 
   template <class Other FOLLY_REQUIRES_TRAILING(
       std::is_constructible<Error, Other&&>::value)>
   constexpr /* implicit */ Unexpected(Unexpected<Other> that)
-      : error_(std::move(that.error())) {}
+      : error_(std::move(that.error())) { return {}; }
 
   /**
    * Assignment
    */
   template <class Other FOLLY_REQUIRES_TRAILING(
       std::is_assignable<Error&, Other&&>::value)>
-  Unexpected& operator=(Unexpected<Other> that) {
-    error_ = std::move(that.error());
-  }
+  Unexpected& operator=(Unexpected<Other> that) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Observers
    */
-  Error& error() & noexcept { return error_; }
-  const Error& error() const& noexcept { return error_; }
-  Error&& error() && noexcept { return std::move(error_); }
-  const Error&& error() const&& noexcept { return std::move(error_); }
+  Error& error() & noexcept { __builtin_trap() /* STUB: not implemented */; }
+  const Error& error() const& noexcept { __builtin_trap() /* STUB: not implemented */; }
+  Error&& error() && noexcept { __builtin_trap() /* STUB: not implemented */; }
+  const Error&& error() const&& noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   Error error_;
@@ -115,16 +113,12 @@ class [[nodiscard]] Unexpected final {
 template <
     class Error FOLLY_REQUIRES_TRAILING(IsEqualityComparable<Error>::value)>
 inline bool operator==(
-    const Unexpected<Error>& lhs, const Unexpected<Error>& rhs) {
-  return lhs.error() == rhs.error();
-}
+    const Unexpected<Error>& lhs, const Unexpected<Error>& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class Error FOLLY_REQUIRES_TRAILING(IsEqualityComparable<Error>::value)>
 inline bool operator!=(
-    const Unexpected<Error>& lhs, const Unexpected<Error>& rhs) {
-  return !(lhs == rhs);
-}
+    const Unexpected<Error>& lhs, const Unexpected<Error>& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * For constructing an Unexpected object from an error code. Unexpected objects
@@ -140,10 +134,7 @@ inline bool operator!=(
  */
 template <class Error>
 constexpr Unexpected<typename std::decay<Error>::type> makeUnexpected(
-    Error&& err) {
-  return Unexpected<typename std::decay<Error>::type>{
-      static_cast<Error&&>(err)};
-}
+    Error&& err) { return {}; }
 
 template <class Error>
 class FOLLY_EXPORT BadExpectedAccess;
@@ -248,31 +239,19 @@ using IsConvertible = StrictConjunction<
 
 template <class T, class U>
 auto doEmplaceAssign(int, T& t, U&& u)
-    -> decltype(void(t = static_cast<U&&>(u))) {
-  t = static_cast<U&&>(u);
-}
+    -> decltype(void(t = static_cast<U&&>(u))) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T, class U>
 auto doEmplaceAssign(long, T& t, U&& u)
-    -> decltype(void(T(static_cast<U&&>(u)))) {
-  auto addr = const_cast<void*>(static_cast<void const*>(std::addressof(t)));
-  t.~T();
-  ::new (addr) T(static_cast<U&&>(u));
-}
+    -> decltype(void(T(static_cast<U&&>(u)))) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T, class... Us>
 auto doEmplaceAssign(int, T& t, Us&&... us)
-    -> decltype(void(t = T(static_cast<Us&&>(us)...))) {
-  t = T(static_cast<Us&&>(us)...);
-}
+    -> decltype(void(t = T(static_cast<Us&&>(us)...))) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T, class... Us>
 auto doEmplaceAssign(long, T& t, Us&&... us)
-    -> decltype(void(T(static_cast<Us&&>(us)...))) {
-  auto addr = const_cast<void*>(static_cast<void const*>(std::addressof(t)));
-  t.~T();
-  ::new (addr) T(static_cast<Us&&>(us)...);
-}
+    -> decltype(void(T(static_cast<Us&&>(us)...))) { __builtin_trap() /* STUB: not implemented */; }
 
 struct EmptyTag {};
 struct ValueTag {};
@@ -281,14 +260,7 @@ enum class Which : unsigned char { eEmpty, eValue, eError };
 enum class StorageType { ePODStruct, ePODUnion, eUnion };
 
 template <class Value, class Error>
-constexpr StorageType getStorageType() {
-  return StrictAllOf<std::is_trivially_copyable, Value, Error>::value
-      ? (sizeof(std::pair<Value, Error>) <= sizeof(void* [2]) &&
-                 StrictAllOf<std::is_trivial, Value, Error>::value
-             ? StorageType::ePODStruct
-             : StorageType::ePODUnion)
-      : StorageType::eUnion;
-}
+constexpr StorageType getStorageType() { return {}; }
 
 template <
     class Value,
@@ -306,56 +278,33 @@ struct ExpectedStorage {
 
   template <class E = Error, class = decltype(E{})>
   constexpr ExpectedStorage() noexcept(noexcept(E{}))
-      : error_{}, which_(Which::eError) {}
+      : error_{}, which_(Which::eError) { }
   explicit constexpr ExpectedStorage(EmptyTag) noexcept
-      : ch_{unsafe_default_initialized}, which_(Which::eEmpty) {}
+      : ch_{unsafe_default_initialized}, which_(Which::eEmpty) { }
   template <class... Vs>
   explicit constexpr ExpectedStorage(ValueTag, Vs&&... vs) noexcept(
       noexcept(Value(static_cast<Vs&&>(vs)...)))
-      : value_(static_cast<Vs&&>(vs)...), which_(Which::eValue) {}
+      : value_(static_cast<Vs&&>(vs)...), which_(Which::eValue) { }
   template <class... Es>
   explicit constexpr ExpectedStorage(ErrorTag, Es&&... es) noexcept(
       noexcept(Error(static_cast<Es&&>(es)...)))
-      : error_(static_cast<Es&&>(es)...), which_(Which::eError) {}
-  void clear() noexcept {}
-  static constexpr bool uninitializedByException() noexcept {
-    // Although which_ may temporarily be eEmpty during construction, it
-    // is always either eValue or eError for a fully-constructed Expected.
-    return false;
-  }
+      : error_(static_cast<Es&&>(es)...), which_(Which::eError) { }
+  void clear() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  static constexpr bool uninitializedByException() noexcept { return {}; }
   template <class... Vs>
-  void assignValue(Vs&&... vs) {
-    expected_detail::doEmplaceAssign(0, value_, static_cast<Vs&&>(vs)...);
-    which_ = Which::eValue;
-  }
+  void assignValue(Vs&&... vs) { __builtin_trap() /* STUB: not implemented */; }
   template <class... Es>
-  void assignError(Es&&... es) {
-    expected_detail::doEmplaceAssign(0, error_, static_cast<Es&&>(es)...);
-    which_ = Which::eError;
-  }
+  void assignError(Es&&... es) { __builtin_trap() /* STUB: not implemented */; }
   template <class Other>
-  void assign(Other&& that) {
-    switch (that.which_) {
-      case Which::eValue:
-        this->assignValue(static_cast<Other&&>(that).value());
-        break;
-      case Which::eError:
-        this->assignError(static_cast<Other&&>(that).error());
-        break;
-      case Which::eEmpty:
-      default:
-        this->clear();
-        break;
-    }
-  }
-  Value& value() & { return value_; }
-  const Value& value() const& { return value_; }
-  Value&& value() && { return std::move(value_); }
-  const Value&& value() const&& { return std::move(value_); }
-  Error& error() & { return error_; }
-  const Error& error() const& { return error_; }
-  Error&& error() && { return std::move(error_); }
-  const Error&& error() const&& { return std::move(error_); }
+  void assign(Other&& that) { __builtin_trap() /* STUB: not implemented */; }
+  Value& value() & { __builtin_trap() /* STUB: not implemented */; }
+  const Value& value() const& { __builtin_trap() /* STUB: not implemented */; }
+  Value&& value() && { __builtin_trap() /* STUB: not implemented */; }
+  const Value&& value() const&& { __builtin_trap() /* STUB: not implemented */; }
+  Error& error() & { __builtin_trap() /* STUB: not implemented */; }
+  const Error& error() const& { __builtin_trap() /* STUB: not implemented */; }
+  Error&& error() && { __builtin_trap() /* STUB: not implemented */; }
+  const Error&& error() const&& { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <class Value, class Error>
@@ -367,36 +316,34 @@ struct ExpectedUnion {
   };
   Which which_ = Which::eEmpty;
 
-  explicit constexpr ExpectedUnion(EmptyTag) noexcept {}
+  explicit constexpr ExpectedUnion(EmptyTag) noexcept { }
   template <class... Vs>
   explicit constexpr ExpectedUnion(ValueTag, Vs&&... vs) noexcept(
       noexcept(Value(static_cast<Vs&&>(vs)...)))
-      : value_(static_cast<Vs&&>(vs)...), which_(Which::eValue) {}
+      : value_(static_cast<Vs&&>(vs)...), which_(Which::eValue) { }
   template <class... Es>
   explicit constexpr ExpectedUnion(ErrorTag, Es&&... es) noexcept(
       noexcept(Error(static_cast<Es&&>(es)...)))
-      : error_(static_cast<Es&&>(es)...), which_(Which::eError) {}
-  ExpectedUnion(const ExpectedUnion&) {}
-  ExpectedUnion(ExpectedUnion&&) noexcept {}
-  ExpectedUnion& operator=(const ExpectedUnion&) { return *this; }
-  ExpectedUnion& operator=(ExpectedUnion&&) noexcept { return *this; }
-  ~ExpectedUnion() {}
-  Value& value() & { return value_; }
-  const Value& value() const& { return value_; }
-  Value&& value() && { return std::move(value_); }
-  const Value&& value() const&& { return std::move(value_); }
-  Error& error() & { return error_; }
-  const Error& error() const& { return error_; }
-  Error&& error() && { return std::move(error_); }
-  const Error&& error() const&& { return std::move(error_); }
+      : error_(static_cast<Es&&>(es)...), which_(Which::eError) { }
+  ExpectedUnion(const ExpectedUnion&) { __builtin_trap() /* STUB: not implemented */; }
+  ExpectedUnion(ExpectedUnion&&) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  ExpectedUnion& operator=(const ExpectedUnion&) { __builtin_trap() /* STUB: not implemented */; }
+  ExpectedUnion& operator=(ExpectedUnion&&) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  ~ExpectedUnion() { __builtin_trap() /* STUB: not implemented */; }
+  Value& value() & { __builtin_trap() /* STUB: not implemented */; }
+  const Value& value() const& { __builtin_trap() /* STUB: not implemented */; }
+  Value&& value() && { __builtin_trap() /* STUB: not implemented */; }
+  const Value&& value() const&& { __builtin_trap() /* STUB: not implemented */; }
+  Error& error() & { __builtin_trap() /* STUB: not implemented */; }
+  const Error& error() const& { __builtin_trap() /* STUB: not implemented */; }
+  Error&& error() && { __builtin_trap() /* STUB: not implemented */; }
+  const Error&& error() const&& { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <class Derived, bool, bool Noexcept>
 struct CopyConstructible {
   constexpr CopyConstructible() = default;
-  CopyConstructible(const CopyConstructible& that) noexcept(Noexcept) {
-    static_cast<Derived*>(this)->assign(static_cast<const Derived&>(that));
-  }
+  CopyConstructible(const CopyConstructible& that) noexcept(Noexcept) { __builtin_trap() /* STUB: not implemented */; }
   constexpr CopyConstructible(CopyConstructible&&) = default;
   CopyConstructible& operator=(const CopyConstructible&) = default;
   CopyConstructible& operator=(CopyConstructible&&) = default;
@@ -415,9 +362,7 @@ template <class Derived, bool, bool Noexcept>
 struct MoveConstructible {
   constexpr MoveConstructible() = default;
   constexpr MoveConstructible(const MoveConstructible&) = default;
-  MoveConstructible(MoveConstructible&& that) noexcept(Noexcept) {
-    static_cast<Derived*>(this)->assign(std::move(static_cast<Derived&>(that)));
-  }
+  MoveConstructible(MoveConstructible&& that) noexcept(Noexcept) { __builtin_trap() /* STUB: not implemented */; }
   MoveConstructible& operator=(const MoveConstructible&) = default;
   MoveConstructible& operator=(MoveConstructible&&) = default;
 };
@@ -436,10 +381,7 @@ struct CopyAssignable {
   constexpr CopyAssignable() = default;
   constexpr CopyAssignable(const CopyAssignable&) = default;
   constexpr CopyAssignable(CopyAssignable&&) = default;
-  CopyAssignable& operator=(const CopyAssignable& that) noexcept(Noexcept) {
-    static_cast<Derived*>(this)->assign(static_cast<const Derived&>(that));
-    return *this;
-  }
+  CopyAssignable& operator=(const CopyAssignable& that) noexcept(Noexcept) { __builtin_trap() /* STUB: not implemented */; }
   CopyAssignable& operator=(CopyAssignable&&) = default;
 };
 
@@ -458,10 +400,7 @@ struct MoveAssignable {
   constexpr MoveAssignable(const MoveAssignable&) = default;
   constexpr MoveAssignable(MoveAssignable&&) = default;
   MoveAssignable& operator=(const MoveAssignable&) = default;
-  MoveAssignable& operator=(MoveAssignable&& that) noexcept(Noexcept) {
-    static_cast<Derived*>(this)->assign(std::move(static_cast<Derived&>(that)));
-    return *this;
-  }
+  MoveAssignable& operator=(MoveAssignable&& that) noexcept(Noexcept) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <class Derived, bool Noexcept>
@@ -496,78 +435,23 @@ struct ExpectedStorage<Value, Error, StorageType::eUnion>
   using error_type = Error;
   using Base = ExpectedUnion<Value, Error>;
   template <class E = Error, class = decltype(E{})>
-  constexpr ExpectedStorage() noexcept(noexcept(E{})) : Base{ErrorTag{}} {}
+  constexpr ExpectedStorage() noexcept(noexcept(E{})) : Base{ErrorTag{}} { }
   ExpectedStorage(const ExpectedStorage&) = default;
   ExpectedStorage(ExpectedStorage&&) = default;
   ExpectedStorage& operator=(const ExpectedStorage&) = default;
   ExpectedStorage& operator=(ExpectedStorage&&) = default;
   using ExpectedUnion<Value, Error>::ExpectedUnion;
-  ~ExpectedStorage() { clear(); }
-  void clear() noexcept {
-    switch (this->which_) {
-      case Which::eValue:
-        this->value().~Value();
-        break;
-      case Which::eError:
-        this->error().~Error();
-        break;
-      case Which::eEmpty:
-      default:
-        break;
-    }
-    this->which_ = Which::eEmpty;
-  }
-  bool uninitializedByException() const noexcept {
-    return this->which_ == Which::eEmpty;
-  }
+  ~ExpectedStorage() { __builtin_trap() /* STUB: not implemented */; }
+  void clear() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  bool uninitializedByException() const noexcept { __builtin_trap() /* STUB: not implemented */; }
   template <class... Vs>
-  void assignValue(Vs&&... vs) {
-    auto& val = this->value();
-    if (this->which_ == Which::eValue) {
-      expected_detail::doEmplaceAssign(0, val, static_cast<Vs&&>(vs)...);
-    } else {
-      this->clear();
-      auto addr =
-          const_cast<void*>(static_cast<void const*>(std::addressof(val)));
-      ::new (addr) Value(static_cast<Vs&&>(vs)...);
-      this->which_ = Which::eValue;
-    }
-  }
+  void assignValue(Vs&&... vs) { __builtin_trap() /* STUB: not implemented */; }
   template <class... Es>
-  void assignError(Es&&... es) {
-    if (this->which_ == Which::eError) {
-      expected_detail::doEmplaceAssign(
-          0, this->error(), static_cast<Es&&>(es)...);
-    } else {
-      this->clear();
-      ::new ((void*)std::addressof(this->error()))
-          Error(static_cast<Es&&>(es)...);
-      this->which_ = Which::eError;
-    }
-  }
-  bool isSelfAssign(const ExpectedStorage* that) const { return this == that; }
-  constexpr bool isSelfAssign(const void*) const { return false; }
+  void assignError(Es&&... es) { __builtin_trap() /* STUB: not implemented */; }
+  bool isSelfAssign(const ExpectedStorage* that) const { __builtin_trap() /* STUB: not implemented */; }
+  constexpr bool isSelfAssign(const void*) const { return {}; }
   template <class Other>
-  void assign(Other&& that) {
-    if (isSelfAssign(&that)) {
-      return;
-    }
-    FOLLY_PUSH_WARNING
-    FOLLY_CLANG_DISABLE_WARNING("-Wcovered-switch-default")
-    switch (that.which_) {
-      case Which::eValue:
-        this->assignValue(static_cast<Other&&>(that).value());
-        break;
-      case Which::eError:
-        this->assignError(static_cast<Other&&>(that).error());
-        break;
-      case Which::eEmpty:
-      default:
-        this->clear();
-        break;
-    }
-    FOLLY_POP_WARNING
-  }
+  void assign(Other&& that) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // For small (pointer-sized) trivial types, a struct is faster than a union.
@@ -580,86 +464,57 @@ struct ExpectedStorage<Value, Error, StorageType::ePODStruct> {
   Value value_;
 
   constexpr ExpectedStorage() noexcept
-      : which_(Which::eError), error_{}, value_{} {}
+      : which_(Which::eError), error_{}, value_{} { }
   explicit constexpr ExpectedStorage(EmptyTag) noexcept
-      : which_(Which::eEmpty), error_{}, value_{} {}
+      : which_(Which::eEmpty), error_{}, value_{} { }
   template <class... Vs>
   explicit constexpr ExpectedStorage(ValueTag, Vs&&... vs) noexcept(
       noexcept(Value(static_cast<Vs&&>(vs)...)))
-      : which_(Which::eValue), error_{}, value_(static_cast<Vs&&>(vs)...) {}
+      : which_(Which::eValue), error_{}, value_(static_cast<Vs&&>(vs)...) { }
   template <class... Es>
   explicit constexpr ExpectedStorage(ErrorTag, Es&&... es) noexcept(
       noexcept(Error(static_cast<Es&&>(es)...)))
-      : which_(Which::eError), error_(static_cast<Es&&>(es)...), value_{} {}
-  void clear() noexcept {}
-  constexpr static bool uninitializedByException() noexcept { return false; }
+      : which_(Which::eError), error_(static_cast<Es&&>(es)...), value_{} { }
+  void clear() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  constexpr static bool uninitializedByException() noexcept { return {}; }
   template <class... Vs>
-  void assignValue(Vs&&... vs) {
-    expected_detail::doEmplaceAssign(0, value_, static_cast<Vs&&>(vs)...);
-    which_ = Which::eValue;
-  }
+  void assignValue(Vs&&... vs) { __builtin_trap() /* STUB: not implemented */; }
   template <class... Es>
-  void assignError(Es&&... es) {
-    expected_detail::doEmplaceAssign(0, error_, static_cast<Es&&>(es)...);
-    which_ = Which::eError;
-  }
+  void assignError(Es&&... es) { __builtin_trap() /* STUB: not implemented */; }
   template <class Other>
-  void assign(Other&& that) {
-    switch (that.which_) {
-      case Which::eValue:
-        this->assignValue(static_cast<Other&&>(that).value());
-        break;
-      case Which::eError:
-        this->assignError(static_cast<Other&&>(that).error());
-        break;
-      case Which::eEmpty:
-      default:
-        this->clear();
-        break;
-    }
-  }
-  Value& value() & { return value_; }
-  const Value& value() const& { return value_; }
-  Value&& value() && { return std::move(value_); }
-  const Value&& value() const&& { return std::move(value_); }
-  Error& error() & { return error_; }
-  const Error& error() const& { return error_; }
-  Error&& error() && { return std::move(error_); }
-  const Error&& error() const&& { return std::move(error_); }
+  void assign(Other&& that) { __builtin_trap() /* STUB: not implemented */; }
+  Value& value() & { __builtin_trap() /* STUB: not implemented */; }
+  const Value& value() const& { __builtin_trap() /* STUB: not implemented */; }
+  Value&& value() && { __builtin_trap() /* STUB: not implemented */; }
+  const Value&& value() const&& { __builtin_trap() /* STUB: not implemented */; }
+  Error& error() & { __builtin_trap() /* STUB: not implemented */; }
+  const Error& error() const& { __builtin_trap() /* STUB: not implemented */; }
+  Error&& error() && { __builtin_trap() /* STUB: not implemented */; }
+  const Error&& error() const&& { __builtin_trap() /* STUB: not implemented */; }
 };
 
 namespace expected_detail_ExpectedHelper {
 // Tricky hack so that Expected::then can handle lambdas that return void
 template <class T>
-inline T&& operator,(T&& t, Unit) noexcept {
-  return static_cast<T&&>(t);
-}
+inline T&& operator,(T&& t, Unit) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 struct ExpectedHelper {
   template <typename V, typename E>
-  FOLLY_ERASE static void assume_empty(Expected<V, E> const& x) {
-    compiler_may_unsafely_assume(x.which_ == Which::eEmpty);
-  }
+  FOLLY_ERASE static void assume_empty(Expected<V, E> const& x) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Error, class T>
   static constexpr Expected<typename std::decay<T>::type, Error> return_(
-      T&& t) {
-    return folly::makeExpected<Error>(static_cast<T&&>(t));
-  }
+      T&& t) { return {}; }
 
   template <
       class Error,
       class T,
       class U FOLLY_REQUIRES_TRAILING(
           expected_detail::IsConvertible<U&&, Error>::value)>
-  static constexpr Expected<T, Error> return_(Expected<T, U>&& t) {
-    return Expected<T, Error>(static_cast<Expected<T, U>&&>(t));
-  }
+  static constexpr Expected<T, Error> return_(Expected<T, U>&& t) { return {}; }
 
   template <class This>
-  static typename std::decay<This>::type then_(This&& ex) {
-    return static_cast<This&&>(ex);
-  }
+  static typename std::decay<This>::type then_(This&& ex) { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_PUSH_WARNING
   // Don't warn about not using the overloaded comma operator.
@@ -676,17 +531,7 @@ struct ExpectedHelper {
   static auto then_(This&& ex, Fn&& fn, Fns&&... fns) -> decltype(T::then_(
       T::template return_<E>(
           (std::declval<Fn>()(std::declval<This>().value()), unit)),
-      std::declval<Fns>()...)) {
-    if (FOLLY_LIKELY(ex.which_ == expected_detail::Which::eValue)) {
-      return T::then_(
-          T::template return_<E>(
-              // Uses the comma operator defined above IFF the lambda
-              // returns non-void.
-              (static_cast<Fn&&>(fn)(static_cast<This&&>(ex).value()), unit)),
-          static_cast<Fns&&>(fns)...);
-    }
-    return makeUnexpected(static_cast<This&&>(ex).error());
-  }
+      std::declval<Fns>()...)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       class This,
@@ -695,12 +540,7 @@ struct ExpectedHelper {
       class Ret = decltype(std::declval<Yes>()(std::declval<This>().value())),
       class Err = decltype(std::declval<No>()(std::declval<This>().error()))
           FOLLY_REQUIRES_TRAILING(!std::is_void<Err>::value)>
-  static Ret thenOrThrow_(This&& ex, Yes&& yes, No&& no) {
-    if (FOLLY_LIKELY(ex.which_ == expected_detail::Which::eValue)) {
-      return Ret(static_cast<Yes&&>(yes)(static_cast<This&&>(ex).value()));
-    }
-    throw_exception(static_cast<No&&>(no)(static_cast<This&&>(ex).error()));
-  }
+  static Ret thenOrThrow_(This&& ex, Yes&& yes, No&& no) { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       class This,
@@ -709,14 +549,7 @@ struct ExpectedHelper {
       class Ret = decltype(std::declval<Yes>()(std::declval<This>().value())),
       class Err = decltype(std::declval<No>()(std::declval<This&>().error()))
           FOLLY_REQUIRES_TRAILING(std::is_void<Err>::value)>
-  static Ret thenOrThrow_(This&& ex, Yes&& yes, No&& no) {
-    if (FOLLY_LIKELY(ex.which_ == expected_detail::Which::eValue)) {
-      return Ret(static_cast<Yes&&>(yes)(static_cast<This&&>(ex).value()));
-    }
-    static_cast<No&&>(no)(ex.error());
-    throw_exception<BadExpectedAccess<ExpectedErrorType<This>>>(
-        static_cast<This&&>(ex).error());
-  }
+  static Ret thenOrThrow_(This&& ex, Yes&& yes, No&& no) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Note: the condition for specialization is easy to miss here - this is for
@@ -741,21 +574,7 @@ struct ExpectedHelper {
           std::remove_reference<folly::Unit&&>>::value>::type* = nullptr,
       class Err = decltype(std::declval<No>()(std::declval<This&>().error()))
           FOLLY_REQUIRES_TRAILING(!std::is_void<Err>::value)>
-  static auto orElse_(This&& ex, No&& no, AndFns&&... fns) -> Expected<V, E> {
-    // Note - this basically decays into then_ once the first type (No) is
-    // called for the error.
-    if (FOLLY_LIKELY(ex.which_ == expected_detail::Which::eValue)) {
-      return T::template return_<E>((T::then_(
-          T::template return_<E>(
-              // Uses the comma operator defined above IFF the lambda
-              // returns non-void.
-              static_cast<decltype(ex)&&>(ex).value()))));
-    }
-    return T::then_(
-        T::template return_<E>(
-            (static_cast<No&&>(no)(static_cast<This&&>(ex).error()))),
-        static_cast<AndFns&&>(fns)...);
-  }
+  static auto orElse_(This&& ex, No&& no, AndFns&&... fns) -> Expected<V, E> { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Note: the condition for specialization is easy to miss here - this is for
@@ -780,19 +599,7 @@ struct ExpectedHelper {
       class Err = decltype(std::declval<No>()(std::declval<This&>().error()))
           FOLLY_REQUIRES_TRAILING(!std::is_void<Err>::value)>
   static auto orElse_(This&& ex, No&& no, AndFns&&... fns)
-      -> Expected<folly::Unit, E> {
-    // Note - this basically decays into then_ once the first type (No) is
-    // called for the error.
-    if (std::forward<This>(ex).which_ == expected_detail::Which::eValue) {
-      // Void returning method on else must either throw, or be replaced with a
-      // chain that ends in a valid result.""
-      throw_exception<BadExpectedAccess<void>>();
-    }
-    return T::then_(
-        T::template return_<E>(
-            (static_cast<No&&>(no)(static_cast<This&&>(ex).error()))),
-        static_cast<AndFns&&>(fns)...);
-  }
+      -> Expected<folly::Unit, E> { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Note: the condition for specialization is easy to miss here - this is for
@@ -808,13 +615,7 @@ struct ExpectedHelper {
       class T = ExpectedHelper,
       class Err = decltype(std::declval<No>()(std::declval<This&>().error()))
           FOLLY_REQUIRES_TRAILING(std::is_void<Err>::value)>
-  static auto orElse_(This&& ex, No&& no, AndFns&&...) -> Expected<V, E> {
-    if (FOLLY_LIKELY(ex.which_ == expected_detail::Which::eValue)) {
-      return return_<E>(static_cast<decltype(ex)&&>(ex).value());
-    }
-    static_cast<No&&>(no)(static_cast<This&&>(ex).error());
-    return makeUnexpected(static_cast<decltype(ex)&&>(ex).error());
-  }
+  static auto orElse_(This&& ex, No&& no, AndFns&&...) -> Expected<V, E> { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       class This,
@@ -822,12 +623,7 @@ struct ExpectedHelper {
       class Err =
           decltype(std::declval<OnError>()(std::declval<This>().error()))
               FOLLY_REQUIRES_TRAILING(std::is_void<Err>::value)>
-  static This onError_(This&& ex, OnError&& onError) {
-    if (UNLIKELY(ex.which_ == expected_detail::Which::eError)) {
-      static_cast<OnError&&>(onError)(static_cast<This&&>(ex).error());
-    }
-    return ex;
-  }
+  static This onError_(This&& ex, OnError&& onError) { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_POP_WARNING
 };
@@ -951,15 +747,13 @@ class Expected final : expected_detail::ExpectedStorage<Value, Error> {
   friend struct expected_detail::ExpectedStorage;
   friend struct expected_detail::ExpectedHelper;
   using Base = expected_detail::ExpectedStorage<Value, Error>;
-  Base& base() & { return *this; }
-  const Base& base() const& { return *this; }
-  Base&& base() && { return std::move(*this); }
+  Base& base() & { __builtin_trap() /* STUB: not implemented */; }
+  const Base& base() const& { __builtin_trap() /* STUB: not implemented */; }
+  Base&& base() && { __builtin_trap() /* STUB: not implemented */; }
 
   struct MakeBadExpectedAccess {
     template <class E>
-    auto operator()(E&& e) {
-      return BadExpectedAccess<Error>(static_cast<E&&>(e));
-    }
+    auto operator()(E&& e) { __builtin_trap() /* STUB: not implemented */; }
   };
 
  public:
@@ -982,7 +776,7 @@ class Expected final : expected_detail::ExpectedStorage<Value, Error> {
    * Constructors
    */
   template <class B = Base, class = decltype(B{})>
-  Expected() noexcept(noexcept(B{})) : Base{} {}
+  Expected() noexcept(noexcept(B{})) : Base{} { __builtin_trap() /* STUB: not implemented */; }
   Expected(const Expected& that) = default;
   Expected(Expected&& that) = default;
 
@@ -992,32 +786,30 @@ class Expected final : expected_detail::ExpectedStorage<Value, Error> {
           !std::is_same<Expected<V, E>, Expected>::value &&
           std::is_constructible<Value, V&&>::value &&
           std::is_constructible<Error, E&&>::value)>
-  Expected(Expected<V, E> that) : Base{expected_detail::EmptyTag{}} {
-    this->assign(std::move(that));
-  }
+  Expected(Expected<V, E> that) : Base{expected_detail::EmptyTag{}} { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_REQUIRES(std::is_copy_constructible<Value>::value)
   constexpr /* implicit */ Expected(const Value& val) noexcept(
       noexcept(Value(val)))
-      : Base{expected_detail::ValueTag{}, val} {}
+      : Base{expected_detail::ValueTag{}, val} { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_REQUIRES(std::is_move_constructible<Value>::value)
   constexpr /* implicit */ Expected(Value&& val) noexcept(
       noexcept(Value(std::move(val))))
-      : Base{expected_detail::ValueTag{}, std::move(val)} {}
+      : Base{expected_detail::ValueTag{}, std::move(val)} { __builtin_trap() /* STUB: not implemented */; }
 
   template <class T FOLLY_REQUIRES_TRAILING(
       std::is_convertible<T, Value>::value &&
       !std::is_convertible<T, Error>::value)>
   constexpr /* implicit */ Expected(T&& val) noexcept(
       noexcept(Value(static_cast<T&&>(val))))
-      : Base{expected_detail::ValueTag{}, static_cast<T&&>(val)} {}
+      : Base{expected_detail::ValueTag{}, static_cast<T&&>(val)} { return {}; }
 
   template <class... Ts FOLLY_REQUIRES_TRAILING(
       std::is_constructible<Value, Ts&&...>::value)>
   explicit constexpr Expected(std::in_place_t, Ts&&... ts) noexcept(
       noexcept(Value(std::declval<Ts>()...)))
-      : Base{expected_detail::ValueTag{}, static_cast<Ts&&>(ts)...} {}
+      : Base{expected_detail::ValueTag{}, static_cast<Ts&&>(ts)...} { }
 
   template <
       class U,
@@ -1028,7 +820,7 @@ class Expected final : expected_detail::ExpectedStorage<Value, Error> {
       std::in_place_t,
       std::initializer_list<U> il,
       Ts&&... ts) noexcept(noexcept(Value(std::declval<Ts>()...)))
-      : Base{expected_detail::ValueTag{}, il, static_cast<Ts&&>(ts)...} {}
+      : Base{expected_detail::ValueTag{}, il, static_cast<Ts&&>(ts)...} { }
 
   // If overload resolution selects one of these deleted functions, that
   // means you need to use makeUnexpected
@@ -1038,34 +830,34 @@ class Expected final : expected_detail::ExpectedStorage<Value, Error> {
   FOLLY_REQUIRES(std::is_copy_constructible<Error>::value)
   constexpr Expected(unexpected_t, const Error& err) noexcept(
       noexcept(Error(err)))
-      : Base{expected_detail::ErrorTag{}, err} {}
+      : Base{expected_detail::ErrorTag{}, err} { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_REQUIRES(std::is_move_constructible<Error>::value)
   constexpr Expected(unexpected_t, Error&& err) noexcept(
       noexcept(Error(std::move(err))))
-      : Base{expected_detail::ErrorTag{}, std::move(err)} {}
+      : Base{expected_detail::ErrorTag{}, std::move(err)} { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_REQUIRES(std::is_copy_constructible<Error>::value)
   constexpr /* implicit */ Expected(const Unexpected<Error>& err) noexcept(
       noexcept(Error(err.error())))
-      : Base{expected_detail::ErrorTag{}, err.error()} {}
+      : Base{expected_detail::ErrorTag{}, err.error()} { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_REQUIRES(std::is_move_constructible<Error>::value)
   constexpr /* implicit */ Expected(Unexpected<Error>&& err) noexcept(
       noexcept(Error(std::move(err.error()))))
-      : Base{expected_detail::ErrorTag{}, std::move(err.error())} {}
+      : Base{expected_detail::ErrorTag{}, std::move(err.error())} { __builtin_trap() /* STUB: not implemented */; }
 
   template <class OtherError FOLLY_REQUIRES_TRAILING(
       std::is_convertible<const OtherError&, Error>::value)>
   constexpr /* implicit */ Expected(const Unexpected<OtherError>& err) noexcept(
       noexcept(Error(err.error())))
-      : Base{expected_detail::ErrorTag{}, Error(err.error())} {}
+      : Base{expected_detail::ErrorTag{}, Error(err.error())} { return {}; }
 
   template <class OtherError FOLLY_REQUIRES_TRAILING(
       std::is_convertible<OtherError&&, Error>::value)>
   constexpr /* implicit  */ Expected(Unexpected<OtherError>&& err) noexcept(
       noexcept(Error(std::move(err.error()))))
-      : Base{expected_detail::ErrorTag{}, Error(std::move(err.error()))} {}
+      : Base{expected_detail::ErrorTag{}, Error(std::move(err.error()))} { return {}; }
 
   /*
    * Assignment operators
@@ -1079,81 +871,39 @@ class Expected final : expected_detail::ExpectedStorage<Value, Error> {
           !std::is_same<Expected<V, E>, Expected>::value &&
           expected_detail::IsConvertible<V&&, Value>::value &&
           expected_detail::IsConvertible<E&&, Error>::value)>
-  Expected& operator=(Expected<V, E> that) {
-    this->assign(std::move(that));
-    return *this;
-  }
+  Expected& operator=(Expected<V, E> that) { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_REQUIRES(expected_detail::IsCopyable<Value>::value)
   Expected& operator=(const Value& val) noexcept(
-      expected_detail::IsNothrowCopyable<Value>::value) {
-    this->assignValue(val);
-    return *this;
-  }
+      expected_detail::IsNothrowCopyable<Value>::value) { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_REQUIRES(expected_detail::IsMovable<Value>::value)
   Expected& operator=(Value&& val) noexcept(
-      expected_detail::IsNothrowMovable<Value>::value) {
-    this->assignValue(std::move(val));
-    return *this;
-  }
+      expected_detail::IsNothrowMovable<Value>::value) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class T FOLLY_REQUIRES_TRAILING(
       std::is_convertible<T, Value>::value &&
       !std::is_convertible<T, Error>::value)>
-  Expected& operator=(T&& val) {
-    this->assignValue(static_cast<T&&>(val));
-    return *this;
-  }
+  Expected& operator=(T&& val) { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_REQUIRES(expected_detail::IsCopyable<Error>::value)
   Expected& operator=(const Unexpected<Error>& err) noexcept(
-      expected_detail::IsNothrowCopyable<Error>::value) {
-    this->assignError(err.error());
-    return *this;
-  }
+      expected_detail::IsNothrowCopyable<Error>::value) { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_REQUIRES(expected_detail::IsMovable<Error>::value)
   Expected& operator=(Unexpected<Error>&& err) noexcept(
-      expected_detail::IsNothrowMovable<Error>::value) {
-    this->assignError(std::move(err.error()));
-    return *this;
-  }
+      expected_detail::IsNothrowMovable<Error>::value) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class... Ts FOLLY_REQUIRES_TRAILING(
       std::is_constructible<Value, Ts&&...>::value)>
-  void emplace(Ts&&... ts) {
-    this->assignValue(static_cast<Ts&&>(ts)...);
-  }
+  void emplace(Ts&&... ts) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * swap
    */
   void swap(Expected& that) noexcept(
       std::is_nothrow_swappable_v<Value> &&
-      std::is_nothrow_swappable_v<Error>) {
-    if (this->uninitializedByException() || that.uninitializedByException()) {
-      throw_exception<BadExpectedAccess<void>>();
-    }
-    using std::swap;
-    if (*this) {
-      if (that) {
-        swap(this->value_, that.value_);
-      } else {
-        Error e(std::move(that.error_));
-        that.assignValue(std::move(this->value_));
-        this->assignError(std::move(e));
-      }
-    } else {
-      if (!that) {
-        swap(this->error_, that.error_);
-      } else {
-        Error e(std::move(this->error_));
-        this->assignValue(std::move(that.value_));
-        that.assignError(std::move(e));
-      }
-    }
-  }
+      std::is_nothrow_swappable_v<Error>) { __builtin_trap() /* STUB: not implemented */; }
 
   // If overload resolution selects one of these deleted functions, that
   // means you need to use makeUnexpected
@@ -1173,13 +923,9 @@ class Expected final : expected_detail::ExpectedStorage<Value, Error> {
   /*
    * Accessors
    */
-  constexpr bool hasValue() const noexcept {
-    return FOLLY_LIKELY(expected_detail::Which::eValue == this->which_);
-  }
+  constexpr bool hasValue() const noexcept { return {}; }
 
-  constexpr bool hasError() const noexcept {
-    return FOLLY_UNLIKELY(expected_detail::Which::eError == this->which_);
-  }
+  constexpr bool hasError() const noexcept { return {}; }
 
   using Base::uninitializedByException;
 
@@ -1193,15 +939,9 @@ class Expected final : expected_detail::ExpectedStorage<Value, Error> {
     return this->Base::value();
   }
 
-  const Value&& value() const&& {
-    requireValueMove();
-    return std::move(this->Base::value());
-  }
+  const Value&& value() const&& { __builtin_trap() /* STUB: not implemented */; }
 
-  Value&& value() && {
-    requireValueMove();
-    return std::move(this->Base::value());
-  }
+  Value&& value() && { __builtin_trap() /* STUB: not implemented */; }
 
   const Error& error() const& [[FOLLY_ATTR_CLANG_LIFETIMEBOUND]] {
     requireError();
@@ -1213,34 +953,18 @@ class Expected final : expected_detail::ExpectedStorage<Value, Error> {
     return this->Base::error();
   }
 
-  const Error&& error() const&& {
-    requireError();
-    return std::move(this->Base::error());
-  }
+  const Error&& error() const&& { __builtin_trap() /* STUB: not implemented */; }
 
-  Error&& error() && {
-    requireError();
-    return std::move(this->Base::error());
-  }
+  Error&& error() && { __builtin_trap() /* STUB: not implemented */; }
 
   // Return a copy of the value if set, or a given default if not.
   template <class U>
-  Value value_or(U&& dflt) const& {
-    if (FOLLY_LIKELY(this->which_ == expected_detail::Which::eValue)) {
-      return this->value_;
-    }
-    return static_cast<U&&>(dflt);
-  }
+  Value value_or(U&& dflt) const& { __builtin_trap() /* STUB: not implemented */; }
 
   template <class U>
-  Value value_or(U&& dflt) && {
-    if (FOLLY_LIKELY(this->which_ == expected_detail::Which::eValue)) {
-      return std::move(this->value_);
-    }
-    return static_cast<U&&>(dflt);
-  }
+  Value value_or(U&& dflt) && { __builtin_trap() /* STUB: not implemented */; }
 
-  explicit constexpr operator bool() const noexcept { return hasValue(); }
+  explicit constexpr operator bool() const noexcept { return {}; }
 
   const Value& operator*() const& [[FOLLY_ATTR_CLANG_LIFETIMEBOUND]] {
     return this->value();
@@ -1250,7 +974,7 @@ class Expected final : expected_detail::ExpectedStorage<Value, Error> {
     return this->value();
   }
 
-  Value&& operator*() && { return std::move(std::move(*this).value()); }
+  Value&& operator*() && { __builtin_trap() /* STUB: not implemented */; }
 
   const Value* operator->() const [[FOLLY_ATTR_CLANG_LIFETIMEBOUND]] {
     return std::addressof(this->value());
@@ -1260,13 +984,9 @@ class Expected final : expected_detail::ExpectedStorage<Value, Error> {
     return std::addressof(this->value());
   }
 
-  const Value* get_pointer() const& noexcept {
-    return hasValue() ? std::addressof(this->value_) : nullptr;
-  }
+  const Value* get_pointer() const& noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  Value* get_pointer() & noexcept {
-    return hasValue() ? std::addressof(this->value_) : nullptr;
-  }
+  Value* get_pointer() & noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   Value* get_pointer() && = delete;
 
@@ -1276,33 +996,15 @@ class Expected final : expected_detail::ExpectedStorage<Value, Error> {
   template <class... Fns FOLLY_REQUIRES_TRAILING(sizeof...(Fns) >= 1)>
   auto
   then(Fns&&... fns) const& -> decltype(expected_detail::ExpectedHelper::then_(
-      std::declval<const Base&>(), std::declval<Fns>()...)) {
-    if (this->uninitializedByException()) {
-      throw_exception<BadExpectedAccess<void>>();
-    }
-    return expected_detail::ExpectedHelper::then_(
-        base(), static_cast<Fns&&>(fns)...);
-  }
+      std::declval<const Base&>(), std::declval<Fns>()...)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class... Fns FOLLY_REQUIRES_TRAILING(sizeof...(Fns) >= 1)>
   auto then(Fns&&... fns) & -> decltype(expected_detail::ExpectedHelper::then_(
-      std::declval<Base&>(), std::declval<Fns>()...)) {
-    if (this->uninitializedByException()) {
-      throw_exception<BadExpectedAccess<void>>();
-    }
-    return expected_detail::ExpectedHelper::then_(
-        base(), static_cast<Fns&&>(fns)...);
-  }
+      std::declval<Base&>(), std::declval<Fns>()...)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class... Fns FOLLY_REQUIRES_TRAILING(sizeof...(Fns) >= 1)>
   auto then(Fns&&... fns) && -> decltype(expected_detail::ExpectedHelper::then_(
-      std::declval<Base&&>(), std::declval<Fns>()...)) {
-    if (this->uninitializedByException()) {
-      throw_exception<BadExpectedAccess<void>>();
-    }
-    return expected_detail::ExpectedHelper::then_(
-        std::move(base()), static_cast<Fns&&>(fns)...);
-  }
+      std::declval<Base&&>(), std::declval<Fns>()...)) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * orElse - returns if it has a value, otherwise it calls a function with the
@@ -1311,231 +1013,113 @@ class Expected final : expected_detail::ExpectedStorage<Value, Error> {
   template <class... Fns FOLLY_REQUIRES_TRAILING(sizeof...(Fns) >= 1)>
   auto orElse(Fns&&... fns)
       const& -> decltype(expected_detail::ExpectedHelper::orElse_(
-          std::declval<const Base&>(), std::declval<Fns>()...)) {
-    if (this->uninitializedByException()) {
-      throw_exception<BadExpectedAccess<void>>();
-    }
-    return expected_detail::ExpectedHelper::orElse_(
-        base(), static_cast<Fns&&>(fns)...);
-  }
+          std::declval<const Base&>(), std::declval<Fns>()...)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class... Fns FOLLY_REQUIRES_TRAILING(sizeof...(Fns) >= 1)>
   auto
   orElse(Fns&&... fns) & -> decltype(expected_detail::ExpectedHelper::orElse_(
-      std::declval<Base&>(), std::declval<Fns>()...)) {
-    if (this->uninitializedByException()) {
-      throw_exception<BadExpectedAccess<void>>();
-    }
-    return expected_detail::ExpectedHelper::orElse_(
-        base(), static_cast<Fns&&>(fns)...);
-  }
+      std::declval<Base&>(), std::declval<Fns>()...)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class... Fns FOLLY_REQUIRES_TRAILING(sizeof...(Fns) >= 1)>
   auto
   orElse(Fns&&... fns) && -> decltype(expected_detail::ExpectedHelper::orElse_(
-      std::declval<Base&&>(), std::declval<Fns>()...)) {
-    if (this->uninitializedByException()) {
-      throw_exception<BadExpectedAccess<void>>();
-    }
-    return expected_detail::ExpectedHelper::orElse_(
-        std::move(base()), static_cast<Fns&&>(fns)...);
-  }
+      std::declval<Base&&>(), std::declval<Fns>()...)) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * thenOrThrow
    */
   template <class Yes, class No = MakeBadExpectedAccess>
   auto thenOrThrow(Yes&& yes, No&& no = No{})
-      const& -> decltype(std::declval<Yes>()(std::declval<const Value&>())) {
-    using Ret = decltype(std::declval<Yes>()(std::declval<const Value&>()));
-    if (this->uninitializedByException()) {
-      throw_exception<BadExpectedAccess<void>>();
-    }
-    return Ret(
-        expected_detail::ExpectedHelper::thenOrThrow_(
-            base(), static_cast<Yes&&>(yes), static_cast<No&&>(no)));
-  }
+      const& -> decltype(std::declval<Yes>()(std::declval<const Value&>())) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Yes, class No = MakeBadExpectedAccess>
   auto thenOrThrow(Yes&& yes, No&& no = No{}) & -> decltype(std::declval<Yes>()(
-      std::declval<Value&>())) {
-    using Ret = decltype(std::declval<Yes>()(std::declval<Value&>()));
-    if (this->uninitializedByException()) {
-      throw_exception<BadExpectedAccess<void>>();
-    }
-    return Ret(
-        expected_detail::ExpectedHelper::thenOrThrow_(
-            base(), static_cast<Yes&&>(yes), static_cast<No&&>(no)));
-  }
+      std::declval<Value&>())) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Yes, class No = MakeBadExpectedAccess>
   auto
   thenOrThrow(Yes&& yes, No&& no = No{}) && -> decltype(std::declval<Yes>()(
-      std::declval<Value&&>())) {
-    using Ret = decltype(std::declval<Yes>()(std::declval<Value&&>()));
-    if (this->uninitializedByException()) {
-      throw_exception<BadExpectedAccess<void>>();
-    }
-    return Ret(
-        expected_detail::ExpectedHelper::thenOrThrow_(
-            std::move(base()), static_cast<Yes&&>(yes), static_cast<No&&>(no)));
-  }
+      std::declval<Value&&>())) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * onError
    */
   template <class OnError>
-  auto onError(OnError&& onError) const& {
-    if (this->uninitializedByException()) {
-      throw_exception<BadExpectedAccess<void>>();
-    }
-
-    return expected_detail::ExpectedHelper::onError_(
-        *this, static_cast<OnError&&>(onError));
-  }
+  auto onError(OnError&& onError) const& { __builtin_trap() /* STUB: not implemented */; }
 
   template <class OnError>
-  auto onError(OnError&& onError) & {
-    if (this->uninitializedByException()) {
-      throw_exception<BadExpectedAccess<void>>();
-    }
-    return expected_detail::ExpectedHelper::onError_(
-        *this, static_cast<OnError&&>(onError));
-  }
+  auto onError(OnError&& onError) & { __builtin_trap() /* STUB: not implemented */; }
 
   template <class OnError>
-  auto onError(OnError&& onError) && {
-    if (this->uninitializedByException()) {
-      throw_exception<BadExpectedAccess<void>>();
-    }
-    return expected_detail::ExpectedHelper::onError_(
-        std::move(*this), static_cast<OnError&&>(onError));
-  }
+  auto onError(OnError&& onError) && { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   friend struct expected_detail::PromiseReturn<Value, Error>;
   using EmptyTag = expected_detail::EmptyTag;
 
-  explicit Expected(EmptyTag tag) noexcept : Base{tag} {}
+  explicit Expected(EmptyTag tag) noexcept : Base{tag} { __builtin_trap() /* STUB: not implemented */; }
   // for when coroutine promise return-object conversion is eager
-  Expected(EmptyTag tag, Expected*& pointer) noexcept : Base{tag} {
-    pointer = this;
-  }
+  Expected(EmptyTag tag, Expected*& pointer) noexcept : Base{tag} { __builtin_trap() /* STUB: not implemented */; }
 
-  void requireValue() const {
-    if (FOLLY_UNLIKELY(!hasValue())) {
-      if (FOLLY_LIKELY(hasError())) {
-        throw_exception<BadExpectedAccess<Error>>(this->error_);
-      }
-      throw_exception<BadExpectedAccess<void>>();
-    }
-  }
+  void requireValue() const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Self>
-  static void requireValueMove(Self& self) {
-    if (FOLLY_UNLIKELY(!self.hasValue())) {
-      if (FOLLY_LIKELY(self.hasError())) {
-        throw_exception<BadExpectedAccess<Error>>(std::move(self.error_));
-      }
-      throw_exception<BadExpectedAccess<void>>();
-    }
-  }
+  static void requireValueMove(Self& self) { __builtin_trap() /* STUB: not implemented */; }
 
-  void requireValueMove() { return requireValueMove(*this); }
-  void requireValueMove() const { return requireValueMove(*this); }
+  void requireValueMove() { __builtin_trap() /* STUB: not implemented */; }
+  void requireValueMove() const { __builtin_trap() /* STUB: not implemented */; }
 
-  void requireError() const {
-    if (FOLLY_UNLIKELY(!hasError())) {
-      throw_exception<BadExpectedAccess<void>>();
-    }
-  }
+  void requireError() const { __builtin_trap() /* STUB: not implemented */; }
 
-  expected_detail::Which which() const noexcept { return this->which_; }
+  expected_detail::Which which() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <class Value, class Error>
 inline typename std::enable_if<IsEqualityComparable<Value>::value, bool>::type
 operator==(
-    const Expected<Value, Error>& lhs, const Expected<Value, Error>& rhs) {
-  if (FOLLY_UNLIKELY(lhs.uninitializedByException())) {
-    throw_exception<BadExpectedAccess<void>>();
-  }
-  if (FOLLY_UNLIKELY(lhs.which_ != rhs.which_)) {
-    return false;
-  }
-  if (FOLLY_UNLIKELY(lhs.hasError())) {
-    return true; // All error states are considered equal
-  }
-  return lhs.value_ == rhs.value_;
-}
+    const Expected<Value, Error>& lhs, const Expected<Value, Error>& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class Value,
     class Error FOLLY_REQUIRES_TRAILING(IsEqualityComparable<Value>::value)>
 inline bool operator!=(
-    const Expected<Value, Error>& lhs, const Expected<Value, Error>& rhs) {
-  return !(rhs == lhs);
-}
+    const Expected<Value, Error>& lhs, const Expected<Value, Error>& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Value, class Error>
 inline typename std::enable_if<IsLessThanComparable<Value>::value, bool>::type
 operator<(
-    const Expected<Value, Error>& lhs, const Expected<Value, Error>& rhs) {
-  if (FOLLY_UNLIKELY(
-          lhs.uninitializedByException() || rhs.uninitializedByException())) {
-    throw_exception<BadExpectedAccess<void>>();
-  }
-  if (FOLLY_UNLIKELY(lhs.hasError())) {
-    return !rhs.hasError();
-  }
-  if (FOLLY_UNLIKELY(rhs.hasError())) {
-    return false;
-  }
-  return lhs.value_ < rhs.value_;
-}
+    const Expected<Value, Error>& lhs, const Expected<Value, Error>& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class Value,
     class Error FOLLY_REQUIRES_TRAILING(IsLessThanComparable<Value>::value)>
 inline bool operator<=(
-    const Expected<Value, Error>& lhs, const Expected<Value, Error>& rhs) {
-  return !(rhs < lhs);
-}
+    const Expected<Value, Error>& lhs, const Expected<Value, Error>& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class Value,
     class Error FOLLY_REQUIRES_TRAILING(IsLessThanComparable<Value>::value)>
 inline bool operator>(
-    const Expected<Value, Error>& lhs, const Expected<Value, Error>& rhs) {
-  return rhs < lhs;
-}
+    const Expected<Value, Error>& lhs, const Expected<Value, Error>& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class Value,
     class Error FOLLY_REQUIRES_TRAILING(IsLessThanComparable<Value>::value)>
 inline bool operator>=(
-    const Expected<Value, Error>& lhs, const Expected<Value, Error>& rhs) {
-  return !(lhs < rhs);
-}
+    const Expected<Value, Error>& lhs, const Expected<Value, Error>& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * swap Expected values
  */
 template <class Value, class Error>
 void swap(Expected<Value, Error>& lhs, Expected<Value, Error>& rhs) noexcept(
-    std::is_nothrow_swappable_v<Value> && std::is_nothrow_swappable_v<Error>) {
-  lhs.swap(rhs);
-}
+    std::is_nothrow_swappable_v<Value> && std::is_nothrow_swappable_v<Error>) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Value, class Error>
-const Value* get_pointer(const Expected<Value, Error>& ex) noexcept {
-  return ex.get_pointer();
-}
+const Value* get_pointer(const Expected<Value, Error>& ex) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Value, class Error>
-Value* get_pointer(Expected<Value, Error>& ex) noexcept {
-  return ex.get_pointer();
-}
+Value* get_pointer(Expected<Value, Error>& ex) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * For constructing an Expected object from a value, with the specified
@@ -1549,10 +1133,7 @@ Value* get_pointer(Expected<Value, Error>& ex) noexcept {
  */
 template <class Error, class Value>
 [[nodiscard]] constexpr Expected<typename std::decay<Value>::type, Error>
-makeExpected(Value&& val) {
-  return Expected<typename std::decay<Value>::type, Error>{
-      std::in_place, static_cast<Value&&>(val)};
-}
+makeExpected(Value&& val) { return {}; }
 
 // Suppress comparability of Expected<T> with T, despite implicit conversion.
 template <class Value, class Error>
@@ -1603,24 +1184,12 @@ struct PromiseReturn {
   Expected<Value, Error>*& pointer_;
 
   /* implicit */ PromiseReturn(PromiseBase<Value, Error>& p) noexcept
-      : pointer_{p.value_} {
-    pointer_ = &storage_;
-  }
+      : pointer_{p.value_} { __builtin_trap() /* STUB: not implemented */; }
   PromiseReturn(PromiseReturn const&) = delete;
   // letting dtor be trivial makes the coroutine crash
   // TODO: fix clang/llvm codegen
-  ~PromiseReturn() {}
-  /* implicit */ operator Expected<Value, Error>() {
-    // handle both deferred and eager return-object conversion behaviors
-    // see docs for detect_promise_return_object_eager_conversion
-    if (folly::coro::detect_promise_return_object_eager_conversion()) {
-      assert(storage_.which_ == expected_detail::Which::eEmpty);
-      return Expected<Value, Error>{EmptyTag{}, pointer_}; // eager
-    } else {
-      assert(storage_.which_ != expected_detail::Which::eEmpty);
-      return std::move(storage_); // deferred
-    }
-  }
+  ~PromiseReturn() { __builtin_trap() /* STUB: not implemented */; }
+  /* implicit */ operator Expected<Value, Error>() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename Value, typename Error>
@@ -1631,15 +1200,11 @@ struct PromiseBase {
   PromiseBase(PromiseBase const&) = delete;
   void operator=(PromiseBase const&) = delete;
 
-  coro::suspend_never initial_suspend() const noexcept { return {}; }
-  coro::suspend_never final_suspend() const noexcept { return {}; }
-  [[noreturn]] void unhandled_exception() {
-    // Technically, throwing from unhandled_exception is underspecified:
-    // https://github.com/GorNishanov/CoroutineWording/issues/17
-    rethrow_current_exception();
-  }
+  coro::suspend_never initial_suspend() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  coro::suspend_never final_suspend() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  [[noreturn]] void unhandled_exception() { __builtin_trap() /* STUB: not implemented */; }
 
-  PromiseReturn<Value, Error> get_return_object() noexcept { return *this; }
+  PromiseReturn<Value, Error> get_return_object() noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename Value>
@@ -1649,17 +1214,13 @@ inline constexpr bool ReturnsVoid =
 template <typename Value, typename Error>
 struct PromiseReturnsValue : public PromiseBase<Value, Error> {
   template <typename U = Value>
-  void return_value(U&& u) {
-    auto& v = *this->value_;
-    ExpectedHelper::assume_empty(v);
-    v = static_cast<U&&>(u);
-  }
+  void return_value(U&& u) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename Value, typename Error>
 struct PromiseReturnsVoid : public PromiseBase<Value, Error> {
   // When the coroutine uses `return;` you can fail via `co_await err`.
-  void return_void() { this->value_->emplace(Value{}); }
+  void return_void() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename Value, typename Error>
@@ -1673,57 +1234,42 @@ template <typename Error>
 struct UnexpectedAwaitable {
   Unexpected<Error> o_;
 
-  explicit UnexpectedAwaitable(Unexpected<Error> o) : o_(std::move(o)) {}
+  explicit UnexpectedAwaitable(Unexpected<Error> o) : o_(std::move(o)) { __builtin_trap() /* STUB: not implemented */; }
 
   constexpr std::false_type await_ready() const noexcept { return {}; }
-  void await_resume() { compiler_may_unsafely_assume_unreachable(); }
+  void await_resume() { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename U>
   FOLLY_ALWAYS_INLINE void
   await_suspend(coro::coroutine_handle<Promise<U, Error>> h) noexcept(
-      IsNothrowMovable<Error>::value) {
-    auto& v = *h.promise().value_;
-    ExpectedHelper::assume_empty(v);
-    v = std::move(o_);
-    h.destroy();
-  }
+      IsNothrowMovable<Error>::value) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename Value, typename Error>
 struct ExpectedAwaitable {
   Expected<Value, Error> o_;
 
-  explicit ExpectedAwaitable(Expected<Value, Error> o) : o_(std::move(o)) {}
+  explicit ExpectedAwaitable(Expected<Value, Error> o) : o_(std::move(o)) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool await_ready() const noexcept { return o_.hasValue(); }
-  Value await_resume() { return std::move(o_.value()); }
+  bool await_ready() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  Value await_resume() { __builtin_trap() /* STUB: not implemented */; }
 
   // Explicitly only allow suspension into a Promise
   template <typename U>
   FOLLY_ALWAYS_INLINE void
   await_suspend(coro::coroutine_handle<Promise<U, Error>> h) noexcept(
-      IsNothrowMovable<Error>::value) {
-    auto& v = *h.promise().value_;
-    ExpectedHelper::assume_empty(v);
-    v = makeUnexpected(std::move(o_.error()));
-    // Abort the rest of the coroutine. resume() is not going to be called
-    h.destroy();
-  }
+      IsNothrowMovable<Error>::value) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace expected_detail
 
 template <typename Error>
 expected_detail::UnexpectedAwaitable<Error>
-/* implicit */ operator co_await(Unexpected<Error> o) {
-  return expected_detail::UnexpectedAwaitable<Error>{std::move(o)};
-}
+/* implicit */ operator co_await(Unexpected<Error> o) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Value, typename Error>
 expected_detail::ExpectedAwaitable<Value, Error>
-/* implicit */ operator co_await(Expected<Value, Error> o) {
-  return expected_detail::ExpectedAwaitable<Value, Error>{std::move(o)};
-}
+/* implicit */ operator co_await(Expected<Value, Error> o) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly
 #endif // FOLLY_HAS_COROUTINES

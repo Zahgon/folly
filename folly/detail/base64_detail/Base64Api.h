@@ -37,79 +37,36 @@ struct Base64RuntimeImpl {
 
 Base64RuntimeImpl base64EncodeSelectImplementation();
 
-inline const auto& base64RuntimeImpl() {
-  static const auto r = base64EncodeSelectImplementation();
-  return r;
-}
+inline const auto& base64RuntimeImpl() { __builtin_trap() /* STUB: not implemented */; }
 
 inline char* base64EncodeRuntime(
-    const char* f, const char* l, char* o) noexcept {
-  return base64RuntimeImpl().encode(f, l, o);
-}
+    const char* f, const char* l, char* o) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 inline constexpr char* base64Encode(
-    const char* f, const char* l, char* o) noexcept {
-  if (folly::is_constant_evaluated_or(true)) {
-    return base64EncodeScalar(f, l, o);
-  } else {
-    return base64EncodeRuntime(f, l, o);
-  }
-}
+    const char* f, const char* l, char* o) noexcept { return {}; }
 
 inline char* base64URLEncodeRuntime(
-    const char* f, const char* l, char* o) noexcept {
-  return base64RuntimeImpl().encodeURL(f, l, o);
-}
+    const char* f, const char* l, char* o) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 inline constexpr char* base64URLEncode(
-    const char* f, const char* l, char* o) noexcept {
-  if (folly::is_constant_evaluated_or(true)) {
-    return base64URLEncodeScalar(f, l, o);
-  } else {
-    return base64URLEncodeRuntime(f, l, o);
-  }
-}
+    const char* f, const char* l, char* o) noexcept { return {}; }
 
 inline Base64DecodeResult base64DecodeRuntime(
-    const char* f, const char* l, char* o) noexcept {
-  return base64RuntimeImpl().decode(f, l, o);
-}
+    const char* f, const char* l, char* o) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 inline constexpr Base64DecodeResult base64Decode(
-    const char* f, const char* l, char* o) noexcept {
-  if (folly::is_constant_evaluated_or(true)) {
-    return base64DecodeScalar(f, l, o);
-  } else {
-    return base64DecodeRuntime(f, l, o);
-  }
-}
+    const char* f, const char* l, char* o) noexcept { return {}; }
 
 inline Base64DecodeResult base64URLDecodeRuntime(
-    const char* f, const char* l, char* o) noexcept {
-  return base64RuntimeImpl().decodeURL(f, l, o);
-}
+    const char* f, const char* l, char* o) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 inline constexpr Base64DecodeResult base64URLDecode(
-    const char* f, const char* l, char* o) noexcept {
-  if (folly::is_constant_evaluated_or(true)) {
-    return base64URLDecodeScalar(f, l, o);
-  } else {
-    return base64URLDecodeRuntime(f, l, o);
-  }
-}
+    const char* f, const char* l, char* o) noexcept { return {}; }
 
 inline constexpr const char* base64PHPStrictRemoveWhitespaces(
-    const char* f, const char* l, char* o) noexcept {
-  return base64PHPStrictRemoveWhitespacesScalar(f, l, o);
-}
+    const char* f, const char* l, char* o) noexcept { return {}; }
 
 inline constexpr Base64DecodeResult base64PHPStrictDecode(
-    const char* f, const char* l, char* o) noexcept {
-  const char* o_l = base64PHPStrictRemoveWhitespaces(f, l, o);
-
-  // Encoded string is always longer so reuse output to avoid extra allocation
-  Base64DecodeResult result = base64Decode(o, o_l, o);
-  return {result.isSuccess, result.o};
-}
+    const char* f, const char* l, char* o) noexcept { return {}; }
 
 } // namespace folly::detail::base64_detail

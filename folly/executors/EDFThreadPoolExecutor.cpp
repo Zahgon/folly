@@ -47,49 +47,26 @@ class EDFThreadPoolExecutor::Task {
   struct Poison {};
 
   explicit Task(Func&& f, uint64_t deadline)
-      : f_(std::move(f)), total_(1), deadline_(deadline) {}
+      : f_(std::move(f)), total_(1), deadline_(deadline) { __builtin_trap() /* STUB: not implemented */; }
 
   explicit Task(std::vector<Func>&& fs, uint64_t deadline)
-      : fs_(std::move(fs)), total_(fs_.size()), deadline_(deadline) {}
+      : fs_(std::move(fs)), total_(fs_.size()), deadline_(deadline) { __builtin_trap() /* STUB: not implemented */; }
 
-  explicit Task(Poison, int total) : total_(total), deadline_(kLatestDeadline) {
-    CHECK_GT(total, 0);
-  }
+  explicit Task(Poison, int total) : total_(total), deadline_(kLatestDeadline) { __builtin_trap() /* STUB: not implemented */; }
 
-  uint64_t getDeadline() const { return deadline_; }
-  uint64_t getEnqueueOrder() const { return enqueueOrder_; }
+  uint64_t getDeadline() const { __builtin_trap() /* STUB: not implemented */; }
+  uint64_t getEnqueueOrder() const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool isPoison() const { return !f_ && fs_.empty() && total_ > 0; }
+  bool isPoison() const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool isDone() const {
-    return iter_.load(std::memory_order_relaxed) >= total_;
-  }
+  bool isDone() const { __builtin_trap() /* STUB: not implemented */; }
 
   // Cannot be set in the ctor because known only after acquiring the lock.
-  void setEnqueueOrder(uint64_t enqueueOrder) { enqueueOrder_ = enqueueOrder; }
+  void setEnqueueOrder(uint64_t enqueueOrder) { __builtin_trap() /* STUB: not implemented */; }
 
-  int next() {
-    if (isDone()) {
-      return -1;
-    }
+  int next() { __builtin_trap() /* STUB: not implemented */; }
 
-    int result = iter_.fetch_add(1, std::memory_order_relaxed);
-    return result < total_ ? result : -1;
-  }
-
-  void run(int i) {
-    folly::RequestContextScopeGuard guard(context_);
-    if (f_) {
-      f_();
-      if (i >= total_ - 1) {
-        std::exchange(f_, nullptr);
-      }
-    } else {
-      DCHECK(0 <= i && i < total_);
-      fs_[i]();
-      std::exchange(fs_[i], nullptr);
-    }
-  }
+  void run(int i) { __builtin_trap() /* STUB: not implemented */; }
 
   Func f_;
   std::vector<Func> fs_;
@@ -112,12 +89,7 @@ class EDFThreadPoolExecutor::TaskQueue {
     mutable SharedMutex mutex;
 
     struct Compare {
-      bool operator()(const TaskPtr& lhs, const TaskPtr& rhs) const {
-        if (lhs->getDeadline() != rhs->getDeadline()) {
-          return lhs->getDeadline() > rhs->getDeadline();
-        }
-        return lhs->getEnqueueOrder() > rhs->getEnqueueOrder();
-      }
+      bool operator()(const TaskPtr& lhs, const TaskPtr& rhs) const { __builtin_trap() /* STUB: not implemented */; }
     };
 
     std::priority_queue<TaskPtr, std::vector<TaskPtr>, Compare> tasks;
@@ -127,148 +99,29 @@ class EDFThreadPoolExecutor::TaskQueue {
 
   static constexpr std::size_t kNumBuckets = 2 << 5;
 
-  void push(TaskPtr task) {
-    auto deadline = task->getDeadline();
-    auto& bucket = getBucket(deadline);
-    {
-      std::unique_lock guard(bucket.mutex);
-      task->setEnqueueOrder(bucket.enqueued++);
-      bucket.tasks.push(std::move(task));
-      bucket.empty.store(bucket.tasks.empty(), std::memory_order_relaxed);
-    }
-
-    // Update current earliest deadline if necessary
-    uint64_t curDeadline = curDeadline_.load(std::memory_order_relaxed);
-    do {
-      if (curDeadline <= deadline) {
-        break;
-      }
-    } while (!curDeadline_.compare_exchange_weak(
-        curDeadline, deadline, std::memory_order_relaxed));
-  }
+  void push(TaskPtr task) { __builtin_trap() /* STUB: not implemented */; }
 
   // Should only be called on a nonempty queue.
-  TaskPtr pop() {
-    bool needDeadlineUpdate = false;
-    for (;;) {
-      auto curDeadline = curDeadline_.load(std::memory_order_relaxed);
-      auto& bucket = getBucket(curDeadline);
-
-      if (needDeadlineUpdate || bucket.empty.load(std::memory_order_relaxed)) {
-        // Try setting the next earliest deadline. However no need to
-        // enforce as there might be insertion happening.
-        // If there is no next deadline, we set deadline to `kLatestDeadline`.
-        curDeadline_.compare_exchange_weak(
-            curDeadline,
-            findNextDeadline(curDeadline),
-            std::memory_order_relaxed);
-        needDeadlineUpdate = false;
-        continue;
-      }
-
-      {
-        // Fast path. Take bucket reader lock.
-        std::shared_lock guard(bucket.mutex);
-        if (bucket.tasks.empty()) {
-          continue;
-        }
-        const auto& task = bucket.tasks.top();
-        if (!task->isDone() && task->getDeadline() == curDeadline) {
-          return task;
-        }
-        // If the task is finished already, fall through to remove it.
-      }
-
-      {
-        // Take the writer lock to clean up the finished task.
-        std::unique_lock guard(bucket.mutex);
-        if (bucket.tasks.empty()) {
-          continue;
-        }
-        const auto& task = bucket.tasks.top();
-        if (task->isDone()) {
-          // Current task finished. Remove from the queue.
-          bucket.tasks.pop();
-          bucket.empty.store(bucket.tasks.empty(), std::memory_order_relaxed);
-        }
-      }
-
-      // We may have finished processing the current task / bucket. Going back
-      // to the beginning of the loop to find the next bucket.
-      needDeadlineUpdate = true;
-    }
-  }
+  TaskPtr pop() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  Bucket& getBucket(uint64_t deadline) {
-    return buckets_[deadline % kNumBuckets];
-  }
+  Bucket& getBucket(uint64_t deadline) { __builtin_trap() /* STUB: not implemented */; }
 
-  uint64_t findNextDeadline(uint64_t prevDeadline) {
-    auto begin = prevDeadline % kNumBuckets;
-
-    uint64_t earliestDeadline = kLatestDeadline;
-    for (std::size_t i = 0; i < kNumBuckets; ++i) {
-      auto& bucket = buckets_[(begin + i) % kNumBuckets];
-
-      // Peek without locking first.
-      if (bucket.empty.load(std::memory_order_relaxed)) {
-        continue;
-      }
-
-      std::shared_lock guard(bucket.mutex);
-      auto curDeadline = curDeadline_.load(std::memory_order_relaxed);
-      if (prevDeadline != curDeadline) {
-        // Bail out early if something already happened
-        return curDeadline;
-      }
-
-      // Verify again after locking
-      if (bucket.tasks.empty()) {
-        continue;
-      }
-
-      const auto& task = bucket.tasks.top();
-      auto deadline = task->getDeadline();
-
-      if (deadline < earliestDeadline) {
-        earliestDeadline = deadline;
-      }
-
-      if ((deadline <= prevDeadline) ||
-          (deadline - prevDeadline < kNumBuckets)) {
-        // Found the next highest priority, or new tasks were added.
-        // No need to scan anymore.
-        break;
-      }
-    }
-
-    return earliestDeadline;
-  }
+  uint64_t findNextDeadline(uint64_t prevDeadline) { __builtin_trap() /* STUB: not implemented */; }
 
   std::array<Bucket, kNumBuckets> buckets_;
   std::atomic<uint64_t> curDeadline_ = kLatestDeadline;
 };
 
 /* static */ std::unique_ptr<EDFThreadPoolSemaphore>
-EDFThreadPoolExecutor::makeDefaultSemaphore() {
-  return FLAGS_folly_edfthreadpoolexecutor_use_throttled_lifo_sem
-      ? makeThrottledLifoSemSemaphore()
-      : makeLifoSemSemaphore();
-}
+EDFThreadPoolExecutor::makeDefaultSemaphore() { __builtin_trap() /* STUB: not implemented */; }
 
 /* static */ std::unique_ptr<EDFThreadPoolSemaphore>
-EDFThreadPoolExecutor::makeLifoSemSemaphore() {
-  return std::make_unique<EDFThreadPoolSemaphoreImpl<LifoSem>>();
-}
+EDFThreadPoolExecutor::makeLifoSemSemaphore() { __builtin_trap() /* STUB: not implemented */; }
 
 /* static */ std::unique_ptr<EDFThreadPoolSemaphore>
 EDFThreadPoolExecutor::makeThrottledLifoSemSemaphore(
-    std::chrono::nanoseconds wakeUpInterval) {
-  ThrottledLifoSem::Options opts;
-  opts.wakeUpInterval = wakeUpInterval;
-  return std::make_unique<EDFThreadPoolSemaphoreImpl<ThrottledLifoSem>>(opts);
-}
+    std::chrono::nanoseconds wakeUpInterval) { __builtin_trap() /* STUB: not implemented */; }
 
 EDFThreadPoolExecutor::EDFThreadPoolExecutor(
     std::size_t numThreads,
@@ -276,178 +129,31 @@ EDFThreadPoolExecutor::EDFThreadPoolExecutor(
     std::unique_ptr<EDFThreadPoolSemaphore> semaphore)
     : ThreadPoolExecutor(numThreads, numThreads, std::move(threadFactory)),
       taskQueue_(std::make_unique<TaskQueue>()),
-      sem_(std::move(semaphore)) {
-  setNumThreads(numThreads);
-  registerThreadPoolExecutor(this);
-}
+      sem_(std::move(semaphore)) { __builtin_trap() /* STUB: not implemented */; }
 
-EDFThreadPoolExecutor::~EDFThreadPoolExecutor() {
-  deregisterThreadPoolExecutor(this);
-  stop();
-  destroyTaskObservers();
-}
+EDFThreadPoolExecutor::~EDFThreadPoolExecutor() { __builtin_trap() /* STUB: not implemented */; }
 
-void EDFThreadPoolExecutor::add(Func f) {
-  add(std::move(f), kLatestDeadline);
-}
+void EDFThreadPoolExecutor::add(Func f) { __builtin_trap() /* STUB: not implemented */; }
 
-void EDFThreadPoolExecutor::add(Func f, uint64_t deadline) {
-  auto task = std::make_shared<Task>(std::move(f), deadline);
-  registerTaskEnqueue(*task);
-  taskQueue_->push(std::move(task));
-  sem_->post(1);
-}
+void EDFThreadPoolExecutor::add(Func f, uint64_t deadline) { __builtin_trap() /* STUB: not implemented */; }
 
-void EDFThreadPoolExecutor::add(std::vector<Func> fs, uint64_t deadline) {
-  if (FOLLY_UNLIKELY(fs.empty())) {
-    return;
-  }
+void EDFThreadPoolExecutor::add(std::vector<Func> fs, uint64_t deadline) { __builtin_trap() /* STUB: not implemented */; }
 
-  auto total = fs.size();
-  auto task = std::make_shared<Task>(std::move(fs), deadline);
-  registerTaskEnqueue(*task);
-  taskQueue_->push(std::move(task));
-  sem_->post(static_cast<uint32_t>(total));
-}
-
-size_t EDFThreadPoolExecutor::getTaskQueueSize() const {
-  return sem_->valueGuess();
-}
+size_t EDFThreadPoolExecutor::getTaskQueueSize() const { __builtin_trap() /* STUB: not implemented */; }
 
 bool EDFThreadPoolExecutor::tryStopThread(
-    const ThreadPtr& thread, bool isPoison) {
-  auto threadsToStop = threadsToStop_.load(std::memory_order_relaxed);
-  do {
-    if (threadsToStop == 0 || (!isPoison && isJoin_)) {
-      return false;
-    }
-  } while (!threadsToStop_.compare_exchange_weak(
-      threadsToStop, threadsToStop - 1, std::memory_order_relaxed));
+    const ThreadPtr& thread, bool isPoison) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::unique_lock w{threadListLock_};
-  for (auto& o : observers_) {
-    o->threadStopped(thread.get());
-  }
-  stoppedThreadProcessedTasks_ += thread->processedTasks;
-  thread->processedTasks = 0;
-  threadList_.remove(thread);
-  stoppedThreads_.add(folly::copy(thread));
-  return true;
-}
-
-void EDFThreadPoolExecutor::threadRun(ThreadPtr thread) {
-  this->threadPoolHook_.registerThread();
-  ExecutorBlockingGuard guard{
-      ExecutorBlockingGuard::TrackTag{}, this, getName()};
-
-  thread->initBaton.post();
-  thread->readyBaton.wait();
-  if (thread->cancelledBeforeReady) {
-    return;
-  }
-  for (;;) {
-    sem_->wait();
-
-    // We consumed a post so the queue is non-empty, but we need to discard
-    // finished tasks.
-    int iter;
-    std::shared_ptr<EDFThreadPoolExecutor::Task> task;
-    do {
-      task = taskQueue_->pop();
-      iter = task->next();
-    } while (iter < 0);
-
-    if (task->isPoison()) {
-      if (tryStopThread(thread, /* isPoison */ true)) {
-        return;
-      } else {
-        continue; // Poison was consumed early by tryStopThread().
-      }
-    }
-
-    thread->idle.store(false, std::memory_order_relaxed);
-    auto startTime = std::chrono::steady_clock::now();
-    ProcessedTaskInfo taskInfo;
-    fillTaskInfo(*task, taskInfo);
-    taskInfo.waitTime = startTime - taskInfo.enqueueTime;
-    FOLLY_SDT(
-        folly,
-        thread_pool_executor_task_dequeued,
-        threadFactory_->getNamePrefix().c_str(),
-        taskInfo.requestId,
-        taskInfo.enqueueTime.time_since_epoch().count(),
-        taskInfo.waitTime.count(),
-        taskInfo.taskId);
-    forEachTaskObserver([&](auto& observer) {
-      observer.taskDequeued(taskInfo);
-    });
-
-    invokeCatchingExns("EDFThreadPoolExecutor: func", [&] {
-      std::exchange(task, {})->run(iter);
-    });
-    taskInfo.runTime = std::chrono::steady_clock::now() - startTime;
-
-    FOLLY_SDT(
-        folly,
-        thread_pool_executor_task_taskInfo,
-        threadFactory_->getNamePrefix().c_str(),
-        taskInfo.requestId,
-        taskInfo.enqueueTime.time_since_epoch().count(),
-        taskInfo.waitTime.count(),
-        taskInfo.runTime.count(),
-        taskInfo.taskId);
-    forEachTaskObserver([&](auto& observer) {
-      observer.taskProcessed(taskInfo);
-    });
-
-    thread->processedTasks = thread->processedTasks + 1;
-
-    thread->idle.store(true, std::memory_order_relaxed);
-    thread->lastActiveTime.store(
-        std::chrono::steady_clock::now(), std::memory_order_relaxed);
-
-    if (tryStopThread(thread, /* isPoison */ false)) {
-      return;
-    }
-  }
-}
+void EDFThreadPoolExecutor::threadRun(ThreadPtr thread) { __builtin_trap() /* STUB: not implemented */; }
 
 // threadListLock_ is writelocked.
-void EDFThreadPoolExecutor::stopThreads(std::size_t numThreads) {
-  if (numThreads == 0) {
-    return;
-  }
-  threadsToStop_.fetch_add(numThreads, std::memory_order_relaxed);
-  taskQueue_->push(
-      std::make_shared<Task>(Task::Poison{}, static_cast<int>(numThreads)));
-  sem_->post(numThreads);
-}
+void EDFThreadPoolExecutor::stopThreads(std::size_t numThreads) { __builtin_trap() /* STUB: not implemented */; }
 
 // threadListLock_ is read (or write) locked.
-std::size_t EDFThreadPoolExecutor::getPendingTaskCountImpl() const {
-  return getTaskQueueSize();
-}
+std::size_t EDFThreadPoolExecutor::getPendingTaskCountImpl() const { __builtin_trap() /* STUB: not implemented */; }
 
-void EDFThreadPoolExecutor::fillTaskInfo(const Task& task, TaskInfo& info) {
-  info.priority = 0; // Priorities are not supported.
-  if (task.context_) {
-    info.requestId = task.context_->getRootId();
-  }
-  info.enqueueTime = task.enqueueTime_;
-  info.taskId = task.taskId_;
-}
+void EDFThreadPoolExecutor::fillTaskInfo(const Task& task, TaskInfo& info) { __builtin_trap() /* STUB: not implemented */; }
 
-void EDFThreadPoolExecutor::registerTaskEnqueue(const Task& task) {
-  TaskInfo info;
-  fillTaskInfo(task, info);
-  forEachTaskObserver([&](auto& observer) { observer.taskEnqueued(info); });
-  FOLLY_SDT(
-      folly,
-      thread_pool_executor_task_enqueued,
-      threadFactory_->getNamePrefix().c_str(),
-      info.requestId,
-      info.enqueueTime.time_since_epoch().count(),
-      info.taskId);
-}
+void EDFThreadPoolExecutor::registerTaskEnqueue(const Task& task) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

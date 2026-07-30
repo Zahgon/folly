@@ -24,14 +24,10 @@ namespace detail {
 #if defined(__AVX2__)
 
 [[FOLLY_ATTR_GNU_FLATTEN]] FOLLY_DISABLE_SANITIZERS __m256i
-_mm256_loadu_si256_nosan(__m256i const* const p) {
-  return _mm256_loadu_si256(p);
-}
+_mm256_loadu_si256_nosan(__m256i const* const p) { __builtin_trap() /* STUB: not implemented */; }
 
 [[FOLLY_ATTR_GNU_FLATTEN]] FOLLY_DISABLE_SANITIZERS __m256i
-_mm256_load_si256_nosan(__m256i const* const p) {
-  return _mm256_load_si256(p);
-}
+_mm256_load_si256_nosan(__m256i const* const p) { __builtin_trap() /* STUB: not implemented */; }
 
 #endif
 

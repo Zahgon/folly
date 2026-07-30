@@ -39,41 +39,25 @@ struct SynchronizedMutexTraits<SharedMutexFair> {
   using ReadLock = SharedLock<CoroMutex>;
   using WriteLock = std::unique_lock<CoroMutex>;
 
-  static inline auto co_readLock(CoroMutex& mutex) {
-    return mutex.co_scoped_lock_shared();
-  }
+  static inline auto co_readLock(CoroMutex& mutex) { __builtin_trap() /* STUB: not implemented */; }
 
   static inline ReadLock tryReadLock(CoroMutex& mutex) noexcept(
-      noexcept(ReadLock(mutex, std::try_to_lock))) {
-    return ReadLock(mutex, std::try_to_lock);
-  }
+      noexcept(ReadLock(mutex, std::try_to_lock))) { __builtin_trap() /* STUB: not implemented */; }
 
-  static inline auto co_writeLock(CoroMutex& mutex) {
-    return mutex.co_scoped_lock();
-  }
+  static inline auto co_writeLock(CoroMutex& mutex) { __builtin_trap() /* STUB: not implemented */; }
 
   static inline auto tryWriteLock(CoroMutex& mutex) noexcept(
-      noexcept(WriteLock(mutex, std::try_to_lock))) {
-    return WriteLock(mutex, std::try_to_lock);
-  }
+      noexcept(WriteLock(mutex, std::try_to_lock))) { __builtin_trap() /* STUB: not implemented */; }
 
-  static inline void unlock(ReadLock& lock) noexcept(noexcept(lock.unlock())) {
-    lock.unlock();
-  }
+  static inline void unlock(ReadLock& lock) noexcept(noexcept(lock.unlock())) { __builtin_trap() /* STUB: not implemented */; }
 
-  static inline void unlock(WriteLock& lock) noexcept(noexcept(lock.unlock())) {
-    lock.unlock();
-  }
+  static inline void unlock(WriteLock& lock) noexcept(noexcept(lock.unlock())) { __builtin_trap() /* STUB: not implemented */; }
 
   static inline auto ownsLock(const ReadLock& lock) noexcept(
-      noexcept(lock.owns_lock())) {
-    return lock.owns_lock();
-  }
+      noexcept(lock.owns_lock())) { __builtin_trap() /* STUB: not implemented */; }
 
   static inline auto ownsLock(const WriteLock& lock) noexcept(
-      noexcept(lock.owns_lock())) {
-    return lock.owns_lock();
-  }
+      noexcept(lock.owns_lock())) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail
@@ -104,14 +88,14 @@ class Synchronized : public NonCopyableNonMovable {
   Synchronized() noexcept(noexcept(CoroMutex{}) && noexcept(Inner{})) = default;
 
   explicit Synchronized(const Inner& rhs) noexcept(noexcept(Inner(rhs)))
-      : inner_(rhs) {}
+      : inner_(rhs) { __builtin_trap() /* STUB: not implemented */; }
 
   explicit Synchronized(Inner&& rhs) noexcept(noexcept(Inner(std::move(rhs))))
-      : inner_(std::move(rhs)) {}
+      : inner_(std::move(rhs)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename... Args>
   explicit Synchronized(std::in_place_t, Args&&... args)
-      : inner_(std::forward<Args>(args)...) {}
+      : inner_(std::forward<Args>(args)...) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * A RAII wrapper around a pointer to the underlying object together with
@@ -126,39 +110,23 @@ class Synchronized : public NonCopyableNonMovable {
     GenericLockedPtr(GenericLockedPtr&& other) noexcept(
         noexcept(LockType(std::move(other.lock_))))
         : lock_(std::move(other.lock_)),
-          ptr_(std::exchange(other.ptr_, nullptr)) {}
+          ptr_(std::exchange(other.ptr_, nullptr)) { __builtin_trap() /* STUB: not implemented */; }
 
     GenericLockedPtr& operator=(GenericLockedPtr&& other) noexcept(
-        noexcept(lock_ = std::move(other.lock_))) {
-      if (this != &other) {
-        lock_ = std::move(other.lock_);
-        ptr_ = std::exchange(other.ptr_, nullptr);
-      }
-      return *this;
-    }
+        noexcept(lock_ = std::move(other.lock_))) { __builtin_trap() /* STUB: not implemented */; }
 
-    ValueType* operator->() const noexcept {
-      DCHECK_NE(ptr_, nullptr);
-      return ptr_;
-    }
+    ValueType* operator->() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    ValueType& operator*() const noexcept {
-      DCHECK_NE(ptr_, nullptr);
-      return *ptr_;
-    }
+    ValueType& operator*() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    void unlock() {
-      DCHECK_NE(ptr_, nullptr);
-      ptr_ = nullptr;
-      Traits::unlock(lock_);
-    }
+    void unlock() { __builtin_trap() /* STUB: not implemented */; }
 
-    explicit operator bool() const noexcept { return Traits::ownsLock(lock_); }
+    explicit operator bool() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     friend class Synchronized;
     explicit GenericLockedPtr(LockType&& lock, ValueType* ptr)
-        : lock_(std::move(lock)), ptr_(ptr) {}
+        : lock_(std::move(lock)), ptr_(ptr) { __builtin_trap() /* STUB: not implemented */; }
 
     LockType lock_;
     ValueType* ptr_ = nullptr;
@@ -167,27 +135,13 @@ class Synchronized : public NonCopyableNonMovable {
   using ReadLockedPtr = GenericLockedPtr<const Inner, ReadLock>;
   using WriteLockedPtr = GenericLockedPtr<Inner, WriteLock>;
 
-  Task<WriteLockedPtr> wLock() {
-    auto lock = co_await Traits::co_writeLock(mutex_);
-    co_return WriteLockedPtr{std::move(lock), &inner_};
-  }
+  Task<WriteLockedPtr> wLock() { __builtin_trap() /* STUB: not implemented */; }
 
-  Task<ReadLockedPtr> rLock() const {
-    auto lock = co_await Traits::co_readLock(mutex_);
-    co_return ReadLockedPtr{std::move(lock), &inner_};
-  }
+  Task<ReadLockedPtr> rLock() const { __builtin_trap() /* STUB: not implemented */; }
 
-  ReadLockedPtr tryRLock() const {
-    auto lock = Traits::tryReadLock(mutex_);
-    auto* ptr = Traits::ownsLock(lock) ? &inner_ : nullptr;
-    return ReadLockedPtr{std::move(lock), ptr};
-  }
+  ReadLockedPtr tryRLock() const { __builtin_trap() /* STUB: not implemented */; }
 
-  WriteLockedPtr tryWLock() {
-    auto lock = WriteLock{mutex_, std::try_to_lock};
-    auto* ptr = Traits::ownsLock(lock) ? &inner_ : nullptr;
-    return WriteLockedPtr{std::move(lock), ptr};
-  }
+  WriteLockedPtr tryWLock() { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename FuncT>
   using rlock_result_t = invoke_result_t<FuncT, ReadLockedPtr>;
@@ -197,35 +151,23 @@ class Synchronized : public NonCopyableNonMovable {
 
   template <typename FuncT, typename ReturnT = rlock_result_t<FuncT>>
   typename std::enable_if<!is_semi_awaitable_v<ReturnT>, Task<ReturnT>>::type
-  withRLock(FuncT func) const {
-    auto lock = co_await Traits::co_readLock(mutex_);
-    co_return func(ReadLockedPtr{std::move(lock), &inner_});
-  }
+  withRLock(FuncT func) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename FuncT, typename ReturnT = rlock_result_t<FuncT>>
   typename std::enable_if<
       is_semi_awaitable_v<ReturnT>,
       Task<semi_await_result_t<ReturnT>>>::type
-  withRLock(FuncT func) const {
-    auto lock = co_await Traits::co_readLock(mutex_);
-    co_return co_await func(ReadLockedPtr{std::move(lock), &inner_});
-  }
+  withRLock(FuncT func) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename FuncT, typename ReturnT = wlock_result_t<FuncT>>
   typename std::enable_if<!is_semi_awaitable_v<ReturnT>, Task<ReturnT>>::type
-  withWLock(FuncT func) {
-    auto lock = co_await Traits::co_writeLock(mutex_);
-    co_return func(WriteLockedPtr{std::move(lock), &inner_});
-  }
+  withWLock(FuncT func) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename FuncT, typename ReturnT = wlock_result_t<FuncT>>
   typename std::enable_if<
       is_semi_awaitable_v<ReturnT>,
       Task<semi_await_result_t<ReturnT>>>::type
-  withWLock(FuncT func) {
-    auto lock = co_await Traits::co_writeLock(mutex_);
-    co_return co_await func(WriteLockedPtr{std::move(lock), &inner_});
-  }
+  withWLock(FuncT func) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Temporarlily locks both objects and swaps their underlying data.
@@ -234,40 +176,11 @@ class Synchronized : public NonCopyableNonMovable {
    * try to swap with itself and gains locks in ascending memory order to
    * prevent deadlocks.
    */
-  Task<void> swap(Synchronized& rhs) {
-    if (this == &rhs) {
-      co_return;
-    }
+  Task<void> swap(Synchronized& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
-    // Can't compare pointers for inequality with operator> because it's
-    // unspecified behavior unless they share provenance, see:
-    // - https://en.wikipedia.org/wiki/Unspecified_behavior,
-    // - https://en.cppreference.com/w/cpp/language/operator_comparison.
-    if (std::greater<>()(this, &rhs)) {
-      co_return co_await rhs.swap(*this);
-    }
+  Task<Inner> copy() const { __builtin_trap() /* STUB: not implemented */; }
 
-    auto guard1 = co_await wLock();
-    auto guard2 = co_await rhs.wLock();
-
-    using std::swap;
-    swap(inner_, rhs.inner_);
-
-    co_return;
-  }
-
-  Task<Inner> copy() const {
-    auto lock = co_await Traits::co_readLock(mutex_);
-    Inner res = folly::copy(inner_);
-    co_return res;
-  }
-
-  Task<void> swap(Inner& newInner) {
-    auto lock = co_await Traits::co_writeLock(mutex_);
-
-    using std::swap;
-    swap(inner_, newInner);
-  }
+  Task<void> swap(Inner& newInner) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   mutable CoroMutex mutex_;

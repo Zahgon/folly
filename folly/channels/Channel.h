@@ -42,13 +42,7 @@ class Channel {
    * closed if the sender is destroyed, and will be cancelled if the receiver is
    * destroyed.
    */
-  static std::pair<Receiver<TValue>, Sender<TValue>> create() {
-    auto senderBridge = detail::ChannelBridge<TValue>::create();
-    auto receiverBridge = senderBridge->copy();
-    return std::make_pair(
-        Receiver<TValue>(std::move(receiverBridge)),
-        Sender<TValue>(std::move(senderBridge)));
-  }
+  static std::pair<Receiver<TValue>, Sender<TValue>> create() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -60,84 +54,46 @@ class Sender {
   friend Channel<TValue>;
   using ValueType = TValue;
 
-  Sender(Sender&& other) noexcept : bridge_(std::move(other.bridge_)) {}
+  Sender(Sender&& other) noexcept : bridge_(std::move(other.bridge_)) { __builtin_trap() /* STUB: not implemented */; }
 
-  Sender& operator=(Sender&& other) noexcept {
-    if (this == &other) {
-      return *this;
-    }
+  Sender& operator=(Sender&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    if (bridge_) {
-      std::move(*this).close();
-    }
-    bridge_ = std::move(other.bridge_);
-    return *this;
-  }
-
-  ~Sender() {
-    if (bridge_) {
-      std::move(*this).close();
-    }
-  }
+  ~Sender() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns whether or not this sender instance is valid. This will return
    * false if the sender was closed or moved away.
    */
-  explicit operator bool() const { return bridge_ != nullptr; }
+  explicit operator bool() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Writes a value into the pipe.
    */
   template <typename U = TValue>
-  void write(U&& element) {
-    if (!bridge_->isSenderClosed()) {
-      bridge_->senderPush(std::forward<U>(element));
-    }
-  }
+  void write(U&& element) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Closes the pipe without an exception.
    */
-  void close() && {
-    if (!bridge_->isSenderClosed()) {
-      bridge_->senderClose();
-    }
-    bridge_ = nullptr;
-  }
+  void close() && { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Closes the pipe with an exception.
    */
-  void close(exception_wrapper exception) && {
-    if (!bridge_->isSenderClosed()) {
-      bridge_->senderClose(std::move(exception));
-    }
-    bridge_ = nullptr;
-  }
+  void close(exception_wrapper exception) && { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns whether or not the corresponding receiver has been cancelled or
    * destroyed.
    */
-  bool isReceiverCancelled() {
-    if (bridge_->isSenderClosed()) {
-      return true;
-    }
-    auto values = bridge_->senderGetValues();
-    if (!values.empty()) {
-      bridge_->senderClose();
-      return true;
-    }
-    return false;
-  }
+  bool isReceiverCancelled() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   friend detail::ChannelBridgePtr<TValue>& detail::senderGetBridge<>(
       Sender<TValue>&);
 
   explicit Sender(detail::ChannelBridgePtr<TValue> bridge)
-      : bridge_(std::move(bridge)) {}
+      : bridge_(std::move(bridge)) { __builtin_trap() /* STUB: not implemented */; }
 
   detail::ChannelBridgePtr<TValue> bridge_;
 };
@@ -181,34 +137,20 @@ class Receiver {
   friend Channel<TValue>;
   using ValueType = TValue;
 
-  Receiver() {}
+  Receiver() { __builtin_trap() /* STUB: not implemented */; }
 
   Receiver(Receiver&& other) noexcept
-      : bridge_(std::move(other.bridge_)), buffer_(std::move(other.buffer_)) {}
+      : bridge_(std::move(other.bridge_)), buffer_(std::move(other.buffer_)) { __builtin_trap() /* STUB: not implemented */; }
 
-  Receiver& operator=(Receiver&& other) noexcept {
-    if (this == &other) {
-      return *this;
-    }
-    if (bridge_ != nullptr) {
-      std::move(*this).cancel();
-    }
-    bridge_ = std::move(other.bridge_);
-    buffer_ = std::move(other.buffer_);
-    return *this;
-  }
+  Receiver& operator=(Receiver&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  ~Receiver() {
-    if (bridge_ != nullptr) {
-      std::move(*this).cancel();
-    }
-  }
+  ~Receiver() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns whether or not this receiver instance is valid. This will return
    * false if the receiver was cancelled or moved away.
    */
-  explicit operator bool() const { return bridge_ != nullptr; }
+  explicit operator bool() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns the next value sent by a sender. The behavior similar to the
@@ -249,23 +191,17 @@ class Receiver {
    *    - If the next() call was cancelled, the try will contain an exception of
    *        type folly::OperationCancelled.
    */
-  NextSemiAwaitable next(bool closeOnCancel = true) {
-    return NextSemiAwaitable(*this ? this : nullptr, closeOnCancel);
-  }
+  NextSemiAwaitable next(bool closeOnCancel = true) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Cancels this receiver. If the receiver is currently being consumed, the
    * consumer will receive a folly::OperationCancelled exception.
    */
-  void cancel() && {
-    bridge_->receiverCancel();
-    bridge_ = nullptr;
-    buffer_.clear();
-  }
+  void cancel() && { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   explicit Receiver(detail::ChannelBridgePtr<TValue> bridge)
-      : bridge_(std::move(bridge)) {}
+      : bridge_(std::move(bridge)) { __builtin_trap() /* STUB: not implemented */; }
 
   friend bool detail::receiverWait<>(
       Receiver<TValue>&, detail::IChannelCallback*);

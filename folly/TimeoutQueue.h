@@ -40,7 +40,7 @@ class TimeoutQueue {
   using Id = int64_t;
   using Callback = std::function<void(Id, int64_t)>;
 
-  TimeoutQueue() : nextId_(1) {}
+  TimeoutQueue() : nextId_(1) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Add a one-time timeout event that will fire "delay" time units from "now"
@@ -82,8 +82,8 @@ class TimeoutQueue {
    * Return the time that the next event will be due (same as
    * nextExpiration(), below)
    */
-  int64_t runOnce(int64_t now) { return runInternal(now, true); }
-  int64_t runLoop(int64_t now) { return runInternal(now, false); }
+  int64_t runOnce(int64_t now) { __builtin_trap() /* STUB: not implemented */; }
+  int64_t runLoop(int64_t now) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return the time that the next event will be due.

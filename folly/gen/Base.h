@@ -85,18 +85,14 @@ class Less {
  public:
   template <class First, class Second>
   auto operator()(const First& first, const Second& second) const
-      -> decltype(first < second) {
-    return first < second;
-  }
+      -> decltype(first < second) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 class Greater {
  public:
   template <class First, class Second>
   auto operator()(const First& first, const Second& second) const
-      -> decltype(first > second) {
-    return first > second;
-  }
+      -> decltype(first > second) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <int n>
@@ -104,9 +100,7 @@ class Get {
  public:
   template <class Value>
   auto operator()(Value&& value) const
-      -> decltype(std::get<n>(std::forward<Value>(value))) {
-    return std::get<n>(std::forward<Value>(value));
-  }
+      -> decltype(std::get<n>(std::forward<Value>(value))) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <class Class, class Result>
@@ -118,13 +112,13 @@ class MemberFunction {
   MemberPtr member_;
 
  public:
-  explicit MemberFunction(MemberPtr member) : member_(member) {}
+  explicit MemberFunction(MemberPtr member) : member_(member) { __builtin_trap() /* STUB: not implemented */; }
 
-  Result operator()(Class&& x) const { return (x.*member_)(); }
+  Result operator()(Class&& x) const { __builtin_trap() /* STUB: not implemented */; }
 
-  Result operator()(Class& x) const { return (x.*member_)(); }
+  Result operator()(Class& x) const { __builtin_trap() /* STUB: not implemented */; }
 
-  Result operator()(Class* x) const { return (x->*member_)(); }
+  Result operator()(Class* x) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <class Class, class Result>
@@ -136,11 +130,11 @@ class ConstMemberFunction {
   MemberPtr member_;
 
  public:
-  explicit ConstMemberFunction(MemberPtr member) : member_(member) {}
+  explicit ConstMemberFunction(MemberPtr member) : member_(member) { __builtin_trap() /* STUB: not implemented */; }
 
-  Result operator()(const Class& x) const { return (x.*member_)(); }
+  Result operator()(const Class& x) const { __builtin_trap() /* STUB: not implemented */; }
 
-  Result operator()(const Class* x) const { return (x->*member_)(); }
+  Result operator()(const Class* x) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <class Class, class FieldType>
@@ -152,26 +146,24 @@ class Field {
   FieldPtr field_;
 
  public:
-  explicit Field(FieldPtr field) : field_(field) {}
+  explicit Field(FieldPtr field) : field_(field) { __builtin_trap() /* STUB: not implemented */; }
 
-  const FieldType& operator()(const Class& x) const { return x.*field_; }
+  const FieldType& operator()(const Class& x) const { __builtin_trap() /* STUB: not implemented */; }
 
-  const FieldType& operator()(const Class* x) const { return x->*field_; }
+  const FieldType& operator()(const Class* x) const { __builtin_trap() /* STUB: not implemented */; }
 
-  FieldType& operator()(Class& x) const { return x.*field_; }
+  FieldType& operator()(Class& x) const { __builtin_trap() /* STUB: not implemented */; }
 
-  FieldType& operator()(Class* x) const { return x->*field_; }
+  FieldType& operator()(Class* x) const { __builtin_trap() /* STUB: not implemented */; }
 
-  FieldType&& operator()(Class&& x) const { return std::move(x.*field_); }
+  FieldType&& operator()(Class&& x) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 class Move {
  public:
   template <class Value>
   auto operator()(Value&& value) const
-      -> decltype(std::move(std::forward<Value>(value))) {
-    return std::move(std::forward<Value>(value));
-  }
+      -> decltype(std::move(std::forward<Value>(value))) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -184,50 +176,40 @@ class Negate {
  public:
   Negate() = default;
 
-  explicit Negate(Predicate pred) : pred_(std::move(pred)) {}
+  explicit Negate(Predicate pred) : pred_(std::move(pred)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Arg>
-  bool operator()(Arg&& arg) const {
-    return !pred_(std::forward<Arg>(arg));
-  }
+  bool operator()(Arg&& arg) const { __builtin_trap() /* STUB: not implemented */; }
 };
 template <class Predicate>
-Negate<Predicate> negate(Predicate pred) {
-  return Negate<Predicate>(std::move(pred));
-}
+Negate<Predicate> negate(Predicate pred) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Dest>
 class Cast {
  public:
   template <class Value>
-  Dest operator()(Value&& value) const {
-    return Dest(std::forward<Value>(value));
-  }
+  Dest operator()(Value&& value) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <class Dest>
 class To {
  public:
   template <class Value>
-  Dest operator()(Value&& value) const {
-    return ::folly::to<Dest>(std::forward<Value>(value));
-  }
+  Dest operator()(Value&& value) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <class Dest>
 class TryTo {
  public:
   template <class Value>
-  Expected<Dest, ConversionCode> operator()(Value&& value) const {
-    return ::folly::tryTo<Dest>(std::forward<Value>(value));
-  }
+  Expected<Dest, ConversionCode> operator()(Value&& value) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // Specialization to allow String->StringPiece conversion
 template <>
 class To<StringPiece> {
  public:
-  StringPiece operator()(StringPiece src) const { return src; }
+  StringPiece operator()(StringPiece src) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <class Key, class Value>
@@ -409,82 +391,60 @@ class VirtualGenMoveOnly;
 template <
     class Container,
     class From = detail::ReferencedSource<const Container>>
-From fromConst(const Container& source) {
-  return From(&source);
-}
+From fromConst(const Container& source) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Container, class From = detail::ReferencedSource<Container>>
-From from(Container& source) {
-  return From(&source);
-}
+From from(Container& source) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class Container,
     class Value = typename detail::ValueTypeOfRange<Container>::StorageType,
     class CopyOf = detail::CopiedSource<Value>>
-CopyOf fromCopy(Container&& source) {
-  return CopyOf(std::forward<Container>(source));
-}
+CopyOf fromCopy(Container&& source) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Value, class From = detail::CopiedSource<Value>>
-From from(std::initializer_list<Value> source) {
-  return From(source);
-}
+From from(std::initializer_list<Value> source) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class Container,
     class From =
         detail::CopiedSource<typename Container::value_type, Container>>
-From from(Container&& source) {
-  return From(std::move(source));
-}
+From from(Container&& source) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class Value,
     class Impl = detail::RangeImpl<Value>,
     class Gen = detail::Sequence<Value, Impl>>
-Gen range(Value begin, Value end) {
-  return Gen{std::move(begin), Impl{std::move(end)}};
-}
+Gen range(Value begin, Value end) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class Value,
     class Distance,
     class Impl = detail::RangeWithStepImpl<Value, Distance>,
     class Gen = detail::Sequence<Value, Impl>>
-Gen range(Value begin, Value end, Distance step) {
-  return Gen{std::move(begin), Impl{std::move(end), std::move(step)}};
-}
+Gen range(Value begin, Value end, Distance step) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class Value,
     class Impl = detail::SeqImpl<Value>,
     class Gen = detail::Sequence<Value, Impl>>
-Gen seq(Value first, Value last) {
-  return Gen{std::move(first), Impl{std::move(last)}};
-}
+Gen seq(Value first, Value last) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class Value,
     class Distance,
     class Impl = detail::SeqWithStepImpl<Value, Distance>,
     class Gen = detail::Sequence<Value, Impl>>
-Gen seq(Value first, Value last, Distance step) {
-  return Gen{std::move(first), Impl{std::move(last), std::move(step)}};
-}
+Gen seq(Value first, Value last, Distance step) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class Value,
     class Impl = detail::InfiniteImpl<Value>,
     class Gen = detail::Sequence<Value, Impl>>
-Gen seq(Value first) {
-  return Gen{std::move(first), Impl{}};
-}
+Gen seq(Value first) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Value, class Source, class Yield = detail::Yield<Value, Source>>
-Yield generator(Source&& source) {
-  return Yield(std::forward<Source>(source));
-}
+Yield generator(Source&& source) { __builtin_trap() /* STUB: not implemented */; }
 
 /*
  * Create inline generator, used like:
@@ -505,9 +465,7 @@ Yield generator(Source&& source) {
  * empty() - for producing empty sequences.
  */
 template <class Value>
-detail::Empty<Value> empty() {
-  return {};
-}
+detail::Empty<Value> empty() { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class Value,
@@ -515,22 +473,16 @@ template <
         std::is_reference<Value>::value,
         detail::SingleReference<typename std::remove_reference<Value>::type>,
         detail::SingleCopy<Value>>::type>
-Just just(Value&& value) {
-  return Just(std::forward<Value>(value));
-}
+Just just(Value&& value) { __builtin_trap() /* STUB: not implemented */; }
 
 /*
  * Operator Factories
  */
 template <class Predicate, class Map = detail::Map<Predicate>>
-Map mapped(Predicate pred = Predicate()) {
-  return Map(std::move(pred));
-}
+Map mapped(Predicate pred = Predicate()) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Predicate, class Map = detail::Map<Predicate>>
-Map map(Predicate pred = Predicate()) {
-  return Map(std::move(pred));
-}
+Map map(Predicate pred = Predicate()) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * mapOp - Given a generator of generators, maps the application of the given
@@ -542,9 +494,7 @@ Map map(Predicate pred = Predicate()) {
  *     | sum;
  */
 template <class Operator, class Map = detail::Map<detail::Composer<Operator>>>
-Map mapOp(Operator op) {
-  return Map(detail::Composer<Operator>(std::move(op)));
-}
+Map mapOp(Operator op) { __builtin_trap() /* STUB: not implemented */; }
 
 /*
  * member(...) - For extracting a member from each value.
@@ -589,9 +539,7 @@ template <
     class Mem = ConstMemberFunction<Class, Return>,
     class Map = detail::Map<Mem>>
 typename std::enable_if<ExprIsConst<Constness>::value, Map>::type member(
-    Return (Class::*member)() const) {
-  return Map(Mem(member));
-}
+    Return (Class::*member)() const) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     MemberType Constness = Mutable,
@@ -600,9 +548,7 @@ template <
     class Mem = MemberFunction<Class, Return>,
     class Map = detail::Map<Mem>>
 typename std::enable_if<ExprIsMutable<Constness>::value, Map>::type member(
-    Return (Class::*member)()) {
-  return Map(Mem(member));
-}
+    Return (Class::*member)()) { __builtin_trap() /* STUB: not implemented */; }
 
 /*
  * field(...) - For extracting a field from each value.
@@ -624,93 +570,63 @@ template <
     class FieldType,
     class Field = Field<Class, FieldType>,
     class Map = detail::Map<Field>>
-Map field(FieldType Class::* field) {
-  return Map(Field(field));
-}
+Map field(FieldType Class::* field) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Predicate = Identity, class Filter = detail::Filter<Predicate>>
-Filter filter(Predicate pred = Predicate()) {
-  return Filter(std::move(pred));
-}
+Filter filter(Predicate pred = Predicate()) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Visitor = Ignore, class Visit = detail::Visit<Visitor>>
-Visit visit(Visitor visitor = Visitor()) {
-  return Visit(std::move(visitor));
-}
+Visit visit(Visitor visitor = Visitor()) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Predicate = Identity, class Until = detail::Until<Predicate>>
-Until until(Predicate pred = Predicate()) {
-  return Until(std::move(pred));
-}
+Until until(Predicate pred = Predicate()) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class Predicate = Identity,
     class TakeWhile = detail::Until<Negate<Predicate>>>
-TakeWhile takeWhile(Predicate pred = Predicate()) {
-  return TakeWhile(Negate<Predicate>(std::move(pred)));
-}
+TakeWhile takeWhile(Predicate pred = Predicate()) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class Selector = Identity,
     class Comparer = Less,
     class Order = detail::Order<Selector, Comparer>>
-Order orderBy(Selector selector = Selector(), Comparer comparer = Comparer()) {
-  return Order(std::move(selector), std::move(comparer));
-}
+Order orderBy(Selector selector = Selector(), Comparer comparer = Comparer()) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class Selector = Identity,
     class Order = detail::Order<Selector, Greater>>
-Order orderByDescending(Selector selector = Selector()) {
-  return Order(std::move(selector));
-}
+Order orderByDescending(Selector selector = Selector()) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Selector = Identity, class GroupBy = detail::GroupBy<Selector>>
-GroupBy groupBy(Selector selector = Selector()) {
-  return GroupBy(std::move(selector));
-}
+GroupBy groupBy(Selector selector = Selector()) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class Selector = Identity,
     class GroupByAdjacent = detail::GroupByAdjacent<Selector>>
-GroupByAdjacent groupByAdjacent(Selector selector = Selector()) {
-  return GroupByAdjacent(std::move(selector));
-}
+GroupByAdjacent groupByAdjacent(Selector selector = Selector()) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class Selector = Identity,
     class Distinct = detail::Distinct<Selector>>
-Distinct distinctBy(Selector selector = Selector()) {
-  return Distinct(std::move(selector));
-}
+Distinct distinctBy(Selector selector = Selector()) { __builtin_trap() /* STUB: not implemented */; }
 
 template <int n, class Get = detail::Map<Get<n>>>
-Get get() {
-  return Get();
-}
+Get get() { __builtin_trap() /* STUB: not implemented */; }
 
 // construct Dest from each value
 template <class Dest, class Cast = detail::Map<Cast<Dest>>>
-Cast eachAs() {
-  return Cast();
-}
+Cast eachAs() { __builtin_trap() /* STUB: not implemented */; }
 
 // call folly::to on each value
 template <class Dest, class EachTo = detail::Map<To<Dest>>>
-EachTo eachTo() {
-  return EachTo();
-}
+EachTo eachTo() { __builtin_trap() /* STUB: not implemented */; }
 
 // call folly::tryTo on each value
 template <class Dest, class EachTryTo = detail::Map<TryTo<Dest>>>
-EachTryTo eachTryTo() {
-  return EachTryTo();
-}
+EachTryTo eachTryTo() { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Value>
-detail::TypeAssertion<Value> assert_type() {
-  return {};
-}
+detail::TypeAssertion<Value> assert_type() { __builtin_trap() /* STUB: not implemented */; }
 
 /*
  * Sink Factories
@@ -741,9 +657,7 @@ template <
     class Filter = detail::Filter<Predicate>,
     class NotEmpty = detail::IsEmpty<false>,
     class Composed = detail::Composed<Filter, NotEmpty>>
-Composed any(Predicate pred = Predicate()) {
-  return Composed(Filter(std::move(pred)), NotEmpty());
-}
+Composed any(Predicate pred = Predicate()) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * all() - For determining whether all values in a sequence satisfy a predicate.
@@ -769,70 +683,48 @@ template <
     class Filter = detail::Filter<Negate<Predicate>>,
     class IsEmpty = detail::IsEmpty<true>,
     class Composed = detail::Composed<Filter, IsEmpty>>
-Composed all(Predicate pred = Predicate()) {
-  return Composed(Filter(negate(pred)), IsEmpty());
-}
+Composed all(Predicate pred = Predicate()) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Seed, class Fold, class FoldLeft = detail::FoldLeft<Seed, Fold>>
-FoldLeft foldl(Seed seed = Seed(), Fold fold = Fold()) {
-  return FoldLeft(std::move(seed), std::move(fold));
-}
+FoldLeft foldl(Seed seed = Seed(), Fold fold = Fold()) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Reducer, class Reduce = detail::Reduce<Reducer>>
-Reduce reduce(Reducer reducer = Reducer()) {
-  return Reduce(std::move(reducer));
-}
+Reduce reduce(Reducer reducer = Reducer()) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Selector = Identity, class Min = detail::Min<Selector, Less>>
-Min minBy(Selector selector = Selector()) {
-  return Min(std::move(selector));
-}
+Min minBy(Selector selector = Selector()) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Selector, class MaxBy = detail::Min<Selector, Greater>>
-MaxBy maxBy(Selector selector = Selector()) {
-  return MaxBy(std::move(selector));
-}
+MaxBy maxBy(Selector selector = Selector()) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Collection, class Collect = detail::Collect<Collection>>
-Collect as() {
-  return Collect();
-}
+Collect as() { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     template <class, class> class Container = std::vector,
     template <class> class Allocator = std::allocator,
     class Collect = detail::CollectTemplate<Container, Allocator>>
-Collect as() {
-  return Collect();
-}
+Collect as() { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Collection, class Append = detail::Append<Collection>>
-Append appendTo(Collection& collection) {
-  return Append(&collection);
-}
+Append appendTo(Collection& collection) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class Needle,
     class Contains = detail::Contains<typename std::decay<Needle>::type>>
-Contains contains(Needle&& needle) {
-  return Contains(std::forward<Needle>(needle));
-}
+Contains contains(Needle&& needle) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class Exception,
     class ErrorHandler,
     class GuardImpl =
         detail::GuardImpl<Exception, typename std::decay<ErrorHandler>::type>>
-GuardImpl guard(ErrorHandler&& handler) {
-  return GuardImpl(std::forward<ErrorHandler>(handler));
-}
+GuardImpl guard(ErrorHandler&& handler) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class Fallback,
     class UnwrapOr = detail::UnwrapOr<typename std::decay<Fallback>::type>>
-UnwrapOr unwrapOr(Fallback&& fallback) {
-  return UnwrapOr(std::forward<Fallback>(fallback));
-}
+UnwrapOr unwrapOr(Fallback&& fallback) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace gen
 } // namespace folly

@@ -32,73 +32,22 @@ namespace folly {
 namespace detail {
 
 template <typename T>
-inline constexpr T divFloorBranchless(T num, T denom) {
-  // floor != trunc when the answer isn't exact and truncation went the
-  // wrong way (truncation went toward positive infinity).  That happens
-  // when the true answer is negative, which happens when num and denom
-  // have different signs.  The following code compiles branch-free on
-  // many platforms.
-  return (num / denom) +
-      ((num % denom) != 0 ? 1 : 0) *
-      (std::is_signed<T>::value && (num ^ denom) < 0 ? -1 : 0);
-}
+inline constexpr T divFloorBranchless(T num, T denom) { return {}; }
 
 template <typename T>
-inline constexpr T divFloorBranchful(T num, T denom) {
-  // First case handles negative result by preconditioning numerator.
-  // Preconditioning decreases the magnitude of the numerator, which is
-  // itself sign-dependent.  Second case handles zero or positive rational
-  // result, where trunc and floor are the same.
-  return std::is_signed<T>::value && (num ^ denom) < 0 && num != 0
-      ? (num + (num > 0 ? -1 : 1)) / denom - 1
-      : num / denom;
-}
+inline constexpr T divFloorBranchful(T num, T denom) { return {}; }
 
 template <typename T>
-inline constexpr T divCeilBranchless(T num, T denom) {
-  // ceil != trunc when the answer isn't exact (truncation occurred)
-  // and truncation went away from positive infinity.  That happens when
-  // the true answer is positive, which happens when num and denom have
-  // the same sign.
-  return (num / denom) +
-      ((num % denom) != 0 ? 1 : 0) *
-      (std::is_signed<T>::value && (num ^ denom) < 0 ? 0 : 1);
-}
+inline constexpr T divCeilBranchless(T num, T denom) { return {}; }
 
 template <typename T>
-inline constexpr T divCeilBranchful(T num, T denom) {
-  // First case handles negative or zero rational result, where trunc and ceil
-  // are the same.
-  // Second case handles positive result by preconditioning numerator.
-  // Preconditioning decreases the magnitude of the numerator, which is
-  // itself sign-dependent.
-  return (std::is_signed<T>::value && (num ^ denom) < 0) || num == 0
-      ? num / denom
-      : (num + (num > 0 ? -1 : 1)) / denom + 1;
-}
+inline constexpr T divCeilBranchful(T num, T denom) { return {}; }
 
 template <typename T>
-inline constexpr T divRoundAwayBranchless(T num, T denom) {
-  // away != trunc whenever truncation actually occurred, which is when
-  // there is a non-zero remainder.  If the unrounded result is negative
-  // then fixup moves it toward negative infinity.  If the unrounded
-  // result is positive then adjustment makes it larger.
-  return (num / denom) +
-      ((num % denom) != 0 ? 1 : 0) *
-      (std::is_signed<T>::value && (num ^ denom) < 0 ? -1 : 1);
-}
+inline constexpr T divRoundAwayBranchless(T num, T denom) { return {}; }
 
 template <typename T>
-inline constexpr T divRoundAwayBranchful(T num, T denom) {
-  // First case of second ternary operator handles negative rational
-  // result, which is the same as divFloor.  Second case of second ternary
-  // operator handles positive result, which is the same as divCeil.
-  // Zero case is separated for simplicity.
-  return num == 0
-      ? 0
-      : (num + (num > 0 ? -1 : 1)) / denom +
-          (std::is_signed<T>::value && (num ^ denom) < 0 ? -1 : 1);
-}
+inline constexpr T divRoundAwayBranchful(T num, T denom) { return {}; }
 
 template <typename N, typename D>
 using IdivResultType = typename std::enable_if<
@@ -131,13 +80,7 @@ constexpr auto kIntegerDivisionGivesRemainder = true;
  * and denom is equal to -1 after conversion to the result type.
  */
 template <typename N, typename D>
-inline constexpr detail::IdivResultType<N, D> divFloor(N num, D denom) {
-  using R = decltype(num / denom);
-  return detail::IdivResultType<N, D>(
-      kIntegerDivisionGivesRemainder && std::is_signed<R>::value
-          ? detail::divFloorBranchless<R>(num, denom)
-          : detail::divFloorBranchful<R>(num, denom));
-}
+inline constexpr detail::IdivResultType<N, D> divFloor(N num, D denom) { return {}; }
 
 /**
  * Returns num/denom, rounded toward positive infinity.  Put another way,
@@ -151,13 +94,7 @@ inline constexpr detail::IdivResultType<N, D> divFloor(N num, D denom) {
  * and denom is equal to -1 after conversion to the result type.
  */
 template <typename N, typename D>
-inline constexpr detail::IdivResultType<N, D> divCeil(N num, D denom) {
-  using R = decltype(num / denom);
-  return detail::IdivResultType<N, D>(
-      kIntegerDivisionGivesRemainder && std::is_signed<R>::value
-          ? detail::divCeilBranchless<R>(num, denom)
-          : detail::divCeilBranchful<R>(num, denom));
-}
+inline constexpr detail::IdivResultType<N, D> divCeil(N num, D denom) { return {}; }
 
 /**
  * Returns num/denom, rounded toward zero.  If num and denom are non-zero
@@ -177,9 +114,7 @@ inline constexpr detail::IdivResultType<N, D> divCeil(N num, D denom) {
  * and denom is equal to -1 after conversion to the result type.
  */
 template <typename N, typename D>
-inline constexpr detail::IdivResultType<N, D> divTrunc(N num, D denom) {
-  return detail::IdivResultType<N, D>(num / denom);
-}
+inline constexpr detail::IdivResultType<N, D> divTrunc(N num, D denom) { return {}; }
 
 /**
  * Returns num/denom, rounded away from zero.  If num and denom are
@@ -194,13 +129,7 @@ inline constexpr detail::IdivResultType<N, D> divTrunc(N num, D denom) {
  * and denom is equal to -1 after conversion to the result type.
  */
 template <typename N, typename D>
-inline constexpr detail::IdivResultType<N, D> divRoundAway(N num, D denom) {
-  using R = decltype(num / denom);
-  return detail::IdivResultType<N, D>(
-      kIntegerDivisionGivesRemainder && std::is_signed<R>::value
-          ? detail::divRoundAwayBranchless<R>(num, denom)
-          : detail::divRoundAwayBranchful<R>(num, denom));
-}
+inline constexpr detail::IdivResultType<N, D> divRoundAway(N num, D denom) { return {}; }
 
 // clang-format off
 // Disabling clang-formatting for midpoint to retain 1:1 correlation
@@ -218,17 +147,7 @@ constexpr std::enable_if_t<
     std::is_integral<_Tp>::value && !std::is_same<bool, _Tp>::value &&
         !std::is_null_pointer<_Tp>::value,
     _Tp>
-midpoint(_Tp __a, _Tp __b) noexcept {
-  using _Up = std::make_unsigned_t<_Tp>;
-  constexpr _Up __bitshift = std::numeric_limits<_Up>::digits - 1;
-
-  _Up __diff = _Up(__b) - _Up(__a);
-  _Up __sign_bit = __b < __a;
-
-  _Up __half_diff = (__diff / 2) + (__sign_bit << __bitshift) + (__sign_bit & __diff);
-
-  return __a + __half_diff;
-}
+midpoint(_Tp __a, _Tp __b) noexcept { return {}; }
 
 template <class _TPtr>
 constexpr std::enable_if_t<
@@ -237,22 +156,12 @@ constexpr std::enable_if_t<
         !std::is_void<std::remove_pointer_t<_TPtr>>::value &&
         (sizeof(std::remove_pointer_t<_TPtr>) > 0),
     _TPtr>
-midpoint(_TPtr __a, _TPtr __b) noexcept {
-  return __a + midpoint(std::ptrdiff_t(0), __b - __a);
-}
+midpoint(_TPtr __a, _TPtr __b) noexcept { return {}; }
 
 template <class _Fp>
 constexpr std::enable_if_t<std::is_floating_point<_Fp>::value, _Fp> midpoint(
     _Fp __a,
-    _Fp __b) noexcept {
-  constexpr _Fp __lo = std::numeric_limits<_Fp>::min()*2;
-  constexpr _Fp __hi = std::numeric_limits<_Fp>::max()/2;
-  return std::abs(__a) <= __hi && std::abs(__b) <= __hi ?  // typical case: overflow is impossible
-    (__a + __b)/2 :                                        // always correctly rounded
-    std::abs(__a) < __lo ? __a + __b/2 :                   // not safe to halve a
-    std::abs(__b) < __lo ? __a/2 + __b :                   // not safe to halve b
-    __a/2 + __b/2;                                         // otherwise correctly rounded
-}
+    _Fp __b) noexcept { return {}; }
 
 // clang-format on
 

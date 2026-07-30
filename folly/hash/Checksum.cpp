@@ -45,134 +45,60 @@ uint32_t crc32_sw(
 
 // Fast SIMD implementation of CRC-32 for x86 with pclmul
 uint32_t crc32_hw(
-    const uint8_t* data, size_t nbytes, uint32_t startingChecksum) {
-  uint32_t sum = startingChecksum;
-  size_t offset = 0;
+    const uint8_t* data, size_t nbytes, uint32_t startingChecksum) { __builtin_trap() /* STUB: not implemented */; }
 
-  // Process unaligned bytes
-  if ((uintptr_t)data & 15) {
-    size_t limit = std::min(nbytes, -(uintptr_t)data & 15);
-    sum = crc32_sw(data, limit, sum);
-    offset += limit;
-    nbytes -= limit;
-  }
+bool crc32c_hw_supported() { __builtin_trap() /* STUB: not implemented */; }
 
-  if (nbytes >= 16) {
-    sum = crc32_hw_aligned(sum, (const __m128i*)(data + offset), nbytes / 16);
-    offset += nbytes & ~15;
-    nbytes &= 15;
-  }
+bool crc32c_hw_supported_sse42() { __builtin_trap() /* STUB: not implemented */; }
 
-  // Remaining unaligned bytes
-  if (nbytes == 0) {
-    return sum;
-  }
-  return crc32_sw(data + offset, nbytes, sum);
-}
+bool crc32c_hw_supported_avx512() { __builtin_trap() /* STUB: not implemented */; }
 
-bool crc32c_hw_supported() {
-  return crc32c_hw_supported_sse42();
-}
+bool crc32_hw_supported() { __builtin_trap() /* STUB: not implemented */; }
 
-bool crc32c_hw_supported_sse42() {
-  static folly::CpuId id;
-  return id.sse42();
-}
+bool crc32c_hw_supported_neon() { __builtin_trap() /* STUB: not implemented */; }
 
-bool crc32c_hw_supported_avx512() {
-  static folly::CpuId id;
-  static bool supported = id.avx512vl() && !detail::hasTrapOnAvx512();
-  return supported;
-}
+bool crc32c_hw_supported_neon_eor3_sha3() { __builtin_trap() /* STUB: not implemented */; }
 
-bool crc32_hw_supported() {
-  static folly::CpuId id;
-  return id.sse42();
-}
-
-bool crc32c_hw_supported_neon() {
-  return false;
-}
-
-bool crc32c_hw_supported_neon_eor3_sha3() {
-  return false;
-}
-
-bool crc32_hw_supported_neon_eor3_sha3() {
-  return false;
-}
+bool crc32_hw_supported_neon_eor3_sha3() { __builtin_trap() /* STUB: not implemented */; }
 
 #elif FOLLY_ARM_FEATURE_CRC32
 
 // crc32_hw is defined in folly/external/nvidia/hash/Checksum.cpp
 
-bool crc32c_hw_supported() {
-  return true;
-}
+bool crc32c_hw_supported() { __builtin_trap() /* STUB: not implemented */; }
 
-bool crc32c_hw_supported_sse42() {
-  return false;
-}
+bool crc32c_hw_supported_sse42() { __builtin_trap() /* STUB: not implemented */; }
 
-bool crc32c_hw_supported_avx512() {
-  return false;
-}
+bool crc32c_hw_supported_avx512() { __builtin_trap() /* STUB: not implemented */; }
 
-bool crc32c_hw_supported_neon() {
-  static bool has_neon = has_neon_crc32c_v3s4x2e_v2();
-  return has_neon;
-}
+bool crc32c_hw_supported_neon() { __builtin_trap() /* STUB: not implemented */; }
 
-bool crc32_hw_supported_neon_eor3_sha3() {
-  static bool has_neon_eor3 = has_neon_eor3_crc32_v8s2x4e_s1x2();
-  return has_neon_eor3;
-}
+bool crc32_hw_supported_neon_eor3_sha3() { __builtin_trap() /* STUB: not implemented */; }
 
-bool crc32c_hw_supported_neon_eor3_sha3() {
-  static bool has_neon_eor3 = has_neon_eor3_crc32c_v8s2x4e_s2x1();
-  return has_neon_eor3;
-}
+bool crc32c_hw_supported_neon_eor3_sha3() { __builtin_trap() /* STUB: not implemented */; }
 
-bool crc32_hw_supported() {
-  return true;
-}
+bool crc32_hw_supported() { __builtin_trap() /* STUB: not implemented */; }
 
 #else // FOLLY_ARM_FEATURE_CRC32
 
 uint32_t crc32_hw(
     const uint8_t* /* data */,
     size_t /* nbytes */,
-    uint32_t /* startingChecksum */) {
-  throw std::runtime_error("crc32_hw is not implemented on this platform");
-}
+    uint32_t /* startingChecksum */) { __builtin_trap() /* STUB: not implemented */; }
 
-bool crc32c_hw_supported() {
-  return false;
-}
+bool crc32c_hw_supported() { __builtin_trap() /* STUB: not implemented */; }
 
-bool crc32c_hw_supported_sse42() {
-  return false;
-}
+bool crc32c_hw_supported_sse42() { __builtin_trap() /* STUB: not implemented */; }
 
-bool crc32c_hw_supported_avx512() {
-  return false;
-}
+bool crc32c_hw_supported_avx512() { __builtin_trap() /* STUB: not implemented */; }
 
-bool crc32_hw_supported() {
-  return false;
-}
+bool crc32_hw_supported() { __builtin_trap() /* STUB: not implemented */; }
 
-bool crc32c_hw_supported_neon() {
-  return false;
-}
+bool crc32c_hw_supported_neon() { __builtin_trap() /* STUB: not implemented */; }
 
-bool crc32_hw_supported_neon_eor3_sha3() {
-  return false;
-}
+bool crc32_hw_supported_neon_eor3_sha3() { __builtin_trap() /* STUB: not implemented */; }
 
-bool crc32c_hw_supported_neon_eor3_sha3() {
-  return false;
-}
+bool crc32c_hw_supported_neon_eor3_sha3() { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
 namespace {
@@ -185,174 +111,34 @@ namespace {
 template <uint32_t CRC_POLYNOMIAL_BIT_REVERSED>
 struct CrcSwTable {
   uint32_t entries[4][256];
-  constexpr CrcSwTable() : entries{} {
-    for (uint32_t i = 0; i < 256; i++) {
-      uint32_t crc = i;
-      for (int j = 0; j < 8; j++) {
-        crc = (crc & 1) ? (crc >> 1) ^ CRC_POLYNOMIAL_BIT_REVERSED : (crc >> 1);
-      }
-      entries[0][i] = crc;
-    }
-    for (uint32_t k = 0; k < 3; k++) {
-      for (uint32_t i = 0; i < 256; i++) {
-        uint32_t v = entries[k][i];
-        entries[k + 1][i] = (v >> 8) ^ entries[0][v & 0xFF];
-      }
-    }
-  }
+  constexpr CrcSwTable() : entries{} { }
 };
 
 } // namespace
 
 template <uint32_t CRC_POLYNOMIAL_BIT_REVERSED>
-uint32_t crc_sw(const uint8_t* data, size_t nbytes, uint32_t startingChecksum) {
-  static constexpr CrcSwTable<CRC_POLYNOMIAL_BIT_REVERSED> table{};
-  uint32_t crc = startingChecksum;
-  // Process 4 bytes per iteration using the slice-by-4 algorithm. This is
-  // mathematically equivalent to four byte-at-a-time CRC steps, by linearity
-  // of CRC over GF(2).
-  while (nbytes >= 4) {
-    uint8_t b0 = data[0] ^ static_cast<uint8_t>(crc);
-    uint8_t b1 = data[1] ^ static_cast<uint8_t>(crc >> 8);
-    uint8_t b2 = data[2] ^ static_cast<uint8_t>(crc >> 16);
-    uint8_t b3 = data[3] ^ static_cast<uint8_t>(crc >> 24);
-    crc = table.entries[3][b0] ^ table.entries[2][b1] ^ table.entries[1][b2] ^
-        table.entries[0][b3];
-    data += 4;
-    nbytes -= 4;
-  }
-  // Process any remaining bytes (0 to 3) one at a time.
-  for (size_t i = 0; i < nbytes; i++) {
-    crc = table.entries[0][(crc ^ data[i]) & 0xFF] ^ (crc >> 8);
-  }
-  return crc;
-}
+uint32_t crc_sw(const uint8_t* data, size_t nbytes, uint32_t startingChecksum) { __builtin_trap() /* STUB: not implemented */; }
 
 uint32_t crc32c_sw(
-    const uint8_t* data, size_t nbytes, uint32_t startingChecksum) {
-  // Bit-reversed from CRC-32C polynomial 0x1EDC6F41
-  constexpr uint32_t CRC32C_POLYNOMIAL_BIT_REVERSED = 0x82F63B78;
-  return crc_sw<CRC32C_POLYNOMIAL_BIT_REVERSED>(data, nbytes, startingChecksum);
-}
+    const uint8_t* data, size_t nbytes, uint32_t startingChecksum) { __builtin_trap() /* STUB: not implemented */; }
 
 uint32_t crc32_sw(
-    const uint8_t* data, size_t nbytes, uint32_t startingChecksum) {
-  // Bit-reversed from CRC-32 polynomial 0x04C11DB7
-  constexpr uint32_t CRC32_POLYNOMIAL_BIT_REVERSED = 0xEDB88320;
-  return crc_sw<CRC32_POLYNOMIAL_BIT_REVERSED>(data, nbytes, startingChecksum);
-}
+    const uint8_t* data, size_t nbytes, uint32_t startingChecksum) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 
-uint32_t crc32c(const uint8_t* data, size_t nbytes, uint32_t startingChecksum) {
-#if defined(FOLLY_ENABLE_AVX512_CRC32C_V8S3X4)
-  if (detail::crc32c_hw_supported_avx512() && nbytes > 4096) {
-    return detail::avx512_crc32c_v8s3x4(data, nbytes, startingChecksum);
-  }
-#endif
+uint32_t crc32c(const uint8_t* data, size_t nbytes, uint32_t startingChecksum) { __builtin_trap() /* STUB: not implemented */; }
 
-#if FOLLY_AARCH64
-  if (detail::crc32c_hw_supported_neon_eor3_sha3()) {
-    if (nbytes < 1536) {
-      return detail::neon_eor3_crc32c_small(data, nbytes, startingChecksum);
-    } else {
-      return detail::neon_eor3_crc32c_v8s2x4e_s2x1(
-          data, nbytes, startingChecksum);
-    }
-  }
-
-  if (nbytes >= 4096 && detail::crc32c_hw_supported_neon()) {
-    return detail::neon_crc32c_v3s4x2e_v2(data, nbytes, startingChecksum);
-  }
-#endif
-
-  if (detail::crc32c_hw_supported()) {
-#if defined(FOLLY_ENABLE_SSE42_CRC32C_V8S3X3)
-    if (nbytes > 4096) {
-      return detail::sse_crc32c_v8s3x3(data, nbytes, startingChecksum);
-    }
-#endif
-    return detail::crc32c_hw(data, nbytes, startingChecksum);
-  } else {
-    return detail::crc32c_sw(data, nbytes, startingChecksum);
-  }
-}
-
-uint32_t crc32(const uint8_t* data, size_t nbytes, uint32_t startingChecksum) {
-#if FOLLY_AARCH64
-  if (detail::crc32_hw_supported_neon_eor3_sha3()) {
-    if (nbytes < 1536) {
-      return detail::neon_eor3_crc32_small(data, nbytes, startingChecksum);
-    } else {
-      return detail::neon_eor3_crc32_v8s2x4e_s1x2(
-          data, nbytes, startingChecksum);
-    }
-  }
-#endif
-
-  if (detail::crc32_hw_supported()) {
-    return detail::crc32_hw(data, nbytes, startingChecksum);
-  } else {
-    return detail::crc32_sw(data, nbytes, startingChecksum);
-  }
-}
+uint32_t crc32(const uint8_t* data, size_t nbytes, uint32_t startingChecksum) { __builtin_trap() /* STUB: not implemented */; }
 
 uint32_t crc32_type(
-    const uint8_t* data, size_t nbytes, uint32_t startingChecksum) {
-  return ~crc32(data, nbytes, startingChecksum);
-}
+    const uint8_t* data, size_t nbytes, uint32_t startingChecksum) { __builtin_trap() /* STUB: not implemented */; }
 
-uint32_t crc32_combine(uint32_t crc1, uint32_t crc2, size_t crc2len) {
-  // Append up to 32 bits of zeroes in the normal way
-  uint8_t data[4] = {0, 0, 0, 0};
-  auto len = crc2len & 3;
-  if (len) {
-    crc1 = crc32(data, len, crc1);
-  }
+uint32_t crc32_combine(uint32_t crc1, uint32_t crc2, size_t crc2len) { __builtin_trap() /* STUB: not implemented */; }
 
-  if (detail::crc32_hw_supported()) {
-    return detail::crc32_combine_hw(crc1, crc2, crc2len);
-  } else {
-    return detail::crc32_combine_sw(crc1, crc2, crc2len);
-  }
-}
-
-uint32_t crc32c_combine(uint32_t crc1, uint32_t crc2, size_t crc2len) {
-  // Append up to 32 bits of zeroes in the normal way
-  uint8_t data[4] = {0, 0, 0, 0};
-  auto len = crc2len & 3;
-  if (len) {
-    crc1 = crc32c(data, len, crc1);
-  }
-
-  if (detail::crc32c_hw_supported()) {
-    return detail::crc32c_combine_hw(crc1, crc2, crc2len - len);
-  } else {
-    return detail::crc32c_combine_sw(crc1, crc2, crc2len - len);
-  }
-}
+uint32_t crc32c_combine(uint32_t crc1, uint32_t crc2, size_t crc2len) { __builtin_trap() /* STUB: not implemented */; }
 
 uint32_t crc32c_combine_seed(
-    uint32_t crc1, uint32_t crc2, size_t crc2len, uint32_t startingChecksum) {
-  if (startingChecksum == 0U) {
-    return crc32c_combine(crc1, crc2, crc2len);
-  }
-
-  crc1 ^= startingChecksum;
-  crc2 ^= startingChecksum;
-
-  // Append up to 32 bits of zeroes in the normal way
-  uint8_t data[4] = {0, 0, 0, 0};
-  auto len = crc2len & 3;
-  if (len) {
-    crc1 = crc32c(data, len, crc1);
-  }
-
-  auto result = detail::crc32c_hw_supported()
-      ? detail::crc32c_combine_hw(crc1, crc2, crc2len - len)
-      : detail::crc32c_combine_sw(crc1, crc2, crc2len - len);
-  result ^= startingChecksum;
-  return result;
-}
+    uint32_t crc1, uint32_t crc2, size_t crc2len, uint32_t startingChecksum) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

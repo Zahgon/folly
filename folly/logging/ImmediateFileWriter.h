@@ -54,12 +54,12 @@ class ImmediateFileWriter : public LogWriter {
   /**
    * Returns true if the output steam is a tty.
    */
-  bool ttyOutput() const override { return isatty(file_.fd()); }
+  bool ttyOutput() const override { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the output file.
    */
-  const folly::File& getFile() const { return file_; }
+  const folly::File& getFile() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   ImmediateFileWriter(ImmediateFileWriter const&) = delete;

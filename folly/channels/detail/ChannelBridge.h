@@ -43,76 +43,42 @@ template <typename TValue>
 class ChannelBridge : public ChannelBridgeBase {
  public:
   struct Deleter {
-    void operator()(ChannelBridge<TValue>* ptr) { ptr->decref(); }
+    void operator()(ChannelBridge<TValue>* ptr) { __builtin_trap() /* STUB: not implemented */; }
   };
   using Ptr = std::unique_ptr<ChannelBridge<TValue>, Deleter>;
 
-  static Ptr create() { return Ptr(new ChannelBridge<TValue>()); }
+  static Ptr create() { __builtin_trap() /* STUB: not implemented */; }
 
-  Ptr copy() {
-    auto refCount = refCount_.fetch_add(1, std::memory_order_relaxed);
-    DCHECK(refCount > 0);
-    return Ptr(this);
-  }
+  Ptr copy() { __builtin_trap() /* STUB: not implemented */; }
 
   // These should only be called from the sender thread
 
   template <typename U = TValue>
-  void senderPush(U&& value) {
-    receiverQueue_.push(
-        Try<TValue>(std::forward<U>(value)),
-        static_cast<ChannelBridgeBase*>(this));
-  }
+  void senderPush(U&& value) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool senderWait(IChannelCallback* callback) {
-    return senderQueue_.wait(callback, static_cast<ChannelBridgeBase*>(this));
-  }
+  bool senderWait(IChannelCallback* callback) { __builtin_trap() /* STUB: not implemented */; }
 
-  IChannelCallback* cancelSenderWait() { return senderQueue_.cancelCallback(); }
+  IChannelCallback* cancelSenderWait() { __builtin_trap() /* STUB: not implemented */; }
 
-  void senderClose() {
-    if (!isSenderClosed()) {
-      receiverQueue_.push(Try<TValue>(), static_cast<ChannelBridgeBase*>(this));
-      senderQueue_.close(static_cast<ChannelBridgeBase*>(this));
-    }
-  }
+  void senderClose() { __builtin_trap() /* STUB: not implemented */; }
 
-  void senderClose(exception_wrapper ex) {
-    if (!isSenderClosed()) {
-      receiverQueue_.push(
-          Try<TValue>(std::move(ex)), static_cast<ChannelBridgeBase*>(this));
-      senderQueue_.close(static_cast<ChannelBridgeBase*>(this));
-    }
-  }
+  void senderClose(exception_wrapper ex) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool isSenderClosed() { return senderQueue_.isClosed(); }
+  bool isSenderClosed() { __builtin_trap() /* STUB: not implemented */; }
 
-  SenderQueue senderGetValues() {
-    return senderQueue_.getMessages(static_cast<ChannelBridgeBase*>(this));
-  }
+  SenderQueue senderGetValues() { __builtin_trap() /* STUB: not implemented */; }
 
   // These should only be called from the receiver thread
 
-  void receiverCancel() {
-    if (!isReceiverCancelled()) {
-      senderQueue_.push(Unit(), static_cast<ChannelBridgeBase*>(this));
-      receiverQueue_.close(static_cast<ChannelBridgeBase*>(this));
-    }
-  }
+  void receiverCancel() { __builtin_trap() /* STUB: not implemented */; }
 
-  bool isReceiverCancelled() { return receiverQueue_.isClosed(); }
+  bool isReceiverCancelled() { __builtin_trap() /* STUB: not implemented */; }
 
-  bool receiverWait(IChannelCallback* callback) {
-    return receiverQueue_.wait(callback, static_cast<ChannelBridgeBase*>(this));
-  }
+  bool receiverWait(IChannelCallback* callback) { __builtin_trap() /* STUB: not implemented */; }
 
-  IChannelCallback* cancelReceiverWait() {
-    return receiverQueue_.cancelCallback();
-  }
+  IChannelCallback* cancelReceiverWait() { __builtin_trap() /* STUB: not implemented */; }
 
-  ReceiverQueue<TValue> receiverGetValues() {
-    return receiverQueue_.getMessages(static_cast<ChannelBridgeBase*>(this));
-  }
+  ReceiverQueue<TValue> receiverGetValues() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   using ReceiverAtomicQueue = typename folly::channels::detail::
@@ -121,11 +87,7 @@ class ChannelBridge : public ChannelBridgeBase {
   using SenderAtomicQueue =
       typename folly::channels::detail::AtomicQueue<IChannelCallback, Unit>;
 
-  void decref() {
-    if (refCount_.fetch_sub(1, std::memory_order_acq_rel) == 1) {
-      delete this;
-    }
-  }
+  void decref() { __builtin_trap() /* STUB: not implemented */; }
 
   ReceiverAtomicQueue receiverQueue_;
   SenderAtomicQueue senderQueue_;

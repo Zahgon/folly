@@ -23,12 +23,8 @@
 // from the compile-time version
 namespace folly {
 namespace ssl {
-inline std::string getOpenSSLLongVersion() {
-  return OpenSSL_version(OPENSSL_VERSION);
-}
+inline std::string getOpenSSLLongVersion() { __builtin_trap() /* STUB: not implemented */; }
 
-inline uint64_t getOpenSSLNumericVersion() {
-  return OpenSSL_version_num();
-}
+inline uint64_t getOpenSSLNumericVersion() { __builtin_trap() /* STUB: not implemented */; }
 } // namespace ssl
 } // namespace folly

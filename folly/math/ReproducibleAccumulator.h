@@ -115,103 +115,47 @@ class reproducible_accumulator {
       static_cast<uint_type>(2 * kMaxExp - 1) << (kMantDig - 1);
 
   /// Generates binned floating-point reference bins at compile time
-  static consteval std::array<ftype, kMaxIndex + kMaxFold> get_bins() {
-    std::array<ftype, kMaxIndex + kMaxFold> bins{};
-
-    if (std::is_same_v<ftype, float>) {
-      bins[0] = static_cast<ftype>(0.75 * constexpr_pow(double(2), kMaxExp));
-    } else {
-      bins[0] = static_cast<ftype>(
-          2.0 * 0.75 * constexpr_pow(double(2), kMaxExp - 1));
-    }
-
-    for (int index = 1; index <= kMaxIndex; index++) {
-      int const bin_exponent =
-          kMaxExp + kMantDig - kBinWidth + 1 - index * kBinWidth;
-      bins[index] =
-          static_cast<ftype>(0.75 * constexpr_pow(double(2), bin_exponent));
-    }
-    for (int index = kMaxIndex + 1; index < kMaxIndex + kMaxFold; index++) {
-      bins[index] = bins[index - 1];
-    }
-
-    return bins;
-  }
+  static consteval std::array<ftype, kMaxIndex + kMaxFold> get_bins() { return {}; }
 
   static constexpr auto kBins = get_bins();
 
   /// Returns a pointer into the reference bins starting at index @p x.
-  static constexpr ftype const* binned_bins(int const x) { return &kBins[x]; }
+  static constexpr ftype const* binned_bins(int const x) { return {}; }
 
   /// Reinterprets a floating-point value as its unsigned integer bit pattern.
-  static constexpr uint_type get_bits(ftype const x) {
-    return std::bit_cast<uint_type>(x);
-  }
+  static constexpr uint_type get_bits(ftype const x) { return {}; }
 
   /// Sets the lowest bit of the floating-point representation of @p x.
-  static constexpr void set_low_bit(ftype& x) {
-    x = std::bit_cast<ftype>(get_bits(x) | uint_type{1});
-  }
+  static constexpr void set_low_bit(ftype& x) { }
 
   /// Extracts the carry value encoded in the primary accumulator element @p x.
-  static constexpr int extract_carry(ftype const x) {
-    return static_cast<int>((get_bits(x) >> (kMantDig - 3)) & 3) - 2;
-  }
+  static constexpr int extract_carry(ftype const x) { return {}; }
 
   /// Resets the primary accumulator element @p x after carry extraction,
   /// restoring its sentinel bit pattern.
-  static constexpr ftype reset_primary(ftype const x) {
-    auto bits = get_bits(x);
-    bits &= ~(uint_type{1} << (kMantDig - 3));
-    bits |= uint_type{1} << (kMantDig - 2);
-    return std::bit_cast<ftype>(bits);
-  }
+  static constexpr ftype reset_primary(ftype const x) { return {}; }
 
   /// Returns true if @p x is NaN or infinity via exponent bit check.
-  static constexpr bool is_nan_or_inf(ftype const x) {
-    return (get_bits(x) & kExponentMask) == kExponentMask;
-  }
+  static constexpr bool is_nan_or_inf(ftype const x) { return {}; }
 
   /// Extracts the biased exponent from the bit representation of @p x.
-  static constexpr int get_exponent(ftype const x) {
-    auto const bits = get_bits(x);
-    return (bits >> (kMantDig - 1)) & (2 * kMaxExp - 1);
-  }
+  static constexpr int get_exponent(ftype const x) { return {}; }
 
   /// Returns the bin index for a given floating-point value @p x.
   /// Handles subnormals and zero as special cases.
-  static int binned_dindex(ftype const x) {
-    int exp = get_exponent(x);
-    if (exp == 0) {
-      if (x == 0.0) {
-        return kMaxIndex;
-      } else {
-        frexp(x, &exp);
-        return std::min((kMaxExp - exp) / kBinWidth, kMaxIndex);
-      }
-    }
-    return ((kMaxExp + kExpBias) - exp) / kBinWidth;
-  }
+  static int binned_dindex(ftype const x) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the bin index of this accumulator's primary element.
-  int binned_index() const { return binned_index_of(primary[0]); }
+  int binned_index() const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns true if this accumulator is in the highest (index-0) bin.
-  bool binned_index0() const {
-    return get_exponent(primary[0]) == kMaxExp + kExpBias;
-  }
+  bool binned_index0() const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the bin index for a primary accumulator element @p x.
-  static int binned_index_of(ftype const x) {
-    constexpr int kBin0BiasedExp =
-        kMaxExp + kMantDig - kBinWidth + 1 + kExpBias;
-    return (kBin0BiasedExp - get_exponent(x)) / kBinWidth;
-  }
+  static int binned_index_of(ftype const x) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Updates the cached exponent threshold for fast bin-check skip.
-  void update_max_safe_exp(int index) {
-    max_safe_exp_ = (kMaxExp + kExpBias) - index * kBinWidth;
-  }
+  void update_max_safe_exp(int index) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Flushes any pending renormalization. Safe to call from const context
   /// because renormalization only redistributes carry bits without changing
@@ -224,261 +168,39 @@ class reproducible_accumulator {
   /// reads the separated primary/carry representation — conversion to
   /// scalar, equality comparison, merge, or negation — requires them to
   /// be consistent. Those operations must call flush_renorm() first.
-  void flush_renorm() const {
-    if (deposit_count_ > 0) {
-      binned_dmrenorm();
-      deposit_count_ = 0;
-    }
-  }
+  void flush_renorm() const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Updates the bin index of this accumulator to accommodate a value
   /// whose absolute value is @p max_abs_val. Shifts existing bins down
   /// if the new value requires a higher-order bin.
-  void binned_dmdupdate(ftype const max_abs_val) {
-    if (is_nan_or_inf(primary[0])) {
-      return;
-    }
-
-    int const X_index = binned_dindex(max_abs_val);
-    if (primary[0] == 0.0) {
-      ftype const* const bins = binned_bins(X_index);
-      for (int i = 0; i < Fold; i++) {
-        primary[i] = bins[i];
-        carry[i] = 0.0;
-      }
-      update_max_safe_exp(X_index);
-    } else {
-      int const shift = binned_index() - X_index;
-      if (shift > 0) {
-        int i;
-        for (i = Fold - 1; i >= shift; i--) {
-          primary[i] = primary[i - shift];
-          carry[i] = carry[i - shift];
-        }
-        ftype const* const bins = binned_bins(X_index);
-        for (int j = 0; j < i + 1; j++) {
-          primary[j] = bins[j];
-          carry[j] = 0.0;
-        }
-        update_max_safe_exp(X_index);
-      }
-    }
-  }
+  void binned_dmdupdate(ftype const max_abs_val) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Deposits a single floating-point value @p X into the primary
   /// accumulator bins. The accumulator must already be updated to
   /// accommodate @p X via binned_dmdupdate().
-  void binned_dmddeposit(ftype x) {
-    ftype m;
-
-    if (is_nan_or_inf(x) || is_nan_or_inf(primary[0])) {
-      primary[0] += x;
-      return;
-    }
-
-    int i = 0;
-    if (binned_index0()) {
-      m = primary[0];
-      ftype qd = x * kCompression;
-      set_low_bit(qd);
-      qd += m;
-      primary[0] = qd;
-      m -= qd;
-      m *= kExpansion * 0.5;
-      x += m;
-      x += m;
-      i = 1;
-    }
-    ftype qd;
-    for (; i < Fold - 1; i++) {
-      m = primary[i];
-      qd = x;
-      set_low_bit(qd);
-      qd += m;
-      primary[i] = qd;
-      m -= qd;
-      x += m;
-    }
-    qd = x;
-    set_low_bit(qd);
-    primary[i] += qd;
-  }
+  void binned_dmddeposit(ftype x) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Renormalizes the accumulator by extracting carry bits from
   /// primary elements and resetting their sentinel bit patterns.
   /// Must be called periodically to prevent overflow of the carry
   /// encoding within the primary bins.
-  void binned_dmrenorm() const {
-    if (primary[0] == 0.0 || is_nan_or_inf(primary[0])) {
-      return;
-    }
-
-    for (int i = 0; i < Fold; i++) {
-      carry[i] += extract_carry(primary[i]);
-      primary[i] = reset_primary(primary[i]);
-    }
-  }
+  void binned_dmrenorm() const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Adds a single floating-point value @p X to this accumulator.
   /// Performs update, deposit, and renormalization in sequence.
-  void binned_dmdadd(ftype const X) {
-    if (get_exponent(X) > max_safe_exp_) {
-      binned_dmdupdate(X);
-    }
-    binned_dmddeposit(X);
-    if (++deposit_count_ >= kEndurance) {
-      binned_dmrenorm();
-      deposit_count_ = 0;
-    }
-  }
+  void binned_dmdadd(ftype const X) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Converts the binned accumulator to its native floating-point result.
   /// Intermediate computation is performed in double precision. For float,
   /// this provides sufficient range to avoid overflow. For double, an
   /// additional scaling path (kScaleDown/kScaleUp) is needed when the
   /// accumulator bins are in the high exponent range.
-  ftype binned_conv() const {
-    flush_renorm();
-
-    if (is_nan_or_inf(primary[0])) {
-      return primary[0];
-    }
-
-    if (primary[0] == 0.0) {
-      return 0.0;
-    }
-
-    double y = 0.0;
-    int i = 0;
-    auto const X_index = binned_index();
-    auto const* const bins = binned_bins(X_index);
-
-    // Double precision needs a scaling path to avoid overflow when
-    // accumulator bins are in the high exponent range. Float doesn't
-    // need this because computing in double already provides sufficient
-    // range. All branches within this block return early, so the shared
-    // direct accumulation path below is reached only when this block
-    // doesn't apply.
-    if constexpr (std::is_same_v<ftype, double>) {
-      constexpr int kScaleThreshold = (3 * kMantDig) / kBinWidth;
-      if (X_index <= kScaleThreshold) {
-        int const scaled =
-            std::max(std::min(Fold, kScaleThreshold - X_index), 0);
-        if (X_index == 0) {
-          y += carry[0] * ((bins[0] / 6.0) * kScaleDown * kExpansion);
-          y += carry[1] * ((bins[1] / 6.0) * kScaleDown);
-          y += (primary[0] - bins[0]) * kScaleDown * kExpansion;
-          i = 2;
-        } else {
-          y += carry[0] * ((bins[0] / 6.0) * kScaleDown);
-          i = 1;
-        }
-        for (; i < scaled; i++) {
-          y += carry[i] * ((bins[i] / 6.0) * kScaleDown);
-          y += (primary[i - 1] - bins[i - 1]) * kScaleDown;
-        }
-        if (i == Fold) {
-          y += (primary[Fold - 1] - bins[Fold - 1]) * kScaleDown;
-          return y * kScaleUp;
-        }
-        if (std::isinf(y * kScaleUp)) {
-          return y * kScaleUp;
-        }
-        y *= kScaleUp;
-        for (; i < Fold; i++) {
-          y += carry[i] * (bins[i] / 6.0);
-          y += primary[i - 1] - bins[i - 1];
-        }
-        y += primary[Fold - 1] - bins[Fold - 1];
-        return y;
-      }
-    }
-
-    // Direct accumulation path: used by float always, and by double when
-    // X_index is large enough that overflow isn't a concern.
-    //
-    // The X_index == 0 case handles the highest-order bin where kExpansion
-    // is needed. For double, X_index == 0 is always handled by the scaling
-    // path above (since 0 <= (3 * kMantDig) / kBinWidth), so this case is
-    // only reachable by float.
-    if constexpr (std::is_same_v<ftype, float>) {
-      if (X_index == 0) {
-        y += (double)carry[0] * (double)(bins[0] / 6.0) * (double)kExpansion;
-        y += (double)carry[1] * (double)(bins[1] / 6.0);
-        y += (double)(primary[0] - bins[0]) * (double)kExpansion;
-        i = 2;
-      } else {
-        y += (double)carry[0] * (double)(bins[0] / 6.0);
-        i = 1;
-      }
-    } else {
-      y += carry[0] * (bins[0] / 6.0);
-      i = 1;
-    }
-    // The (double) casts widen float to double for intermediate precision;
-    // for double they are no-ops.
-    for (; i < Fold; i++) {
-      y += (double)carry[i] * (double)(bins[i] / 6.0);
-      y += (double)(primary[i - 1] - bins[i - 1]);
-    }
-    y += (double)(primary[Fold - 1] - bins[Fold - 1]);
-
-    // Narrowing cast for float; no-op for double.
-    return static_cast<ftype>(y);
-  }
+  ftype binned_conv() const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Merges another binned accumulator @p other into this one.
   /// Handles misaligned bin indices by shifting and combining
   /// primary and carry arrays appropriately.
-  void binned_dmdmadd(reproducible_accumulator const& other) {
-    other.flush_renorm();
-
-    if (other.primary[0] == 0.0) {
-      return;
-    }
-
-    flush_renorm();
-
-    if (primary[0] == 0.0) {
-      for (int i = 0; i < Fold; i++) {
-        primary[i] = other.primary[i];
-        carry[i] = other.carry[i];
-      }
-      update_max_safe_exp(binned_index_of(other.primary[0]));
-      return;
-    }
-
-    if (is_nan_or_inf(other.primary[0]) || is_nan_or_inf(primary[0])) {
-      primary[0] += other.primary[0];
-      return;
-    }
-
-    auto const X_index = binned_index_of(other.primary[0]);
-    auto const Y_index = binned_index_of(primary[0]);
-    auto const shift = Y_index - X_index;
-    if (shift > 0) {
-      auto const* const bins_val = binned_bins(Y_index);
-      for (int i = Fold - 1; i >= shift; i--) {
-        primary[i] =
-            other.primary[i] + (primary[i - shift] - bins_val[i - shift]);
-        carry[i] = other.carry[i] + carry[i - shift];
-      }
-      for (int i = 0; i < shift && i < Fold; i++) {
-        primary[i] = other.primary[i];
-        carry[i] = other.carry[i];
-      }
-      update_max_safe_exp(X_index);
-    } else {
-      auto const* const bins_val = binned_bins(X_index);
-      for (int i = 0 - shift; i < Fold; i++) {
-        primary[i] += other.primary[i + shift] - bins_val[i + shift];
-        carry[i] += other.carry[i + shift];
-      }
-    }
-
-    binned_dmrenorm();
-    deposit_count_ = 0;
-  }
+  void binned_dmdmadd(reproducible_accumulator const& other) { __builtin_trap() /* STUB: not implemented */; }
 
   static constexpr double kMinVal = 0.5 * constexpr_pow(double(2), kMinExp - 1);
   static constexpr double kBinScale =
@@ -491,16 +213,7 @@ class reproducible_accumulator {
   /// Negates this accumulator in place by reflecting the primary
   /// elements around their corresponding bin values and negating
   /// the carry elements.
-  void negate_in_place() {
-    flush_renorm();
-    if (primary[0] != 0.0) {
-      auto const* const bins = binned_bins(binned_index());
-      for (int i = 0; i < Fold; i++) {
-        primary[i] = bins[i] - (primary[i] - bins[i]);
-        carry[i] = -carry[i];
-      }
-    }
-  }
+  void negate_in_place() { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   /// Default-constructs a zero-valued accumulator.
@@ -520,108 +233,61 @@ class reproducible_accumulator {
   /// NOTE: Casts @p x to the type of the binned fp
   template <typename U>
     requires std::is_arithmetic_v<U>
-  /* implicit */ reproducible_accumulator(U const x) {
-    binned_dmdadd(static_cast<ftype>(x));
-  }
+  /* implicit */ reproducible_accumulator(U const x) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Sets this binned fp equal to the arithmetic value @p x
   /// NOTE: Casts @p x to the type of the binned fp
   template <typename U>
     requires std::is_arithmetic_v<U>
-  reproducible_accumulator& operator=(U const x) {
-    zero();
-    binned_dmdadd(static_cast<ftype>(x));
-    return *this;
-  }
+  reproducible_accumulator& operator=(U const x) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Set the binned fp to zero
-  void zero() {
-    primary = {0};
-    carry = {0};
-    deposit_count_ = 0;
-    max_safe_exp_ = -1;
-  }
+  void zero() { __builtin_trap() /* STUB: not implemented */; }
 
   /// Accumulate an arithmetic @p x into the binned fp.
   /// NOTE: Casts @p x to the type of the binned fp
   template <typename U>
     requires std::is_arithmetic_v<U>
-  reproducible_accumulator& operator+=(U const x) {
-    binned_dmdadd(static_cast<ftype>(x));
-    return *this;
-  }
+  reproducible_accumulator& operator+=(U const x) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Accumulate-subtract an arithmetic @p x into the binned fp.
   /// NOTE: Casts @p x to the type of the binned fp
   template <typename U>
     requires std::is_arithmetic_v<U>
-  reproducible_accumulator& operator-=(U const x) {
-    binned_dmdadd(-static_cast<ftype>(x));
-    return *this;
-  }
+  reproducible_accumulator& operator-=(U const x) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Accumulate a binned fp @p x into the binned fp.
-  reproducible_accumulator& operator+=(reproducible_accumulator const& other) {
-    binned_dmdmadd(other);
-    return *this;
-  }
+  reproducible_accumulator& operator+=(reproducible_accumulator const& other) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Accumulate-subtract a binned fp @p x into the binned fp.
-  reproducible_accumulator& operator-=(reproducible_accumulator other) {
-    other.negate_in_place();
-    binned_dmdmadd(other);
-    return *this;
-  }
+  reproducible_accumulator& operator-=(reproducible_accumulator other) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Determines if two binned fp are equal
-  bool operator==(reproducible_accumulator const& other) const {
-    flush_renorm();
-    other.flush_renorm();
-    return primary == other.primary && carry == other.carry;
-  }
+  bool operator==(reproducible_accumulator const& other) const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the sum of two accumulators.
   friend reproducible_accumulator operator+(
-      reproducible_accumulator lhs, reproducible_accumulator const& rhs) {
-    lhs += rhs;
-    return lhs;
-  }
+      reproducible_accumulator lhs, reproducible_accumulator const& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the difference of two accumulators.
   friend reproducible_accumulator operator-(
-      reproducible_accumulator lhs, reproducible_accumulator const& rhs) {
-    lhs -= rhs;
-    return lhs;
-  }
+      reproducible_accumulator lhs, reproducible_accumulator const& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the negative of this binned fp
-  reproducible_accumulator operator-() const {
-    reproducible_accumulator temp = *this;
-    temp.negate_in_place();
-    return temp;
-  }
+  reproducible_accumulator operator-() const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Convert this binned fp into its native floating-point representation
-  ftype value() const { return binned_conv(); }
+  ftype value() const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Explicitly convert this binned fp to its native floating-point type
-  explicit operator ftype() const { return value(); }
+  explicit operator ftype() const { __builtin_trap() /* STUB: not implemented */; }
 
   ///@brief Get binned fp summation error bound
   static constexpr ftype error_bound(
-      uint64_t const n, ftype const max_abs_val, ftype const binned_sum) {
-    double const x = std::abs(max_abs_val);
-    double const s = std::abs(binned_sum);
-    double const magnitude_error = std::max(x, kMinVal) * kBinScale * n;
-    double const sqrt_eps = std::sqrt(static_cast<double>(kEpsilon));
-    double const rounding_coeff =
-        (7.0 * kEpsilon) / (1.0 - 6.0 * sqrt_eps - 7.0 * kEpsilon);
-    double const sum_error = rounding_coeff * s;
-    return static_cast<ftype>(magnitude_error + sum_error);
-  }
+      uint64_t const n, ftype const max_abs_val, ftype const binned_sum) { return {}; }
 
   /// Add @p x to the binned fp
-  void add(ftype const x) { binned_dmdadd(x); }
+  void add(ftype const x) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Add arithmetics in the range [first, last) to the binned fp.
   /// For random-access iterators, uses multiple independent accumulators
@@ -629,48 +295,12 @@ class reproducible_accumulator {
   /// attribute forces full inlining so the compiler and OOO engine can
   /// see across all deposits simultaneously.
   template <typename InputIt>
-  [[gnu::flatten]] void add(InputIt first, InputIt last) {
-    if constexpr (std::random_access_iterator<InputIt>) {
-      constexpr int K = 4;
-      constexpr int kILPThreshold = 128;
-      using diff_t = std::iter_difference_t<InputIt>;
-      auto const n = last - first;
-      if (n < kILPThreshold) {
-        for (diff_t i = 0; i < n; ++i) {
-          binned_dmdadd(static_cast<ftype>(first[i]));
-        }
-        return;
-      }
-
-      std::array<reproducible_accumulator, K - 1> accs;
-      auto const full = n - (n % K);
-      for (diff_t i = 0; i < full; i += K) {
-        binned_dmdadd(static_cast<ftype>(first[i]));
-        accs[0].binned_dmdadd(static_cast<ftype>(first[i + 1]));
-        accs[1].binned_dmdadd(static_cast<ftype>(first[i + 2]));
-        accs[2].binned_dmdadd(static_cast<ftype>(first[i + 3]));
-      }
-
-      for (diff_t i = full; i < n; ++i) {
-        binned_dmdadd(static_cast<ftype>(first[i]));
-      }
-
-      for (int k = 0; k < K - 1; ++k) {
-        *this += accs[k];
-      }
-    } else {
-      for (; first != last; ++first) {
-        binned_dmdadd(static_cast<ftype>(*first));
-      }
-    }
-  }
+  [[gnu::flatten]] void add(InputIt first, InputIt last) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Add elements from a range to the binned fp.
   template <std::ranges::input_range R>
     requires std::is_arithmetic_v<std::ranges::range_value_t<R>>
-  void add(R&& range) {
-    add(std::ranges::begin(range), std::ranges::end(range));
-  }
+  void add(R&& range) { __builtin_trap() /* STUB: not implemented */; }
 
   //////////////////////////////////////
   // MANUAL OPERATIONS; USE WISELY
@@ -681,26 +311,20 @@ class reproducible_accumulator {
   /// maximum absolute value of subsequent deposits is known in advance.
   template <typename T>
     requires std::is_arithmetic_v<T>
-  void set_max_abs_val(T const mav) {
-    flush_renorm();
-    binned_dmdupdate(std::abs(mav));
-  }
+  void set_max_abs_val(T const mav) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Deposits @p x into the accumulator without updating bins or
   /// renormalizing. The caller must ensure set_max_abs_val() has been
   /// called and renorm() is called every endurance() deposits.
-  void unsafe_add(ftype const x) { binned_dmddeposit(x); }
+  void unsafe_add(ftype const x) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Renormalizes the accumulator. Must be called at least every
   /// endurance() deposits when using unsafe_add().
-  void renorm() {
-    binned_dmrenorm();
-    deposit_count_ = 0;
-  }
+  void renorm() { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the maximum number of unsafe_add() deposits allowed
   /// between renorm() calls.
-  static constexpr size_t endurance() { return kEndurance; }
+  static constexpr size_t endurance() { return {}; }
 };
 
 } // namespace folly
@@ -711,7 +335,5 @@ struct fmt::formatter<folly::reproducible_accumulator<ftype, Fold>>
   template <typename FormatContext>
   auto format(
       folly::reproducible_accumulator<ftype, Fold> const& rfa,
-      FormatContext& ctx) const {
-    return fmt::formatter<ftype>::format(rfa.value(), ctx);
-  }
+      FormatContext& ctx) const { __builtin_trap() /* STUB: not implemented */; }
 };

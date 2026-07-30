@@ -22,36 +22,15 @@ namespace folly {
 
 IOThreadPoolDeadlockDetectorObserver::IOThreadPoolDeadlockDetectorObserver(
     DeadlockDetectorFactory* deadlockDetectorFactory, const std::string& name)
-    : name_(name), deadlockDetectorFactory_(deadlockDetectorFactory) {}
+    : name_(name), deadlockDetectorFactory_(deadlockDetectorFactory) { __builtin_trap() /* STUB: not implemented */; }
 
 void IOThreadPoolDeadlockDetectorObserver::registerEventBase(
-    EventBase& evb) noexcept {
-  if (!deadlockDetectorFactory_) {
-    return;
-  }
-
-  evb.runInEventBaseThread([this, &evb] {
-    auto tid = folly::getOSThreadID();
-    auto name = name_ + ":" + folly::to<std::string>(tid);
-    auto deadlockDetector = deadlockDetectorFactory_->create(&evb, name);
-    detectors_.wlock()->insert_or_assign(&evb, std::move(deadlockDetector));
-  });
-}
+    EventBase& evb) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void IOThreadPoolDeadlockDetectorObserver::unregisterEventBase(
-    EventBase& evb) noexcept {
-  if (!deadlockDetectorFactory_) {
-    return;
-  }
-
-  detectors_.wlock()->erase(&evb);
-}
+    EventBase& evb) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /* static */ std::unique_ptr<IOThreadPoolDeadlockDetectorObserver>
-IOThreadPoolDeadlockDetectorObserver::create(const std::string& name) {
-  auto* deadlockDetectorFactory = DeadlockDetectorFactory::instance();
-  return std::make_unique<IOThreadPoolDeadlockDetectorObserver>(
-      deadlockDetectorFactory, name);
-}
+IOThreadPoolDeadlockDetectorObserver::create(const std::string& name) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

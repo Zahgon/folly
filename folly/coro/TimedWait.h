@@ -34,54 +34,7 @@ namespace coro {
 template <typename Awaitable>
 Task<Optional<lift_unit_t<detail::decay_rvalue_reference_t<
     detail::lift_lvalue_reference_t<semi_await_result_t<Awaitable>>>>>>
-timed_wait(Awaitable awaitable, Duration duration) {
-  Baton baton;
-  Try<lift_unit_t<detail::decay_rvalue_reference_t<
-      detail::lift_lvalue_reference_t<semi_await_result_t<Awaitable>>>>>
-      result;
-
-  Executor* executor = co_await co_current_executor;
-  auto sleepFuture = futures::sleep(duration).toUnsafeFuture();
-  auto posted = new std::atomic<bool>(false);
-  sleepFuture.setCallback_(
-      [posted, &baton, executor = Executor::KeepAlive<>{executor}](
-          auto&&, auto&&) {
-        if (!posted->exchange(true, std::memory_order_acq_rel)) {
-          executor->add([&baton] { baton.post(); });
-        } else {
-          delete posted;
-        }
-      },
-      // No user logic runs in the callback, we can avoid the cost of switching
-      // the context.
-      /* context */ nullptr);
-
-  {
-    auto t = co_invoke(
-        [awaitable = std::move(
-             awaitable)]() mutable -> Task<semi_await_result_t<Awaitable>> {
-          co_return co_await std::move(awaitable);
-        });
-    co_withExecutor(executor, std::move(t))
-        .start([posted, &baton, &result, sleepFuture = std::move(sleepFuture)](
-                   auto&& r) mutable {
-          if (!posted->exchange(true, std::memory_order_acq_rel)) {
-            result = std::move(r);
-            baton.post();
-            sleepFuture.cancel();
-          } else {
-            delete posted;
-          }
-        });
-  }
-
-  co_await detail::UnsafeResumeInlineSemiAwaitable{get_awaiter(baton)};
-
-  if (!result.hasValue() && !result.hasException()) {
-    co_return folly::none;
-  }
-  co_return std::move(*result);
-}
+timed_wait(Awaitable awaitable, Duration duration) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace coro
 } // namespace folly

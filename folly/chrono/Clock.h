@@ -54,7 +54,7 @@ class ClockImpl : public Clock<ClockType> {
   using TimePoint = typename ClockType::time_point;
   ClockImpl() = default;
   ~ClockImpl() override = default;
-  [[nodiscard]] TimePoint now() const override { return ClockType::now(); }
+  [[nodiscard]] TimePoint now() const override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 using SteadyClock = Clock<std::chrono::steady_clock>;

@@ -64,27 +64,19 @@ class AsyncBaseOp {
    * Initiate a read request.
    */
   virtual void pread(int fd, void* buf, size_t size, off_t start) = 0;
-  void pread(int fd, Range<unsigned char*> range, off_t start) {
-    pread(fd, range.begin(), range.size(), start);
-  }
+  void pread(int fd, Range<unsigned char*> range, off_t start) { __builtin_trap() /* STUB: not implemented */; }
   virtual void preadv(int fd, const iovec* iov, int iovcnt, off_t start) = 0;
   virtual void pread(
-      int fd, void* buf, size_t size, off_t start, int /*buf_index*/) {
-    pread(fd, buf, size, start);
-  }
+      int fd, void* buf, size_t size, off_t start, int /*buf_index*/) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Initiate a write request.
    */
   virtual void pwrite(int fd, const void* buf, size_t size, off_t start) = 0;
-  void pwrite(int fd, Range<const unsigned char*> range, off_t start) {
-    pwrite(fd, range.begin(), range.size(), start);
-  }
+  void pwrite(int fd, Range<const unsigned char*> range, off_t start) { __builtin_trap() /* STUB: not implemented */; }
   virtual void pwritev(int fd, const iovec* iov, int iovcnt, off_t start) = 0;
   virtual void pwrite(
-      int fd, const void* buf, size_t size, off_t start, int /*buf_index*/) {
-    pwrite(fd, buf, size, start);
-  }
+      int fd, const void* buf, size_t size, off_t start, int /*buf_index*/) { __builtin_trap() /* STUB: not implemented */; }
 
   // we support only these subclasses
   virtual AsyncIOOp* getAsyncIOOp() = 0;
@@ -96,14 +88,14 @@ class AsyncBaseOp {
   /**
    * Return the current operation state.
    */
-  State state() const { return state_; }
+  State state() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * user data get/set
    */
-  void* getUserData() const { return userData_; }
+  void* getUserData() const { __builtin_trap() /* STUB: not implemented */; }
 
-  void setUserData(void* userData) { userData_ = userData; }
+  void setUserData(void* userData) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Reset the operation for reuse.  It is an error to call reset() on
@@ -111,7 +103,7 @@ class AsyncBaseOp {
    */
   virtual void reset(NotificationCallback cb = NotificationCallback()) = 0;
 
-  void setNotificationCallback(NotificationCallback cb) { cb_ = std::move(cb); }
+  void setNotificationCallback(NotificationCallback cb) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the notification callback from the op.
@@ -120,7 +112,7 @@ class AsyncBaseOp {
    * uninitialized state! You must call setNotificationCallback before
    * submitting the operation!
    */
-  NotificationCallback getNotificationCallback() { return std::move(cb_); }
+  NotificationCallback getNotificationCallback() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Retrieve the result of this operation.  Returns >=0 on success,
@@ -206,26 +198,26 @@ class AsyncBase {
   /**
    * Return the number of pending requests.
    */
-  size_t pending() const { return pending_; }
+  size_t pending() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return the maximum number of requests that can be kept outstanding
    * at any one time.
    */
-  size_t capacity() const { return capacity_; }
+  size_t capacity() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return the accumulative number of submitted I/O, since this object
    * has been created.
    */
-  size_t totalSubmits() const { return submitted_; }
+  size_t totalSubmits() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * If POLLABLE, return a file descriptor that can be passed to poll / epoll
    * and will become readable when any async IO operations have completed.
    * If NOT_POLLABLE, return -1.
    */
-  int pollFd() const { return pollFd_; }
+  int pollFd() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * If POLLABLE, call instead of wait after the file descriptor returned
@@ -246,11 +238,11 @@ class AsyncBase {
 
  protected:
   virtual int drainPollFd() = 0;
-  void complete(Op* op, ssize_t result) { op->complete(result); }
+  void complete(Op* op, ssize_t result) { __builtin_trap() /* STUB: not implemented */; }
 
-  void cancel(Op* op) { op->cancel(); }
+  void cancel(Op* op) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool isInit() const { return init_.load(std::memory_order_relaxed); }
+  bool isInit() const { __builtin_trap() /* STUB: not implemented */; }
 
   void decrementPending(size_t num = 1);
   virtual int submitOne(AsyncBase::Op* op) = 0;
@@ -290,7 +282,7 @@ class AsyncBaseQueue {
   explicit AsyncBaseQueue(AsyncBase* asyncBase);
   ~AsyncBaseQueue();
 
-  size_t queued() const { return queue_.size(); }
+  size_t queued() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Submit an op to the AsyncBase queue.  The op will be queued until

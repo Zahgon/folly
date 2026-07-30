@@ -63,271 +63,43 @@ namespace folly {
 namespace {
 
 #if FOLLY_HAVE_PTHREAD && !defined(_WIN32)
-pthread_t stdTidToPthreadId(std::thread::id tid) {
-  static_assert(
-      std::is_same<pthread_t, std::thread::native_handle_type>::value,
-      "This assumes that the native handle type is pthread_t");
-  static_assert(
-      sizeof(std::thread::native_handle_type) == sizeof(std::thread::id),
-      "This assumes std::thread::id is a thin wrapper around "
-      "std::thread::native_handle_type, but that doesn't appear to be true.");
-  // In most implementations, std::thread::id is a thin wrapper around
-  // std::thread::native_handle_type, which means we can do unsafe things to
-  // extract it.
-  pthread_t id;
-  std::memcpy(&id, &tid, sizeof(id));
-  return id;
-}
+pthread_t stdTidToPthreadId(std::thread::id tid) { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
 } // namespace
 
-bool canSetCurrentThreadName() {
-#if FOLLY_HAS_PTHREAD_SETNAME_NP_THREAD_NAME ||                                \
-    FOLLY_HAS_PTHREAD_SETNAME_NP_NAME || FOLLY_DETAIL_HAS_PRCTL_PR_SET_NAME || \
-    defined(_WIN32)
-  return true;
-#else
-  return false;
-#endif
-}
+bool canSetCurrentThreadName() { __builtin_trap() /* STUB: not implemented */; }
 
-bool canSetOtherThreadName() {
-#if (FOLLY_HAS_PTHREAD_SETNAME_NP_THREAD_NAME) || defined(_WIN32)
-  return true;
-#else
-  return false;
-#endif
-}
+bool canSetOtherThreadName() { __builtin_trap() /* STUB: not implemented */; }
 
 static constexpr size_t kMaxThreadNameLength = 16;
 
 #if FOLLY_HAVE_PTHREAD
-static Optional<std::string> getPThreadName(pthread_t pid) {
-#if (                                           \
-    FOLLY_HAS_PTHREAD_SETNAME_NP_THREAD_NAME || \
-    FOLLY_HAS_PTHREAD_SETNAME_NP_NAME) &&       \
-    !defined(__ANDROID__)
-  // Android NDK does not yet support pthread_getname_np.
-  std::array<char, kMaxThreadNameLength> buf;
-  if (pthread_getname_np(pid, buf.data(), buf.size()) == 0) {
-    return std::string(buf.data());
-  }
-#endif
-  (void)pid;
-  return none;
-}
+static Optional<std::string> getPThreadName(pthread_t pid) { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
-Optional<std::string> getThreadName(std::thread::id id) {
-#if (                                           \
-    FOLLY_HAS_PTHREAD_SETNAME_NP_THREAD_NAME || \
-    FOLLY_HAS_PTHREAD_SETNAME_NP_NAME) &&       \
-    !defined(__ANDROID__)
-  // Android NDK does not yet support pthread_getname_np.
-  if (id != std::thread::id()) {
-    return getPThreadName(stdTidToPthreadId(id));
-  }
-#elif FOLLY_DETAIL_HAS_PRCTL_PR_SET_NAME
-  std::array<char, kMaxThreadNameLength> buf;
-  if (id == std::this_thread::get_id() &&
-      prctl(PR_GET_NAME, buf.data(), 0L, 0L, 0L) == 0) {
-    return std::string(buf.data());
-  }
-#endif
-  (void)id;
-  return none;
-} // namespace folly
+Optional<std::string> getThreadName(std::thread::id id) { __builtin_trap() /* STUB: not implemented */; } // namespace folly
 
-Optional<std::string> getCurrentThreadName() {
-#if FOLLY_HAVE_PTHREAD
-  return getPThreadName(pthread_self());
-#else
-  return getThreadName(std::this_thread::get_id());
-#endif
-}
+Optional<std::string> getCurrentThreadName() { __builtin_trap() /* STUB: not implemented */; }
 
 namespace {
 #ifdef _WIN32
 
 typedef HRESULT(__stdcall* SetThreadDescriptionFn)(HANDLE, PCWSTR);
 
-SetThreadDescriptionFn getSetThreadDescription() {
-  // GetModuleHandle does not increment the module's reference count,
-  // but kernelbase.dll won't be unloaded.
-  auto proc = GetProcAddress(
-      GetModuleHandleW(L"kernelbase.dll"), "SetThreadDescription");
-  return reinterpret_cast<SetThreadDescriptionFn>(proc);
-}
+SetThreadDescriptionFn getSetThreadDescription() { __builtin_trap() /* STUB: not implemented */; }
 
-bool setThreadNameWindowsViaDescription(DWORD id, StringPiece name) noexcept {
-  // This whole function is noexcept.
+bool setThreadNameWindowsViaDescription(DWORD id, StringPiece name) noexcept { __builtin_trap() /* STUB: not implemented */; }
+bool setThreadNameWindowsViaDebugger(DWORD id, StringPiece name) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  static const auto setThreadDescription = getSetThreadDescription();
-  if (!setThreadDescription) {
-    return false;
-  }
-
-  HANDLE thread = id == GetCurrentThreadId()
-      ? GetCurrentThread()
-      : OpenThread(THREAD_SET_LIMITED_INFORMATION, FALSE, id);
-  if (!thread) {
-    return false;
-  }
-
-  SCOPE_EXIT {
-    if (id != GetCurrentThreadId()) {
-      CloseHandle(thread);
-    }
-  };
-
-  // Limit thread name length so the UTF-16 output buffer can be fixed-length.
-  // Pthreads limits thread names to 15, but that's pretty tight in practice. 64
-  // should be plenty.
-  constexpr size_t kMaximumThreadNameLength = 64;
-  if (name.size() > kMaximumThreadNameLength) {
-    name = name.subpiece(0, kMaximumThreadNameLength);
-  }
-
-  // For valid UTF-8, code points in [0, 0xFFFF] fit in one UTF-16 code unit.
-  // Code points that require two UTF-16 code units are always encoded with four
-  // UTF-8 bytes. Therefore, the fixed output buffer can be the maximum name
-  // length in WCHARs, plus one for the terminating zero. That said, who knows
-  // what MultiByteToWideChar does with invalid UTF-8 or if it attempts to
-  // compose or decompose forms, so double-check the output anyway.
-  WCHAR wname[kMaximumThreadNameLength + 1];
-  int written = MultiByteToWideChar(
-      CP_UTF8, 0, name.data(), name.size(), wname, kMaximumThreadNameLength);
-  if (written <= 0 || static_cast<size_t>(written) >= std::size(wname)) {
-    // Conversion failed or somehow it didn't fit.
-    return false;
-  }
-  wname[written] = 0;
-
-  if (FAILED(setThreadDescription(thread, wname))) {
-    return false;
-  }
-
-  return true;
-}
-bool setThreadNameWindowsViaDebugger(DWORD id, StringPiece name) noexcept {
-// http://msdn.microsoft.com/en-us/library/xcb2z8hs.aspx
-#pragma pack(push, 8)
-  struct THREADNAME_INFO {
-    DWORD dwType; // Must be 0x1000
-    LPCSTR szName; // Pointer to name (in user address space)
-    DWORD dwThreadID; // Thread ID (-1 for caller thread)
-    DWORD dwFlags; // Reserved for future use; must be zero
-  };
-  union TNIUnion {
-    THREADNAME_INFO tni;
-    ULONG_PTR upArray[4];
-  };
-#pragma pack(pop)
-
-  static constexpr DWORD kMSVCException = 0x406D1388;
-
-  char trimmed[kMaxThreadNameLength];
-  if (STRSAFE_E_INVALID_PARAMETER ==
-      StringCchCopyNA(trimmed, sizeof(trimmed), name.data(), name.size())) {
-    return false;
-  }
-  // Intentionally ignore STRSAFE_E_INSUFFICIENT_BUFFER: the buffer now contains
-  // a truncated, zero-terminated string, and that's desirable here.
-
-  TNIUnion tniUnion = {{0x1000, trimmed, id, 0}};
-
-  // SEH requires no use of C++ object destruction semantics in this stack
-  // frame.
-  __try {
-    RaiseException(kMSVCException, 0, 4, tniUnion.upArray);
-  } __except (
-      GetExceptionCode() == kMSVCException
-          ? EXCEPTION_CONTINUE_EXECUTION
-          : EXCEPTION_EXECUTE_HANDLER) {
-    // Swallow the exception when a debugger isn't attached.
-  }
-  return true;
-}
-
-bool setThreadNameWindows(std::thread::id tid, StringPiece name) {
-  static_assert(
-      sizeof(DWORD) == sizeof(std::thread::id),
-      "This assumes std::thread::id is a thin wrapper around "
-      "the Win32 thread id, but that doesn't appear to be true.");
-
-  // std::thread::id is a thin wrapper around the Windows thread ID,
-  // so just extract it.
-  DWORD id;
-  std::memcpy(&id, &tid, sizeof(id));
-
-  // First, try the Windows 10 1607 SetThreadDescription call.
-  if (setThreadNameWindowsViaDescription(id, name)) {
-    return true;
-  }
-
-  // Otherwise, fall back to the older SEH approach, which is primarily
-  // useful in debuggers.
-  return setThreadNameWindowsViaDebugger(id, name);
-}
+bool setThreadNameWindows(std::thread::id tid, StringPiece name) { __builtin_trap() /* STUB: not implemented */; }
 
 #endif
 } // namespace
 
-bool setThreadName(std::thread::id tid, StringPiece name) {
-#ifdef _WIN32
-  return setThreadNameWindows(tid, name);
-#else
-  return setThreadName(stdTidToPthreadId(tid), name);
-#endif
-}
+bool setThreadName(std::thread::id tid, StringPiece name) { __builtin_trap() /* STUB: not implemented */; }
 
-bool setThreadName(pthread_t pid, StringPiece name) {
-#ifdef _WIN32
-  static_assert(
-      sizeof(unsigned int) == sizeof(std::thread::id),
-      "This assumes std::thread::id is a thin wrapper around "
-      "the thread id as an unsigned int, but that doesn't appear to be true.");
+bool setThreadName(pthread_t pid, StringPiece name) { __builtin_trap() /* STUB: not implemented */; }
 
-  // std::thread::id is a thin wrapper around an integral thread id,
-  // so just stick the ID in.
-  unsigned int tid = pthread_getw32threadid_np(pid);
-  std::thread::id id;
-  std::memcpy(&id, &tid, sizeof(id));
-  return setThreadName(id, name);
-#else
-  name = name.subpiece(0, kMaxThreadNameLength - 1);
-  char buf[kMaxThreadNameLength] = {};
-  std::memcpy(buf, name.data(), name.size());
-#if FOLLY_HAS_PTHREAD_SETNAME_NP_THREAD_NAME
-  return 0 == pthread_setname_np(pid, buf);
-#else
-#if FOLLY_HAS_PTHREAD_SETNAME_NP_NAME
-  // Since macOS 10.6 and iOS 3.2 it is possible for a thread
-  // to set its own name using pthread, but
-  // not that of some other thread.
-  if (pthread_equal(pthread_self(), pid)) {
-    return 0 == pthread_setname_np(buf);
-  }
-#elif FOLLY_DETAIL_HAS_PRCTL_PR_SET_NAME
-  // for Android prctl is used instead of pthread_setname_np
-  // if Android NDK version is older than API level 9.
-  if (pthread_equal(pthread_self(), pid)) {
-    return 0 == prctl(PR_SET_NAME, buf, 0L, 0L, 0L);
-  }
-#else
-  (void)pid;
-#endif
-  return false;
-#endif // !FOLLY_HAS_PTHREAD_SETNAME_NP_THREAD_NAME
-#endif // !_WIN32
-}
-
-bool setThreadName(StringPiece name) {
-#if FOLLY_HAVE_PTHREAD
-  return setThreadName(pthread_self(), name);
-#else
-  return setThreadName(std::this_thread::get_id(), name);
-#endif
-}
+bool setThreadName(StringPiece name) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace folly

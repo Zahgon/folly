@@ -60,12 +60,10 @@ struct EliasFanoCompressedListBase {
         skipPointers(reinterpret_cast<Pointer>(other.skipPointers)),
         forwardPointers(reinterpret_cast<Pointer>(other.forwardPointers)),
         lower(reinterpret_cast<Pointer>(other.lower)),
-        upper(reinterpret_cast<Pointer>(other.upper)) {}
+        upper(reinterpret_cast<Pointer>(other.upper)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class T = Pointer>
-  auto free() -> decltype(::free(T(nullptr))) {
-    return ::free(data.data());
-  }
+  auto free() -> decltype(::free(T(nullptr))) { __builtin_trap() /* STUB: not implemented */; }
 
   size_t size = 0;
   uint8_t numLowerBits = 0;
@@ -107,19 +105,7 @@ struct EliasFanoEncoder {
   static constexpr size_t skipQuantum = kSkipQuantum;
   static constexpr size_t forwardQuantum = kForwardQuantum;
 
-  static uint8_t defaultNumLowerBits(size_t upperBound, size_t size) {
-    if (FOLLY_UNLIKELY(size == 0 || upperBound < size)) {
-      return 0;
-    }
-    // Result that should be returned is "floor(log(upperBound / size))".
-    // In order to avoid expensive division, we rely on
-    // "floor(a) - floor(b) - 1 <= floor(a - b) <= floor(a) - floor(b)".
-    // Assuming "candidate = floor(log(upperBound)) - floor(log(upperBound))",
-    // then result is either "candidate - 1" or "candidate".
-    auto candidate = findLastSet(upperBound) - findLastSet(size);
-    // NOTE: As size != 0, "candidate" is always < 64.
-    return (size > (upperBound >> candidate)) ? candidate - 1 : candidate;
-  }
+  static uint8_t defaultNumLowerBits(size_t upperBound, size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
   // Requires: input range (begin, end) is sorted (encoding
   // crashes if it's not).
@@ -128,16 +114,7 @@ struct EliasFanoEncoder {
   // free() explicitly.
   template <class RandomAccessIterator>
   static MutableCompressedList encode(
-      RandomAccessIterator begin, RandomAccessIterator end) {
-    if (begin == end) {
-      return MutableCompressedList();
-    }
-    EliasFanoEncoder encoder(size_t(end - begin), *(end - 1));
-    for (; begin != end; ++begin) {
-      encoder.add(*begin);
-    }
-    return encoder.finish();
-  }
+      RandomAccessIterator begin, RandomAccessIterator end) { __builtin_trap() /* STUB: not implemented */; }
 
   explicit EliasFanoEncoder(const MutableCompressedList& result)
       : lower_(result.lower),
@@ -145,78 +122,21 @@ struct EliasFanoEncoder {
         skipPointers_(reinterpret_cast<SkipValueType*>(result.skipPointers)),
         forwardPointers_(
             reinterpret_cast<SkipValueType*>(result.forwardPointers)),
-        result_(result) {
-    std::fill(result.data.begin(), result.data.end(), '\0');
-  }
+        result_(result) { __builtin_trap() /* STUB: not implemented */; }
 
   EliasFanoEncoder(size_t size, ValueType upperBound)
       : EliasFanoEncoder(
-            Layout::fromUpperBoundAndSize(upperBound, size).allocList()) {}
+            Layout::fromUpperBoundAndSize(upperBound, size).allocList()) { __builtin_trap() /* STUB: not implemented */; }
 
-  void add(ValueType value) {
-    CHECK_GE(value, lastValue_);
-    CHECK_LT(size_, result_.size)
-        << "add() called more times than the size specified in construction";
+  void add(ValueType value) { __builtin_trap() /* STUB: not implemented */; }
 
-    const auto numLowerBits = result_.numLowerBits;
-    const ValueType upperBits = value >> numLowerBits;
-
-    // Upper sequence consists of upperBits 0-bits and (size_ + 1) 1-bits.
-    const size_t pos = upperBits + size_;
-    upper_[pos / 8] |= 1U << (pos % 8);
-    // Append numLowerBits bits to lower sequence.
-    if (numLowerBits != 0) {
-      const ValueType lowerBits = value & ((ValueType(1) << numLowerBits) - 1);
-      writeBits56(lower_, size_ * numLowerBits, numLowerBits, lowerBits);
-    }
-
-    fillSkipPointersUpTo(upperBits);
-
-    if constexpr (forwardQuantum != 0) {
-      if ((size_ + 1) % forwardQuantum == 0) {
-        DCHECK_LE(upperBits, std::numeric_limits<SkipValueType>::max());
-        const auto k = size_ / forwardQuantum;
-        // Store the number of preceding 0-bits.
-        forwardPointers_[k] = upperBits;
-      }
-    }
-
-    lastValue_ = value;
-    ++size_;
-  }
-
-  const MutableCompressedList& finish() {
-    CHECK_EQ(size_, result_.size)
-        << "Number of add()s must be equal to the size specified in construction";
-    const ValueType upperBitsUniverse =
-        (8 * result_.upperSizeBytes - result_.size);
-    // Populate skip pointers up to the universe upper bound (inclusive).
-    fillSkipPointersUpTo(upperBitsUniverse);
-    return result_;
-  }
+  const MutableCompressedList& finish() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  void fillSkipPointersUpTo(ValueType fillBoundary) {
-    if constexpr (skipQuantum != 0) {
-      DCHECK_LE(size_, std::numeric_limits<SkipValueType>::max());
-      // The first skip pointer is omitted (it would always be 0), so the
-      // calculation is shifted by 1.
-      while ((skipPointersSize_ + 1) * skipQuantum <= fillBoundary) {
-        // Store the number of preceding 1-bits.
-        skipPointers_[skipPointersSize_++] = static_cast<SkipValueType>(size_);
-      }
-    }
-  }
+  void fillSkipPointersUpTo(ValueType fillBoundary) { __builtin_trap() /* STUB: not implemented */; }
   // Writes value (with len up to 56 bits) to data starting at pos-th bit.
   static void writeBits56(
-      unsigned char* data, size_t pos, uint8_t len, uint64_t value) {
-    DCHECK_LE(uint32_t(len), 56);
-    DCHECK_EQ(0, value & ~((uint64_t(1) << len) - 1));
-    unsigned char* const ptr = data + (pos / 8);
-    uint64_t ptrv = loadUnaligned<uint64_t>(ptr);
-    ptrv |= value << (pos % 8);
-    storeUnaligned<uint64_t>(ptr, ptrv);
-  }
+      unsigned char* data, size_t pos, uint8_t len, uint64_t value) { __builtin_trap() /* STUB: not implemented */; }
 
   unsigned char* lower_ = nullptr;
   unsigned char* upper_ = nullptr;
@@ -242,104 +162,18 @@ struct EliasFanoEncoder<
     kSkipQuantum,
     kForwardQuantum,
     kUpperFirst>::Layout {
-  static Layout fromUpperBoundAndSize(size_t upperBound, size_t size) {
-    // numLowerBits can be at most 56 because of detail::writeBits56.
-    const uint8_t numLowerBits =
-        std::min(defaultNumLowerBits(upperBound, size), uint8_t(56));
-    // *** Upper bits.
-    // Upper bits are stored using unary delta encoding.
-    // For example, (3 5 5 9) will be encoded as 1000011001000_2.
-    const size_t upperSizeBits =
-        (upperBound >> numLowerBits) + // Number of 0-bits to be stored.
-        size; // 1-bits.
-    const size_t upper = (upperSizeBits + 7) / 8;
-
-    // *** Validity checks.
-    // Shift by numLowerBits must be valid.
-    CHECK_LT(static_cast<int>(numLowerBits), 8 * sizeof(Value));
-    CHECK_LE(
-        upperBound >> numLowerBits, std::numeric_limits<SkipValueType>::max());
-
-    return fromInternalSizes(numLowerBits, upper, size);
-  }
+  static Layout fromUpperBoundAndSize(size_t upperBound, size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
   static Layout fromInternalSizes(
-      uint8_t numLowerBits, size_t upper, size_t size) {
-    Layout layout;
-    layout.size = size;
-    layout.numLowerBits = numLowerBits;
+      uint8_t numLowerBits, size_t upper, size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
-    layout.lower = (numLowerBits * size + 7) / 8;
-    layout.upper = upper;
-
-    // *** Skip pointers.
-    // Store (1-indexed) position of every skipQuantum-th
-    // 0-bit in upper bits sequence.
-    if constexpr (skipQuantum != 0) {
-      // 8 * upper is used here instead of upperSizeBits, as that is
-      // more serialization-friendly way (upperSizeBits doesn't need
-      // to be known by this function, unlike upper).
-
-      size_t numSkipPointers = (8 * upper - size) / skipQuantum;
-      layout.skipPointers = numSkipPointers * sizeof(SkipValueType);
-    }
-
-    // *** Forward pointers.
-    // Store (1-indexed) position of every forwardQuantum-th
-    // 1-bit in upper bits sequence.
-    if constexpr (forwardQuantum != 0) {
-      size_t numForwardPointers = size / forwardQuantum;
-      layout.forwardPointers = numForwardPointers * sizeof(SkipValueType);
-    }
-
-    return layout;
-  }
-
-  size_t bytes() const {
-    return lower + upper + skipPointers + forwardPointers;
-  }
+  size_t bytes() const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Range>
   EliasFanoCompressedListBase<typename Range::iterator> openList(
-      Range& buf) const {
-    EliasFanoCompressedListBase<typename Range::iterator> result;
-    result.size = size;
-    result.numLowerBits = numLowerBits;
-    result.upperSizeBytes = upper;
-    result.data = buf.subpiece(0, bytes());
+      Range& buf) const { __builtin_trap() /* STUB: not implemented */; }
 
-    auto advance = [&](size_t n) {
-      auto begin = buf.data();
-      buf.advance(n);
-      return begin;
-    };
-
-    result.skipPointers = advance(skipPointers);
-    result.forwardPointers = advance(forwardPointers);
-    if constexpr (kUpperFirst) {
-      result.upper = advance(upper);
-      result.lower = advance(lower);
-    } else {
-      result.lower = advance(lower);
-      result.upper = advance(upper);
-    }
-
-    return result;
-  }
-
-  MutableCompressedList allocList() const {
-    uint8_t* buf = nullptr;
-    // WARNING: Current read/write logic assumes that the 7 bytes
-    // following the upper bytes and the 8 bytes following the lower bytes
-    // sequences are readable (stored value doesn't matter and won't be
-    // changed), so we allocate additional 8 bytes, but do not include them in
-    // size of returned value.
-    if (size > 0) {
-      buf = static_cast<uint8_t*>(malloc(bytes() + 8));
-    }
-    MutableByteRange bufRange(buf, bytes());
-    return openList(bufRange);
-  }
+  MutableCompressedList allocList() const { __builtin_trap() /* STUB: not implemented */; }
 
   size_t size = 0;
   uint8_t numLowerBits = 0;
@@ -357,10 +191,7 @@ namespace detail {
 // we cast away the promotion to int, so that unsigned overflow and underflow
 // work as expected.
 template <class T, class U>
-FOLLY_ALWAYS_INLINE T addT(T a, U b) {
-  static_assert(std::is_unsigned_v<T>);
-  return static_cast<T>(a + static_cast<T>(b));
-}
+FOLLY_ALWAYS_INLINE T addT(T a, U b) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class Encoder,
@@ -586,24 +417,11 @@ class UpperBitsReader
     return std::make_pair(true, position);
   }
 
-  FOLLY_ALWAYS_INLINE ValueType previousValue() const {
-    block_t block;
-    size_t inner;
-    OuterType outer;
-    getPreviousInfo(block, inner, outer);
-    return static_cast<ValueType>(8 * outer + inner - (position_ - 1));
-  }
+  FOLLY_ALWAYS_INLINE ValueType previousValue() const { return {}; }
 
   // Returns true if we're at the beginning of the list, or previousValue() !=
   // value().
-  FOLLY_ALWAYS_INLINE bool isAtBeginningOfRun() const {
-    DCHECK_NE(position(), kBeforeFirstPos);
-    if (position_ == 0) {
-      return true;
-    }
-    size_t bitPos = size_t(value_) + position_ - 1;
-    return (start_[bitPos / 8] & (1 << (bitPos % 8))) == 0;
-  }
+  FOLLY_ALWAYS_INLINE bool isAtBeginningOfRun() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   using block_t = uint64_t;
@@ -612,50 +430,18 @@ class UpperBitsReader
   using OuterType = typename std::common_type_t<ValueType, SizeType>;
 
   static ValueType estimateUpperBound(
-      const typename Encoder::CompressedList& list) {
-    size_t upperBound = 8 * list.upperSizeBytes - list.size;
-    // The bitvector is byte-aligned, so we may be overestimating the universe
-    // size. Make sure it fits in ValueType.
-    return static_cast<ValueType>(std::min<size_t>(
-        upperBound,
-        std::numeric_limits<ValueType>::max() >> list.numLowerBits));
-  }
+      const typename Encoder::CompressedList& list) { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE bool setValue(size_t inner) {
-    value_ = static_cast<ValueType>(8 * outer_ + inner - position_);
-    return true;
-  }
+  FOLLY_ALWAYS_INLINE bool setValue(size_t inner) { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE bool setDone() {
-    position_ = size_;
-    return false;
-  }
+  FOLLY_ALWAYS_INLINE bool setDone() { __builtin_trap() /* STUB: not implemented */; }
 
   // NOTE: dest is a position in the bit vector, use size_t as SizeType may
   // not be sufficient here.
-  FOLLY_ALWAYS_INLINE void reposition(size_t dest) {
-    outer_ = dest / 8;
-    DCHECK_LT(outer_, (static_cast<size_t>(upperBound_) + size() + 7) / 8);
-    block_ = loadUnaligned<block_t>(start_ + outer_);
-    block_ &= ~((block_t(1) << (dest % 8)) - 1);
-  }
+  FOLLY_ALWAYS_INLINE void reposition(size_t dest) { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_ALWAYS_INLINE void getPreviousInfo(
-      block_t& block, size_t& inner, OuterType& outer) const {
-    DCHECK_GT(position(), 0);
-    DCHECK_LT(position(), size());
-
-    outer = outer_;
-    block = loadUnaligned<block_t>(start_ + outer);
-    inner = size_t(value_) - 8 * outer_ + position_;
-    block &= (block_t(1) << inner) - 1;
-    while (FOLLY_UNLIKELY(block == 0)) {
-      DCHECK_GT(outer, 0);
-      outer -= std::min<OuterType>(sizeof(block_t), outer);
-      block = loadUnaligned<block_t>(start_ + outer);
-    }
-    inner = 8 * sizeof(block_t) - 1 - Instructions::clz(block);
-  }
+      block_t& block, size_t& inner, OuterType& outer) const { __builtin_trap() /* STUB: not implemented */; }
 
   const unsigned char* const start_;
   const SizeType size_; // Size of the list.
@@ -707,51 +493,29 @@ class EliasFanoReader {
       : upper_(list),
         lower_(list.lower),
         value_(),
-        numLowerBits_(list.numLowerBits) {
-    DCHECK_LE(list.size, std::numeric_limits<SizeType>::max());
-    DCHECK(Instructions::supported());
-  }
+        numLowerBits_(list.numLowerBits) { __builtin_trap() /* STUB: not implemented */; }
 
   /** Repositions the reader before the first element. */
-  void reset() { upper_.reset(); }
+  void reset() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Moves to the previous element. Returns false and resets to before the
    * first element if there is no previous element.
    */
-  bool previous() {
-    if (FOLLY_LIKELY(upper_.previous())) {
-      return setValue(readCurrentValue());
-    }
-    reset();
-    return false;
-  }
+  bool previous() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Advances to the next element. Returns false if the end of the list has
    * been reached.
    */
-  bool next() {
-    if (FOLLY_LIKELY(upper_.next())) {
-      return setValue(readCurrentValue());
-    }
-    return false;
-  }
+  bool next() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Advances by n elements. n = 0 is allowed and has no effect. Returns false
    * if the end of the list is reached. position() + n must be representable by
    * SizeType.
    */
-  bool skip(SizeType n) {
-    if (n == 0) {
-      return valid();
-    }
-    if (!upper_.skip(n)) {
-      return false;
-    }
-    return setValue(readCurrentValue());
-  }
+  bool skip(SizeType n) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Skips to the first element >= value whose position is greater or equal to
@@ -761,76 +525,20 @@ class EliasFanoReader {
    * If kCanBeAtValue is false, the requirement above becomes value > value().
    */
   template <bool kCanBeAtValue = true>
-  bool skipTo(ValueType value) {
-    if (valid()) {
-      if constexpr (kCanBeAtValue) {
-        DCHECK_GE(value, value_);
-        if (FOLLY_UNLIKELY(value == value_)) {
-          return true;
-        }
-      } else {
-        DCHECK_GT(value, value_);
-      }
-    }
-
-    ValueType upperValue = value >> numLowerBits_;
-
-    if (FOLLY_UNLIKELY(!upper_.skipToNext(upperValue))) {
-      return false;
-    }
-
-    do {
-      if (auto cur = readCurrentValue(); FOLLY_LIKELY(cur >= value)) {
-        return setValue(cur);
-      }
-    } while (FOLLY_LIKELY(upper_.next()));
-
-    return false;
-  }
+  bool skipTo(ValueType value) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Prepare to skip to `value` by prefetching appropriate memory in both the
    * upper and lower bits.
    */
   template <bool kCanBeAtValue = true>
-  void prepareSkipTo(ValueType value) const {
-    if (valid()) {
-      if constexpr (kCanBeAtValue) {
-        DCHECK_GE(value, value_);
-        if (FOLLY_UNLIKELY(value == value_)) {
-          return;
-        }
-      } else {
-        DCHECK_GT(value, value_);
-      }
-    }
-
-    // Do minimal computation required to prefetch address used in
-    // `readLowerPart()`.
-    ValueType upperValue = value >> numLowerBits_;
-    const auto [valid, upperPosition] = upper_.prepareSkipTo(upperValue);
-    if (!valid) {
-      return;
-    }
-    const auto addr = lower_ + (upperPosition * numLowerBits_ / 8);
-    __builtin_prefetch(addr);
-    __builtin_prefetch(addr + kCacheLineSize);
-  }
+  void prepareSkipTo(ValueType value) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Jumps to the element at position n. The reader can be in any state. Returns
    * false if n >= size().
    */
-  bool jump(SizeType n) {
-    // Also works if position() == -1, since `kBeforeFirstPos + 1 == 0`.
-    if (detail::addT(n, 1) < detail::addT(position(), 1)) {
-      reset();
-      n += 1; // Initial position is -1.
-    } else {
-      n -= position();
-    }
-    return skip(n);
-  }
+  bool jump(SizeType n) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Jumps to the first element >= value. The reader can be in any
@@ -839,85 +547,38 @@ class EliasFanoReader {
    * If all the values in the list can be assumed distinct, setting
    * assumeDistinct = true can enable some optimizations.
    */
-  bool jumpTo(ValueType value, bool assumeDistinct = false) {
-    if (valid() && value == value_) {
-      if (assumeDistinct == true) {
-        return true;
-      }
-
-      // We might be in the middle of a run of equal values, reposition by
-      // iterating backwards to its first element.
-      auto valueLower = Instructions::bzhi(value_, numLowerBits_);
-      while (!upper_.isAtBeginningOfRun() &&
-             readLowerPart(position() - 1) == valueLower) {
-        upper_.previous();
-      }
-      return true;
-    }
-
-    // We need to reset if we're not in the initial state and the jump is
-    // backwards.
-    if (position() != UpperBitsReader::kBeforeFirstPos &&
-        (position() == size() || value < value_)) {
-      reset();
-    }
-    return skipTo(value);
-  }
+  bool jumpTo(ValueType value, bool assumeDistinct = false) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns the value immediately preceding the current one without moving
    * the reader. Requires 0 < position() < size().
    */
-  ValueType previousValue() const {
-    DCHECK_GT(position(), 0);
-    DCHECK_LT(position(), size());
-    return readLowerPart(position() - 1) |
-        (upper_.previousValue() << numLowerBits_);
-  }
+  ValueType previousValue() const { __builtin_trap() /* STUB: not implemented */; }
 
   /** Returns the number of elements in the list. */
-  SizeType size() const { return upper_.size(); }
+  SizeType size() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Whether the reader is positioned on a valid element, i.e. not before the
    * first element and not past the last one.
    */
-  bool valid() const { return upper_.valid(); }
+  bool valid() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns the zero-based index of the current element. Before the first
    * advance the position is kBeforeFirstPos.
    */
-  SizeType position() const { return upper_.position(); }
+  SizeType position() const { __builtin_trap() /* STUB: not implemented */; }
 
   /** Returns the value of the current element. Requires valid(). */
-  ValueType value() const {
-    DCHECK(valid());
-    return value_;
-  }
+  ValueType value() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  FOLLY_ALWAYS_INLINE bool setValue(ValueType value) {
-    DCHECK(valid());
-    value_ = value;
-    return true;
-  }
+  FOLLY_ALWAYS_INLINE bool setValue(ValueType value) { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE ValueType readLowerPart(SizeType i) const {
-    DCHECK_LT(i, size());
-    const size_t pos = i * numLowerBits_;
-    const unsigned char* ptr = lower_ + (pos / 8);
-    const uint64_t ptrv = loadUnaligned<uint64_t>(ptr);
-    // This removes the branch in the fallback implementation of
-    // bextr. The condition is verified at encoding time.
-    assume(numLowerBits_ < sizeof(ValueType) * 8);
-    assume((pos % 8) + numLowerBits_ < 64);
-    return Instructions::bextr(ptrv, pos % 8, numLowerBits_);
-  }
+  FOLLY_ALWAYS_INLINE ValueType readLowerPart(SizeType i) const { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE ValueType readCurrentValue() {
-    return readLowerPart(position()) | (upper_.value() << numLowerBits_);
-  }
+  FOLLY_ALWAYS_INLINE ValueType readCurrentValue() { __builtin_trap() /* STUB: not implemented */; }
 
   // Ordering of fields is counter-intuitive but it optimizes the layout.
   UpperBitsReader upper_;
@@ -932,28 +593,7 @@ constexpr size_t kUpperTrailingBytes = 7;
 constexpr size_t kLowerTrailingBytes = 8;
 
 template <typename MutableCompressedList, bool kUpperFirst>
-MutableCompressedList copyCompressedList(const MutableCompressedList& src) {
-  size_t dataSize = src.data.size();
-  // The last sequence in the buffer needs trailing padding for safe reads.
-  // When kUpperFirst, lower is last and needs kLowerTrailingBytes; otherwise
-  // upper is last and needs kUpperTrailingBytes.
-  const size_t extra = kUpperFirst ? kLowerTrailingBytes : kUpperTrailingBytes;
-  uint8_t* buf = static_cast<uint8_t*>(std::malloc(dataSize + extra));
-  if (FOLLY_UNLIKELY(buf == nullptr)) {
-    throw std::bad_alloc();
-  }
-  std::memcpy(buf, src.data.data(), dataSize);
-
-  MutableCompressedList dst(src);
-  const auto origBase = src.data.data();
-  auto rebase = [&](const uint8_t* ptr) { return buf + (ptr - origBase); };
-  dst.data = folly::Range<uint8_t*>(buf, dataSize);
-  dst.skipPointers = rebase(src.skipPointers);
-  dst.forwardPointers = rebase(src.forwardPointers);
-  dst.lower = rebase(src.lower);
-  dst.upper = rebase(src.upper);
-  return dst;
-}
+MutableCompressedList copyCompressedList(const MutableCompressedList& src) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace compression
 } // namespace folly

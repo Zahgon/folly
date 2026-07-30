@@ -80,7 +80,7 @@ class ZSTD_CCtx_Pool_Callback {
  public:
   explicit constexpr ZSTD_CCtx_Pool_Callback(
       CompressionCoreLocalContextPoolBase* pool)
-      : pool_(pool) {}
+      : pool_(pool) { }
 
   void operator()() const;
 
@@ -92,7 +92,7 @@ struct ZSTD_DCtx_Pool_Callback {
  public:
   explicit constexpr ZSTD_DCtx_Pool_Callback(
       CompressionCoreLocalContextPoolBase* pool)
-      : pool_(pool) {}
+      : pool_(pool) { }
 
   void operator()() const;
 

@@ -35,9 +35,7 @@ template <
     class Source2,
     class Source2Decayed = typename std::decay<Source2>::type,
     class Interleave = detail::Interleave<Source2Decayed>>
-Interleave interleave(Source2&& source2) {
-  return Interleave(std::forward<Source2>(source2));
-}
+Interleave interleave(Source2&& source2) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace gen
 } // namespace folly

@@ -77,24 +77,11 @@ class FastStaticBool {
   // std::memory_order_relaxed can be used if it is not necessary to synchronize
   // with the invocation of the initializer, only the result is used.
   FOLLY_ALWAYS_INLINE static bool get(
-      std::memory_order mo = std::memory_order_acquire) noexcept {
-    auto f = flag_.load(mo);
-    if (FOLLY_LIKELY(f != 0)) {
-      return f > 0;
-    }
-    return getSlow(); // Tail call.
-  }
+      std::memory_order mo = std::memory_order_acquire) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   [[FOLLY_ATTR_GNU_COLD]] FOLLY_NOINLINE FOLLY_EXPORT static bool
-  getSlow() noexcept {
-    static bool rv = [] {
-      auto v = Initializer{}();
-      flag_.store(v ? 1 : -1, std::memory_order_release);
-      return v;
-    }();
-    return rv;
-  }
+  getSlow() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   static std::atomic<signed char> flag_;
 };
@@ -108,10 +95,7 @@ template <class Initializer>
 class FastStaticBool {
  public:
   FOLLY_ALWAYS_INLINE static bool get(
-      std::memory_order = std::memory_order_acquire) noexcept {
-    static const bool rv = Initializer{}();
-    return rv;
-  }
+      std::memory_order = std::memory_order_acquire) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 #endif
 
@@ -143,20 +127,13 @@ struct UsingTCMallocInitializer {
  */
 #if defined(FOLLY_ASSUME_NO_JEMALLOC) || defined(FOLLY_SANITIZE)
 #define FOLLY_CONSTANT_USING_JE_MALLOC 1
-inline bool usingJEMalloc() noexcept {
-  return false;
-}
+inline bool usingJEMalloc() noexcept { __builtin_trap() /* STUB: not implemented */; }
 #elif defined(USE_JEMALLOC) && !defined(FOLLY_SANITIZE)
 #define FOLLY_CONSTANT_USING_JE_MALLOC 1
-inline bool usingJEMalloc() noexcept {
-  return true;
-}
+inline bool usingJEMalloc() noexcept { __builtin_trap() /* STUB: not implemented */; }
 #else
 #define FOLLY_CONSTANT_USING_JE_MALLOC 0
-FOLLY_EXPORT inline bool usingJEMalloc() noexcept {
-  using Initializer = detail::UsingJEMallocInitializer;
-  return detail::FastStaticBool<Initializer>::get(std::memory_order_relaxed);
-}
+FOLLY_EXPORT inline bool usingJEMalloc() noexcept { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
 /**
@@ -167,9 +144,7 @@ FOLLY_EXPORT inline bool usingJEMalloc() noexcept {
  *
  * @return bool
  */
-inline bool getTCMallocNumericProperty(const char* name, size_t* out) noexcept {
-  return MallocExtension_Internal_GetNumericProperty(name, strlen(name), out);
-}
+inline bool getTCMallocNumericProperty(const char* name, size_t* out) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * @brief Determine if we are using TCMalloc or not.
@@ -180,33 +155,17 @@ inline bool getTCMallocNumericProperty(const char* name, size_t* out) noexcept {
  */
 #if defined(FOLLY_ASSUME_NO_TCMALLOC) || defined(FOLLY_SANITIZE)
 #define FOLLY_CONSTANT_USING_TC_MALLOC 1
-inline bool usingTCMalloc() noexcept {
-  return false;
-}
+inline bool usingTCMalloc() noexcept { __builtin_trap() /* STUB: not implemented */; }
 #elif defined(USE_TCMALLOC) && !defined(FOLLY_SANITIZE)
 #define FOLLY_CONSTANT_USING_TC_MALLOC 1
-inline bool usingTCMalloc() noexcept {
-  return true;
-}
+inline bool usingTCMalloc() noexcept { __builtin_trap() /* STUB: not implemented */; }
 #else
 #define FOLLY_CONSTANT_USING_TC_MALLOC 0
-FOLLY_EXPORT inline bool usingTCMalloc() noexcept {
-  using Initializer = detail::UsingTCMallocInitializer;
-  return detail::FastStaticBool<Initializer>::get(std::memory_order_relaxed);
-}
+FOLLY_EXPORT inline bool usingTCMalloc() noexcept { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
 namespace detail {
-FOLLY_EXPORT inline bool usingJEMallocOrTCMalloc() noexcept {
-  struct Initializer {
-    bool operator()() const { return usingJEMalloc() || usingTCMalloc(); }
-  };
-#if FOLLY_CONSTANT_USING_JE_MALLOC && FOLLY_CONSTANT_USING_TC_MALLOC
-  return Initializer{}();
-#else
-  return detail::FastStaticBool<Initializer>::get(std::memory_order_relaxed);
-#endif
-}
+FOLLY_EXPORT inline bool usingJEMallocOrTCMalloc() noexcept { __builtin_trap() /* STUB: not implemented */; }
 } // namespace detail
 
 /**
@@ -214,18 +173,14 @@ FOLLY_EXPORT inline bool usingJEMallocOrTCMalloc() noexcept {
  *
  * @return bool
  */
-inline bool canSdallocx() noexcept {
-  return detail::usingJEMallocOrTCMalloc();
-}
+inline bool canSdallocx() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * @brief Return whether nallocx() is supported by the current allocator.
  *
  * @return bool
  */
-inline bool canNallocx() noexcept {
-  return detail::usingJEMallocOrTCMalloc();
-}
+inline bool canNallocx() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * @brief Simple wrapper around nallocx
@@ -239,21 +194,7 @@ inline bool canNallocx() noexcept {
  * @param minSize Requested size for allocation
  * @return size_t
  */
-inline size_t goodMallocSize(size_t minSize) noexcept {
-  if (minSize == 0) {
-    return 0;
-  }
-
-  if (!canNallocx()) {
-    // No nallocx - no smarts
-    return minSize;
-  }
-
-  // nallocx returns 0 if minSize can't succeed, but 0 is not actually
-  // a goodMallocSize if you want minSize
-  auto rv = nallocx(minSize, 0);
-  return rv ? rv : minSize;
-}
+inline size_t goodMallocSize(size_t minSize) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 // We always request "good" sizes for allocation, so jemalloc can
 // never grow in place small blocks; they're already occupied to the
@@ -271,13 +212,7 @@ static const size_t jemallocMinInPlaceExpandable = 4096;
  *
  * @return void* pointer to allocated buffer
  */
-inline void* checkedMalloc(size_t size) {
-  void* p = malloc(size);
-  if (!p) {
-    throw_exception<std::bad_alloc>();
-  }
-  return p;
-}
+inline void* checkedMalloc(size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * @brief Trivial wrapper around calloc that check for allocation
@@ -290,13 +225,7 @@ inline void* checkedMalloc(size_t size) {
  *
  * @return void* pointer to allocated buffer
  */
-inline void* checkedCalloc(size_t n, size_t size) {
-  void* p = calloc(n, size);
-  if (!p) {
-    throw_exception<std::bad_alloc>();
-  }
-  return p;
-}
+inline void* checkedCalloc(size_t n, size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * @brief Trivial wrapper around realloc that check for allocation
@@ -309,13 +238,7 @@ inline void* checkedCalloc(size_t n, size_t size) {
  *
  * @return pointer to reallocated buffer
  */
-inline void* checkedRealloc(void* ptr, size_t size) {
-  void* p = realloc(ptr, size);
-  if (!p) {
-    throw_exception<std::bad_alloc>();
-  }
-  return p;
-}
+inline void* checkedRealloc(void* ptr, size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * @brief Frees's memory using sdallocx if possible
@@ -328,13 +251,7 @@ inline void* checkedRealloc(void* ptr, size_t size) {
  * @param ptr Pointer to the buffer to free
  * @param size Size to free
  */
-inline void sizedFree(void* ptr, size_t size) {
-  if (canSdallocx()) {
-    sdallocx(ptr, size, 0);
-  } else {
-    free(ptr);
-  }
-}
+inline void sizedFree(void* ptr, size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * @brief Allocate `size` bytes aligned to `align`, throwing std::bad_alloc
@@ -347,26 +264,7 @@ inline void sizedFree(void* ptr, size_t size) {
  *
  * @return void* pointer to the aligned buffer
  */
-inline void* checkedAlignedMalloc(size_t align, size_t size) {
-  assert(align >= sizeof(void*));
-  assert((align & (align - 1)) == 0); // Power of 2.
-  assert(size % align == 0);
-
-  void* p =
-#if FOLLY_HAS_JEMALLOC_DEFS
-      detail::usingJEMallocOrTCMalloc()
-      // jemalloc/tcmalloc interpose aligned_alloc; using it here ensures the
-      // allocation is paired with free_aligned_sized() in sizedAlignedFree().
-      ? aligned_alloc(align, size)
-      :
-#endif
-      folly::aligned_malloc(size, align);
-
-  if (!p) {
-    throw_exception<std::bad_alloc>();
-  }
-  return p;
-}
+inline void* checkedAlignedMalloc(size_t align, size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * @brief Free a buffer previously returned by checkedAlignedMalloc.
@@ -379,18 +277,7 @@ inline void* checkedAlignedMalloc(size_t align, size_t size) {
  * @param align Alignment originally passed to checkedAlignedMalloc.
  * @param size  Size originally passed to checkedAlignedMalloc.
  */
-inline void sizedAlignedFree(void* ptr, size_t align, size_t size) {
-#if FOLLY_HAS_JEMALLOC_DEFS
-  if (detail::usingJEMallocOrTCMalloc()) {
-    free_aligned_sized(ptr, align, size);
-    return;
-  }
-#endif
-
-  std::ignore = align;
-  std::ignore = size;
-  aligned_free(ptr);
-}
+inline void sizedAlignedFree(void* ptr, size_t align, size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * @brief Allocate uninitialized storage for `n` instances of `T`, suitably
@@ -406,21 +293,7 @@ inline void sizedAlignedFree(void* ptr, size_t align, size_t size) {
  * @return T* pointer to the uninitialized buffer
  */
 template <typename T>
-T* checkedArrayMalloc(size_t n) {
-  size_t totalBytes;
-  if (FOLLY_UNLIKELY(!checked_mul(&totalBytes, n, sizeof(T)))) {
-    throw_exception<std::bad_array_new_length>();
-  }
-  // checkedAlignedMalloc() requires align >= sizeof(void*); over-align if
-  // alignof(T) is smaller. sizedArrayFree<T> below applies the matching bump.
-  constexpr size_t kAlign =
-      alignof(T) > sizeof(void*) ? alignof(T) : sizeof(void*);
-  static_assert((kAlign & (kAlign - 1)) == 0);
-  // Round up to a multiple of kAlign so that checkedAlignedMalloc's
-  // size % align == 0 precondition holds.
-  totalBytes = (totalBytes + kAlign - 1) & ~(kAlign - 1);
-  return static_cast<T*>(checkedAlignedMalloc(kAlign, totalBytes));
-}
+T* checkedArrayMalloc(size_t n) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * @brief Free a buffer previously returned by checkedArrayMalloc<T>.
@@ -429,13 +302,7 @@ T* checkedArrayMalloc(size_t n) {
  * @param n   Number originally passed to checkedArrayMalloc<T>.
  */
 template <typename T>
-void sizedArrayFree(T* ptr, size_t n) {
-  constexpr size_t kAlign =
-      alignof(T) > sizeof(void*) ? alignof(T) : sizeof(void*);
-  static_assert((kAlign & (kAlign - 1)) == 0);
-  size_t totalBytes = (n * sizeof(T) + kAlign - 1) & ~(kAlign - 1);
-  sizedAlignedFree(ptr, kAlign, totalBytes);
-}
+void sizedArrayFree(T* ptr, size_t n) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * @brief Reallocs if there is less slack in the buffer, else performs
@@ -461,21 +328,7 @@ FOLLY_MALLOC_CHECKED_MALLOC FOLLY_NOINLINE inline void* smartRealloc(
     void* p,
     const size_t currentSize,
     const size_t currentCapacity,
-    const size_t newCapacity) {
-  assert(p);
-  assert(currentSize <= currentCapacity && currentCapacity < newCapacity);
-
-  auto const slack = currentCapacity - currentSize;
-  if (slack * 2 > currentSize) {
-    // Too much slack, malloc-copy-free cycle:
-    auto const result = checkedMalloc(newCapacity);
-    std::memcpy(result, p, currentSize);
-    free(p);
-    return result;
-  }
-  // If there's not too much slack, we realloc in hope of coalescing
-  return checkedRealloc(p, newCapacity);
-}
+    const size_t newCapacity) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * @brief Return value of MALLCTL_ARENAS_ALL defined in jemalloc's header.
@@ -494,15 +347,6 @@ FOLLY_MALLOC_CHECKED_MALLOC FOLLY_NOINLINE inline void* smartRealloc(
  *
  * @return size_t
  */
-inline size_t getJEMallocMallctlArenasAll() {
-#if FOLLY_HAS_JEMALLOC_DEFS
-  // Code below will not compile if `MALLCTL_ARENAS_ALL` is not defined, which
-  // might happen if jemalloc renames and/or removes this macro.
-  return MALLCTL_ARENAS_ALL;
-#else
-  throw_exception<std::logic_error>(
-      "getJEMallocMallctlArenasAll: jemalloc header was not included");
-#endif
-}
+inline size_t getJEMallocMallctlArenasAll() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

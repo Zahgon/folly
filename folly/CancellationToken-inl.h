@@ -121,132 +121,74 @@ class CancellationStateWithData : public CancellationState {
 };
 
 inline void CancellationStateTokenDeleter::operator()(
-    CancellationState* state) noexcept {
-  state->removeTokenReference();
-}
+    CancellationState* state) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 inline void CancellationStateSourceDeleter::operator()(
-    CancellationState* state) noexcept {
-  state->removeSourceReference();
-}
+    CancellationState* state) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 
 inline CancellationToken::CancellationToken(
     const CancellationToken& other) noexcept
-    : state_() {
-  if (other.state_) {
-    state_ = other.state_->addTokenReference();
-  }
-}
+    : state_() { __builtin_trap() /* STUB: not implemented */; }
 
 inline CancellationToken::CancellationToken(CancellationToken&& other) noexcept
-    : state_(std::move(other.state_)) {}
+    : state_(std::move(other.state_)) { __builtin_trap() /* STUB: not implemented */; }
 
 inline CancellationToken& CancellationToken::operator=(
-    const CancellationToken& other) noexcept {
-  if (state_ != other.state_) {
-    CancellationToken temp{other};
-    swap(temp);
-  }
-  return *this;
-}
+    const CancellationToken& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 inline CancellationToken& CancellationToken::operator=(
-    CancellationToken&& other) noexcept {
-  state_ = std::move(other.state_);
-  return *this;
-}
+    CancellationToken&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline bool CancellationToken::isCancellationRequested() const noexcept {
-  return state_ != nullptr && state_->isCancellationRequested();
-}
+inline bool CancellationToken::isCancellationRequested() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline bool CancellationToken::canBeCancelled() const noexcept {
-  return state_ != nullptr && state_->canBeCancelled();
-}
+inline bool CancellationToken::canBeCancelled() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline void CancellationToken::swap(CancellationToken& other) noexcept {
-  std::swap(state_, other.state_);
-}
+inline void CancellationToken::swap(CancellationToken& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 inline CancellationToken::CancellationToken(
     detail::CancellationStateTokenPtr state) noexcept
-    : state_(std::move(state)) {}
+    : state_(std::move(state)) { __builtin_trap() /* STUB: not implemented */; }
 
 inline bool operator==(
-    const CancellationToken& a, const CancellationToken& b) noexcept {
-  return a.state_ == b.state_;
-}
+    const CancellationToken& a, const CancellationToken& b) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 inline bool operator!=(
-    const CancellationToken& a, const CancellationToken& b) noexcept {
-  return !(a == b);
-}
+    const CancellationToken& a, const CancellationToken& b) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 inline CancellationSource::CancellationSource()
-    : state_(detail::CancellationState::create()) {}
+    : state_(detail::CancellationState::create()) { __builtin_trap() /* STUB: not implemented */; }
 
 inline CancellationSource::CancellationSource(
     const CancellationSource& other) noexcept
-    : state_() {
-  if (other.state_) {
-    state_ = other.state_->addSourceReference();
-  }
-}
+    : state_() { __builtin_trap() /* STUB: not implemented */; }
 
 inline CancellationSource::CancellationSource(
     CancellationSource&& other) noexcept
-    : state_(std::move(other.state_)) {}
+    : state_(std::move(other.state_)) { __builtin_trap() /* STUB: not implemented */; }
 
 inline CancellationSource& CancellationSource::operator=(
-    const CancellationSource& other) noexcept {
-  if (state_ != other.state_) {
-    CancellationSource temp{other};
-    swap(temp);
-  }
-  return *this;
-}
+    const CancellationSource& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 inline CancellationSource& CancellationSource::operator=(
-    CancellationSource&& other) noexcept {
-  state_ = std::move(other.state_);
-  return *this;
-}
+    CancellationSource&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline CancellationSource CancellationSource::invalid() noexcept {
-  return CancellationSource{detail::CancellationStateSourcePtr{}};
-}
+inline CancellationSource CancellationSource::invalid() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline bool CancellationSource::isCancellationRequested() const noexcept {
-  return state_ != nullptr && state_->isCancellationRequested();
-}
+inline bool CancellationSource::isCancellationRequested() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline bool CancellationSource::canBeCancelled() const noexcept {
-  return state_ != nullptr;
-}
+inline bool CancellationSource::canBeCancelled() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline CancellationToken CancellationSource::getToken() const noexcept {
-  if (state_ != nullptr) {
-    return CancellationToken{state_->addTokenReference()};
-  }
-  return CancellationToken{};
-}
+inline CancellationToken CancellationSource::getToken() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline bool CancellationSource::requestCancellation() const noexcept {
-  if (state_ != nullptr) {
-    return state_->requestCancellation();
-  }
-  return false;
-}
+inline bool CancellationSource::requestCancellation() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline void CancellationSource::swap(CancellationSource& other) noexcept {
-  std::swap(state_, other.state_);
-}
+inline void CancellationSource::swap(CancellationSource& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 inline CancellationSource::CancellationSource(
     detail::CancellationStateSourcePtr&& state) noexcept
-    : state_(std::move(state)) {}
+    : state_(std::move(state)) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Callable>
   requires std::is_constructible<CancellationCallback::VoidFunction, Callable>::
@@ -258,11 +200,7 @@ inline CancellationCallback::CancellationCallback(
       state_(nullptr),
       callback_(static_cast<Callable&&>(callable)),
       destructorHasRunInsideCallback_(nullptr),
-      callbackCompleted_(false) {
-  if (ct.state_ != nullptr && ct.state_->tryAddCallback(this, false)) {
-    state_ = ct.state_.release();
-  }
-}
+      callbackCompleted_(false) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Callable>
   requires std::is_constructible<CancellationCallback::VoidFunction, Callable>::
@@ -274,40 +212,24 @@ inline CancellationCallback::CancellationCallback(
       state_(nullptr),
       callback_(static_cast<Callable&&>(callable)),
       destructorHasRunInsideCallback_(nullptr),
-      callbackCompleted_(false) {
-  if (ct.state_ != nullptr && ct.state_->tryAddCallback(this, true)) {
-    state_ = ct.state_.get();
-  }
-}
+      callbackCompleted_(false) { __builtin_trap() /* STUB: not implemented */; }
 
-inline CancellationCallback::~CancellationCallback() {
-  if (state_ != nullptr) {
-    state_->removeCallback(this);
-  }
-}
+inline CancellationCallback::~CancellationCallback() { __builtin_trap() /* STUB: not implemented */; }
 
-inline void CancellationCallback::invokeCallback() noexcept {
-  // Invoke within a noexcept context so that we std::terminate() if it throws.
-  callback_();
-}
+inline void CancellationCallback::invokeCallback() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 namespace detail {
 
-inline CancellationStateSourcePtr CancellationState::create() {
-  return CancellationStateSourcePtr{new CancellationState()};
-}
+inline CancellationStateSourcePtr CancellationState::create() { __builtin_trap() /* STUB: not implemented */; }
 
 inline CancellationState::CancellationState() noexcept
-    : state_(kSourceReferenceCountIncrement) {}
+    : state_(kSourceReferenceCountIncrement) { __builtin_trap() /* STUB: not implemented */; }
 inline CancellationState::CancellationState(
     MergingCancellationStateTag) noexcept
-    : state_(kTokenReferenceCountIncrement | kMergingFlag) {}
+    : state_(kTokenReferenceCountIncrement | kMergingFlag) { __builtin_trap() /* STUB: not implemented */; }
 
 inline CancellationStateTokenPtr
-CancellationState::addTokenReference() noexcept {
-  state_.fetch_add(kTokenReferenceCountIncrement, std::memory_order_relaxed);
-  return CancellationStateTokenPtr{this};
-}
+CancellationState::addTokenReference() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 // This `alignas()` is here because "create" will going to allocate this
 // back-to-back with our `CancellationCallback` array.
@@ -348,62 +270,23 @@ class alignas(CancellationState) alignas(CancellationCallback)
   void destroy() noexcept;
 };
 
-inline void CancellationState::removeTokenReference() noexcept {
-  const auto oldState = state_.fetch_sub(
-      kTokenReferenceCountIncrement, std::memory_order_acq_rel);
-  DCHECK(
-      (oldState & kTokenReferenceCountMask) >= kTokenReferenceCountIncrement);
-  if (oldState < (2 * kTokenReferenceCountIncrement)) {
-    if (oldState & kMergingFlag) {
-      static_cast<MergingCancellationState*>(this)->destroy();
-    } else {
-      delete this;
-    }
-  }
-}
+inline void CancellationState::removeTokenReference() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 inline CancellationStateSourcePtr
-CancellationState::addSourceReference() noexcept {
-  state_.fetch_add(kSourceReferenceCountIncrement, std::memory_order_relaxed);
-  return CancellationStateSourcePtr{this};
-}
+CancellationState::addSourceReference() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline void CancellationState::removeSourceReference() noexcept {
-  const auto oldState = state_.fetch_sub(
-      kSourceReferenceCountIncrement, std::memory_order_acq_rel);
-  DCHECK(
-      (oldState & kSourceReferenceCountMask) >= kSourceReferenceCountIncrement);
-  if (oldState <
-      (kSourceReferenceCountIncrement + kTokenReferenceCountIncrement)) {
-    // No "free()" branch because "merging" state has no source pointers.
-    DCHECK(!(oldState & kMergingFlag));
-    delete this;
-  }
-}
+inline void CancellationState::removeSourceReference() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline bool CancellationState::isCancellationRequested() const noexcept {
-  return isCancellationRequested(state_.load(std::memory_order_acquire));
-}
+inline bool CancellationState::isCancellationRequested() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline bool CancellationState::canBeCancelled() const noexcept {
-  return canBeCancelled(state_.load(std::memory_order_acquire));
-}
+inline bool CancellationState::canBeCancelled() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline bool CancellationState::canBeCancelled(std::uint64_t state) noexcept {
-  // Can be cancelled if there is at least one CancellationSource ref-count
-  // or if cancellation has been requested.
-  return (state >= kSourceReferenceCountIncrement) ||
-      (state & kMergingFlag) != 0 || isCancellationRequested(state);
-}
+inline bool CancellationState::canBeCancelled(std::uint64_t state) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 inline bool CancellationState::isCancellationRequested(
-    std::uint64_t state) noexcept {
-  return (state & kCancellationRequestedFlag) != 0;
-}
+    std::uint64_t state) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline bool CancellationState::isLocked(std::uint64_t state) noexcept {
-  return (state & kLockedFlag) != 0;
-}
+inline bool CancellationState::isLocked(std::uint64_t state) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename... Data>
 struct WithDataTag {};
@@ -411,92 +294,21 @@ struct WithDataTag {};
 template <typename... Data>
 template <typename... Args>
 CancellationStateWithData<Data...>::CancellationStateWithData(Args&&... data)
-    : data_(std::forward<Args>(data)...) {}
+    : data_(std::forward<Args>(data)...) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename... Data>
 template <typename... Args>
 std::pair<CancellationStateSourcePtr, std::tuple<Data...>*>
-CancellationStateWithData<Data...>::create(Args&&... data) {
-  auto* state =
-      new CancellationStateWithData<Data...>(std::forward<Args>(data)...);
-  return {CancellationStateSourcePtr{state}, &state->data_};
-}
+CancellationStateWithData<Data...>::create(Args&&... data) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 
 template <typename... Data, typename... Args>
 std::pair<CancellationSource, std::tuple<Data...>*> CancellationSource::create(
-    detail::WithDataTag<Data...>, Args&&... data) {
-  auto cancellationStateWithData =
-      detail::CancellationStateWithData<Data...>::create(
-          std::forward<Args>(data)...);
-  return {
-      CancellationSource{std::move(cancellationStateWithData.first)},
-      cancellationStateWithData.second};
-}
+    detail::WithDataTag<Data...>, Args&&... data) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename... Ts>
 CancellationToken cancellation_token_merge_fn::operator()(
-    Ts&&... tokens) const {
-  if constexpr (sizeof...(Ts) == 0) {
-    return CancellationToken();
-  } else if constexpr (sizeof...(Ts) == 1) {
-    return (tokens, ...);
-  } else {
-    constexpr size_t N = sizeof...(Ts);
-    constexpr size_t NCopy =
-        ((std::is_reference_v<Ts> || std::is_const_v<Ts>)+...);
-    std::array<const CancellationToken*, NCopy> copyToks;
-    std::array<CancellationToken*, N - NCopy> moveToks;
-    const detail::CancellationState* prevState = nullptr;
-    size_t copyIdx = 0, moveIdx = 0;
-    (
-        [&] {
-          constexpr bool mustCopy =
-              std::is_reference_v<Ts> || std::is_const_v<Ts>;
-          auto* state = tokens.state_.get();
-          if (!state) {
-            return; // Omit empties
-          }
-          if (state == prevState) {
-            if constexpr (!mustCopy) {
-              // Move out the input token, although we didn't use it.  The
-              // goal is to make deduplication non-observable by the user.
-              std::exchange(tokens, {});
-            }
-            return; // Omit adjacent duplicates
-          }
-          prevState = state;
-          if constexpr (mustCopy) {
-            copyToks[copyIdx++] = &tokens;
-          } else {
-            moveToks[moveIdx++] = &tokens;
-          }
-        }(),
-        ...);
-
-    size_t n = copyIdx + moveIdx;
-    if (n == 0) {
-      return CancellationToken();
-    } else if (n == 1) {
-      if (moveIdx) { // A ternary would have type `const CT*` and NOT move!
-        return std::move(*moveToks[0]);
-      }
-      return *copyToks[0];
-    } else if constexpr (NCopy == N) {
-      return CancellationToken(
-          detail::MergingCancellationState::createCopy(
-              copyIdx, copyToks.data()));
-    } else if constexpr (NCopy == 0) {
-      return CancellationToken(
-          detail::MergingCancellationState::createMove(
-              moveIdx, moveToks.data()));
-    } else {
-      return CancellationToken(
-          detail::MergingCancellationState::createCopyMove(
-              copyIdx, copyToks.data(), moveIdx, moveToks.data()));
-    }
-  }
-}
+    Ts&&... tokens) const { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

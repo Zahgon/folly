@@ -43,18 +43,7 @@ namespace test {
 
 namespace {
 
-fs::path generateUniquePath(fs::path path, StringPiece namePrefix) {
-  if (path.empty()) {
-    path = fs::temp_directory_path();
-  }
-  if (namePrefix.empty()) {
-    path /= fs::unique_path();
-  } else {
-    path /=
-        fs::unique_path(to<std::string>(namePrefix, ".%%%%-%%%%-%%%%-%%%%"));
-  }
-  return path;
-}
+fs::path generateUniquePath(fs::path path, StringPiece namePrefix) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
@@ -63,190 +52,57 @@ TemporaryFile::TemporaryFile(
     : scope_(scope),
       closeOnDestruction_(closeOnDestruction),
       fd_(-1),
-      path_(generateUniquePath(std::move(dir), namePrefix)) {
-  fd_ = folly::fileops::open(
-      path_.string().c_str(), O_RDWR | O_CREAT | O_EXCL, 0666);
-  checkUnixError(fd_, "open failed");
+      path_(generateUniquePath(std::move(dir), namePrefix)) { __builtin_trap() /* STUB: not implemented */; }
 
-  if (scope_ == Scope::UNLINK_IMMEDIATELY) {
-    boost::system::error_code ec;
-    fs::remove(path_, ec);
-    if (ec) {
-      LOG(WARNING) << "unlink on construction failed: " << ec;
-    } else {
-      path_.clear();
-    }
-  }
-}
+void TemporaryFile::close() { __builtin_trap() /* STUB: not implemented */; }
 
-void TemporaryFile::close() {
-  if (fileops::close(fd_) == -1) {
-    PLOG(ERROR) << "close failed";
-  }
-  fd_ = -1;
-}
+const fs::path& TemporaryFile::path() const { __builtin_trap() /* STUB: not implemented */; }
 
-const fs::path& TemporaryFile::path() const {
-  CHECK(scope_ != Scope::UNLINK_IMMEDIATELY);
-  DCHECK(!path_.empty());
-  return path_;
-}
+void TemporaryFile::reset() { __builtin_trap() /* STUB: not implemented */; }
 
-void TemporaryFile::reset() {
-  if (fd_ != -1 && closeOnDestruction_) {
-    if (fileops::close(fd_) == -1) {
-      PLOG(ERROR) << "close failed (fd = " << fd_ << "): ";
-    }
-  }
-
-  // If we previously failed to unlink() (UNLINK_IMMEDIATELY), we'll
-  // try again here.
-  if (scope_ != Scope::PERMANENT && !path_.empty()) {
-    boost::system::error_code ec;
-    fs::remove(path_, ec);
-    if (ec) {
-      LOG(WARNING) << "unlink on destruction failed: " << ec;
-    }
-  }
-}
-
-TemporaryFile::~TemporaryFile() {
-  reset();
-}
+TemporaryFile::~TemporaryFile() { __builtin_trap() /* STUB: not implemented */; }
 
 TemporaryDirectory::TemporaryDirectory(
     StringPiece namePrefix, fs::path dir, Scope scope)
     : scope_(scope),
       path_(
           std::make_unique<fs::path>(
-              generateUniquePath(std::move(dir), namePrefix))) {
-  fs::create_directory(path());
-}
+              generateUniquePath(std::move(dir), namePrefix))) { __builtin_trap() /* STUB: not implemented */; }
 
-TemporaryDirectory::~TemporaryDirectory() {
-  if (scope_ == Scope::DELETE_ON_DESTRUCTION && path_ != nullptr) {
-    boost::system::error_code ec;
-    fs::remove_all(path(), ec);
-    if (ec) {
-      LOG(WARNING) << "recursive delete on destruction failed: " << ec;
-    }
-  }
-}
+TemporaryDirectory::~TemporaryDirectory() { __builtin_trap() /* STUB: not implemented */; }
 
-ChangeToTempDir::ChangeToTempDir() {
-  orig_ = fs::current_path();
-  fs::current_path(path());
-}
+ChangeToTempDir::ChangeToTempDir() { __builtin_trap() /* STUB: not implemented */; }
 
-ChangeToTempDir::~ChangeToTempDir() {
-  if (!orig_.empty()) {
-    fs::current_path(orig_);
-  }
-}
+ChangeToTempDir::~ChangeToTempDir() { __builtin_trap() /* STUB: not implemented */; }
 
 namespace detail {
 
-SavedState disableInvalidParameters() {
-#ifdef _WIN32
-  SavedState ret;
-  ret.previousThreadLocalHandler = _set_thread_local_invalid_parameter_handler(
-      [](const wchar_t*,
-         const wchar_t*,
-         const wchar_t*,
-         unsigned int,
-         uintptr_t) {});
-  ret.previousCrtReportMode = _CrtSetReportMode(_CRT_ASSERT, 0);
-  return ret;
-#else
-  return SavedState();
-#endif
-}
+SavedState disableInvalidParameters() { __builtin_trap() /* STUB: not implemented */; }
 
 #ifdef _WIN32
-void enableInvalidParameters(SavedState state) {
-  _set_thread_local_invalid_parameter_handler(
-      (_invalid_parameter_handler)state.previousThreadLocalHandler);
-  _CrtSetReportMode(_CRT_ASSERT, state.previousCrtReportMode);
-}
+void enableInvalidParameters(SavedState state) { __builtin_trap() /* STUB: not implemented */; }
 #else
-void enableInvalidParameters(SavedState) {}
+void enableInvalidParameters(SavedState) { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
-bool hasPCREPatternMatch(StringPiece pattern, StringPiece target) {
-  return boost::regex_match(
-      target.begin(),
-      target.end(),
-      boost::regex(pattern.begin(), pattern.end()));
-}
+bool hasPCREPatternMatch(StringPiece pattern, StringPiece target) { __builtin_trap() /* STUB: not implemented */; }
 
-bool hasNoPCREPatternMatch(StringPiece pattern, StringPiece target) {
-  return !hasPCREPatternMatch(pattern, target);
-}
+bool hasNoPCREPatternMatch(StringPiece pattern, StringPiece target) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 
 CaptureFD::CaptureFD(int fd, ChunkCob chunk_cob)
-    : chunkCob_(std::move(chunk_cob)), fd_(fd), readOffset_(0) {
-  oldFDCopy_ = dup(fd_);
-  PCHECK(oldFDCopy_ != -1) << "Could not copy FD " << fd_;
+    : chunkCob_(std::move(chunk_cob)), fd_(fd), readOffset_(0) { __builtin_trap() /* STUB: not implemented */; }
 
-  int file_fd = folly::fileops::open(
-      file_.path().string().c_str(), O_WRONLY | O_CREAT, 0600);
-  PCHECK(dup2(file_fd, fd_) != -1)
-      << "Could not replace FD " << fd_ << " with " << file_fd;
-  PCHECK(fileops::close(file_fd) != -1) << "Could not close " << file_fd;
-}
+void CaptureFD::release() { __builtin_trap() /* STUB: not implemented */; }
 
-void CaptureFD::release() {
-  if (oldFDCopy_ != fd_) {
-    readIncremental(); // Feed chunkCob_
-    PCHECK(dup2(oldFDCopy_, fd_) != -1)
-        << "Could not restore old FD " << oldFDCopy_ << " into " << fd_;
-    PCHECK(fileops::close(oldFDCopy_) != -1)
-        << "Could not close " << oldFDCopy_;
-    oldFDCopy_ = fd_; // Make this call idempotent
-  }
-}
+CaptureFD::~CaptureFD() { __builtin_trap() /* STUB: not implemented */; }
 
-CaptureFD::~CaptureFD() {
-  release();
-}
+std::string CaptureFD::read() const { __builtin_trap() /* STUB: not implemented */; }
 
-std::string CaptureFD::read() const {
-  std::string contents;
-  std::string filename = file_.path().string();
-  PCHECK(folly::readFile(filename.c_str(), contents));
-  return contents;
-}
+std::string CaptureFD::readIncremental() { __builtin_trap() /* STUB: not implemented */; }
 
-std::string CaptureFD::readIncremental() {
-  std::string filename = file_.path().string();
-  // Yes, I know that I could just keep the file open instead. So sue me.
-  folly::File f(openNoInt(filename.c_str(), O_RDONLY), true);
-  auto size = size_t(lseek(f.fd(), 0, SEEK_END) - readOffset_);
-  std::unique_ptr<char[]> buf(new char[size]);
-  auto bytes_read = folly::preadFull(f.fd(), buf.get(), size, readOffset_);
-  PCHECK(ssize_t(size) == bytes_read);
-  readOffset_ += off_t(size);
-  chunkCob_(StringPiece(buf.get(), buf.get() + size));
-  return std::string(buf.get(), size);
-}
-
-fs::path find_resource(std::string_view resource) {
-  auto const pos = resource.find_last_of('/');
-  if (pos == std::string::npos) {
-    throw std::invalid_argument("invalid: " + std::string(resource));
-  }
-  auto const ext = folly::ext::test_find_resource;
-  auto fn = ext //
-      ? fs::path(ext(resource)) // hooked, eg via internal extension
-      : fs::executable_path().parent_path() //
-          / std::string(resource); // current cmake build
-  if (!fs::exists(fn)) {
-    throw std::runtime_error("missing: " + std::string(resource));
-  }
-  return fn;
-}
+fs::path find_resource(std::string_view resource) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace test
 } // namespace folly

@@ -108,7 +108,7 @@ struct custom_stop_watch : private detail::inheritable<Clock> {
    *  std::cout << "time elapsed: " << watch.elapsed() << std::endl;
    *
    */
-  custom_stop_watch() : checkpoint_(now()) {}
+  custom_stop_watch() : checkpoint_(now()) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Initializes the stop watch with the given time as its checkpoint.
@@ -125,14 +125,14 @@ struct custom_stop_watch : private detail::inheritable<Clock> {
    *
    */
   explicit custom_stop_watch(typename clock_type::time_point checkpoint)
-      : checkpoint_(std::move(checkpoint)) {}
+      : checkpoint_(std::move(checkpoint)) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Accepts a clock object, which can be useful in tests with a fake clock.
    * Initializes the stop watch with the current time as its checkpoint.
    */
   explicit custom_stop_watch(clock_type clock)
-      : base(std::move(clock)), checkpoint_(now()) {}
+      : base(std::move(clock)), checkpoint_(now()) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Accepts a clock object, which can be useful in tests with a fake clock.
@@ -140,7 +140,7 @@ struct custom_stop_watch : private detail::inheritable<Clock> {
    */
   custom_stop_watch(
       clock_type clock, typename clock_type::time_point checkpoint)
-      : base(std::move(clock)), checkpoint_(std::move(checkpoint)) {}
+      : base(std::move(clock)), checkpoint_(std::move(checkpoint)) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Updates the stop watch checkpoint to the current time.
@@ -163,7 +163,7 @@ struct custom_stop_watch : private detail::inheritable<Clock> {
    *  };
    *
    */
-  void reset() { checkpoint_ = now(); }
+  void reset() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Tells the elapsed time since the last update.
@@ -177,9 +177,7 @@ struct custom_stop_watch : private detail::inheritable<Clock> {
    *  std::cout << "time elapsed: " << watch.elapsed() << std::endl;
    *
    */
-  [[nodiscard]] duration elapsed() const {
-    return std::chrono::duration_cast<duration>(now() - checkpoint_);
-  }
+  [[nodiscard]] duration elapsed() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Tells whether the given duration has already elapsed since the last
@@ -196,9 +194,7 @@ struct custom_stop_watch : private detail::inheritable<Clock> {
    *
    */
   template <typename UDuration>
-  [[nodiscard]] bool elapsed(UDuration&& amount) const {
-    return now() - checkpoint_ >= amount;
-  }
+  [[nodiscard]] bool elapsed(UDuration&& amount) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Tells the elapsed time since the last update, and updates the checkpoint
@@ -219,13 +215,7 @@ struct custom_stop_watch : private detail::inheritable<Clock> {
    *  };
    *
    */
-  duration lap() {
-    auto lastCheckpoint = checkpoint_;
-
-    checkpoint_ = now();
-
-    return std::chrono::duration_cast<duration>(checkpoint_ - lastCheckpoint);
-  }
+  duration lap() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Tells whether the given duration has already elapsed since the last
@@ -248,31 +238,17 @@ struct custom_stop_watch : private detail::inheritable<Clock> {
    *
    */
   template <typename UDuration>
-  [[nodiscard]] bool lap(UDuration&& amount) {
-    auto current = now();
-
-    if (current - checkpoint_ < amount) {
-      return false;
-    }
-
-    checkpoint_ = current;
-    return true;
-  }
+  [[nodiscard]] bool lap(UDuration&& amount) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns the current checkpoint
    */
-  typename clock_type::time_point getCheckpoint() const noexcept {
-    return checkpoint_;
-  }
+  typename clock_type::time_point getCheckpoint() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   typename clock_type::time_point checkpoint_;
 
-  [[nodiscard]] typename clock_type::time_point now() const {
-    // We cannot just do base::now() if clock_type is marked as final.
-    return static_cast<clock_type const&>(*this).now();
-  }
+  [[nodiscard]] typename clock_type::time_point now() const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**

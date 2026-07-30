@@ -159,64 +159,28 @@ namespace heap_vector_detail {
 //     vector[2^n - 1] where 2^n <= size < 2^(n+1).
 // firstOffset returns 2^n - 1 if size > 0, 0 otherwise
 template <typename size_type>
-size_type firstOffset(size_type size) {
-  if (size) {
-    return (1
-            << (CHAR_BIT * sizeof(unsigned long) -
-                __builtin_clzl((unsigned long)size) - 1)) -
-        1;
-  } else {
-    return 0;
-  }
-}
+size_type firstOffset(size_type size) { __builtin_trap() /* STUB: not implemented */; }
 
 // Returns the offset of greatest element in heap container.
 // the greatest element is storted at:
 //     vector[2^n - 2] if 2^n - 1 <= size < 2^(n+1)
 // lastOffset returns 2^n - 2 if size > 0, 0 otherwise
 template <typename size_type>
-size_type lastOffset(size_type size) {
-  if (size) {
-    return ((size & (size + 1)) == 0 ? size : firstOffset(size)) - 1;
-  }
-  return 0;
-}
+size_type lastOffset(size_type size) { __builtin_trap() /* STUB: not implemented */; }
 
 // Returns the offset of the next element. It is calculated based on the
 // size of the map.
 // To simplify implementation, offset must be 1-based
 // return value is also 1-based.
 template <typename size_type>
-size_type next(size_type offset, size_type size) {
-  auto next = (2 * offset);
-  if (next >= size) {
-    return offset >> __builtin_ffsl((unsigned long)~offset);
-  } else {
-    next += 1;
-    for (auto n = 2 * next; n <= size; n *= 2) {
-      next = n;
-    }
-    return next;
-  }
-}
+size_type next(size_type offset, size_type size) { __builtin_trap() /* STUB: not implemented */; }
 
 // Returns the offset of the previous element. It is calculated based on
 // the size of the map.
 // To simplify implementation, offset must be 1-based
 // return value is also 1-based.
 template <typename size_type>
-size_type prev(size_type offset, size_type size) {
-  auto prev = 2 * offset;
-  if (prev <= size) {
-    for (auto p = 2 * prev + 1; p <= size; p = 2 * p + 1) {
-      if (2 * p >= size) {
-        return p;
-      }
-    }
-    return prev;
-  }
-  return offset >> __builtin_ffsl((unsigned long)offset);
-}
+size_type prev(size_type offset, size_type size) { __builtin_trap() /* STUB: not implemented */; }
 
 // To avoid scanning all offsets, skip offsets that cannot be within the
 // range of offset1 and offset2.
@@ -224,69 +188,13 @@ size_type prev(size_type offset, size_type size) {
 // to further minimize scanning. However it is not profitable when container
 // is relatively small.
 template <typename size_type>
-size_type getStartOffsetToScan(size_type offset1, size_type offset2) {
-  while ((offset1 & (offset1 - 1)) != 0) {
-    offset1 >>= 1;
-  }
-  if (offset1 > 1) {
-    while ((offset2 & (offset2 - 1)) != 0) {
-      offset2 >>= 1;
-    }
-    offset1 = std::min(offset1, offset2);
-  }
-  return offset1;
-}
+size_type getStartOffsetToScan(size_type offset1, size_type offset2) { __builtin_trap() /* STUB: not implemented */; }
 
 // Given a start and end offsets, returns the distance between
 // their corresponding indexes.
 template <typename Container, typename size_type>
 typename Container::difference_type distance(
-    Container& cont, size_type start, size_type end) {
-  using difference_type = typename Container::difference_type;
-  difference_type dist = 0;
-  size_type size = cont.size();
-  // To simplify logic base start and end from one.
-  start++;
-  end++;
-  std::function<bool(size_type, size_type)> calculateDistance =
-      [&](size_type offset, size_type lb) {
-        if (offset > size) {
-          return false;
-        }
-        for (; offset <= size; offset <<= 1) {
-          ;
-        }
-        offset >>= 1;
-        for (; offset > lb; offset >>= 1) {
-          if (offset == start) {
-            if (dist) {
-              dist *= -1;
-              return true;
-            }
-            dist = 1;
-          } else if (offset == end) {
-            if (dist) {
-              return true;
-            }
-            dist = 1;
-          } else if (dist) {
-            dist++;
-          }
-          if (calculateDistance(2 * offset + 1, offset)) {
-            return true;
-          }
-        }
-        return false;
-      };
-  auto offset = getStartOffsetToScan(start, end);
-  calculateDistance(offset, size_type(0));
-  // Handle start == end()
-  if (start > size) {
-    dist *= -1;
-  }
-
-  return dist;
-}
+    Container& cont, size_type start, size_type end) { __builtin_trap() /* STUB: not implemented */; }
 
 // Returns the offset for each index in heap container
 // for example if size = 7 then
@@ -295,19 +203,7 @@ typename Container::difference_type distance(
 // The smallest element (index = 0) of heap container is stored at cont[3] and
 // so on.
 template <typename size_type, typename Offsets>
-void getOffsets(size_type size, Offsets& offsets) {
-  size_type i = 0;
-  size_type offset = 0;
-  size_type index = size;
-  do {
-    for (size_type o = offset; o < size; o = 2 * o + 2) {
-      offsets[i++] = o;
-    }
-    offset = offsets[--i];
-    offsets[--index] = offset;
-    offset = 2 * offset + 1;
-  } while (i || offset < size);
-}
+void getOffsets(size_type size, Offsets& offsets) { __builtin_trap() /* STUB: not implemented */; }
 
 // Inplace conversion of a sorted vector to heap layout
 // This algorithm utilizes circular swaps to position each element in its heap
@@ -323,47 +219,7 @@ void getOffsets(size_type size, Offsets& offsets) {
 // returns:
 // cont = { 40, 20, 60, 10, 30, 50, 70, 0 }
 template <class Container>
-void heapify(Container& cont) {
-  using size_type = typename Container::size_type;
-  size_type size = cont.size();
-  std::vector<size_type> offsets;
-  offsets.resize(size);
-  getOffsets(size, offsets);
-
-  std::function<void(size_type, size_type)> rotate =
-      [&](size_type next, size_type index) {
-        std::vector<size_type> worklist;
-        while (index != next) {
-          worklist.push_back(next);
-          next = offsets[next];
-        }
-        while (!worklist.empty()) {
-          auto cur = worklist.back();
-          worklist.pop_back();
-          cont[offsets[cur]] = std::move(cont[cur]);
-          offsets[cur] = size;
-        }
-      };
-
-  for (size_type index = 0; index < size; index++) {
-    // already moved
-    if (offsets[index] == size) {
-      continue;
-    }
-    size_type next = offsets[index];
-    if (next == index) {
-      continue;
-    }
-    // Subtlety: operator[] returns a Container::reference. Because
-    // Container::reference can be a proxy, using bare `auto` is not
-    // sufficient to remove the "reference nature" of
-    // Container::reference and force a move out of the container;
-    // instead, we need Container::value_type.
-    typename Container::value_type tmp = std::move(cont[index]);
-    rotate(next, index);
-    cont[next] = std::move(tmp);
-  }
-}
+void heapify(Container& cont) { __builtin_trap() /* STUB: not implemented */; }
 
 // Below helper functions to implement inplace insertion/deletion.
 
@@ -381,94 +237,20 @@ void heapify(Container& cont) {
 //     offsets = { 8, 1, 4, 0 }
 template <typename size_type, typename Offsets>
 bool getOffsetRange(
-    size_type size, Offsets& offsets, size_type offset, size_type current) {
-  for (; current <= size; current <<= 1) {
-    if (getOffsetRange(size, offsets, offset, 2 * current + 1)) {
-      return true;
-    }
-    if (offsets.empty()) {
-      if (offset == current || size == current) {
-        // Start recording offsets that need to be moved.
-        offsets.push_back(current - 1);
-      }
-    } else {
-      // record offset
-      offsets.push_back(current - 1);
-      if (offset == current || size == current) {
-        // Stop recording offsets
-        return true;
-      }
-    }
-  }
-  return false;
-}
+    size_type size, Offsets& offsets, size_type offset, size_type current) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename size_type, typename Offsets>
-void getOffsetRange(size_type size, Offsets& offsets, size_type offset) {
-  auto start = getStartOffsetToScan(offset, size);
-  getOffsetRange(size, offsets, offset, start);
-}
+void getOffsetRange(size_type size, Offsets& offsets, size_type offset) { __builtin_trap() /* STUB: not implemented */; }
 
 // Insert a new element in heap order
 // Assumption: the inserted element is already pushed at the back of the
 // container vector (i.e. located at vector[size - 1]).
 template <typename size_type, class Container>
-size_type insert(size_type offset, Container& cont) {
-  size_type size = cont.size();
-  if (size == 1) {
-    return 0;
-  }
-  size_type adjust = 1;
-  if (offset == size - 1) {
-    adjust = 0;
-    auto last = lastOffset(size);
-    if (last == offset) {
-      return offset;
-    }
-    offset = last;
-  }
-  std::vector<size_type> offsets;
-  offsets.reserve(size);
-  getOffsetRange(size, offsets, offset + 1);
-  typename Container::value_type v = std::move(cont[size - 1]);
-  if (offsets[0] != offset) {
-    for (size_type i = 1, e = offsets.size(); i < e; ++i) {
-      cont[offsets[i - 1]] = std::move(cont[offsets[i]]);
-    }
-    cont[offset] = std::move(v);
-    return offset;
-  }
-  for (size_type i = offsets.size() - 1; i > adjust; --i) {
-    cont[offsets[i]] = std::move(cont[offsets[i - 1]]);
-  }
-  cont[offsets[adjust]] = std::move(v);
-  return offsets[adjust];
-}
+size_type insert(size_type offset, Container& cont) { __builtin_trap() /* STUB: not implemented */; }
 
 // Erase one element and preserve heap order
 template <typename size_type, class Container>
-size_type erase(size_type offset, Container& cont) {
-  size_type size = cont.size();
-  if (offset + 1 == size) {
-    auto ret = next(offset + 1, size);
-    cont.resize(size - 1);
-    return ret ? ret - 1 : size - 1;
-  }
-  std::vector<size_type> offsets;
-  offsets.reserve(size);
-  getOffsetRange(size, offsets, offset + 1);
-  if (offsets[0] == offset) {
-    for (size_type i = 1, e = offsets.size(); i < e; i++) {
-      cont[offsets[i - 1]] = std::move(cont[offsets[i]]);
-    }
-  } else {
-    for (size_type i = offsets.size() - 1; i > 0; --i) {
-      cont[offsets[i]] = std::move(cont[offsets[i - 1]]);
-    }
-  }
-  cont.resize(size - 1);
-  return offset;
-}
+size_type erase(size_type offset, Container& cont) { __builtin_trap() /* STUB: not implemented */; }
 
 // Search lower bound in a container sorted in heap order.
 // To speed up lower_bound for small containers, peel four iterations and use
@@ -477,81 +259,10 @@ size_type erase(size_type offset, Container& cont) {
 // more efficient when the branch is unpredictable.
 template <typename Compare, typename RCompare, typename Container>
 typename Container::size_type lower_bound(
-    Container& cont, Compare cmp, RCompare reverseCmp) {
-  using size_type = typename Container::size_type;
-  size_type size = cont.size();
-  auto last = size;
-  size_type offset = 0;
-  if (size) {
-    if (cmp(cont[offset])) {
-      offset = 2 * offset + 2;
-    } else {
-      if (!reverseCmp(cont[offset])) {
-        return offset;
-      }
-      last = offset;
-      offset = 2 * offset + 1;
-    }
-    if (offset < size) {
-      if (cmp(cont[offset])) {
-        offset = 2 * offset + 2;
-      } else {
-        if (!reverseCmp(cont[offset])) {
-          return offset;
-        }
-        last = offset;
-        offset = 2 * offset + 1;
-      }
-      if (offset < size) {
-        if (cmp(cont[offset])) {
-          offset = 2 * offset + 2;
-        } else {
-          if (!reverseCmp(cont[offset])) {
-            return offset;
-          }
-          last = offset;
-          offset = 2 * offset + 1;
-        }
-        if (offset < size) {
-          if (cmp(cont[offset])) {
-            offset = 2 * offset + 2;
-          } else {
-            if (!reverseCmp(cont[offset])) {
-              return offset;
-            }
-            last = offset;
-            offset = 2 * offset + 1;
-          }
-          for (; offset < size; offset++) {
-            if (cmp(cont[offset])) {
-              offset = 2 * offset + 1;
-            } else {
-              last = offset;
-              offset = 2 * offset;
-            }
-          }
-        }
-      }
-    }
-  }
-  return last;
-}
+    Container& cont, Compare cmp, RCompare reverseCmp) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Compare, typename Container>
-typename Container::size_type upper_bound(Container& cont, Compare cmp) {
-  using size_type = typename Container::size_type;
-  auto size = cont.size();
-  auto last = size;
-  for (size_type offset = 0; offset < size; offset++) {
-    if (!cmp(cont[offset])) {
-      offset = 2 * offset + 1;
-    } else {
-      last = offset;
-      offset = 2 * offset;
-    }
-  }
-  return last;
-}
+typename Container::size_type upper_bound(Container& cont, Compare cmp) { __builtin_trap() /* STUB: not implemented */; }
 
 // Helper functions below are similar to sorted containers. Wherever
 // applicable renamed to heap containers.
@@ -573,19 +284,12 @@ struct heap_vector_enable_if_is_transparent<
 template <class Policy>
 struct growth_policy_wrapper : private Policy {
   template <class Container, class Iterator>
-  Iterator increase_capacity(Container& c, Iterator desired_insertion) {
-    using diff_t = typename Container::difference_type;
-    diff_t d = desired_insertion - c.begin();
-    Policy::increase_capacity(c);
-    return c.begin() + d;
-  }
+  Iterator increase_capacity(Container& c, Iterator desired_insertion) { __builtin_trap() /* STUB: not implemented */; }
 };
 template <>
 struct growth_policy_wrapper<void> {
   template <class Container, class Iterator>
-  Iterator increase_capacity(Container&, Iterator it) {
-    return it;
-  }
+  Iterator increase_capacity(Container&, Iterator it) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <class OurContainer, class Container, class InputIterator>
@@ -593,59 +297,13 @@ void bulk_insert(
     OurContainer& sorted,
     Container& cont,
     InputIterator first,
-    InputIterator last) {
-  assert(first != last);
-
-  auto const prev_size = cont.size();
-  cont.insert(cont.end(), first, last);
-  auto const middle = cont.begin() + prev_size;
-
-  auto const& cmp(sorted.value_comp());
-  if (!std::is_sorted(middle, cont.end(), cmp)) {
-    std::sort(middle, cont.end(), cmp);
-  }
-  if (middle != cont.begin() && !cmp(*(middle - 1), *middle)) {
-    std::inplace_merge(cont.begin(), middle, cont.end(), cmp);
-  }
-  cont.erase(
-      std::unique(
-          cont.begin(),
-          cont.end(),
-          [&](typename OurContainer::value_type const& a,
-              typename OurContainer::value_type const& b) {
-            return !cmp(a, b) && !cmp(b, a);
-          }),
-      cont.end());
-  heapify(cont);
-}
+    InputIterator last) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Container, typename Compare>
-bool is_sorted_unique(Container const& container, Compare const& comp) {
-  if (container.empty()) {
-    return true;
-  }
-  auto const e = container.end();
-  for (auto a = container.begin(), b = std::next(a); b != e; ++a, ++b) {
-    if (!comp(*a, *b)) {
-      return false;
-    }
-  }
-  return true;
-}
+bool is_sorted_unique(Container const& container, Compare const& comp) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Container, typename Compare>
-Container&& as_sorted_unique(Container&& container, Compare const& comp) {
-  std::sort(container.begin(), container.end(), comp);
-  container.erase(
-      std::unique(
-          container.begin(),
-          container.end(),
-          [&](auto const& a, auto const& b) {
-            return !comp(a, b) && !comp(b, a);
-          }),
-      container.end());
-  return static_cast<Container&&>(container);
-}
+Container&& as_sorted_unique(Container&& container, Compare const& comp) { __builtin_trap() /* STUB: not implemented */; }
 
 // class value_compare_map is used to compare map elements.
 template <class Compare>
@@ -653,18 +311,14 @@ struct value_compare_map : Compare {
   template <typename... value_type>
   auto operator()(const value_type&... a) const
       noexcept(is_nothrow_invocable_v<const Compare&, decltype((a.first))...>)
-          -> invoke_result_t<const Compare&, decltype((a.first))...> {
-    return Compare::operator()(a.first...);
-  }
+          -> invoke_result_t<const Compare&, decltype((a.first))...> { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename value_type>
-  const auto& getKey(const value_type& a) const noexcept {
-    return a.first;
-  }
+  const auto& getKey(const value_type& a) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   explicit value_compare_map(const Compare& c) noexcept(
       std::is_nothrow_copy_constructible<Compare>::value)
-      : Compare(c) {}
+      : Compare(c) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // wrapper class value_compare_set for set elements.
@@ -673,13 +327,11 @@ struct value_compare_set : Compare {
   using Compare::operator();
 
   template <typename value_type>
-  value_type& getKey(value_type& a) const noexcept {
-    return a;
-  }
+  value_type& getKey(value_type& a) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   explicit value_compare_set(const Compare& c) noexcept(
       std::is_nothrow_copy_constructible<Compare>::value)
-      : Compare(c) {}
+      : Compare(c) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -708,7 +360,7 @@ template <
     class ValueCompare = value_compare_set<Compare>>
 class heap_vector_container : growth_policy_wrapper<GrowthPolicy> {
  protected:
-  growth_policy_wrapper<GrowthPolicy>& get_growth_policy() { return *this; }
+  growth_policy_wrapper<GrowthPolicy>& get_growth_policy() { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K, typename V, typename C = Compare>
   using if_is_transparent =
@@ -742,127 +394,45 @@ class heap_vector_container : growth_policy_wrapper<GrowthPolicy> {
 
     heap_iterator() = default;
     template <typename C>
-    heap_iterator(Iter ptr, C* cont) {
-      ptr_ = ptr;
-      cont_ = const_cast<Container*>(cont);
-    }
+    heap_iterator(Iter ptr, C* cont) { __builtin_trap() /* STUB: not implemented */; }
 
     template <
         typename I2,
         typename = typename std::enable_if<
             std::is_same<typename Container::iterator, I2>::value>::type>
     /* implicit */ heap_iterator(const heap_iterator<I2>& rawIterator)
-        : ptr_(rawIterator.ptr_), cont_(rawIterator.cont_) {}
+        : ptr_(rawIterator.ptr_), cont_(rawIterator.cont_) { __builtin_trap() /* STUB: not implemented */; }
 
     ~heap_iterator() = default;
 
     heap_iterator(const heap_iterator& rawIterator) = default;
 
     heap_iterator& operator=(const heap_iterator& rawIterator) = default;
-    heap_iterator& operator=(Iter ptr) {
-      assert(
-          (ptr - cont_->begin()) >= 0 &&
-          (ptr - cont_->begin()) <= (difference_type)cont_->size());
-      ptr_ = ptr;
-      return (*this);
-    }
+    heap_iterator& operator=(Iter ptr) { __builtin_trap() /* STUB: not implemented */; }
 
-    bool operator==(const heap_iterator& rawIterator) const {
-      return ptr_ == rawIterator.ptr_;
-    }
-    bool operator!=(const heap_iterator& rawIterator) const {
-      return !operator==(rawIterator);
-    }
+    bool operator==(const heap_iterator& rawIterator) const { __builtin_trap() /* STUB: not implemented */; }
+    bool operator!=(const heap_iterator& rawIterator) const { __builtin_trap() /* STUB: not implemented */; }
 
-    heap_iterator& operator+=(const difference_type& movement) {
-      size_type offset = ptr_ - cont_->begin() + 1;
-      auto size = cont_->size();
-      if (movement < 0) {
-        difference_type i = 0;
+    heap_iterator& operator+=(const difference_type& movement) { __builtin_trap() /* STUB: not implemented */; }
 
-        if (offset - 1 == size) {
-          // handle --end()
-          offset = heap_vector_detail::lastOffset(size) + 1;
-          i = -1;
-        }
-        for (; i > movement; i--) {
-          offset = heap_vector_detail::prev(offset, size);
-        }
-      } else {
-        for (difference_type i = 0; i < movement; i++) {
-          offset = heap_vector_detail::next(offset, size);
-        }
-      }
-      ptr_ = cont_->begin() + (offset == 0 ? cont_->size() : offset - 1);
-      return (*this);
-    }
+    heap_iterator& operator-=(const difference_type& movement) { __builtin_trap() /* STUB: not implemented */; }
+    heap_iterator& operator++() { __builtin_trap() /* STUB: not implemented */; }
+    heap_iterator& operator--() { __builtin_trap() /* STUB: not implemented */; }
+    heap_iterator operator++(int) { __builtin_trap() /* STUB: not implemented */; }
+    heap_iterator operator--(int) { __builtin_trap() /* STUB: not implemented */; }
+    heap_iterator operator+(const difference_type& movement) { __builtin_trap() /* STUB: not implemented */; }
+    heap_iterator operator+(const difference_type& movement) const { __builtin_trap() /* STUB: not implemented */; }
 
-    heap_iterator& operator-=(const difference_type& movement) {
-      return operator+=(-movement);
-    }
-    heap_iterator& operator++() { return operator+=(1); }
-    heap_iterator& operator--() { return operator-=(1); }
-    heap_iterator operator++(int) {
-      auto temp(*this);
-      operator+=(1);
-      return temp;
-    }
-    heap_iterator operator--(int) {
-      auto temp(*this);
-      operator-=(1);
-      return temp;
-    }
-    heap_iterator operator+(const difference_type& movement) {
-      auto temp(*this);
-      temp += movement;
-      return temp;
-    }
-    heap_iterator operator+(const difference_type& movement) const {
-      auto temp(*this);
-      temp += movement;
-      return temp;
-    }
+    heap_iterator operator-(const difference_type& movement) { __builtin_trap() /* STUB: not implemented */; }
 
-    heap_iterator operator-(const difference_type& movement) {
-      auto temp(*this);
-      temp -= movement;
-      return temp;
-    }
+    heap_iterator operator-(const difference_type& movement) const { __builtin_trap() /* STUB: not implemented */; }
 
-    heap_iterator operator-(const difference_type& movement) const {
-      auto temp(*this);
-      temp -= movement;
-      return temp;
-    }
+    difference_type operator-(const heap_iterator& rawIterator) { __builtin_trap() /* STUB: not implemented */; }
 
-    difference_type operator-(const heap_iterator& rawIterator) {
-      assert(cont_ == rawIterator.cont_);
-      size_type offset0 = ptr_ - cont_->begin();
-      size_type offset1 = rawIterator.ptr_ - cont_->begin();
-      if (offset1 == offset0) {
-        return 0;
-      }
-      return heap_vector_detail::distance(*cont_, offset1, offset0);
-    }
+    difference_type operator-(const heap_iterator& rawIterator) const { __builtin_trap() /* STUB: not implemented */; }
 
-    difference_type operator-(const heap_iterator& rawIterator) const {
-      assert(cont_ == rawIterator.cont_);
-      size_type offset0 = ptr_ - cont_->begin();
-      size_type offset1 = rawIterator.ptr_ - cont_->begin();
-      if (offset1 == offset0) {
-        return 0;
-      }
-      return heap_vector_detail::distance(*cont_, offset1, offset0);
-    }
-
-    reference operator*() const { return *ptr_; }
-    pointer operator->() const {
-      if constexpr (std::is_pointer_v<Iter>) {
-        return ptr_;
-      } else {
-        return ptr_.operator->();
-      }
-    }
+    reference operator*() const { __builtin_trap() /* STUB: not implemented */; }
+    pointer operator->() const { __builtin_trap() /* STUB: not implemented */; }
 
    protected:
     template <typename I2>
@@ -896,13 +466,13 @@ class heap_vector_container : growth_policy_wrapper<GrowthPolicy> {
   using reverse_iterator = std::reverse_iterator<iterator>;
   using const_reverse_iterator = std::reverse_iterator<const_iterator>;
 
-  heap_vector_container() : m_(value_compare(Compare()), Allocator()) {}
+  heap_vector_container() : m_(value_compare(Compare()), Allocator()) { __builtin_trap() /* STUB: not implemented */; }
 
   heap_vector_container(const heap_vector_container&) = default;
 
   heap_vector_container(
       const heap_vector_container& other, const Allocator& alloc)
-      : m_(other.m_, alloc) {}
+      : m_(other.m_, alloc) { __builtin_trap() /* STUB: not implemented */; }
 
   heap_vector_container(heap_vector_container&&) = default;
 
@@ -914,14 +484,14 @@ class heap_vector_container : growth_policy_wrapper<GrowthPolicy> {
                                   EBO,
                                   EBO&&,
                                   const Allocator&>::value)
-      : m_(std::move(other.m_), alloc) {}
+      : m_(std::move(other.m_), alloc) { __builtin_trap() /* STUB: not implemented */; }
 
   explicit heap_vector_container(const Allocator& alloc)
-      : m_(value_compare(Compare()), alloc) {}
+      : m_(value_compare(Compare()), alloc) { __builtin_trap() /* STUB: not implemented */; }
 
   explicit heap_vector_container(
       const Compare& comp, const Allocator& alloc = Allocator())
-      : m_(value_compare(comp), alloc) {}
+      : m_(value_compare(comp), alloc) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class InputIterator>
   explicit heap_vector_container(
@@ -929,30 +499,22 @@ class heap_vector_container : growth_policy_wrapper<GrowthPolicy> {
       InputIterator last,
       const Compare& comp = Compare(),
       const Allocator& alloc = Allocator())
-      : m_(value_compare(comp), alloc) {
-    insert(first, last);
-  }
+      : m_(value_compare(comp), alloc) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class InputIterator>
   heap_vector_container(
       InputIterator first, InputIterator last, const Allocator& alloc)
-      : m_(value_compare(Compare()), alloc) {
-    insert(first, last);
-  }
+      : m_(value_compare(Compare()), alloc) { __builtin_trap() /* STUB: not implemented */; }
 
   /* implicit */ heap_vector_container(
       std::initializer_list<value_type> list,
       const Compare& comp = Compare(),
       const Allocator& alloc = Allocator())
-      : m_(value_compare(comp), alloc) {
-    insert(list.begin(), list.end());
-  }
+      : m_(value_compare(comp), alloc) { __builtin_trap() /* STUB: not implemented */; }
 
   heap_vector_container(
       std::initializer_list<value_type> list, const Allocator& alloc)
-      : m_(value_compare(Compare()), alloc) {
-    insert(list.begin(), list.end());
-  }
+      : m_(value_compare(Compare()), alloc) { __builtin_trap() /* STUB: not implemented */; }
 
   // Construct a heap_vector_container by stealing the storage of a prefilled
   // container. The container need not be sorted already. This supports
@@ -973,7 +535,7 @@ class heap_vector_container : growth_policy_wrapper<GrowthPolicy> {
             sorted_unique,
             heap_vector_detail::as_sorted_unique(
                 std::move(container), value_compare(comp)),
-            comp) {}
+            comp) { __builtin_trap() /* STUB: not implemented */; }
 
   // Construct a heap_vector_container by stealing the storage of a prefilled
   // container. Its elements must be sorted and unique, as sorted_unique_t
@@ -991,378 +553,180 @@ class heap_vector_container : growth_policy_wrapper<GrowthPolicy> {
                                       EBO,
                                       value_compare,
                                       Container&&>::value)
-      : m_(value_compare(comp), std::move(container)) {
-    assert(heap_vector_detail::is_sorted_unique(m_.cont_, value_comp()));
-    heap_vector_detail::heapify(m_.cont_);
-  }
+      : m_(value_compare(comp), std::move(container)) { __builtin_trap() /* STUB: not implemented */; }
 
-  Allocator get_allocator() const { return m_.cont_.get_allocator(); }
+  Allocator get_allocator() const { __builtin_trap() /* STUB: not implemented */; }
 
-  const Container& get_container() const noexcept { return m_.cont_; }
+  const Container& get_container() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Directly swap the container. Similar to swap()
    */
-  void swap_container(Container& newContainer) {
-    heap_vector_detail::as_sorted_unique(newContainer, value_comp());
-    heap_vector_detail::heapify(newContainer);
-    using std::swap;
-    swap(m_.cont_, newContainer);
-  }
-  void swap_container(sorted_unique_t, Container& newContainer) {
-    assert(heap_vector_detail::is_sorted_unique(newContainer, value_comp()));
-    heap_vector_detail::heapify(newContainer);
-    using std::swap;
-    swap(m_.cont_, newContainer);
-  }
+  void swap_container(Container& newContainer) { __builtin_trap() /* STUB: not implemented */; }
+  void swap_container(sorted_unique_t, Container& newContainer) { __builtin_trap() /* STUB: not implemented */; }
 
   heap_vector_container& operator=(const heap_vector_container& other) =
       default;
 
   heap_vector_container& operator=(heap_vector_container&& other) = default;
 
-  heap_vector_container& operator=(std::initializer_list<value_type> ilist) {
-    clear();
-    insert(ilist.begin(), ilist.end());
-    return *this;
-  }
+  heap_vector_container& operator=(std::initializer_list<value_type> ilist) { __builtin_trap() /* STUB: not implemented */; }
 
-  key_compare key_comp() const { return m_; }
-  value_compare value_comp() const { return m_; }
+  key_compare key_comp() const { __builtin_trap() /* STUB: not implemented */; }
+  value_compare value_comp() const { __builtin_trap() /* STUB: not implemented */; }
 
-  iterator begin() {
-    if (size()) {
-      return iterator(
-          m_.cont_.begin() + heap_vector_detail::firstOffset(size()),
-          &m_.cont_);
-    }
-    return iterator(m_.cont_.begin(), &m_.cont_);
-  }
-  iterator end() { return iterator(m_.cont_.end(), &m_.cont_); }
-  const_iterator cbegin() const {
-    if (size()) {
-      return const_iterator(
-          m_.cont_.cbegin() + heap_vector_detail::firstOffset(size()),
-          &m_.cont_);
-    }
-    return const_iterator(m_.cont_.cbegin(), &m_.cont_);
-  }
-  const_iterator begin() const {
-    if (size()) {
-      return const_iterator(
-          m_.cont_.cbegin() + heap_vector_detail::firstOffset(size()),
-          &m_.cont_);
-    }
-    return const_iterator(m_.cont_.begin(), &m_.cont_);
-  }
-  const_iterator cend() const {
-    return const_iterator(m_.cont_.cend(), &m_.cont_);
-  }
-  const_iterator end() const {
-    return const_iterator(m_.cont_.end(), &m_.cont_);
-  }
-  reverse_iterator rbegin() { return reverse_iterator(end()); }
-  reverse_iterator rend() { return reverse_iterator(begin()); }
-  const_reverse_iterator rbegin() const {
-    return const_reverse_iterator(end());
-  }
-  const_reverse_iterator rend() const {
-    return const_reverse_iterator(begin());
-  }
-  const_reverse_iterator crbegin() const {
-    return const_reverse_iterator(end());
-  }
-  const_reverse_iterator crend() const {
-    return const_reverse_iterator(begin());
-  }
+  iterator begin() { __builtin_trap() /* STUB: not implemented */; }
+  iterator end() { __builtin_trap() /* STUB: not implemented */; }
+  const_iterator cbegin() const { __builtin_trap() /* STUB: not implemented */; }
+  const_iterator begin() const { __builtin_trap() /* STUB: not implemented */; }
+  const_iterator cend() const { __builtin_trap() /* STUB: not implemented */; }
+  const_iterator end() const { __builtin_trap() /* STUB: not implemented */; }
+  reverse_iterator rbegin() { __builtin_trap() /* STUB: not implemented */; }
+  reverse_iterator rend() { __builtin_trap() /* STUB: not implemented */; }
+  const_reverse_iterator rbegin() const { __builtin_trap() /* STUB: not implemented */; }
+  const_reverse_iterator rend() const { __builtin_trap() /* STUB: not implemented */; }
+  const_reverse_iterator crbegin() const { __builtin_trap() /* STUB: not implemented */; }
+  const_reverse_iterator crend() const { __builtin_trap() /* STUB: not implemented */; }
 
-  void clear() { return m_.cont_.clear(); }
-  size_type size() const { return m_.cont_.size(); }
-  size_type max_size() const { return m_.cont_.max_size(); }
-  bool empty() const { return m_.cont_.empty(); }
-  void reserve(size_type s) { return m_.cont_.reserve(s); }
-  void shrink_to_fit() { m_.cont_.shrink_to_fit(); }
-  size_type capacity() const { return m_.cont_.capacity(); }
-  const value_type* data() const noexcept { return m_.cont_.data(); }
+  void clear() { __builtin_trap() /* STUB: not implemented */; }
+  size_type size() const { __builtin_trap() /* STUB: not implemented */; }
+  size_type max_size() const { __builtin_trap() /* STUB: not implemented */; }
+  bool empty() const { __builtin_trap() /* STUB: not implemented */; }
+  void reserve(size_type s) { __builtin_trap() /* STUB: not implemented */; }
+  void shrink_to_fit() { __builtin_trap() /* STUB: not implemented */; }
+  size_type capacity() const { __builtin_trap() /* STUB: not implemented */; }
+  const value_type* data() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  std::pair<iterator, bool> insert(const value_type& value) {
-    iterator it = lower_bound(m_.getKey(value));
-    if (it == end() || value_comp()(value, *it)) {
-      auto offset = it.ptr_ - m_.cont_.begin();
-      get_growth_policy().increase_capacity(*this, it);
-      m_.cont_.push_back(value);
-      offset = heap_vector_detail::insert(offset, m_.cont_);
-      it = m_.cont_.begin() + offset;
-      return std::make_pair(it, true);
-    }
-    return std::make_pair(it, false);
-  }
+  std::pair<iterator, bool> insert(const value_type& value) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::pair<iterator, bool> insert(value_type&& value) {
-    iterator it = lower_bound(m_.getKey(value));
-    if (it == end() || value_comp()(value, *it)) {
-      auto offset = it.ptr_ - m_.cont_.begin();
-      get_growth_policy().increase_capacity(*this, it);
-      m_.cont_.push_back(std::move(value));
-      offset = heap_vector_detail::insert(offset, m_.cont_);
-      it = m_.cont_.begin() + offset;
-      return std::make_pair(it, true);
-    }
-    return std::make_pair(it, false);
-  }
+  std::pair<iterator, bool> insert(value_type&& value) { __builtin_trap() /* STUB: not implemented */; }
   /* There is no benefit of using hint. Keep it for compatibility
    * Ignore and insert */
-  iterator insert(const_iterator /* hint */, const value_type& value) {
-    return insert(value).first;
-  }
+  iterator insert(const_iterator /* hint */, const value_type& value) { __builtin_trap() /* STUB: not implemented */; }
 
-  iterator insert(const_iterator /* hint */, value_type&& value) {
-    return insert(std::move(value)).first;
-  }
+  iterator insert(const_iterator /* hint */, value_type&& value) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class InputIterator>
-  void insert(InputIterator first, InputIterator last) {
-    if (first == last) {
-      return;
-    }
-    if (iterator_has_known_distance_v<InputIterator, InputIterator> &&
-        std::distance(first, last) == 1) {
-      insert(*first);
-      return;
-    }
-    std::sort(m_.cont_.begin(), m_.cont_.end(), value_comp());
-    heap_vector_detail::bulk_insert(*this, m_.cont_, first, last);
-  }
+  void insert(InputIterator first, InputIterator last) { __builtin_trap() /* STUB: not implemented */; }
 
-  void insert(std::initializer_list<value_type> ilist) {
-    insert(ilist.begin(), ilist.end());
-  }
+  void insert(std::initializer_list<value_type> ilist) { __builtin_trap() /* STUB: not implemented */; }
   // emplace isn't better than insert for heap_vector_container, but aids
   // compatibility
   template <typename... Args>
-  std::pair<iterator, bool> emplace(Args&&... args) {
-    folly::aligned_storage_for_t<value_type> b;
-    auto* p = static_cast<value_type*>(static_cast<void*>(&b));
-    auto a = get_allocator();
-    std::allocator_traits<allocator_type>::construct(
-        a, p, std::forward<Args>(args)...);
-    auto g = makeGuard([&]() {
-      std::allocator_traits<allocator_type>::destroy(a, p);
-    });
-    return insert(std::move(*p));
-  }
+  std::pair<iterator, bool> emplace(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::pair<iterator, bool> emplace(const value_type& value) {
-    return insert(value);
-  }
+  std::pair<iterator, bool> emplace(const value_type& value) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::pair<iterator, bool> emplace(value_type&& value) {
-    return insert(std::move(value));
-  }
+  std::pair<iterator, bool> emplace(value_type&& value) { __builtin_trap() /* STUB: not implemented */; }
 
   // emplace_hint isn't better than insert for heap_vector_container, but aids
   // compatibility
   template <typename... Args>
-  iterator emplace_hint(const_iterator /* hint */, Args&&... args) {
-    return emplace(std::forward<Args>(args)...).first;
-  }
+  iterator emplace_hint(const_iterator /* hint */, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
-  iterator emplace_hint(const_iterator hint, const value_type& value) {
-    return insert(hint, value);
-  }
+  iterator emplace_hint(const_iterator hint, const value_type& value) { __builtin_trap() /* STUB: not implemented */; }
 
-  iterator emplace_hint(const_iterator hint, value_type&& value) {
-    return insert(hint, std::move(value));
-  }
+  iterator emplace_hint(const_iterator hint, value_type&& value) { __builtin_trap() /* STUB: not implemented */; }
 
-  size_type erase(const key_type& key) {
-    iterator it = find(key);
-    if (it == end()) {
-      return 0;
-    }
-    heap_vector_detail::erase(it.ptr_ - m_.cont_.begin(), m_.cont_);
-    return 1;
-  }
+  size_type erase(const key_type& key) { __builtin_trap() /* STUB: not implemented */; }
 
-  iterator erase(const_iterator it) {
-    auto offset =
-        heap_vector_detail::erase(it.ptr_ - m_.cont_.begin(), m_.cont_);
-    iterator ret = end();
-    ret = m_.cont_.begin() + offset;
-    return ret;
-  }
+  iterator erase(const_iterator it) { __builtin_trap() /* STUB: not implemented */; }
 
-  iterator erase(const_iterator first, const_iterator last) {
-    if (first == last) {
-      return end();
-    }
-    auto dist = last - first;
-    if (dist <= 0) {
-      return end();
-    }
-    if (dist == 1) {
-      return erase(first);
-    }
-    auto it = m_.cont_.begin() + (first - begin());
-    std::sort(m_.cont_.begin(), m_.cont_.end(), value_comp());
-    it = m_.cont_.erase(it, it + dist);
-    heap_vector_detail::heapify(m_.cont_);
-    return begin() + (it - m_.cont_.begin());
-  }
+  iterator erase(const_iterator first, const_iterator last) { __builtin_trap() /* STUB: not implemented */; }
 
-  iterator find(const key_type& key) { return find_(*this, key); }
+  iterator find(const key_type& key) { __builtin_trap() /* STUB: not implemented */; }
 
-  const_iterator find(const key_type& key) const { return find_(*this, key); }
+  const_iterator find(const key_type& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
-  if_is_transparent<K, iterator> find(const K& key) {
-    return find_(*this, key);
-  }
+  if_is_transparent<K, iterator> find(const K& key) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
-  if_is_transparent<K, const_iterator> find(const K& key) const {
-    return find_(*this, key);
-  }
+  if_is_transparent<K, const_iterator> find(const K& key) const { __builtin_trap() /* STUB: not implemented */; }
 
-  size_type count(const key_type& key) const {
-    return find(key) == end() ? 0 : 1;
-  }
+  size_type count(const key_type& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
-  if_is_transparent<K, size_type> count(const K& key) const {
-    return find(key) == end() ? 0 : 1;
-  }
+  if_is_transparent<K, size_type> count(const K& key) const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool contains(const key_type& key) const { return find(key) != end(); }
+  bool contains(const key_type& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
-  if_is_transparent<K, bool> contains(const K& key) const {
-    return find(key) != end();
-  }
+  if_is_transparent<K, bool> contains(const K& key) const { __builtin_trap() /* STUB: not implemented */; }
 
-  iterator lower_bound(const key_type& key) { return lower_bound(*this, key); }
+  iterator lower_bound(const key_type& key) { __builtin_trap() /* STUB: not implemented */; }
 
-  const_iterator lower_bound(const key_type& key) const {
-    return lower_bound(*this, key);
-  }
+  const_iterator lower_bound(const key_type& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
-  if_is_transparent<K, iterator> lower_bound(const K& key) {
-    return lower_bound(*this, key);
-  }
+  if_is_transparent<K, iterator> lower_bound(const K& key) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
-  if_is_transparent<K, const_iterator> lower_bound(const K& key) const {
-    return lower_bound(*this, key);
-  }
+  if_is_transparent<K, const_iterator> lower_bound(const K& key) const { __builtin_trap() /* STUB: not implemented */; }
 
-  iterator upper_bound(const key_type& key) { return upper_bound(*this, key); }
+  iterator upper_bound(const key_type& key) { __builtin_trap() /* STUB: not implemented */; }
 
-  const_iterator upper_bound(const key_type& key) const {
-    return upper_bound(*this, key);
-  }
+  const_iterator upper_bound(const key_type& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
-  if_is_transparent<K, iterator> upper_bound(const K& key) {
-    return upper_bound(*this, key);
-  }
+  if_is_transparent<K, iterator> upper_bound(const K& key) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
-  if_is_transparent<K, const_iterator> upper_bound(const K& key) const {
-    return upper_bound(*this, key);
-  }
+  if_is_transparent<K, const_iterator> upper_bound(const K& key) const { __builtin_trap() /* STUB: not implemented */; }
 
-  std::pair<iterator, iterator> equal_range(const key_type& key) {
-    return {lower_bound(key), upper_bound(key)};
-  }
+  std::pair<iterator, iterator> equal_range(const key_type& key) { __builtin_trap() /* STUB: not implemented */; }
 
   std::pair<const_iterator, const_iterator> equal_range(
-      const key_type& key) const {
-    return {lower_bound(key), upper_bound(key)};
-  }
+      const key_type& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
   if_is_transparent<K, std::pair<iterator, iterator>> equal_range(
-      const K& key) {
-    return {lower_bound(key), upper_bound(key)};
-  }
+      const K& key) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
   if_is_transparent<K, std::pair<const_iterator, const_iterator>> equal_range(
-      const K& key) const {
-    return {lower_bound(key), upper_bound(key)};
-  }
+      const K& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   void swap(heap_vector_container& o) noexcept(
       std::is_nothrow_swappable<Compare>::value &&
-      noexcept(std::declval<Container&>().swap(std::declval<Container&>()))) {
-    using std::swap; // Allow ADL for swap(); fall back to std::swap().
-    Compare& a = m_;
-    Compare& b = o.m_;
-    swap(a, b);
-    m_.cont_.swap(o.m_.cont_);
-  }
+      noexcept(std::declval<Container&>().swap(std::declval<Container&>()))) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool operator==(const heap_vector_container& other) const {
-    return m_.cont_ == other.m_.cont_;
-  }
+  bool operator==(const heap_vector_container& other) const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool operator!=(const heap_vector_container& other) const {
-    return !operator==(other);
-  }
+  bool operator!=(const heap_vector_container& other) const { __builtin_trap() /* STUB: not implemented */; }
 
-  auto operator<=>(const heap_vector_container& other) const {
-    return std::lexicographical_compare_three_way(
-        begin(),
-        end(),
-        other.begin(),
-        other.end(),
-        [cmp = value_comp()](const auto& a, const auto& b) {
-          if (cmp(a, b)) {
-            return std::weak_ordering::less;
-          } else if (cmp(b, a)) {
-            return std::weak_ordering::greater;
-          }
-          return std::weak_ordering::equivalent;
-        });
-  }
+  auto operator<=>(const heap_vector_container& other) const { __builtin_trap() /* STUB: not implemented */; }
 
   // Use underlying vector iterators to quickly traverse heap container.
   // Note elements are traversed following the heap order, i.e., memory
   // storage order.
-  Range<typename Container::iterator> iterate() noexcept {
-    return Range<typename Container::iterator>(
-        m_.cont_.begin(), m_.cont_.end());
-  }
+  Range<typename Container::iterator> iterate() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  const Range<typename Container::const_iterator> iterate() const noexcept {
-    return Range<typename Container::const_iterator>(
-        m_.cont_.begin(), m_.cont_.end());
-  }
+  const Range<typename Container::const_iterator> iterate() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   // This is to get the empty base optimization
   struct EBO : value_compare {
     explicit EBO(const value_compare& c, const Allocator& alloc) noexcept(
         std::is_nothrow_default_constructible<Container>::value)
-        : value_compare(c), cont_(alloc) {}
+        : value_compare(c), cont_(alloc) { __builtin_trap() /* STUB: not implemented */; }
     EBO(const EBO& other, const Allocator& alloc) noexcept(
         std::is_nothrow_constructible<
             Container,
             const Container&,
             const Allocator&>::value)
         : value_compare(static_cast<const value_compare&>(other)),
-          cont_(other.cont_, alloc) {}
+          cont_(other.cont_, alloc) { __builtin_trap() /* STUB: not implemented */; }
     EBO(EBO&& other, const Allocator& alloc) noexcept(
         std::is_nothrow_constructible<
             Container,
             Container&&,
             const Allocator&>::value)
         : value_compare(static_cast<value_compare&&>(other)),
-          cont_(std::move(other.cont_), alloc) {}
+          cont_(std::move(other.cont_), alloc) { __builtin_trap() /* STUB: not implemented */; }
     EBO(const Compare& c, Container&& cont) noexcept(
         std::is_nothrow_move_constructible<Container>::value)
-        : value_compare(c), cont_(std::move(cont)) {}
+        : value_compare(c), cont_(std::move(cont)) { __builtin_trap() /* STUB: not implemented */; }
     Container cont_;
   } m_;
 
@@ -1371,36 +735,13 @@ class heap_vector_container : growth_policy_wrapper<GrowthPolicy> {
       conditional<std::is_const<Self>::value, const_iterator, iterator>::type;
 
   template <typename Self, typename K>
-  static self_iterator_t<Self> find_(Self& self, K const& key) {
-    self_iterator_t<Self> end = self.end();
-    self_iterator_t<Self> it = self.lower_bound(key);
-    if (it == end || !self.key_comp()(key, self.m_.getKey(*it))) {
-      return it;
-    }
-    return end;
-  }
+  static self_iterator_t<Self> find_(Self& self, K const& key) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Self, typename K>
-  static self_iterator_t<Self> lower_bound(Self& self, K const& key) {
-    auto c = self.key_comp();
-    auto cmp = [&](auto const& a) { return c(self.m_.getKey(a), key); };
-    auto reverseCmp = [&](auto const& a) { return c(key, self.m_.getKey(a)); };
-    auto offset =
-        heap_vector_detail::lower_bound(self.m_.cont_, cmp, reverseCmp);
-    self_iterator_t<Self> ret = self.end();
-    ret = self.m_.cont_.begin() + offset;
-    return ret;
-  }
+  static self_iterator_t<Self> lower_bound(Self& self, K const& key) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Self, typename K>
-  static self_iterator_t<Self> upper_bound(Self& self, K const& key) {
-    auto c = self.key_comp();
-    auto cmp = [&](auto const& a) { return c(key, self.m_.getKey(a)); };
-    auto offset = heap_vector_detail::upper_bound(self.m_.cont_, cmp);
-    self_iterator_t<Self> ret = self.end();
-    ret = self.m_.cont_.begin() + offset;
-    return ret;
-  }
+  static self_iterator_t<Self> upper_bound(Self& self, K const& key) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace heap_vector_detail
@@ -1449,9 +790,7 @@ class heap_vector_set
 // Swap function that can be found using ADL.
 template <class T, class C, class A, class G>
 inline void swap(
-    heap_vector_set<T, C, A, G>& a, heap_vector_set<T, C, A, G>& b) noexcept {
-  return a.swap(b);
-}
+    heap_vector_set<T, C, A, G>& a, heap_vector_set<T, C, A, G>& b) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 #if FOLLY_HAS_MEMORY_RESOURCE
 
@@ -1580,9 +919,7 @@ class heap_vector_map
 template <class K, class V, class C, class A, class G>
 inline void swap(
     heap_vector_map<K, V, C, A, G>& a,
-    heap_vector_map<K, V, C, A, G>& b) noexcept {
-  return a.swap(b);
-}
+    heap_vector_map<K, V, C, A, G>& b) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 #if FOLLY_HAS_MEMORY_RESOURCE
 
@@ -1658,57 +995,13 @@ class small_heap_vector_map
   using heap_vector_map::begin;
   using heap_vector_map::heap_vector_map;
   using heap_vector_map::size;
-  iterator find(const key_type key) {
-    auto offset = find_(*this, key);
-    iterator ret = begin();
-    ret = m_.cont_.begin() + offset;
-    return ret;
-  }
+  iterator find(const key_type key) { __builtin_trap() /* STUB: not implemented */; }
 
-  const_iterator find(const key_type key) const {
-    auto offset = find_(*this, key);
-    const_iterator ret = begin();
-    ret = m_.cont_.begin() + offset;
-    return ret;
-  }
+  const_iterator find(const key_type key) const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   template <typename Self, typename K>
-  static inline size_type find_(Self& self, K const key) {
-    auto size = self.size();
-    if (!size) {
-      return 0;
-    }
-    auto& cont = self.m_.cont_;
-    size_type offset = 1;
-    auto cur_k = self.m_.getKey(cont[0]);
-    for (int i = 0; i < 6; i++) {
-      auto o = offset;
-      offset = 2 * offset;
-      if (cur_k <= key) {
-        ++offset;
-        if (cur_k == key) {
-          return o - 1;
-        }
-      }
-      if (offset > size) {
-        return size;
-      }
-      cur_k = self.m_.getKey(cont[offset - 1]);
-    }
-    while (true) {
-      auto lt = cur_k < key;
-      if (cur_k == key) {
-        return offset - 1;
-      }
-      offset = 2 * offset + lt;
-      if (offset > size) {
-        return size;
-      }
-      cur_k = self.m_.getKey(cont[offset - 1]);
-    }
-    return size;
-  }
+  static inline size_type find_(Self& self, K const key) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace folly

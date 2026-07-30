@@ -64,41 +64,22 @@ class DelayedDestructionBase {
    */
   class [[nodiscard]] DestructorGuard {
    public:
-    explicit DestructorGuard(DelayedDestructionBase* dd) : dd_(dd) {
-      if (dd_ != nullptr) {
-        ++dd_->guardCount_;
-        assert(dd_->guardCount_ > 0); // check for wrapping
-      }
-    }
+    explicit DestructorGuard(DelayedDestructionBase* dd) : dd_(dd) { __builtin_trap() /* STUB: not implemented */; }
 
-    DestructorGuard(const DestructorGuard& dg) : DestructorGuard(dg.dd_) {}
+    DestructorGuard(const DestructorGuard& dg) : DestructorGuard(dg.dd_) { __builtin_trap() /* STUB: not implemented */; }
 
     DestructorGuard(DestructorGuard&& dg) noexcept
-        : dd_(std::exchange(dg.dd_, nullptr)) {}
+        : dd_(std::exchange(dg.dd_, nullptr)) { __builtin_trap() /* STUB: not implemented */; }
 
-    DestructorGuard& operator=(DestructorGuard dg) noexcept {
-      std::swap(dd_, dg.dd_);
-      return *this;
-    }
+    DestructorGuard& operator=(DestructorGuard dg) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    DestructorGuard& operator=(DelayedDestructionBase* dd) {
-      *this = DestructorGuard(dd);
-      return *this;
-    }
+    DestructorGuard& operator=(DelayedDestructionBase* dd) { __builtin_trap() /* STUB: not implemented */; }
 
-    ~DestructorGuard() {
-      if (dd_ != nullptr) {
-        assert(dd_->guardCount_ > 0);
-        --dd_->guardCount_;
-        if (dd_->guardCount_ == 0) {
-          dd_->onDelayedDestroy(true);
-        }
-      }
-    }
+    ~DestructorGuard() { __builtin_trap() /* STUB: not implemented */; }
 
-    DelayedDestructionBase* get() const { return dd_; }
+    DelayedDestructionBase* get() const { __builtin_trap() /* STUB: not implemented */; }
 
-    explicit operator bool() const { return dd_ != nullptr; }
+    explicit operator bool() const { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     DelayedDestructionBase* dd_;
@@ -116,9 +97,7 @@ class DelayedDestructionBase {
 
    public:
     template <typename... Args>
-    static IntrusivePtr<AliasType> make(Args&&... args) {
-      return {new AliasType(std::forward<Args>(args)...)};
-    }
+    static IntrusivePtr<AliasType> make(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
     IntrusivePtr() = default;
     IntrusivePtr(const IntrusivePtr&) = default;
@@ -129,16 +108,16 @@ class DelayedDestructionBase {
         typename = typename std::enable_if<
             std::is_convertible<CopyAliasType*, AliasType*>::value>::type>
     IntrusivePtr(const IntrusivePtr<CopyAliasType>& copy)
-        : DestructorGuard(copy) {}
+        : DestructorGuard(copy) { __builtin_trap() /* STUB: not implemented */; }
 
     template <
         typename CopyAliasType,
         typename = typename std::enable_if<
             std::is_convertible<CopyAliasType*, AliasType*>::value>::type>
     IntrusivePtr(IntrusivePtr<CopyAliasType>&& copy)
-        : DestructorGuard(std::move(copy)) {}
+        : DestructorGuard(std::move(copy)) { __builtin_trap() /* STUB: not implemented */; }
 
-    explicit IntrusivePtr(AliasType* dd) : DestructorGuard(dd) {}
+    explicit IntrusivePtr(AliasType* dd) : DestructorGuard(dd) { __builtin_trap() /* STUB: not implemented */; }
 
     // Copying from a unique_ptr is safe because if the upcast to
     // DelayedDestructionBase works, then the instance is already using
@@ -149,7 +128,7 @@ class DelayedDestructionBase {
         typename = typename std::enable_if<
             std::is_convertible<CopyAliasType*, AliasType*>::value>::type>
     explicit IntrusivePtr(const std::unique_ptr<CopyAliasType, Deleter>& copy)
-        : DestructorGuard(copy.get()) {}
+        : DestructorGuard(copy.get()) { __builtin_trap() /* STUB: not implemented */; }
 
     IntrusivePtr& operator=(const IntrusivePtr&) = default;
     IntrusivePtr& operator=(IntrusivePtr&&) noexcept = default;
@@ -158,31 +137,23 @@ class DelayedDestructionBase {
         typename CopyAliasType,
         typename = typename std::enable_if<
             std::is_convertible<CopyAliasType*, AliasType*>::value>::type>
-    IntrusivePtr& operator=(IntrusivePtr<CopyAliasType> copy) noexcept {
-      DestructorGuard::operator=(copy);
-      return *this;
-    }
+    IntrusivePtr& operator=(IntrusivePtr<CopyAliasType> copy) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    IntrusivePtr& operator=(AliasType* dd) {
-      DestructorGuard::operator=(dd);
-      return *this;
-    }
+    IntrusivePtr& operator=(AliasType* dd) { __builtin_trap() /* STUB: not implemented */; }
 
-    void reset(AliasType* dd = nullptr) { *this = dd; }
+    void reset(AliasType* dd = nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
-    AliasType* get() const {
-      return static_cast<AliasType*>(DestructorGuard::get());
-    }
+    AliasType* get() const { __builtin_trap() /* STUB: not implemented */; }
 
-    AliasType& operator*() const { return *get(); }
+    AliasType& operator*() const { __builtin_trap() /* STUB: not implemented */; }
 
-    AliasType* operator->() const { return get(); }
+    AliasType* operator->() const { __builtin_trap() /* STUB: not implemented */; }
 
-    explicit operator bool() const { return DestructorGuard::operator bool(); }
+    explicit operator bool() const { __builtin_trap() /* STUB: not implemented */; }
   };
 
  protected:
-  DelayedDestructionBase() : guardCount_(0) {}
+  DelayedDestructionBase() : guardCount_(0) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the number of DestructorGuards currently protecting this object.
@@ -190,7 +161,7 @@ class DelayedDestructionBase {
    * This is primarily intended for debugging purposes, such as asserting
    * that an object has at least 1 guard.
    */
-  uint32_t getDestructorGuardCount() const { return guardCount_; }
+  uint32_t getDestructorGuardCount() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Implement onDelayedDestroy in subclasses.
@@ -218,65 +189,41 @@ class DelayedDestructionBase {
 
 inline bool operator==(
     const DelayedDestructionBase::DestructorGuard& left,
-    const DelayedDestructionBase::DestructorGuard& right) {
-  return left.get() == right.get();
-}
+    const DelayedDestructionBase::DestructorGuard& right) { __builtin_trap() /* STUB: not implemented */; }
 inline bool operator!=(
     const DelayedDestructionBase::DestructorGuard& left,
-    const DelayedDestructionBase::DestructorGuard& right) {
-  return left.get() != right.get();
-}
+    const DelayedDestructionBase::DestructorGuard& right) { __builtin_trap() /* STUB: not implemented */; }
 inline bool operator==(
-    const DelayedDestructionBase::DestructorGuard& left, std::nullptr_t) {
-  return left.get() == nullptr;
-}
+    const DelayedDestructionBase::DestructorGuard& left, std::nullptr_t) { __builtin_trap() /* STUB: not implemented */; }
 inline bool operator==(
-    std::nullptr_t, const DelayedDestructionBase::DestructorGuard& right) {
-  return nullptr == right.get();
-}
+    std::nullptr_t, const DelayedDestructionBase::DestructorGuard& right) { __builtin_trap() /* STUB: not implemented */; }
 inline bool operator!=(
-    const DelayedDestructionBase::DestructorGuard& left, std::nullptr_t) {
-  return left.get() != nullptr;
-}
+    const DelayedDestructionBase::DestructorGuard& left, std::nullptr_t) { __builtin_trap() /* STUB: not implemented */; }
 inline bool operator!=(
-    std::nullptr_t, const DelayedDestructionBase::DestructorGuard& right) {
-  return nullptr != right.get();
-}
+    std::nullptr_t, const DelayedDestructionBase::DestructorGuard& right) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename LeftAliasType, typename RightAliasType>
 inline bool operator==(
     const DelayedDestructionBase::IntrusivePtr<LeftAliasType>& left,
-    const DelayedDestructionBase::IntrusivePtr<RightAliasType>& right) {
-  return left.get() == right.get();
-}
+    const DelayedDestructionBase::IntrusivePtr<RightAliasType>& right) { __builtin_trap() /* STUB: not implemented */; }
 template <typename LeftAliasType, typename RightAliasType>
 inline bool operator!=(
     const DelayedDestructionBase::IntrusivePtr<LeftAliasType>& left,
-    const DelayedDestructionBase::IntrusivePtr<RightAliasType>& right) {
-  return left.get() != right.get();
-}
+    const DelayedDestructionBase::IntrusivePtr<RightAliasType>& right) { __builtin_trap() /* STUB: not implemented */; }
 template <typename LeftAliasType>
 inline bool operator==(
     const DelayedDestructionBase::IntrusivePtr<LeftAliasType>& left,
-    std::nullptr_t) {
-  return left.get() == nullptr;
-}
+    std::nullptr_t) { __builtin_trap() /* STUB: not implemented */; }
 template <typename RightAliasType>
 inline bool operator==(
     std::nullptr_t,
-    const DelayedDestructionBase::IntrusivePtr<RightAliasType>& right) {
-  return nullptr == right.get();
-}
+    const DelayedDestructionBase::IntrusivePtr<RightAliasType>& right) { __builtin_trap() /* STUB: not implemented */; }
 template <typename LeftAliasType>
 inline bool operator!=(
     const DelayedDestructionBase::IntrusivePtr<LeftAliasType>& left,
-    std::nullptr_t) {
-  return left.get() != nullptr;
-}
+    std::nullptr_t) { __builtin_trap() /* STUB: not implemented */; }
 template <typename RightAliasType>
 inline bool operator!=(
     std::nullptr_t,
-    const DelayedDestructionBase::IntrusivePtr<RightAliasType>& right) {
-  return nullptr != right.get();
-}
+    const DelayedDestructionBase::IntrusivePtr<RightAliasType>& right) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace folly

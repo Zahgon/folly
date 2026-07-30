@@ -76,16 +76,7 @@ using index_constant = std::integral_constant<std::size_t, I>;
 namespace detail {
 
 template <typename Int>
-constexpr Int parse_uic(char const* str) noexcept {
-  Int result = 0;
-  while (*str) {
-    auto const c = *str++;
-    if (c >= '0' && c <= '9') {
-      result = result * 10 + (c - '0');
-    }
-  }
-  return result;
-}
+constexpr Int parse_uic(char const* str) noexcept { return {}; }
 
 } // namespace detail
 
@@ -98,10 +89,7 @@ inline namespace integral_constant_literals {
 ///
 /// mimic: operator""_uzic, p2725r0
 template <char... Digits>
-constexpr auto operator""_uzic() noexcept {
-  constexpr char digits[] = {Digits..., '\0'};
-  return index_constant<detail::parse_uic<size_t>(digits)>{};
-}
+constexpr auto operator""_uzic() noexcept { return {}; }
 
 } // namespace integral_constant_literals
 } // namespace literals
@@ -270,9 +258,7 @@ namespace detail {
 
 struct is_constexpr_default_constructible_ {
   template <typename T>
-  static constexpr auto make(tag_t<T>) -> decltype(void(T()), 0) {
-    return (void(T()), 0);
-  }
+  static constexpr auto make(tag_t<T>) -> decltype(void(T()), 0) { return {}; }
   //  second param should just be: int = (void(T()), 0)
   //  but under clang 10, crash: https://bugs.llvm.org/show_bug.cgi?id=47620
   //  and, with assertions disabled, expectation failures showing compiler
@@ -629,24 +615,7 @@ template <template <typename...> class T, typename... A>
 struct is_detected : detected_or<nonesuch, T, A...>::value_t {};
 
 namespace detail {
-constexpr std::size_t aligned_storage_default_align(std::size_t len) {
-  // Match std::aligned_storage default: the most stringent fundamental
-  // alignment for any type whose size is no greater than len.
-  // Compute bit_floor(min(len, alignof(max_align_t))): propagate the highest
-  // set bit to all lower positions, then isolate it. O(log(bits)) steps.
-  len = len < alignof(std::max_align_t) ? len : alignof(std::max_align_t);
-  len |= len >> 1;
-  len |= len >> 2;
-  len |= len >> 4;
-  len |= len >> 8;
-  if constexpr (sizeof(std::size_t) > 2) {
-    len |= len >> 16;
-  }
-  if constexpr (sizeof(std::size_t) > 4) {
-    len |= len >> 32;
-  }
-  return len - (len >> 1);
-}
+constexpr std::size_t aligned_storage_default_align(std::size_t len) { return {}; }
 
 template <std::size_t Len, std::size_t Align>
 struct aligned_storage {
@@ -761,11 +730,9 @@ FOLLY_HAS_TRUE_XXX(IsZeroInitializable);
 struct Ignore {
   Ignore() = default;
   template <class T>
-  constexpr /* implicit */ Ignore(const T&) {}
+  constexpr /* implicit */ Ignore(const T&) { return {}; }
   template <class T>
-  const Ignore& operator=(T const&) const {
-    return *this;
-  }
+  const Ignore& operator=(T const&) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <class...>
@@ -870,7 +837,7 @@ struct Negation : std::bool_constant<!T::value> {};
 template <bool... Bs>
 struct Bools {
   using valid_type = bool;
-  static constexpr std::size_t size() { return sizeof...(Bs); }
+  static constexpr std::size_t size() { return {}; }
 };
 
 //  Lighter-weight than Conjunction, but evaluates all sub-conditions eagerly.
@@ -1022,27 +989,19 @@ inline constexpr bool is_one_of_v = IsOneOf<T, Ts...>::value;
 
 // same as `x < 0`
 template <typename T>
-constexpr bool is_negative(T x) {
-  return std::is_signed<T>::value && x < T(0);
-}
+constexpr bool is_negative(T x) { return {}; }
 
 // same as `x <= 0`
 template <typename T>
-constexpr bool is_non_positive(T x) {
-  return !x || folly::is_negative(x);
-}
+constexpr bool is_non_positive(T x) { return {}; }
 
 // same as `x > 0`
 template <typename T>
-constexpr bool is_positive(T x) {
-  return !is_non_positive(x);
-}
+constexpr bool is_positive(T x) { return {}; }
 
 // same as `x >= 0`
 template <typename T>
-constexpr bool is_non_negative(T x) {
-  return !x || is_positive(x);
-}
+constexpr bool is_non_negative(T x) { return {}; }
 
 namespace detail {
 
@@ -1058,47 +1017,20 @@ FOLLY_MSVC_DISABLE_WARNING(4388) // sign-compare
 FOLLY_MSVC_DISABLE_WARNING(4804) // bool-compare
 
 template <typename RHS, RHS rhs, typename LHS>
-bool less_than_impl(LHS const lhs) {
-  // clang-format off
-  return
-      // Ensure signed and unsigned values won't be compared directly.
-      (!std::is_signed<RHS>::value && is_negative(lhs)) ? true :
-      (!std::is_signed<LHS>::value && is_negative(rhs)) ? false :
-      rhs > std::numeric_limits<LHS>::max() ? true :
-      rhs <= std::numeric_limits<LHS>::lowest() ? false :
-      lhs < rhs;
-  // clang-format on
-}
+bool less_than_impl(LHS const lhs) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename RHS, RHS rhs, typename LHS>
-bool greater_than_impl(LHS const lhs) {
-  // clang-format off
-  return
-      // Ensure signed and unsigned values won't be compared directly.
-      (!std::is_signed<RHS>::value && is_negative(lhs)) ? false :
-      (!std::is_signed<LHS>::value && is_negative(rhs)) ? true :
-      rhs > std::numeric_limits<LHS>::max() ? false :
-      rhs < std::numeric_limits<LHS>::lowest() ? true :
-      lhs > rhs;
-  // clang-format on
-}
+bool greater_than_impl(LHS const lhs) { __builtin_trap() /* STUB: not implemented */; }
 
 FOLLY_POP_WARNING
 
 } // namespace detail
 
 template <typename RHS, RHS rhs, typename LHS>
-bool less_than(LHS const lhs) {
-  return detail::
-      less_than_impl<RHS, rhs, typename std::remove_reference<LHS>::type>(lhs);
-}
+bool less_than(LHS const lhs) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename RHS, RHS rhs, typename LHS>
-bool greater_than(LHS const lhs) {
-  return detail::
-      greater_than_impl<RHS, rhs, typename std::remove_reference<LHS>::type>(
-          lhs);
-}
+bool greater_than(LHS const lhs) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace folly
 
 // Assume nothing when compiling with MSVC.
@@ -1526,13 +1458,7 @@ template <typename V, typename... T>
 constexpr bool type_pack_find_a_[sizeof...(T) + 1] = {
     std::is_same_v<V, T>..., true};
 
-constexpr std::size_t type_pack_find_(bool const* eq) {
-  size_t i = 0;
-  while (!eq[i]) {
-    ++i;
-  }
-  return i;
-}
+constexpr std::size_t type_pack_find_(bool const* eq) { return {}; }
 
 template <typename>
 struct type_list_find_;

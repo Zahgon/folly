@@ -72,7 +72,7 @@ class TokenBucketStorage {
    *                 buckets are "empty" after construction.
    */
   explicit TokenBucketStorage(double zeroTime = 0) noexcept
-      : zeroTime_(zeroTime) {}
+      : zeroTime_(zeroTime) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Copy constructor.
@@ -81,7 +81,7 @@ class TokenBucketStorage {
    * however.)
    */
   TokenBucketStorage(const TokenBucketStorage& other) noexcept
-      : zeroTime_(other.zeroTime_.load(std::memory_order_relaxed)) {}
+      : zeroTime_(other.zeroTime_.load(std::memory_order_relaxed)) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Copy-assignment operator.
@@ -89,10 +89,7 @@ class TokenBucketStorage {
    * Warning: not thread safe for the object being assigned to (including
    * self-assignment). Thread-safe for the other object.
    */
-  TokenBucketStorage& operator=(const TokenBucketStorage& other) noexcept {
-    zeroTime_.store(other.zeroTime(), std::memory_order_relaxed);
-    return *this;
-  }
+  TokenBucketStorage& operator=(const TokenBucketStorage& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Re-initialize token bucket.
@@ -103,9 +100,7 @@ class TokenBucketStorage {
    *                 starting to fill. Defaults to 0, so by default token
    *                 bucket is reset to "empty".
    */
-  void reset(double zeroTime = 0) noexcept {
-    zeroTime_.store(zeroTime, std::memory_order_relaxed);
-  }
+  void reset(double zeroTime = 0) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns the token balance at specified time (negative if bucket in debt).
@@ -113,12 +108,7 @@ class TokenBucketStorage {
    * Thread-safe (but returned value may immediately be outdated).
    */
   double balance(
-      double rate, double burstSize, double nowInSeconds) const noexcept {
-    assert(rate > 0);
-    assert(burstSize > 0);
-    double zt = this->zeroTime_.load(std::memory_order_relaxed);
-    return std::min((nowInSeconds - zt) * rate, burstSize);
-  }
+      double rate, double burstSize, double nowInSeconds) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Consume tokens at the given rate/burst/time.
@@ -135,28 +125,7 @@ class TokenBucketStorage {
       double rate,
       double burstSize,
       double nowInSeconds,
-      const Callback& callback) {
-    assert(rate > 0);
-    assert(burstSize > 0);
-
-    double zeroTimeOld;
-    double zeroTimeNew;
-    double consumed;
-    do {
-      zeroTimeOld = zeroTime();
-      double tokens = std::min((nowInSeconds - zeroTimeOld) * rate, burstSize);
-      consumed = callback(tokens);
-      double tokensNew = tokens - consumed;
-      if (consumed == 0.0) {
-        return consumed;
-      }
-
-      zeroTimeNew = nowInSeconds - tokensNew / rate;
-    } while (FOLLY_UNLIKELY(
-        !compare_exchange_weak_relaxed(zeroTime_, zeroTimeOld, zeroTimeNew)));
-
-    return consumed;
-  }
+      const Callback& callback) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * returns the time at which the bucket will have `target` tokens available.
@@ -171,20 +140,14 @@ class TokenBucketStorage {
    *     bucket.timeWhenBucket(rate, burstSize);
    */
 
-  double timeWhenBucket(double rate, double target) {
-    return zeroTime() + target / rate;
-  }
+  double timeWhenBucket(double rate, double target) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return extra tokens back to the bucket.
    *
    * Thread-safe.
    */
-  void returnTokens(double tokensToReturn, double rate) {
-    assert(rate > 0);
-
-    returnTokensImpl(tokensToReturn, rate);
-  }
+  void returnTokens(double tokensToReturn, double rate) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   /**
@@ -192,32 +155,13 @@ class TokenBucketStorage {
    * zeroTime_. Note: Token count can be negative to move the zeroTime_
    * into the future.
    */
-  double returnTokensImpl(double tokenCount, double rate) {
-    auto zeroTimeOld = zeroTime_.load(std::memory_order_relaxed);
-
-    double zeroTimeNew;
-    do {
-      zeroTimeNew = zeroTimeOld - tokenCount / rate;
-
-    } while (FOLLY_UNLIKELY(
-        !compare_exchange_weak_relaxed(zeroTime_, zeroTimeOld, zeroTimeNew)));
-    return zeroTimeNew;
-  }
+  double returnTokensImpl(double tokenCount, double rate) { __builtin_trap() /* STUB: not implemented */; }
 
   static bool compare_exchange_weak_relaxed(
 
-      Atom<double>& atom, double& expected, double zeroTime) {
-    if (Concurrent::value) {
-      return atom.compare_exchange_weak(
-          expected, zeroTime, std::memory_order_relaxed);
-    } else {
-      return atom.store(zeroTime, std::memory_order_relaxed), true;
-    }
-  }
+      Atom<double>& atom, double& expected, double zeroTime) { __builtin_trap() /* STUB: not implemented */; }
 
-  double zeroTime() const {
-    return this->zeroTime_.load(std::memory_order_relaxed);
-  }
+  double zeroTime() const { __builtin_trap() /* STUB: not implemented */; }
 
   static constexpr size_t AlignZeroTime =
       constexpr_max(Align::value, alignof(Atom<double>));
@@ -269,7 +213,7 @@ class BasicDynamicTokenBucket {
    *                 buckets are "empty" after construction.
    */
   explicit BasicDynamicTokenBucket(double zeroTime = 0) noexcept
-      : bucket_(zeroTime) {}
+      : bucket_(zeroTime) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Copy constructor and copy assignment operator.
@@ -291,15 +235,12 @@ class BasicDynamicTokenBucket {
    *                 starting to fill. Defaults to 0, so by default token
    *                 bucket is reset to "empty".
    */
-  void reset(double zeroTime = 0) noexcept { bucket_.reset(zeroTime); }
+  void reset(double zeroTime = 0) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns the current time in seconds since Epoch.
    */
-  static double defaultClockNow() noexcept {
-    auto const now = Clock::now().time_since_epoch();
-    return std::chrono::duration<double>(now).count();
-  }
+  static double defaultClockNow() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Attempts to consume some number of tokens. Tokens are first added to the
@@ -321,22 +262,7 @@ class BasicDynamicTokenBucket {
       double toConsume,
       double rate,
       double burstSize,
-      double nowInSeconds = defaultClockNow()) {
-    assert(rate > 0);
-    assert(burstSize > 0);
-
-    if (bucket_.balance(rate, burstSize, nowInSeconds) < 0.0) {
-      return 0;
-    }
-
-    double consumed = bucket_.consume(
-        rate, burstSize, nowInSeconds, [toConsume](double available) {
-          return available < toConsume ? 0.0 : toConsume;
-        });
-
-    assert(consumed == toConsume || consumed == 0.0);
-    return consumed == toConsume;
-  }
+      double nowInSeconds = defaultClockNow()) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Similar to consume, but always consumes some number of tokens.  If the
@@ -357,32 +283,14 @@ class BasicDynamicTokenBucket {
       double toConsume,
       double rate,
       double burstSize,
-      double nowInSeconds = defaultClockNow()) {
-    assert(rate > 0);
-    assert(burstSize > 0);
-
-    if (bucket_.balance(rate, burstSize, nowInSeconds) <= 0.0) {
-      return 0;
-    }
-
-    double consumed = bucket_.consume(
-        rate, burstSize, nowInSeconds, [toConsume](double available) {
-          return constexpr_min(available, toConsume);
-        });
-    return consumed;
-  }
+      double nowInSeconds = defaultClockNow()) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return extra tokens back to the bucket.
    *
    * Thread-safe.
    */
-  void returnTokens(double tokensToReturn, double rate) {
-    assert(rate > 0);
-    assert(tokensToReturn > 0);
-
-    bucket_.returnTokens(tokensToReturn, rate);
-  }
+  void returnTokens(double tokensToReturn, double rate) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Like consumeOrDrain but the call will always satisfy the asked for count.
@@ -408,28 +316,7 @@ class BasicDynamicTokenBucket {
       double toConsume,
       double rate,
       double burstSize,
-      double nowInSeconds = defaultClockNow()) {
-    assert(rate > 0);
-    assert(burstSize > 0);
-
-    if (burstSize < toConsume) {
-      return folly::none;
-    }
-
-    while (toConsume > 0) {
-      double consumed =
-          consumeOrDrain(toConsume, rate, burstSize, nowInSeconds);
-      if (consumed > 0) {
-        toConsume -= consumed;
-      } else {
-        bucket_.returnTokens(-toConsume, rate);
-        double debtPaid = bucket_.timeWhenBucket(rate, 0);
-        double napTime = std::max(0.0, debtPaid - nowInSeconds);
-        return napTime;
-      }
-    }
-    return 0;
-  }
+      double nowInSeconds = defaultClockNow()) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Convenience wrapper around non-blocking borrow to sleep inline until
@@ -439,15 +326,7 @@ class BasicDynamicTokenBucket {
       double toConsume,
       double rate,
       double burstSize,
-      double nowInSeconds = defaultClockNow()) {
-    auto res =
-        consumeWithBorrowNonBlocking(toConsume, rate, burstSize, nowInSeconds);
-    if (res.value_or(0) > 0) {
-      const auto napUSec = static_cast<int64_t>(res.value() * 1000000);
-      std::this_thread::sleep_for(std::chrono::microseconds(napUSec));
-    }
-    return res.has_value();
-  }
+      double nowInSeconds = defaultClockNow()) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns the tokens available at specified time (zero if in debt).
@@ -459,9 +338,7 @@ class BasicDynamicTokenBucket {
   double available(
       double rate,
       double burstSize,
-      double nowInSeconds = defaultClockNow()) const noexcept {
-    return std::max(0.0, balance(rate, burstSize, nowInSeconds));
-  }
+      double nowInSeconds = defaultClockNow()) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns the token balance at specified time (negative if bucket in debt).
@@ -471,9 +348,7 @@ class BasicDynamicTokenBucket {
   double balance(
       double rate,
       double burstSize,
-      double nowInSeconds = defaultClockNow()) const noexcept {
-    return bucket_.balance(rate, burstSize, nowInSeconds);
-  }
+      double nowInSeconds = defaultClockNow()) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   TokenBucketStorage<Policy> bucket_;
@@ -500,10 +375,7 @@ class BasicTokenBucket {
    */
   BasicTokenBucket(
       double genRate, double burstSize, double zeroTime = 0) noexcept
-      : tokenBucket_(zeroTime), rate_(genRate), burstSize_(burstSize) {
-    assert(rate_ > 0);
-    assert(burstSize_ > 0);
-  }
+      : tokenBucket_(zeroTime), rate_(genRate), burstSize_(burstSize) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Copy constructor.
@@ -522,9 +394,7 @@ class BasicTokenBucket {
   /**
    * Returns the current time in seconds since Epoch.
    */
-  static double defaultClockNow() noexcept(noexcept(Impl::defaultClockNow())) {
-    return Impl::defaultClockNow();
-  }
+  static double defaultClockNow() noexcept(noexcept(Impl::defaultClockNow())) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Change rate and burst size.
@@ -540,14 +410,7 @@ class BasicTokenBucket {
   void reset(
       double genRate,
       double burstSize,
-      double nowInSeconds = defaultClockNow()) noexcept {
-    assert(genRate > 0);
-    assert(burstSize > 0);
-    const double availTokens = available(nowInSeconds);
-    rate_ = genRate;
-    burstSize_ = burstSize;
-    setCapacity(availTokens, nowInSeconds);
-  }
+      double nowInSeconds = defaultClockNow()) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Change number of tokens in bucket.
@@ -559,9 +422,7 @@ class BasicTokenBucket {
    *                     increasing from the nowInSeconds specified in
    *                     this token bucket's constructor.
    */
-  void setCapacity(double tokens, double nowInSeconds) noexcept {
-    tokenBucket_.reset(nowInSeconds - tokens / rate_);
-  }
+  void setCapacity(double tokens, double nowInSeconds) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Attempts to consume some number of tokens. Tokens are first added to the
@@ -577,9 +438,7 @@ class BasicTokenBucket {
    *                     this token bucket's constructor.
    * @return True if the rate limit check passed, false otherwise.
    */
-  bool consume(double toConsume, double nowInSeconds = defaultClockNow()) {
-    return tokenBucket_.consume(toConsume, rate_, burstSize_, nowInSeconds);
-  }
+  bool consume(double toConsume, double nowInSeconds = defaultClockNow()) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Similar to consume, but always consumes some number of tokens.  If the
@@ -595,37 +454,26 @@ class BasicTokenBucket {
    * @return number of tokens that were consumed.
    */
   double consumeOrDrain(
-      double toConsume, double nowInSeconds = defaultClockNow()) {
-    return tokenBucket_.consumeOrDrain(
-        toConsume, rate_, burstSize_, nowInSeconds);
-  }
+      double toConsume, double nowInSeconds = defaultClockNow()) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns extra token back to the bucket.  Cannot be negative.
    * For negative tokens, setCapacity() can be used
    */
-  void returnTokens(double tokensToReturn) {
-    return tokenBucket_.returnTokens(tokensToReturn, rate_);
-  }
+  void returnTokens(double tokensToReturn) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Reserve tokens and return time to wait for in order for the reservation to
    * be compatible with the bucket configuration.
    */
   Optional<double> consumeWithBorrowNonBlocking(
-      double toConsume, double nowInSeconds = defaultClockNow()) {
-    return tokenBucket_.consumeWithBorrowNonBlocking(
-        toConsume, rate_, burstSize_, nowInSeconds);
-  }
+      double toConsume, double nowInSeconds = defaultClockNow()) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Reserve tokens. Blocks if need be until reservation is satisfied.
    */
   bool consumeWithBorrowAndWait(
-      double toConsume, double nowInSeconds = defaultClockNow()) {
-    return tokenBucket_.consumeWithBorrowAndWait(
-        toConsume, rate_, burstSize_, nowInSeconds);
-  }
+      double toConsume, double nowInSeconds = defaultClockNow()) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns the tokens available at specified time (zero if in debt).
@@ -634,32 +482,28 @@ class BasicTokenBucket {
    *
    * Thread-safe (but returned value may immediately be outdated).
    */
-  double available(double nowInSeconds = defaultClockNow()) const noexcept {
-    return std::max(0.0, balance(nowInSeconds));
-  }
+  double available(double nowInSeconds = defaultClockNow()) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns the token balance at specified time (negative if bucket in debt).
    *
    * Thread-safe (but returned value may immediately be outdated).
    */
-  double balance(double nowInSeconds = defaultClockNow()) const noexcept {
-    return tokenBucket_.balance(rate_, burstSize_, nowInSeconds);
-  }
+  double balance(double nowInSeconds = defaultClockNow()) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns the number of tokens generated per second.
    *
    * Thread-safe (but returned value may immediately be outdated).
    */
-  double rate() const noexcept { return rate_; }
+  double rate() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns the maximum burst size.
    *
    * Thread-safe (but returned value may immediately be outdated).
    */
-  double burst() const noexcept { return burstSize_; }
+  double burst() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   Impl tokenBucket_;

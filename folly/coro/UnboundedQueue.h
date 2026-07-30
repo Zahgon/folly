@@ -37,10 +37,7 @@ template <
 class UnboundedQueue {
  public:
   template <typename U = T>
-  void enqueue(U&& val) {
-    queue_.enqueue(std::forward<U>(val));
-    sem_.signal();
-  }
+  void enqueue(U&& val) { __builtin_trap() /* STUB: not implemented */; }
 
   // Dequeue a value from the queue.
   // Note that this operation can be safely cancelled by requesting cancellation
@@ -49,47 +46,25 @@ class UnboundedQueue {
   // an error of type folly::OperationCancelled.
   // WARNING: It is not safe to wrap this with folly::coro::timeout(). Wrap with
   // folly::coro::timeoutNoDiscard(), or use co_try_dequeue_for() instead.
-  folly::coro::Task<T> dequeue() {
-    folly::Try<void> result = co_await folly::coro::co_awaitTry(sem_.co_wait());
-    if (result.hasException()) {
-      co_yield co_error(std::move(result).exception());
-    }
-
-    co_return queue_.dequeue();
-  }
+  folly::coro::Task<T> dequeue() { __builtin_trap() /* STUB: not implemented */; }
 
   // Try to dequeue a value from the queue with a timeout. The operation will
   // either successfully dequeue an item from the queue, or else be cancelled
   // and complete with an error of type folly::OperationCancelled.
   template <typename Duration>
-  folly::coro::Task<T> co_try_dequeue_for(Duration timeout) {
-    folly::Try<void> result =
-        co_await folly::coro::co_awaitTry(sem_.co_try_wait_for(timeout));
-    if (result.hasException()) {
-      co_yield co_error(std::move(result).exception());
-    }
+  folly::coro::Task<T> co_try_dequeue_for(Duration timeout) { __builtin_trap() /* STUB: not implemented */; }
 
-    co_return queue_.dequeue();
-  }
+  folly::coro::Task<void> dequeue(T& out) { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::coro::Task<void> dequeue(T& out) {
-    co_await sem_.co_wait();
-    queue_.dequeue(out);
-  }
+  folly::Optional<T> try_dequeue() { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::Optional<T> try_dequeue() {
-    return sem_.try_wait() ? queue_.try_dequeue() : folly::none;
-  }
+  bool try_dequeue(T& out) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool try_dequeue(T& out) {
-    return sem_.try_wait() ? queue_.try_dequeue(out) : false;
-  }
+  bool empty() const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool empty() const { return queue_.empty(); }
+  const T* try_peek() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  const T* try_peek() noexcept { return queue_.try_peek(); }
-
-  size_t size() const { return queue_.size(); }
+  size_t size() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   folly::UnboundedQueue< //

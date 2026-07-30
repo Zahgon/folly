@@ -124,71 +124,50 @@ class FlatCombining {
     SavedFn fn_;
 
    public:
-    Rec() {
-      setDone();
-      setDisconnected();
-    }
+    Rec() { __builtin_trap() /* STUB: not implemented */; }
 
-    void setValid() { valid_.post(); }
+    void setValid() { __builtin_trap() /* STUB: not implemented */; }
 
-    void clearValid() { valid_.reset(); }
+    void clearValid() { __builtin_trap() /* STUB: not implemented */; }
 
-    bool isValid() const { return valid_.ready(); }
+    bool isValid() const { __builtin_trap() /* STUB: not implemented */; }
 
-    void setDone() { done_.post(); }
+    void setDone() { __builtin_trap() /* STUB: not implemented */; }
 
-    void clearDone() { done_.reset(); }
+    void clearDone() { __builtin_trap() /* STUB: not implemented */; }
 
-    bool isDone() const { return done_.ready(); }
+    bool isDone() const { __builtin_trap() /* STUB: not implemented */; }
 
-    void awaitDone() { done_.wait(); }
+    void awaitDone() { __builtin_trap() /* STUB: not implemented */; }
 
-    void setDisconnected() { disconnected_.post(); }
+    void setDisconnected() { __builtin_trap() /* STUB: not implemented */; }
 
-    void clearDisconnected() { disconnected_.reset(); }
+    void clearDisconnected() { __builtin_trap() /* STUB: not implemented */; }
 
-    bool isDisconnected() const { return disconnected_.ready(); }
+    bool isDisconnected() const { __builtin_trap() /* STUB: not implemented */; }
 
-    void setIndex(const size_t index) { index_ = index; }
+    void setIndex(const size_t index) { __builtin_trap() /* STUB: not implemented */; }
 
-    size_t getIndex() const { return index_; }
+    size_t getIndex() const { __builtin_trap() /* STUB: not implemented */; }
 
-    void setNext(const size_t next) { next_ = next; }
+    void setNext(const size_t next) { __builtin_trap() /* STUB: not implemented */; }
 
-    size_t getNext() const { return next_; }
+    size_t getNext() const { __builtin_trap() /* STUB: not implemented */; }
 
-    void setLast(const uint64_t pass) { last_ = pass; }
+    void setLast(const uint64_t pass) { __builtin_trap() /* STUB: not implemented */; }
 
-    uint64_t getLast() const { return last_; }
+    uint64_t getLast() const { __builtin_trap() /* STUB: not implemented */; }
 
-    Req& getReq() { return req_; }
+    Req& getReq() { __builtin_trap() /* STUB: not implemented */; }
 
     template <typename Func>
-    void setFn(Func&& fn) {
-      static_assert(
-          std::is_nothrow_constructible<
-              folly::Function<void()>,
-              std::decay_t<Func>>::value,
-          "Try using a smaller function object that can fit in folly::Function "
-          "without allocation, or use the custom interface of requestFC() to "
-          "manage the requested function's arguments and results explicitly "
-          "in a custom request structure without allocation.");
-      fn_ = std::forward<Func>(fn);
-      assert(fn_);
-    }
+    void setFn(Func&& fn) { __builtin_trap() /* STUB: not implemented */; }
 
-    void clearFn() {
-      fn_ = {};
-      assert(!fn_);
-    }
+    void clearFn() { __builtin_trap() /* STUB: not implemented */; }
 
-    SavedFn& getFn() { return fn_; }
+    SavedFn& getFn() { __builtin_trap() /* STUB: not implemented */; }
 
-    void complete() {
-      clearValid();
-      assert(!isDone());
-      setDone();
-    }
+    void complete() { __builtin_trap() /* STUB: not implemented */; }
   };
 
   using Pool = folly::
@@ -210,34 +189,12 @@ class FlatCombining {
         maxOps_(maxOps == 0 ? kDefaultMaxOps : maxOps),
         recs_(NULL_INDEX),
         dedicated_(dedicated),
-        recsPool_(numRecs_) {
-    if (dedicatedCombinerThreadName && !dedicated) {
-      throw std::runtime_error(
-          "can't set the name of a dedicated combiner thread if this thread is not created at all");
-    }
-
-    if (dedicated_) {
-      // dedicated combiner thread
-      combiner_ = std::thread([this, dedicatedCombinerThreadName] {
-        if (dedicatedCombinerThreadName) {
-          folly::setThreadName(*dedicatedCombinerThreadName);
-        }
-        dedicatedCombining();
-      });
-    }
-  }
+        recsPool_(numRecs_) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Destructor: If there is a dedicated combiner, the destructor
   /// flags it to shutdown. Otherwise, the destructor waits for all
   /// pending asynchronous requests to be completed.
-  ~FlatCombining() {
-    if (dedicated_) {
-      shutdown();
-      combiner_.join();
-    } else {
-      drainAll();
-    }
-  }
+  ~FlatCombining() { __builtin_trap() /* STUB: not implemented */; }
 
   FlatCombining(const FlatCombining&) = delete;
   FlatCombining& operator=(const FlatCombining&) = delete;
@@ -247,43 +204,31 @@ class FlatCombining {
   // Wait for all pending operations to complete. Useful primarily
   // when there are asynchronous operations without a dedicated
   // combiner.
-  void drainAll() {
-    for (size_t i = getRecsHead(); i != NULL_INDEX; i = nextIndex(i)) {
-      Rec& rec = recsPool_[i];
-      awaitDone(rec);
-    }
-  }
+  void drainAll() { __builtin_trap() /* STUB: not implemented */; }
 
   // Give the caller exclusive access.
-  void acquireExclusive() { m_.lock(); }
+  void acquireExclusive() { __builtin_trap() /* STUB: not implemented */; }
 
   // Try to give the caller exclusive access. Returns true iff successful.
-  bool tryExclusive() { return m_.try_lock(); }
+  bool tryExclusive() { __builtin_trap() /* STUB: not implemented */; }
 
   // Release exclusive access. The caller must have exclusive access.
-  void releaseExclusive() { m_.unlock(); }
+  void releaseExclusive() { __builtin_trap() /* STUB: not implemented */; }
 
   // Give the lock holder ownership of the mutex and exclusive access.
   // No need for explicit release.
   template <typename LockHolder>
-  void holdLock(LockHolder& l) {
-    l = LockHolder(m_);
-  }
+  void holdLock(LockHolder& l) { __builtin_trap() /* STUB: not implemented */; }
 
   // Give the caller's lock holder ownership of the mutex but without
   // exclusive access. The caller can later use the lock holder to try
   // to acquire exclusive access.
   template <typename LockHolder>
-  void holdLock(LockHolder& l, std::defer_lock_t) {
-    l = LockHolder(m_, std::defer_lock);
-  }
+  void holdLock(LockHolder& l, std::defer_lock_t) { __builtin_trap() /* STUB: not implemented */; }
 
   // Execute an operation without combining
   template <typename OpFunc>
-  void requestNoFC(OpFunc& opFn) {
-    std::lock_guard guard(m_);
-    opFn();
-  }
+  void requestNoFC(OpFunc& opFn) { __builtin_trap() /* STUB: not implemented */; }
 
   // This function first tries to execute the operation without
   // combining. If unuccessful, it allocates a combining record if
@@ -308,78 +253,37 @@ class FlatCombining {
   //     requestFC(opFn, fillFn, resFn)
   //     requestFC(opFn, fillFn, resFn, rec)
   template <typename OpFunc>
-  void requestFC(OpFunc&& opFn, Rec* rec = nullptr, bool syncop = true) {
-    auto dummy = [](Req&) {};
-    requestOp(
-        std::forward<OpFunc>(opFn),
-        dummy /* fillFn */,
-        dummy /* resFn */,
-        rec,
-        syncop,
-        false /* simple */);
-  }
+  void requestFC(OpFunc&& opFn, Rec* rec = nullptr, bool syncop = true) { __builtin_trap() /* STUB: not implemented */; }
   template <typename OpFunc, typename FillFunc>
   void requestFC(
       OpFunc&& opFn,
       const FillFunc& fillFn,
       Rec* rec = nullptr,
-      bool syncop = true) {
-    auto dummy = [](Req&) {};
-    requestOp(
-        std::forward<OpFunc>(opFn),
-        fillFn,
-        dummy /* resFn */,
-        rec,
-        syncop,
-        true /* custom */);
-  }
+      bool syncop = true) { __builtin_trap() /* STUB: not implemented */; }
   template <typename OpFunc, typename FillFunc, typename ResFn>
   void requestFC(
       OpFunc&& opFn,
       const FillFunc& fillFn,
       const ResFn& resFn,
-      Rec* rec = nullptr) {
-    // must wait for result to execute resFn -- so it must be synchronous
-    requestOp(
-        std::forward<OpFunc>(opFn),
-        fillFn,
-        resFn,
-        rec,
-        true /* sync */,
-        true /* custom*/);
-  }
+      Rec* rec = nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
   // Allocate a record.
-  Rec* allocRec() {
-    auto idx = recsPool_.allocIndex();
-    if (idx == NULL_INDEX) {
-      return nullptr;
-    }
-    Rec& rec = recsPool_[idx];
-    rec.setIndex(idx);
-    return &rec;
-  }
+  Rec* allocRec() { __builtin_trap() /* STUB: not implemented */; }
 
   // Free a record
-  void freeRec(Rec* rec) {
-    if (rec == nullptr) {
-      return;
-    }
-    auto idx = rec->getIndex();
-    recsPool_.recycleIndex(idx);
-  }
+  void freeRec(Rec* rec) { __builtin_trap() /* STUB: not implemented */; }
 
   // Returns the number of uncombined operations so far.
-  uint64_t getNumUncombined() const { return uncombined_; }
+  uint64_t getNumUncombined() const { __builtin_trap() /* STUB: not implemented */; }
 
   // Returns the number of combined operations so far.
-  uint64_t getNumCombined() const { return combined_; }
+  uint64_t getNumCombined() const { __builtin_trap() /* STUB: not implemented */; }
 
   // Returns the number of combining passes so far.
-  uint64_t getNumPasses() const { return passes_; }
+  uint64_t getNumPasses() const { __builtin_trap() /* STUB: not implemented */; }
 
   // Returns the number of combining sessions so far.
-  uint64_t getNumSessions() const { return sessions_; }
+  uint64_t getNumSessions() const { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   const size_t NULL_INDEX = 0;
@@ -412,223 +316,44 @@ class FlatCombining {
       const ResFn& resFn,
       Rec* rec,
       bool syncop,
-      const bool custom) {
-    std::unique_lock l(this->m_, std::defer_lock);
-    if (l.try_lock()) {
-      // No contention
-      ++uncombined_;
-      tryCombining();
-      opFn();
-      return;
-    }
+      const bool custom) { __builtin_trap() /* STUB: not implemented */; }
 
-    // Try FC
-    bool tc = (rec != nullptr);
-    if (!tc) {
-      // if an async op doesn't have a thread-cached record then turn
-      // it into a synchronous op.
-      syncop = true;
-      rec = allocRec();
-    }
-    if (rec == nullptr) {
-      // Can't use FC - Must acquire lock
-      l.lock();
-      ++uncombined_;
-      tryCombining();
-      opFn();
-      return;
-    }
+  void pushRec(size_t idx) { __builtin_trap() /* STUB: not implemented */; }
 
-    // Use FC
-    // Wait if record is in use
-    awaitDone(*rec);
-    rec->clearDone();
-    // Fill record
-    if (custom) {
-      // Fill the request (custom)
-      Req& req = rec->getReq();
-      fillFn(req);
-      rec->clearFn();
-    } else {
-      rec->setFn(std::forward<OpFunc>(opFn));
-    }
-    // Indicate that record is valid
-    assert(!rec->isValid());
-    rec->setValid();
-    // end of combining critical path
-    setPending();
-    // store-load order setValid before isDisconnected
-    std::atomic_thread_fence(std::memory_order_seq_cst);
-    if (rec->isDisconnected()) {
-      rec->clearDisconnected();
-      pushRec(rec->getIndex());
-      setPending();
-    }
-    // If synchronous wait for the request to be completed
-    if (syncop) {
-      awaitDone(*rec);
-      if (custom) {
-        Req& req = rec->getReq();
-        resFn(req); // Extract the result (custom)
-      }
-      if (!tc) {
-        freeRec(rec); // Free the temporary record.
-      }
-    }
-  }
+  size_t getRecsHead() { __builtin_trap() /* STUB: not implemented */; }
 
-  void pushRec(size_t idx) {
-    Rec& rec = recsPool_[idx];
-    while (true) {
-      auto head = recs_.load(std::memory_order_acquire);
-      rec.setNext(head); // there shouldn't be a data race here
-      if (recs_.compare_exchange_weak(head, idx)) {
-        return;
-      }
-    }
-  }
+  size_t nextIndex(size_t idx) { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t getRecsHead() { return recs_.load(std::memory_order_acquire); }
+  void clearPending() { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t nextIndex(size_t idx) { return recsPool_[idx].getNext(); }
+  void setPending() { __builtin_trap() /* STUB: not implemented */; }
 
-  void clearPending() { pending_.reset(); }
+  bool isPending() const { __builtin_trap() /* STUB: not implemented */; }
 
-  void setPending() { pending_.post(); }
+  void awaitPending() { __builtin_trap() /* STUB: not implemented */; }
 
-  bool isPending() const { return pending_.ready(); }
+  uint64_t combiningSession() { __builtin_trap() /* STUB: not implemented */; }
 
-  void awaitPending() { pending_.wait(); }
+  void tryCombining() { __builtin_trap() /* STUB: not implemented */; }
 
-  uint64_t combiningSession() {
-    uint64_t combined = 0;
-    do {
-      uint64_t count = static_cast<T*>(this)->combiningPass();
-      if (count == 0) {
-        break;
-      }
-      combined += count;
-      ++this->passes_;
-    } while (combined < this->maxOps_);
-    return combined;
-  }
+  void dedicatedCombining() { __builtin_trap() /* STUB: not implemented */; }
 
-  void tryCombining() {
-    if (!dedicated_) {
-      while (isPending()) {
-        clearPending();
-        ++sessions_;
-        combined_ += combiningSession();
-      }
-    }
-  }
-
-  void dedicatedCombining() {
-    while (true) {
-      awaitPending();
-      clearPending();
-      if (shutdown_.load()) {
-        break;
-      }
-      while (true) {
-        uint64_t count;
-        ++sessions_;
-        {
-          std::lock_guard guard(m_);
-          count = combiningSession();
-          combined_ += count;
-        }
-        if (count < maxOps_) {
-          break;
-        }
-      }
-    }
-  }
-
-  void awaitDone(Rec& rec) {
-    if (dedicated_) {
-      rec.awaitDone();
-    } else {
-      awaitDoneTryLock(rec);
-    }
-  }
+  void awaitDone(Rec& rec) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Waits for the request to be done and occasionally tries to
   /// acquire the lock and to do combining. Used only in the absence
   /// of a dedicated combiner.
-  void awaitDoneTryLock(Rec& rec) {
-    assert(!dedicated_);
-    int count = 0;
-    while (!rec.isDone()) {
-      if (count == 0) {
-        std::unique_lock l(m_, std::defer_lock);
-        if (l.try_lock()) {
-          setPending();
-          tryCombining();
-        }
-      } else {
-        folly::asm_volatile_pause();
-        if (++count == 1000) {
-          count = 0;
-        }
-      }
-    }
-  }
+  void awaitDoneTryLock(Rec& rec) { __builtin_trap() /* STUB: not implemented */; }
 
-  void shutdown() {
-    shutdown_.store(true);
-    setPending();
-  }
+  void shutdown() { __builtin_trap() /* STUB: not implemented */; }
 
   /// The following member functions may be overridden for customization
 
-  void combinedOp(Req&) {
-    throw std::runtime_error(
-        "FlatCombining::combinedOp(Req&) must be overridden in the derived"
-        " class if called.");
-  }
+  void combinedOp(Req&) { __builtin_trap() /* STUB: not implemented */; }
 
-  void processReq(Rec& rec) {
-    SavedFn& opFn = rec.getFn();
-    if (opFn) {
-      // simple interface
-      opFn();
-    } else {
-      // custom interface
-      Req& req = rec.getReq();
-      static_cast<T*>(this)->combinedOp(req); // defined in derived class
-    }
-    rec.setLast(passes_);
-    rec.complete();
-  }
+  void processReq(Rec& rec) { __builtin_trap() /* STUB: not implemented */; }
 
-  uint64_t combiningPass() {
-    uint64_t count = 0;
-    auto idx = getRecsHead();
-    Rec* prev = nullptr;
-    while (idx != NULL_INDEX) {
-      Rec& rec = recsPool_[idx];
-      auto next = rec.getNext();
-      bool valid = rec.isValid();
-      if (!valid && (passes_ - rec.getLast() > kIdleThreshold) &&
-          (prev != nullptr)) {
-        // Disconnect
-        prev->setNext(next);
-        rec.setDisconnected();
-        // store-load order setDisconnected before isValid
-        std::atomic_thread_fence(std::memory_order_seq_cst);
-        valid = rec.isValid();
-      } else {
-        prev = &rec;
-      }
-      if (valid) {
-        processReq(rec);
-        ++count;
-      }
-      idx = next;
-    }
-    return count;
-  }
+  uint64_t combiningPass() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace folly

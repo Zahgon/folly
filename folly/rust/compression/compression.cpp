@@ -21,32 +21,19 @@ namespace facebook::folly_rust::compression {
 
 using folly::compression::CodecType;
 
-bool has_codec(int32_t codec_type) {
-  return folly::compression::hasCodec(static_cast<CodecType>(codec_type));
-}
+bool has_codec(int32_t codec_type) { __builtin_trap() /* STUB: not implemented */; }
 
-std::unique_ptr<folly::compression::Codec> create_codec(int32_t codec_type) {
-  return folly::compression::getCodec(static_cast<CodecType>(codec_type));
-}
+std::unique_ptr<folly::compression::Codec> create_codec(int32_t codec_type) { __builtin_trap() /* STUB: not implemented */; }
 
 std::unique_ptr<folly::IOBuf> compress(
-    folly::compression::Codec& codec, rust::Slice<const uint8_t> data) {
-  auto input = folly::IOBuf::wrapBuffer(data.data(), data.size());
-  return codec.compress(input.get());
-}
+    folly::compression::Codec& codec, rust::Slice<const uint8_t> data) { __builtin_trap() /* STUB: not implemented */; }
 
 std::unique_ptr<folly::IOBuf> uncompress(
-    folly::compression::Codec& codec, rust::Slice<const uint8_t> data) {
-  auto input = folly::IOBuf::wrapBuffer(data.data(), data.size());
-  return codec.uncompress(input.get());
-}
+    folly::compression::Codec& codec, rust::Slice<const uint8_t> data) { __builtin_trap() /* STUB: not implemented */; }
 
 std::unique_ptr<folly::IOBuf> uncompress_length(
     folly::compression::Codec& codec,
     rust::Slice<const uint8_t> data,
-    uint64_t uncompressed_length) {
-  auto input = folly::IOBuf::wrapBuffer(data.data(), data.size());
-  return codec.uncompress(input.get(), uncompressed_length);
-}
+    uint64_t uncompressed_length) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace facebook::folly_rust::compression

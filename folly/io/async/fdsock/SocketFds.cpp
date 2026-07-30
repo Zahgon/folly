@@ -18,98 +18,17 @@
 
 namespace folly {
 
-void SocketFds::cloneToSendFromOrDfatal(const SocketFds& other) {
-  if (other.empty()) {
-    ptr_.reset();
-  } else {
-    auto* fds = std::get_if<ToSendPair>(other.ptr_.get());
-    if (FOLLY_UNLIKELY(fds == nullptr)) {
-      LOG(DFATAL) << "SocketFds was in 'received' state, not cloning";
-      ptr_.reset();
-    } else {
-      // Cloning is only for "multi-publisher" scenarios.  In these cases
-      // we must first clone, and then bind a socket sequence number.
-      DCHECK_EQ(kNoSeqNum, fds->second)
-          << "Cannot clone SocketFds once it was bound to a socket";
-      ptr_ = std::make_unique<FdsVariant>(*fds);
-    }
-  }
-}
+void SocketFds::cloneToSendFromOrDfatal(const SocketFds& other) { __builtin_trap() /* STUB: not implemented */; }
 
-SocketFds::Received SocketFds::releaseReceived() {
-  auto fds =
-      std::move(CHECK_NOTNULL(std::get_if<ReceivedPair>(ptr_.get()))->first);
-  // NB: In the case of a Thrift server handler method that is receiving
-  // and then sending back FDs using the same `SocketFds` object, this
-  // deallocation (and subsequent allocation) could be avoided, e.g. by:
-  //  - Without changing the API by having an additional `std::monostate`
-  //    representing the variant being empty. This has the downside of
-  //    holding on to allocations unnecessarily in other cases.
-  //  - By adding `std::pair<Received, ToSend&> releaseReceivedAndSend()`.
-  //    This complicates the user experience.
-  ptr_.reset();
-  return fds;
-}
+SocketFds::Received SocketFds::releaseReceived() { __builtin_trap() /* STUB: not implemented */; }
 
-std::optional<SocketFds::ToSendPair> SocketFds::releaseToSendAndSeqNum() {
-  auto* fdsPtr = std::get_if<ToSendPair>(ptr_.get());
-  if (FOLLY_UNLIKELY(fdsPtr == nullptr)) {
-    // This can "legitimately" happen if a client wrongly sends FDs to a
-    // server method that is not expecting them. Then, `THeader::fds`
-    // in a Thrift request-response handler will retain the received
-    // FDs by the time a response
-    if (ptr_) {
-      LOG(WARNING) << "releaseToSendAndSeqNum discarded received FDs";
-      ptr_.reset();
-    }
-    return std::nullopt;
-  }
-  auto fdsAndSeqNum = std::move(*fdsPtr);
-  ptr_.reset();
-  return fdsAndSeqNum;
-}
+std::optional<SocketFds::ToSendPair> SocketFds::releaseToSendAndSeqNum() { __builtin_trap() /* STUB: not implemented */; }
 
-void SocketFds::setFdSocketSeqNumOnce(SeqNum seqNum) {
-  // The type is unsigned because Thrift IDL only supports signed.
-  DCHECK_GE(seqNum, 0) << "Sequence number must be nonnegative";
-  if (FOLLY_LIKELY(ptr_ != nullptr)) {
-    std::visit(
-        [seqNum](auto&& v) {
-          DCHECK_EQ(kNoSeqNum, v.second) << "Can only set sequence number once";
-          v.second = seqNum;
-        },
-        *ptr_);
-  } else {
-    LOG(DFATAL) << "Cannot set sequence number on empty SocketFds";
-  }
-}
+void SocketFds::setFdSocketSeqNumOnce(SeqNum seqNum) { __builtin_trap() /* STUB: not implemented */; }
 
-SocketFds::SeqNum SocketFds::getFdSocketSeqNum() const {
-  if (FOLLY_LIKELY(ptr_ != nullptr)) {
-    auto seqNum = std::visit([](auto&& v) { return v.second; }, *ptr_);
-    if (seqNum >= 0) {
-      return seqNum;
-    }
-    if (seqNum != kNoSeqNum) {
-      LOG(DFATAL) << "Sequence number in invalid state: " << seqNum;
-    }
-  } else {
-    LOG(DFATAL) << "Cannot query sequence number of empty SocketFds";
-  }
-  return kNoSeqNum;
-}
+SocketFds::SeqNum SocketFds::getFdSocketSeqNum() const { __builtin_trap() /* STUB: not implemented */; }
 
 SocketFds::SeqNum detail::addSocketFdsSeqNum(
-    SocketFds::SeqNum a, SocketFds::SeqNum b) noexcept {
-  if (a < 0 || b < 0) {
-    LOG(DFATAL) << "Inputs must be nonnegative, got " << a << " + " << b;
-    return SocketFds::kNoSeqNum;
-  }
-  const auto gap = std::numeric_limits<SocketFds::SeqNum>::max() - a;
-  if (FOLLY_LIKELY(b <= gap)) {
-    return a + b;
-  }
-  return b - gap - 1; // wrap around through 0, modulo max
-}
+    SocketFds::SeqNum a, SocketFds::SeqNum b) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

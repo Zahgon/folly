@@ -32,17 +32,6 @@ concept IOBufSingletonAllocator = requires(size_t sz) {
 };
 
 template <IOBufSingletonAllocator Allocator>
-IOBufFactory makeIOBufArenaFactory() {
-  return [](size_t capacity) -> std::unique_ptr<IOBuf> {
-    if (!Allocator::initialized()) {
-      throw std::runtime_error("Allocator is not initialized");
-    }
-    void* data = Allocator::allocate(capacity);
-    if (!data) {
-      throw std::bad_alloc();
-    }
-    return IOBuf::takeOwnership(IOBuf::SIZED_FREE, data, capacity, 0, 0);
-  };
-}
+IOBufFactory makeIOBufArenaFactory() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly::memory

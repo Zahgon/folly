@@ -88,31 +88,7 @@ class ConstructorCallbackList {
   using Callback = folly::Function<void(T*)>;
   using CallbackArray = std::array<typename This::Callback, MaxCallbacks>;
 
-  explicit ConstructorCallbackList(T* t) {
-    // This code depends on the C++ standard where values that are
-    // initialized to zero ("Zero Initiation") are initialized before any more
-    // complex static pre-main() dynamic initialization - see
-    // https://en.cppreference.com/w/cpp/language/initialization) for
-    // more details.
-    //
-    // This assumption prevents a subtle initialization race condition
-    // where something could call this code pre-main() before
-    // numCallbacks_ was set to zero, and thus prevents issuing
-    // callbacks on garbage data.
-
-    auto nCBs = This::global().numCallbacks_.load(std::memory_order_acquire);
-
-    // fire callbacks to inform listeners about the new constructor
-    /****
-     * We don't need the full lock here, just the atomic int to tell us
-     * how far into the array to go/how many callbacks are registered
-     *
-     * NOTE that nCBs > 0 will always imply that callbacks_ is non-nullptr
-     */
-    for (size_t i = 0; i < nCBs; i++) {
-      (This::global().callbacks_)[i](t);
-    }
-  }
+  explicit ConstructorCallbackList(T* t) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Add a callback to the static class that will fire every time
@@ -130,20 +106,7 @@ class ConstructorCallbackList {
    *
    * @throw std::length_error() if this callback would exceed our max
    */
-  static void addCallback(Callback cb) {
-    // Ensure that a single callback is added at a time
-    std::lock_guard g(This::global().mutex_);
-    auto idx = This::global().numCallbacks_.load(std::memory_order_acquire);
-
-    if (idx >= (This::global().callbacks_).size()) {
-      throw std::length_error(
-          fmt::format("Too many callbacks - max {}", MaxCallbacks));
-    }
-    (This::global().callbacks_)[idx] = std::move(cb);
-    // Only increment numCallbacks_ after fully initializing the array
-    // entry. This step makes the new array entry visible to other threads.
-    This::global().numCallbacks_.store(idx + 1, std::memory_order_release);
-  }
+  static void addCallback(Callback cb) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   // use createGlobal to avoid races on shutdown
@@ -152,8 +115,6 @@ class ConstructorCallbackList {
     This::CallbackArray callbacks_{};
     std::atomic<size_t> numCallbacks_{0};
   };
-  static auto& global() {
-    return folly::detail::createGlobal<GlobalStorage, void>();
-  }
+  static auto& global() { __builtin_trap() /* STUB: not implemented */; }
 };
 } // namespace folly

@@ -141,7 +141,7 @@ class Producer : public detail::IChannelCallback {
    * Called when the corresponding receiver is cancelled, or the sender is
    * closed.
    */
-  virtual folly::coro::Task<void> onClosed() { co_return; }
+  virtual folly::coro::Task<void> onClosed() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * If you get an error that this function is not implemented, do not

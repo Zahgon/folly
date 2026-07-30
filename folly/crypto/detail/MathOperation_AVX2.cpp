@@ -37,9 +37,7 @@ namespace detail {
 
 // static
 template <>
-bool MathOperation<MathEngine::AVX2>::isImplemented() {
-  return true;
-}
+bool MathOperation<MathEngine::AVX2>::isImplemented() { __builtin_trap() /* STUB: not implemented */; }
 
 // static
 template <>
@@ -48,55 +46,7 @@ void MathOperation<MathEngine::AVX2>::add(
     size_t bitsPerElement,
     ByteRange b1,
     ByteRange b2,
-    MutableByteRange out) {
-  DCHECK_EQ(b1.size(), b2.size());
-  DCHECK_EQ(b1.size(), out.size());
-  DCHECK_EQ(0, b1.size() % kCacheLineSize);
-  static_assert(
-      kCacheLineSize % sizeof(__m256i) == 0,
-      "kCacheLineSize must be a multiple of sizeof(__m256i)");
-  static constexpr size_t kValsPerCacheLine = kCacheLineSize / sizeof(__m256i);
-  static_assert(
-      kValsPerCacheLine > 0, "kCacheLineSize must be >= sizeof(__m256i)");
-
-  // gcc issues 'ignoring attributes on template argument' warning if
-  // __m256i is used below, so have to type explicitly
-  alignas(kCacheLineSize) std::array<
-      long long __attribute__((__vector_size__(sizeof(__m256i)))),
-      kValsPerCacheLine>
-      results;
-
-  // Note: AVX2 is Intel x86_64 only which is little-endian, so we don't need
-  // the Endian::little() conversions when loading or storing data.
-  if (bitsPerElement == 16 || bitsPerElement == 32) {
-    for (size_t pos = 0; pos < b1.size(); pos += kCacheLineSize) {
-      const __m256i* v1p = reinterpret_cast<const __m256i*>(b1.data() + pos);
-      const __m256i* v2p = reinterpret_cast<const __m256i*>(b2.data() + pos);
-      for (size_t i = 0; i < kValsPerCacheLine; ++i) {
-        __m256i v1 = _mm256_load_si256(v1p + i);
-        __m256i v2 = _mm256_load_si256(v2p + i);
-        if (bitsPerElement == 16) {
-          results[i] = _mm256_add_epi16(v1, v2);
-        } else { // bitsPerElement == 32
-          results[i] = _mm256_add_epi32(v1, v2);
-        }
-      }
-      std::memcpy(out.data() + pos, results.data(), sizeof(results));
-    }
-  } else {
-    __m256i mask = _mm256_set1_epi64x(dataMask);
-    for (size_t pos = 0; pos < b1.size(); pos += kCacheLineSize) {
-      const __m256i* v1p = reinterpret_cast<const __m256i*>(b1.data() + pos);
-      const __m256i* v2p = reinterpret_cast<const __m256i*>(b2.data() + pos);
-      for (size_t i = 0; i < kValsPerCacheLine; ++i) {
-        __m256i v1 = _mm256_load_si256(v1p + i);
-        __m256i v2 = _mm256_load_si256(v2p + i);
-        results[i] = _mm256_and_si256(_mm256_add_epi64(v1, v2), mask);
-      }
-      std::memcpy(out.data() + pos, results.data(), sizeof(results));
-    }
-  }
-}
+    MutableByteRange out) { __builtin_trap() /* STUB: not implemented */; }
 
 // static
 template <>
@@ -105,115 +55,21 @@ void MathOperation<MathEngine::AVX2>::sub(
     size_t bitsPerElement,
     ByteRange b1,
     ByteRange b2,
-    MutableByteRange out) {
-  DCHECK_EQ(b1.size(), b2.size());
-  DCHECK_EQ(b1.size(), out.size());
-  DCHECK_EQ(0, b1.size() % kCacheLineSize);
-  static_assert(
-      kCacheLineSize % sizeof(__m256i) == 0,
-      "kCacheLineSize must be a multiple of sizeof(__m256i)");
-  static constexpr size_t kValsPerCacheLine = kCacheLineSize / sizeof(__m256i);
-  static_assert(
-      kValsPerCacheLine > 0, "kCacheLineSize must be >= sizeof(__m256i)");
-
-  // gcc issues 'ignoring attributes on template argument' warning if
-  // __m256i is used below, so have to type explicitly
-  alignas(kCacheLineSize) std::array<
-      long long __attribute__((__vector_size__(sizeof(__m256i)))),
-      kValsPerCacheLine>
-      results;
-
-  // Note: AVX2 is Intel x86_64 only which is little-endian, so we don't need
-  // the Endian::little() conversions when loading or storing data.
-  if (bitsPerElement == 16 || bitsPerElement == 32) {
-    for (size_t pos = 0; pos < b1.size(); pos += kCacheLineSize) {
-      const __m256i* v1p = reinterpret_cast<const __m256i*>(b1.data() + pos);
-      const __m256i* v2p = reinterpret_cast<const __m256i*>(b2.data() + pos);
-      for (size_t i = 0; i < kValsPerCacheLine; ++i) {
-        __m256i v1 = _mm256_load_si256(v1p + i);
-        __m256i v2 = _mm256_load_si256(v2p + i);
-        if (bitsPerElement == 16) {
-          results[i] = _mm256_sub_epi16(v1, v2);
-        } else { // bitsPerElement == 32
-          results[i] = _mm256_sub_epi32(v1, v2);
-        }
-      }
-      std::memcpy(out.data() + pos, results.data(), sizeof(results));
-    }
-  } else {
-    __m256i mask = _mm256_set1_epi64x(dataMask);
-    __m256i paddingMask = _mm256_set1_epi64x(~dataMask);
-    for (size_t pos = 0; pos < b1.size(); pos += kCacheLineSize) {
-      const __m256i* v1p = reinterpret_cast<const __m256i*>(b1.data() + pos);
-      const __m256i* v2p = reinterpret_cast<const __m256i*>(b2.data() + pos);
-      for (size_t i = 0; i < kValsPerCacheLine; ++i) {
-        __m256i v1 = _mm256_load_si256(v1p + i);
-        __m256i v2 = _mm256_load_si256(v2p + i);
-        __m256i negV2 =
-            _mm256_and_si256(_mm256_sub_epi64(paddingMask, v2), mask);
-        results[i] = _mm256_and_si256(_mm256_add_epi64(v1, negV2), mask);
-      }
-      std::memcpy(out.data() + pos, results.data(), sizeof(results));
-    }
-  }
-}
+    MutableByteRange out) { __builtin_trap() /* STUB: not implemented */; }
 
 template <>
 void MathOperation<MathEngine::AVX2>::clearPaddingBits(
-    uint64_t dataMask, MutableByteRange buf) {
-  if (dataMask == 0xffffffffffffffffULL) {
-    return;
-  }
-  DCHECK_EQ(0, buf.size() % kCacheLineSize);
-  static_assert(
-      kCacheLineSize % sizeof(__m256i) == 0,
-      "kCacheLineSize must be a multiple of sizeof(__m256i)");
-  static constexpr size_t kValsPerCacheLine = kCacheLineSize / sizeof(__m256i);
-  static_assert(
-      kValsPerCacheLine > 0, "kCacheLineSize must be >= sizeof(__m256i)");
-  // gcc issues 'ignoring attributes on template argument' warning if
-  // __m256i is used below, so have to type explicitly
-  alignas(kCacheLineSize) std::array<
-      long long __attribute__((__vector_size__(sizeof(__m256i)))),
-      kValsPerCacheLine>
-      results;
-  __m256i mask = _mm256_set1_epi64x(dataMask);
-  for (size_t pos = 0; pos < buf.size(); pos += kCacheLineSize) {
-    const __m256i* p = reinterpret_cast<const __m256i*>(buf.data() + pos);
-    for (size_t i = 0; i < kValsPerCacheLine; ++i) {
-      results[i] = _mm256_and_si256(_mm256_load_si256(p + i), mask);
-    }
-    std::memcpy(buf.data() + pos, results.data(), sizeof(results));
-  }
-}
+    uint64_t dataMask, MutableByteRange buf) { __builtin_trap() /* STUB: not implemented */; }
 
 template <>
 bool MathOperation<MathEngine::AVX2>::checkPaddingBits(
-    uint64_t dataMask, ByteRange buf) {
-  if (dataMask == 0xffffffffffffffffULL) {
-    return true;
-  }
-  DCHECK_EQ(0, buf.size() % sizeof(__m256i));
-  __m256i paddingMask = _mm256_set1_epi64x(~dataMask);
-  static const __m256i kZero = _mm256_setzero_si256();
-  for (size_t pos = 0; pos < buf.size(); pos += sizeof(__m256i)) {
-    __m256i val =
-        _mm256_load_si256(reinterpret_cast<const __m256i*>(buf.data() + pos));
-    __m256i paddingBits = _mm256_and_si256(val, paddingMask);
-    if (sodium_memcmp(&paddingBits, &kZero, sizeof(kZero)) != 0) {
-      return false;
-    }
-  }
-  return true;
-}
+    uint64_t dataMask, ByteRange buf) { __builtin_trap() /* STUB: not implemented */; }
 
 #else // !__AVX2__
 
 // static
 template <>
-bool MathOperation<MathEngine::AVX2>::isImplemented() {
-  return false;
-}
+bool MathOperation<MathEngine::AVX2>::isImplemented() { __builtin_trap() /* STUB: not implemented */; }
 
 // static
 template <>
@@ -222,12 +78,7 @@ void MathOperation<MathEngine::AVX2>::add(
     size_t bitsPerElement,
     ByteRange /* b1 */,
     ByteRange /* b2 */,
-    MutableByteRange /* out */) {
-  if (bitsPerElement != 0) { // hack to defeat [[noreturn]] compiler warning
-    LOG(FATAL) << "Unimplemented function MathOperation<MathEngine::AVX2>::"
-               << "add() called";
-  }
-}
+    MutableByteRange /* out */) { __builtin_trap() /* STUB: not implemented */; }
 
 // static
 template <>
@@ -236,31 +87,15 @@ void MathOperation<MathEngine::AVX2>::sub(
     size_t bitsPerElement,
     ByteRange /* b1 */,
     ByteRange /* b2 */,
-    MutableByteRange /* out */) {
-  if (bitsPerElement != 0) { // hack to defeat [[noreturn]] compiler warning
-    LOG(FATAL) << "Unimplemented function MathOperation<MathEngine::AVX2>::"
-               << "sub() called";
-  }
-}
+    MutableByteRange /* out */) { __builtin_trap() /* STUB: not implemented */; }
 
 template <>
 void MathOperation<MathEngine::AVX2>::clearPaddingBits(
-    uint64_t /* dataMask */, MutableByteRange buf) {
-  if (buf.data() != nullptr) { // hack to defeat [[noreturn]] compiler warning
-    LOG(FATAL) << "Unimplemented function MathOperation<MathEngine::AVX2>::"
-               << "clearPaddingBits() called";
-  }
-}
+    uint64_t /* dataMask */, MutableByteRange buf) { __builtin_trap() /* STUB: not implemented */; }
 
 template <>
 bool MathOperation<MathEngine::AVX2>::checkPaddingBits(
-    uint64_t /* dataMask */, ByteRange buf) {
-  if (buf.data() != nullptr) { // hack to defeat [[noreturn]] compiler warning
-    LOG(FATAL) << "Unimplemented function MathOperation<MathEngine::AVX2>::"
-               << "checkPaddingBits() called";
-  }
-  return false;
-}
+    uint64_t /* dataMask */, ByteRange buf) { __builtin_trap() /* STUB: not implemented */; }
 
 #endif // __AVX2__
 

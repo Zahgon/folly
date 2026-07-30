@@ -105,32 +105,24 @@ class DispatcherContainer {
    *
    * If no override installed, returns default Dispatcher instance.
    */
-  netops::Dispatcher* getDispatcher() const {
-    return overrideDispatcher_
-        ? overrideDispatcher_.get()
-        : Dispatcher::getDefaultInstance();
-  }
+  netops::Dispatcher* getDispatcher() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns Dispatcher.
    *
    * If no override installed, returns default Dispatcher instance.
    */
-  netops::Dispatcher* operator->() const { return getDispatcher(); }
+  netops::Dispatcher* operator->() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Sets override Dispatcher. To remove override, pass empty shared_ptr.
    */
-  void setOverride(std::shared_ptr<netops::Dispatcher> dispatcher) {
-    overrideDispatcher_ = std::move(dispatcher);
-  }
+  void setOverride(std::shared_ptr<netops::Dispatcher> dispatcher) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * If installed, returns shared_ptr to override Dispatcher, else empty ptr.
    */
-  std::shared_ptr<netops::Dispatcher> getOverride() const {
-    return overrideDispatcher_;
-  }
+  std::shared_ptr<netops::Dispatcher> getOverride() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   std::shared_ptr<netops::Dispatcher> overrideDispatcher_;

@@ -102,7 +102,7 @@ class StrandContext : public std::enable_shared_from_this<StrandContext> {
   // Public to allow construction using std::make_shared() but a logically
   // private constructor. Try to enforce this by forcing use of a private
   // tag-type as a parameter.
-  explicit StrandContext(PrivateTag) {}
+  explicit StrandContext(PrivateTag) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   struct QueueItem {

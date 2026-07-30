@@ -49,21 +49,7 @@ OutputIt merge(
     InputIt2 first2,
     InputIt2 last2,
     OutputIt d_first,
-    Compare comp) {
-  for (; first1 != last1; ++d_first) {
-    if (first2 == last2) {
-      return std::copy(first1, last1, d_first);
-    }
-    if (comp(*first2, *first1)) {
-      *d_first = *first2;
-      ++first2;
-    } else {
-      *d_first = *first1;
-      ++first1;
-    }
-  }
-  return std::copy(first2, last2, d_first);
-}
+    Compare comp) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class InputIt1, class InputIt2, class OutputIt>
 OutputIt merge(
@@ -71,20 +57,6 @@ OutputIt merge(
     InputIt1 last1,
     InputIt2 first2,
     InputIt2 last2,
-    OutputIt d_first) {
-  for (; first1 != last1; ++d_first) {
-    if (first2 == last2) {
-      return std::copy(first1, last1, d_first);
-    }
-    if (*first2 < *first1) {
-      *d_first = *first2;
-      ++first2;
-    } else {
-      *d_first = *first1;
-      ++first1;
-    }
-  }
-  return std::copy(first2, last2, d_first);
-}
+    OutputIt d_first) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

@@ -27,9 +27,7 @@ namespace channels {
  * a transform or multiplex callback, which will close the output channel.
  */
 struct OnClosedException : public std::exception {
-  const char* what() const noexcept override {
-    return "The channel has been closed.";
-  }
+  const char* what() const noexcept override { __builtin_trap() /* STUB: not implemented */; }
 };
 } // namespace channels
 } // namespace folly

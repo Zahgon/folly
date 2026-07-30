@@ -34,134 +34,28 @@ Task<Transport> Transport::newConnectedSocket(
     std::chrono::milliseconds connectTimeout,
     const SocketOptionMap& options,
     const SocketAddress& bindAddr,
-    const std::string& ifName) {
-  auto socket = AsyncSocket::newSocket(evb);
-
-  socket->setReadCB(nullptr);
-  ConnectCallback cb{*socket};
-  socket->connect(
-      &cb, destAddr, connectTimeout.count(), options, bindAddr, ifName);
-  auto waitRet = co_await co_awaitTry(cb.wait());
-  if (waitRet.hasException()) {
-    co_yield co_error(std::move(waitRet.exception()));
-  }
-  if (cb.error()) {
-    co_yield co_error(std::move(cb.error()));
-  }
-  co_return Transport(evb, std::move(socket));
-}
+    const std::string& ifName) { __builtin_trap() /* STUB: not implemented */; }
 
 Task<size_t> Transport::read(
-    folly::MutableByteRange buf, std::chrono::milliseconds timeout) {
-  if (deferredReadEOF_) {
-    deferredReadEOF_ = false;
-    co_return 0;
-  }
-  VLOG(5) << "Transport::read(), expecting max len " << buf.size();
-
-  ReadCallback cb{eventBase_->timer(), *transport_, buf, timeout};
-  transport_->setReadCB(&cb);
-  auto waitRet = co_await co_awaitTry(cb.wait());
-  if (cb.error()) {
-    co_yield co_error(std::move(cb.error()));
-  }
-  if (waitRet.hasException() &&
-      (!waitRet.tryGetExceptionObject<OperationCancelled>() ||
-       (!cb.eof && cb.length == 0))) {
-    // Got a non-cancel exception, or cancel with nothing read
-    co_yield co_error(std::move(waitRet.exception()));
-  }
-  transport_->setReadCB(nullptr);
-  deferredReadEOF_ = (cb.eof && cb.length > 0);
-  co_return cb.length;
-}
+    folly::MutableByteRange buf, std::chrono::milliseconds timeout) { __builtin_trap() /* STUB: not implemented */; }
 
 Task<size_t> Transport::read(
     folly::IOBufQueue& readBuf,
     std::size_t minReadSize,
     std::size_t newAllocationSize,
-    std::chrono::milliseconds timeout) {
-  if (deferredReadEOF_) {
-    deferredReadEOF_ = false;
-    co_return 0;
-  }
-  VLOG(5) << "Transport::read(), expecting minReadSize=" << minReadSize;
-
-  auto readBufStartLength = readBuf.chainLength();
-  ReadCallback cb{
-      eventBase_->timer(),
-      *transport_,
-      &readBuf,
-      minReadSize,
-      newAllocationSize,
-      timeout};
-  transport_->setReadCB(&cb);
-  auto waitRet = co_await co_awaitTry(cb.wait());
-  if (cb.error()) {
-    co_yield co_error(std::move(cb.error()));
-  }
-  if (waitRet.hasException() &&
-      (!waitRet.tryGetExceptionObject<OperationCancelled>() ||
-       (!cb.eof && cb.length == 0))) {
-    // Got a non-cancel exception, or cancel with nothing read
-    co_yield co_error(std::move(waitRet.exception()));
-  }
-  transport_->setReadCB(nullptr);
-  auto length = readBuf.chainLength() - readBufStartLength;
-  deferredReadEOF_ = (cb.eof && length > 0);
-  co_return length;
-}
+    std::chrono::milliseconds timeout) { __builtin_trap() /* STUB: not implemented */; }
 
 Task<folly::Unit> Transport::write(
     folly::ByteRange buf,
     std::chrono::milliseconds timeout,
     folly::WriteFlags writeFlags,
-    WriteInfo* writeInfo) {
-  transport_->setSendTimeout(timeout.count());
-  WriteCallback cb{*transport_};
-  transport_->writeChain(
-      &cb, folly::IOBuf::wrapBuffer(buf.begin(), buf.size()), writeFlags);
-  auto waitRet = co_await co_awaitTry(cb.wait());
-  if (waitRet.hasException()) {
-    if (writeInfo) {
-      writeInfo->bytesWritten = cb.bytesWritten;
-    }
-    co_yield co_error(std::move(waitRet.exception()));
-  }
-
-  if (cb.error) {
-    if (writeInfo) {
-      writeInfo->bytesWritten = cb.bytesWritten;
-    }
-    co_yield co_error(std::move(*cb.error));
-  }
-  co_return unit;
-}
+    WriteInfo* writeInfo) { __builtin_trap() /* STUB: not implemented */; }
 
 Task<folly::Unit> Transport::write(
     folly::IOBufQueue& ioBufQueue,
     std::chrono::milliseconds timeout,
     folly::WriteFlags writeFlags,
-    WriteInfo* writeInfo) {
-  transport_->setSendTimeout(timeout.count());
-  WriteCallback cb{*transport_};
-  transport_->writeChain(&cb, ioBufQueue.move(), writeFlags);
-  auto waitRet = co_await co_awaitTry(cb.wait());
-  if (waitRet.hasException()) {
-    if (writeInfo) {
-      writeInfo->bytesWritten = cb.bytesWritten;
-    }
-    co_yield co_error(std::move(waitRet.exception()));
-  }
-
-  if (cb.error) {
-    if (writeInfo) {
-      writeInfo->bytesWritten = cb.bytesWritten;
-    }
-    co_yield co_error(std::move(*cb.error));
-  }
-  co_return unit;
-}
+    WriteInfo* writeInfo) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace coro
 } // namespace folly

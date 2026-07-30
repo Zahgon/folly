@@ -25,48 +25,16 @@ namespace folly {
 const SocketOptionMap emptySocketOptionMap;
 
 int SocketOptionKey::apply(
-    NetworkSocket fd, const SocketOptionValue& val) const {
-  if (val.hasInt()) {
-    int32_t intVal = val.asInt();
-    return netops::setsockopt(fd, level, optname, &intVal, sizeof(intVal));
-  } else {
-    std::string strVal = val.asString();
-    return netops::setsockopt(fd, level, optname, strVal.data(), strVal.size());
-  }
-}
+    NetworkSocket fd, const SocketOptionValue& val) const { __builtin_trap() /* STUB: not implemented */; }
 
 int applySocketOptions(
     NetworkSocket fd,
     const SocketOptionMap& options,
-    SocketOptionKey::ApplyPos pos) {
-  for (const auto& opt : options) {
-    if (opt.first.applyPos_ == pos) {
-      auto rv = opt.first.apply(fd, opt.second);
-      if (rv != 0) {
-        return errno;
-      }
-    }
-  }
-  return 0;
-}
+    SocketOptionKey::ApplyPos pos) { __builtin_trap() /* STUB: not implemented */; }
 
 SocketOptionMap validateSocketOptions(
     const SocketOptionMap& options,
     sa_family_t family,
-    SocketOptionKey::ApplyPos pos) {
-  SocketOptionMap validOptions;
-  for (const auto& option : options) {
-    if (pos != option.first.applyPos_) {
-      continue;
-    }
-    if ((family == AF_INET && option.first.level == IPPROTO_IP) ||
-        (family == AF_INET6 && option.first.level == IPPROTO_IPV6) ||
-        option.first.level == IPPROTO_TCP || option.first.level == IPPROTO_UDP ||
-        option.first.level == SOL_SOCKET || option.first.level == SOL_UDP) {
-      validOptions.insert(option);
-    }
-  }
-  return validOptions;
-}
+    SocketOptionKey::ApplyPos pos) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

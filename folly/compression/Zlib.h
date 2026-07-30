@@ -53,7 +53,7 @@ struct Options {
       : format(format_),
         windowSize(windowSize_),
         memLevel(memLevel_),
-        strategy(strategy_) {}
+        strategy(strategy_) { __builtin_trap() /* STUB: not implemented */; }
 
   Format format;
 

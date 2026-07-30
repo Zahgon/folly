@@ -24,58 +24,15 @@
 #include <folly/portability/Unistd.h>
 
 extern "C" {
-int dprintf(int fd, const char* fmt, ...) {
-  va_list args;
-  va_start(args, fmt);
-  SCOPE_EXIT {
-    va_end(args);
-  };
+int dprintf(int fd, const char* fmt, ...) { __builtin_trap() /* STUB: not implemented */; }
 
-  // vsnprintf will consume it, so better copy args before using them
-  va_list argsCopy;
-  va_copy(argsCopy, args);
-  int ret = vsnprintf(nullptr, 0, fmt, argsCopy);
-  va_end(argsCopy);
-  if (ret <= 0) {
-    return -1;
-  }
-  size_t len = size_t(ret);
-  char* buf = new char[len + 1];
-  SCOPE_EXIT {
-    delete[] buf;
-  };
-  if (size_t(vsnprintf(buf, len + 1, fmt, args)) == len &&
-      folly::fileops::write(fd, buf, len) == ssize_t(len)) {
-    return ret;
-  }
+int pclose(FILE* f) { __builtin_trap() /* STUB: not implemented */; }
 
-  return -1;
-}
+FILE* popen(const char* name, const char* mode) { __builtin_trap() /* STUB: not implemented */; }
 
-int pclose(FILE* f) {
-  return _pclose(f);
-}
+void setbuffer(FILE* f, char* buf, size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
-FILE* popen(const char* name, const char* mode) {
-  return _popen(name, mode);
-}
-
-void setbuffer(FILE* f, char* buf, size_t size) {
-  setvbuf(f, buf, _IOFBF, size);
-}
-
-int vasprintf(char** dest, const char* format, va_list ap) {
-  int len = vsnprintf(nullptr, 0, format, ap);
-  if (len <= 0) {
-    return -1;
-  }
-  char* buf = *dest = (char*)malloc(size_t(len + 1));
-  if (vsnprintf(buf, size_t(len + 1), format, ap) == len) {
-    return len;
-  }
-  free(buf);
-  return -1;
-}
+int vasprintf(char** dest, const char* format, va_list ap) { __builtin_trap() /* STUB: not implemented */; }
 }
 
 #endif

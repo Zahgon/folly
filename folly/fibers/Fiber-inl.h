@@ -21,55 +21,19 @@
 namespace folly {
 namespace fibers {
 namespace thread_clock {
-inline std::chrono::steady_clock::time_point now() {
-#ifdef __linux__
-  using std::chrono::nanoseconds;
-  using std::chrono::seconds;
-  timespec tp;
-  clockid_t clockid;
-  if (!pthread_getcpuclockid(pthread_self(), &clockid) &&
-      !clock_gettime(clockid, &tp)) {
-    return std::chrono::steady_clock::time_point(
-        nanoseconds(tp.tv_nsec) + seconds(tp.tv_sec));
-  }
-#endif
-  return std::chrono::steady_clock::now();
-}
+inline std::chrono::steady_clock::time_point now() { __builtin_trap() /* STUB: not implemented */; }
 } // namespace thread_clock
 
 template <typename F>
-void Fiber::setFunction(F&& func, TaskOptions taskOptions) {
-  assert(state_ == INVALID);
-  func_ = std::forward<F>(func);
-  state_ = NOT_STARTED;
-  taskOptions_ = std::move(taskOptions);
-}
+void Fiber::setFunction(F&& func, TaskOptions taskOptions) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename F, typename G>
-void Fiber::setFunctionFinally(F&& resultFunc, G&& finallyFunc) {
-  assert(state_ == INVALID);
-  resultFunc_ = std::forward<F>(resultFunc);
-  finallyFunc_ = std::forward<G>(finallyFunc);
-  state_ = NOT_STARTED;
-  taskOptions_ = TaskOptions();
-}
+void Fiber::setFunctionFinally(F&& resultFunc, G&& finallyFunc) { __builtin_trap() /* STUB: not implemented */; }
 
-inline void* Fiber::getUserBuffer() {
-  return &userBuffer_;
-}
+inline void* Fiber::getUserBuffer() { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-T& Fiber::LocalData::getSlow() {
-  vtable_ = VTable::get<T>();
-  T* data = nullptr;
-  if constexpr (sizeof(T) <= sizeof(Buffer) && alignof(T) <= alignof(Buffer)) {
-    data = new (&buffer_) T();
-  } else {
-    data = new T();
-  }
-  data_ = data;
-  return *data;
-}
+T& Fiber::LocalData::getSlow() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace fibers
 } // namespace folly

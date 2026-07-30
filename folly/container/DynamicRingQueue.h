@@ -42,13 +42,7 @@ class DynamicRingQueue {
 
   DynamicRingQueue() = default;
 
-  explicit DynamicRingQueue(uint32_t capacity) {
-    if (capacity > kMaxCapacity) {
-      throw std::length_error("DynamicRingQueue capacity exceeds maximum");
-    }
-    mask_ = folly::nextPowTwo(capacity) - 1;
-    buf_ = std::make_unique<T[]>(mask_ + 1);
-  }
+  explicit DynamicRingQueue(uint32_t capacity) { __builtin_trap() /* STUB: not implemented */; }
 
   ~DynamicRingQueue() = default;
 
@@ -59,55 +53,21 @@ class DynamicRingQueue {
       : mask_(std::exchange(other.mask_, ~0u)),
         buf_(std::move(other.buf_)),
         head_(std::exchange(other.head_, 0)),
-        tail_(std::exchange(other.tail_, 0)) {}
+        tail_(std::exchange(other.tail_, 0)) { __builtin_trap() /* STUB: not implemented */; }
 
-  DynamicRingQueue& operator=(DynamicRingQueue&& other) noexcept {
-    mask_ = std::exchange(other.mask_, ~0u);
-    buf_ = std::move(other.buf_);
-    head_ = std::exchange(other.head_, 0);
-    tail_ = std::exchange(other.tail_, 0);
-    return *this;
-  }
+  DynamicRingQueue& operator=(DynamicRingQueue&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void push(T val) {
-    if (FOLLY_UNLIKELY(size() >= capacity())) {
-      grow();
-    }
-    buf_[tail_++ & mask_] = val;
-  }
+  void push(T val) { __builtin_trap() /* STUB: not implemented */; }
 
-  T pop() {
-    DCHECK(!empty());
-    return buf_[head_++ & mask_];
-  }
+  T pop() { __builtin_trap() /* STUB: not implemented */; }
 
-  uint32_t size() const { return tail_ - head_; }
-  uint32_t capacity() const { return mask_ + 1; }
-  uint32_t max_size() const noexcept { return kMaxCapacity; }
-  bool empty() const { return head_ == tail_; }
+  uint32_t size() const { __builtin_trap() /* STUB: not implemented */; }
+  uint32_t capacity() const { __builtin_trap() /* STUB: not implemented */; }
+  uint32_t max_size() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  bool empty() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  void grow() {
-    uint32_t oldCap = capacity();
-    if (oldCap >= kMaxCapacity) {
-      throw std::length_error("DynamicRingQueue capacity exceeds maximum");
-    }
-    uint32_t newCap = oldCap == 0 ? 1 : oldCap * 2;
-    auto newBuf = std::make_unique<T[]>(newCap);
-
-    uint32_t n = size();
-    uint32_t head = head_ & mask_;
-    uint32_t headLen = std::min(n, oldCap - head);
-    auto* src = buf_.get();
-    auto* dst = newBuf.get();
-    std::copy(src + head, src + head + headLen, dst);
-    std::copy(src, src + (n - headLen), dst + headLen);
-
-    buf_ = std::move(newBuf);
-    mask_ = newCap - 1;
-    head_ = 0;
-    tail_ = n;
-  }
+  void grow() { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename U>
   friend class ::DynamicRingQueueTestHelper;

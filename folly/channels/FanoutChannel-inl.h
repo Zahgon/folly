@@ -27,69 +27,41 @@ namespace channels {
 
 template <typename ValueType, typename ContextType>
 FanoutChannel<ValueType, ContextType>::FanoutChannel(TProcessor* processor)
-    : processor_(processor) {}
+    : processor_(processor) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename ValueType, typename ContextType>
 FanoutChannel<ValueType, ContextType>::FanoutChannel(
     FanoutChannel&& other) noexcept
-    : processor_(std::exchange(other.processor_, nullptr)) {}
+    : processor_(std::exchange(other.processor_, nullptr)) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename ValueType, typename ContextType>
 FanoutChannel<ValueType, ContextType>&
 FanoutChannel<ValueType, ContextType>::operator=(
-    FanoutChannel&& other) noexcept {
-  if (&other == this) {
-    return *this;
-  }
-  if (processor_) {
-    std::move(*this).close();
-  }
-  processor_ = std::exchange(other.processor_, nullptr);
-  return *this;
-}
+    FanoutChannel&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename ValueType, typename ContextType>
-FanoutChannel<ValueType, ContextType>::~FanoutChannel() {
-  if (processor_ != nullptr) {
-    std::move(*this).close(exception_wrapper());
-  }
-}
+FanoutChannel<ValueType, ContextType>::~FanoutChannel() { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename ValueType, typename ContextType>
-FanoutChannel<ValueType, ContextType>::operator bool() const {
-  return processor_ != nullptr;
-}
+FanoutChannel<ValueType, ContextType>::operator bool() const { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename ValueType, typename ContextType>
 Receiver<ValueType> FanoutChannel<ValueType, ContextType>::subscribe(
     folly::Function<std::vector<ValueType>(const ContextType&)>
-        getInitialValues) {
-  return processor_->subscribe(std::move(getInitialValues));
-}
+        getInitialValues) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename ValueType, typename ContextType>
-bool FanoutChannel<ValueType, ContextType>::anySubscribers() const {
-  return processor_->anySubscribers();
-}
+bool FanoutChannel<ValueType, ContextType>::anySubscribers() const { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename ValueType, typename ContextType>
 void FanoutChannel<ValueType, ContextType>::closeSubscribers(
-    exception_wrapper ex) {
-  processor_->closeSubscribers(
-      ex ? detail::CloseResult(std::move(ex)) : detail::CloseResult());
-}
+    exception_wrapper ex) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename ValueType, typename ContextType>
-void FanoutChannel<ValueType, ContextType>::close(exception_wrapper ex) && {
-  processor_->destroyHandle(
-      ex ? detail::CloseResult(std::move(ex)) : detail::CloseResult());
-  processor_ = nullptr;
-}
+void FanoutChannel<ValueType, ContextType>::close(exception_wrapper ex) && { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename ValueType, typename ContextType>
-ContextType FanoutChannel<ValueType, ContextType>::getContext() const {
-  return processor_->getContext();
-}
+ContextType FanoutChannel<ValueType, ContextType>::getContext() const { __builtin_trap() /* STUB: not implemented */; }
 
 namespace detail {
 
@@ -133,11 +105,9 @@ class FanoutChannelProcessor
     : public IFanoutChannelProcessor<ValueType, ContextType> {
  private:
   struct State {
-    State(ContextType _context) : context(std::move(_context)) {}
+    State(ContextType _context) : context(std::move(_context)) { __builtin_trap() /* STUB: not implemented */; }
 
-    ChannelState getReceiverState() {
-      return detail::getReceiverState(receiver.get());
-    }
+    ChannelState getReceiverState() { __builtin_trap() /* STUB: not implemented */; }
 
     ChannelBridgePtr<ValueType> receiver;
     FanoutSender<ValueType> fanoutSender;
@@ -151,22 +121,14 @@ class FanoutChannelProcessor
   explicit FanoutChannelProcessor(
       folly::Executor::KeepAlive<folly::SequencedExecutor> executor,
       ContextType context)
-      : executor_(std::move(executor)), state_(std::move(context)) {}
+      : executor_(std::move(executor)), state_(std::move(context)) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Starts fanning out values from the input receiver to all output receivers.
    *
    * @param inputReceiver: The input receiver to fan out values from.
    */
-  void start(Receiver<ValueType> inputReceiver) {
-    auto state = state_.wlock();
-    auto [unbufferedInputReceiver, buffer] =
-        detail::receiverUnbuffer(std::move(inputReceiver));
-    state->receiver = std::move(unbufferedInputReceiver);
-
-    // Start processing new values that come in from the input receiver.
-    processAllAvailableValues(state, std::move(buffer));
-  }
+  void start(Receiver<ValueType> inputReceiver) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns a new output receiver that will receive all values from the input
@@ -176,73 +138,33 @@ class FanoutChannelProcessor
    */
   Receiver<ValueType> subscribe(
       folly::Function<std::vector<ValueType>(const ContextType&)>
-          getInitialValues) override {
-    auto state = state_.wlock();
-    auto initialValues = getInitialValues
-        ? getInitialValues(state->context)
-        : std::vector<ValueType>();
-    if (!state->receiver) {
-      auto [receiver, sender] = Channel<ValueType>::create();
-      for (auto&& value : initialValues) {
-        sender.write(std::move(value));
-      }
-      std::move(sender).close();
-      return std::move(receiver);
-    }
-    return state->fanoutSender.subscribe(std::move(initialValues));
-  }
+          getInitialValues) override { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Closes all subscribers without closing the fanout channel.
    */
-  void closeSubscribers(CloseResult closeResult) override {
-    auto state = state_.wlock();
-    std::move(state->fanoutSender)
-        .close(
-            closeResult.exception.has_value()
-                ? closeResult.exception.value()
-                : exception_wrapper());
-  }
+  void closeSubscribers(CloseResult closeResult) override { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * This is called when the user's FanoutChannel object has been destroyed.
    */
-  void destroyHandle(CloseResult closeResult) override {
-    auto state = state_.wlock();
-    processHandleDestroyed(state, std::move(closeResult));
-  }
+  void destroyHandle(CloseResult closeResult) override { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns whether this fanout channel has any output receivers.
    */
-  bool anySubscribers() override {
-    return state_.wlock()->fanoutSender.anySubscribers();
-  }
+  bool anySubscribers() override { __builtin_trap() /* STUB: not implemented */; }
 
-  ContextType getContext() override { return state_.rlock()->context; }
+  ContextType getContext() override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   /**
    * Called when one of the channels we are listening to has an update (either
    * a value from the input receiver or a cancellation from an output receiver).
    */
-  void consume(ChannelBridgeBase*) override {
-    executor_->add([=, this]() {
-      // One or more values are now available from the input receiver.
-      auto state = state_.wlock();
-      CHECK_NE(state->getReceiverState(), ChannelState::CancellationProcessed);
-      processAllAvailableValues(state);
-    });
-  }
+  void consume(ChannelBridgeBase*) override { __builtin_trap() /* STUB: not implemented */; }
 
-  void canceled(ChannelBridgeBase*) override {
-    executor_->add([=, this]() {
-      // We previously cancelled this input receiver, due to the destruction of
-      // the handle. Process the cancellation for this input receiver.
-      auto state = state_.wlock();
-      processReceiverCancelled(state, CloseResult());
-    });
-  }
+  void canceled(ChannelBridgeBase*) override { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Processes all available values from the input receiver (starting from the
@@ -254,28 +176,7 @@ class FanoutChannelProcessor
    */
   void processAllAvailableValues(
       WLockedStatePtr& state,
-      std::optional<ReceiverQueue<ValueType>> buffer = std::nullopt) {
-    auto closeResult = state->receiver->isReceiverCancelled()
-        ? CloseResult()
-        : (buffer.has_value() ? processValues(state, std::move(buffer.value()))
-                              : std::nullopt);
-    while (!closeResult.has_value()) {
-      if (state->receiver->receiverWait(this)) {
-        // There are no more values available right now. We will stop processing
-        // until the channel fires the consume() callback (indicating that more
-        // values are available).
-        break;
-      }
-      auto values = state->receiver->receiverGetValues();
-      CHECK(!values.empty());
-      closeResult = processValues(state, std::move(values));
-    }
-    if (closeResult.has_value()) {
-      // The receiver received a value indicating channel closure.
-      state->receiver->receiverCancel();
-      processReceiverCancelled(state, std::move(closeResult.value()));
-    }
-  }
+      std::optional<ReceiverQueue<ValueType>> buffer = std::nullopt) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Processes the given set of values for the input receiver. Returns a
@@ -283,72 +184,28 @@ class FanoutChannelProcessor
    * process values from it.
    */
   std::optional<CloseResult> processValues(
-      WLockedStatePtr& state, ReceiverQueue<ValueType> values) {
-    while (!values.empty()) {
-      auto inputResult = std::move(values.front());
-      values.pop();
-      if (inputResult.hasValue()) {
-        // We have received a normal value from the input receiver. Write it to
-        // all output senders.
-        state->context.update(
-            inputResult.value(), state->fanoutSender.numSubscribers());
-        state->fanoutSender.write(std::move(inputResult.value()));
-      } else {
-        // The input receiver was closed.
-        return inputResult.hasException()
-            ? CloseResult(std::move(inputResult.exception()))
-            : CloseResult();
-      }
-    }
-    return std::nullopt;
-  }
+      WLockedStatePtr& state, ReceiverQueue<ValueType> values) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Processes the cancellation of the input receiver. We will close all senders
    * with the exception received from the input receiver (if any).
    */
   void processReceiverCancelled(
-      WLockedStatePtr& state, CloseResult closeResult) {
-    CHECK_EQ(state->getReceiverState(), ChannelState::CancellationTriggered);
-    state->receiver = nullptr;
-    std::move(state->fanoutSender)
-        .close(
-            closeResult.exception.has_value()
-                ? closeResult.exception.value()
-                : exception_wrapper());
-    maybeDelete(state);
-  }
+      WLockedStatePtr& state, CloseResult closeResult) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Processes the destruction of the user's FanoutChannel object.  We will
    * cancel the receiver and trigger cancellation for all senders not already
    * cancelled.
    */
-  void processHandleDestroyed(WLockedStatePtr& state, CloseResult closeResult) {
-    state->handleDeleted = true;
-    if (state->getReceiverState() == ChannelState::Active) {
-      state->receiver->receiverCancel();
-    }
-    std::move(state->fanoutSender)
-        .close(
-            closeResult.exception.has_value()
-                ? closeResult.exception.value()
-                : exception_wrapper());
-    maybeDelete(state);
-  }
+  void processHandleDestroyed(WLockedStatePtr& state, CloseResult closeResult) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Deletes this object if we have already processed cancellation for the
    * receiver and all senders, and if the user's FanoutChannel object was
    * destroyed.
    */
-  void maybeDelete(WLockedStatePtr& state) {
-    if (state->getReceiverState() == ChannelState::CancellationProcessed &&
-        state->handleDeleted) {
-      state.unlock();
-      delete this;
-    }
-  }
+  void maybeDelete(WLockedStatePtr& state) { __builtin_trap() /* STUB: not implemented */; }
 
   folly::Executor::KeepAlive<folly::SequencedExecutor> executor_;
   folly::Synchronized<State> state_;
@@ -359,11 +216,6 @@ template <typename TReceiver, typename ValueType, typename ContextType>
 FanoutChannel<ValueType, ContextType> createFanoutChannel(
     TReceiver inputReceiver,
     folly::Executor::KeepAlive<folly::SequencedExecutor> executor,
-    ContextType context) {
-  auto* processor = new detail::FanoutChannelProcessor<ValueType, ContextType>(
-      std::move(executor), std::move(context));
-  processor->start(std::move(inputReceiver));
-  return FanoutChannel<ValueType, ContextType>(processor);
-}
+    ContextType context) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace channels
 } // namespace folly

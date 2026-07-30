@@ -97,8 +97,8 @@ class Seqlock {
  public:
   class WriteGuard : folly::NonCopyableNonMovable {
    public:
-    explicit WriteGuard(Seqlock& seq) : seq_(seq) { seq_.beginWrite(); }
-    ~WriteGuard() { seq_.endWrite(); }
+    explicit WriteGuard(Seqlock& seq) : seq_(seq) { __builtin_trap() /* STUB: not implemented */; }
+    ~WriteGuard() { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     Seqlock& seq_;
@@ -106,56 +106,22 @@ class Seqlock {
 
   // NOTE: caller must hold the node mutex for the lifetime of this guard.
   // Only one writer may increment the seqlock at a time.
-  [[nodiscard]] WriteGuard writeGuard() { return WriteGuard{*this}; }
+  [[nodiscard]] WriteGuard writeGuard() { __builtin_trap() /* STUB: not implemented */; }
 
   template <int kReadSpins>
-  uint32_t readBegin() const {
-    if constexpr (kReadSpins > 0) {
-      for (int spin = 0; spin < kReadSpins; ++spin) {
-        uint32_t v = version_.load(std::memory_order_acquire);
-        if (!(v & 1)) {
-          return v;
-        }
-        folly::asm_volatile_pause();
-      }
-    }
-    return version_.load(std::memory_order_acquire);
-  }
+  uint32_t readBegin() const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool validate(uint32_t v) const {
-    std::atomic_thread_fence(std::memory_order_acquire);
-    return version_.load(std::memory_order_relaxed) == v;
-  }
+  bool validate(uint32_t v) const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool isInWriteEpoch() const noexcept {
-    return (version_.load(std::memory_order_relaxed) & 1u) != 0;
-  }
+  bool isInWriteEpoch() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // Writer is externally synchronized (node mutex held). Relaxed store is
   // sufficient; the release fence orders it before subsequent data writes.
-  void beginWrite() {
-    uint32_t prev = version_.load(std::memory_order_relaxed);
-    DCHECK_EQ(prev & 1u, 0u) << "beginWrite while already in write epoch";
-    DCHECK_LT(prev, std::numeric_limits<uint32_t>::max() - 1)
-        << "version overflow";
-    version_.store(prev + 1, std::memory_order_relaxed);
-    std::atomic_thread_fence(std::memory_order_release);
-  }
+  void beginWrite() { __builtin_trap() /* STUB: not implemented */; }
 
-  void endWrite() {
-    version_.store(
-        version_.load(std::memory_order_relaxed) + 1,
-        std::memory_order_release);
-  }
+  void endWrite() { __builtin_trap() /* STUB: not implemented */; }
 
-  void annotateVersionField(const char* file, int line) const {
-    annotate_benign_race_sized(
-        &version_,
-        sizeof(version_),
-        "BSkipList OLC: seqlock version field",
-        file,
-        line);
-  }
+  void annotateVersionField(const char* file, int line) const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   mutable std::atomic<uint32_t> version_;
@@ -187,23 +153,17 @@ using BSkipTestHook = void (*)(
 #ifdef FOLLY_BSKIP_TEST_HOOKS
 inline std::atomic<BSkipTestHook> gBSkipTestHook{nullptr};
 
-FOLLY_ALWAYS_INLINE void setBSkipTestHook(BSkipTestHook hook) {
-  gBSkipTestHook.store(hook, std::memory_order_relaxed);
-}
+FOLLY_ALWAYS_INLINE void setBSkipTestHook(BSkipTestHook hook) { __builtin_trap() /* STUB: not implemented */; }
 
 FOLLY_ALWAYS_INLINE void invokeBSkipTestHook(
     BSkipTestHookEvent event,
     std::memory_order order,
     const void* node,
-    const void* peer) {
-  if (auto hook = gBSkipTestHook.load(std::memory_order_relaxed)) {
-    hook(event, order, node, peer);
-  }
-}
+    const void* peer) { __builtin_trap() /* STUB: not implemented */; }
 #else
-FOLLY_ALWAYS_INLINE void setBSkipTestHook(BSkipTestHook) {}
+FOLLY_ALWAYS_INLINE void setBSkipTestHook(BSkipTestHook) { __builtin_trap() /* STUB: not implemented */; }
 FOLLY_ALWAYS_INLINE void invokeBSkipTestHook(
-    BSkipTestHookEvent, std::memory_order, const void*, const void*) {}
+    BSkipTestHookEvent, std::memory_order, const void*, const void*) { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
 // Tuning knobs separated from InternalTraits so they can be adjusted without
@@ -242,22 +202,13 @@ template <typename T>
 struct AtomicSlot {
   AtomicSlot() = default;
   ~AtomicSlot() = default;
-  /* implicit */ AtomicSlot(const T& v) : val_(v) {}
-  AtomicSlot(const AtomicSlot& o) : val_(o.val_.load()) {}
-  AtomicSlot(AtomicSlot&& o) noexcept : val_(o.val_.load()) {}
-  AtomicSlot& operator=(const AtomicSlot& o) {
-    val_.store(o.val_.load());
-    return *this;
-  }
-  AtomicSlot& operator=(AtomicSlot&& o) noexcept {
-    val_.store(o.val_.load());
-    return *this;
-  }
-  AtomicSlot& operator=(const T& v) {
-    val_.store(v);
-    return *this;
-  }
-  /* implicit */ operator T() const { return val_.load(); }
+  /* implicit */ AtomicSlot(const T& v) : val_(v) { __builtin_trap() /* STUB: not implemented */; }
+  AtomicSlot(const AtomicSlot& o) : val_(o.val_.load()) { __builtin_trap() /* STUB: not implemented */; }
+  AtomicSlot(AtomicSlot&& o) noexcept : val_(o.val_.load()) { __builtin_trap() /* STUB: not implemented */; }
+  AtomicSlot& operator=(const AtomicSlot& o) { __builtin_trap() /* STUB: not implemented */; }
+  AtomicSlot& operator=(AtomicSlot&& o) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  AtomicSlot& operator=(const T& v) { __builtin_trap() /* STUB: not implemented */; }
+  /* implicit */ operator T() const { __builtin_trap() /* STUB: not implemented */; }
 
   folly::relaxed_atomic<T> val_;
 };
@@ -366,54 +317,27 @@ struct InternalTraits {
       : std::numeric_limits<T>::min();
 
   template <typename L, typename R>
-  FOLLY_ALWAYS_INLINE static bool less(const L& a, const R& b) {
-    return Comp{}(a, b);
-  }
+  FOLLY_ALWAYS_INLINE static bool less(const L& a, const R& b) { __builtin_trap() /* STUB: not implemented */; }
   template <typename L, typename R>
-  FOLLY_ALWAYS_INLINE static bool equal(const L& a, const R& b) {
-    if constexpr (std::is_same_v<L, R> && requires(const L& x) { x == x; }) {
-      return a == b;
-    } else {
-      return !Comp{}(a, b) && !Comp{}(b, a);
-    }
-  }
+  FOLLY_ALWAYS_INLINE static bool equal(const L& a, const R& b) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // Optimistic load: reads the slot, then validates. Returns nullopt if a
 // writer epoch crossed the read (torn copy is discarded).
 template <typename Value, typename Storage, typename Validator>
 FOLLY_ALWAYS_INLINE std::optional<Value> loadValidated(
-    const Storage& storage, Validator&& validate) {
-  Value value = static_cast<Value>(storage);
-  if (!validate()) {
-    return std::nullopt;
-  }
-  return value;
-}
+    const Storage& storage, Validator&& validate) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename NodeAlloc = std::allocator<char>>
 struct BSkipAllocator {
   BSkipAllocator() = default;
-  explicit BSkipAllocator(const NodeAlloc& a) : alloc(a) {}
+  explicit BSkipAllocator(const NodeAlloc& a) : alloc(a) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename U>
-  U* allocate() {
-    using AllocType =
-        typename std::allocator_traits<NodeAlloc>::template rebind_alloc<U>;
-    AllocType typedAlloc(alloc);
-    U* ptr = std::allocator_traits<AllocType>::allocate(typedAlloc, 1);
-    std::allocator_traits<AllocType>::construct(typedAlloc, ptr);
-    return ptr;
-  }
+  U* allocate() { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename U>
-  void deallocate(U* ptr) {
-    using AllocType =
-        typename std::allocator_traits<NodeAlloc>::template rebind_alloc<U>;
-    AllocType typedAlloc(alloc);
-    std::allocator_traits<AllocType>::destroy(typedAlloc, ptr);
-    std::allocator_traits<AllocType>::deallocate(typedAlloc, ptr, 1);
-  }
+  void deallocate(U* ptr) { __builtin_trap() /* STUB: not implemented */; }
 
   [[no_unique_address]] NodeAlloc alloc;
 };
@@ -443,35 +367,13 @@ struct BSkipNode {
   using KeyStorage = typename Traits::KeyStorage;
   using Seq = Seqlock;
 
-  BSkipNode() { annotateBaseRaces(); }
+  BSkipNode() { __builtin_trap() /* STUB: not implemented */; }
 
   // Extracts T out of KeyStorage (AtomicSlot<T> or plain T).
-  FOLLY_ALWAYS_INLINE T loadNextMinKey() const {
-    return static_cast<T>(nextMinKey_);
-  }
+  FOLLY_ALWAYS_INLINE T loadNextMinKey() const { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
-  void annotateBaseRaces() {
-    annotate_benign_race_sized(
-        &next_,
-        sizeof(next_),
-        "BSkipList OLC: std::atomic next pointer; readers use acquire load",
-        __FILE__,
-        __LINE__);
-    annotate_benign_race_sized(
-        &nextMinKey_,
-        sizeof(nextMinKey_),
-        "BSkipList OLC: readers validate via version check",
-        __FILE__,
-        __LINE__);
-    seq_.annotateVersionField(__FILE__, __LINE__);
-    annotate_benign_race_sized(
-        &numElements_,
-        sizeof(numElements_),
-        "BSkipList OLC: readers validate via version check",
-        __FILE__,
-        __LINE__);
-  }
+  void annotateBaseRaces() { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_BSKIP_FRIEND_LIST;
   template <typename, int>
@@ -493,46 +395,20 @@ struct BSkipNode {
 // they must validate the seqlock after this returns.
 template <typename Traits, typename LookupKey, typename LoadKey>
 FOLLY_ALWAYS_INLINE uint8_t findFirstGreaterLinear(
-    uint8_t begin, uint8_t end, const LookupKey& target, LoadKey&& loadKey) {
-  uint8_t i = begin;
-  for (; i < end; ++i) {
-    if (Traits::less(target, loadKey(i))) {
-      break;
-    }
-  }
-  return i;
-}
+    uint8_t begin, uint8_t end, const LookupKey& target, LoadKey&& loadKey) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Traits, int kReadSpins = BSkipTuning::kReadSpins>
 class AdaptiveReadGuard : folly::NonCopyableNonMovable {
  public:
-  explicit AdaptiveReadGuard(BSkipNode<Traits>& node) : node_(node) {
-    version_ = node_.seq_.template readBegin<kReadSpins>();
-    if (!(version_ & 1)) {
-      return;
-    }
-    node_.mutex_.lock_shared();
-    version_ = node_.seq_.template readBegin<0>();
-    holdingSharedLock_ = true;
-  }
+  explicit AdaptiveReadGuard(BSkipNode<Traits>& node) : node_(node) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~AdaptiveReadGuard() { releaseSharedLockEarly(); }
+  ~AdaptiveReadGuard() { __builtin_trap() /* STUB: not implemented */; }
 
-  bool valid() const {
-    if (holdingSharedLock_) {
-      return true;
-    }
-    return node_.seq_.validate(version_);
-  }
+  bool valid() const { __builtin_trap() /* STUB: not implemented */; }
 
   // No-op on the pure-optimistic path. Releases the shared lock earlier than
   // the destructor would; clearing the flag prevents double-unlock.
-  void releaseSharedLockEarly() {
-    if (holdingSharedLock_) {
-      node_.mutex_.unlock_shared();
-      holdingSharedLock_ = false;
-    }
-  }
+  void releaseSharedLockEarly() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   BSkipNode<Traits>& node_;
@@ -560,75 +436,30 @@ struct LeafStorage<Traits, /*kInline=*/false> {
   KeyArray keys_{};
   [[no_unique_address]] PayloadArray payloads_{};
 
-  FOLLY_ALWAYS_INLINE T loadKey(uint8_t slot) const {
-    return static_cast<T>(keys_[slot]);
-  }
-  FOLLY_ALWAYS_INLINE void storeKey(uint8_t slot, const T& key) {
-    keys_[slot] = key;
-  }
+  FOLLY_ALWAYS_INLINE T loadKey(uint8_t slot) const { __builtin_trap() /* STUB: not implemented */; }
+  FOLLY_ALWAYS_INLINE void storeKey(uint8_t slot, const T& key) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename PayloadT>
-  FOLLY_ALWAYS_INLINE PayloadT loadPayload(uint8_t slot) const {
-    return static_cast<PayloadT>(payloads_[slot]);
-  }
+  FOLLY_ALWAYS_INLINE PayloadT loadPayload(uint8_t slot) const { __builtin_trap() /* STUB: not implemented */; }
   template <typename PayloadT>
-  FOLLY_ALWAYS_INLINE void storePayload(uint8_t slot, const PayloadT& payload) {
-    payloads_[slot] = payload;
-  }
+  FOLLY_ALWAYS_INLINE void storePayload(uint8_t slot, const PayloadT& payload) { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE const KeyStorage& keyStorageAt(uint8_t slot) const {
-    return keys_[slot];
-  }
-  FOLLY_ALWAYS_INLINE KeyStorage& keyStorageAt(uint8_t slot) {
-    return keys_[slot];
-  }
+  FOLLY_ALWAYS_INLINE const KeyStorage& keyStorageAt(uint8_t slot) const { __builtin_trap() /* STUB: not implemented */; }
+  FOLLY_ALWAYS_INLINE KeyStorage& keyStorageAt(uint8_t slot) { __builtin_trap() /* STUB: not implemented */; }
   template <bool HasPayload = Traits::kHasSeparatePayload>
   FOLLY_ALWAYS_INLINE const PayloadStorage& payloadStorageAt(uint8_t slot) const
     requires(HasPayload)
-  {
-    return payloads_[slot];
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
   template <bool HasPayload = Traits::kHasSeparatePayload>
   FOLLY_ALWAYS_INLINE PayloadStorage& payloadStorageAt(uint8_t slot)
     requires(HasPayload)
-  {
-    return payloads_[slot];
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
 
-  void shiftElementsRight(uint8_t slot, uint8_t numElements) {
-    for (uint8_t i = numElements; i > slot; --i) {
-      keys_[i] = keys_[i - 1];
-    }
-    if constexpr (Traits::kHasSeparatePayload) {
-      for (uint8_t i = numElements; i > slot; --i) {
-        payloads_[i] = payloads_[i - 1];
-      }
-    }
-  }
+  void shiftElementsRight(uint8_t slot, uint8_t numElements) { __builtin_trap() /* STUB: not implemented */; }
 
-  void clearElement(uint8_t slot) {
-    keys_[slot] = KeyStorage{};
-    if constexpr (Traits::kHasSeparatePayload) {
-      payloads_[slot] = PayloadStorage{};
-    }
-  }
+  void clearElement(uint8_t slot) { __builtin_trap() /* STUB: not implemented */; }
 
-  void annotateRaces(const char* file, int line) const {
-    annotate_benign_race_sized(
-        &keys_,
-        sizeof(keys_),
-        "BSkipList seqlock: readers validate via version check",
-        file,
-        line);
-    if constexpr (Traits::kHasSeparatePayload) {
-      annotate_benign_race_sized(
-          &payloads_,
-          sizeof(payloads_),
-          "BSkipList seqlock: payload reads validate via version check",
-          file,
-          line);
-    }
-  }
+  void annotateRaces(const char* file, int line) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename Traits>
@@ -642,50 +473,27 @@ struct LeafStorage<Traits, /*kInline=*/true> {
       Traits::kMaxKeys>
       records_{};
 
-  FOLLY_ALWAYS_INLINE T loadKey(uint8_t slot) const {
-    return static_cast<T>(records_[slot].key);
-  }
-  FOLLY_ALWAYS_INLINE void storeKey(uint8_t slot, const T& key) {
-    records_[slot].key = key;
-  }
+  FOLLY_ALWAYS_INLINE T loadKey(uint8_t slot) const { __builtin_trap() /* STUB: not implemented */; }
+  FOLLY_ALWAYS_INLINE void storeKey(uint8_t slot, const T& key) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename PayloadT>
-  FOLLY_ALWAYS_INLINE PayloadT loadPayload(uint8_t slot) const {
-    return static_cast<PayloadT>(records_[slot].payload);
-  }
+  FOLLY_ALWAYS_INLINE PayloadT loadPayload(uint8_t slot) const { __builtin_trap() /* STUB: not implemented */; }
   template <typename PayloadT>
-  FOLLY_ALWAYS_INLINE void storePayload(uint8_t slot, const PayloadT& payload) {
-    records_[slot].payload = payload;
-  }
+  FOLLY_ALWAYS_INLINE void storePayload(uint8_t slot, const PayloadT& payload) { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_ALWAYS_INLINE const typename Traits::KeyStorage& keyStorageAt(
-      uint8_t slot) const {
-    return records_[slot].key;
-  }
+      uint8_t slot) const { __builtin_trap() /* STUB: not implemented */; }
   template <typename PayloadT = typename Traits::payload_type>
   FOLLY_ALWAYS_INLINE const typename Traits::PayloadStorage& payloadStorageAt(
       uint8_t slot) const
     requires(!std::is_void_v<PayloadT>)
-  {
-    return records_[slot].payload;
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
 
-  void shiftElementsRight(uint8_t slot, uint8_t numElements) {
-    for (uint8_t i = numElements; i > slot; --i) {
-      records_[i] = records_[i - 1];
-    }
-  }
+  void shiftElementsRight(uint8_t slot, uint8_t numElements) { __builtin_trap() /* STUB: not implemented */; }
 
-  void clearElement(uint8_t slot) { records_[slot] = {}; }
+  void clearElement(uint8_t slot) { __builtin_trap() /* STUB: not implemented */; }
 
-  void annotateRaces(const char* file, int line) const {
-    annotate_benign_race_sized(
-        &records_,
-        sizeof(records_),
-        "BSkipList seqlock: readers validate inline key/payload storage",
-        file,
-        line);
-  }
+  void annotateRaces(const char* file, int line) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename Traits>
@@ -700,204 +508,67 @@ class BSkipNodeLeaf : public BSkipNode<Traits> {
     bool exactMatch = false;
   };
 
-  BSkipNodeLeaf() {
-    annotate_benign_race_sized(
-        &this->tombstones_,
-        sizeof(this->tombstones_),
-        "BSkipList seqlock: readers validate via version check",
-        __FILE__,
-        __LINE__);
-    storage_.annotateRaces(__FILE__, __LINE__);
-  }
+  BSkipNodeLeaf() { __builtin_trap() /* STUB: not implemented */; }
 
-  [[nodiscard]] T minKey() const { return loadKey(0); }
+  [[nodiscard]] T minKey() const { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE T loadKey(uint8_t slot) const {
-    return storage_.loadKey(slot);
-  }
+  FOLLY_ALWAYS_INLINE T loadKey(uint8_t slot) const { __builtin_trap() /* STUB: not implemented */; }
   FOLLY_ALWAYS_INLINE const typename Traits::KeyStorage& keyStorageAt(
-      uint8_t slot) const {
-    return storage_.keyStorageAt(slot);
-  }
+      uint8_t slot) const { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE void storeKey(uint8_t slot, const T& key) {
-    storage_.storeKey(slot, key);
-  }
+  FOLLY_ALWAYS_INLINE void storeKey(uint8_t slot, const T& key) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename RequestedPayload = typename Traits::payload_type>
   FOLLY_ALWAYS_INLINE RequestedPayload loadPayload(uint8_t slot) const
     requires(Traits::kHasPayload && !std::is_void_v<RequestedPayload>)
-  {
-    return storage_.template loadPayload<RequestedPayload>(slot);
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
   template <typename RequestedPayload = typename Traits::payload_type>
   FOLLY_ALWAYS_INLINE const typename Traits::PayloadStorage& payloadStorageAt(
       uint8_t slot) const
     requires(Traits::kHasPayload && !std::is_void_v<RequestedPayload>)
-  {
-    return storage_.payloadStorageAt(slot);
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename RequestedPayload = typename Traits::payload_type>
   FOLLY_ALWAYS_INLINE void storePayload(
       uint8_t slot, const RequestedPayload& payload)
     requires(Traits::kHasPayload && !std::is_void_v<RequestedPayload>)
-  {
-    storage_.template storePayload<RequestedPayload>(slot, payload);
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename LookupKey>
-  LeafSearchResult findLeafSlot(const LookupKey& k) const {
-    const uint8_t n = this->numElements_.load();
-    DCHECK_GT(n, 0u) << "sentinel guarantees numElements_ >= 1";
-    // HOH invariant: the crab-lock traversal guarantees k >= keys[0] before
-    // entering this node. If this DCHECK fires, the descent chose the wrong
-    // node — a bug in the traversal, not in this function.
-    DCHECK(!Traits::less(k, loadKey(0)))
-        << "findLeafSlot called with k < minKey — HOH "
-           "invariant violated";
-    // Differs from findChild's findFirstGreaterLinear call: we
-    // need the loaded key value (not just its slot) for the equality check,
-    // so inlining avoids a second loadKey per match.
-    for (uint8_t i = 0; i < n; ++i) {
-      T key = loadKey(i);
-      if (!Traits::less(key, k)) {
-        if (Traits::equal(key, k)) {
-          return {.slot = i, .exactMatch = true};
-        }
-        return {.slot = (i > 0) ? static_cast<uint8_t>(i - 1) : uint8_t{0}};
-      }
-    }
-    return {.slot = static_cast<uint8_t>(n - 1)};
-  }
+  LeafSearchResult findLeafSlot(const LookupKey& k) const { __builtin_trap() /* STUB: not implemented */; }
 
   uint8_t splitKeys(
-      BSkipNodeLeaf<Traits>* dest, uint8_t splitIndex, uint8_t destSlot) {
-    DCHECK(this->seq_.isInWriteEpoch());
-    DCHECK(dest->seq_.isInWriteEpoch());
-    // destSlot=0: overflow split, dest is empty.
-    // destSlot=1: promoted split, dest already has slot 0 populated.
-    DCHECK_EQ(dest->numElements_.load(), destSlot);
-    DCHECK_EQ(dest->tombstones_.load(), 0u);
-    uint8_t oldNumElements = this->numElements_.load();
-    uint8_t numElementsToMove = oldNumElements - splitIndex;
-    DCHECK_LE(destSlot + numElementsToMove, Traits::kMaxKeys);
-
-    for (uint8_t i = 0; i < numElementsToMove; i++) {
-      copyElementTo(dest, splitIndex + i, destSlot + i);
-    }
-
-    // Shift guards below (e.g. splitIndex < kTWBits) prevent UB on
-    // over-wide shifts; they are always true since kMaxKeys <= kTWBits
-    // by static_assert above.
-    using TW = typename Traits::TombstoneWord;
-    constexpr int kTWBits = sizeof(TW) * 8;
-    TW srcTombstones = tombstones_.load();
-    TW movedTombstoneBits =
-        splitIndex < kTWBits ? srcTombstones >> splitIndex : 0;
-    if (numElementsToMove < kTWBits) {
-      movedTombstoneBits &= (TW{1} << numElementsToMove) - 1;
-    }
-    TW destTombstoneBits =
-        destSlot < kTWBits ? movedTombstoneBits << destSlot : 0;
-    dest->tombstones_.store(destTombstoneBits);
-    TW srcKeepMask = splitIndex < kTWBits ? (TW{1} << splitIndex) - 1 : ~TW{0};
-    tombstones_.store(srcTombstones & srcKeepMask);
-
-    this->numElements_.store(splitIndex);
-    // Both nodes exclusively owned; plain store is sufficient.
-    dest->numElements_.store(dest->numElements_.load() + numElementsToMove);
-
-    for (uint8_t i = splitIndex; i < oldNumElements; ++i) {
-      storage_.clearElement(i);
-    }
-
-    return numElementsToMove;
-  }
+      BSkipNodeLeaf<Traits>* dest, uint8_t splitIndex, uint8_t destSlot) { __builtin_trap() /* STUB: not implemented */; }
 
   // Run under leaf mutex + seqlock write epoch; relaxed load.
-  bool tombstoned(uint8_t slot) const {
-    return (tombstones_.load() >> slot) & 1;
-  }
+  bool tombstoned(uint8_t slot) const { __builtin_trap() /* STUB: not implemented */; }
   // Run under leaf mutex + seqlock write epoch; relaxed store.
-  void setTombstone(uint8_t slot) {
-    DCHECK(this->seq_.isInWriteEpoch());
-    using TW = typename Traits::TombstoneWord;
-    TW current = tombstones_.load();
-    DCHECK_EQ((current >> slot) & 1, 0u)
-        << "setTombstone on already-tombstoned";
-    tombstones_.store(current | (TW{1} << slot));
-  }
-  void clearTombstone(uint8_t slot) {
-    DCHECK(this->seq_.isInWriteEpoch());
-    using TW = typename Traits::TombstoneWord;
-    TW current = tombstones_.load();
-    DCHECK_EQ((current >> slot) & 1, 1u)
-        << "clearTombstone on already-cleared slot";
-    tombstones_.store(current & ~(TW{1} << slot));
-  }
+  void setTombstone(uint8_t slot) { __builtin_trap() /* STUB: not implemented */; }
+  void clearTombstone(uint8_t slot) { __builtin_trap() /* STUB: not implemented */; }
 
-  AdaptiveReadGuard<Traits> adaptiveRead() {
-    return AdaptiveReadGuard<Traits>{*this};
-  }
+  AdaptiveReadGuard<Traits> adaptiveRead() { __builtin_trap() /* STUB: not implemented */; }
 
   using PayloadPtr = typename Traits::PayloadPtr;
 
   // Insert key + payload + bump numElements. Caller must already be in a
   // seqlock write epoch (either via writeGuard or beginSplitSiblingWrite).
   void insertKeyAtSlotRaw(
-      uint8_t slot, const T& key, PayloadPtr payload = nullptr) {
-    DCHECK(this->seq_.isInWriteEpoch());
-    insertKeyAtSlot(slot, key);
-    setPayload(slot, payload);
-    this->numElements_.fetch_add(1);
-  }
+      uint8_t slot, const T& key, PayloadPtr payload = nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
   void insertKeyAtSlotGuarded(
-      uint8_t slot, const T& key, PayloadPtr payload = nullptr) {
-    auto guard = this->seq_.writeGuard();
-    insertKeyAtSlotRaw(slot, key, payload);
-  }
+      uint8_t slot, const T& key, PayloadPtr payload = nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   FOLLY_BSKIP_FRIEND_LIST;
 
-  void insertKeyAtSlot(uint8_t slot, const T& key) {
-    using TW = typename Traits::TombstoneWord;
-    // Caller must hold the seqlock write epoch (the keys_/payloads_ TSAN
-    // benign-race annotation would otherwise hide a write-without-epoch bug).
-    DCHECK(this->seq_.isInWriteEpoch());
-    DCHECK_LT(slot, sizeof(TW) * 8) << "slot would shift past TW";
-    const uint8_t numElements = this->numElements_.load();
-    DCHECK_LE(numElements + 1, Traits::kMaxKeys);
-    // Bit-shift below assumes tombstones at slots >= numElements are zero.
-    DCHECK(
-        numElements >= sizeof(TW) * 8 ||
-        (tombstones_.load() >> numElements) == TW{0});
-    storage_.shiftElementsRight(slot, numElements);
-    TW upperMask = ~((TW{1} << slot) - 1u);
-    TW tb = tombstones_.load();
-    TW lower = tb & ~upperMask;
-    TW upper = tb & upperMask;
-    tombstones_.store(lower | (upper << 1));
-    storeKey(slot, key);
-  }
+  void insertKeyAtSlot(uint8_t slot, const T& key) { __builtin_trap() /* STUB: not implemented */; }
 
   void copyElementTo(
-      BSkipNodeLeaf<Traits>* dest, uint8_t srcSlot, uint8_t destSlot) const {
-    dest->storeKey(destSlot, loadKey(srcSlot));
-    if constexpr (Traits::kHasPayload) {
-      dest->storePayload(destSlot, loadPayload(srcSlot));
-    }
-  }
+      BSkipNodeLeaf<Traits>* dest, uint8_t srcSlot, uint8_t destSlot) const { __builtin_trap() /* STUB: not implemented */; }
 
   // Always writes (default-constructed if null) so insertKeyAtSlot doesn't
   // need to pre-clear — one store per epoch instead of two.
-  void setPayload(uint8_t slot, PayloadPtr payload) {
-    if constexpr (Traits::kHasPayload) {
-      storePayload(slot, payload ? *payload : typename Traits::payload_type{});
-    }
-  }
+  void setPayload(uint8_t slot, PayloadPtr payload) { __builtin_trap() /* STUB: not implemented */; }
 
   folly::relaxed_atomic<typename Traits::TombstoneWord> tombstones_;
   LeafStorage<Traits> storage_{};
@@ -918,78 +589,23 @@ class BSkipNodeInternal : public BSkipNode<Traits> {
     bool found = false;
   };
 
-  BSkipNodeInternal() {
-    annotate_benign_race_sized(
-        &keys_,
-        sizeof(keys_),
-        "BSkipList seqlock: readers validate via version check",
-        __FILE__,
-        __LINE__);
-    annotate_benign_race_sized(
-        &this->children_,
-        sizeof(this->children_),
-        "BSkipList OLC: readers validate via version check",
-        __FILE__,
-        __LINE__);
-  }
+  BSkipNodeInternal() { __builtin_trap() /* STUB: not implemented */; }
 
-  [[nodiscard]] T minKey() const { return static_cast<T>(keys_[0]); }
+  [[nodiscard]] T minKey() const { __builtin_trap() /* STUB: not implemented */; }
 
   // Returns {child index to descend into, whether k was found as a routing
   // key}.
   template <typename LookupKey>
-  InternalSearchResult findChild(const LookupKey& k) const {
-    const uint8_t n = this->numElements_.load();
-    // OLC readers may observe a preallocated node before it's populated.
-    if (n == 0) {
-      return {};
-    }
-    uint8_t i = bskip_detail::findFirstGreaterLinear<Traits>(
-        1, n, k, [&](uint8_t slot) { return static_cast<T>(keys_[slot]); });
-    InternalSearchResult result;
-    result.slot = static_cast<uint8_t>(i - 1);
-    result.found = Traits::equal(static_cast<T>(keys_[result.slot]), k);
-    return result;
-  }
+  InternalSearchResult findChild(const LookupKey& k) const { __builtin_trap() /* STUB: not implemented */; }
 
   void splitKeysAndChildren(
-      BSkipNodeInternal<Traits>* dest, uint8_t splitIndex, uint8_t destSlot) {
-    DCHECK(this->seq_.isInWriteEpoch());
-    DCHECK(dest->seq_.isInWriteEpoch());
-    DCHECK_EQ(dest->numElements_.load(), destSlot);
-    uint8_t numElementsToMove = this->numElements_.load() - splitIndex;
-    DCHECK_LE(destSlot + numElementsToMove, Traits::kMaxKeys);
+      BSkipNodeInternal<Traits>* dest, uint8_t splitIndex, uint8_t destSlot) { __builtin_trap() /* STUB: not implemented */; }
 
-    for (uint8_t i = 0; i < numElementsToMove; ++i) {
-      dest->keys_[destSlot + i] = keys_[splitIndex + i];
-      dest->children_[destSlot + i] = children_[splitIndex + i];
-    }
-
-    this->numElements_.store(splitIndex);
-    dest->numElements_.store(dest->numElements_.load() + numElementsToMove);
-  }
-
-  void insertKeyAtSlot(uint8_t slot, const T& key) {
-    DCHECK(this->seq_.isInWriteEpoch());
-    DCHECK_LE(this->numElements_.load() + 1, Traits::kMaxKeys);
-
-    for (uint8_t i = this->numElements_.load(); i > slot; --i) {
-      keys_[i] = keys_[i - 1];
-    }
-    keys_[slot] = key;
-  }
+  void insertKeyAtSlot(uint8_t slot, const T& key) { __builtin_trap() /* STUB: not implemented */; }
 
   // Caller increments numElements_ after this returns; postInsertCount is the
   // shift range (current count + 1).
-  void insertChildAtSlot(uint8_t insertionSlot, BSkipNode<Traits>* child) {
-    DCHECK(this->seq_.isInWriteEpoch());
-    const uint8_t postInsertCount = this->numElements_.load() + 1;
-    DCHECK_LE(postInsertCount, Traits::kMaxKeys);
-    for (uint8_t i = postInsertCount - 1; i > insertionSlot; --i) {
-      children_[i] = children_[i - 1];
-    }
-    children_[insertionSlot] = child;
-  }
+  void insertChildAtSlot(uint8_t insertionSlot, BSkipNode<Traits>* child) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   FOLLY_BSKIP_FRIEND_LIST;

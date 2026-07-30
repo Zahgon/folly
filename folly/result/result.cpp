@@ -26,31 +26,13 @@
 namespace folly {
 namespace detail {
 
-const error_or_stopped& dfatal_get_bad_result_access_error() {
-  static const folly::Indestructible<error_or_stopped> r{
-      bad_result_access_error{}};
-  LOG(DFATAL)
-      << "Used `error_or_stopped()` accessor for `folly::result` in value state";
-  return *r;
-}
+const error_or_stopped& dfatal_get_bad_result_access_error() { __builtin_trap() /* STUB: not implemented */; }
 
-void fatal_if_eptr_empty_or_stopped(const std::exception_ptr& eptr) {
-  if (!eptr) {
-    LOG(FATAL) << "`result` may not contain an empty `std::exception_ptr`";
-  }
-  if (folly::get_exception<folly::OperationCancelled>(eptr)) {
-    LOG(FATAL)
-        << "Do not store `OperationCancelled` in `result`. If you got this "
-        << "error while extracting an `exception_wrapper`, `exception_ptr`, "
-        << "or similar, you must check `has_stopped()` before doing that!";
-  }
-}
+void fatal_if_eptr_empty_or_stopped(const std::exception_ptr& eptr) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 
-std::ostream& operator<<(std::ostream& os, const error_or_stopped& eos) {
-  return detail::ostream_write_via_fmt(os, eos);
-}
+std::ostream& operator<<(std::ostream& os, const error_or_stopped& eos) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly
 

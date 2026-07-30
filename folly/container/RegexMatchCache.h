@@ -54,18 +54,14 @@ class RegexMatchCacheDynamicBitset {
     size_t size;
 
     bit_span(Word* const data_, size_t const size_) noexcept
-        : data{data_}, size{size_} {}
+        : data{data_}, size{size_} { __builtin_trap() /* STUB: not implemented */; }
     bit_span(bit_span const&) = default;
     bit_span& operator=(bit_span const&) = default;
 
-    auto as_tuple() const noexcept { return std::tuple{data, size}; }
+    auto as_tuple() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    friend bool operator==(bit_span const& a, bit_span const& b) noexcept {
-      return a.as_tuple() == b.as_tuple();
-    }
-    friend bool operator!=(bit_span const& a, bit_span const& b) noexcept {
-      return a.as_tuple() != b.as_tuple();
-    }
+    friend bool operator==(bit_span const& a, bit_span const& b) noexcept { __builtin_trap() /* STUB: not implemented */; }
+    friend bool operator!=(bit_span const& a, bit_span const& b) noexcept { __builtin_trap() /* STUB: not implemented */; }
   };
 
  public:
@@ -73,42 +69,19 @@ class RegexMatchCacheDynamicBitset {
 
   RegexMatchCacheDynamicBitset(RegexMatchCacheDynamicBitset const&) = delete;
   RegexMatchCacheDynamicBitset(RegexMatchCacheDynamicBitset&& that) noexcept
-      : data_{std::exchange(that.data_, {})} {}
+      : data_{std::exchange(that.data_, {})} { __builtin_trap() /* STUB: not implemented */; }
 
-  ~RegexMatchCacheDynamicBitset() { reset_(); }
+  ~RegexMatchCacheDynamicBitset() { __builtin_trap() /* STUB: not implemented */; }
 
   void operator=(RegexMatchCacheDynamicBitset const&) = delete;
   RegexMatchCacheDynamicBitset& operator=(
-      RegexMatchCacheDynamicBitset&& that) noexcept {
-    reset_();
-    data_ = std::exchange(that.data_, {});
-    return *this;
-  }
+      RegexMatchCacheDynamicBitset&& that) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bool get_value(size_t const index) const noexcept {
-    auto data = get_bit_span_();
-    if (!(index < data.size)) {
-      return false;
-    }
-    return get_value_(data, index);
-  }
+  bool get_value(size_t const index) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void set_value(size_t const index, bool const value) {
-    constexpr auto wordbits = sizeof(uintptr_t) * 8;
-    auto data = get_bit_span_();
+  void set_value(size_t const index, bool const value) { __builtin_trap() /* STUB: not implemented */; }
 
-    if (!(index < data.size) ||
-        (data.size == wordbits && index == wordbits - 1)) {
-      if (!value) {
-        return;
-      }
-      data = reserve_(index);
-    }
-    assert(index < data.size);
-    set_value_(data, index, value);
-  }
-
-  void reset() noexcept { reset_(); }
+  void reset() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   class index_set_view {
    private:
@@ -116,7 +89,7 @@ class RegexMatchCacheDynamicBitset {
     bit_span<uintptr_t const> bitset_;
 
     explicit index_set_view(RegexMatchCacheDynamicBitset const& bitset) noexcept
-        : bitset_{bitset.get_bit_span_()} {}
+        : bitset_{bitset.get_bit_span_()} { __builtin_trap() /* STUB: not implemented */; }
 
    public:
     using value_type = size_t;
@@ -134,10 +107,10 @@ class RegexMatchCacheDynamicBitset {
 
         size_t const index_;
 
-        explicit reference(size_t const index) noexcept : index_{index} {}
+        explicit reference(size_t const index) noexcept : index_{index} { __builtin_trap() /* STUB: not implemented */; }
 
        public:
-        operator size_t() const noexcept { return index_; }
+        operator size_t() const noexcept { __builtin_trap() /* STUB: not implemented */; }
       };
 
      private:
@@ -146,133 +119,46 @@ class RegexMatchCacheDynamicBitset {
       bit_span<uintptr_t const> const data_;
       size_t index_;
 
-      size_t ceil_valid_index(size_t index) const noexcept {
-        constexpr auto wordbits = sizeof(uintptr_t) * 8;
-        while (index < data_.size) {
-          auto const wordidx = index / wordbits;
-          auto const wordoff = index % wordbits;
-          if (auto const word = data_.data[wordidx] >> wordoff) {
-            return index + findFirstSet(word) - 1;
-          }
-          index = (wordidx + 1) * wordbits;
-        }
-        return index;
-      }
+      size_t ceil_valid_index(size_t index) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
      public:
       const_iterator(
           bit_span<uintptr_t const> const data, size_t const index) noexcept
-          : data_{data}, index_{ceil_valid_index(index)} {}
+          : data_{data}, index_{ceil_valid_index(index)} { __builtin_trap() /* STUB: not implemented */; }
 
-      reference operator*() const noexcept { return reference{index_}; }
-      const_iterator& operator++() noexcept {
-        index_ = ceil_valid_index(index_ + 1);
-        return *this;
-      }
+      reference operator*() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+      const_iterator& operator++() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-      friend bool operator==(self const& a, self const& b) noexcept {
-        return a.index_ == b.index_;
-      }
-      friend bool operator!=(self const& a, self const& b) noexcept {
-        return a.index_ != b.index_;
-      }
+      friend bool operator==(self const& a, self const& b) noexcept { __builtin_trap() /* STUB: not implemented */; }
+      friend bool operator!=(self const& a, self const& b) noexcept { __builtin_trap() /* STUB: not implemented */; }
     };
 
-    const_iterator begin() const noexcept { return const_iterator{bitset_, 0}; }
-    const_iterator end() const noexcept {
-      return const_iterator{bitset_, bitset_.size};
-    }
+    const_iterator begin() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+    const_iterator end() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    bool empty() const noexcept { return begin() == end(); }
+    bool empty() const noexcept { __builtin_trap() /* STUB: not implemented */; }
   };
 
-  index_set_view as_index_set_view() const noexcept {
-    return index_set_view{*this};
-  }
+  index_set_view as_index_set_view() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  bool has_capacity_(size_t const index) const noexcept {
-    constexpr auto wordbits = sizeof(uintptr_t) * 8;
-    auto const buf = get_bit_span_();
-    return index < buf.size && !(buf.size == wordbits && index == wordbits - 1);
-  }
+  bool has_capacity_(size_t const index) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bit_span<uintptr_t> reserve_(size_t const index) {
-    assert(!has_capacity_(index));
-    constexpr auto wordbits = sizeof(uintptr_t) * 8;
-    constexpr auto minsize = wordbits * 2; // min growth from in-situ to on-heap
-    auto const newsize = std::max(strictNextPowTwo(index), minsize);
-    assert(newsize >= minsize);
-    assert(newsize % wordbits == 0);
-    auto const newdata = new uintptr_t[newsize / wordbits];
-    auto const buf = get_bit_span_();
-    auto const buf2size = nextPowTwo(buf.size);
-    std::memcpy(newdata, buf.data, buf2size / 8);
-    std::memset(newdata + buf2size / wordbits, 0, (newsize - buf2size) / 8);
-    if (!(to_signed(data_) < 0)) {
-      auto const data = new bit_span<uintptr_t>{newdata, newsize};
-      assert(!(reinterpret_cast<uintptr_t>(data) & 1));
-      data_ = (reinterpret_cast<uintptr_t>(data) >> 1) | ~(~uintptr_t(0) >> 1);
-      return *data;
-    } else {
-      auto const data = reinterpret_cast<bit_span<uintptr_t>*>(data_ << 1);
-      delete[] data->data;
-      *data = {newdata, newsize};
-      return *data;
-    }
-  }
+  bit_span<uintptr_t> reserve_(size_t const index) { __builtin_trap() /* STUB: not implemented */; }
 
-  void reset_() {
-    if (!(to_signed(data_) < 0)) {
-      data_ = 0;
-    } else {
-      auto const data = reinterpret_cast<bit_span<uintptr_t>*>(data_ << 1);
-      delete[] data->data;
-      delete data;
-      data_ = 0;
-    }
-  }
+  void reset_() { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Word>
   static bool get_value_(
-      bit_span<Word> const buf, size_t const index) noexcept {
-    assert(index < buf.size);
-    constexpr auto wordbits = sizeof(Word) * 8;
-    auto const wordidx = index / wordbits;
-    auto const wordoff = index % wordbits;
-    auto const mask = Word(1) << wordoff;
-    auto& word = buf.data[wordidx];
-    return word & mask;
-  }
+      bit_span<Word> const buf, size_t const index) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Word>
   static void set_value_(
-      bit_span<Word> const buf, size_t const index, bool const value) noexcept {
-    assert(index < buf.size);
-    constexpr auto wordbits = sizeof(Word) * 8;
-    assert(buf.size != wordbits || index != wordbits - 1);
-    auto const wordidx = index / wordbits;
-    auto const wordoff = index % wordbits;
-    auto const mask = Word(1) << wordoff;
-    auto& word = buf.data[wordidx];
-    word = value ? word | mask : word & ~mask;
-  }
+      bit_span<Word> const buf, size_t const index, bool const value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bit_span<uintptr_t const> get_bit_span_() const noexcept {
-    if (!(to_signed(data_) < 0)) {
-      return {&data_, sizeof(data_) * 8};
-    } else {
-      return *reinterpret_cast<bit_span<uintptr_t const> const*>(data_ << 1);
-    }
-  }
+  bit_span<uintptr_t const> get_bit_span_() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bit_span<uintptr_t> get_bit_span_() noexcept {
-    if (!(to_signed(data_) < 0)) {
-      return {&data_, sizeof(data_) * 8};
-    } else {
-      return *reinterpret_cast<bit_span<uintptr_t> const*>(data_ << 1);
-    }
-  }
+  bit_span<uintptr_t> get_bit_span_() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   uintptr_t data_{};
 };
@@ -288,84 +174,40 @@ class RegexMatchCacheDynamicBitset {
 template <typename Value>
 class RegexMatchCacheIndexedVector {
  public:
-  size_t size() const noexcept { return forward_.size(); }
+  size_t size() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bool contains_index(size_t index) const noexcept {
-    return reverse_.contains(index);
-  }
+  bool contains_index(size_t index) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bool contains_value(Value const& value) const noexcept {
-    return forward_.contains(value);
-  }
+  bool contains_value(Value const& value) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  std::pair<size_t, bool> insert_value(Value const& value) {
-    auto [iter, inserted] = forward_.try_emplace(value);
-    if (inserted) {
-      auto rollback_forward = makeGuard([&, iter_ = iter] {
-        forward_.erase(iter_);
-      });
-      if (free_.capacity() < forward_.size()) {
-        grow_capacity_by(free_, forward_.size() - free_.size());
-      }
-      assert(!(free_.capacity() < forward_.size()));
-      auto const from_free = !free_.empty();
-      auto const index = from_free ? free_.back() : forward_.size() - 1;
-      from_free ? free_.pop_back() : void();
-      iter->second = index;
-      auto rollback_free = makeGuard([&] {
-        from_free ? free_.push_back(index) : void();
-      });
-      assert(!reverse_.contains(index));
-      reverse_[index] = value;
-      rollback_free.dismiss();
-      rollback_forward.dismiss();
-    }
-    return {iter->second, inserted};
-  }
+  std::pair<size_t, bool> insert_value(Value const& value) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool erase_value(Value const& value) noexcept {
-    auto iter = forward_.find(value);
-    if (iter == forward_.end()) {
-      return false;
-    }
-    assert(free_.size() < free_.capacity());
-    auto index = iter->second;
-    free_.push_back(index);
-    forward_.erase(iter);
-    reverse_.erase(index);
-    return true;
-  }
+  bool erase_value(Value const& value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void clear() noexcept {
-    reverse_.clear();
-    forward_.clear();
-    free_.clear();
-  }
+  void clear() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  Value const& value_at_index(size_t index) const { return reverse_.at(index); }
+  Value const& value_at_index(size_t index) const { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t index_of_value(Value const& value) const { return forward_.at(value); }
+  size_t index_of_value(Value const& value) const { __builtin_trap() /* STUB: not implemented */; }
 
   class forward_view {
    private:
     friend RegexMatchCacheIndexedVector;
     using map_t = folly::F14FastMap<Value, size_t>;
     map_t const& map;
-    explicit forward_view(map_t const& map_) noexcept : map{map_} {}
+    explicit forward_view(map_t const& map_) noexcept : map{map_} { __builtin_trap() /* STUB: not implemented */; }
 
    public:
     using value_type = typename map_t::value_type;
     using size_type = typename map_t::size_type;
     using iterator = typename map_t::const_iterator;
 
-    size_t size() const noexcept { return map.size(); }
-    iterator begin() const noexcept { return map.begin(); }
-    iterator end() const noexcept { return map.end(); }
+    size_t size() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+    iterator begin() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+    iterator end() const noexcept { __builtin_trap() /* STUB: not implemented */; }
   };
 
-  forward_view as_forward_view() const noexcept {
-    return forward_view{forward_};
-  }
+  forward_view as_forward_view() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   std::vector<size_t> free_;
@@ -385,7 +227,7 @@ using RegexMatchCacheKeyBase = unique_hash_key_strong_sha256<32>;
 class RegexMatchCacheKey : public RegexMatchCacheKeyBase {
  public:
   explicit RegexMatchCacheKey(std::string_view regex) noexcept
-      : RegexMatchCacheKeyBase{std::tuple(regex)} {}
+      : RegexMatchCacheKeyBase{std::tuple(regex)} { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace folly
@@ -415,19 +257,15 @@ class RegexMatchCacheKeyAndView {
   std::string_view const view;
 
   explicit RegexMatchCacheKeyAndView(std::string_view regex) noexcept
-      : key{regex}, view{regex} {}
+      : key{regex}, view{regex} { __builtin_trap() /* STUB: not implemented */; }
 
-  /* implicit */ operator RegexMatchCacheKey const&() const noexcept {
-    return key;
-  }
-  /* implicit */ operator std::string_view const&() const noexcept {
-    return view;
-  }
+  /* implicit */ operator RegexMatchCacheKey const&() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  /* implicit */ operator std::string_view const&() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   RegexMatchCacheKeyAndView(
       regex_key const& k, std::string_view const v) noexcept
-      : key{k}, view{v} {}
+      : key{k}, view{v} { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /// RegexMatchCache
@@ -577,14 +415,12 @@ class RegexMatchCache {
 
     explicit InspectView(
         RegexMatchCache const& ref, KeyMap const& keys) noexcept
-        : ref_{ref}, keys_{keys} {}
+        : ref_{ref}, keys_{keys} { __builtin_trap() /* STUB: not implemented */; }
 
     void print(std::ostream& o) const;
 
    public:
-    friend std::ostream& operator<<(std::ostream& o, InspectView const view) {
-      return (view.print(o), o);
-    }
+    friend std::ostream& operator<<(std::ostream& o, InspectView const view) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   class ConsistencyReportMatcher {
@@ -613,14 +449,14 @@ class RegexMatchCache {
     map_t const& matches_;
 
     /* implicit */ FindMatchesUnsafeResult(map_t const& matches) noexcept
-        : matches_{matches} {}
+        : matches_{matches} { __builtin_trap() /* STUB: not implemented */; }
 
    public:
     using value_type = map_t::value_type;
 
-    auto size() const noexcept { return matches_.size(); }
-    auto begin() const noexcept { return matches_.begin(); }
-    auto end() const noexcept { return matches_.end(); }
+    auto size() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+    auto begin() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+    auto end() const noexcept { __builtin_trap() /* STUB: not implemented */; }
   };
 
   RegexMatchCache() noexcept;
@@ -628,9 +464,7 @@ class RegexMatchCache {
 
   std::vector<std::string_view> getRegexList(KeyMap const& keys) const;
   std::vector<string_pointer> getStringList() const;
-  InspectView inspect(KeyMap const& keys) const noexcept {
-    return InspectView{*this, keys};
-  }
+  InspectView inspect(KeyMap const& keys) const noexcept { __builtin_trap() /* STUB: not implemented */; }
   void consistency(
       ConsistencyReportMatcher& crcache,
       KeyMap const& keys,

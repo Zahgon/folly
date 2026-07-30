@@ -50,8 +50,8 @@ class IOThreadPoolExecutorBase
 
   class IOObserver : public Observer {
    public:
-    virtual void registerEventBase(EventBase&) noexcept {}
-    virtual void unregisterEventBase(EventBase&) noexcept {}
+    virtual void registerEventBase(EventBase&) noexcept { __builtin_trap() /* STUB: not implemented */; }
+    virtual void unregisterEventBase(EventBase&) noexcept { __builtin_trap() /* STUB: not implemented */; }
   };
 };
 
@@ -90,20 +90,11 @@ class IOThreadPoolExecutor : public IOThreadPoolExecutorBase {
               FLAGS_folly_iothreadpoolexecutor_max_read_at_once < 0
                   ? decltype(maxReadAtOnce){}
                   : decltype(maxReadAtOnce){
-                        FLAGS_folly_iothreadpoolexecutor_max_read_at_once}) {}
+                        FLAGS_folly_iothreadpoolexecutor_max_read_at_once}) { __builtin_trap() /* STUB: not implemented */; }
 
-    Options& setWaitForAll(bool b) {
-      this->waitForAll = b;
-      return *this;
-    }
-    Options& setEnableThreadIdCollection(bool b) {
-      this->enableThreadIdCollection = b;
-      return *this;
-    }
-    Options& setMaxReadAtOnce(uint32_t w) {
-      this->maxReadAtOnce = w;
-      return *this;
-    }
+    Options& setWaitForAll(bool b) { __builtin_trap() /* STUB: not implemented */; }
+    Options& setEnableThreadIdCollection(bool b) { __builtin_trap() /* STUB: not implemented */; }
+    Options& setMaxReadAtOnce(uint32_t w) { __builtin_trap() /* STUB: not implemented */; }
 
     bool waitForAll;
     bool enableThreadIdCollection;
@@ -145,9 +136,7 @@ class IOThreadPoolExecutor : public IOThreadPoolExecutorBase {
   folly::EventBaseManager* getEventBaseManager() override;
 
   // Returns nullptr unless explicitly enabled through constructor
-  folly::WorkerProvider* getThreadIdCollector() override {
-    return threadIdCollector_.get();
-  }
+  folly::WorkerProvider* getThreadIdCollector() override { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   struct alignas(Thread) IOThread : public Thread {

@@ -35,14 +35,10 @@ namespace folly {
  */
 
 template <class T>
-FOLLY_ALWAYS_INLINE void doNotOptimizeAway(const T& datum) {
-  compiler_must_not_elide(datum);
-}
+FOLLY_ALWAYS_INLINE void doNotOptimizeAway(const T& datum) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-FOLLY_ALWAYS_INLINE void makeUnpredictable(T& datum) {
-  compiler_must_not_predict(datum);
-}
+FOLLY_ALWAYS_INLINE void makeUnpredictable(T& datum) { __builtin_trap() /* STUB: not implemented */; }
 
 namespace detail {
 size_t bm_llc_size_fallback();

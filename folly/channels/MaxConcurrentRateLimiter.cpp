@@ -23,62 +23,30 @@ class MaxConcurrentRateLimiter::Token : public RateLimiter::Token {
  public:
   explicit Token(
       std::shared_ptr<MaxConcurrentRateLimiter> maxConcurrentRateLimiter)
-      : maxConcurrentRateLimiter_{std::move(maxConcurrentRateLimiter)} {}
+      : maxConcurrentRateLimiter_{std::move(maxConcurrentRateLimiter)} { __builtin_trap() /* STUB: not implemented */; }
 
   Token(Token&&) = default;
   Token& operator=(Token&&) = default;
   Token(const Token&) = delete;
   Token& operator=(const Token&) = delete;
 
-  ~Token() override {
-    if (maxConcurrentRateLimiter_) {
-      maxConcurrentRateLimiter_->release();
-    }
-  }
+  ~Token() override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   std::shared_ptr<MaxConcurrentRateLimiter> maxConcurrentRateLimiter_;
 };
 
 std::shared_ptr<MaxConcurrentRateLimiter> MaxConcurrentRateLimiter::create(
-    size_t maxConcurrent) {
-  return std::shared_ptr<MaxConcurrentRateLimiter>(
-      new MaxConcurrentRateLimiter(maxConcurrent));
-}
+    size_t maxConcurrent) { __builtin_trap() /* STUB: not implemented */; }
 
 MaxConcurrentRateLimiter::MaxConcurrentRateLimiter(size_t maxConcurrent)
-    : maxConcurrent_(maxConcurrent) {}
+    : maxConcurrent_(maxConcurrent) { __builtin_trap() /* STUB: not implemented */; }
 
 void MaxConcurrentRateLimiter::executeWhenReady(
     folly::Function<void(std::unique_ptr<RateLimiter::Token>)> func,
-    Executor::KeepAlive<SequencedExecutor> executor) {
-  auto state = state_.wlock();
-  if (state->running < maxConcurrent_) {
-    CHECK(state->queue.empty());
-    state->running++;
-    executor->add(
-        [func = std::move(func),
-         token = std::make_unique<MaxConcurrentRateLimiter::Token>(
-             std::static_pointer_cast<MaxConcurrentRateLimiter>(
-                 shared_from_this()))]() mutable { func(std::move(token)); });
-  } else {
-    state->queue.enqueue(QueueItem{std::move(func), std::move(executor)});
-  }
-}
+    Executor::KeepAlive<SequencedExecutor> executor) { __builtin_trap() /* STUB: not implemented */; }
 
-void MaxConcurrentRateLimiter::release() {
-  auto state = state_.wlock();
-  if (!state->queue.empty()) {
-    auto queueItem = state->queue.dequeue();
-    queueItem.executor->add(
-        [func = std::move(queueItem.func),
-         token = std::make_unique<MaxConcurrentRateLimiter::Token>(
-             std::static_pointer_cast<MaxConcurrentRateLimiter>(
-                 shared_from_this()))]() mutable { func(std::move(token)); });
-  } else {
-    state->running--;
-  }
-}
+void MaxConcurrentRateLimiter::release() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace channels
 } // namespace folly

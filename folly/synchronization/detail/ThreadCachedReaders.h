@@ -73,116 +73,31 @@ class ThreadCachedReaders {
    public:
     ThreadCachedReaders* readers_;
     explicit constexpr EpochCount(ThreadCachedReaders* readers) noexcept
-        : readers_(readers), epoch_readers_{} {}
+        : readers_(readers), epoch_readers_{} { }
     atomic_type epoch_readers_;
-    ~EpochCount() noexcept {
-      // Set the cached epoch and readers.
-      uint64_t epoch_readers = epoch_readers_;
-      readers_->orphan_epoch_readers_ = epoch_readers;
-      folly::asymmetric_thread_fence_light(std::memory_order_seq_cst); // B
-      detail::futexWake(&readers_->waiting_);
-    }
+    ~EpochCount() noexcept { __builtin_trap() /* STUB: not implemented */; }
   };
   folly::ThreadLocalPtr<EpochCount, ThreadCachedTag> cs_;
 
   // may abort if internal allocations fail
-  void init() {
-    auto ret = new EpochCount(this);
-    cs_.reset(ret);
-  }
+  void init() { __builtin_trap() /* STUB: not implemented */; }
 
-  static uint32_t readers_from_epoch_reader(uint64_t epoch_reader) {
-    return static_cast<uint32_t>(epoch_reader);
-  }
+  static uint32_t readers_from_epoch_reader(uint64_t epoch_reader) { __builtin_trap() /* STUB: not implemented */; }
 
-  static uint32_t epoch_from_epoch_reader(uint64_t epoch_reader) {
-    return static_cast<uint32_t>(epoch_reader >> 32);
-  }
+  static uint32_t epoch_from_epoch_reader(uint64_t epoch_reader) { __builtin_trap() /* STUB: not implemented */; }
 
-  static uint64_t create_epoch_reader(uint64_t epoch, uint32_t readers) {
-    return (epoch << 32) + readers;
-  }
+  static uint64_t create_epoch_reader(uint64_t epoch, uint32_t readers) { __builtin_trap() /* STUB: not implemented */; }
 
  public:
-  FOLLY_ALWAYS_INLINE void increment(uint64_t epoch) {
-    auto tls_cache = cs_.get();
-    if (tls_cache == nullptr) {
-      init();
-      tls_cache = cs_.get();
-    }
-    uint64_t epoch_reader = tls_cache->epoch_readers_;
-    if (readers_from_epoch_reader(epoch_reader) != 0) {
-      DCHECK(
-          readers_from_epoch_reader(epoch_reader) <
-          std::numeric_limits<uint32_t>::max());
-      tls_cache->epoch_readers_ = epoch_reader + 1;
-    } else {
-      tls_cache->epoch_readers_ = create_epoch_reader(epoch, 1);
-    }
-    folly::asymmetric_thread_fence_light(std::memory_order_seq_cst); // A
-  }
+  FOLLY_ALWAYS_INLINE void increment(uint64_t epoch) { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE void decrement() {
-    folly::asymmetric_thread_fence_light(std::memory_order_seq_cst); // B
+  FOLLY_ALWAYS_INLINE void decrement() { __builtin_trap() /* STUB: not implemented */; }
 
-    auto tls_cache = cs_.get();
-    DCHECK(tls_cache != nullptr);
-    uint64_t epoch_reader = tls_cache->epoch_readers_;
-    DCHECK(readers_from_epoch_reader(epoch_reader) > 0);
-    tls_cache->epoch_readers_ = epoch_reader - 1;
+  static bool epochHasReaders(uint8_t epoch, uint64_t epoch_readers) { __builtin_trap() /* STUB: not implemented */; }
 
-    folly::asymmetric_thread_fence_light(std::memory_order_seq_cst); // C
-    if (waiting_.load(std::memory_order_acquire)) {
-      waiting_.store(0, std::memory_order_release);
-      detail::futexWake(&waiting_);
-    }
-  }
+  bool epochIsClear(uint8_t epoch) { __builtin_trap() /* STUB: not implemented */; }
 
-  static bool epochHasReaders(uint8_t epoch, uint64_t epoch_readers) {
-    bool has_readers = readers_from_epoch_reader(epoch_readers) != 0;
-    bool same_epoch = (epoch_from_epoch_reader(epoch_readers) & 0x1) == epoch;
-    return has_readers && same_epoch;
-  }
-
-  bool epochIsClear(uint8_t epoch) {
-    uint64_t orphaned = orphan_epoch_readers_;
-    if (epochHasReaders(epoch, orphaned)) {
-      return false;
-    }
-
-    // Matches A and B - ensure all threads have seen new value of version,
-    // *and* that we see current values of readers for every thread below.
-    //
-    // Note that in lock_shared if a reader is currently between the
-    // version load and counter increment, they may update the wrong
-    // epoch.  However, this is ok - they started concurrently *after*
-    // any callbacks that will run, and therefore it is safe to run
-    // the callbacks.
-    folly::asymmetric_thread_fence_heavy(std::memory_order_seq_cst);
-    auto access = cs_.accessAllThreads();
-    return !std::any_of(access.begin(), access.end(), [&](auto& i) {
-      return epochHasReaders(epoch, i.epoch_readers_);
-    });
-  }
-
-  void waitForZero(uint8_t epoch) {
-    // Try reading before futex sleeping.
-    if (epochIsClear(epoch)) {
-      return;
-    }
-
-    while (true) {
-      // Matches C.  Ensure either decrement sees waiting_,
-      // or we see their decrement and can safely sleep.
-      waiting_.store(1, std::memory_order_release);
-      folly::asymmetric_thread_fence_heavy(std::memory_order_seq_cst);
-      if (epochIsClear(epoch)) {
-        break;
-      }
-      detail::futexWait(&waiting_, 1);
-    }
-    waiting_.store(0, std::memory_order_relaxed);
-  }
+  void waitForZero(uint8_t epoch) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail

@@ -42,17 +42,7 @@ constexpr uint64_t fnva64_hash_start = 14695981039346656037ULL;
  * @see fnv32
  * @methodset fnv
  */
-constexpr uint32_t fnv32_append_byte_BROKEN(uint32_t hash, uint8_t c) noexcept {
-  hash = hash //
-      + (hash << 1) //
-      + (hash << 4) //
-      + (hash << 7) //
-      + (hash << 8) //
-      + (hash << 24);
-  // forcing signed char, since other platforms can use unsigned
-  hash ^= static_cast<int8_t>(c);
-  return hash;
-}
+constexpr uint32_t fnv32_append_byte_BROKEN(uint32_t hash, uint8_t c) noexcept { return {}; }
 
 namespace detail {
 
@@ -80,16 +70,9 @@ concept HashableByte = is_hashable_byte_v<C>;
  */
 template <detail::HashableByte C>
 constexpr uint32_t fnv32_buf_BROKEN(
-    const C* buf, size_t n, uint32_t hash = fnv32_hash_start) noexcept {
-  for (size_t i = 0; i < n; ++i) {
-    hash = fnv32_append_byte_BROKEN(hash, static_cast<uint8_t>(buf[i]));
-  }
-  return hash;
-}
+    const C* buf, size_t n, uint32_t hash = fnv32_hash_start) noexcept { return {}; }
 inline uint32_t fnv32_buf_BROKEN(
-    const void* buf, size_t n, uint32_t hash = fnv32_hash_start) noexcept {
-  return fnv32_buf_BROKEN(reinterpret_cast<const uint8_t*>(buf), n, hash);
-}
+    const void* buf, size_t n, uint32_t hash = fnv32_hash_start) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * FNV hash of a c-str.
@@ -101,12 +84,7 @@ inline uint32_t fnv32_buf_BROKEN(
  * @methodset fnv
  */
 constexpr uint32_t fnv32_BROKEN(
-    const char* buf, uint32_t hash = fnv32_hash_start) noexcept {
-  for (; *buf; ++buf) {
-    hash = fnv32_append_byte_BROKEN(hash, static_cast<uint8_t>(*buf));
-  }
-  return hash;
-}
+    const char* buf, uint32_t hash = fnv32_hash_start) noexcept { return {}; }
 
 /**
  * @overloadbrief FNV hash of a string.
@@ -121,9 +99,7 @@ constexpr uint32_t fnv32_BROKEN(
  * @methodset fnv
  */
 inline uint32_t fnv32_BROKEN(
-    const std::string& str, uint32_t hash = fnv32_hash_start) noexcept {
-  return fnv32_buf_BROKEN(str.data(), str.size(), hash);
-}
+    const std::string& str, uint32_t hash = fnv32_hash_start) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Append byte to FNV hash.
@@ -131,17 +107,7 @@ inline uint32_t fnv32_BROKEN(
  * @see fnv32
  * @methodset fnv
  */
-constexpr uint32_t fnv32_append_byte_FIXED(uint32_t hash, uint8_t c) noexcept {
-  hash = hash //
-      + (hash << 1) //
-      + (hash << 4) //
-      + (hash << 7) //
-      + (hash << 8) //
-      + (hash << 24);
-  // forcing unsigned char
-  hash ^= static_cast<uint8_t>(c);
-  return hash;
-}
+constexpr uint32_t fnv32_append_byte_FIXED(uint32_t hash, uint8_t c) noexcept { return {}; }
 
 /**
  * FNV hash of a byte-range.
@@ -153,16 +119,9 @@ constexpr uint32_t fnv32_append_byte_FIXED(uint32_t hash, uint8_t c) noexcept {
  */
 template <detail::HashableByte C>
 constexpr uint32_t fnv32_buf_FIXED(
-    const C* buf, size_t n, uint32_t hash = fnv32_hash_start) noexcept {
-  for (size_t i = 0; i < n; ++i) {
-    hash = fnv32_append_byte_FIXED(hash, static_cast<uint8_t>(buf[i]));
-  }
-  return hash;
-}
+    const C* buf, size_t n, uint32_t hash = fnv32_hash_start) noexcept { return {}; }
 inline uint32_t fnv32_buf_FIXED(
-    const void* buf, size_t n, uint32_t hash = fnv32_hash_start) noexcept {
-  return fnv32_buf_FIXED(reinterpret_cast<const uint8_t*>(buf), n, hash);
-}
+    const void* buf, size_t n, uint32_t hash = fnv32_hash_start) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * FNV hash of a c-str.
@@ -174,12 +133,7 @@ inline uint32_t fnv32_buf_FIXED(
  * @methodset fnv
  */
 constexpr uint32_t fnv32_FIXED(
-    const char* buf, uint32_t hash = fnv32_hash_start) noexcept {
-  for (; *buf; ++buf) {
-    hash = fnv32_append_byte_FIXED(hash, static_cast<uint8_t>(*buf));
-  }
-  return hash;
-}
+    const char* buf, uint32_t hash = fnv32_hash_start) noexcept { return {}; }
 
 /**
  * @overloadbrief FNV hash of a string.
@@ -194,9 +148,7 @@ constexpr uint32_t fnv32_FIXED(
  * @methodset fnv
  */
 inline uint32_t fnv32_FIXED(
-    const std::string& str, uint32_t hash = fnv32_hash_start) noexcept {
-  return fnv32_buf_FIXED(str.data(), str.size(), hash);
-}
+    const std::string& str, uint32_t hash = fnv32_hash_start) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Append a byte to FNVA hash.
@@ -204,16 +156,7 @@ inline uint32_t fnv32_FIXED(
  * @see fnv32
  * @methodset fnv
  */
-constexpr uint32_t fnva32_append_byte(uint32_t hash, uint8_t c) noexcept {
-  hash ^= c;
-  hash = hash //
-      + (hash << 1) //
-      + (hash << 4) //
-      + (hash << 7) //
-      + (hash << 8) //
-      + (hash << 24);
-  return hash;
-}
+constexpr uint32_t fnva32_append_byte(uint32_t hash, uint8_t c) noexcept { return {}; }
 
 /**
  * FNVA hash of a byte-range.
@@ -225,16 +168,9 @@ constexpr uint32_t fnva32_append_byte(uint32_t hash, uint8_t c) noexcept {
  */
 template <detail::HashableByte C>
 constexpr uint32_t fnva32_buf(
-    const C* buf, size_t n, uint32_t hash = fnva32_hash_start) noexcept {
-  for (size_t i = 0; i < n; ++i) {
-    hash = fnva32_append_byte(hash, static_cast<uint8_t>(buf[i]));
-  }
-  return hash;
-}
+    const C* buf, size_t n, uint32_t hash = fnva32_hash_start) noexcept { return {}; }
 inline uint32_t fnva32_buf(
-    const void* buf, size_t n, uint32_t hash = fnva32_hash_start) noexcept {
-  return fnva32_buf(reinterpret_cast<const uint8_t*>(buf), n, hash);
-}
+    const void* buf, size_t n, uint32_t hash = fnva32_hash_start) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * FNVA hash of a string.
@@ -245,9 +181,7 @@ inline uint32_t fnva32_buf(
  * @methodset fnv
  */
 inline uint32_t fnva32(
-    const std::string& str, uint32_t hash = fnva32_hash_start) noexcept {
-  return fnva32_buf(str.data(), str.size(), hash);
-}
+    const std::string& str, uint32_t hash = fnva32_hash_start) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Append a byte to FNV hash.
@@ -255,18 +189,7 @@ inline uint32_t fnva32(
  * @see fnv32
  * @methodset fnv
  */
-constexpr uint64_t fnv64_append_byte_FIXED(uint64_t hash, uint8_t c) {
-  hash = hash //
-      + (hash << 1) //
-      + (hash << 4) //
-      + (hash << 5) //
-      + (hash << 7) //
-      + (hash << 8) //
-      + (hash << 40);
-  // forcing unsigned char
-  hash ^= static_cast<uint8_t>(c);
-  return hash;
-}
+constexpr uint64_t fnv64_append_byte_FIXED(uint64_t hash, uint8_t c) { return {}; }
 
 /**
  * FNV hash of a byte-range.
@@ -278,16 +201,9 @@ constexpr uint64_t fnv64_append_byte_FIXED(uint64_t hash, uint8_t c) {
  */
 template <detail::HashableByte C>
 constexpr uint64_t fnv64_buf_FIXED(
-    const C* buf, size_t n, uint64_t hash = fnv64_hash_start) noexcept {
-  for (size_t i = 0; i < n; ++i) {
-    hash = fnv64_append_byte_FIXED(hash, static_cast<uint8_t>(buf[i]));
-  }
-  return hash;
-}
+    const C* buf, size_t n, uint64_t hash = fnv64_hash_start) noexcept { return {}; }
 inline uint64_t fnv64_buf_FIXED(
-    const void* buf, size_t n, uint64_t hash = fnv64_hash_start) noexcept {
-  return fnv64_buf_FIXED(reinterpret_cast<const uint8_t*>(buf), n, hash);
-}
+    const void* buf, size_t n, uint64_t hash = fnv64_hash_start) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * FNV hash of a c-str.
@@ -300,12 +216,7 @@ inline uint64_t fnv64_buf_FIXED(
  * @methodset fnv
  */
 constexpr uint64_t fnv64_FIXED(
-    const char* buf, uint64_t hash = fnv64_hash_start) noexcept {
-  for (; *buf; ++buf) {
-    hash = fnv64_append_byte_FIXED(hash, static_cast<uint8_t>(*buf));
-  }
-  return hash;
-}
+    const char* buf, uint64_t hash = fnv64_hash_start) noexcept { return {}; }
 
 /**
  * @overloadbrief FNV hash of a string.
@@ -321,9 +232,7 @@ constexpr uint64_t fnv64_FIXED(
  * @methodset fnv
  */
 inline uint64_t fnv64_FIXED(
-    std::string_view str, uint64_t hash = fnv64_hash_start) noexcept {
-  return fnv64_buf_FIXED(str.data(), str.size(), hash);
-}
+    std::string_view str, uint64_t hash = fnv64_hash_start) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Append a byte to FNV hash.
@@ -331,18 +240,7 @@ inline uint64_t fnv64_FIXED(
  * @see fnv32
  * @methodset fnv
  */
-constexpr uint64_t fnv64_append_byte_BROKEN(uint64_t hash, uint8_t c) {
-  hash = hash //
-      + (hash << 1) //
-      + (hash << 4) //
-      + (hash << 5) //
-      + (hash << 7) //
-      + (hash << 8) //
-      + (hash << 40);
-  // forcing signed char, since other platforms can use unsigned
-  hash ^= static_cast<int8_t>(c);
-  return hash;
-}
+constexpr uint64_t fnv64_append_byte_BROKEN(uint64_t hash, uint8_t c) { return {}; }
 
 /**
  * FNV hash of a byte-range.
@@ -354,16 +252,9 @@ constexpr uint64_t fnv64_append_byte_BROKEN(uint64_t hash, uint8_t c) {
  */
 template <detail::HashableByte C>
 constexpr uint64_t fnv64_buf_BROKEN(
-    const C* buf, size_t n, uint64_t hash = fnv64_hash_start) noexcept {
-  for (size_t i = 0; i < n; ++i) {
-    hash = fnv64_append_byte_BROKEN(hash, static_cast<uint8_t>(buf[i]));
-  }
-  return hash;
-}
+    const C* buf, size_t n, uint64_t hash = fnv64_hash_start) noexcept { return {}; }
 inline uint64_t fnv64_buf_BROKEN(
-    const void* buf, size_t n, uint64_t hash = fnv64_hash_start) noexcept {
-  return fnv64_buf_BROKEN(reinterpret_cast<const uint8_t*>(buf), n, hash);
-}
+    const void* buf, size_t n, uint64_t hash = fnv64_hash_start) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * FNV hash of a c-str.
@@ -376,12 +267,7 @@ inline uint64_t fnv64_buf_BROKEN(
  * @methodset fnv
  */
 constexpr uint64_t fnv64_BROKEN(
-    const char* buf, uint64_t hash = fnv64_hash_start) noexcept {
-  for (; *buf; ++buf) {
-    hash = fnv64_append_byte_BROKEN(hash, static_cast<uint8_t>(*buf));
-  }
-  return hash;
-}
+    const char* buf, uint64_t hash = fnv64_hash_start) noexcept { return {}; }
 
 /**
  * @overloadbrief FNV hash of a string.
@@ -397,9 +283,7 @@ constexpr uint64_t fnv64_BROKEN(
  * @methodset fnv
  */
 inline uint64_t fnv64_BROKEN(
-    std::string_view str, uint64_t hash = fnv64_hash_start) noexcept {
-  return fnv64_buf_BROKEN(str.data(), str.size(), hash);
-}
+    std::string_view str, uint64_t hash = fnv64_hash_start) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Alias for fnv32_append_byte_BROKEN.
@@ -407,9 +291,7 @@ inline uint64_t fnv64_BROKEN(
  * @see fnv32_BROKEN
  * @methodset fnv
  */
-constexpr uint32_t fnv32_append_byte(uint32_t hash, uint8_t c) noexcept {
-  return fnv32_append_byte_BROKEN(hash, c);
-}
+constexpr uint32_t fnv32_append_byte(uint32_t hash, uint8_t c) noexcept { return {}; }
 
 /**
  * Alias for fnv32_buf_BROKEN.
@@ -419,13 +301,9 @@ constexpr uint32_t fnv32_append_byte(uint32_t hash, uint8_t c) noexcept {
  */
 template <detail::HashableByte C>
 constexpr uint32_t fnv32_buf(
-    const C* buf, size_t n, uint32_t hash = fnv32_hash_start) noexcept {
-  return fnv32_buf_BROKEN(buf, n, hash);
-}
+    const C* buf, size_t n, uint32_t hash = fnv32_hash_start) noexcept { return {}; }
 inline uint32_t fnv32_buf(
-    const void* buf, size_t n, uint32_t hash = fnv32_hash_start) noexcept {
-  return fnv32_buf_BROKEN(buf, n, hash);
-}
+    const void* buf, size_t n, uint32_t hash = fnv32_hash_start) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Alias for fnv32_BROKEN.
@@ -433,9 +311,7 @@ inline uint32_t fnv32_buf(
  * @methodset fnv
  */
 constexpr uint32_t fnv32(
-    const char* buf, uint32_t hash = fnv32_hash_start) noexcept {
-  return fnv32_BROKEN(buf, hash);
-}
+    const char* buf, uint32_t hash = fnv32_hash_start) noexcept { return {}; }
 
 /**
  * Alias for fnv32_BROKEN.
@@ -443,9 +319,7 @@ constexpr uint32_t fnv32(
  * @methodset fnv
  */
 inline uint32_t fnv32(
-    const std::string& str, uint32_t hash = fnv32_hash_start) noexcept {
-  return fnv32_BROKEN(str, hash);
-}
+    const std::string& str, uint32_t hash = fnv32_hash_start) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Alias for fnv64_append_byte_BROKEN.
@@ -453,9 +327,7 @@ inline uint32_t fnv32(
  * @see fnv32_BROKEN
  * @methodset fnv
  */
-constexpr uint64_t fnv64_append_byte(uint64_t hash, uint8_t c) {
-  return fnv64_append_byte_BROKEN(hash, c);
-}
+constexpr uint64_t fnv64_append_byte(uint64_t hash, uint8_t c) { return {}; }
 
 /**
  * Alias for fnv64_buf_BROKEN.
@@ -465,13 +337,9 @@ constexpr uint64_t fnv64_append_byte(uint64_t hash, uint8_t c) {
  */
 template <detail::HashableByte C>
 constexpr uint64_t fnv64_buf(
-    const C* buf, size_t n, uint64_t hash = fnv64_hash_start) noexcept {
-  return fnv64_buf_BROKEN(buf, n, hash);
-}
+    const C* buf, size_t n, uint64_t hash = fnv64_hash_start) noexcept { return {}; }
 inline uint64_t fnv64_buf(
-    const void* buf, size_t n, uint64_t hash = fnv64_hash_start) noexcept {
-  return fnv64_buf_BROKEN(buf, n, hash);
-}
+    const void* buf, size_t n, uint64_t hash = fnv64_hash_start) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Alias for fnv64_BROKEN.
@@ -480,9 +348,7 @@ inline uint64_t fnv64_buf(
  * @methodset fnv
  */
 constexpr uint64_t fnv64(
-    const char* buf, uint64_t hash = fnv64_hash_start) noexcept {
-  return fnv64_BROKEN(buf, hash);
-}
+    const char* buf, uint64_t hash = fnv64_hash_start) noexcept { return {}; }
 
 /**
  * Alias for fnv64_BROKEN.
@@ -491,9 +357,7 @@ constexpr uint64_t fnv64(
  * @methodset fnv
  */
 inline uint64_t fnv64(
-    std::string_view str, uint64_t hash = fnv64_hash_start) noexcept {
-  return fnv64_BROKEN(str, hash);
-}
+    std::string_view str, uint64_t hash = fnv64_hash_start) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Append a byte to FNVA hash.
@@ -501,17 +365,7 @@ inline uint64_t fnv64(
  * @see fnv32
  * @methodset fnv
  */
-constexpr uint64_t fnva64_append_byte(uint64_t hash, uint8_t c) {
-  hash ^= c;
-  hash = hash //
-      + (hash << 1) //
-      + (hash << 4) //
-      + (hash << 5) //
-      + (hash << 7) //
-      + (hash << 8) //
-      + (hash << 40);
-  return hash;
-}
+constexpr uint64_t fnva64_append_byte(uint64_t hash, uint8_t c) { return {}; }
 
 /**
  * FNVA hash of a byte-range.
@@ -523,16 +377,9 @@ constexpr uint64_t fnva64_append_byte(uint64_t hash, uint8_t c) {
  */
 template <detail::HashableByte C>
 constexpr uint64_t fnva64_buf(
-    const C* buf, size_t n, uint64_t hash = fnva64_hash_start) noexcept {
-  for (size_t i = 0; i < n; ++i) {
-    hash = fnva64_append_byte(hash, static_cast<uint8_t>(buf[i]));
-  }
-  return hash;
-}
+    const C* buf, size_t n, uint64_t hash = fnva64_hash_start) noexcept { return {}; }
 inline uint64_t fnva64_buf(
-    const void* buf, size_t n, uint64_t hash = fnva64_hash_start) noexcept {
-  return fnva64_buf(reinterpret_cast<const uint8_t*>(buf), n, hash);
-}
+    const void* buf, size_t n, uint64_t hash = fnva64_hash_start) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * FNVA hash of a string.
@@ -543,9 +390,7 @@ inline uint64_t fnva64_buf(
  * @methodset fnv
  */
 inline uint64_t fnva64(
-    const std::string& str, uint64_t hash = fnva64_hash_start) noexcept {
-  return fnva64_buf(str.data(), str.size(), hash);
-}
+    const std::string& str, uint64_t hash = fnva64_hash_start) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace hash
 } // namespace folly

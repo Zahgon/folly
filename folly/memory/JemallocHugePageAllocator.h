@@ -86,20 +86,16 @@ class CxxHugePageAllocator {
  public:
   using value_type = T;
 
-  CxxHugePageAllocator() {}
+  CxxHugePageAllocator() { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename U>
-  explicit CxxHugePageAllocator(CxxHugePageAllocator<U> const&) {}
+  explicit CxxHugePageAllocator(CxxHugePageAllocator<U> const&) { __builtin_trap() /* STUB: not implemented */; }
 
-  T* allocate(std::size_t n) {
-    return static_cast<T*>(JemallocHugePageAllocator::allocate(sizeof(T) * n));
-  }
-  void deallocate(T* p, std::size_t n) {
-    JemallocHugePageAllocator::deallocate(p, sizeof(T) * n);
-  }
+  T* allocate(std::size_t n) { __builtin_trap() /* STUB: not implemented */; }
+  void deallocate(T* p, std::size_t n) { __builtin_trap() /* STUB: not implemented */; }
 
-  friend bool operator==(Self const&, Self const&) noexcept { return true; }
-  friend bool operator!=(Self const&, Self const&) noexcept { return false; }
+  friend bool operator==(Self const&, Self const&) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  friend bool operator!=(Self const&, Self const&) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace folly

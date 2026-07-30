@@ -53,57 +53,24 @@ struct FingerprintTablePoly<127> {
 };
 
 template <typename D, size_t S0, size_t... I0>
-constexpr auto copy_table(D const (&table)[S0], std::index_sequence<I0...>) {
-  using array = std::array<D, S0>;
-  return array{{table[I0]...}};
-}
+constexpr auto copy_table(D const (&table)[S0], std::index_sequence<I0...>) { return {}; }
 template <typename D, size_t S0>
-constexpr auto copy_table(D const (&table)[S0]) {
-  return copy_table(table, std::make_index_sequence<S0>{});
-}
+constexpr auto copy_table(D const (&table)[S0]) { return {}; }
 
 template <typename D, size_t S0, size_t S1, size_t... I0>
 constexpr auto copy_table(
-    D const (&table)[S0][S1], std::index_sequence<I0...>) {
-  using array = std::array<std::array<D, S1>, S0>;
-  return array{{copy_table(table[I0])...}};
-}
+    D const (&table)[S0][S1], std::index_sequence<I0...>) { return {}; }
 template <typename D, size_t S0, size_t S1>
-constexpr auto copy_table(D const (&table)[S0][S1]) {
-  return copy_table(table, std::make_index_sequence<S0>{});
-}
+constexpr auto copy_table(D const (&table)[S0][S1]) { return {}; }
 
 template <typename D, size_t S0, size_t S1, size_t S2, size_t... I0>
 constexpr auto copy_table(
-    D const (&table)[S0][S1][S2], std::index_sequence<I0...>) {
-  using array = std::array<std::array<std::array<D, S2>, S1>, S0>;
-  return array{{copy_table(table[I0])...}};
-}
+    D const (&table)[S0][S1][S2], std::index_sequence<I0...>) { return {}; }
 template <typename D, size_t S0, size_t S1, size_t S2>
-constexpr auto copy_table(D const (&table)[S0][S1][S2]) {
-  return copy_table(table, std::make_index_sequence<S0>{});
-}
+constexpr auto copy_table(D const (&table)[S0][S1][S2]) { return {}; }
 
 template <size_t Deg>
-constexpr poly_table<Deg> make_poly_table() {
-  FingerprintPolynomial<Deg> poly(FingerprintTablePoly<Deg>::data);
-  uint64_t table[8][256][poly_size(Deg)] = {};
-  // table[i][q] is Q(X) * X^(k+8*i) mod P(X),
-  // where k is the number of bits in the fingerprint (and deg(P)) and
-  // Q(X) = q7*X^7 + q6*X^6 + ... + q1*X + q0 is a degree-7 polynomial
-  // whose coefficients are the bits of q.
-  for (uint16_t x = 0; x < 256; x++) {
-    FingerprintPolynomial<Deg> t;
-    t.setHigh8Bits(uint8_t(x));
-    for (auto& entry : table) {
-      t.mulXkmod(8, poly);
-      for (size_t j = 0; j < poly_size(Deg); ++j) {
-        entry[x][j] = t.get(j);
-      }
-    }
-  }
-  return copy_table(table);
-}
+constexpr poly_table<Deg> make_poly_table() { return {}; }
 
 // private global variables marked constexpr to enforce that make_poly_table is
 // really invoked at constexpr time, which would not otherwise be guaranteed

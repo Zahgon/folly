@@ -33,30 +33,15 @@ class EDFPriorityQueue {
  public:
   EDFPriorityQueue() = default;
 
-  ~EDFPriorityQueue() {
-    while (!heap_.empty()) {
-      delete heap_.pop();
-    }
-  }
+  ~EDFPriorityQueue() { __builtin_trap() /* STUB: not implemented */; }
 
-  void enqueue(T&& item, uint64_t deadline) {
-    std::unique_ptr<Node> node{new Node{std::move(item), deadline}};
-    mutex_.lock_combine([&] {
-      node->enqueueOrder = nextEnqueueOrder_++;
-      heap_.push(node.release());
-    });
-  }
+  void enqueue(T&& item, uint64_t deadline) { __builtin_trap() /* STUB: not implemented */; }
 
-  T dequeue() {
-    std::unique_ptr<Node> node;
-    mutex_.lock_combine([&] { node.reset(heap_.pop()); });
-    CHECK(node);
-    return std::move(node->item);
-  }
+  T dequeue() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   struct Node : IntrusiveHeapNode<> {
-    Node(T&& it, uint64_t d) : item(std::move(it)), deadline(d) {}
+    Node(T&& it, uint64_t d) : item(std::move(it)), deadline(d) { __builtin_trap() /* STUB: not implemented */; }
 
     T item;
     uint64_t deadline;
@@ -65,12 +50,7 @@ class EDFPriorityQueue {
     // IntrusiveHeap is a max-heap, so the smallest deadline must compare as
     // the greatest. On ties, the earliest submission must come out first, so
     // the smaller enqueueOrder must compare as the greater.
-    friend bool operator<(const Node& lhs, const Node& rhs) {
-      if (lhs.deadline != rhs.deadline) {
-        return lhs.deadline > rhs.deadline;
-      }
-      return lhs.enqueueOrder > rhs.enqueueOrder;
-    }
+    friend bool operator<(const Node& lhs, const Node& rhs) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   EDFPriorityQueue(const EDFPriorityQueue&) = delete;
@@ -96,43 +76,22 @@ class StripedEDFPriorityBlockingQueue final
  public:
   explicit StripedEDFPriorityBlockingQueue(
       const ThrottledLifoSem::Options& options)
-      : sem_(LLCAccessSpreader::get().numStripes(), std::tuple{}, options) {
-    StripedThrottledLifoSemBalancer::subscribe(sem_);
-  }
+      : sem_(LLCAccessSpreader::get().numStripes(), std::tuple{}, options) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~StripedEDFPriorityBlockingQueue() override {
-    StripedThrottledLifoSemBalancer::unsubscribe(sem_);
-  }
+  ~StripedEDFPriorityBlockingQueue() override { __builtin_trap() /* STUB: not implemented */; }
 
-  BlockingQueueAddResult addWithDeadline(T&& item, uint64_t deadline) override {
-    const auto stripeIdx = getStripeIdx();
-    sem_.payload(stripeIdx).enqueue(std::move(item), deadline);
-    return sem_.post(stripeIdx);
-  }
+  BlockingQueueAddResult addWithDeadline(T&& item, uint64_t deadline) override { __builtin_trap() /* STUB: not implemented */; }
 
-  BlockingQueueAddResult add(T&& item) override {
-    return addWithDeadline(
-        std::move(item), StripedEDFThreadPoolExecutor::kLatestDeadline);
-  }
+  BlockingQueueAddResult add(T&& item) override { __builtin_trap() /* STUB: not implemented */; }
 
-  T take() override {
-    const auto stripeIdx = getStripeIdx();
-    auto foundStripeIdx = sem_.wait(stripeIdx);
-    return sem_.payload(foundStripeIdx).dequeue();
-  }
+  T take() override { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::Optional<T> try_take_for(std::chrono::milliseconds time) override {
-    const auto stripeIdx = getStripeIdx();
-    if (auto foundStripeIdx = sem_.try_wait_for(stripeIdx, time)) {
-      return sem_.payload(*foundStripeIdx).dequeue();
-    }
-    return none;
-  }
+  folly::Optional<T> try_take_for(std::chrono::milliseconds time) override { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t size() override { return sem_.valueGuess(); }
+  size_t size() override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  static size_t getStripeIdx() { return LLCAccessSpreader::get().current(); }
+  static size_t getStripeIdx() { __builtin_trap() /* STUB: not implemented */; }
 
   StripedThrottledLifoSem<EDFPriorityQueue<T>> sem_;
 };
@@ -143,31 +102,17 @@ template <class T>
 class EDFPriorityBlockingQueue final : public BlockingQueueWithDeadline<T> {
  public:
   explicit EDFPriorityBlockingQueue(const ThrottledLifoSem::Options& options)
-      : sem_(options) {}
+      : sem_(options) { __builtin_trap() /* STUB: not implemented */; }
 
-  BlockingQueueAddResult addWithDeadline(T&& item, uint64_t deadline) override {
-    pq_.enqueue(std::move(item), deadline);
-    return sem_.post();
-  }
+  BlockingQueueAddResult addWithDeadline(T&& item, uint64_t deadline) override { __builtin_trap() /* STUB: not implemented */; }
 
-  BlockingQueueAddResult add(T&& item) override {
-    return addWithDeadline(
-        std::move(item), StripedEDFThreadPoolExecutor::kLatestDeadline);
-  }
+  BlockingQueueAddResult add(T&& item) override { __builtin_trap() /* STUB: not implemented */; }
 
-  T take() override {
-    sem_.wait();
-    return pq_.dequeue();
-  }
+  T take() override { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::Optional<T> try_take_for(std::chrono::milliseconds time) override {
-    if (sem_.try_wait_for(time)) {
-      return pq_.dequeue();
-    }
-    return none;
-  }
+  folly::Optional<T> try_take_for(std::chrono::milliseconds time) override { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t size() override { return sem_.valueGuess(); }
+  size_t size() override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   EDFPriorityQueue<T> pq_;
@@ -175,17 +120,7 @@ class EDFPriorityBlockingQueue final : public BlockingQueueWithDeadline<T> {
 };
 
 std::unique_ptr<BlockingQueue<CPUThreadPoolExecutor::CPUTask>> makeQueue(
-    const StripedEDFThreadPoolExecutor::Options& options) {
-  if (!options.strictOrdering && LLCAccessSpreader::get().numStripes() > 1) {
-    return std::make_unique<
-        StripedEDFPriorityBlockingQueue<CPUThreadPoolExecutor::CPUTask>>(
-        options.tlsOptions);
-  } else {
-    return std::make_unique<
-        EDFPriorityBlockingQueue<CPUThreadPoolExecutor::CPUTask>>(
-        options.tlsOptions);
-  }
-}
+    const StripedEDFThreadPoolExecutor::Options& options) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
@@ -194,27 +129,11 @@ StripedEDFThreadPoolExecutor::StripedEDFThreadPoolExecutor(
     std::shared_ptr<ThreadFactory> threadFactory,
     const Options& options)
     : CPUThreadPoolExecutor(
-          numThreads, makeQueue(options), std::move(threadFactory)) {}
+          numThreads, makeQueue(options), std::move(threadFactory)) { __builtin_trap() /* STUB: not implemented */; }
 
-void StripedEDFThreadPoolExecutor::add(Func f, uint64_t deadline) {
-  CPUTask task(std::move(f), folly::RequestContext::saveContext(), {}, {}, 0);
-  CPUThreadPoolExecutor::addImpl(
-      [this, deadline](auto&& task) {
-        using QueueType = BlockingQueueWithDeadline<CPUTask>;
-        auto* taskQueue = static_cast<QueueType*>(getTaskQueue());
-        DCHECK_EQ(taskQueue, dynamic_cast<QueueType*>(getTaskQueue()));
-        return taskQueue->addWithDeadline(std::move(task), deadline);
-      },
-      std::move(task));
-}
+void StripedEDFThreadPoolExecutor::add(Func f, uint64_t deadline) { __builtin_trap() /* STUB: not implemented */; }
 
 void StripedEDFThreadPoolExecutor::add(
-    std::vector<Func> fs, uint64_t deadline) {
-  // It might be possible to optimize this if we implement post(n) in
-  // StripedThrottledLifoSem, but this variant is very rarely used.
-  for (auto& f : fs) {
-    add(std::move(f), deadline);
-  }
-}
+    std::vector<Func> fs, uint64_t deadline) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

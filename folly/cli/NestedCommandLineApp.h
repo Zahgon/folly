@@ -103,30 +103,24 @@ class NestedCommandLineApp {
   /**
    * Add GFlags to the list of supported options with the given style.
    */
-  void addGFlags(ProgramOptionsStyle style = ProgramOptionsStyle::GNU) {
-    globalOptions_.add(getGFlags(style));
-  }
+  void addGFlags(ProgramOptionsStyle style = ProgramOptionsStyle::GNU) { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
   /**
    * Return the global options object, so you can add options.
    */
-  boost::program_options::options_description& globalOptions() {
-    return globalOptions_;
-  }
+  boost::program_options::options_description& globalOptions() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return the commands map, so you can see the registered commands and get
    * access to their respective options descriptions.
    */
-  const std::map<std::string, CommandInfo>& commands() const {
-    return commands_;
-  }
+  const std::map<std::string, CommandInfo>& commands() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return the aliases map, so you can see the registered aliases.
    */
-  const std::map<std::string, std::string>& aliases() const { return aliases_; }
+  const std::map<std::string, std::string>& aliases() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Add a command.
@@ -183,9 +177,7 @@ class NestedCommandLineApp {
   /**
    * Add a callback to be invoked after command-line arguments are parsed
    */
-  void addCallback(InitFunction callback) {
-    callbackFunctions_.emplace_back(std::move(callback));
-  }
+  void addCallback(InitFunction callback) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   void doRun(const std::vector<std::string>& args);

@@ -75,9 +75,9 @@ class CompressionCoreLocalContextPool
         Sizeof,
         Callback>;
 
-    explicit ReturnToPoolDeleter(Pool* pool) : pool_(pool) { DCHECK(pool_); }
+    explicit ReturnToPoolDeleter(Pool* pool) : pool_(pool) { __builtin_trap() /* STUB: not implemented */; }
 
-    void operator()(T* ptr) { pool_->store(ptr); }
+    void operator()(T* ptr) { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     Pool* pool_;
@@ -111,90 +111,38 @@ class CompressionCoreLocalContextPool
             std::move(resetter),
             std::move(size_of),
             std::move(callback)),
-        caches_() {}
+        caches_() { }
 
-  ~CompressionCoreLocalContextPool() override { flush_shallow(); }
+  ~CompressionCoreLocalContextPool() override { __builtin_trap() /* STUB: not implemented */; }
 
-  Ref get() {
-    auto ptr = local().ptr.exchange(nullptr);
-    if (ptr == nullptr) {
-      // no local ctx, get from backing pool
-      ptr = pool_.get().release();
-      DCHECK(ptr);
-    }
-    return Ref(ptr, get_deleter());
-  }
+  Ref get() { __builtin_trap() /* STUB: not implemented */; }
 
-  Ref getNull() { return Ref(nullptr, get_deleter()); }
+  Ref getNull() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Update the number of stripes. This will flush the pool if the stripe count
    * changes.
    */
-  void setSize(size_t numStripes) override {
-    if (numStripes == 0) {
-      throw_exception<std::invalid_argument>(
-          "CompressionCoreLocalContextPool must have at least 1 stripe");
-    }
-    if (numStripes > kMaxNumStripes) {
-      DCHECK(false);
-      numStripes = kMaxNumStripes;
-    }
+  void setSize(size_t numStripes) override { __builtin_trap() /* STUB: not implemented */; }
 
-    auto before = numStripes_.exchange(numStripes);
-    if (before != numStripes) {
-      flush_shallow();
-    }
-  }
+  size_t cacheSize() const { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t cacheSize() const { return numStripes_.load(); }
+  size_t created_count() const { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t created_count() const { return pool_.created_count(); }
+  void flush_deep() { __builtin_trap() /* STUB: not implemented */; }
 
-  void flush_deep() {
-    flush_shallow();
-    pool_.flush_deep();
-  }
+  void flush_shallow() { __builtin_trap() /* STUB: not implemented */; }
 
-  void flush_shallow() {
-    for (auto& cache : caches_) {
-      // Return all cached contexts back to the backing pool.
-      auto ptr = cache.ptr.exchange(nullptr);
-      return_to_backing_pool(ptr);
-    }
-  }
-
-  size_t bytes_used() const {
-    size_t bytes = pool_.bytes_used();
-    for (const auto& cache : caches_) {
-      if (auto ptr = cache.ptr.load()) {
-        bytes += pool_.get_sizeof()(ptr);
-      }
-    }
-    return bytes;
-  }
+  size_t bytes_used() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  ReturnToPoolDeleter get_deleter() { return ReturnToPoolDeleter(this); }
+  ReturnToPoolDeleter get_deleter() { __builtin_trap() /* STUB: not implemented */; }
 
-  void store(T* ptr) {
-    DCHECK(ptr);
-    pool_.get_resetter()(ptr);
-    auto other = local().ptr.exchange(ptr);
-    if (other != nullptr) {
-      return_to_backing_pool(other);
-    }
-  }
+  void store(T* ptr) { __builtin_trap() /* STUB: not implemented */; }
 
-  void return_to_backing_pool(T* ptr) {
-    BackingPoolRef(ptr, pool_.get_deleter());
-  }
+  void return_to_backing_pool(T* ptr) { __builtin_trap() /* STUB: not implemented */; }
 
-  Storage& local() {
-    // Note that cachedCurrent(0) is valid, so this should be SIOF safe.
-    const auto idx = folly::AccessSpreader<>::cachedCurrent(numStripes_);
-    return caches_[idx];
-  }
+  Storage& local() { __builtin_trap() /* STUB: not implemented */; }
 
   relaxed_atomic<size_t> numStripes_;
   BackingPool pool_;

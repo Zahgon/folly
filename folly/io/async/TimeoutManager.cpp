@@ -32,24 +32,9 @@ struct TimeoutManager::CobTimeouts {
   class CobTimeout : public AsyncTimeout {
    public:
     CobTimeout(TimeoutManager* timeoutManager, Func cob, InternalEnum internal)
-        : AsyncTimeout(timeoutManager, internal), cob_(std::move(cob)) {}
+        : AsyncTimeout(timeoutManager, internal), cob_(std::move(cob)) { __builtin_trap() /* STUB: not implemented */; }
 
-    void timeoutExpired() noexcept override {
-      // For now, we just swallow any exceptions that the callback threw.
-      try {
-        cob_();
-      } catch (const std::exception& ex) {
-        LOG(ERROR) << "TimeoutManager::runAfterDelay() callback threw "
-                   << typeid(ex).name() << " exception: " << ex.what();
-      } catch (...) {
-        LOG(ERROR) << "TimeoutManager::runAfterDelay() callback threw "
-                   << "non-exception type";
-      }
-
-      // The CobTimeout object was allocated on the heap by runAfterDelay(),
-      // so delete it now that the it has fired.
-      delete this;
-    }
+    void timeoutExpired() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     Func cob_;
@@ -68,51 +53,18 @@ struct TimeoutManager::CobTimeouts {
 };
 
 TimeoutManager::TimeoutManager()
-    : cobTimeouts_(std::make_unique<CobTimeouts>()) {}
+    : cobTimeouts_(std::make_unique<CobTimeouts>()) { __builtin_trap() /* STUB: not implemented */; }
 
 bool TimeoutManager::scheduleTimeoutHighRes(
-    AsyncTimeout* obj, timeout_type_high_res timeout) {
-  timeout_type timeout_ms = folly::chrono::ceil<timeout_type>(timeout);
-  return scheduleTimeout(obj, timeout_ms);
-}
+    AsyncTimeout* obj, timeout_type_high_res timeout) { __builtin_trap() /* STUB: not implemented */; }
 
 void TimeoutManager::runAfterDelay(
-    Func cob, uint32_t milliseconds, InternalEnum internal) {
-  if (!tryRunAfterDelay(std::move(cob), milliseconds, internal)) {
-    folly::throwSystemError(
-        "error in TimeoutManager::runAfterDelay(), failed to schedule timeout");
-  }
-}
+    Func cob, uint32_t milliseconds, InternalEnum internal) { __builtin_trap() /* STUB: not implemented */; }
 
 bool TimeoutManager::tryRunAfterDelay(
-    Func cob, uint32_t milliseconds, InternalEnum internal) {
-  if (!cobTimeouts_) {
-    return false;
-  }
+    Func cob, uint32_t milliseconds, InternalEnum internal) { __builtin_trap() /* STUB: not implemented */; }
 
-  auto timeout =
-      std::make_unique<CobTimeouts::CobTimeout>(this, std::move(cob), internal);
-  if (!timeout->scheduleTimeout(milliseconds)) {
-    return false;
-  }
-  cobTimeouts_->list.push_back(*timeout.release());
-  return true;
-}
+void TimeoutManager::clearCobTimeouts() { __builtin_trap() /* STUB: not implemented */; }
 
-void TimeoutManager::clearCobTimeouts() {
-  if (!cobTimeouts_) {
-    return;
-  }
-
-  // Delete any unfired callback objects, so that we don't leak memory
-  // Note that we don't fire them.
-  while (!cobTimeouts_->list.empty()) {
-    auto* timeout = &cobTimeouts_->list.front();
-    delete timeout;
-  }
-}
-
-TimeoutManager::~TimeoutManager() {
-  clearCobTimeouts();
-}
+TimeoutManager::~TimeoutManager() { __builtin_trap() /* STUB: not implemented */; }
 } // namespace folly

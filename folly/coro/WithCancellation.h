@@ -47,16 +47,12 @@ template <
 // this, and simplify other code, by migrating `Baton`s to emit an explicit
 // must-use-immediately awaitable instead of awaiting them by lvalue.
 Awaitable&& co_withCancellation(
-    const folly::CancellationToken&, Awaitable&& awaitable) noexcept {
-  return static_cast<Awaitable&&>(awaitable);
-}
+    const folly::CancellationToken&, Awaitable&& awaitable) noexcept { __builtin_trap() /* STUB: not implemented */; }
 template <
     typename Awaitable,
     std::enable_if_t<folly::ext::must_use_immediately_v<Awaitable>, int> = 0>
 Awaitable co_withCancellation(
-    const folly::CancellationToken&, Awaitable awaitable) noexcept {
-  return folly::ext::must_use_immediately_unsafe_mover(std::move(awaitable))();
-}
+    const folly::CancellationToken&, Awaitable awaitable) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 struct WithCancellationFunction {
   template <
@@ -67,10 +63,7 @@ struct WithCancellationFunction {
       noexcept(noexcept(co_withCancellation(
           cancelToken, static_cast<Awaitable&&>(awaitable))))
           -> decltype(co_withCancellation(
-              cancelToken, static_cast<Awaitable&&>(awaitable))) {
-    return co_withCancellation(
-        cancelToken, static_cast<Awaitable&&>(awaitable));
-  }
+              cancelToken, static_cast<Awaitable&&>(awaitable))) { __builtin_trap() /* STUB: not implemented */; }
   template <
       typename Awaitable,
       std::enable_if_t<folly::ext::must_use_immediately_v<Awaitable>, int> = 0>
@@ -83,11 +76,7 @@ struct WithCancellationFunction {
           -> decltype(co_withCancellation(
               cancelToken,
               folly::ext::must_use_immediately_unsafe_mover(
-                  std::move(awaitable))())) {
-    return co_withCancellation(
-        cancelToken,
-        folly::ext::must_use_immediately_unsafe_mover(std::move(awaitable))());
-  }
+                  std::move(awaitable))())) { __builtin_trap() /* STUB: not implemented */; }
   template <
       typename Awaitable,
       std::enable_if_t<!folly::ext::must_use_immediately_v<Awaitable>, int> = 0>
@@ -95,10 +84,7 @@ struct WithCancellationFunction {
       const noexcept(noexcept(co_withCancellation(
           std::move(cancelToken), static_cast<Awaitable&&>(awaitable))))
           -> decltype(co_withCancellation(
-              std::move(cancelToken), static_cast<Awaitable&&>(awaitable))) {
-    return co_withCancellation(
-        std::move(cancelToken), static_cast<Awaitable&&>(awaitable));
-  }
+              std::move(cancelToken), static_cast<Awaitable&&>(awaitable))) { __builtin_trap() /* STUB: not implemented */; }
   template <
       typename Awaitable,
       std::enable_if_t<folly::ext::must_use_immediately_v<Awaitable>, int> = 0>
@@ -110,11 +96,7 @@ struct WithCancellationFunction {
           -> decltype(co_withCancellation(
               std::move(cancelToken),
               folly::ext::must_use_immediately_unsafe_mover(
-                  std::move(awaitable))())) {
-    return co_withCancellation(
-        std::move(cancelToken),
-        folly::ext::must_use_immediately_unsafe_mover(std::move(awaitable))());
-  }
+                  std::move(awaitable))())) { __builtin_trap() /* STUB: not implemented */; }
 };
 } // namespace adl
 } // namespace detail

@@ -47,7 +47,7 @@ template <template <typename> class Atom = std::atomic>
 class MeteredExecutorImpl : public DefaultKeepAliveExecutor {
  public:
   struct Options {
-    Options() {}
+    Options() { __builtin_trap() /* STUB: not implemented */; }
     std::string name;
     bool enableQueueObserver{false};
     size_t numPriorities{1};
@@ -68,7 +68,7 @@ class MeteredExecutorImpl : public DefaultKeepAliveExecutor {
 
   void add(Func func) override;
 
-  size_t pendingTasks() const { return state_ & kSizeMask; }
+  size_t pendingTasks() const { __builtin_trap() /* STUB: not implemented */; }
 
   // Pause executing tasks. Subsequent resume() necessary to
   // start executing tasks again. Can be invoked from any thread and only
@@ -88,17 +88,15 @@ class MeteredExecutorImpl : public DefaultKeepAliveExecutor {
     Task() = default;
 
     explicit Task(Func&& func, std::shared_ptr<RequestContext>&& rctx)
-        : func_(std::move(func)), rctx_(std::move(rctx)) {}
+        : func_(std::move(func)), rctx_(std::move(rctx)) { __builtin_trap() /* STUB: not implemented */; }
 
-    void setQueueObserverPayload(intptr_t newValue) {
-      queueObserverPayload_ = newValue;
-    }
+    void setQueueObserverPayload(intptr_t newValue) { __builtin_trap() /* STUB: not implemented */; }
 
-    intptr_t getQueueObserverPayload() const { return queueObserverPayload_; }
+    intptr_t getQueueObserverPayload() const { __builtin_trap() /* STUB: not implemented */; }
 
     void run() &&;
 
-    RequestContext* requestContext() const { return rctx_.get(); }
+    RequestContext* requestContext() const { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     Func func_;

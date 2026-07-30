@@ -36,9 +36,7 @@
 namespace std {
 template <>
 struct hash<folly::fibers::FiberManager::Options> {
-  ssize_t operator()(const folly::fibers::FiberManager::Options& opts) const {
-    return hash<decltype(opts.hash())>()(opts.hash());
-  }
+  ssize_t operator()(const folly::fibers::FiberManager::Options& opts) const { __builtin_trap() /* STUB: not implemented */; }
 };
 } // namespace std
 
@@ -46,243 +44,90 @@ namespace folly {
 namespace fibers {
 
 void FiberManager::defaultExceptionCallback(
-    const std::exception_ptr& eptr, StringPiece context) {
-  LOG(DFATAL) << "Exception thrown in FiberManager with context '" << context
-              << "': " << exceptionStr(eptr);
-}
+    const std::exception_ptr& eptr, StringPiece context) { __builtin_trap() /* STUB: not implemented */; }
 
-auto FiberManager::FrozenOptions::create(const Options& options) -> ssize_t {
-  return std::hash<Options>()(options);
-}
+auto FiberManager::FrozenOptions::create(const Options& options) -> ssize_t { __builtin_trap() /* STUB: not implemented */; }
 
-/* static */ FiberManager*& FiberManager::getCurrentFiberManager() {
-  struct Tag {};
-  folly::annotate_ignore_thread_sanitizer_guard g(__FILE__, __LINE__);
-  return SingletonThreadLocal<FiberManager*, Tag>::get();
-}
+/* static */ FiberManager*& FiberManager::getCurrentFiberManager() { __builtin_trap() /* STUB: not implemented */; }
 
 FiberManager::FiberManager(
     std::unique_ptr<LoopController> loopController, Options options)
-    : FiberManager(LocalType<void>(), std::move(loopController), options) {}
+    : FiberManager(LocalType<void>(), std::move(loopController), options) { __builtin_trap() /* STUB: not implemented */; }
 
-FiberManager::~FiberManager() {
-  loopController_.reset();
+FiberManager::~FiberManager() { __builtin_trap() /* STUB: not implemented */; }
 
-  while (!fibersPool_.empty()) {
-    fibersPool_.pop_front_and_dispose([](Fiber* fiber) { delete fiber; });
-  }
-  assert(readyFibers_.empty());
-  assert(!hasTasks());
-}
+LoopController& FiberManager::loopController() { __builtin_trap() /* STUB: not implemented */; }
 
-LoopController& FiberManager::loopController() {
-  return *loopController_;
-}
+const LoopController& FiberManager::loopController() const { __builtin_trap() /* STUB: not implemented */; }
 
-const LoopController& FiberManager::loopController() const {
-  return *loopController_;
-}
+bool FiberManager::hasTasks() const { __builtin_trap() /* STUB: not implemented */; }
 
-bool FiberManager::hasTasks() const {
-  return fibersActive_.load(std::memory_order_relaxed) > 0 ||
-      !remoteReadyQueue_.empty() || !remoteTaskQueue_.empty() ||
-      remoteCount_ > 0;
-}
+bool FiberManager::isRemoteScheduled() const { __builtin_trap() /* STUB: not implemented */; }
 
-bool FiberManager::isRemoteScheduled() const {
-  return remoteCount_ > 0;
-}
+Fiber* FiberManager::getFiber() { __builtin_trap() /* STUB: not implemented */; }
 
-Fiber* FiberManager::getFiber() {
-  Fiber* fiber = nullptr;
+void FiberManager::setExceptionCallback(FiberManager::ExceptionCallback ec) { __builtin_trap() /* STUB: not implemented */; }
 
-  if (options_.fibersPoolResizePeriodMs > 0 && !fibersPoolResizerScheduled_) {
-    fibersPoolResizer_.run();
-    fibersPoolResizerScheduled_ = true;
-  }
+size_t FiberManager::fibersAllocated() const { __builtin_trap() /* STUB: not implemented */; }
 
-  if (fibersPool_.empty()) {
-    fiber = new Fiber(*this);
-    fibersAllocated_.store(fibersAllocated() + 1, std::memory_order_relaxed);
-  } else {
-    fiber = &fibersPool_.front();
-    fibersPool_.pop_front();
-    auto fibersPoolSize = fibersPoolSize_.load(std::memory_order_relaxed);
-    assert(fibersPoolSize > 0);
-    fibersPoolSize_.store(fibersPoolSize - 1, std::memory_order_relaxed);
-  }
-  assert(fiber);
-  auto active = 1 + fibersActive_.fetch_add(1, std::memory_order_relaxed);
-  if (active > maxFibersActiveLastPeriod_) {
-    maxFibersActiveLastPeriod_ = active;
-  }
-  ++fiberId_;
-  bool recordStack = (options_.recordStackEvery != 0) &&
-      (fiberId_ % options_.recordStackEvery == 0);
-  fiber->init(recordStack);
-  return fiber;
-}
+size_t FiberManager::fibersPoolSize() const { __builtin_trap() /* STUB: not implemented */; }
 
-void FiberManager::setExceptionCallback(FiberManager::ExceptionCallback ec) {
-  assert(ec);
-  exceptionCallback_ = std::move(ec);
-}
+size_t FiberManager::stackHighWatermark() const { __builtin_trap() /* STUB: not implemented */; }
 
-size_t FiberManager::fibersAllocated() const {
-  return fibersAllocated_.load(std::memory_order_relaxed);
-}
+void FiberManager::remoteReadyInsert(Fiber* fiber) { __builtin_trap() /* STUB: not implemented */; }
 
-size_t FiberManager::fibersPoolSize() const {
-  return fibersPoolSize_.load(std::memory_order_relaxed);
-}
+void FiberManager::addObserver(ExecutionObserver* observer) { __builtin_trap() /* STUB: not implemented */; }
 
-size_t FiberManager::stackHighWatermark() const {
-  return stackHighWatermark_.load(std::memory_order_relaxed);
-}
+void FiberManager::removeObserver(ExecutionObserver* observer) { __builtin_trap() /* STUB: not implemented */; }
 
-void FiberManager::remoteReadyInsert(Fiber* fiber) {
-  if (remoteReadyQueue_.insertHead(fiber)) {
-    loopController_->scheduleThreadSafe();
-  }
-}
+ExecutionObserver::List& FiberManager::getObserverList() { __builtin_trap() /* STUB: not implemented */; }
 
-void FiberManager::addObserver(ExecutionObserver* observer) {
-  observerList_.push_back(*observer);
-}
+void FiberManager::setPreemptRunner(InlineFunctionRunner* preemptRunner) { __builtin_trap() /* STUB: not implemented */; }
 
-void FiberManager::removeObserver(ExecutionObserver* observer) {
-  observerList_.erase(observerList_.iterator_to(*observer));
-}
+void FiberManager::doFibersPoolResizing() { __builtin_trap() /* STUB: not implemented */; }
 
-ExecutionObserver::List& FiberManager::getObserverList() {
-  return observerList_;
-}
-
-void FiberManager::setPreemptRunner(InlineFunctionRunner* preemptRunner) {
-  preemptRunner_ = preemptRunner;
-}
-
-void FiberManager::doFibersPoolResizing() {
-  while (true) {
-    auto fibersAllocated = this->fibersAllocated();
-    auto fibersPoolSize = this->fibersPoolSize();
-    if (!(fibersAllocated > maxFibersActiveLastPeriod_ &&
-          fibersPoolSize > options_.maxFibersPoolSize)) {
-      break;
-    }
-    auto fiber = &fibersPool_.front();
-    assert(fiber != nullptr);
-    fibersPool_.pop_front();
-    delete fiber;
-    fibersPoolSize_.store(fibersPoolSize - 1, std::memory_order_relaxed);
-    fibersAllocated_.store(fibersAllocated - 1, std::memory_order_relaxed);
-  }
-
-  maxFibersActiveLastPeriod_ = fibersActive_.load(std::memory_order_relaxed);
-}
-
-void FiberManager::FibersPoolResizer::run() {
-  fiberManager_.doFibersPoolResizing();
-  if (auto timer = fiberManager_.loopController_->timer()) {
-    RequestContextScopeGuard rctxGuard(std::shared_ptr<RequestContext>{});
-    timer->scheduleTimeout(
-        this,
-        std::chrono::milliseconds(
-            fiberManager_.options_.fibersPoolResizePeriodMs));
-  }
-}
+void FiberManager::FibersPoolResizer::run() { __builtin_trap() /* STUB: not implemented */; }
 
 void FiberManager::registerStartSwitchStackWithAsan(
-    void** saveFakeStack, const void* stackBottom, size_t stackSize) {
-  sanitizer_start_switch_fiber(saveFakeStack, stackBottom, stackSize);
-}
+    void** saveFakeStack, const void* stackBottom, size_t stackSize) { __builtin_trap() /* STUB: not implemented */; }
 
 void FiberManager::registerFinishSwitchStackWithAsan(
-    void* saveFakeStack, const void** saveStackBottom, size_t* saveStackSize) {
-  sanitizer_finish_switch_fiber(saveFakeStack, saveStackBottom, saveStackSize);
-}
+    void* saveFakeStack, const void** saveStackBottom, size_t* saveStackSize) { __builtin_trap() /* STUB: not implemented */; }
 
-void FiberManager::freeFakeStack(void* fakeStack) {
-  void* saveFakeStack;
-  const void* stackBottom;
-  size_t stackSize;
-  sanitizer_start_switch_fiber(&saveFakeStack, nullptr, 0);
-  sanitizer_finish_switch_fiber(fakeStack, &stackBottom, &stackSize);
-  sanitizer_start_switch_fiber(nullptr, stackBottom, stackSize);
-  sanitizer_finish_switch_fiber(saveFakeStack, nullptr, nullptr);
-}
+void FiberManager::freeFakeStack(void* fakeStack) { __builtin_trap() /* STUB: not implemented */; }
 
-void FiberManager::unpoisonFiberStack(const Fiber* fiber) {
-  auto stack = fiber->getStack();
-  asan_unpoison_memory_region(stack.first, stack.second);
-}
+void FiberManager::unpoisonFiberStack(const Fiber* fiber) { __builtin_trap() /* STUB: not implemented */; }
 
 // TVOS and WatchOS platforms have SIGSTKSZ but not sigaltstack
 #if defined(SIGSTKSZ) && !FOLLY_APPLE_TVOS && !FOLLY_APPLE_WATCHOS
 
 namespace {
 
-bool hasAlternateStack() {
-  stack_t ss;
-  sigaltstack(nullptr, &ss);
-  return !(ss.ss_flags & SS_DISABLE);
-}
+bool hasAlternateStack() { __builtin_trap() /* STUB: not implemented */; }
 
-int setAlternateStack(char* sp, size_t size) {
-  CHECK(sp);
-  stack_t ss{};
-  ss.ss_sp = sp;
-  ss.ss_size = size;
-  return sigaltstack(&ss, nullptr);
-}
+int setAlternateStack(char* sp, size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
-int unsetAlternateStack() {
-  stack_t ss{};
-  ss.ss_flags = SS_DISABLE;
-  return sigaltstack(&ss, nullptr);
-}
+int unsetAlternateStack() { __builtin_trap() /* STUB: not implemented */; }
 
 class ScopedAlternateSignalStack {
  public:
-  ScopedAlternateSignalStack() {
-    if (hasAlternateStack()) {
-      return;
-    }
-
-    // SIGSTKSZ (8 kB on our architectures) isn't always enough for
-    // folly::symbolizer, so allocate 32 kB.
-    size_t kAltStackSize = std::max(size_t(SIGSTKSZ), size_t(32 * 1024));
-
-    stack_ = std::unique_ptr<char[]>(new char[kAltStackSize]);
-
-    setAlternateStack(stack_.get(), kAltStackSize);
-  }
+  ScopedAlternateSignalStack() { __builtin_trap() /* STUB: not implemented */; }
 
   ScopedAlternateSignalStack(ScopedAlternateSignalStack&&) = default;
   ScopedAlternateSignalStack& operator=(ScopedAlternateSignalStack&&) = default;
 
-  ~ScopedAlternateSignalStack() {
-    if (stack_) {
-      unsetAlternateStack();
-    }
-  }
+  ~ScopedAlternateSignalStack() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   std::unique_ptr<char[]> stack_;
 };
 } // namespace
 
-void FiberManager::maybeRegisterAlternateSignalStack() {
-  SingletonThreadLocal<ScopedAlternateSignalStack>::get();
-
-  alternateSignalStackRegistered_ = true;
-}
+void FiberManager::maybeRegisterAlternateSignalStack() { __builtin_trap() /* STUB: not implemented */; }
 
 #else
 
-void FiberManager::maybeRegisterAlternateSignalStack() {
-  // no-op
-}
+void FiberManager::maybeRegisterAlternateSignalStack() { __builtin_trap() /* STUB: not implemented */; }
 
 #endif
 

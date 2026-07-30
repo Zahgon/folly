@@ -41,9 +41,9 @@ class Path {
       folly::StringPiece subDir,
       folly::StringPiece file);
 
-  folly::StringPiece baseDir() const { return baseDir_; }
-  folly::StringPiece subDir() const { return subDir_; }
-  folly::StringPiece file() const { return file_; }
+  folly::StringPiece baseDir() const { __builtin_trap() /* STUB: not implemented */; }
+  folly::StringPiece subDir() const { __builtin_trap() /* STUB: not implemented */; }
+  folly::StringPiece file() const { __builtin_trap() /* STUB: not implemented */; }
 
   size_t size() const;
 
@@ -59,11 +59,7 @@ class Path {
   size_t toBuffer(char* buf, size_t bufSize) const;
 
   void toString(std::string& dest) const;
-  std::string toString() const {
-    std::string s;
-    toString(s);
-    return s;
-  }
+  std::string toString() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   folly::StringPiece baseDir_;
@@ -71,9 +67,7 @@ class Path {
   folly::StringPiece file_;
 };
 
-inline std::ostream& operator<<(std::ostream& out, const Path& path) {
-  return out << path.toString();
-}
+inline std::ostream& operator<<(std::ostream& out, const Path& path) { __builtin_trap() /* STUB: not implemented */; }
 
 enum class LocationInfoMode {
   // Don't resolve location info.
@@ -109,7 +103,7 @@ struct SymbolizedFrame {
   LocationInfo location;
   std::shared_ptr<ElfFile> file;
 
-  void clear() { *this = SymbolizedFrame(); }
+  void clear() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <size_t N>

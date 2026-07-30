@@ -25,25 +25,15 @@ namespace detail {
 struct SeedSeqSecureRandom {
   using result_type = uint32_t;
   template <typename Word>
-  void generate(Word* b, Word* e) {
-    static_assert(is_non_bool_integral_v<Word>);
-    static_assert(sizeof(Word) >= sizeof(result_type));
-    Random::secureRandom(b, (e - b) * sizeof(Word));
-  }
+  void generate(Word* b, Word* e) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail
 
 template <class RNG, class /* EnableIf */>
-void Random::seed(RNG& rng) {
-  detail::SeedSeqSecureRandom seq;
-  rng.seed(seq);
-}
+void Random::seed(RNG& rng) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class RNG, class /* EnableIf */>
-auto Random::create() -> RNG {
-  detail::SeedSeqSecureRandom seq;
-  return RNG(seq);
-}
+auto Random::create() -> RNG { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

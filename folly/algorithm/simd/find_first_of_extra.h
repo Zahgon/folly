@@ -56,17 +56,9 @@ class stdfind_vector_finder_first_of {
  public:
   constexpr explicit stdfind_vector_finder_first_of(
       view const alphabet) noexcept
-      : alphabet_{alphabet} {}
+      : alphabet_{alphabet} { }
 
-  size_t operator()(view const input, size_t const pos = 0) const noexcept {
-    auto const r = std::find_first_of(
-        std::execution::unseq,
-        input.subspan(pos).begin(),
-        input.end(),
-        alphabet_.begin(),
-        alphabet_.end());
-    return r - input.begin();
-  }
+  size_t operator()(view const input, size_t const pos = 0) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 #endif
@@ -95,12 +87,9 @@ class rngfind_vector_finder_first_of {
  public:
   constexpr explicit rngfind_vector_finder_first_of(
       view const alphabet) noexcept
-      : alphabet_{alphabet} {}
+      : alphabet_{alphabet} { }
 
-  size_t operator()(view const input, size_t const pos = 0) const noexcept {
-    auto const r = crange(input).find_first_of(crange(alphabet_), pos);
-    return r == size_t(-1) ? input.size() : r;
-  }
+  size_t operator()(view const input, size_t const pos = 0) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail

@@ -72,9 +72,7 @@ FOLLY_ALWAYS_INLINE void simdForEachAligning(
  * (in elements).
  */
 template <typename T>
-FOLLY_ALWAYS_INLINE T* previousAlignedAddress(T* ptr, int to) {
-  return align_floor(ptr, sizeof(T) * to);
-}
+FOLLY_ALWAYS_INLINE T* previousAlignedAddress(T* ptr, int to) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * SimdForEachMainLoop
@@ -93,16 +91,7 @@ FOLLY_ALWAYS_INLINE T* previousAlignedAddress(T* ptr, int to) {
 struct SimdForEachMainLoop {
   template <typename T, typename Delegate>
   FOLLY_ALWAYS_INLINE bool operator()(
-      int cardinal, T*& f, T* l, Delegate& delegate, index_constant<1>) const {
-    while (f != l) {
-      if (delegate.step(f, ignore_none{}, index_constant<0>{})) {
-        return true;
-      }
-      f += cardinal;
-    }
-
-    return false;
-  }
+      int cardinal, T*& f, T* l, Delegate& delegate, index_constant<1>) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename T, typename Delegate>
   struct SmallStepsLambda {
@@ -113,99 +102,19 @@ struct SimdForEachMainLoop {
     Delegate& delegate;
 
     template <std::size_t i>
-    FOLLY_ALWAYS_INLINE bool operator()(index_constant<i> unrollI) {
-      if (f == l) {
-        return true;
-      }
-
-      shouldBreak = delegate.step(f, ignore_none{}, unrollI);
-      f += cardinal;
-      return shouldBreak;
-    }
+    FOLLY_ALWAYS_INLINE bool operator()(index_constant<i> unrollI) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   template <typename T, typename Delegate, std::size_t unrolling>
   FOLLY_ALWAYS_INLINE bool operator()(
       int cardinal, T*& f, T* l, Delegate& delegate, index_constant<unrolling>)
-      const {
-    // Not enough to fully unroll explanation.
-    //
-    // There are a few approaches to handle this:
-    // 1. Duff's device. Is not good for simd algorithms, we are not that
-    // pressed for space and we'd like the code to work differently when
-    // we have many registers to process.
-    // 2. Traditional: do unrolled steps first, then single steps.
-    // 3. What we do here: put single steps before the unrolled ones to also do
-    //    them in the beginning.
-    //
-    // The reason to prefer 3 over 2 is that unrolled part often would need more
-    // set up, and this allows us to avoid it for small arrays.
-
-    // Jump to this while true will be performed at most once, to do final
-    // single steps.
-    while (true) {
-      // Delegate said we should break. We might also stop because we reached
-      // the end.
-      bool shouldBreak = false;
-
-      // single steps
-      if (UnrollUtils::unrollUntil<unrolling>(SmallStepsLambda<T, Delegate>{
-              shouldBreak, cardinal, f, l, delegate})) {
-        return shouldBreak;
-      }
-
-      for (std::ptrdiff_t bigStepsCount = (l - f) / (cardinal * unrolling);
-           bigStepsCount != 0;
-           --bigStepsCount) {
-        std::array<T*, unrolling> arr;
-        // Since there is no callback, we can rely on the inlining
-        UnrollUtils::unrollUntil<unrolling>([&](auto idx) {
-          arr[idx()] = f;
-          f += cardinal;
-          return false;
-        });
-        if (delegate.unrolledStep(arr)) {
-          return true;
-        }
-      }
-    }
-  }
+      const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // Comment is at the top of the file.
 template <int unrolling, typename T, typename Delegate>
 FOLLY_ALWAYS_INLINE void simdForEachAligning(
-    int cardinal, T* f, T* l, Delegate& delegate) {
-  if (f == l) {
-    return;
-  }
-
-  T* af = previousAlignedAddress(f, cardinal);
-  T* al = previousAlignedAddress(l, cardinal);
-
-  ignore_extrema ignore{static_cast<int>(f - af), 0};
-  if (af != al) {
-    // first chunk
-    if (delegate.step(af, ignore, index_constant<0>{})) {
-      return;
-    }
-    ignore.first = 0;
-    af += cardinal;
-
-    if (SimdForEachMainLoop{}(
-            cardinal, af, al, delegate, index_constant<unrolling>{})) {
-      return;
-    }
-
-    // Here af might be exactly at the end of page.
-    if (af == l) {
-      return;
-    }
-  }
-
-  ignore.last = static_cast<int>(af + cardinal - l);
-  delegate.step(af, ignore, index_constant<0>{});
-}
+    int cardinal, T* f, T* l, Delegate& delegate) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace simd::detail
 } // namespace folly

@@ -26,23 +26,7 @@ namespace detail {
  *  Otherwise, both Clock::now() and TargetClock::now() must be invoked. */
 template <typename TargetClock, typename Clock, typename Duration>
 typename TargetClock::time_point time_point_conv(
-    std::chrono::time_point<Clock, Duration> const& time) {
-  using std::chrono::duration_cast;
-  using TimePoint = std::chrono::time_point<Clock, Duration>;
-  using TargetDuration = typename TargetClock::duration;
-  using TargetTimePoint = typename TargetClock::time_point;
-  if (time == TimePoint::max()) {
-    return TargetTimePoint::max();
-  } else if (std::is_same<Clock, TargetClock>::value) {
-    // in place of time_point_cast, which cannot compile without if-constexpr
-    auto const delta = time.time_since_epoch();
-    return TargetTimePoint(duration_cast<TargetDuration>(delta));
-  } else {
-    // different clocks with different epochs, so non-optimal case
-    auto const delta = time - Clock::now();
-    return TargetClock::now() + duration_cast<TargetDuration>(delta);
-  }
-}
+    std::chrono::time_point<Clock, Duration> const& time) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Available overloads, with definitions elsewhere
@@ -76,9 +60,7 @@ futexWaitImpl(
     Futex* futex,
     uint32_t expected,
     Deadline const& deadline,
-    uint32_t waitMask) {
-  return futexWaitImpl(futex, expected, nullptr, &deadline, waitMask);
-}
+    uint32_t waitMask) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Futex, typename Deadline>
 typename std::enable_if<!Deadline::clock::is_steady, FutexResult>::type
@@ -86,38 +68,21 @@ futexWaitImpl(
     Futex* futex,
     uint32_t expected,
     Deadline const& deadline,
-    uint32_t waitMask) {
-  return futexWaitImpl(futex, expected, &deadline, nullptr, waitMask);
-}
+    uint32_t waitMask) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Futex>
 FutexResult futexWait(
-    const Futex* futex, uint32_t expected, uint32_t waitMask) {
-  auto rv = futexWaitImpl(futex, expected, nullptr, nullptr, waitMask);
-  assert(rv != FutexResult::TIMEDOUT);
-  return rv;
-}
+    const Futex* futex, uint32_t expected, uint32_t waitMask) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Futex>
-int futexWake(const Futex* futex, int count, uint32_t wakeMask) {
-  return futexWakeImpl(futex, count, wakeMask);
-}
+int futexWake(const Futex* futex, int count, uint32_t wakeMask) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Futex, class Clock, class Duration>
 FutexResult futexWaitUntil(
     const Futex* futex,
     uint32_t expected,
     std::chrono::time_point<Clock, Duration> const& deadline,
-    uint32_t waitMask) {
-  using Target = typename std::conditional<
-      Clock::is_steady,
-      std::chrono::steady_clock,
-      std::chrono::system_clock>::type;
-  auto const converted = time_point_conv<Target>(deadline);
-  return converted == Target::time_point::max()
-      ? futexWaitImpl(futex, expected, nullptr, nullptr, waitMask)
-      : futexWaitImpl(futex, expected, converted, waitMask);
-}
+    uint32_t waitMask) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 } // namespace folly

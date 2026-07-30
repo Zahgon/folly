@@ -228,12 +228,7 @@ namespace folly {
 namespace detail {
 
 template <typename Tag>
-FOLLY_EXPORT FOLLY_ALWAYS_INLINE bool xlogEveryNImpl(size_t n) {
-  static std::atomic<size_t> count{0};
-  auto const value = count.load(std::memory_order_relaxed);
-  count.store(value + 1, std::memory_order_relaxed);
-  return FOLLY_UNLIKELY((value % n) == 0);
-}
+FOLLY_EXPORT FOLLY_ALWAYS_INLINE bool xlogEveryNImpl(size_t n) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 } // namespace folly
@@ -345,11 +340,7 @@ namespace folly {
 namespace detail {
 
 template <typename Tag>
-FOLLY_EXPORT FOLLY_ALWAYS_INLINE bool xlogEveryNExactImpl(size_t n) {
-  static std::atomic<size_t> count{0};
-  auto const value = count.fetch_add(1, std::memory_order_relaxed);
-  return FOLLY_UNLIKELY((value % n) == 0);
-}
+FOLLY_EXPORT FOLLY_ALWAYS_INLINE bool xlogEveryNExactImpl(size_t n) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 } // namespace folly
@@ -378,11 +369,7 @@ namespace detail {
 size_t& xlogEveryNThreadEntry(void const* const key);
 
 template <typename Tag>
-FOLLY_EXPORT FOLLY_ALWAYS_INLINE bool xlogEveryNThreadImpl(size_t n) {
-  static char key;
-  auto& count = xlogEveryNThreadEntry(&key);
-  return FOLLY_UNLIKELY((count++ % n) == 0);
-}
+FOLLY_EXPORT FOLLY_ALWAYS_INLINE bool xlogEveryNThreadImpl(size_t n) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 } // namespace folly
@@ -434,11 +421,7 @@ namespace folly {
 namespace detail {
 
 template <typename Tag>
-FOLLY_EXPORT FOLLY_ALWAYS_INLINE bool xlogFirstNExactImpl(std::size_t n) {
-  static std::atomic<std::size_t> counter{0};
-  auto const value = counter.load(std::memory_order_relaxed);
-  return value < n && counter.fetch_add(1, std::memory_order_relaxed) < n;
-}
+FOLLY_EXPORT FOLLY_ALWAYS_INLINE bool xlogFirstNExactImpl(std::size_t n) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 } // namespace folly
@@ -720,19 +703,7 @@ std::unique_ptr<std::string> XCheckOpImpl(
     folly::StringPiece checkStr,
     const Arg1& arg1,
     const Arg2& arg2,
-    CmpFn&& cmp_fn) {
-  if (FOLLY_LIKELY(cmp_fn(arg1, arg2))) {
-    return nullptr;
-  }
-  return std::make_unique<std::string>(folly::to<std::string>(
-      "Check failed: ",
-      checkStr,
-      " (",
-      ::folly::logging::objectToString(arg1),
-      " vs. ",
-      folly::logging::objectToString(arg2),
-      ")"));
-}
+    CmpFn&& cmp_fn) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace detail
 } // namespace folly
 
@@ -840,28 +811,7 @@ class XlogLevelInfo {
       LogLevel levelToCheck,
       folly::StringPiece categoryName,
       bool isOverridden,
-      XlogFileScopeInfo*) {
-    // Do an initial relaxed check.  If this fails we know the category level
-    // is initialized and the log admittance check failed.
-    // Use FOLLY_LIKELY() to optimize for the case of disabled debug statements:
-    // we disabled debug statements to be cheap.  If the log message is
-    // enabled then this check will still be minimal perf overhead compared to
-    // the overall cost of logging it.
-    if (FOLLY_LIKELY(levelToCheck < level_.load(std::memory_order_relaxed))) {
-      return false;
-    }
-
-    // If we are still here, then either:
-    // - The log level check actually passed, or
-    // - level_ has not been initialized yet, and we have to initialize it and
-    //   then re-perform the check.
-    //
-    // Do this work in a separate helper method.  It is intentionally defined
-    // in the xlog.cpp file to avoid inlining, to reduce the amount of code
-    // emitted for each XLOG() statement.
-    auto currentLevel = loadLevelFull(categoryName, isOverridden);
-    return levelToCheck >= currentLevel;
-  }
+      XlogFileScopeInfo*) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   LogLevel loadLevelFull(folly::StringPiece categoryName, bool isOverridden);
@@ -874,19 +824,17 @@ class XlogLevelInfo {
 template <bool IsInHeaderFile>
 class XlogCategoryInfo {
  public:
-  bool isInitialized() const {
-    return isInitialized_.load(std::memory_order_acquire);
-  }
+  bool isInitialized() const { __builtin_trap() /* STUB: not implemented */; }
 
   LogCategory* init(folly::StringPiece categoryName, bool isOverridden);
 
-  LogCategory* getCategory(XlogFileScopeInfo*) { return category_; }
+  LogCategory* getCategory(XlogFileScopeInfo*) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get a pointer to pass into the LogStreamProcessor constructor,
    * so that it is able to look up the LogCategory information.
    */
-  XlogCategoryInfo<IsInHeaderFile>* getInfo(XlogFileScopeInfo*) { return this; }
+  XlogCategoryInfo<IsInHeaderFile>* getInfo(XlogFileScopeInfo*) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   // These variables will always be zero-initialized on program start.
@@ -906,21 +854,7 @@ class XlogLevelInfo<false> {
       LogLevel levelToCheck,
       folly::StringPiece categoryName,
       bool isOverridden,
-      XlogFileScopeInfo* fileScopeInfo) {
-    // As above in the non-specialized XlogFileScopeInfo code, do a simple
-    // relaxed check first.
-    if (FOLLY_LIKELY(
-            levelToCheck <
-            fileScopeInfo->level.load(::std::memory_order_relaxed))) {
-      return false;
-    }
-
-    // If we are still here we the file-scope log level either needs to be
-    // initialized, or the log level check legitimately passed.
-    auto currentLevel =
-        loadLevelFull(categoryName, isOverridden, fileScopeInfo);
-    return levelToCheck >= currentLevel;
-  }
+      XlogFileScopeInfo* fileScopeInfo) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   static LogLevel loadLevelFull(
@@ -942,9 +876,7 @@ class XlogCategoryInfo<false> {
    * Get a pointer to pass into the LogStreamProcessor constructor,
    * so that it is able to look up the LogCategory information.
    */
-  XlogFileScopeInfo* getInfo(XlogFileScopeInfo* fileScopeInfo) {
-    return fileScopeInfo;
-  }
+  XlogFileScopeInfo* getInfo(XlogFileScopeInfo* fileScopeInfo) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -955,9 +887,7 @@ class XlogCategoryInfo<false> {
  */
 folly::StringPiece getXlogCategoryNameForFile(folly::StringPiece filename);
 
-consteval bool xlogIsDirSeparator(char c) {
-  return c == '/' || (kIsWindows && c == '\\');
-}
+consteval bool xlogIsDirSeparator(char c) { return {}; }
 
 namespace detail {
 consteval const char* xlogStripFilenameRecursive(
@@ -970,44 +900,13 @@ consteval const char* xlogStripFilenameMatchFound(
     const char* filename,
     const char* prefixes,
     size_t prefixIdx,
-    size_t filenameIdx) {
-  return (filename[filenameIdx] == '\0')
-      ? xlogStripFilenameRecursive(filename, prefixes, prefixIdx + 1, 0, true)
-      : (xlogIsDirSeparator(filename[filenameIdx])
-             ? xlogStripFilenameMatchFound(
-                   filename, prefixes, prefixIdx, filenameIdx + 1)
-             : (filename + filenameIdx));
-}
+    size_t filenameIdx) { return {}; }
 consteval const char* xlogStripFilenameRecursive(
     const char* filename,
     const char* prefixes,
     size_t prefixIdx,
     size_t filenameIdx,
-    bool match) {
-  // This would be much easier to understand if written as a while loop.
-  // However, in order to maintain compatibility with pre-C++14 compilers we
-  // have implemented it recursively to adhere to C++11 restrictions for
-  // constexpr functions.
-  return ((prefixes[prefixIdx] == ':' && filename[filenameIdx] != ':') ||
-          prefixes[prefixIdx] == '\0')
-      ? ((match && filenameIdx > 0 &&
-          (xlogIsDirSeparator(prefixes[filenameIdx - 1]) ||
-           xlogIsDirSeparator(filename[filenameIdx])))
-             ? (xlogStripFilenameMatchFound(
-                   filename, prefixes, prefixIdx, filenameIdx))
-             : ((prefixes[prefixIdx] == '\0')
-                    ? filename
-                    : xlogStripFilenameRecursive(
-                          filename, prefixes, prefixIdx + 1, 0, true)))
-      : ((match &&
-          ((prefixes[prefixIdx] == filename[filenameIdx]) ||
-           (xlogIsDirSeparator(prefixes[prefixIdx]) &&
-            xlogIsDirSeparator(filename[filenameIdx]))))
-             ? xlogStripFilenameRecursive(
-                   filename, prefixes, prefixIdx + 1, filenameIdx + 1, true)
-             : xlogStripFilenameRecursive(
-                   filename, prefixes, prefixIdx + 1, 0, false));
-}
+    bool match) { return {}; }
 } // namespace detail
 
 /**
@@ -1027,9 +926,7 @@ consteval const char* xlogStripFilenameRecursive(
  * would return "src/foo.cpp"
  */
 consteval const char* xlogStripFilename(
-    const char* filename, const char* prefixes) {
-  return detail::xlogStripFilenameRecursive(filename, prefixes, 0, 0, true);
-}
+    const char* filename, const char* prefixes) { return {}; }
 
 namespace detail {
 
@@ -1061,9 +958,7 @@ struct xlog_correct_usage;
  * over this one.
  */
 template <typename T>
-consteval inline StringPiece getXlogCategoryName(StringPiece filename, T) {
-  return filename;
-}
+consteval inline StringPiece getXlogCategoryName(StringPiece filename, T) { return {}; }
 
 /**
  * The default isXlogCategoryOverridden() function.
@@ -1077,9 +972,7 @@ consteval inline StringPiece getXlogCategoryName(StringPiece filename, T) {
  * over this one.
  */
 template <typename T>
-consteval inline bool isXlogCategoryOverridden(T) {
-  return false;
-}
+consteval inline bool isXlogCategoryOverridden(T) { return {}; }
 
 /**
  * File-scope LogLevel and LogCategory data for XLOG() statements,

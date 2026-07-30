@@ -19,18 +19,7 @@
 namespace folly {
 namespace settings {
 
-std::string_view toString(SetErrorCode code) {
-  switch (code) {
-    case SetErrorCode::NotFound:
-      return "not found";
-    case SetErrorCode::Rejected:
-      return "rejected";
-    case SetErrorCode::FrozenImmutable:
-      return "frozen immutable";
-  }
-  // no default case in the switch above! to force the compiler to warn
-  return "<unknown>"; // this is not a switch default case
-}
+std::string_view toString(SetErrorCode code) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace settings
 } // namespace folly

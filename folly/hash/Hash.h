@@ -65,46 +65,27 @@ namespace hash {
  */
 FOLLY_DISABLE_UNDEFINED_BEHAVIOR_SANITIZER("unsigned-integer-overflow")
 constexpr uint64_t hash_128_to_64(
-    const uint64_t upper, const uint64_t lower) noexcept {
-  // Murmur-inspired hashing.
-  const uint64_t kMul = 0x9ddfea08eb382d69ULL;
-  uint64_t a = (lower ^ upper) * kMul;
-  a ^= (a >> 47);
-  uint64_t b = (upper ^ a) * kMul;
-  b ^= (b >> 47);
-  b *= kMul;
-  return b;
-}
+    const uint64_t upper, const uint64_t lower) noexcept { return {}; }
 
 namespace detail {
 
 template <typename H>
-constexpr uint64_t hash_sequence(const H&) noexcept {
-  return 0;
-}
+constexpr uint64_t hash_sequence(const H&) noexcept { return {}; }
 
 template <typename H, typename T>
 constexpr uint64_t hash_sequence(const H& h, const T& v) noexcept(
-    noexcept(h(v))) {
-  return h(v);
-}
+    noexcept(h(v))) { return {}; }
 
 template <typename H, typename T, typename... Ts>
 constexpr uint64_t hash_sequence(
-    const H& h, const T& v, const Ts&... ts) noexcept(noexcept(h(v))) {
-  return hash::hash_128_to_64(h(v), hash_sequence(h, ts...));
-}
+    const H& h, const T& v, const Ts&... ts) noexcept(noexcept(h(v))) { return {}; }
 
 template <typename H, typename Tuple, size_t... Is>
 uint64_t hash_tuple_sequence(
-    const H& h, const Tuple& t, std::index_sequence<Is...>) {
-  return hash_sequence(h, std::get<Is>(t)...);
-}
+    const H& h, const Tuple& t, std::index_sequence<Is...>) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename H, typename... Ts>
-constexpr uint64_t hash_tuple(const H& h, const std::tuple<Ts...>& t) {
-  return hash_tuple_sequence(h, t, std::make_index_sequence<sizeof...(Ts)>());
-}
+constexpr uint64_t hash_tuple(const H& h, const std::tuple<Ts...>& t) { return {}; }
 
 } // namespace detail
 
@@ -116,9 +97,7 @@ constexpr uint64_t hash_tuple(const H& h, const std::tuple<Ts...>& t) {
  */
 FOLLY_DISABLE_UNDEFINED_BEHAVIOR_SANITIZER("unsigned-integer-overflow")
 constexpr uint64_t commutative_hash_128_to_64(
-    const uint64_t upper, const uint64_t lower) noexcept {
-  return 3860031 + (upper + lower) * 2779 + (upper * lower * 2);
-}
+    const uint64_t upper, const uint64_t lower) noexcept { return {}; }
 
 /**
  * Thomas Wang 64 bit mix hash function.
@@ -126,95 +105,35 @@ constexpr uint64_t commutative_hash_128_to_64(
  * @methodset twang
  */
 FOLLY_DISABLE_UNDEFINED_BEHAVIOR_SANITIZER("unsigned-integer-overflow")
-constexpr uint64_t twang_mix64(uint64_t key) noexcept {
-  key = (~key) + (key << 21); // key *= (1 << 21) - 1; key -= 1;
-  key = key ^ (key >> 24);
-  key = key + (key << 3) + (key << 8); // key *= 1 + (1 << 3) + (1 << 8)
-  key = key ^ (key >> 14);
-  key = key + (key << 2) + (key << 4); // key *= 1 + (1 << 2) + (1 << 4)
-  key = key ^ (key >> 28);
-  key = key + (key << 31); // key *= 1 + (1 << 31)
-  return key;
-}
+constexpr uint64_t twang_mix64(uint64_t key) noexcept { return {}; }
 
 /**
  * Inverse of twang_mix64.
  *
  * @methodset twang
  */
-constexpr uint64_t twang_unmix64(uint64_t key) noexcept {
-  // See the comments in jenkins_rev_unmix32 for an explanation as to how this
-  // was generated
-  key *= 4611686016279904257U;
-  key ^= (key >> 28) ^ (key >> 56);
-  key *= 14933078535860113213U;
-  key ^= (key >> 14) ^ (key >> 28) ^ (key >> 42) ^ (key >> 56);
-  key *= 15244667743933553977U;
-  key ^= (key >> 24) ^ (key >> 48);
-  key = (key + 1) * 9223367638806167551U;
-  return key;
-}
+constexpr uint64_t twang_unmix64(uint64_t key) noexcept { return {}; }
 
 /**
  * Thomas Wang downscaling hash function.
  *
  * @methodset twang
  */
-constexpr uint32_t twang_32from64(uint64_t key) noexcept {
-  key = (~key) + (key << 18);
-  key = key ^ (key >> 31);
-  key = key * 21;
-  key = key ^ (key >> 11);
-  key = key + (key << 6);
-  key = key ^ (key >> 22);
-  return static_cast<uint32_t>(key);
-}
+constexpr uint32_t twang_32from64(uint64_t key) noexcept { return {}; }
 
 /**
  * Robert Jenkins' reversible 32 bit mix hash function.
  *
  * @methodset jenkins
  */
-constexpr uint32_t jenkins_rev_mix32(uint32_t key) noexcept {
-  key += (key << 12); // key *= (1 + (1 << 12))
-  key ^= (key >> 22);
-  key += (key << 4); // key *= (1 + (1 << 4))
-  key ^= (key >> 9);
-  key += (key << 10); // key *= (1 + (1 << 10))
-  key ^= (key >> 2);
-  // key *= (1 + (1 << 7)) * (1 + (1 << 12))
-  key += (key << 7);
-  key += (key << 12);
-  return key;
-}
+constexpr uint32_t jenkins_rev_mix32(uint32_t key) noexcept { return {}; }
 
 /**
  * Inverse of jenkins_rev_mix32.
  *
  * @methodset jenkins
  */
-constexpr uint32_t jenkins_rev_unmix32(uint32_t key) noexcept {
-  // These are the modular multiplicative inverses (in Z_2^32) of the
-  // multiplication factors in jenkins_rev_mix32, in reverse order.  They were
-  // computed using the Extended Euclidean algorithm, see
-  // http://en.wikipedia.org/wiki/Modular_multiplicative_inverse
-  key *= 2364026753U;
-
-  // The inverse of a ^= (a >> n) is
-  // b = a
-  // for (int i = n; i < 32; i += n) {
-  //   b ^= (a >> i);
-  // }
-  key ^= (key >> 2) ^ (key >> 4) ^ (key >> 6) ^ (key >> 8) ^ (key >> 10) ^
-      (key >> 12) ^ (key >> 14) ^ (key >> 16) ^ (key >> 18) ^ (key >> 20) ^
-      (key >> 22) ^ (key >> 24) ^ (key >> 26) ^ (key >> 28) ^ (key >> 30);
-  key *= 3222273025U;
-  key ^= (key >> 9) ^ (key >> 18) ^ (key >> 27);
-  key *= 4042322161U;
-  key ^= (key >> 22);
-  key *= 16773121U;
-  return key;
-}
+constexpr uint32_t jenkins_rev_unmix32(uint32_t key) noexcept { return {}; }
 
 } // namespace hash
 
@@ -225,39 +144,14 @@ struct integral_hasher {
   using folly_is_avalanching =
       std::bool_constant<(sizeof(Int) >= 8 || sizeof(size_t) == 4)>;
 
-  constexpr size_t operator()(Int const& i) const noexcept {
-    static_assert(sizeof(Int) <= 16, "Input type is too wide");
-    if constexpr (sizeof(Int) <= 4) {
-      auto const i32 = static_cast<int32_t>(i); // impl accident: sign-extends
-      auto const u32 = static_cast<uint32_t>(i32);
-      return static_cast<size_t>(hash::jenkins_rev_mix32(u32));
-    } else if constexpr (sizeof(Int) <= 8) {
-      auto const u64 = static_cast<uint64_t>(i);
-      return static_cast<size_t>(hash::twang_mix64(u64));
-    } else {
-      auto const u = to_unsigned(i);
-      auto const hi = static_cast<uint64_t>(u >> sizeof(Int) * 4);
-      auto const lo = static_cast<uint64_t>(u);
-      return static_cast<size_t>(hash::hash_128_to_64(hi, lo));
-    }
-  }
+  constexpr size_t operator()(Int const& i) const noexcept { return {}; }
 };
 
 template <typename F>
 struct float_hasher {
   using folly_is_avalanching = std::true_type;
 
-  size_t operator()(F const& f) const noexcept {
-    static_assert(sizeof(F) <= 8, "Input type is too wide");
-
-    if (f == F{}) { // Ensure 0 and -0 get the same hash.
-      return 0;
-    }
-
-    uint64_t u64 = 0;
-    memcpy(&u64, &f, sizeof(F));
-    return static_cast<size_t>(hash::twang_mix64(u64));
-  }
+  size_t operator()(F const& f) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail
@@ -268,18 +162,12 @@ struct hasher;
 struct Hash {
   template <class T>
   constexpr size_t operator()(const T& v) const
-      noexcept(noexcept(hasher<T>()(v))) {
-    return hasher<T>()(v);
-  }
+      noexcept(noexcept(hasher<T>()(v))) { return {}; }
 
   template <class... Ts>
-  constexpr size_t operator()(const Ts&... ts) const {
-    return static_cast<size_t>(hash::detail::hash_sequence(*this, ts...));
-  }
+  constexpr size_t operator()(const Ts&... ts) const { return {}; }
 
-  constexpr size_t operator()() const noexcept {
-    return static_cast<size_t>(hash::detail::hash_sequence(*this));
-  }
+  constexpr size_t operator()() const noexcept { return {}; }
 };
 
 // IsAvalanchingHasher<H, K> extends std::integral_constant<bool, V>.
@@ -348,10 +236,7 @@ template <>
 struct hasher<bool> {
   using folly_is_avalanching = std::true_type;
 
-  constexpr size_t operator()(bool key) const noexcept {
-    // Make sure that all the output bits depend on the input.
-    return key ? std::numeric_limits<size_t>::max() : 0;
-  }
+  constexpr size_t operator()(bool key) const noexcept { return {}; }
 };
 template <typename K>
 struct IsAvalanchingHasher<hasher<bool>, K> : std::true_type {};
@@ -409,10 +294,7 @@ template <>
 struct hasher<std::string> {
   using folly_is_avalanching = std::true_type;
 
-  size_t operator()(const std::string& key) const {
-    return static_cast<size_t>(
-        hash::SpookyHashV2::Hash64(key.data(), key.size(), 0));
-  }
+  size_t operator()(const std::string& key) const { __builtin_trap() /* STUB: not implemented */; }
 };
 template <typename K>
 struct IsAvalanchingHasher<hasher<std::string>, K> : std::true_type {};
@@ -421,10 +303,7 @@ template <>
 struct hasher<std::string_view> {
   using folly_is_avalanching = std::true_type;
 
-  size_t operator()(const std::string_view& key) const {
-    return static_cast<size_t>(
-        hash::SpookyHashV2::Hash64(key.data(), key.size(), 0));
-  }
+  size_t operator()(const std::string_view& key) const { __builtin_trap() /* STUB: not implemented */; }
 };
 template <typename K>
 struct IsAvalanchingHasher<hasher<std::string_view>, K> : std::true_type {};
@@ -437,10 +316,7 @@ struct IsAvalanchingHasher<hasher<cstring_view>, K> : std::true_type {};
 template <typename T>
   requires std::is_enum_v<T>
 struct hasher<T> {
-  size_t operator()(T key) const noexcept {
-    auto u = to_underlying(key);
-    return hasher<decltype(u)>{}(u);
-  }
+  size_t operator()(T key) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename T, typename K>
@@ -452,9 +328,7 @@ namespace detail {
 struct hash_one_fn {
   template <typename T>
   constexpr size_t operator()(T const& v) const
-      noexcept(noexcept(hasher<T>{}(v))) {
-    return hasher<T>{}(v);
-  }
+      noexcept(noexcept(hasher<T>{}(v))) { return {}; }
 };
 
 inline constexpr hash_one_fn hash_one{};
@@ -464,44 +338,33 @@ template <typename T1, typename T2>
 struct hasher<std::pair<T1, T2>> {
   using folly_is_avalanching = std::true_type;
 
-  size_t operator()(const std::pair<T1, T2>& key) const {
-    return hash::detail::hash_sequence(detail::hash_one, key.first, key.second);
-  }
+  size_t operator()(const std::pair<T1, T2>& key) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename... Ts>
 struct hasher<std::tuple<Ts...>> {
-  size_t operator()(const std::tuple<Ts...>& key) const {
-    return hash::detail::hash_tuple(detail::hash_one, key);
-  }
+  size_t operator()(const std::tuple<Ts...>& key) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename T>
 struct hasher<T*> {
   using folly_is_avalanching = hasher<std::uintptr_t>::folly_is_avalanching;
 
-  size_t operator()(T* key) const {
-    auto val = std::bit_cast<std::uintptr_t>(key);
-    return hasher<decltype(val)>{}(val);
-  }
+  size_t operator()(T* key) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename T>
 struct hasher<std::unique_ptr<T>> {
   using folly_is_avalanching = typename hasher<T*>::folly_is_avalanching;
 
-  size_t operator()(const std::unique_ptr<T>& key) const {
-    return hasher<T*>{}(key.get());
-  }
+  size_t operator()(const std::unique_ptr<T>& key) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename T>
 struct hasher<std::shared_ptr<T>> {
   using folly_is_avalanching = typename hasher<T*>::folly_is_avalanching;
 
-  size_t operator()(const std::shared_ptr<T>& key) const {
-    return hasher<T*>{}(key.get());
-  }
+  size_t operator()(const std::shared_ptr<T>& key) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // combiner for multi-arg tuple also mixes bits
@@ -519,16 +382,10 @@ namespace hash {
 // for better performance, for other implementations of C++ Standard Libraries
 // we fallback to std::hash.
 #if defined(_GLIBCXX_STRING) && FOLLY_X64
-FOLLY_ALWAYS_INLINE size_t stdCompatibleHash(std::string_view sv) noexcept {
-  static_assert(sizeof(size_t) == sizeof(uint64_t));
-  constexpr uint64_t kSeed = 0xc70f6907ULL;
-  return hash::murmurHash64(sv.data(), sv.size(), kSeed);
-}
+FOLLY_ALWAYS_INLINE size_t stdCompatibleHash(std::string_view sv) noexcept { __builtin_trap() /* STUB: not implemented */; }
 #else
 FOLLY_ALWAYS_INLINE size_t stdCompatibleHash(std::string_view sv) noexcept(
-    noexcept(std::hash<std::string_view>{}(sv))) {
-  return std::hash<std::string_view>{}(sv);
-}
+    noexcept(std::hash<std::string_view>{}(sv))) { __builtin_trap() /* STUB: not implemented */; }
 #endif // defined(_GLIBCXX_STRING) && FOLLY_X64
 
 // Simply uses std::hash to hash.  Note that std::hash is not guaranteed
@@ -541,19 +398,13 @@ class StdHasher {
   // supplied by either the standard library or by users to be default
   // constructible.
   template <typename T>
-  size_t operator()(const T& t) const noexcept(noexcept(std::hash<T>()(t))) {
-    return std::hash<T>()(t);
-  }
+  size_t operator()(const T& t) const noexcept(noexcept(std::hash<T>()(t))) { __builtin_trap() /* STUB: not implemented */; }
 
   size_t operator()(std::string_view sv) const
-      noexcept(noexcept(stdCompatibleHash(FOLLY_DECLVAL(std::string_view)))) {
-    return stdCompatibleHash(sv);
-  }
+      noexcept(noexcept(stdCompatibleHash(FOLLY_DECLVAL(std::string_view)))) { __builtin_trap() /* STUB: not implemented */; }
 
   size_t operator()(const std::string& s) const
-      noexcept(noexcept(stdCompatibleHash(FOLLY_DECLVAL(const std::string&)))) {
-    return stdCompatibleHash(s);
-  }
+      noexcept(noexcept(stdCompatibleHash(FOLLY_DECLVAL(const std::string&)))) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // This is a general-purpose way to create a single hash from multiple
@@ -574,11 +425,7 @@ class StdHasher {
  */
 template <class Hash, class Value>
 uint64_t commutative_hash_combine_value_generic(
-    uint64_t seed, Hash const& hasher, Value const& value) {
-  auto const x = hasher(value);
-  auto const y = IsAvalanchingHasher<Hash, Value>::value ? x : twang_mix64(x);
-  return commutative_hash_128_to_64(seed, y);
-}
+    uint64_t seed, Hash const& hasher, Value const& value) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Combine hashes of items in the range [first, last), order-dependently.
@@ -595,12 +442,7 @@ template <
     class Iter,
     class Hash = std::hash<typename std::iterator_traits<Iter>::value_type>>
 uint64_t hash_range(
-    Iter begin, Iter end, uint64_t hash = 0, Hash hasher = Hash()) {
-  for (; begin != end; ++begin) {
-    hash = hash_128_to_64(hash, hasher(*begin));
-  }
-  return hash;
-}
+    Iter begin, Iter end, uint64_t hash = 0, Hash hasher = Hash()) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Create a hash from multiple hashable objects, order-independently.
@@ -614,12 +456,7 @@ uint64_t hash_range(
  */
 template <class Hash, class Iter>
 uint64_t commutative_hash_combine_range_generic(
-    uint64_t seed, Hash const& hasher, Iter first, Iter last) {
-  while (first != last) {
-    seed = commutative_hash_combine_value_generic(seed, hasher, *first++);
-  }
-  return seed;
-}
+    uint64_t seed, Hash const& hasher, Iter first, Iter last) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Create a hash from multiple hashable objects, order-independently.
@@ -627,9 +464,7 @@ uint64_t commutative_hash_combine_range_generic(
  * @methodset ranges
  */
 template <class Iter>
-uint64_t commutative_hash_combine_range(Iter first, Iter last) {
-  return commutative_hash_combine_range_generic(0, Hash{}, first, last);
-}
+uint64_t commutative_hash_combine_range(Iter first, Iter last) { __builtin_trap() /* STUB: not implemented */; }
 
 namespace detail {
 using c_array_size_t = size_t[];
@@ -637,9 +472,7 @@ using c_array_size_t = size_t[];
 
 // Never used, but gcc demands it.
 template <class Hasher>
-inline size_t hash_combine_generic(const Hasher&) noexcept {
-  return 0;
-}
+inline size_t hash_combine_generic(const Hasher&) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Combine hashes of multiple items, order-dependently.
@@ -651,18 +484,7 @@ inline size_t hash_combine_generic(const Hasher&) noexcept {
 template <class Hasher, typename T, typename... Ts>
 size_t
 hash_combine_generic(const Hasher& h, const T& t, const Ts&... ts) noexcept(
-    noexcept(detail::c_array_size_t{h(t), h(ts)...})) {
-  size_t seed = h(t);
-  if (sizeof...(ts) == 0) {
-    return seed;
-  }
-  size_t remainder = hash_combine_generic(h, ts...);
-  if constexpr (sizeof(size_t) == sizeof(uint32_t)) {
-    return twang_32from64((uint64_t(seed) << 32) | remainder);
-  } else {
-    return static_cast<size_t>(hash_128_to_64(seed, remainder));
-  }
-}
+    noexcept(detail::c_array_size_t{h(t), h(ts)...})) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Combine hashes of multiple items, order-independently.
@@ -673,10 +495,7 @@ hash_combine_generic(const Hasher& h, const T& t, const Ts&... ts) noexcept(
  */
 template <typename Hash, typename... Value>
 uint64_t commutative_hash_combine_generic(
-    uint64_t seed, Hash const& hasher, Value const&... value) {
-  ((seed = commutative_hash_combine_value_generic(seed, hasher, value)), ...);
-  return seed;
-}
+    uint64_t seed, Hash const& hasher, Value const&... value) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Combine hashes of multiple items, order-dependently.
@@ -685,37 +504,26 @@ uint64_t commutative_hash_combine_generic(
  */
 template <typename T, typename... Ts>
 [[nodiscard]] size_t hash_combine(const T& t, const Ts&... ts) noexcept(
-    noexcept(hash_combine_generic(StdHasher{}, t, ts...))) {
-  return hash_combine_generic(StdHasher{}, t, ts...);
-}
+    noexcept(hash_combine_generic(StdHasher{}, t, ts...))) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Combine hashes of multiple items, order-independently.
  *
  */
 template <typename... Value>
-uint64_t commutative_hash_combine(Value const&... value) {
-  return commutative_hash_combine_generic(0, Hash{}, value...);
-}
+uint64_t commutative_hash_combine(Value const&... value) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace hash
 
 // recursion
 template <size_t index, typename... Ts>
 struct TupleHasher {
-  size_t operator()(std::tuple<Ts...> const& key) const {
-    return hash::hash_combine(
-        TupleHasher<index - 1, Ts...>()(key), std::get<index>(key));
-  }
+  size_t operator()(std::tuple<Ts...> const& key) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // base
 template <typename... Ts>
 struct TupleHasher<0, Ts...> {
-  size_t operator()(std::tuple<Ts...> const& key) const {
-    // we could do std::hash here directly, but hash_combine hides all the
-    // ugly templating implicitly
-    return hash::hash_combine(std::get<0>(key));
-  }
+  size_t operator()(std::tuple<Ts...> const& key) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace folly
@@ -728,9 +536,7 @@ template <typename T1, typename T2>
 struct hash<std::pair<T1, T2>> {
   using folly_is_avalanching = std::true_type;
 
-  size_t operator()(const std::pair<T1, T2>& x) const {
-    return folly::hash::hash_combine(x.first, x.second);
-  }
+  size_t operator()(const std::pair<T1, T2>& x) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // Hash function for tuples. Requires default hash functions for all types.
@@ -744,14 +550,7 @@ struct hash<std::tuple<Ts...>> {
       sizeof...(Ts) != 1 ||
       folly::IsAvalanchingHasher<std::hash<FirstT>, FirstT>::value)>;
 
-  size_t operator()(std::tuple<Ts...> const& key) const {
-    folly::TupleHasher<
-        sizeof...(Ts) - 1, // start index
-        Ts...>
-        hasher;
-
-    return hasher(key);
-  }
+  size_t operator()(std::tuple<Ts...> const& key) const { __builtin_trap() /* STUB: not implemented */; }
 };
 } // namespace std
 

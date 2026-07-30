@@ -147,7 +147,7 @@ class BucketedTimeSeries {
   /*
    * See latestTime()
    **/
-  TimePoint getLatestTime() const { return latestTime_; }
+  TimePoint getLatestTime() const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Get the time of the earliest data point stored in this timeseries.
@@ -168,51 +168,44 @@ class BucketedTimeSeries {
   /*
    * Return the number of buckets.
    */
-  size_t numBuckets() const { return buckets_.size(); }
+  size_t numBuckets() const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Return the maximum duration of data that can be tracked by this
    * BucketedTimeSeries.
    */
-  Duration duration() const { return duration_; }
+  Duration duration() const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Returns true if this BucketedTimeSeries stores data for all-time, without
    * ever rolling over into new buckets.
    */
-  bool isAllTime() const { return (duration_ == Duration(0)); }
+  bool isAllTime() const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Returns true if no calls to update() have been made since the last call to
    * clear().
    */
-  bool empty() const {
-    // We set firstTime_ greater than latestTime_ in the constructor and in
-    // clear, so we use this to distinguish if the timeseries is empty.
-    //
-    // Once a data point has been added, latestTime_ will always be greater
-    // than or equal to firstTime_.
-    return firstTime_ > latestTime_;
-  }
+  bool empty() const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Returns the oldest time observed either by adding value or calling
    * update() since clear()/constructor. Note that the returned value is only
    * meaningful when empty() is false.
    */
-  TimePoint firstTime() const { return firstTime_; }
+  TimePoint firstTime() const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Returns the latest time observed either by adding value or calling
    * update() since clear()/constructor. Note that the returned value is only
    * meaningful when empty() is false.
    */
-  TimePoint latestTime() const { return latestTime_; }
+  TimePoint latestTime() const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Returns actual buckets of values
    */
-  const std::vector<Bucket>& buckets() const { return buckets_; }
+  const std::vector<Bucket>& buckets() const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Get the amount of time tracked by this timeseries.
@@ -256,7 +249,7 @@ class BucketedTimeSeries {
    * Note that you generally should call update() before calling sum(), to
    * make sure you are not reading stale data.
    */
-  const ValueType& sum() const { return total_.sum; }
+  const ValueType& sum() const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Return the number of data points currently tracked by this
@@ -265,7 +258,7 @@ class BucketedTimeSeries {
    * Note that you generally should call update() before calling count(), to
    * make sure you are not reading stale data.
    */
-  uint64_t count() const { return total_.count; }
+  uint64_t count() const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Return the average value (sum / count).
@@ -277,9 +270,7 @@ class BucketedTimeSeries {
    * make sure you are not reading stale data.
    */
   template <typename ReturnType = double>
-  ReturnType avg() const {
-    return total_.template avg<ReturnType>();
-  }
+  ReturnType avg() const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Return the sum divided by the elapsed time.
@@ -288,9 +279,7 @@ class BucketedTimeSeries {
    * make sure you are not reading stale data.
    */
   template <typename ReturnType = double, typename Interval = Duration>
-  ReturnType rate() const {
-    return rateHelper<ReturnType, Interval>(ReturnType(total_.sum), elapsed());
-  }
+  ReturnType rate() const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Return the count divided by the elapsed time.
@@ -305,10 +294,7 @@ class BucketedTimeSeries {
    * to make sure you are not reading stale data.
    */
   template <typename ReturnType = double, typename Interval = Duration>
-  ReturnType countRate() const {
-    return rateHelper<ReturnType, Interval>(
-        ReturnType(total_.count), elapsed());
-  }
+  ReturnType countRate() const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Estimate the sum of the data points that occurred in the specified time
@@ -351,11 +337,7 @@ class BucketedTimeSeries {
    * comments apply here as well.
    */
   template <typename ReturnType = double, typename Interval = Duration>
-  ReturnType rate(TimePoint start, TimePoint end) const {
-    ValueType intervalSum = sum(start, end);
-    Duration interval = elapsed(start, end);
-    return rateHelper<ReturnType, Interval>(intervalSum, interval);
-  }
+  ReturnType rate(TimePoint start, TimePoint end) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Estimate the rate of data points being added during the specified time
@@ -365,12 +347,7 @@ class BucketedTimeSeries {
    * comments apply here as well.
    */
   template <typename ReturnType = double, typename Interval = Duration>
-  ReturnType countRate(TimePoint start, TimePoint end) const {
-    uint64_t intervalCount = count(start, end);
-    Duration interval = elapsed(start, end);
-    return rateHelper<ReturnType, Interval>(
-        ReturnType(intervalCount), interval);
-  }
+  ReturnType countRate(TimePoint start, TimePoint end) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Return the total (sum and count) of the tracked buckets that overlap
@@ -416,7 +393,7 @@ class BucketedTimeSeries {
    *
    * This method may not be called for all-time data.
    */
-  const Bucket& getBucketByIndex(size_t idx) const { return buckets_[idx]; }
+  const Bucket& getBucketByIndex(size_t idx) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Compute the bucket index that the specified time falls into,
@@ -437,17 +414,11 @@ class BucketedTimeSeries {
    * Prefer using the correct TimePoint-based APIs instead.  These APIs will
    * eventually be deprecated and removed.
    */
-  bool addValue(Duration now, const ValueType& val) {
-    return addValueAggregated(TimePoint(now), val, 1);
-  }
-  bool addValue(Duration now, const ValueType& val, uint64_t times) {
-    return addValueAggregated(TimePoint(now), val * ValueType(times), times);
-  }
+  bool addValue(Duration now, const ValueType& val) { __builtin_trap() /* STUB: not implemented */; }
+  bool addValue(Duration now, const ValueType& val, uint64_t times) { __builtin_trap() /* STUB: not implemented */; }
   bool addValueAggregated(
-      Duration now, const ValueType& total, uint64_t nsamples) {
-    return addValueAggregated(TimePoint(now), total, nsamples);
-  }
-  size_t update(Duration now) { return update(TimePoint(now)); }
+      Duration now, const ValueType& total, uint64_t nsamples) { __builtin_trap() /* STUB: not implemented */; }
+  size_t update(Duration now) { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * For a non-all-time timeseries, return the earliest time that _could be_
@@ -457,12 +428,7 @@ class BucketedTimeSeries {
   TimePoint getEarliestTrackableTimeBy(TimePoint latestTime) const;
 
   template <typename ReturnType = double, typename Interval = Duration>
-  ReturnType rateHelper(ReturnType numerator, Duration elapsedTime) const {
-    DCHECK(isAllTime() || (Interval{1} <= duration_))
-        << "The timeseries cannot provide a good rate calculation when the interval is larger than the entire duration of the timeseries";
-    return detail::rateHelper<ReturnType, Duration, Interval>(
-        numerator, elapsedTime);
-  }
+  ReturnType rateHelper(ReturnType numerator, Duration elapsedTime) const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   size_t updateBuckets(TimePoint now);

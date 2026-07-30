@@ -43,7 +43,7 @@ class immortal_rich_error_storage final
       UserBase>::rich_error_with_partial_message;
 
   void only_rich_error_may_instantiate(
-      rich_error_base::only_rich_error_may_instantiate_t) override {}
+      rich_error_base::only_rich_error_may_instantiate_t) override { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   // Don't use, only exposed for `ptr_immortal_exception_storage`
@@ -110,11 +110,7 @@ class immortal_rich_error_t final {
   constexpr static REP ptr_{&immortal_, &storage_};
 
  public:
-  [[nodiscard]] constexpr static const REP& ptr() {
-    // Has a manual test, but the build doesn't get this far.
-    detail::static_assert_is_valid_rich_error_type<UserBase>(&immortal_);
-    return ptr_;
-  }
+  [[nodiscard]] constexpr static const REP& ptr() { return {}; }
 };
 template <typename T, auto... Args>
 inline constexpr immortal_rich_error_t<rich_exception_ptr, T, Args...>

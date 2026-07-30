@@ -31,9 +31,7 @@ class OpenSSLTransportCertificate : virtual public AsyncTransportCertificate {
   virtual ~OpenSSLTransportCertificate() override = default;
 
   const OpenSSLTransportCertificate* asOpenSSLTransportCertificate()
-      const override {
-    return this;
-  }
+      const override { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns an X509 structure associated with this Certificate. This may be
@@ -41,31 +39,9 @@ class OpenSSLTransportCertificate : virtual public AsyncTransportCertificate {
    */
   virtual folly::ssl::X509UniquePtr getX509() const = 0;
 
-  virtual std::optional<std::string> getDER() const override {
-    auto x509 = getX509();
-    if (!x509) {
-      return std::nullopt;
-    }
-
-    int len = i2d_X509(x509.get(), nullptr);
-    if (len < 0) {
-      return std::nullopt;
-    }
-
-    std::string der(len, '\0');
-    auto derPtr = reinterpret_cast<unsigned char*>(der.data());
-
-    if (i2d_X509(x509.get(), &derPtr) < 0) {
-      return std::nullopt;
-    }
-
-    return der;
-  }
+  virtual std::optional<std::string> getDER() const override { __builtin_trap() /* STUB: not implemented */; }
 
   static ssl::X509UniquePtr tryExtractX509(
-      const AsyncTransportCertificate* cert) {
-    auto opensslCert = cert ? cert->asOpenSSLTransportCertificate() : nullptr;
-    return opensslCert ? opensslCert->getX509() : nullptr;
-  }
+      const AsyncTransportCertificate* cert) { __builtin_trap() /* STUB: not implemented */; }
 };
 } // namespace folly

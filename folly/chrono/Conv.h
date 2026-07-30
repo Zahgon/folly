@@ -75,44 +75,7 @@ struct is_chrono_conversion {
  * floating point conversions losing precision.
  */
 template <typename Src>
-Expected<time_t, ConversionCode> chronoRangeCheck(Src value) {
-  static_assert(
-      std::is_integral_v<time_t> && std::is_signed_v<time_t>,
-      "This function is only implemented for time_t that are signed integrals. Please update it if you need to support a different time_t type.");
-  if constexpr (std::is_floating_point_v<Src>) {
-    // time_t max converted to a floating point does not have
-    // an exact representation.
-    // 18446742974197923840 <- Largest float before time_t max
-    // 18446744073709549568 <- Largest double before time_t max
-    // 18446744073709551615 <- time_t max (when time_t is int64_t)
-    // 18446744073709551616 <- next representable float or double.
-    // The floating point value that gets chosen depends on the floating point
-    // implementation. IEEE arithmetic rounds to nearest.
-    static_assert(
-        std::numeric_limits<Src>::round_style == std::round_to_nearest,
-        "This function is only implemented for IEEE round to nearest. Please update it if you need other round styles.");
-    if (value >= static_cast<Src>(std::numeric_limits<time_t>::max())) {
-      return makeUnexpected(ConversionCode::POSITIVE_OVERFLOW);
-    }
-  } else {
-    constexpr bool isIntegralWithLargerRange = sizeof(Src) > sizeof(time_t) ||
-        (sizeof(Src) == sizeof(time_t) && std::is_unsigned_v<Src>);
-    if constexpr (isIntegralWithLargerRange) {
-      if (value > static_cast<Src>(std::numeric_limits<time_t>::max())) {
-        return makeUnexpected(ConversionCode::POSITIVE_OVERFLOW);
-      }
-    }
-  }
-  if (std::is_signed<Src>::value) {
-    // int64_t lowest converted to a floating point has
-    // has an exact representation because it is a power of 2.
-    if (value < std::numeric_limits<time_t>::lowest()) {
-      return makeUnexpected(ConversionCode::NEGATIVE_OVERFLOW);
-    }
-  }
-
-  return static_cast<time_t>(value);
-}
+Expected<time_t, ConversionCode> chronoRangeCheck(Src value) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Convert a std::chrono::duration with second granularity to a pair of
@@ -123,30 +86,7 @@ Expected<time_t, ConversionCode> chronoRangeCheck(Src value) {
  */
 template <typename SubsecondRatio, typename Rep>
 static Expected<std::pair<time_t, long>, ConversionCode> durationToPosixTime(
-    const std::chrono::duration<Rep, std::ratio<1, 1>>& duration) {
-  static_assert(
-      SubsecondRatio::num == 1, "subsecond numerator should always be 1");
-
-  auto sec = chronoRangeCheck(duration.count());
-  if (sec.hasError()) {
-    return makeUnexpected(sec.error());
-  }
-
-  time_t secValue = sec.value();
-  long subsec = 0L;
-  if (std::is_floating_point<Rep>::value) {
-    auto fraction = (duration.count() - secValue);
-    subsec = static_cast<long>(fraction * SubsecondRatio::den);
-    if (duration.count() < 0 && fraction < 0) {
-      if (secValue == std::numeric_limits<time_t>::lowest()) {
-        return makeUnexpected(ConversionCode::NEGATIVE_OVERFLOW);
-      }
-      secValue -= 1;
-      subsec += SubsecondRatio::den;
-    }
-  }
-  return std::pair<time_t, long>{secValue, subsec};
-}
+    const std::chrono::duration<Rep, std::ratio<1, 1>>& duration) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Convert a std::chrono::duration with subsecond granularity to a pair of
@@ -154,30 +94,7 @@ static Expected<std::pair<time_t, long>, ConversionCode> durationToPosixTime(
  */
 template <typename SubsecondRatio, typename Rep, std::intmax_t Denominator>
 static Expected<std::pair<time_t, long>, ConversionCode> durationToPosixTime(
-    const std::chrono::duration<Rep, std::ratio<1, Denominator>>& duration) {
-  static_assert(Denominator != 1, "special case expecting den != 1");
-  static_assert(
-      SubsecondRatio::num == 1, "subsecond numerator should always be 1");
-
-  auto sec = chronoRangeCheck(duration.count() / Denominator);
-  if (sec.hasError()) {
-    return makeUnexpected(sec.error());
-  }
-  auto secTimeT = static_cast<time_t>(sec.value());
-
-  auto remainder = duration.count() - (secTimeT * Denominator);
-  long subsec =
-      static_cast<long>((remainder * SubsecondRatio::den) / Denominator);
-  if (FOLLY_UNLIKELY(duration.count() < 0) && remainder != 0) {
-    if (secTimeT == std::numeric_limits<time_t>::lowest()) {
-      return makeUnexpected(ConversionCode::NEGATIVE_OVERFLOW);
-    }
-    secTimeT -= 1;
-    subsec += SubsecondRatio::den;
-  }
-
-  return std::pair<time_t, long>{secTimeT, subsec};
-}
+    const std::chrono::duration<Rep, std::ratio<1, Denominator>>& duration) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Convert a std::chrono::duration with coarser-than-second granularity to a
@@ -185,39 +102,7 @@ static Expected<std::pair<time_t, long>, ConversionCode> durationToPosixTime(
  */
 template <typename SubsecondRatio, typename Rep, std::intmax_t Numerator>
 static Expected<std::pair<time_t, long>, ConversionCode> durationToPosixTime(
-    const std::chrono::duration<Rep, std::ratio<Numerator, 1>>& duration) {
-  static_assert(Numerator != 1, "special case expecting num!=1");
-  static_assert(
-      SubsecondRatio::num == 1, "subsecond numerator should always be 1");
-
-  constexpr auto maxValue = std::numeric_limits<time_t>::max() / Numerator;
-  constexpr auto minValue = std::numeric_limits<time_t>::lowest() / Numerator;
-  if (duration.count() > maxValue) {
-    return makeUnexpected(ConversionCode::POSITIVE_OVERFLOW);
-  }
-  if (duration.count() < minValue) {
-    return makeUnexpected(ConversionCode::NEGATIVE_OVERFLOW);
-  }
-
-  // Note that we can't use chronoRangeCheck() here since we have to check
-  // if (duration.count() * Numerator) would overflow (which we do above).
-  auto secOriginalRep = (duration.count() * Numerator);
-  auto sec = static_cast<time_t>(secOriginalRep);
-
-  long subsec = 0L;
-  if (std::is_floating_point<Rep>::value) {
-    auto fraction = secOriginalRep - sec;
-    subsec = static_cast<long>(fraction * SubsecondRatio::den);
-    if (duration.count() < 0 && fraction < 0) {
-      if (sec == std::numeric_limits<time_t>::lowest()) {
-        return makeUnexpected(ConversionCode::NEGATIVE_OVERFLOW);
-      }
-      sec -= 1;
-      subsec += SubsecondRatio::den;
-    }
-  }
-  return std::pair<time_t, long>{sec, subsec};
-}
+    const std::chrono::duration<Rep, std::ratio<Numerator, 1>>& duration) { __builtin_trap() /* STUB: not implemented */; }
 
 /*
  * Helper classes for picking an intermediate duration type to use
@@ -257,35 +142,7 @@ using IntermediateDuration = std::chrono::duration<
  */
 template <typename SubsecondRatio, typename Rep, typename Period>
 Expected<std::pair<time_t, long>, ConversionCode> durationToPosixTime(
-    const std::chrono::duration<Rep, Period>& duration) {
-  static_assert(Period::num != 1, "should use special-case code when num==1");
-  static_assert(Period::den != 1, "should use special-case code when den==1");
-  static_assert(
-      SubsecondRatio::num == 1, "subsecond numerator should always be 1");
-
-  // Perform this conversion by first converting to a duration where the
-  // numerator is 1, then convert to the output type.
-  using IntermediateType = IntermediateDuration<Rep, Period>;
-  using IntermediateRep = typename IntermediateType::rep;
-
-  // Check to see if we would have overflow converting to the intermediate
-  // type.
-  constexpr auto maxInput =
-      std::numeric_limits<IntermediateRep>::max() / Period::num;
-  if (duration.count() > maxInput) {
-    return makeUnexpected(ConversionCode::POSITIVE_OVERFLOW);
-  }
-  constexpr auto minInput =
-      std::numeric_limits<IntermediateRep>::min() / Period::num;
-  if (duration.count() < minInput) {
-    return makeUnexpected(ConversionCode::NEGATIVE_OVERFLOW);
-  }
-  auto intermediate = IntermediateType{
-      static_cast<IntermediateRep>(duration.count()) *
-      static_cast<IntermediateRep>(Period::num)};
-
-  return durationToPosixTime<SubsecondRatio>(intermediate);
-}
+    const std::chrono::duration<Rep, Period>& duration) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Check for overflow when converting to a duration type that is second
@@ -301,63 +158,7 @@ struct CheckOverflowToDuration {
       typename SubsecondRatio,
       typename Seconds,
       typename Subseconds>
-  static ConversionCode check(Seconds seconds, Subseconds subseconds) {
-    static_assert(
-        Tgt::period::num == 1,
-        "this implementation should only be used for subsecond granularity "
-        "duration types");
-    static_assert(
-        !std::is_floating_point<typename Tgt::rep>::value, "incorrect usage");
-    static_assert(
-        SubsecondRatio::num == 1, "subsecond numerator should always be 1");
-
-    if (FOLLY_LIKELY(seconds >= 0)) {
-      constexpr auto maxCount = std::numeric_limits<typename Tgt::rep>::max();
-      constexpr auto maxSeconds = maxCount / Tgt::period::den;
-
-      auto unsignedSeconds = to_unsigned(seconds);
-      if (FOLLY_LIKELY(unsignedSeconds < maxSeconds)) {
-        return ConversionCode::SUCCESS;
-      }
-
-      if (FOLLY_UNLIKELY(unsignedSeconds == maxSeconds)) {
-        constexpr auto maxRemainder =
-            maxCount - (maxSeconds * Tgt::period::den);
-        constexpr auto maxSubseconds =
-            (maxRemainder * SubsecondRatio::den) / Tgt::period::den;
-        if (subseconds <= 0) {
-          return ConversionCode::SUCCESS;
-        }
-        if (to_unsigned(subseconds) <= maxSubseconds) {
-          return ConversionCode::SUCCESS;
-        }
-      }
-      return ConversionCode::POSITIVE_OVERFLOW;
-    } else if (std::is_unsigned<typename Tgt::rep>::value) {
-      return ConversionCode::NEGATIVE_OVERFLOW;
-    } else {
-      constexpr auto minCount =
-          to_signed(std::numeric_limits<typename Tgt::rep>::lowest());
-      constexpr auto minSeconds = (minCount / Tgt::period::den);
-      if (FOLLY_LIKELY(seconds >= minSeconds)) {
-        return ConversionCode::SUCCESS;
-      }
-
-      if (FOLLY_UNLIKELY(seconds == minSeconds - 1)) {
-        constexpr auto maxRemainder =
-            minCount - (minSeconds * Tgt::period::den) + Tgt::period::den;
-        constexpr auto maxSubseconds =
-            (maxRemainder * SubsecondRatio::den) / Tgt::period::den;
-        if (subseconds <= 0) {
-          return ConversionCode::NEGATIVE_OVERFLOW;
-        }
-        if (subseconds >= maxSubseconds) {
-          return ConversionCode::SUCCESS;
-        }
-      }
-      return ConversionCode::NEGATIVE_OVERFLOW;
-    }
-  }
+  static ConversionCode check(Seconds seconds, Subseconds subseconds) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <>
@@ -368,26 +169,7 @@ struct CheckOverflowToDuration<true> {
       typename Seconds,
       typename Subseconds>
   static ConversionCode check(
-      Seconds /* seconds */, Subseconds /* subseconds */) {
-    static_assert(
-        std::is_floating_point<typename Tgt::rep>::value, "incorrect usage");
-    static_assert(
-        SubsecondRatio::num == 1, "subsecond numerator should always be 1");
-
-    // We expect floating point types to have much a wider representable range
-    // than integer types, so we don't bother actually checking the input
-    // integer value here.
-    static_assert(
-        std::numeric_limits<typename Tgt::rep>::max() >=
-            std::numeric_limits<Seconds>::max(),
-        "unusually limited floating point type");
-    static_assert(
-        std::numeric_limits<typename Tgt::rep>::lowest() <=
-            std::numeric_limits<Seconds>::lowest(),
-        "unusually limited floating point type");
-
-    return ConversionCode::SUCCESS;
-  }
+      Seconds /* seconds */, Subseconds /* subseconds */) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -410,36 +192,7 @@ auto posixTimeToDuration(
     Seconds seconds,
     Subseconds subseconds,
     std::chrono::duration<Rep, std::ratio<1, 1>> dummy)
-    -> Expected<decltype(dummy), ConversionCode> {
-  using Tgt = decltype(dummy);
-  static_assert(Tgt::period::num == 1, "special case expecting num==1");
-  static_assert(Tgt::period::den == 1, "special case expecting den==1");
-  static_assert(
-      SubsecondRatio::num == 1, "subsecond numerator should always be 1");
-
-  auto outputSeconds = tryTo<typename Tgt::rep>(seconds);
-  if (outputSeconds.hasError()) {
-    return makeUnexpected(outputSeconds.error());
-  }
-
-  if (std::is_floating_point<typename Tgt::rep>::value) {
-    return Tgt{
-        typename Tgt::rep(seconds) +
-        (typename Tgt::rep(subseconds) / SubsecondRatio::den)};
-  }
-
-  // If the value is negative, we have to round up a non-zero subseconds value
-  if (FOLLY_UNLIKELY(outputSeconds.value() < 0) && subseconds > 0) {
-    if (FOLLY_UNLIKELY(
-            outputSeconds.value() ==
-            std::numeric_limits<typename Tgt::rep>::lowest())) {
-      return makeUnexpected(ConversionCode::NEGATIVE_OVERFLOW);
-    }
-    return Tgt{outputSeconds.value() + 1};
-  }
-
-  return Tgt{outputSeconds.value()};
-}
+    -> Expected<decltype(dummy), ConversionCode> { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Convert a timeval or a timespec to a std::chrono::duration with subsecond
@@ -455,36 +208,7 @@ auto posixTimeToDuration(
     Seconds seconds,
     Subseconds subseconds,
     std::chrono::duration<Rep, std::ratio<1, Denominator>> dummy)
-    -> Expected<decltype(dummy), ConversionCode> {
-  using Tgt = decltype(dummy);
-  static_assert(Tgt::period::num == 1, "special case expecting num==1");
-  static_assert(Tgt::period::den != 1, "special case expecting den!=1");
-  static_assert(
-      SubsecondRatio::num == 1, "subsecond numerator should always be 1");
-
-  auto errorCode = detail::CheckOverflowToDuration<
-      std::is_floating_point<typename Tgt::rep>::value>::
-      template check<Tgt, SubsecondRatio>(seconds, subseconds);
-  if (errorCode != ConversionCode::SUCCESS) {
-    return makeUnexpected(errorCode);
-  }
-
-  if (FOLLY_LIKELY(seconds >= 0)) {
-    return std::chrono::duration_cast<Tgt>(
-               std::chrono::duration<typename Tgt::rep>{seconds}) +
-        std::chrono::duration_cast<Tgt>(
-               std::chrono::duration<typename Tgt::rep, SubsecondRatio>{
-                   subseconds});
-  } else {
-    // For negative numbers we have to round subseconds up towards zero, even
-    // though it is a positive value, since the overall value is negative.
-    return std::chrono::duration_cast<Tgt>(
-               std::chrono::duration<typename Tgt::rep>{seconds + 1}) -
-        std::chrono::duration_cast<Tgt>(
-               std::chrono::duration<typename Tgt::rep, SubsecondRatio>{
-                   SubsecondRatio::den - subseconds});
-  }
-}
+    -> Expected<decltype(dummy), ConversionCode> { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Convert a timeval or a timespec to a std::chrono::duration with
@@ -500,37 +224,7 @@ auto posixTimeToDuration(
     Seconds seconds,
     Subseconds subseconds,
     std::chrono::duration<Rep, std::ratio<Numerator, 1>> dummy)
-    -> Expected<decltype(dummy), ConversionCode> {
-  using Tgt = decltype(dummy);
-  static_assert(Tgt::period::num != 1, "special case expecting num!=1");
-  static_assert(Tgt::period::den == 1, "special case expecting den==1");
-  static_assert(
-      SubsecondRatio::num == 1, "subsecond numerator should always be 1");
-
-  if (FOLLY_UNLIKELY(seconds < 0) && subseconds > 0) {
-    // Increment seconds by one to handle truncation of negative numbers
-    // properly.
-    if (FOLLY_UNLIKELY(seconds == std::numeric_limits<Seconds>::lowest())) {
-      return makeUnexpected(ConversionCode::NEGATIVE_OVERFLOW);
-    }
-    seconds += 1;
-  }
-
-  if (std::is_floating_point<typename Tgt::rep>::value) {
-    // Convert to the floating point type before performing the division
-    return Tgt{static_cast<typename Tgt::rep>(seconds) / Tgt::period::num};
-  } else {
-    // Perform the division as an integer, and check that the result fits in
-    // the output integer type
-    auto outputValue = (seconds / Tgt::period::num);
-    auto expectedOutput = tryTo<typename Tgt::rep>(outputValue);
-    if (expectedOutput.hasError()) {
-      return makeUnexpected(expectedOutput.error());
-    }
-
-    return Tgt{expectedOutput.value()};
-  }
-}
+    -> Expected<decltype(dummy), ConversionCode> { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Convert a timeval or timespec to a std::chrono::duration
@@ -549,35 +243,7 @@ auto posixTimeToDuration(
     Seconds seconds,
     Subseconds subseconds,
     std::chrono::duration<Rep, std::ratio<Numerator, Denominator>> dummy)
-    -> Expected<decltype(dummy), ConversionCode> {
-  using Tgt = decltype(dummy);
-  static_assert(
-      Tgt::period::num != 1, "should use special-case code when num==1");
-  static_assert(
-      Tgt::period::den != 1, "should use special-case code when den==1");
-  static_assert(
-      SubsecondRatio::num == 1, "subsecond numerator should always be 1");
-
-  // Cast through an intermediate type with subsecond granularity.
-  // Note that this could fail due to overflow during the initial conversion
-  // even if the result is representable in the output POSIX-style types.
-  //
-  // Note that for integer type conversions going through this intermediate
-  // type can result in slight imprecision due to truncating the intermediate
-  // calculation to an integer.
-  using IntermediateType =
-      IntermediateDuration<typename Tgt::rep, typename Tgt::period>;
-  auto intermediate = posixTimeToDuration<SubsecondRatio>(
-      seconds, subseconds, IntermediateType{});
-  if (intermediate.hasError()) {
-    return makeUnexpected(intermediate.error());
-  }
-  // Now convert back to the target duration.  Use tryTo() to confirm that the
-  // result fits in the target representation type.
-  return tryTo<typename Tgt::rep>(
-             intermediate.value().count() / Tgt::period::num)
-      .then([](typename Tgt::rep tgt) { return Tgt{tgt}; });
-}
+    -> Expected<decltype(dummy), ConversionCode> { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     typename Tgt,
@@ -585,32 +251,7 @@ template <
     typename Seconds,
     typename Subseconds>
 Expected<Tgt, ConversionCode> tryPosixTimeToDuration(
-    Seconds seconds, Subseconds subseconds) {
-  static_assert(
-      SubsecondRatio::num == 1, "subsecond numerator should always be 1");
-
-  // Normalize the input if required
-  if (FOLLY_UNLIKELY(subseconds < 0)) {
-    const auto overflowSeconds = (subseconds / SubsecondRatio::den);
-    const auto remainder = (subseconds % SubsecondRatio::den);
-    if (std::numeric_limits<Seconds>::lowest() + 1 - overflowSeconds >
-        seconds) {
-      return makeUnexpected(ConversionCode::NEGATIVE_OVERFLOW);
-    }
-    seconds = seconds - 1 + overflowSeconds;
-    subseconds = to_narrow(remainder + SubsecondRatio::den);
-  } else if (FOLLY_UNLIKELY(subseconds >= SubsecondRatio::den)) {
-    const auto overflowSeconds = (subseconds / SubsecondRatio::den);
-    const auto remainder = (subseconds % SubsecondRatio::den);
-    if (std::numeric_limits<Seconds>::max() - overflowSeconds < seconds) {
-      return makeUnexpected(ConversionCode::POSITIVE_OVERFLOW);
-    }
-    seconds += overflowSeconds;
-    subseconds = to_narrow(remainder);
-  }
-
-  return posixTimeToDuration<SubsecondRatio>(seconds, subseconds, Tgt{});
-}
+    Seconds seconds, Subseconds subseconds) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 
@@ -621,9 +262,7 @@ template <typename Tgt>
 typename std::enable_if<
     detail::is_duration<Tgt>::value,
     Expected<Tgt, ConversionCode>>::type
-tryTo(const struct timespec& ts) {
-  return detail::tryPosixTimeToDuration<Tgt, std::nano>(ts.tv_sec, ts.tv_nsec);
-}
+tryTo(const struct timespec& ts) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * struct timeval to std::chrono::duration
@@ -632,9 +271,7 @@ template <typename Tgt>
 typename std::enable_if<
     detail::is_duration<Tgt>::value,
     Expected<Tgt, ConversionCode>>::type
-tryTo(const struct timeval& tv) {
-  return detail::tryPosixTimeToDuration<Tgt, std::micro>(tv.tv_sec, tv.tv_usec);
-}
+tryTo(const struct timeval& tv) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * timespec or timeval to std::chrono::time_point
@@ -643,10 +280,7 @@ template <typename Tgt, typename Src>
 typename std::enable_if<
     detail::is_time_point<Tgt>::value && detail::is_posix_time_type<Src>::value,
     Expected<Tgt, ConversionCode>>::type
-tryTo(const Src& value) {
-  return tryTo<typename Tgt::duration>(value).then(
-      [](typename Tgt::duration result) { return Tgt(result); });
-}
+tryTo(const Src& value) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * std::chrono::duration to struct timespec
@@ -655,17 +289,7 @@ template <typename Tgt, typename Rep, typename Period>
 typename std::enable_if<
     std::is_same<Tgt, struct timespec>::value,
     Expected<Tgt, ConversionCode>>::type
-tryTo(const std::chrono::duration<Rep, Period>& duration) {
-  auto result = detail::durationToPosixTime<std::nano>(duration);
-  if (result.hasError()) {
-    return makeUnexpected(result.error());
-  }
-
-  struct timespec ts;
-  ts.tv_sec = result.value().first;
-  ts.tv_nsec = result.value().second;
-  return ts;
-}
+tryTo(const std::chrono::duration<Rep, Period>& duration) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * std::chrono::duration to struct timeval
@@ -674,17 +298,7 @@ template <typename Tgt, typename Rep, typename Period>
 typename std::enable_if<
     std::is_same<Tgt, struct timeval>::value,
     Expected<Tgt, ConversionCode>>::type
-tryTo(const std::chrono::duration<Rep, Period>& duration) {
-  auto result = detail::durationToPosixTime<std::micro>(duration);
-  if (result.hasError()) {
-    return makeUnexpected(result.error());
-  }
-
-  struct timeval tv;
-  tv.tv_sec = result.value().first;
-  tv.tv_usec = result.value().second;
-  return tv;
-}
+tryTo(const std::chrono::duration<Rep, Period>& duration) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * std::chrono::time_point to timespec or timeval
@@ -693,9 +307,7 @@ template <typename Tgt, typename Clock, typename Duration>
 typename std::enable_if<
     detail::is_posix_time_type<Tgt>::value,
     Expected<Tgt, ConversionCode>>::type
-tryTo(const std::chrono::time_point<Clock, Duration>& timePoint) {
-  return tryTo<Tgt>(timePoint.time_since_epoch());
-}
+tryTo(const std::chrono::time_point<Clock, Duration>& timePoint) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * For all chrono conversions, to() wraps tryTo()
@@ -703,10 +315,6 @@ tryTo(const std::chrono::time_point<Clock, Duration>& timePoint) {
 template <typename Tgt, typename Src>
 typename std::enable_if<detail::is_chrono_conversion<Tgt, Src>::value, Tgt>::
     type
-    to(const Src& value) {
-  return tryTo<Tgt>(value).thenOrThrow(
-      [](Tgt res) { return res; },
-      [&](ConversionCode e) { return makeConversionError(e, StringPiece{}); });
-}
+    to(const Src& value) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

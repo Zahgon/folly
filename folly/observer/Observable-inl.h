@@ -41,78 +41,25 @@ class ObserverCreatorContext {
  public:
   template <typename... Args>
   ObserverCreatorContext(Args&&... args)
-      : observable_(std::forward<Args>(args)...) {
-    state_.unsafeGetUnlocked().updateValue(Traits::get(observable_));
-  }
+      : observable_(std::forward<Args>(args)...) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~ObserverCreatorContext() {
-    if (state_.unsafeGetUnlocked().value) {
-      Traits::unsubscribe(observable_);
-    }
-  }
+  ~ObserverCreatorContext() { __builtin_trap() /* STUB: not implemented */; }
 
-  void setCore(observer_detail::Core::WeakPtr coreWeak) {
-    coreWeak_ = std::move(coreWeak);
-  }
+  void setCore(observer_detail::Core::WeakPtr coreWeak) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::shared_ptr<const T> get() {
-    auto state = state_.wlock();
-    state->updateRequested = false;
-    return state->value;
-  }
+  std::shared_ptr<const T> get() { __builtin_trap() /* STUB: not implemented */; }
 
-  observer_detail::Core::Ptr update() noexcept {
-    try {
-      // This mutex ensures there's no race condition between initial update()
-      // call and update() calls from the subsciption callback.
-      //
-      // Additionally it helps avoid races between two different subscription
-      // callbacks (getting new value from observable and storing it into value_
-      // is not atomic).
-      //
-      // Note that state_ lock is acquired only after Traits::get. Traits::get
-      // is running application code (that may acquire locks) and so it's
-      // important to not hold state_ lock while running it to avoid possible
-      // lock inversion with another code path that needs state_ lock (e.g.
-      // get()).
-      std::lock_guard updateLockGuard(updateLock_);
-      auto newValue = Traits::get(observable_);
-
-      auto state = state_.wlock();
-      if (!state->updateValue(std::move(newValue))) {
-        // Value didn't change, so we can skip the version update.
-        return nullptr;
-      }
-
-      if (!std::exchange(state->updateRequested, true)) {
-        return coreWeak_.lock();
-      }
-    } catch (...) {
-      LOG(ERROR) << "Observer update failed: "
-                 << folly::exceptionStr(current_exception());
-    }
-
-    return nullptr;
-  }
+  observer_detail::Core::Ptr update() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename F>
-  void subscribe(F&& callback) {
-    Traits::subscribe(observable_, std::forward<F>(callback));
-  }
+  void subscribe(F&& callback) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::string getName() { return std::string{Traits::getName(observable_)}; }
+  std::string getName() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   mutable SharedMutex updateLock_;
   struct State {
-    bool updateValue(std::shared_ptr<const T> newValue) {
-      auto newValuePtr = newValue.get();
-      if (!newValue) {
-        throw std::logic_error("Observable returned nullptr.");
-      }
-      value.swap(newValue);
-      return newValuePtr != newValue.get();
-    }
+    bool updateValue(std::shared_ptr<const T> newValue) { __builtin_trap() /* STUB: not implemented */; }
 
     std::shared_ptr<const T> value;
     bool updateRequested{false};
@@ -138,21 +85,16 @@ class ObserverCreator<Observable, Traits>::ContextPrimaryPtr {
         context_(
             contextPrimary_.get(), [destroyBaton = destroyBaton_](Context*) {
               destroyBaton->post();
-            }) {}
-  ~ContextPrimaryPtr() {
-    if (context_) {
-      context_.reset();
-      destroyBaton_->wait();
-    }
-  }
+            }) { __builtin_trap() /* STUB: not implemented */; }
+  ~ContextPrimaryPtr() { __builtin_trap() /* STUB: not implemented */; }
   ContextPrimaryPtr(const ContextPrimaryPtr&) = delete;
   ContextPrimaryPtr(ContextPrimaryPtr&&) = default;
   ContextPrimaryPtr& operator=(const ContextPrimaryPtr&) = delete;
   ContextPrimaryPtr& operator=(ContextPrimaryPtr&&) = default;
 
-  Context* operator->() const { return contextPrimary_.get(); }
+  Context* operator->() const { __builtin_trap() /* STUB: not implemented */; }
 
-  std::weak_ptr<Context> get_weak() { return context_; }
+  std::weak_ptr<Context> get_weak() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   std::shared_ptr<folly::Baton<>> destroyBaton_{
@@ -166,11 +108,11 @@ class ObserverCreator<Observable, Traits>::NamedCreator {
  public:
   NamedCreator(
       std::string nameP, folly::Function<std::shared_ptr<const T>()> creatorP)
-      : name_(std::move(nameP)), creator_(std::move(creatorP)) {}
+      : name_(std::move(nameP)), creator_(std::move(creatorP)) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::shared_ptr<const T> operator()() { return creator_(); }
+  std::shared_ptr<const T> operator()() { __builtin_trap() /* STUB: not implemented */; }
 
-  const std::string& getName() const { return name_; }
+  const std::string& getName() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   std::string name_;
@@ -180,50 +122,10 @@ class ObserverCreator<Observable, Traits>::NamedCreator {
 template <typename Observable, typename Traits>
 template <typename... Args>
 ObserverCreator<Observable, Traits>::ObserverCreator(Args&&... args)
-    : context_(std::make_shared<Context>(std::forward<Args>(args)...)) {}
+    : context_(std::make_shared<Context>(std::forward<Args>(args)...)) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Observable, typename Traits>
 Observer<typename ObserverCreator<Observable, Traits>::T>
-ObserverCreator<Observable, Traits>::getObserver() && {
-  // We want to make sure that Context can only be destroyed when Core is
-  // destroyed. So we have to avoid the situation when subscribe callback is
-  // locking Context shared_ptr and remains the last to release it.
-  // We solve this by having Core hold the master shared_ptr and subscription
-  // callback gets derived weak_ptr.
-  ContextPrimaryPtr contextPrimary(context_);
-  auto contextWeak = contextPrimary.get_weak();
-
-  auto observer = [&] {
-    if constexpr (detail::HasStaticGetName<Traits, Observable>) {
-      auto name = contextPrimary->getName();
-      return makeObserver(NamedCreator(
-          std::move(name),
-          [context = std::move(contextPrimary)]() { return context->get(); }));
-    }
-    return makeObserver([context = std::move(contextPrimary)]() {
-      return context->get();
-    });
-  }();
-
-  context_->setCore(observer.core_);
-
-  auto scheduleUpdate = [contextWeak_2 = std::move(contextWeak)] {
-    observer_detail::ObserverManager::scheduleRefreshNewVersion(
-        [contextWeak_2]() -> observer_detail::Core::Ptr {
-          if (auto context = contextWeak_2.lock()) {
-            return context->update();
-          }
-          return nullptr;
-        });
-  };
-
-  context_->subscribe(scheduleUpdate);
-
-  // Do an extra update in case observable was updated between observer
-  // creation and setting updates callback.
-  scheduleUpdate();
-
-  return observer;
-}
+ObserverCreator<Observable, Traits>::getObserver() && { __builtin_trap() /* STUB: not implemented */; }
 } // namespace observer
 } // namespace folly

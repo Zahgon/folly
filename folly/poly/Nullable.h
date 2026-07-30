@@ -32,37 +32,18 @@ struct INullablePointer : PolyExtends<IEqualityComparable> {
     Interface() = default;
     using Base::Base;
 
-    /* implicit */ Interface(std::nullptr_t) : Base{} {
-      static_assert(
-          std::is_default_constructible<PolySelf<Base>>::value,
-          "Cannot initialize a non-default constructible Poly with nullptr");
-    }
+    /* implicit */ Interface(std::nullptr_t) : Base{} { __builtin_trap() /* STUB: not implemented */; }
 
-    PolySelf<Base>& operator=(std::nullptr_t) {
-      static_assert(
-          std::is_default_constructible<PolySelf<Base>>::value,
-          "Cannot initialize a non-default constructible Poly with nullptr");
-      auto& self = static_cast<PolySelf<Base>&>(*this);
-      self = PolySelf<Base>();
-      return self;
-    }
+    PolySelf<Base>& operator=(std::nullptr_t) { __builtin_trap() /* STUB: not implemented */; }
 
     friend bool operator==(
-        std::nullptr_t, PolySelf<Base> const& self) noexcept {
-      return poly_empty(self);
-    }
+        std::nullptr_t, PolySelf<Base> const& self) noexcept { __builtin_trap() /* STUB: not implemented */; }
     friend bool operator==(
-        PolySelf<Base> const& self, std::nullptr_t) noexcept {
-      return poly_empty(self);
-    }
+        PolySelf<Base> const& self, std::nullptr_t) noexcept { __builtin_trap() /* STUB: not implemented */; }
     friend bool operator!=(
-        std::nullptr_t, PolySelf<Base> const& self) noexcept {
-      return !poly_empty(self);
-    }
+        std::nullptr_t, PolySelf<Base> const& self) noexcept { __builtin_trap() /* STUB: not implemented */; }
     friend bool operator!=(
-        PolySelf<Base> const& self, std::nullptr_t) noexcept {
-      return !poly_empty(self);
-    }
+        PolySelf<Base> const& self, std::nullptr_t) noexcept { __builtin_trap() /* STUB: not implemented */; }
   };
 };
 
@@ -74,8 +55,8 @@ struct INullablePointer : PolyExtends<IEqualityComparable> {
 struct IBooleanTestable : PolyExtends<> {
   template <class Base>
   struct Interface : Base {
-    constexpr bool operator!() const noexcept { return poly_empty(*this); }
-    constexpr explicit operator bool() const noexcept { return !!*this; }
+    constexpr bool operator!() const noexcept { return {}; }
+    constexpr explicit operator bool() const noexcept { return {}; }
   };
 };
 } // namespace poly

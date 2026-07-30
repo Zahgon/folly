@@ -67,13 +67,9 @@ class json_pointer {
   std::vector<std::string> const& tokens() const
       [[FOLLY_ATTR_CLANG_LIFETIMEBOUND]];
 
-  friend bool operator==(json_pointer const& lhs, json_pointer const& rhs) {
-    return lhs.tokens_ == rhs.tokens_;
-  }
+  friend bool operator==(json_pointer const& lhs, json_pointer const& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
-  friend bool operator!=(json_pointer const& lhs, json_pointer const& rhs) {
-    return lhs.tokens_ != rhs.tokens_;
-  }
+  friend bool operator!=(json_pointer const& lhs, json_pointer const& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   explicit json_pointer(std::vector<std::string>) noexcept;

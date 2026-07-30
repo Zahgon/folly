@@ -22,10 +22,7 @@
 namespace {
 
 struct Initializer {
-  Initializer() {
-    folly::exception_tracer::registerCxaThrowCallback(
-        folly::exception_tracer::exceptionStatsThrowHandler);
-  }
+  Initializer() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 Initializer initializer;

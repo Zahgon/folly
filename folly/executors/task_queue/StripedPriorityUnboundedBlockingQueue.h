@@ -47,18 +47,7 @@ class StripedPriorityUnboundedBlockingQueue : public BlockingQueue<T> {
  public:
   static std::unique_ptr<BlockingQueue<T>> create(
       uint8_t numPriorities,
-      const typename ThrottledLifoSem::Options& semaphoreOptions = {}) {
-    const auto numStripes = StripeGetter::get().numStripes();
-    if (numStripes == 1) {
-      // Don't need the overhead, just use the non-striped version.
-      return std::make_unique<
-          PriorityUnboundedBlockingQueue<T, folly::ThrottledLifoSem>>(
-          numPriorities, semaphoreOptions);
-    }
-    return std::make_unique<
-        StripedPriorityUnboundedBlockingQueue<T, StripeGetter>>(
-        PrivateTag{}, numStripes, numPriorities, semaphoreOptions);
-  }
+      const typename ThrottledLifoSem::Options& semaphoreOptions = {}) { __builtin_trap() /* STUB: not implemented */; }
 
   // Private, use create().
   StripedPriorityUnboundedBlockingQueue(
@@ -67,60 +56,28 @@ class StripedPriorityUnboundedBlockingQueue : public BlockingQueue<T> {
       uint8_t numPriorities,
       const typename ThrottledLifoSem::Options& semaphoreOptions = {})
       : numPriorities_(numPriorities),
-        sem_(numStripes, std::tuple{numPriorities_}, semaphoreOptions) {
-    StripedThrottledLifoSemBalancer::subscribe(sem_);
-  }
+        sem_(numStripes, std::tuple{numPriorities_}, semaphoreOptions) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~StripedPriorityUnboundedBlockingQueue() override {
-    StripedThrottledLifoSemBalancer::unsubscribe(sem_);
-  }
+  ~StripedPriorityUnboundedBlockingQueue() override { __builtin_trap() /* STUB: not implemented */; }
 
-  uint8_t getNumPriorities() override { return numPriorities_; }
+  uint8_t getNumPriorities() override { __builtin_trap() /* STUB: not implemented */; }
 
-  BlockingQueueAddResult add(T&& item) override {
-    return addWithPriority(std::move(item), folly::Executor::MID_PRI);
-  }
+  BlockingQueueAddResult add(T&& item) override { __builtin_trap() /* STUB: not implemented */; }
 
-  BlockingQueueAddResult addWithPriority(T&& item, int8_t priority) override {
-    auto stripeIdx = getStripeIdx();
-    sem_.payload(stripeIdx)
-        .at_priority(translatePriority(priority))
-        .enqueue(std::move(item));
-    return sem_.post(stripeIdx);
-  }
+  BlockingQueueAddResult addWithPriority(T&& item, int8_t priority) override { __builtin_trap() /* STUB: not implemented */; }
 
-  T take() override {
-    const auto stripeIdx = getStripeIdx();
-    auto foundStripeIdx = sem_.wait(stripeIdx);
-    return dequeue(foundStripeIdx);
-  }
+  T take() override { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::Optional<T> try_take_for(std::chrono::milliseconds time) override {
-    const auto stripeIdx = getStripeIdx();
-    if (auto foundStripeIdx = sem_.try_wait_for(stripeIdx, time)) {
-      return dequeue(*foundStripeIdx);
-    }
-    return none;
-  }
+  folly::Optional<T> try_take_for(std::chrono::milliseconds time) override { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t size() override { return sem_.valueGuess(); }
+  size_t size() override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  size_t translatePriority(int8_t const priority) {
-    int8_t const hi = (numPriorities_ + 1) / 2 - 1;
-    int8_t const lo = hi - (numPriorities_ - 1);
-    return hi - constexpr_clamp(priority, lo, hi);
-  }
+  size_t translatePriority(int8_t const priority) { __builtin_trap() /* STUB: not implemented */; }
 
-  T dequeue(size_t stripeIdx) {
-    // must follow a successful sem wait
-    if (auto obj = sem_.payload(stripeIdx).try_dequeue()) {
-      return std::move(*obj);
-    }
-    terminate_with<std::logic_error>("bug in task queue");
-  }
+  T dequeue(size_t stripeIdx) { __builtin_trap() /* STUB: not implemented */; }
 
-  static size_t getStripeIdx() { return StripeGetter::get().current(); }
+  static size_t getStripeIdx() { __builtin_trap() /* STUB: not implemented */; }
 
   using Queue = PriorityUMPMCQueueSet<T, /* MayBlock = */ false>;
 

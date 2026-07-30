@@ -107,8 +107,8 @@ class InlineFunctionRef<ReturnType(Args...), Size> {
    * InlineFunctionRef is meant to be trivially copyable so we default the
    * constructors and assignment operators.
    */
-  InlineFunctionRef(std::nullptr_t) : call_{nullptr} {}
-  InlineFunctionRef() : call_{nullptr} {}
+  InlineFunctionRef(std::nullptr_t) : call_{nullptr} { __builtin_trap() /* STUB: not implemented */; }
+  InlineFunctionRef() : call_{nullptr} { __builtin_trap() /* STUB: not implemented */; }
   InlineFunctionRef(const InlineFunctionRef& other) = default;
   InlineFunctionRef(InlineFunctionRef&&) = default;
   InlineFunctionRef& operator=(const InlineFunctionRef&) = default;
@@ -137,31 +137,20 @@ class InlineFunctionRef<ReturnType(Args...), Size> {
           !std::is_same<std::decay_t<Func>, InlineFunctionRef>{} &&
           !std::is_reference<Func>{} &&
           folly::is_invocable_r_v<ReturnType, Func&&, Args&&...>>* = nullptr>
-  InlineFunctionRef(Func&& func) {
-    // We disallow construction from lvalues, so assert that this is not a
-    // reference type.  When invoked with an lvalue, Func is a lvalue
-    // reference type, when invoked with an rvalue, Func is not ref-qualified.
-    static_assert(
-        !std::is_reference<Func>{},
-        "InlineFunctionRef cannot be used with lvalues");
-    static_assert(std::is_rvalue_reference<Func&&>{});
-    construct(ConstructMode<Func>{}, std::as_const(func));
-  }
+  InlineFunctionRef(Func&& func) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * The call operator uses the function pointer and a reference to the
    * storage to do the dispatch.  The function pointer takes care of the
    * appropriate casting.
    */
-  ReturnType operator()(Args... args) const {
-    return call_(static_cast<Args&&>(args)..., storage_);
-  }
+  ReturnType operator()(Args... args) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * We have a function engaged if the call function points to anything other
    * than null.
    */
-  operator bool() const noexcept { return call_; }
+  operator bool() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   friend class InlineFunctionRefTest;
@@ -170,56 +159,20 @@ class InlineFunctionRef<ReturnType(Args...), Size> {
    * Inline storage constructor implementation.
    */
   template <typename Func>
-  void construct(InSituTag, Func& func) {
-    using Value = std::remove_reference_t<Func>;
-
-    // Assert that the following two assumptions are valid
-    //    1) fit in the storage space we have and match alignments, and
-    //    2) be invocable in a const context, it does not make sense to copy a
-    //       callable into inline storage if it makes state local
-    //       modifications.
-    static_assert(alignof(Value) <= alignof(Storage));
-    static_assert(is_invocable<const std::decay_t<Func>, Args&&...>{});
-    static_assert(std::is_trivially_copyable<Value>{});
-
-    new (&storage_) Value{func};
-    call_ = &callInline<Value>;
-  }
+  void construct(InSituTag, Func& func) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Ref storage constructor implementation.  This is identical to
    * folly::FunctionRef.
    */
   template <typename Func>
-  void construct(RefTag, Func& func) {
-    // store a pointer to the function
-    using Pointer = std::add_pointer_t<std::remove_reference_t<Func>>;
-    new (&storage_) Pointer{&func};
-    call_ = &callPointer<Pointer>;
-  }
+  void construct(RefTag, Func& func) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Func>
-  static ReturnType callInline(CallArg<Args>... args, const Storage& object) {
-    // The only type of pointer allowed is a function pointer, no other
-    // pointer types are invocable.
-    static_assert(
-        !std::is_pointer<Func>::value ||
-        std::is_function<std::remove_pointer_t<Func>>::value);
-    return std::invoke(
-        *std::launder(reinterpret_cast<const Func*>(&object)),
-        static_cast<Args&&>(args)...);
-  }
+  static ReturnType callInline(CallArg<Args>... args, const Storage& object) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Func>
-  static ReturnType callPointer(CallArg<Args>... args, const Storage& object) {
-    // When the function we were instantiated with was not trivial, the given
-    // pointer points to a pointer, which pointers to the callable.  So we
-    // cast to a pointer and then to the pointee.
-    static_assert(std::is_pointer<Func>::value);
-    return std::invoke(
-        **std::launder(reinterpret_cast<const Func*>(&object)),
-        static_cast<Args&&>(args)...);
-  }
+  static ReturnType callPointer(CallArg<Args>... args, const Storage& object) { __builtin_trap() /* STUB: not implemented */; }
 
   Call call_;
   Storage storage_{};

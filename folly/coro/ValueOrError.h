@@ -92,7 +92,7 @@ class ResultAwaiter : public ValueOnlyAwaiterBase<Awaitable> {
 
  public:
   explicit ResultAwaiter(Awaitable&& awaitable)
-      : Base(static_cast<Awaitable&&>(awaitable)) {}
+      : Base(static_cast<Awaitable&&>(awaitable)) { __builtin_trap() /* STUB: not implemented */; }
 
   // Preferred `await_resume()`: use `await_resume_result()` when available
   template <
@@ -100,9 +100,7 @@ class ResultAwaiter : public ValueOnlyAwaiterBase<Awaitable> {
       typename Result =
           decltype(FOLLY_DECLVAL(Awaiter2&).await_resume_result())>
   Result await_resume() noexcept(
-      noexcept(this->awaiter_.await_resume_result())) {
-    return this->awaiter_.await_resume_result();
-  }
+      noexcept(this->awaiter_.await_resume_result())) { __builtin_trap() /* STUB: not implemented */; }
 
   // Fallback `await_resume()`: use `await_resume_try()` otherwise
   template <
@@ -112,9 +110,7 @@ class ResultAwaiter : public ValueOnlyAwaiterBase<Awaitable> {
   Result await_resume() noexcept(
       noexcept(try_to_result(this->awaiter_.await_resume_try())))
     requires(!is_awaitable_result<Awaitable>) // Fallback logic
-  {
-    return try_to_result(this->awaiter_.await_resume_try());
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename T>
@@ -131,9 +127,7 @@ class [[FOLLY_ATTR_CLANG_CORO_AWAIT_ELIDABLE]] ValueOrErrorOrStopped
           int> = 0,
       typename T2 = like_t<Self, T>,
       std::enable_if_t<is_awaitable_v<T2>, int> = 0>
-  friend ResultAwaiter<T2> operator co_await(Self&& self) {
-    return ResultAwaiter<T2>{static_cast<Self&&>(self).inner_};
-  }
+  friend ResultAwaiter<T2> operator co_await(Self&& self) { __builtin_trap() /* STUB: not implemented */; }
 
   using folly_private_value_only_awaitable_t = std::true_type;
 };
@@ -160,9 +154,7 @@ ValueOrErrorImpl : public CommutativeWrapperAwaitable<ValueOrErrorImpl, T> {
           int> = 0,
       typename T2 = like_t<Self, T>,
       std::enable_if_t<is_awaitable_v<T2>, int> = 0>
-  friend ResultAwaiter<T2> operator co_await(Self&& self) {
-    return ResultAwaiter<T2>{static_cast<Self&&>(self).inner_};
-  }
+  friend ResultAwaiter<T2> operator co_await(Self&& self) { __builtin_trap() /* STUB: not implemented */; }
 
   // Future: Cannot mark `folly_private_value_only_awaitable_t` since it
   // completes with "stopped" which may throw in contexts like `blocking_wait`.
@@ -190,10 +182,7 @@ ValueOrError : public CommutativeWrapperAwaitable<ValueOrError, T> {
  protected:
   template <typename>
   friend class BasePromise;
-  ValueOrErrorImpl<T> toValueOrErrorImpl() && {
-    return ValueOrErrorImpl<T>{folly::ext::must_use_immediately_unsafe_mover(
-        std::move(this->inner_))()};
-  }
+  ValueOrErrorImpl<T> toValueOrErrorImpl() && { __builtin_trap() /* STUB: not implemented */; }
 
   // Future: See `ValueOrErrorImpl` regarding
   // `folly_private_value_only_awaitable_t` and `awaitable_completions_v`.
@@ -216,19 +205,13 @@ ValueOrError : public CommutativeWrapperAwaitable<ValueOrError, T> {
 /// beware of its lifetime risks).
 template <typename Awaitable>
 detail::ValueOrError<Awaitable> value_or_error(
-    [[FOLLY_ATTR_CLANG_CORO_AWAIT_ELIDABLE_ARGUMENT]] Awaitable awaitable) {
-  return detail::ValueOrError<Awaitable>{
-      folly::ext::must_use_immediately_unsafe_mover(std::move(awaitable))()};
-}
+    [[FOLLY_ATTR_CLANG_CORO_AWAIT_ELIDABLE_ARGUMENT]] Awaitable awaitable) { __builtin_trap() /* STUB: not implemented */; }
 
 /// When awaited, returns `result<T>` just like `value_or_error()`, but also
 /// captures "stopped" completions, so you **must** test for `has_stopped()`.
 template <typename Awaitable>
 detail::ValueOrErrorOrStopped<Awaitable> value_or_error_or_stopped(
-    [[FOLLY_ATTR_CLANG_CORO_AWAIT_ELIDABLE_ARGUMENT]] Awaitable awaitable) {
-  return detail::ValueOrErrorOrStopped<Awaitable>{
-      folly::ext::must_use_immediately_unsafe_mover(std::move(awaitable))()};
-}
+    [[FOLLY_ATTR_CLANG_CORO_AWAIT_ELIDABLE_ARGUMENT]] Awaitable awaitable) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly::coro
 

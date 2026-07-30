@@ -18,17 +18,17 @@
 
 namespace folly {
 namespace async_tracing {
-FOLLY_ATTR_WEAK void logSetGlobalCPUExecutor(Executor*) noexcept {}
-FOLLY_ATTR_WEAK void logSetGlobalCPUExecutorToImmutable() noexcept {}
-FOLLY_ATTR_WEAK void logGetGlobalCPUExecutor(Executor*) noexcept {}
-FOLLY_ATTR_WEAK void logGetImmutableCPUExecutor(Executor*) noexcept {}
-FOLLY_ATTR_WEAK void logSetGlobalIOExecutor(IOExecutor*) noexcept {}
-FOLLY_ATTR_WEAK void logGetGlobalIOExecutor(IOExecutor*) noexcept {}
-FOLLY_ATTR_WEAK void logGetImmutableIOExecutor(IOExecutor*) noexcept {}
-FOLLY_ATTR_WEAK void logSemiFutureVia(Executor*, Executor*) noexcept {}
-FOLLY_ATTR_WEAK void logFutureVia(Executor*, Executor*) noexcept {}
-FOLLY_ATTR_WEAK void logBlockingOperation(std::chrono::milliseconds) noexcept {}
+FOLLY_ATTR_WEAK void logSetGlobalCPUExecutor(Executor*) noexcept { __builtin_trap() /* STUB: not implemented */; }
+FOLLY_ATTR_WEAK void logSetGlobalCPUExecutorToImmutable() noexcept { __builtin_trap() /* STUB: not implemented */; }
+FOLLY_ATTR_WEAK void logGetGlobalCPUExecutor(Executor*) noexcept { __builtin_trap() /* STUB: not implemented */; }
+FOLLY_ATTR_WEAK void logGetImmutableCPUExecutor(Executor*) noexcept { __builtin_trap() /* STUB: not implemented */; }
+FOLLY_ATTR_WEAK void logSetGlobalIOExecutor(IOExecutor*) noexcept { __builtin_trap() /* STUB: not implemented */; }
+FOLLY_ATTR_WEAK void logGetGlobalIOExecutor(IOExecutor*) noexcept { __builtin_trap() /* STUB: not implemented */; }
+FOLLY_ATTR_WEAK void logGetImmutableIOExecutor(IOExecutor*) noexcept { __builtin_trap() /* STUB: not implemented */; }
+FOLLY_ATTR_WEAK void logSemiFutureVia(Executor*, Executor*) noexcept { __builtin_trap() /* STUB: not implemented */; }
+FOLLY_ATTR_WEAK void logFutureVia(Executor*, Executor*) noexcept { __builtin_trap() /* STUB: not implemented */; }
+FOLLY_ATTR_WEAK void logBlockingOperation(std::chrono::milliseconds) noexcept { __builtin_trap() /* STUB: not implemented */; }
 FOLLY_ATTR_WEAK void logSemiFutureDiscard(
-    DiscardHasDeferred /* hasDeferredExecutor */) noexcept {}
+    DiscardHasDeferred /* hasDeferredExecutor */) noexcept { __builtin_trap() /* STUB: not implemented */; }
 } // namespace async_tracing
 } // namespace folly

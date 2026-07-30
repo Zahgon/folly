@@ -84,9 +84,7 @@ class Promise {
 
 #if !defined(_MSC_VER)
   template <class F>
-  FOLLY_ERASE static value_type await(F&& func) {
-    return await_sync(static_cast<F&&>(func));
-  }
+  FOLLY_ERASE static value_type await(F&& func) { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
  private:

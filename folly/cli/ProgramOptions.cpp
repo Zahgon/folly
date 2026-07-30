@@ -49,29 +49,13 @@ template <class T>
 class GFlagInfo {
  public:
   explicit GFlagInfo(folly::gflags::CommandLineFlagInfo info)
-      : info_(std::move(info)), isSet_(false) {}
+      : info_(std::move(info)), isSet_(false) { __builtin_trap() /* STUB: not implemented */; }
 
-  void set(const T& value) {
-    if (isSet_) {
-      return;
-    }
+  void set(const T& value) { __builtin_trap() /* STUB: not implemented */; }
 
-    auto strValue = folly::to<std::string>(value);
-    auto msg = folly::gflags::SetCommandLineOption(
-        info_.name.c_str(), strValue.c_str());
-    if (msg.empty()) {
-      throw po::invalid_option_value(strValue);
-    }
-    isSet_ = true;
-  }
+  T get() const { __builtin_trap() /* STUB: not implemented */; }
 
-  T get() const {
-    std::string str;
-    CHECK(folly::gflags::GetCommandLineOption(info_.name.c_str(), &str));
-    return folly::to<T>(str);
-  }
-
-  const folly::gflags::CommandLineFlagInfo& info() const { return info_; }
+  const folly::gflags::CommandLineFlagInfo& info() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   folly::gflags::CommandLineFlagInfo info_;
@@ -82,26 +66,17 @@ template <class T>
 class GFlagValueSemanticBase : public po::value_semantic {
  public:
   explicit GFlagValueSemanticBase(std::shared_ptr<GFlagInfo<T>> info)
-      : info_(std::move(info)) {}
+      : info_(std::move(info)) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::string name() const override { return "arg"; }
+  std::string name() const override { __builtin_trap() /* STUB: not implemented */; }
 #if BOOST_VERSION >= 105900 && BOOST_VERSION <= 106400
-  bool adjacent_tokens_only() const override { return false; }
+  bool adjacent_tokens_only() const override { __builtin_trap() /* STUB: not implemented */; }
 #endif
-  bool is_composing() const override { return false; }
-  bool is_required() const override { return false; }
+  bool is_composing() const override { __builtin_trap() /* STUB: not implemented */; }
+  bool is_required() const override { __builtin_trap() /* STUB: not implemented */; }
   // We handle setting the GFlags from parse(), so notify() does nothing.
-  void notify(const boost::any& /* valueStore */) const override {}
-  bool apply_default(boost::any& valueStore) const override {
-    // We're using the *current* rather than *default* value here, and
-    // this is intentional; GFlags-using programs assign to FLAGS_foo
-    // before ParseCommandLineFlags() in order to change the default value,
-    // and we obey that.
-    auto val = info_->get();
-    this->transform(val);
-    valueStore = val;
-    return true;
-  }
+  void notify(const boost::any& /* valueStore */) const override { __builtin_trap() /* STUB: not implemented */; }
+  bool apply_default(boost::any& valueStore) const override { __builtin_trap() /* STUB: not implemented */; }
 
   void parse(
       boost::any& valueStore,
@@ -110,7 +85,7 @@ class GFlagValueSemanticBase : public po::value_semantic {
 
  private:
   virtual T parseValue(const std::vector<std::string>& tokens) const = 0;
-  virtual void transform(T& /* val */) const {}
+  virtual void transform(T& /* val */) const { __builtin_trap() /* STUB: not implemented */; }
 
   mutable std::shared_ptr<GFlagInfo<T>> info_;
 };
@@ -119,118 +94,53 @@ template <class T>
 void GFlagValueSemanticBase<T>::parse(
     boost::any& valueStore,
     const std::vector<std::string>& tokens,
-    bool /* utf8 */) const {
-  T val;
-  try {
-    val = this->parseValue(tokens);
-    this->transform(val);
-  } catch (const std::exception&) {
-    throw po::invalid_option_value(
-        tokens.empty() ? std::string() : tokens.front());
-  }
-  this->info_->set(val);
-  valueStore = val;
-}
+    bool /* utf8 */) const { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
 class GFlagValueSemantic : public GFlagValueSemanticBase<T> {
  public:
   explicit GFlagValueSemantic(std::shared_ptr<GFlagInfo<T>> info)
-      : GFlagValueSemanticBase<T>(std::move(info)) {}
+      : GFlagValueSemanticBase<T>(std::move(info)) { __builtin_trap() /* STUB: not implemented */; }
 
-  unsigned min_tokens() const override { return 1; }
-  unsigned max_tokens() const override { return 1; }
+  unsigned min_tokens() const override { __builtin_trap() /* STUB: not implemented */; }
+  unsigned max_tokens() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  T parseValue(const std::vector<std::string>& tokens) const override {
-    DCHECK(tokens.size() == 1);
-    return folly::to<T>(tokens.front());
-  }
+  T parseValue(const std::vector<std::string>& tokens) const override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 class BoolGFlagValueSemantic : public GFlagValueSemanticBase<bool> {
  public:
   explicit BoolGFlagValueSemantic(std::shared_ptr<GFlagInfo<bool>> info)
-      : GFlagValueSemanticBase<bool>(std::move(info)) {}
+      : GFlagValueSemanticBase<bool>(std::move(info)) { __builtin_trap() /* STUB: not implemented */; }
 
-  unsigned min_tokens() const override { return 0; }
-  unsigned max_tokens() const override { return 0; }
+  unsigned min_tokens() const override { __builtin_trap() /* STUB: not implemented */; }
+  unsigned max_tokens() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  bool parseValue(const std::vector<std::string>& tokens) const override {
-    DCHECK(tokens.empty());
-    return true;
-  }
+  bool parseValue(const std::vector<std::string>& tokens) const override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 class NegativeBoolGFlagValueSemantic : public BoolGFlagValueSemantic {
  public:
   explicit NegativeBoolGFlagValueSemantic(std::shared_ptr<GFlagInfo<bool>> info)
-      : BoolGFlagValueSemantic(std::move(info)) {}
+      : BoolGFlagValueSemantic(std::move(info)) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  void transform(bool& val) const override { val = !val; }
+  void transform(bool& val) const override { __builtin_trap() /* STUB: not implemented */; }
 };
 
-const std::string& getName(const std::string& name) {
-  static const std::unordered_map<std::string, std::string> gFlagOverrides{
-      // Allow -v in addition to --v
-      {"v", "v,v"},
-  };
-  auto pos = gFlagOverrides.find(name);
-  return pos != gFlagOverrides.end() ? pos->second : name;
-}
+const std::string& getName(const std::string& name) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
 void addGFlag(
     folly::gflags::CommandLineFlagInfo&& flag,
     po::options_description& desc,
-    ProgramOptionsStyle style) {
-  auto gflagInfo = std::make_shared<GFlagInfo<T>>(std::move(flag));
-  auto& info = gflagInfo->info();
-  auto name = getName(info.name);
-
-  switch (style) {
-    case ProgramOptionsStyle::GFLAGS:
-      break;
-    case ProgramOptionsStyle::GNU:
-      std::replace(name.begin(), name.end(), '_', '-');
-      break;
-  }
-  desc.add_options()(
-      name.c_str(),
-      new GFlagValueSemantic<T>(gflagInfo),
-      info.description.c_str());
-}
+    ProgramOptionsStyle style) { __builtin_trap() /* STUB: not implemented */; }
 
 template <>
 void addGFlag<bool>(
     folly::gflags::CommandLineFlagInfo&& flag,
     po::options_description& desc,
-    ProgramOptionsStyle style) {
-  auto gflagInfo = std::make_shared<GFlagInfo<bool>>(std::move(flag));
-  auto& info = gflagInfo->info();
-  auto name = getName(info.name);
-  std::string negationPrefix;
-
-  switch (style) {
-    case ProgramOptionsStyle::GFLAGS:
-      negationPrefix = "no";
-      break;
-    case ProgramOptionsStyle::GNU:
-      std::replace(name.begin(), name.end(), '_', '-');
-      negationPrefix = "no-";
-      break;
-  }
-
-  // clang-format off
-  desc.add_options()
-    (name.c_str(),
-     new BoolGFlagValueSemantic(gflagInfo),
-     info.description.c_str())
-    ((negationPrefix + name).c_str(),
-     new NegativeBoolGFlagValueSemantic(gflagInfo),
-     folly::to<std::string>("(no) ", info.description).c_str());
-  // clang-format on
-}
+    ProgramOptionsStyle style) { __builtin_trap() /* STUB: not implemented */; }
 
 using FlagAdder = void (*)(
     folly::gflags::CommandLineFlagInfo&&,
@@ -251,40 +161,7 @@ const std::unordered_map<std::string, FlagAdder> gFlagAdders = {
 
 } // namespace
 
-po::options_description getGFlags(ProgramOptionsStyle style) {
-  static const std::unordered_set<std::string> gSkipFlags{
-      "flagfile",
-      "fromenv",
-      "tryfromenv",
-      "undefok",
-      "help",
-      "helpful",
-      "helpshort",
-      "helpon",
-      "helpmatch",
-      "helppackage",
-      "helpxml",
-      "version",
-      "tab_completion_columns",
-      "tab_completion_word",
-  };
-
-  po::options_description desc("GFlags");
-
-  std::vector<folly::gflags::CommandLineFlagInfo> allFlags;
-  folly::gflags::GetAllFlags(&allFlags);
-
-  for (auto& f : allFlags) {
-    if (gSkipFlags.count(f.name)) {
-      continue;
-    }
-    auto pos = gFlagAdders.find(f.type);
-    CHECK(pos != gFlagAdders.end()) << "Invalid flag type: " << f.type;
-    (*pos->second)(std::move(f), desc, style);
-  }
-
-  return desc;
-}
+po::options_description getGFlags(ProgramOptionsStyle style) { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
 namespace {
@@ -292,36 +169,7 @@ namespace {
 NestedCommandLineParseResult doParseNestedCommandLine(
     po::command_line_parser&& parser,
     const po::options_description& desc,
-    boost::program_options::command_line_style::style_t style) {
-  NestedCommandLineParseResult result;
-
-  result.options = parser.options(desc).style(style).allow_unregistered().run();
-
-  bool setCommand = true;
-  for (auto& opt : result.options.options) {
-    auto& tokens = opt.original_tokens;
-    auto tokensStart = tokens.begin();
-
-    if (setCommand && opt.position_key != -1) {
-      DCHECK(tokensStart != tokens.end());
-      result.command = *(tokensStart++);
-    }
-
-    if (opt.position_key != -1 || opt.unregistered) {
-      // If we see an unrecognized option before the first positional
-      // argument, assume we don't have a valid command name, because
-      // we don't know how to parse it otherwise.
-      //
-      // program --wtf foo bar
-      //
-      // Is "foo" an argument to "--wtf", or the command name?
-      setCommand = false;
-      result.rest.insert(result.rest.end(), tokensStart, tokens.end());
-    }
-  }
-
-  return result;
-}
+    boost::program_options::command_line_style::style_t style) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
@@ -329,17 +177,11 @@ NestedCommandLineParseResult parseNestedCommandLine(
     int argc,
     const char* const argv[],
     const po::options_description& desc,
-    boost::program_options::command_line_style::style_t style) {
-  return doParseNestedCommandLine(
-      po::command_line_parser(argc, argv), desc, style);
-}
+    boost::program_options::command_line_style::style_t style) { __builtin_trap() /* STUB: not implemented */; }
 
 NestedCommandLineParseResult parseNestedCommandLine(
     const std::vector<std::string>& cmdline,
     const po::options_description& desc,
-    boost::program_options::command_line_style::style_t style) {
-  return doParseNestedCommandLine(
-      po::command_line_parser(cmdline), desc, style);
-}
+    boost::program_options::command_line_style::style_t style) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

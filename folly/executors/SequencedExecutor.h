@@ -26,7 +26,7 @@ namespace folly {
 // (i.e. B() can be called only after A() returns) too.
 class SequencedExecutor : public virtual Executor {
  public:
-  virtual ~SequencedExecutor() override {}
+  virtual ~SequencedExecutor() override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace folly

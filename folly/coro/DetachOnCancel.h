@@ -46,48 +46,7 @@ namespace coro {
  * use-after-free error.
  */
 template <typename Awaitable>
-Task<semi_await_result_t<Awaitable>> detachOnCancel(Awaitable awaitable) {
-  auto posted = std::make_unique<std::atomic<bool>>(false);
-  Baton baton;
-  Try<detail::lift_lvalue_reference_t<semi_await_result_t<Awaitable>>> result;
-
-  {
-    auto t = co_invoke(
-        [awaitable_2 = std::move(
-             awaitable)]() mutable -> Task<semi_await_result_t<Awaitable>> {
-          co_return co_await std::move(awaitable_2);
-        });
-    co_withExecutor(co_await co_current_executor, std::move(t))
-        .startInlineUnsafe(
-            [postedPtr = posted.get(), &baton, &result](auto&& r) {
-              std::unique_ptr<std::atomic<bool>> p(postedPtr);
-              if (!p->exchange(true, std::memory_order_acq_rel)) {
-                p.release();
-                tryAssign(result, std::move(r));
-                baton.post();
-              }
-            },
-            co_await co_current_cancellation_token);
-  }
-
-  {
-    CancellationCallback cancelCallback(
-        co_await co_current_cancellation_token, [&posted, &baton, &result] {
-          if (!posted->exchange(true, std::memory_order_acq_rel)) {
-            posted.release();
-            result.emplaceException(folly::OperationCancelled{});
-            baton.post();
-          }
-        });
-    co_await baton;
-  }
-
-  if (result.hasException()) {
-    co_yield folly::coro::co_error(result.exception());
-  }
-
-  co_return std::move(result).value();
-}
+Task<semi_await_result_t<Awaitable>> detachOnCancel(Awaitable awaitable) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace coro
 } // namespace folly
 

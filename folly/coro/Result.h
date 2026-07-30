@@ -80,11 +80,9 @@ class co_result final
   class unsafe_mover_t {
    public:
     explicit unsafe_mover_t(ContainerRef result) noexcept
-        : result_(static_cast<ContainerRef>(result)) {}
+        : result_(static_cast<ContainerRef>(result)) { __builtin_trap() /* STUB: not implemented */; }
 
-    co_result operator()() && noexcept {
-      return co_result(static_cast<ContainerRef>(result_));
-    }
+    co_result operator()() && noexcept { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     ContainerRef result_;
@@ -92,9 +90,7 @@ class co_result final
 
   static unsafe_mover_t unsafe_mover(
       folly::ext::must_use_immediately_private_t /*unused*/,
-      co_result&& me) noexcept {
-    return unsafe_mover_t(static_cast<ContainerRef>(me.result_));
-  }
+      co_result&& me) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   void assignTo(Try<T>& out) && {
@@ -120,67 +116,14 @@ class co_result final
   // Legacy `Unit`-as-void bridge for `Task<void>`
   void assignTo(Try<void>& out) &&
     requires std::is_same_v<T, Unit>
-  {
-    if constexpr (std::is_same_v<Container, Try<Unit>>) {
-      if (result_.hasException()) {
-        out.emplaceException(static_cast<ContainerRef>(result_).exception());
-      } else {
-        out.emplace();
-      }
-    } else {
-#if FOLLY_HAS_RESULT
-      if constexpr (std::is_same_v<Container, folly::result<Unit>>) {
-        if (result_.has_value()) {
-          out.emplace();
-        } else {
-          out.emplaceException(
-              folly::copy(static_cast<ContainerRef>(result_).error_or_stopped())
-                  .get_legacy_error_or_cancellation_slow(
-                      folly::detail::result_private_t{}));
-        }
-      } else {
-        static_assert(
-            std::is_same_v<Container, folly::value_only_result<Unit>>);
-        out.emplace();
-      }
-#endif
-    }
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
 
   // Decode the input result object without materializing an owning Try<T>.
   template <typename ValueFn, typename ExceptionFn, typename EmptyTryFn>
   decltype(auto) consumeIntoGenerator(
       ValueFn&& valueFn,
       ExceptionFn&& exceptionFn,
-      EmptyTryFn&& emptyTryFn) && {
-    if constexpr (std::is_same_v<Container, Try<T>>) {
-      if (result_.hasValue()) {
-        return static_cast<ValueFn&&>(valueFn)(
-            static_cast<ContainerRef>(result_).value());
-      } else if (result_.hasException()) {
-        return static_cast<ExceptionFn&&>(exceptionFn)(
-            static_cast<ContainerRef>(result_).exception());
-      } else {
-        return static_cast<EmptyTryFn&&>(emptyTryFn)();
-      }
-#if FOLLY_HAS_RESULT
-    } else if constexpr (std::is_same_v<Container, folly::result<T>>) {
-      if (result_.has_value()) {
-        return static_cast<ValueFn&&>(valueFn)(
-            static_cast<ContainerRef>(result_).value_or_throw());
-      } else {
-        return static_cast<ExceptionFn&&>(exceptionFn)(
-            folly::copy(static_cast<ContainerRef>(result_).error_or_stopped())
-                .get_legacy_error_or_cancellation_slow(
-                    folly::detail::result_private_t{}));
-      }
-    } else {
-      static_assert(std::is_same_v<Container, folly::value_only_result<T>>);
-      return static_cast<ValueFn&&>(valueFn)(
-          static_cast<ContainerRef>(result_).value_or_throw());
-#endif
-    }
-  }
+      EmptyTryFn&& emptyTryFn) && { __builtin_trap() /* STUB: not implemented */; }
 
   ContainerRef result_;
 };

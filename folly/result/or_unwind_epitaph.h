@@ -34,16 +34,12 @@ template <typename T, typename... Args>
 auto or_unwind_epitaph(
     result<T> r,
     ext::format_string_and_location<std::type_identity_t<Args>...> snl = "",
-    Args const&... args) {
-  return or_unwind_owning(epitaph(std::move(r), snl, args...));
-}
+    Args const&... args) { __builtin_trap() /* STUB: not implemented */; }
 template <typename... Args>
 auto or_unwind_epitaph(
     error_or_stopped eos,
     ext::format_string_and_location<std::type_identity_t<Args>...> snl = "",
-    Args const&... args) {
-  return or_unwind_owning(epitaph(std::move(eos), snl, args...));
-}
+    Args const&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly
 

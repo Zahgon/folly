@@ -44,18 +44,14 @@ class TimedDrivableExecutor : public DrivableExecutor {
   // enqueued by that point, it will return.
   template <typename Rep, typename Period>
   bool try_drive_for(
-      const std::chrono::duration<Rep, Period>& timeout) noexcept {
-    return try_wait_for(timeout) && run() > 0;
-  }
+      const std::chrono::duration<Rep, Period>& timeout) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // Make progress on this Executor's work. Acts as drive, except it will only
   // wait until deadline for work to be enqueued. If no work is enqueued by
   // that point, it will return.
   template <typename Clock, typename Duration>
   bool try_drive_until(
-      const std::chrono::time_point<Clock, Duration>& deadline) noexcept {
-    return try_wait_until(deadline) && run() > 0;
-  }
+      const std::chrono::time_point<Clock, Duration>& deadline) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   void add(Func) override;
 
@@ -84,16 +80,12 @@ class TimedDrivableExecutor : public DrivableExecutor {
   /// Wait for work to do or for a period of timeout, whichever is sooner.
   template <typename Rep, typename Period>
   bool try_wait_for(
-      const std::chrono::duration<Rep, Period>& timeout) noexcept {
-    return func_ || queue_.try_dequeue_for(func_, timeout);
-  }
+      const std::chrono::duration<Rep, Period>& timeout) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Wait for work to do or until deadline passes, whichever is sooner.
   template <typename Clock, typename Duration>
   bool try_wait_until(
-      const std::chrono::time_point<Clock, Duration>& deadline) noexcept {
-    return func_ || queue_.try_dequeue_until(func_, deadline);
-  }
+      const std::chrono::time_point<Clock, Duration>& deadline) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   UMPSCQueue<Func, true> queue_;

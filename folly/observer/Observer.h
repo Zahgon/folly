@@ -178,39 +178,37 @@ class ReadMostlyAtomicObserver;
 template <typename T>
 class Snapshot {
  public:
-  const T& operator*() const { return *get(); }
+  const T& operator*() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Never returns nullptr
    */
-  const T* operator->() const { return get(); }
+  const T* operator->() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Never returns nullptr
    */
-  const T* get() const { return data_.get(); }
+  const T* get() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Never returns nullptr
    */
-  std::shared_ptr<const T> getShared() const& { return data_; }
+  std::shared_ptr<const T> getShared() const& { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Never returns nullptr
    */
-  std::shared_ptr<const T> getShared() && { return std::move(data_); }
+  std::shared_ptr<const T> getShared() && { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return the version of the observed object.
    */
-  size_t getVersion() const { return version_; }
+  size_t getVersion() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return the time at which the observed object was created.
    */
-  std::chrono::system_clock::time_point getTimeCreated() const {
-    return timeCreated_;
-  }
+  std::chrono::system_clock::time_point getTimeCreated() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   friend class Observer<T>;
@@ -224,9 +222,7 @@ class Snapshot {
       : data_(std::move(data)),
         version_(version),
         timeCreated_(timeCreated),
-        core_(&core) {
-    DCHECK(data_);
-  }
+        core_(&core) { __builtin_trap() /* STUB: not implemented */; }
 
   std::shared_ptr<const T> data_;
   size_t version_;
@@ -267,7 +263,7 @@ class Observer {
    * Prefer with() for short-lived access to avoid read-after-free bugs.
    */
   Snapshot<T> getSnapshot() const noexcept;
-  Snapshot<T> operator*() const noexcept { return getSnapshot(); }
+  Snapshot<T> operator*() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Invoke a function with the current observed value. The snapshot is held
@@ -285,23 +281,15 @@ class Observer {
    */
   template <typename F>
   std::decay_t<std::invoke_result_t<F, const T&>> with(F&& f) const
-      noexcept(noexcept(static_cast<F&&>(f)(std::declval<const T&>()))) {
-    auto snapshot = getSnapshot();
-    return static_cast<F&&>(f)(*snapshot);
-  }
+      noexcept(noexcept(static_cast<F&&>(f)(std::declval<const T&>()))) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Check if we have a newer version of the observed object than the snapshot.
    * Snapshot should have been originally from this Observer.
    */
-  bool needRefresh(const Snapshot<T>& snapshot) const {
-    DCHECK_EQ(core_.get(), snapshot.core_);
-    return needRefresh(snapshot.getVersion());
-  }
+  bool needRefresh(const Snapshot<T>& snapshot) const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool needRefresh(size_t version) const {
-    return version < core_->getVersionLastChange();
-  }
+  bool needRefresh(size_t version) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Add a callback to be called when the Observer is updated. The callback
@@ -310,19 +298,13 @@ class Observer {
   [[nodiscard]] CallbackHandle addCallback(
       Function<void(Snapshot<T>)> callback) const;
 
-  const std::type_info* getCreatorTypeInfo() const {
-    return core_->getCreatorContext().typeInfo;
-  }
+  const std::type_info* getCreatorTypeInfo() const { __builtin_trap() /* STUB: not implemented */; }
 
-  const std::type_info* getCreatorInvokeResultTypeInfo() const {
-    return core_->getCreatorContext().invokeResultTypeInfo;
-  }
+  const std::type_info* getCreatorInvokeResultTypeInfo() const { __builtin_trap() /* STUB: not implemented */; }
 
-  const std::string& getCreatorName() const {
-    return core_->getCreatorContext().name;
-  }
+  const std::string& getCreatorName() const { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::observer_detail::Core& getCore() const { return *core_; }
+  folly::observer_detail::Core& getCore() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   template <typename Observable, typename Traits>
@@ -401,9 +383,9 @@ class AtomicObserver {
   AtomicObserver<T>& operator=(Observer<T> observer);
 
   T get() const;
-  T operator*() const { return get(); }
+  T operator*() const { __builtin_trap() /* STUB: not implemented */; }
 
-  const Observer<T>& getUnderlyingObserver() const { return observer_; }
+  const Observer<T>& getUnderlyingObserver() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   mutable std::atomic<T> cachedValue_{};
@@ -437,12 +419,9 @@ class TLObserver {
    */
   template <typename F>
   std::decay_t<std::invoke_result_t<F, const T&>> with(F&& f) const
-      noexcept(noexcept(static_cast<F&&>(f)(std::declval<const T&>()))) {
-    const auto& snapshot = getSnapshotRef();
-    return static_cast<F&&>(f)(*snapshot);
-  }
+      noexcept(noexcept(static_cast<F&&>(f)(std::declval<const T&>()))) { __builtin_trap() /* STUB: not implemented */; }
 
-  const Observer<T>& getUnderlyingObserver() const { return observer_; }
+  const Observer<T>& getUnderlyingObserver() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   Observer<T> observer_;
@@ -458,9 +437,9 @@ class ReadMostlyAtomicObserver {
       delete;
 
   T get() const;
-  T operator*() const { return get(); }
+  T operator*() const { __builtin_trap() /* STUB: not implemented */; }
 
-  const Observer<T>& getUnderlyingObserver() const { return observer_; }
+  const Observer<T>& getUnderlyingObserver() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   Observer<T> observer_;
@@ -472,40 +451,28 @@ class ReadMostlyAtomicObserver {
  * Same as makeObserver(...), but creates AtomicObserver.
  */
 template <typename T>
-AtomicObserver<T> makeAtomicObserver(Observer<T> observer) {
-  return AtomicObserver<T>(std::move(observer));
-}
+AtomicObserver<T> makeAtomicObserver(Observer<T> observer) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename F>
-auto makeAtomicObserver(F&& creator) {
-  return makeAtomicObserver(makeObserver(std::forward<F>(creator)));
-}
+auto makeAtomicObserver(F&& creator) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Same as makeObserver(...), but creates TLObserver.
  */
 template <typename T>
-TLObserver<T> makeTLObserver(Observer<T> observer) {
-  return TLObserver<T>(std::move(observer));
-}
+TLObserver<T> makeTLObserver(Observer<T> observer) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename F>
-auto makeTLObserver(F&& creator) {
-  return makeTLObserver(makeObserver(std::forward<F>(creator)));
-}
+auto makeTLObserver(F&& creator) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Same as makeObserver(...), but creates ReadMostlyAtomicObserver.
  */
 template <typename T>
-ReadMostlyAtomicObserver<T> makeReadMostlyAtomicObserver(Observer<T> observer) {
-  return ReadMostlyAtomicObserver<T>(std::move(observer));
-}
+ReadMostlyAtomicObserver<T> makeReadMostlyAtomicObserver(Observer<T> observer) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename F>
-auto makeReadMostlyAtomicObserver(F&& creator) {
-  return makeReadMostlyAtomicObserver(makeObserver(std::forward<F>(creator)));
-}
+auto makeReadMostlyAtomicObserver(F&& creator) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T, bool CacheInThreadLocal>
 struct ObserverTraits {};

@@ -169,43 +169,19 @@ struct capture_restricted_tag {}; // detail of `restricted_co_cleanup_capture`
 template <typename T>
 struct bind_wrapper_t {
   T t_;
-  constexpr decltype(auto) what_to_bind() && { return static_cast<T&&>(t_); }
+  constexpr decltype(auto) what_to_bind() && { }
 };
 
 // Makes a `bind_wrapper_t` with a forwarding ref of the argument.
-constexpr auto forward_bind_wrapper(auto&& v [[clang::lifetimebound]]) {
-  static_assert(std::is_reference_v<decltype(v)>);
-  return bind_wrapper_t<decltype(v)>{static_cast<decltype(v)>(v)};
-}
+constexpr auto forward_bind_wrapper(auto&& v [[clang::lifetimebound]]) { return {}; }
 
-constexpr auto unsafe_tuple_to_bind_wrapper(auto tup) {
-  static_assert(1 == std::tuple_size_v<decltype(tup)>);
-  return bind_wrapper_t<std::tuple_element_t<0, decltype(tup)>>{
-      .t_ = lite_tuple::get<0>(std::move(tup))};
-}
+constexpr auto unsafe_tuple_to_bind_wrapper(auto tup) { return {}; }
 
 template <typename Derived, template <typename> class RefArgT, typename T>
 class capture_crtp_base {
  private:
   static constexpr decltype(auto) assert_result_is_non_copyable_non_movable(
-      auto&& fn) {
-    using U = decltype(fn());
-    // Tests `U&` instead of `is_copy_*` to catch non-regular classes that
-    // declare a U(U&) ctor.  This implementation is for class types only.
-    static_assert(
-        // E.g. `AsyncObjectPtr::capture_proxy()` just returns a reference
-        // or pointer, in effect emulating `capture_indirect`.
-        std::is_reference_v<U> || std::is_pointer_v<U> ||
-            !(std::is_constructible_v<U, U&> ||
-              std::is_constructible_v<U, U&&> || std::is_assignable_v<U&, U&> ||
-              std::is_assignable_v<U&, U&&>),
-        "When a class provides custom dereferencing via `capture_proxy`, "
-        "it must be `NonCopyableNonMovable` to ensure that it can only passed "
-        "via `capture<Ref>`, not via your temporary proxy object. The goals "
-        "are (1) ensure correct `safe_alias_of` markings, (2) keep the "
-        "forwarding object as a hidden implementation detail.");
-    return fn();
-  }
+      auto&& fn) { }
 
   // Object intended for use with `capture`  (like `safe_async_scope`) may
   // provide overloads of the helper function `capture_proxy` to provide
@@ -236,43 +212,12 @@ class capture_crtp_base {
   // `after_cleanup_ref`.
   template <ext::capture_proxy_kind Kind>
   static constexpr decltype(auto) get_proxy(
-      ext::capture_proxy_tag<Kind> proxy_tag, auto& self) {
-    auto& lref = self.get_lref();
-    if constexpr (std::is_base_of_v<capture_restricted_tag, Derived>) {
-      return assert_result_is_non_copyable_non_movable([&]() -> decltype(auto) {
-        return capture_restricted_proxy(proxy_tag, lref);
-      });
-    } else if constexpr ( // Custom dereference
-        requires { capture_proxy(proxy_tag, lref); }) {
-      return assert_result_is_non_copyable_non_movable([&]() -> decltype(auto) {
-        return capture_proxy(proxy_tag, lref);
-      });
-    } else if constexpr (Kind == ext::capture_proxy_kind::lval_ref) {
-      return lref; // Unproxied l-value reference
-    } else if constexpr (Kind == ext::capture_proxy_kind::rval_ref) {
-      // Implement regular forwarding-ref semantics:
-      //   (V&)&& -> V&, (V)&& -> V&&, (V&&)&& -> V&&
-      if constexpr (std::is_lvalue_reference_v<T>) {
-        return lref;
-      } else {
-        return std::move(lref);
-      }
-    } else if constexpr (
-        Kind == ext::capture_proxy_kind::lval_ptr ||
-        Kind == ext::capture_proxy_kind::rval_ptr) {
-      return &lref; // Unproxied pointer
-    } else {
-      static_assert(false, "Unhandled capture_proxy_kind");
-    }
-  }
+      ext::capture_proxy_tag<Kind> proxy_tag, auto& self) { }
 
   // Invokes a callable, ensuring its return value is of type `Expected`,
   // while retaining prvalue semantics.
   template <typename Expected>
-  static constexpr auto assert_return_type(auto fn) {
-    static_assert(std::is_same_v<decltype(fn()), Expected>);
-    return fn();
-  }
+  static constexpr auto assert_return_type(auto fn) { return {}; }
 
  public:
   using capture_type = T;
@@ -285,58 +230,14 @@ class capture_crtp_base {
   //     use is destructive -- you can `*std::move(arg_ref)` once.  Thereafter,
   //     use-after-move linters will complain if you reuse the `capture<V&&>`.
   //   - Correspondingly, `operator*` returns `V&&` instead of `V&`.
-  [[nodiscard]] constexpr decltype(auto) operator*() & noexcept {
-    static_assert(
-        !std::is_rvalue_reference_v<T>,
-        "With `capture<T&&> a`, use `*std::move(a)`");
-    return get_proxy(
-        ext::capture_proxy_tag<ext::capture_proxy_kind::lval_ref>{},
-        *static_cast<Derived*>(this));
-  }
-  [[nodiscard]] constexpr decltype(auto) operator*() && noexcept {
-    return get_proxy(
-        ext::capture_proxy_tag<ext::capture_proxy_kind::rval_ref>{},
-        *static_cast<Derived*>(this));
-  }
-  [[nodiscard]] constexpr decltype(auto) operator->() & noexcept {
-    static_assert(
-        !std::is_rvalue_reference_v<T>,
-        "With `capture<T&&> a`, use `std::move(a)->`");
-    return get_proxy(
-        ext::capture_proxy_tag<ext::capture_proxy_kind::lval_ptr>{},
-        *static_cast<Derived*>(this));
-  }
-  [[nodiscard]] constexpr decltype(auto) operator->() && noexcept {
-    return get_proxy(
-        ext::capture_proxy_tag<ext::capture_proxy_kind::rval_ptr>{},
-        *static_cast<Derived*>(this));
-  }
-  [[nodiscard]] constexpr decltype(auto) operator*() const& noexcept {
-    static_assert(
-        !std::is_rvalue_reference_v<T>,
-        "With `capture<T&&> a`, use `*std::move(a)`");
-    return get_proxy(
-        ext::capture_proxy_tag<ext::capture_proxy_kind::lval_ref>{},
-        *static_cast<const Derived*>(this));
-  }
-  [[nodiscard]] constexpr decltype(auto) operator*() const&& noexcept {
-    return get_proxy(
-        ext::capture_proxy_tag<ext::capture_proxy_kind::rval_ref>{},
-        *static_cast<const Derived*>(this));
-  }
-  [[nodiscard]] constexpr decltype(auto) operator->() const& noexcept {
-    static_assert(
-        !std::is_rvalue_reference_v<T>,
-        "With `capture<T&&> a`, use `std::move(a)->`");
-    return get_proxy(
-        ext::capture_proxy_tag<ext::capture_proxy_kind::lval_ptr>{},
-        *static_cast<const Derived*>(this));
-  }
-  [[nodiscard]] constexpr decltype(auto) operator->() const&& noexcept {
-    return get_proxy(
-        ext::capture_proxy_tag<ext::capture_proxy_kind::rval_ptr>{},
-        *static_cast<const Derived*>(this));
-  }
+  [[nodiscard]] constexpr decltype(auto) operator*() & noexcept { return {}; }
+  [[nodiscard]] constexpr decltype(auto) operator*() && noexcept { return {}; }
+  [[nodiscard]] constexpr decltype(auto) operator->() & noexcept { return {}; }
+  [[nodiscard]] constexpr decltype(auto) operator->() && noexcept { return {}; }
+  [[nodiscard]] constexpr decltype(auto) operator*() const& noexcept { return {}; }
+  [[nodiscard]] constexpr decltype(auto) operator*() const&& noexcept { return {}; }
+  [[nodiscard]] constexpr decltype(auto) operator->() const& noexcept { return {}; }
+  [[nodiscard]] constexpr decltype(auto) operator->() const&& noexcept { return {}; }
 
   // Private implementation detail -- public users should instead use the below
   // conversions.  This is how `async_closure` (and similar) create a matching
@@ -350,25 +251,13 @@ class capture_crtp_base {
   // This is unsafe to do unless we know that the ref is going into
   // an independent, nested async scope.
   template <bool SharedCleanupClosure>
-  auto to_capture_ref(capture_private_t) & {
-    return to_capture_ref_impl<SharedCleanupClosure>(
-        static_cast<Derived&>(*this).get_lref());
-  }
+  auto to_capture_ref(capture_private_t) & { __builtin_trap() /* STUB: not implemented */; }
   template <bool SharedCleanupClosure>
-  auto to_capture_ref(capture_private_t) const& {
-    return to_capture_ref_impl<SharedCleanupClosure>(
-        static_cast<const Derived&>(*this).get_lref());
-  }
+  auto to_capture_ref(capture_private_t) const& { __builtin_trap() /* STUB: not implemented */; }
   template <bool SharedCleanupClosure>
-  auto to_capture_ref(capture_private_t) && {
-    return to_capture_ref_impl<SharedCleanupClosure>(
-        std::move(static_cast<Derived&>(*this).get_lref()));
-  }
+  auto to_capture_ref(capture_private_t) && { __builtin_trap() /* STUB: not implemented */; }
   template <bool SharedCleanupClosure>
-  auto to_capture_ref(capture_private_t) const&& {
-    return to_capture_ref_impl<SharedCleanupClosure>(
-        std::move(static_cast<const Derived&>(*this).get_lref()));
-  }
+  auto to_capture_ref(capture_private_t) const&& { __builtin_trap() /* STUB: not implemented */; }
 
   // Prefer `capture_ref_conversion_t`, which is easier to use.  Given an
   // instance of this `capture` of cvref category `LikeMe`, which
@@ -412,81 +301,21 @@ class capture_crtp_base {
   //     actually needs it.
   //   - All 3 of these conversions can be `operator auto`, but I suspect
   //     this would hurt compile-time.  Benchmark before changing.
-  /*implicit*/ operator ref_like_t<int&>() & {
-    return assert_return_type<ref_like_t<int&>>([&] {
-      return static_cast<Derived&>(*this)
-          .template to_capture_ref</*SharedCleanup*/ true>(capture_private_t{});
-    });
-  }
-  /*implicit*/ operator ref_like_t<const int&>() const& {
-    return assert_return_type<ref_like_t<const int&>>([&] {
-      return static_cast<const Derived&>(*this)
-          .template to_capture_ref</*SharedCleanup*/ true>(capture_private_t{});
-    });
-  }
+  /*implicit*/ operator ref_like_t<int&>() & { __builtin_trap() /* STUB: not implemented */; }
+  /*implicit*/ operator ref_like_t<const int&>() const& { __builtin_trap() /* STUB: not implemented */; }
   // This is explicit, because if it were implicit, then prvalues of type
   // `capture<int&>` would bind to arguments of type `capture<int&&>` which is
   // an unexpected / unsafe behavior.
-  explicit operator auto() && { // Actually, `operator ref_like_t<int&&>`
-    // This has to be `operator auto`, with a "stub" branch for cleanup
-    // args, because an `co_cleanup_capture` constraint bans r-value
-    // references, preventing us from unconditionally instantiating
-    // `ref_like_t<int&&>` for all `capture` types.  It would be possible to
-    // delay the "no rvalue reference" test by making it a `static_assert`
-    // in a constructor (or another guaranteed-to-be-instantiated) function,
-    // but this wouldn't be shorter, and it would be more fragile.
-    if constexpr (has_async_closure_co_cleanup<std::remove_cvref_t<T>>) {
-      return;
-    } else {
-      return assert_return_type<ref_like_t<int&&>>([&] {
-        return static_cast<Derived&&>(*this)
-            .template to_capture_ref</*SharedCleanup*/ true>(
-                capture_private_t{});
-      });
-    }
-  }
+  explicit operator auto() && { __builtin_trap() /* STUB: not implemented */; }
   // Allow explicitly moving `capture<V&&>` into `capture<V&>`. Example:
   //   auto lcap = capture<int&>{std::move(rcap)};
   explicit operator ref_like_t<int&>() &&
     requires(std::is_rvalue_reference_v<T>)
-  {
-    return assert_return_type<ref_like_t<int&>>([&] {
-      return to_capture_ref_impl</*SharedCleanup*/ true>(
-          static_cast<Derived&&>(*this).get_lref());
-    });
-  }
+  { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   template <bool SharedCleanupClosure, typename V>
-  static auto to_capture_ref_impl(V&& v) {
-    // If the receiving closure takes no `shared_cleanup` args, then it
-    // cannot* pass any of its `capture` refs to an external, longer-lived
-    // cleanup callback.  That implies we can safely upgrade any incoming
-    // `after_cleanup_ref_` refs to regular post-cleanup `capture` refs --
-    // anything received from the parent is `co_cleanup_safe_ref` from the point
-    // of view of **this** closure's cleanup args, and it cannot access others.
-    //
-    // * As always, subject to the `SafeAlias.h` caveats.
-    if constexpr (has_async_closure_co_cleanup<V>) {
-      // Identical to the default `else` branch.  Required, since we cannot
-      // instantiate `after_cleanup_capture<V>` when `V` has `co_cleanup`.
-      return RefArgT<V&&>{
-          capture_private_t{}, forward_bind_wrapper(static_cast<V&&>(v))};
-    } else if constexpr (
-        !SharedCleanupClosure &&
-        std::is_same_v<RefArgT<V>, after_cleanup_capture<V>>) {
-      return capture<V&&>{
-          capture_private_t{}, forward_bind_wrapper(static_cast<V&&>(v))};
-    } else if constexpr (
-        !SharedCleanupClosure &&
-        std::is_same_v<RefArgT<V>, after_cleanup_capture_indirect<V>>) {
-      return capture_indirect<V&&>{
-          capture_private_t{}, forward_bind_wrapper(static_cast<V&&>(v))};
-    } else {
-      return RefArgT<V&&>{
-          capture_private_t{}, forward_bind_wrapper(static_cast<V&&>(v))};
-    }
-  }
+  static auto to_capture_ref_impl(V&& v) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // The primary template is for values, with a specialization for references.
@@ -506,7 +335,7 @@ class capture_storage : public capture_crtp_base<Derived, RefArgT, V> {
   static_assert(!std::is_reference_v<V>); // Specialized for refs below
  public:
   constexpr capture_storage(capture_private_t, auto bind_wrapper)
-      : v_(std::move(bind_wrapper).what_to_bind()) {}
+      : v_(std::move(bind_wrapper).what_to_bind()) { }
 
  protected:
   template <typename, template <typename> class, typename>
@@ -521,8 +350,8 @@ class capture_storage : public capture_crtp_base<Derived, RefArgT, V> {
   friend decltype(auto) async_closure_resolve_backref(
       capture_private_t, auto&, Arg&);
 
-  constexpr auto& get_lref() noexcept { return v_; }
-  constexpr const auto& get_lref() const noexcept { return v_; }
+  constexpr auto& get_lref() noexcept { return {}; }
+  constexpr const auto& get_lref() const noexcept { return {}; }
 
   V v_;
 };
@@ -542,13 +371,13 @@ class capture_storage<Derived, RefArgT, R>
   constexpr capture_storage(capture_private_t, auto bind_wrapper)
       : p_(&const_cast<std::remove_reference_t<R>&>(
             static_cast<std::add_const_t<std::remove_reference_t<R>>&>(
-                std::move(bind_wrapper).what_to_bind()))) {}
+                std::move(bind_wrapper).what_to_bind()))) { }
 
  protected:
   template <typename, template <typename> class, typename>
   friend class capture_crtp_base;
-  constexpr auto& get_lref() noexcept { return *p_; }
-  constexpr const auto& get_lref() const noexcept { return *p_; }
+  constexpr auto& get_lref() noexcept { return {}; }
+  constexpr const auto& get_lref() const noexcept { return {}; }
 
   std::remove_reference_t<R>* p_;
 };
@@ -570,13 +399,13 @@ template <typename Derived, template <typename> class RefArgT, typename T>
 class capture_heap_storage : public capture_crtp_base<Derived, RefArgT, T> {
  public:
   capture_heap_storage(capture_private_t, auto bind_wrapper)
-      : p_(std::make_unique<T>(std::move(bind_wrapper).what_to_bind())) {}
+      : p_(std::make_unique<T>(std::move(bind_wrapper).what_to_bind())) { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   template <typename, template <typename> class, typename>
   friend class capture_crtp_base;
-  constexpr auto& get_lref() noexcept { return *p_; }
-  constexpr const auto& get_lref() const noexcept { return *p_; }
+  constexpr auto& get_lref() noexcept { return {}; }
+  constexpr const auto& get_lref() const noexcept { return {}; }
 
   std::unique_ptr<T> p_;
 };
@@ -597,41 +426,19 @@ class capture_indirect_storage : public capture_storage<Derived, RefArgT, T> {
 
   // These are all intended to be equivalent to dereferencing the
   // corresponding `capture<T>` twice.
-  [[nodiscard]] constexpr decltype(auto) operator*() & noexcept {
-    return *(capture_storage<Derived, RefArgT, T>::operator*());
-  }
-  [[nodiscard]] constexpr decltype(auto) operator*() const& noexcept {
-    return *(capture_storage<Derived, RefArgT, T>::operator*());
-  }
-  [[nodiscard]] constexpr decltype(auto) operator*() && noexcept {
-    return *(
-        std::move(*this).capture_storage<Derived, RefArgT, T>::operator*());
-  }
-  [[nodiscard]] constexpr decltype(auto) operator*() const&& noexcept {
-    return *(
-        std::move(*this).capture_storage<Derived, RefArgT, T>::operator*());
-  }
-  [[nodiscard]] constexpr decltype(auto) operator->() & noexcept {
-    return (capture_storage<Derived, RefArgT, T>::operator->()) -> operator->();
-  }
-  [[nodiscard]] constexpr decltype(auto) operator->() const& noexcept {
-    return (capture_storage<Derived, RefArgT, T>::operator->()) -> operator->();
-  }
-  [[nodiscard]] constexpr decltype(auto) operator->() && noexcept {
-    return (std::move(*this).capture_storage<Derived, RefArgT, T>::operator->())
-        -> operator->();
-  }
-  [[nodiscard]] constexpr decltype(auto) operator->() const&& noexcept {
-    return (std::move(*this).capture_storage<Derived, RefArgT, T>::operator->())
-        -> operator->();
-  }
+  [[nodiscard]] constexpr decltype(auto) operator*() & noexcept { return {}; }
+  [[nodiscard]] constexpr decltype(auto) operator*() const& noexcept { return {}; }
+  [[nodiscard]] constexpr decltype(auto) operator*() && noexcept { return {}; }
+  [[nodiscard]] constexpr decltype(auto) operator*() const&& noexcept { return {}; }
+  [[nodiscard]] constexpr decltype(auto) operator->() & noexcept { return {}; }
+  [[nodiscard]] constexpr decltype(auto) operator->() const& noexcept { return {}; }
+  [[nodiscard]] constexpr decltype(auto) operator->() && noexcept { return {}; }
+  [[nodiscard]] constexpr decltype(auto) operator->() const&& noexcept { return {}; }
 
   // Unlike other captures, `capture_indirect` is nullable since the
   // underlying pointer type is, too.
   explicit constexpr operator bool() const
-      noexcept(noexcept(this->get_lref().operator bool())) {
-    return this->get_lref().operator bool();
-  }
+      noexcept(noexcept(this->get_lref().operator bool())) { return {}; }
 
   // Use these to access the underlying `T`, instead of dereferencing twice.
   //
@@ -639,18 +446,10 @@ class capture_indirect_storage : public capture_storage<Derived, RefArgT, T> {
   // code can cause faults for other code that holds a `capture` reference.
   // Ideally, you should only use this if you can prove that there are no
   // other outstanding references, or that they all expect the change.
-  decltype(auto) get_underlying_unsafe() & {
-    return capture_storage<Derived, RefArgT, T>::operator*();
-  }
-  decltype(auto) get_underlying_unsafe() const& {
-    return capture_storage<Derived, RefArgT, T>::operator*();
-  }
-  decltype(auto) get_underlying_unsafe() && {
-    return std::move(capture_storage<Derived, RefArgT, T>::operator*());
-  }
-  decltype(auto) get_underlying_unsafe() const&& {
-    return std::move(capture_storage<Derived, RefArgT, T>::operator*());
-  }
+  decltype(auto) get_underlying_unsafe() & { __builtin_trap() /* STUB: not implemented */; }
+  decltype(auto) get_underlying_unsafe() const& { __builtin_trap() /* STUB: not implemented */; }
+  decltype(auto) get_underlying_unsafe() && { __builtin_trap() /* STUB: not implemented */; }
+  decltype(auto) get_underlying_unsafe() const&& { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // `capture_safety_impl_v` is separate for `AsyncObject.h` to specialize

@@ -25,36 +25,15 @@ namespace folly {
 class FileHandlerFactory::WriterFactory
     : public StandardLogHandlerFactory::WriterFactory {
  public:
-  bool processOption(StringPiece name, StringPiece value) override {
-    if (name == "path") {
-      path_ = value.str();
-      return true;
-    }
+  bool processOption(StringPiece name, StringPiece value) override { __builtin_trap() /* STUB: not implemented */; }
 
-    // TODO(T29811675): In the future it would be nice to support log rotation,
-    // and add parameters to control when the log file should be rotated.
-
-    return fileWriterFactory_.processOption(name, value);
-  }
-
-  std::shared_ptr<LogWriter> createWriter() override {
-    // Get the output file to use
-    if (path_.empty()) {
-      throw std::invalid_argument("no path specified for file handler");
-    }
-    return fileWriterFactory_.createWriter(
-        File{path_, O_WRONLY | O_APPEND | O_CREAT | O_CLOEXEC});
-  }
+  std::shared_ptr<LogWriter> createWriter() override { __builtin_trap() /* STUB: not implemented */; }
 
   std::string path_;
   FileWriterFactory fileWriterFactory_;
 };
 
 std::shared_ptr<LogHandler> FileHandlerFactory::createHandler(
-    const Options& options) {
-  WriterFactory writerFactory;
-  return StandardLogHandlerFactory::createHandler(
-      getType(), &writerFactory, options);
-}
+    const Options& options) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

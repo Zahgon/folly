@@ -47,14 +47,14 @@ class rvalue_reference_wrapper {
    * Default constructor. Creates an invalid reference. Must be move-assigned
    * to in order to be come valid.
    */
-  rvalue_reference_wrapper() noexcept : ptr_(nullptr) {}
+  rvalue_reference_wrapper() noexcept : ptr_(nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Explicit constructor to make it harder to accidentally create a dangling
    * reference to a temporary.
    */
   explicit rvalue_reference_wrapper(T&& ref) noexcept
-      : ptr_(std::addressof(ref)) {}
+      : ptr_(std::addressof(ref)) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * No construction from lvalue reference. Use std::move.
@@ -65,36 +65,23 @@ class rvalue_reference_wrapper {
    * Destructive move construction.
    */
   rvalue_reference_wrapper(rvalue_reference_wrapper<T>&& other) noexcept
-      : ptr_(other.ptr_) {
-    other.ptr_ = nullptr;
-  }
+      : ptr_(other.ptr_) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Destructive move assignment.
    */
   rvalue_reference_wrapper& operator=(
-      rvalue_reference_wrapper&& other) noexcept {
-    ptr_ = other.ptr_;
-    other.ptr_ = nullptr;
-    return *this;
-  }
+      rvalue_reference_wrapper&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Implicit conversion to raw reference. Destructive.
    */
-  /* implicit */ operator T&&() && noexcept {
-    return static_cast<rvalue_reference_wrapper&&>(*this).get();
-  }
+  /* implicit */ operator T&&() && noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Explicit unwrap. Destructive.
    */
-  T&& get() && noexcept {
-    assert(valid());
-    T& ref = *ptr_;
-    ptr_ = nullptr;
-    return static_cast<T&&>(ref);
-  }
+  T&& get() && noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Calls the callable object to whom reference is stored. Only available if
@@ -102,15 +89,12 @@ class rvalue_reference_wrapper {
    */
   template <class... Args>
   decltype(auto) operator()(Args&&... args) && noexcept(
-      noexcept(std::declval<T>()(std::forward<Args>(args)...))) {
-    return static_cast<rvalue_reference_wrapper&&>(*this).get()(
-        std::forward<Args>(args)...);
-  }
+      noexcept(std::declval<T>()(std::forward<Args>(args)...))) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Check whether wrapped reference is valid.
    */
-  bool valid() const noexcept { return ptr_ != nullptr; }
+  bool valid() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   // Disallow copy construction and copy assignment, to make it harder to
@@ -144,9 +128,7 @@ class rvalue_reference_wrapper {
  *   }
  */
 template <typename T>
-rvalue_reference_wrapper<T> rref(T&& value) noexcept {
-  return rvalue_reference_wrapper<T>(std::move(value));
-}
+rvalue_reference_wrapper<T> rref(T&& value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 template <typename T>
 rvalue_reference_wrapper<T> rref(T&) noexcept = delete;
 } // namespace folly

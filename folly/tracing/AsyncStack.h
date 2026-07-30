@@ -503,9 +503,7 @@ class ScopedAsyncStackRoot {
       void* returnAddress = FOLLY_ASYNC_STACK_RETURN_ADDRESS()) noexcept;
   ~ScopedAsyncStackRoot();
 
-  void activateFrame(AsyncStackFrame& frame) noexcept {
-    folly::activateAsyncStackFrame(root_, frame);
-  }
+  void activateFrame(AsyncStackFrame& frame) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   AsyncStackRoot root_;

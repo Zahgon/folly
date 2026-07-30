@@ -77,14 +77,7 @@ template <auto Stopped, auto Error>
 class on_stopped_and_error_t {
  private:
   template <auto V, typename RetT>
-  static constexpr RetT value_or_terminate(non_value_result&& nv) noexcept {
-    if constexpr (std::is_same_v<decltype(V), will_fatal_t>) {
-      nv.throw_exception(); // Better error than `std::terminate()`
-      folly::assume_unreachable();
-    } else {
-      return V;
-    }
-  }
+  static constexpr RetT value_or_terminate(non_value_result&& nv) noexcept { return {}; }
 
  public:
   template <
@@ -92,11 +85,7 @@ class on_stopped_and_error_t {
           std::is_same_v<decltype(Stopped), will_fatal_t>,
           decltype(Error),
           decltype(Stopped)>>
-  static constexpr RetT value_only_default(non_value_result&& nv) noexcept {
-    return nv.has_stopped()
-        ? value_or_terminate<Stopped, RetT>(std::move(nv))
-        : value_or_terminate<Error, RetT>(std::move(nv));
-  }
+  static constexpr RetT value_only_default(non_value_result&& nv) noexcept { return {}; }
 };
 
 template <auto Stopped, auto Error = Stopped>
@@ -126,62 +115,13 @@ class ValueOrFatalAwaiter : public ValueOnlyAwaiterBase<Awaitable> {
 
  public:
   explicit ValueOrFatalAwaiter(Awaitable&& awaitable)
-      : Base(static_cast<Awaitable&&>(awaitable)) {}
+      : Base(static_cast<Awaitable&&>(awaitable)) { __builtin_trap() /* STUB: not implemented */; }
 
   // Returns `value_only_result<T>` for composition with `await_resume_result()`
   // protocol. Implicitly converts to `result<T>` for callers expecting that.
-  value_only_result<RetT> await_resume_result() noexcept {
-    // Get result from awaiter using the best available protocol
-    auto res = [&]() -> result<RetT> {
-      if constexpr (is_awaiter_result<typename Base::Awaiter>) {
-        // Catch missed optimization: `awaiter_` returning `value_only_result`
-        // would needlessly convert `value_only_result` to `result`, then back.
-        static_assert(
-            !is_instantiation_of_v<
-                value_only_result,
-                std::remove_cvref_t<
-                    decltype(this->awaiter_.await_resume_result())>>);
-        return this->awaiter_.await_resume_result();
-      } else if constexpr (is_awaiter_try<typename Base::Awaiter>) {
-        return try_to_result(this->awaiter_.await_resume_try());
-      } else {
-        try {
-          if constexpr (std::is_void_v<RetT>) {
-            this->awaiter_.await_resume();
-            return {};
-          } else {
-            return this->awaiter_.await_resume();
-          }
-        } catch (...) { // Policy may handle both "stopped" and "error" below
-          return non_value_result::from_current_exception();
-        }
-      }
-    }();
+  value_only_result<RetT> await_resume_result() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    // Handle result uniformly
-    if (res.has_value()) {
-      if constexpr (std::is_void_v<RetT>) {
-        return {};
-      } else {
-        return std::move(res).value_or_throw();
-      }
-    } else { // Apply policy to non-value result
-      auto nv = std::move(res).non_value();
-      using PolicyRetT = decltype(Policy.value_only_default(std::move(nv)));
-      if constexpr (std::is_same_v<PolicyRetT, will_fatal_t>) {
-        // Policy terminates (will_fatal), won't return
-        Policy.value_only_default(std::move(nv));
-        folly::assume_unreachable();
-      } else if constexpr (std::is_void_v<RetT>) {
-        Policy.value_only_default(std::move(nv));
-        return {};
-      } else {
-        return Policy.value_only_default(std::move(nv));
-      }
-    }
-  }
-
-  RetT await_resume() noexcept { return await_resume_result().value_only(); }
+  RetT await_resume() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // IMPORTANT: There is deliberately NO `await_resume_try()` here. This causes
   // `co_awaitTry(value_or_fatal(...))` to INTENTIONALLY fail at compile time:
@@ -216,9 +156,7 @@ class [[FOLLY_ATTR_CLANG_CORO_AWAIT_ELIDABLE]] ValueOrFatalAwaitable
       T>::CommutativeWrapperAwaitable;
 
   template <typename T2 = T, std::enable_if_t<is_awaitable_v<T2>, int> = 0>
-  ValueOrFatalAwaiter<T, Policy> operator co_await() && {
-    return ValueOrFatalAwaiter<T, Policy>{std::move(this->inner_)};
-  }
+  ValueOrFatalAwaiter<T, Policy> operator co_await() && { __builtin_trap() /* STUB: not implemented */; }
 
   using folly_private_value_only_awaitable_t = std::true_type;
 };
@@ -240,12 +178,7 @@ struct value_or_fatal_with_executor_cfg {
       typename Inner::folly_private_task_without_executor_t,
       Policy>;
   template <typename Awaitable>
-  static inline auto wrapAwaitable(Awaitable&& awaitable) noexcept {
-    static_assert(!value_only_awaitable_v<Awaitable>); // Don't double-wrap
-    return detail::ValueOrFatalAwaitable<Awaitable, Policy>{
-        folly::ext::must_use_immediately_unsafe_mover(
-            static_cast<Awaitable&&>(awaitable))()};
-  }
+  static inline auto wrapAwaitable(Awaitable&& awaitable) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename Inner, auto Policy>
@@ -271,11 +204,7 @@ struct value_or_fatal_cfg {
       value_or_fatal<Inner, Policy>,
       typename folly::coro::coroutine_traits<Inner>::promise_type>;
   template <typename Awaitable>
-  static inline auto wrapAwaitable(Awaitable&& awaitable) noexcept {
-    static_assert(!value_only_awaitable_v<Awaitable>); // Don't double-wrap
-    return detail::ValueOrFatalAwaitable<Awaitable, Policy>{
-        static_cast<Awaitable&&>(awaitable)};
-  }
+  static inline auto wrapAwaitable(Awaitable&& awaitable) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename Inner, auto Policy>
@@ -298,18 +227,14 @@ using value_or_fatal_auto_base = conditional_t<
 template <typename>
 struct value_or_fatal_rewrapper {
   static inline constexpr bool value_or_fatal_wrapped = false;
-  static auto wrap_with(auto fn) { return fn(); }
+  static auto wrap_with(auto fn) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename Inner, auto Policy>
 struct value_or_fatal_rewrapper<value_or_fatal<Inner, Policy>> {
   static inline constexpr bool value_or_fatal_wrapped = true;
-  static Inner unwrapTask(value_or_fatal<Inner, Policy>&& t) {
-    return std::move(t).unwrapTask();
-  }
-  static auto wrap_with(auto fn) {
-    return value_or_fatal<decltype(fn()), Policy>{fn()};
-  }
+  static Inner unwrapTask(value_or_fatal<Inner, Policy>&& t) { __builtin_trap() /* STUB: not implemented */; }
+  static auto wrap_with(auto fn) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail

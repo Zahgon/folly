@@ -85,29 +85,16 @@ class EventBaseObserver {
 // request via RequestContext. See Request.h for that mechanism.
 class RequestEventBase : public RequestData {
  public:
-  static EventBase* get() {
-    auto data = dynamic_cast<RequestEventBase*>(
-        RequestContext::get()->getContextData(token()));
-    if (!data) {
-      return nullptr;
-    }
-    return data->eb_;
-  }
+  static EventBase* get() { __builtin_trap() /* STUB: not implemented */; }
 
-  static void set(EventBase* eb) {
-    RequestContext::get()->setContextData(
-        token(), std::unique_ptr<RequestEventBase>(new RequestEventBase(eb)));
-  }
+  static void set(EventBase* eb) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool hasCallback() override { return false; }
+  bool hasCallback() override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  FOLLY_EXPORT static RequestToken const& token() {
-    static RequestToken const token(kContextDataName);
-    return token;
-  }
+  FOLLY_EXPORT static RequestToken const& token() { __builtin_trap() /* STUB: not implemented */; }
 
-  explicit RequestEventBase(EventBase* eb) : eb_(eb) {}
+  explicit RequestEventBase(EventBase* eb) : eb_(eb) { __builtin_trap() /* STUB: not implemented */; }
   EventBase* eb_;
   static constexpr const char* kContextDataName{"EventBase"};
 };
@@ -162,12 +149,9 @@ class EventBase
     virtual ~LoopCallback() = default;
 
     virtual void runLoopCallback() noexcept = 0;
-    void cancelLoopCallback() {
-      context_.reset();
-      unlink();
-    }
+    void cancelLoopCallback() { __builtin_trap() /* STUB: not implemented */; }
 
-    bool isLoopCallbackScheduled() const { return is_linked(); }
+    bool isLoopCallbackScheduled() const { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     using List = boost::intrusive::
@@ -182,12 +166,9 @@ class EventBase
   class FunctionLoopCallback : public LoopCallback {
    public:
     explicit FunctionLoopCallback(Func&& function)
-        : function_(std::move(function)) {}
+        : function_(std::move(function)) { __builtin_trap() /* STUB: not implemented */; }
 
-    void runLoopCallback() noexcept override {
-      function_();
-      delete this;
-    }
+    void runLoopCallback() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     Func function_;
@@ -200,8 +181,8 @@ class EventBase
   class StackFunctionLoopCallback : public LoopCallback {
    public:
     explicit StackFunctionLoopCallback(Func&& function)
-        : function_(std::move(function)) {}
-    void runLoopCallback() noexcept override { Func(std::move(function_))(); }
+        : function_(std::move(function)) { __builtin_trap() /* STUB: not implemented */; }
+    void runLoopCallback() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     Func function_;
@@ -258,22 +239,19 @@ class EventBase
   class FunctionOnDestructionCallback : public OnDestructionCallback {
    public:
     explicit FunctionOnDestructionCallback(Function<void()> f)
-        : f_(std::move(f)) {}
+        : f_(std::move(f)) { __builtin_trap() /* STUB: not implemented */; }
 
-    void onEventBaseDestruction() noexcept final { f_(); }
+    void onEventBaseDestruction() noexcept final { __builtin_trap() /* STUB: not implemented */; }
 
    protected:
-    void runCallback() noexcept override {
-      OnDestructionCallback::runCallback();
-      delete this;
-    }
+    void runCallback() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     Function<void()> f_;
   };
 
   struct Options {
-    Options() {}
+    Options() { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Skip measuring event base loop durations.
@@ -284,10 +262,7 @@ class EventBase
      */
     bool skipTimeMeasurement{false};
 
-    Options& setSkipTimeMeasurement(bool skip) {
-      skipTimeMeasurement = skip;
-      return *this;
-    }
+    Options& setSkipTimeMeasurement(bool skip) { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Factory function for creating the backend.
@@ -296,10 +271,7 @@ class EventBase
         std::function<std::unique_ptr<folly::EventBaseBackendBase>()>;
     BackendFactory backendFactory{nullptr};
 
-    Options& setBackendFactory(BackendFactory factoryFn) {
-      backendFactory = std::move(factoryFn);
-      return *this;
-    }
+    Options& setBackendFactory(BackendFactory factoryFn) { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Granularity of the wheel timer in the EventBase.
@@ -307,10 +279,7 @@ class EventBase
     std::chrono::milliseconds timerTickInterval{
         HHWheelTimer::DEFAULT_TICK_INTERVAL};
 
-    Options& setTimerTickInterval(std::chrono::milliseconds interval) {
-      timerTickInterval = interval;
-      return *this;
-    }
+    Options& setTimerTickInterval(std::chrono::milliseconds interval) { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * If non-zero, processing of loop callback and notification queue callbacks
@@ -322,10 +291,7 @@ class EventBase
      */
     std::chrono::milliseconds loopCallbacksTimeslice{0};
 
-    Options& setLoopCallbacksTimeslice(std::chrono::milliseconds timeslice) {
-      loopCallbacksTimeslice = timeslice;
-      return *this;
-    }
+    Options& setLoopCallbacksTimeslice(std::chrono::milliseconds timeslice) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   /**
@@ -342,7 +308,7 @@ class EventBase
    *
    * Same as EventBase(true), which constructs an EventBase that measures time.
    */
-  EventBase() : EventBase(true) {}
+  EventBase() : EventBase(true) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Create a new EventBase object.
@@ -413,7 +379,7 @@ class EventBase
 
   struct LoopPollOptions {
     bool nonblock = true;
-    LoopPollOptions() {}
+    LoopPollOptions() { __builtin_trap() /* STUB: not implemented */; }
   };
 
   /**
@@ -712,12 +678,7 @@ class EventBase
   void setMaxLatency(
       std::chrono::microseconds maxLatency,
       Func maxLatencyCob,
-      bool dampen = true) {
-    assert(enableTimeMeasurement_);
-    maxLatency_ = maxLatency;
-    maxLatencyCob_ = std::move(maxLatencyCob);
-    dampenMaxLatency_ = dampen;
-  }
+      bool dampen = true) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set smoothing coefficient for loop load average; # of milliseconds
@@ -733,10 +694,7 @@ class EventBase
   /**
    * Get the average loop time in microseconds (an exponentially-smoothed ave)
    */
-  double getAvgLoopTime() const {
-    assert(enableTimeMeasurement_);
-    return avgLoopTime_.get();
-  }
+  double getAvgLoopTime() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Check if the event base loop is running.
@@ -744,9 +702,7 @@ class EventBase
    * This may only be used as a sanity check mechanism; it cannot be used to
    * make any decisions; for that, consider waitUntilRunning().
    */
-  bool isRunning() const {
-    return loopTid_.load(std::memory_order_relaxed) != kNotRunningTid;
-  }
+  bool isRunning() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Wait until the event loop starts (after starting the event loop thread).
@@ -802,20 +758,11 @@ class EventBase
    * failure.
    */
   void checkIsInEventBaseThread() const;
-  void dcheckIsInEventBaseThread() const {
-    if (kIsDebug) {
-      checkIsInEventBaseThread();
-    }
-  }
+  void dcheckIsInEventBaseThread() const { __builtin_trap() /* STUB: not implemented */; }
 
-  HHWheelTimer& timer() {
-    if (!wheelTimer_) {
-      wheelTimer_ = HHWheelTimer::newTimer(this, intervalDuration_);
-    }
-    return *wheelTimer_.get();
-  }
+  HHWheelTimer& timer() { __builtin_trap() /* STUB: not implemented */; }
 
-  EventBaseBackendBase* getBackend() { return evb_.get(); }
+  EventBaseBackendBase* getBackend() { __builtin_trap() /* STUB: not implemented */; }
   // --------- interface to underlying libevent base ------------
   // Avoid using these functions if possible.  These functions are not
   // guaranteed to always be present if we ever provide alternative EventBase
@@ -839,9 +786,7 @@ class EventBase
    public:
     explicit SmoothLoopTime(std::chrono::microseconds timeInterval)
         : expCoeff_(-1.0 / static_cast<double>(timeInterval.count())),
-          value_(0.0) {
-      VLOG(11) << "expCoeff_ " << expCoeff_ << " " << __PRETTY_FUNCTION__;
-    }
+          value_(0.0) { __builtin_trap() /* STUB: not implemented */; }
 
     void setTimeInterval(std::chrono::microseconds timeInterval);
     void reset(double value = 0.0);
@@ -849,15 +794,9 @@ class EventBase
     void addSample(
         std::chrono::microseconds total, std::chrono::microseconds busy);
 
-    double get() const {
-      // Add the outstanding buffered times linearly, to avoid
-      // expensive exponentiation
-      auto lcoeff = static_cast<double>(buffer_time_.count()) * -expCoeff_;
-      return value_ * (1.0 - lcoeff) +
-          lcoeff * static_cast<double>(busy_buffer_.count());
-    }
+    double get() const { __builtin_trap() /* STUB: not implemented */; }
 
-    void dampen(double factor) { value_ *= factor; }
+    void dampen(double factor) { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     double expCoeff_;
@@ -868,12 +807,9 @@ class EventBase
     static constexpr std::chrono::milliseconds buffer_interval_{10};
   };
 
-  void setObserver(const std::shared_ptr<EventBaseObserver>& observer) {
-    assert(enableTimeMeasurement_);
-    observer_ = observer;
-  }
+  void setObserver(const std::shared_ptr<EventBaseObserver>& observer) { __builtin_trap() /* STUB: not implemented */; }
 
-  const std::shared_ptr<EventBaseObserver>& getObserver() { return observer_; }
+  const std::shared_ptr<EventBaseObserver>& getObserver() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Setup execution observation/instrumentation for every EventHandler
@@ -881,20 +817,14 @@ class EventBase
    *
    * @param observer EventHandle's execution observer.
    */
-  void addExecutionObserver(ExecutionObserver* observer) {
-    executionObserverList_.push_back(*observer);
-  }
+  void addExecutionObserver(ExecutionObserver* observer) { __builtin_trap() /* STUB: not implemented */; }
 
-  void removeExecutionObserver(ExecutionObserver* observer) {
-    executionObserverList_.erase(executionObserverList_.iterator_to(*observer));
-  }
+  void removeExecutionObserver(ExecutionObserver* observer) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Gets the execution observer list associated with this EventBase.
    */
-  ExecutionObserver::List& getExecutionObserverList() {
-    return executionObserverList_;
-  }
+  ExecutionObserver::List& getExecutionObserverList() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set the name of the thread that runs this event base.
@@ -914,21 +844,13 @@ class EventBase
   /**
    * Returns the timepoint at the start of the loop callbacks.
    */
-  std::chrono::steady_clock::time_point getLoopCallbacksStartTime() {
-    return startWork_;
-  }
+  std::chrono::steady_clock::time_point getLoopCallbacksStartTime() { __builtin_trap() /* STUB: not implemented */; }
 
   /// Implements the Executor interface
-  void add(Cob fn) override { runInEventBaseThread(std::move(fn)); }
+  void add(Cob fn) override { __builtin_trap() /* STUB: not implemented */; }
 
   /// Implements the DrivableExecutor interface
-  void drive() override {
-    loopKeepAliveCount_.fetch_add(1, std::memory_order_relaxed);
-    SCOPE_EXIT {
-      loopKeepAliveCount_.fetch_sub(1, std::memory_order_relaxed);
-    };
-    loopOnce();
-  }
+  void drive() override { __builtin_trap() /* STUB: not implemented */; }
 
   // Implements the ScheduledExecutor interface
   void scheduleAt(Func&& fn, TimePoint const& timeout) override;
@@ -944,7 +866,7 @@ class EventBase
 
   void cancelTimeout(AsyncTimeout* obj) final;
 
-  bool isInTimeoutManagerThread() final { return isInEventBaseThread(); }
+  bool isInTimeoutManagerThread() final { __builtin_trap() /* STUB: not implemented */; }
 
   // Returns a VirtualEventBase attached to this EventBase. Can be used to
   // pass to APIs which expect VirtualEventBase. This VirtualEventBase will be

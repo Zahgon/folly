@@ -69,33 +69,20 @@ class SettingWrapper {
    *   Thread3:
    *    FOLLY_SETTING(project, my_string).set("abc");
    */
-  std::conditional_t<IsSmallPOD<T>, T, const T&> operator*() const {
-    AccessCounter::add(1);
-    return core_.getWithHint(*TrivialPtr);
-  }
-  const T* operator->() const {
-    AccessCounter::add(1);
-    return &core_.getSlow().value;
-  }
+  std::conditional_t<IsSmallPOD<T>, T, const T&> operator*() const { __builtin_trap() /* STUB: not implemented */; }
+  const T* operator->() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns the setting's current value as documented above by operator*().
    */
-  std::conditional_t<IsSmallPOD<T>, T, const T&> value() const {
-    return operator*();
-  }
+  std::conditional_t<IsSmallPOD<T>, T, const T&> value() const { __builtin_trap() /* STUB: not implemented */; }
   /**
    * Same as value() but registers this setting as an observer dependency. If
    * this setting is used to compute an observer, subsequent setting updates
    * will trigger the recomputation of that observer.
    */
   std::conditional_t<IsSmallPOD<T>, T, const T&>
-  valueRegisterObserverDependency() {
-    if (FOLLY_UNLIKELY(observer_detail::ObserverManager::inManagerThread())) {
-      registerObserverDependency();
-    }
-    return operator*();
-  }
+  valueRegisterObserverDependency() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns the setting's value from snapshot. Following two forms are
@@ -110,7 +97,7 @@ class SettingWrapper {
   /**
    * Returns an Observer<T> that's updated whenever this setting is updated.
    */
-  const folly::observer::Observer<T>& observer() { return core_.observer(); }
+  const folly::observer::Observer<T>& observer() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Atomically updates the setting's current value. The next call to
@@ -121,9 +108,7 @@ class SettingWrapper {
    * @returns The SetResult indicating if the setting was successfully updated.
    * @throws std::runtime_error  If we can't convert t to string.
    */
-  SetResult set(const T& t, std::string_view reason = "api") {
-    return core_.set(t, reason);
-  }
+  SetResult set(const T& t, std::string_view reason = "api") { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Adds a callback to be invoked any time the setting is updated. Callback
@@ -135,9 +120,7 @@ class SettingWrapper {
    *           processing once destroyd
    */
   CallbackHandle addCallback(
-      typename SettingCore<T, Tag>::UpdateCallback callback) {
-    return core_.addCallback(std::move(callback));
-  }
+      typename SettingCore<T, Tag>::UpdateCallback callback) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns the default value this setting was constructed with.
@@ -145,17 +128,17 @@ class SettingWrapper {
    * representation of the default value.  This method returns the
    * actual value that was passed on construction.
    */
-  const T& defaultValue() const { return core_.defaultValue(); }
+  const T& defaultValue() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns the setting's current update reason.
    */
-  std::string_view updateReason() const { return core_.getSlow().updateReason; }
+  std::string_view updateReason() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns the number of times this setting has been accessed.
    */
-  uint64_t accessCount() const { return AccessCounter::count(); }
+  uint64_t accessCount() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns the setting's update reason in the snapshot.
@@ -165,22 +148,22 @@ class SettingWrapper {
   /**
    * Returns the setting's name
    */
-  std::string_view name() const { return core_.meta().name; }
+  std::string_view name() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns the setting's project
    */
-  std::string_view project() const { return core_.meta().project; }
+  std::string_view project() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns the setting's description
    */
-  std::string_view description() const { return core_.meta().description; }
+  std::string_view description() const { __builtin_trap() /* STUB: not implemented */; }
 
-  explicit SettingWrapper(SettingCore<T, Tag>& core) : core_(core) {}
+  explicit SettingWrapper(SettingCore<T, Tag>& core) : core_(core) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  FOLLY_NOINLINE void registerObserverDependency() { observer().getSnapshot(); }
+  FOLLY_NOINLINE void registerObserverDependency() { __builtin_trap() /* STUB: not implemented */; }
 
   SettingCore<T, Tag>& core_;
   friend class folly::settings::Snapshot;
@@ -199,14 +182,7 @@ struct Accessor {
    * ok for multiple calls to attempt to update the global pointer, as they
    * would be serialized on the Meyer's singleton initialization lock anyway.
    */
-  FOLLY_ALWAYS_INLINE SettingWrapper<T, TrivialPtr, Tag> operator()() {
-    auto* core = CachedCore.load(std::memory_order_acquire);
-    if (FOLLY_UNLIKELY(!core)) {
-      core = &Func();
-      CachedCore.store(core, std::memory_order_release);
-    }
-    return SettingWrapper<T, TrivialPtr, Tag>(*core);
-  }
+  FOLLY_ALWAYS_INLINE SettingWrapper<T, TrivialPtr, Tag> operator()() { __builtin_trap() /* STUB: not implemented */; }
 };
 } // namespace detail
 
@@ -245,24 +221,7 @@ struct Accessor {
   /* Meyers singleton to avoid SIOF */                                        \
   FOLLY_NOINLINE ::folly::settings::detail::                                  \
       SettingCore<_Type, FOLLY_SETTINGS_TAG__##_project##_##_name>&           \
-      FOLLY_SETTINGS_FUNC__##_project##_##_name() {                           \
-    static ::folly::Indestructible<::folly::settings::detail::SettingCore<    \
-        _Type,                                                                \
-        FOLLY_SETTINGS_TAG__##_project##_##_name>>                            \
-        setting(                                                              \
-            ::folly::settings::SettingMetadata{                               \
-                #_project,                                                    \
-                #_name,                                                       \
-                #_Type,                                                       \
-                typeid(_Type),                                                \
-                #_def,                                                        \
-                _mut,                                                         \
-                _cli,                                                         \
-                _desc},                                                       \
-            ::folly::type_t<_Type>{_def},                                     \
-            FOLLY_SETTINGS_TRIVIAL__##_project##_##_name);                    \
-    return *setting;                                                          \
-  }                                                                           \
+      FOLLY_SETTINGS_FUNC__##_project##_##_name() { __builtin_trap() /* STUB: not implemented */; }                                                                           \
   /* Ensure the setting is registered even if not used in program */          \
   auto& FOLLY_SETTINGS_INIT__##_project##_##_name =                           \
       FOLLY_SETTINGS_FUNC__##_project##_##_name()
@@ -352,11 +311,7 @@ std::vector<SettingMetadata> getAllSettingsMeta();
  * defined by FOLLY_SETTING_DEFINE.
  */
 template <typename T>
-const T* FOLLY_NULLABLE getDefaultValue(const std::string& settingName) {
-  auto* eptr = get_default(*detail::settingsMap().rlock(), settingName);
-  auto* tptr = dynamic_cast<detail::TypedSettingCore<T>*>(eptr);
-  return !tptr ? nullptr : &tptr->defaultValue();
-}
+const T* FOLLY_NULLABLE getDefaultValue(const std::string& settingName) { __builtin_trap() /* STUB: not implemented */; }
 
 namespace detail {
 
@@ -373,16 +328,14 @@ class SnapshotSettingWrapper {
    * whichever happens earlier.
    */
   const T& operator*() const;
-  const T* operator->() const { return &operator*(); }
+  const T* operator->() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Update the setting in the snapshot, the effects are not visible
    * in this snapshot.
    * @returns The SetResult indicating if the setting was successfully updated.
    */
-  SetResult set(const T& t, std::string_view reason = "api") {
-    return core_.set(t, reason, &snapshot_);
-  }
+  SetResult set(const T& t, std::string_view reason = "api") { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   Snapshot& snapshot_;
@@ -390,7 +343,7 @@ class SnapshotSettingWrapper {
   friend class folly::settings::Snapshot;
 
   SnapshotSettingWrapper(Snapshot& snapshot, SettingCore<T, Tag>& core)
-      : snapshot_(snapshot), core_(core) {}
+      : snapshot_(snapshot), core_(core) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail
@@ -430,9 +383,7 @@ class Snapshot final : public detail::SnapshotBase {
    */
   template <class T, std::atomic<uint64_t>* P, typename Tag>
   detail::SnapshotSettingWrapper<T, Tag> operator()(
-      detail::SettingWrapper<T, P, Tag>&& setting) {
-    return detail::SnapshotSettingWrapper<T, Tag>(*this, setting.core_);
-  }
+      detail::SettingWrapper<T, P, Tag>&& setting) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns a snapshot of all current setting values.
@@ -507,21 +458,15 @@ class Snapshot final : public detail::SnapshotBase {
 
 namespace detail {
 template <class T, typename Tag>
-inline const T& SnapshotSettingWrapper<T, Tag>::operator*() const {
-  return snapshot_.get(core_).value;
-}
+inline const T& SnapshotSettingWrapper<T, Tag>::operator*() const { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T, std::atomic<uint64_t>* TrivialPtr, typename Tag>
 inline std::conditional_t<IsSmallPOD<T>, T, const T&>
-SettingWrapper<T, TrivialPtr, Tag>::value(const Snapshot& snapshot) const {
-  return snapshot.get(core_).value;
-}
+SettingWrapper<T, TrivialPtr, Tag>::value(const Snapshot& snapshot) const { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T, std::atomic<uint64_t>* TrivialPtr, typename Tag>
 std::string_view SettingWrapper<T, TrivialPtr, Tag>::updateReason(
-    const Snapshot& snapshot) const {
-  return snapshot.get(core_).updateReason;
-}
+    const Snapshot& snapshot) const { __builtin_trap() /* STUB: not implemented */; }
 } // namespace detail
 
 } // namespace settings

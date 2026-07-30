@@ -21,39 +21,10 @@
 namespace folly {
 namespace portability {
 static char mutableDot[] = {'.', '\0'};
-char* internal_dirname(char* path) {
-  if (path == nullptr || !strcmp(path, "")) {
-    return mutableDot;
-  }
-  if (!strcmp(path, "/") || !strcmp(path, "\\")) {
-    return path;
-  }
-
-  size_t len = strlen(path);
-  if (path[len - 1] == '/' || path[len - 1] == '\\') {
-    path[len - 1] = '\0';
-  }
-
-  char* pos = strrchr(path, '/');
-  if (strrchr(path, '\\') > pos) {
-    pos = strrchr(path, '\\');
-  }
-  if (pos == nullptr) {
-    return mutableDot;
-  }
-
-  if (pos == path) {
-    *(pos + 1) = '\0';
-  } else {
-    *pos = '\0';
-  }
-  return path;
-}
+char* internal_dirname(char* path) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace portability
 } // namespace folly
 
 #ifdef _WIN32
-extern "C" char* dirname(char* path) {
-  return folly::portability::internal_dirname(path);
-}
+extern "C" char* dirname(char* path) { __builtin_trap() /* STUB: not implemented */; }
 #endif

@@ -78,9 +78,7 @@ class fbvector;
 namespace folly {
 
 namespace detail {
-inline void* thunk_return_nullptr() {
-  return nullptr;
-}
+inline void* thunk_return_nullptr() { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
 inline constexpr bool fbvector_should_pass_by_value =
@@ -109,105 +107,45 @@ class fbvector {
     pointer b_, e_, z_;
 
     // constructors
-    Impl() : Allocator(), b_(nullptr), e_(nullptr), z_(nullptr) {}
+    Impl() : Allocator(), b_(nullptr), e_(nullptr), z_(nullptr) { __builtin_trap() /* STUB: not implemented */; }
     /* implicit */ Impl(const Allocator& alloc)
-        : Allocator(alloc), b_(nullptr), e_(nullptr), z_(nullptr) {}
+        : Allocator(alloc), b_(nullptr), e_(nullptr), z_(nullptr) { __builtin_trap() /* STUB: not implemented */; }
     /* implicit */ Impl(Allocator&& alloc)
-        : Allocator(std::move(alloc)), b_(nullptr), e_(nullptr), z_(nullptr) {}
+        : Allocator(std::move(alloc)), b_(nullptr), e_(nullptr), z_(nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
     /* implicit */ Impl(size_type n, const Allocator& alloc = Allocator())
-        : Allocator(alloc) {
-      init(n);
-    }
+        : Allocator(alloc) { __builtin_trap() /* STUB: not implemented */; }
 
     Impl(Impl&& other) noexcept
         : Allocator(std::move(other)),
           b_(other.b_),
           e_(other.e_),
-          z_(other.z_) {
-      other.b_ = other.e_ = other.z_ = nullptr;
-    }
+          z_(other.z_) { __builtin_trap() /* STUB: not implemented */; }
 
     // destructor
-    ~Impl() { destroy(); }
+    ~Impl() { __builtin_trap() /* STUB: not implemented */; }
 
     // allocation
     // note that 'allocate' and 'deallocate' are inherited from Allocator
-    T* D_allocate(size_type n) {
-      if constexpr (kUsingStdAllocator) {
-        return static_cast<T*>(checkedMalloc(n * sizeof(T)));
-      } else {
-        return std::allocator_traits<Allocator>::allocate(*this, n);
-      }
-    }
+    T* D_allocate(size_type n) { __builtin_trap() /* STUB: not implemented */; }
 
-    void D_deallocate(T* p, size_type n) noexcept {
-      if constexpr (kUsingStdAllocator) {
-        free(p);
-      } else {
-        std::allocator_traits<Allocator>::deallocate(*this, p, n);
-      }
-    }
+    void D_deallocate(T* p, size_type n) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     // helpers
-    void swapData(Impl& other) {
-      std::swap(b_, other.b_);
-      std::swap(e_, other.e_);
-      std::swap(z_, other.z_);
-    }
+    void swapData(Impl& other) { __builtin_trap() /* STUB: not implemented */; }
 
     // data ops
-    inline void destroy() noexcept {
-      if (b_) {
-        // THIS DISPATCH CODE IS DUPLICATED IN fbvector::D_destroy_range_a.
-        // It has been inlined here for speed. It calls the static fbvector
-        //  methods to perform the actual destruction.
-        if constexpr (kUsingStdAllocator) {
-          S_destroy_range(b_, e_);
-        } else {
-          S_destroy_range_a(*this, b_, e_);
-        }
+    inline void destroy() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-        D_deallocate(b_, size_type(z_ - b_));
-      }
-    }
+    void init(size_type n) { __builtin_trap() /* STUB: not implemented */; }
 
-    void init(size_type n) {
-      if (FOLLY_UNLIKELY(n == 0)) {
-        b_ = e_ = z_ = nullptr;
-      } else {
-        size_type sz = folly::goodMallocSize(n * sizeof(T)) / sizeof(T);
-        b_ = D_allocate(sz);
-        e_ = b_;
-        z_ = b_ + sz;
-      }
-    }
+    void set(pointer newB, size_type newSize, size_type newCap) { __builtin_trap() /* STUB: not implemented */; }
 
-    void set(pointer newB, size_type newSize, size_type newCap) {
-      z_ = newB + newCap;
-      e_ = newB + newSize;
-      b_ = newB;
-    }
-
-    void reset(size_type newCap) {
-      destroy();
-      auto rollback = makeGuard([&] { init(0); });
-      init(newCap);
-      rollback.dismiss();
-    }
-    void reset() { // same as reset(0)
-      destroy();
-      b_ = e_ = z_ = nullptr;
-    }
+    void reset(size_type newCap) { __builtin_trap() /* STUB: not implemented */; }
+    void reset() { __builtin_trap() /* STUB: not implemented */; }
   } impl_;
 
-  static void swap(Impl& a, Impl& b) {
-    using std::swap;
-    if constexpr (!kUsingStdAllocator) {
-      swap(static_cast<Allocator&>(a), static_cast<Allocator&>(b));
-    }
-    a.swapData(b);
-  }
+  static void swap(Impl& a, Impl& b) { __builtin_trap() /* STUB: not implemented */; }
 
   //===========================================================================
   //---------------------------------------------------------------------------
@@ -239,12 +177,12 @@ class fbvector {
   //---------------------------------------------------------------------------
   // allocate
 
-  T* M_allocate(size_type n) { return impl_.D_allocate(n); }
+  T* M_allocate(size_type n) { __builtin_trap() /* STUB: not implemented */; }
 
   //---------------------------------------------------------------------------
   // deallocate
 
-  void M_deallocate(T* p, size_type n) noexcept { impl_.D_deallocate(p, n); }
+  void M_deallocate(T* p, size_type n) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   //---------------------------------------------------------------------------
   // construct
@@ -253,94 +191,54 @@ class fbvector {
   //  that reason there are several different specializations of construct.
 
   template <typename U, typename... Args>
-  void M_construct(U* p, Args&&... args) {
-    if constexpr (kUsingStdAllocator) {
-      new (p) U(std::forward<Args>(args)...);
-    } else {
-      std::allocator_traits<Allocator>::construct(
-          impl_, p, std::forward<Args>(args)...);
-    }
-  }
+  void M_construct(U* p, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename U, typename... Args>
-  static void S_construct(U* p, Args&&... args) {
-    new (p) U(std::forward<Args>(args)...);
-  }
+  static void S_construct(U* p, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename U, typename... Args>
-  static void S_construct_a(Allocator& a, U* p, Args&&... args) {
-    std::allocator_traits<Allocator>::construct(
-        a, p, std::forward<Args>(args)...);
-  }
+  static void S_construct_a(Allocator& a, U* p, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
   // scalar optimization
   // TODO we can expand this optimization to: default copyable and assignable
   template <
       typename U,
       typename Enable = typename std::enable_if<std::is_scalar<U>::value>::type>
-  void M_construct(U* p, U arg) {
-    if constexpr (kUsingStdAllocator) {
-      *p = arg;
-    } else {
-      std::allocator_traits<Allocator>::construct(impl_, p, arg);
-    }
-  }
+  void M_construct(U* p, U arg) { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       typename U,
       typename Enable = typename std::enable_if<std::is_scalar<U>::value>::type>
-  static void S_construct(U* p, U arg) {
-    *p = arg;
-  }
+  static void S_construct(U* p, U arg) { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       typename U,
       typename Enable = typename std::enable_if<std::is_scalar<U>::value>::type>
-  static void S_construct_a(Allocator& a, U* p, U arg) {
-    std::allocator_traits<Allocator>::construct(a, p, arg);
-  }
+  static void S_construct_a(Allocator& a, U* p, U arg) { __builtin_trap() /* STUB: not implemented */; }
 
   // const& optimization
   template <
       typename U,
       typename Enable =
           typename std::enable_if<!std::is_scalar<U>::value>::type>
-  void M_construct(U* p, const U& value) {
-    if constexpr (kUsingStdAllocator) {
-      new (p) U(value);
-    } else {
-      std::allocator_traits<Allocator>::construct(impl_, p, value);
-    }
-  }
+  void M_construct(U* p, const U& value) { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       typename U,
       typename Enable =
           typename std::enable_if<!std::is_scalar<U>::value>::type>
-  static void S_construct(U* p, const U& value) {
-    new (p) U(value);
-  }
+  static void S_construct(U* p, const U& value) { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       typename U,
       typename Enable =
           typename std::enable_if<!std::is_scalar<U>::value>::type>
-  static void S_construct_a(Allocator& a, U* p, const U& value) {
-    std::allocator_traits<Allocator>::construct(a, p, value);
-  }
+  static void S_construct_a(Allocator& a, U* p, const U& value) { __builtin_trap() /* STUB: not implemented */; }
 
   //---------------------------------------------------------------------------
   // destroy
 
-  void M_destroy(T* p) noexcept {
-    if constexpr (kUsingStdAllocator) {
-      if constexpr (!std::is_trivially_destructible<T>::value) {
-        p->~T();
-      }
-    } else {
-      std::allocator_traits<Allocator>::destroy(impl_, p);
-    }
-  }
+  void M_destroy(T* p) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   //===========================================================================
   //---------------------------------------------------------------------------
@@ -350,141 +248,44 @@ class fbvector {
   // destroy_range
 
   // wrappers
-  void M_destroy_range_e(T* pos) noexcept {
-    D_destroy_range_a(pos, impl_.e_);
-    impl_.e_ = pos;
-  }
+  void M_destroy_range_e(T* pos) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // dispatch
   // THIS DISPATCH CODE IS DUPLICATED IN IMPL. SEE IMPL FOR DETAILS.
-  void D_destroy_range_a(T* first, T* last) noexcept {
-    if constexpr (kUsingStdAllocator) {
-      S_destroy_range(first, last);
-    } else {
-      S_destroy_range_a(impl_, first, last);
-    }
-  }
+  void D_destroy_range_a(T* first, T* last) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // allocator
-  static void S_destroy_range_a(Allocator& a, T* first, T* last) noexcept {
-    for (; first != last; ++first) {
-      std::allocator_traits<Allocator>::destroy(a, first);
-    }
-  }
+  static void S_destroy_range_a(Allocator& a, T* first, T* last) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // optimized
-  static void S_destroy_range(T* first, T* last) noexcept {
-    if constexpr (!std::is_trivially_destructible<T>::value) {
-#define FOLLY_FBV_OP(p) (p)->~T()
-      // EXPERIMENTAL DATA on fbvector<vector<int>> (where each vector<int> has
-      //  size 0), were vector<int> to be relocatable.
-      // The unrolled version seems to work faster for small to medium sized
-      //  fbvectors. It gets a 10% speedup on fbvectors of size 1024, 64, and
-      //  16.
-      // The simple loop version seems to work faster for large fbvectors. The
-      //  unrolled version is about 6% slower on fbvectors on size 16384.
-      // The two methods seem tied for very large fbvectors. The unrolled
-      //  version is about 0.5% slower on size 262144.
-
-      // for (; first != last; ++first) first->~T();
-      FOLLY_FBV_UNROLL_PTR(first, last, FOLLY_FBV_OP);
-#undef FOLLY_FBV_OP
-    }
-  }
+  static void S_destroy_range(T* first, T* last) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   //---------------------------------------------------------------------------
   // uninitialized_fill_n
 
   // wrappers
-  void M_uninitialized_fill_n_e(size_type sz) {
-    D_uninitialized_fill_n_a(impl_.e_, sz);
-    impl_.e_ += sz;
-  }
+  void M_uninitialized_fill_n_e(size_type sz) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class U = T>
   void M_uninitialized_fill_n_e(
-      size_type sz, detail::fbvector_value_param_t<U> value) {
-    D_uninitialized_fill_n_a(impl_.e_, sz, value);
-    impl_.e_ += sz;
-  }
+      size_type sz, detail::fbvector_value_param_t<U> value) { __builtin_trap() /* STUB: not implemented */; }
 
   // dispatch
-  void D_uninitialized_fill_n_a(T* dest, size_type sz) {
-    if constexpr (kUsingStdAllocator) {
-      S_uninitialized_fill_n(dest, sz);
-    } else {
-      S_uninitialized_fill_n_a(impl_, dest, sz);
-    }
-  }
+  void D_uninitialized_fill_n_a(T* dest, size_type sz) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class U = T>
   void D_uninitialized_fill_n_a(
-      T* dest, size_type sz, detail::fbvector_value_param_t<U> value) {
-    if constexpr (kUsingStdAllocator) {
-      S_uninitialized_fill_n(dest, sz, value);
-    } else {
-      S_uninitialized_fill_n_a(impl_, dest, sz, value);
-    }
-  }
+      T* dest, size_type sz, detail::fbvector_value_param_t<U> value) { __builtin_trap() /* STUB: not implemented */; }
 
   // allocator
   template <typename... Args>
   static void S_uninitialized_fill_n_a(
-      Allocator& a, T* dest, size_type sz, Args&&... args) {
-    auto b = dest;
-    T* e = nullptr;
-    if (!folly::checked_add(&e, dest, sz)) {
-      throw_exception<std::length_error>("FBVector exceeded max size.");
-    }
-    auto rollback = makeGuard([&] { S_destroy_range_a(a, dest, b); });
-    for (; b != e; ++b) {
-      std::allocator_traits<Allocator>::construct(
-          a, b, std::forward<Args>(args)...);
-    }
-    rollback.dismiss();
-  }
+      Allocator& a, T* dest, size_type sz, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
   // optimized
-  static void S_uninitialized_fill_n(T* dest, size_type n) {
-    if constexpr (folly::IsZeroInitializable<T>::value) {
-      if (FOLLY_LIKELY(n != 0)) {
-        T* sz = nullptr;
-        if (!folly::checked_add(&sz, dest, n)) {
-          throw_exception<std::length_error>("FBVector exceeded max size.");
-        }
-        std::memset((void*)dest, 0, sizeof(T) * n);
-      }
-    } else {
-      auto b = dest;
-      T* e = nullptr;
-      if (!folly::checked_add(&e, dest, n)) {
-        throw_exception<std::length_error>("FBVector exceeded max size.");
-      }
-      auto rollback = makeGuard([&] {
-        --b;
-        for (; b >= dest; --b) {
-          b->~T();
-        }
-      });
-      for (; b != e; ++b) {
-        S_construct(b);
-      }
-      rollback.dismiss();
-    }
-  }
+  static void S_uninitialized_fill_n(T* dest, size_type n) { __builtin_trap() /* STUB: not implemented */; }
 
-  static void S_uninitialized_fill_n(T* dest, size_type n, const T& value) {
-    auto b = dest;
-    T* e = nullptr;
-    if (!folly::checked_add(&e, dest, n)) {
-      throw_exception<std::length_error>("FBVector exceeded max size.");
-    }
-    auto rollback = makeGuard([&] { S_destroy_range(dest, b); });
-    for (; b != e; ++b) {
-      S_construct(b, value);
-    }
-    rollback.dismiss();
-  }
+  static void S_uninitialized_fill_n(T* dest, size_type n, const T& value) { __builtin_trap() /* STUB: not implemented */; }
 
   //---------------------------------------------------------------------------
   // uninitialized_copy
@@ -494,79 +295,34 @@ class fbvector {
 
   // wrappers
   template <typename It>
-  void M_uninitialized_copy_e(It first, It last) {
-    D_uninitialized_copy_a(impl_.e_, first, last);
-    impl_.e_ += std::distance(first, last);
-  }
+  void M_uninitialized_copy_e(It first, It last) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename It>
-  void M_uninitialized_move_e(It first, It last) {
-    D_uninitialized_move_a(impl_.e_, first, last);
-    impl_.e_ += std::distance(first, last);
-  }
+  void M_uninitialized_move_e(It first, It last) { __builtin_trap() /* STUB: not implemented */; }
 
   // dispatch
   template <typename It>
-  void D_uninitialized_copy_a(T* dest, It first, It last) {
-    if constexpr (kUsingStdAllocator) {
-      if constexpr (std::is_trivially_copyable<T>::value) {
-        S_uninitialized_copy_bits(dest, first, last);
-      } else {
-        S_uninitialized_copy(dest, first, last);
-      }
-    } else {
-      S_uninitialized_copy_a(impl_, dest, first, last);
-    }
-  }
+  void D_uninitialized_copy_a(T* dest, It first, It last) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename It>
-  void D_uninitialized_move_a(T* dest, It first, It last) {
-    D_uninitialized_copy_a(
-        dest, std::make_move_iterator(first), std::make_move_iterator(last));
-  }
+  void D_uninitialized_move_a(T* dest, It first, It last) { __builtin_trap() /* STUB: not implemented */; }
 
   // allocator
   template <typename It>
-  static void S_uninitialized_copy_a(Allocator& a, T* dest, It first, It last) {
-    auto b = dest;
-    auto rollback = makeGuard([&] { S_destroy_range_a(a, dest, b); });
-    for (; first != last; ++first, ++b) {
-      std::allocator_traits<Allocator>::construct(a, b, *first);
-    }
-    rollback.dismiss();
-  }
+  static void S_uninitialized_copy_a(Allocator& a, T* dest, It first, It last) { __builtin_trap() /* STUB: not implemented */; }
 
   // optimized
   template <typename It>
-  static void S_uninitialized_copy(T* dest, It first, It last) {
-    auto b = dest;
-    auto rollback = makeGuard([&] { S_destroy_range(dest, b); });
-    for (; first != last; ++first, ++b) {
-      S_construct(b, *first);
-    }
-    rollback.dismiss();
-  }
+  static void S_uninitialized_copy(T* dest, It first, It last) { __builtin_trap() /* STUB: not implemented */; }
 
   static void S_uninitialized_copy_bits(
-      T* dest, const T* first, const T* last) {
-    if (last != first) {
-      std::memcpy((void*)dest, (void*)first, (last - first) * sizeof(T));
-    }
-  }
+      T* dest, const T* first, const T* last) { __builtin_trap() /* STUB: not implemented */; }
 
   static void S_uninitialized_copy_bits(
-      T* dest, std::move_iterator<T*> first, std::move_iterator<T*> last) {
-    T* bFirst = first.base();
-    T* bLast = last.base();
-    if (bLast != bFirst) {
-      std::memcpy((void*)dest, (void*)bFirst, (bLast - bFirst) * sizeof(T));
-    }
-  }
+      T* dest, std::move_iterator<T*> first, std::move_iterator<T*> last) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename It>
-  static void S_uninitialized_copy_bits(T* dest, It first, It last) {
-    S_uninitialized_copy(dest, first, last);
-  }
+  static void S_uninitialized_copy_bits(T* dest, It first, It last) { __builtin_trap() /* STUB: not implemented */; }
 
   //---------------------------------------------------------------------------
   // copy_n
@@ -576,33 +332,12 @@ class fbvector {
   //  wholly by fbvector itself.
 
   template <typename It>
-  static It S_copy_n(T* dest, It first, size_type n) {
-    auto e = dest + n;
-    for (; dest != e; ++dest, ++first) {
-      *dest = *first;
-    }
-    return first;
-  }
+  static It S_copy_n(T* dest, It first, size_type n) { __builtin_trap() /* STUB: not implemented */; }
 
-  static const T* S_copy_n(T* dest, const T* first, size_type n) {
-    if constexpr (std::is_trivially_copyable<T>::value) {
-      std::memcpy((void*)dest, (void*)first, n * sizeof(T));
-      return first + n;
-    } else {
-      return S_copy_n<const T*>(dest, first, n);
-    }
-  }
+  static const T* S_copy_n(T* dest, const T* first, size_type n) { __builtin_trap() /* STUB: not implemented */; }
 
   static std::move_iterator<T*> S_copy_n(
-      T* dest, std::move_iterator<T*> mIt, size_type n) {
-    if constexpr (std::is_trivially_copyable<T>::value) {
-      T* first = mIt.base();
-      std::memcpy((void*)dest, (void*)first, n * sizeof(T));
-      return std::make_move_iterator(first + n);
-    } else {
-      return S_copy_n<std::move_iterator<T*>>(dest, mIt, n);
-    }
-  }
+      T* dest, std::move_iterator<T*> mIt, size_type n) { __builtin_trap() /* STUB: not implemented */; }
 
   //===========================================================================
   //---------------------------------------------------------------------------
@@ -644,54 +379,16 @@ class fbvector {
   //  move, which is required to leave the source in a valid state.
 
   // wrappers
-  void M_relocate(T* newB) {
-    relocate_move(newB, impl_.b_, impl_.e_);
-    relocate_done(newB, impl_.b_, impl_.e_);
-  }
+  void M_relocate(T* newB) { __builtin_trap() /* STUB: not implemented */; }
 
   // move
-  void relocate_move(T* dest, T* first, T* last) {
-    constexpr bool useMemcpy =
-        folly::IsRelocatable<T>::value && kUsingStdAllocator;
-    constexpr bool useMove =
-        (std::is_nothrow_move_constructible_v<T> && kUsingStdAllocator) ||
-        !std::is_copy_constructible_v<T>;
-    if constexpr (useMemcpy) {
-      if (first != nullptr) {
-        std::memcpy((void*)dest, (void*)first, (last - first) * sizeof(T));
-      }
-    } else if constexpr (useMove) {
-      D_uninitialized_move_a(dest, first, last);
-    } else {
-      D_uninitialized_copy_a(dest, first, last);
-    }
-  }
+  void relocate_move(T* dest, T* first, T* last) { __builtin_trap() /* STUB: not implemented */; }
 
   // done
-  void relocate_done(T* /*dest*/, T* first, T* last) noexcept {
-    if constexpr (folly::IsRelocatable<T>::value && kUsingStdAllocator) {
-      // used memcpy; data has been relocated, do not call destructor
-    } else {
-      D_destroy_range_a(first, last);
-    }
-  }
+  void relocate_done(T* /*dest*/, T* first, T* last) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // undo
-  void relocate_undo(T* dest, T* first, T* last) noexcept {
-    if constexpr (folly::IsRelocatable<T>::value && kUsingStdAllocator) {
-      // used memcpy, old data is still valid, nothing to do
-    } else if constexpr (
-        std::is_nothrow_move_constructible<T>::value && kUsingStdAllocator) {
-      // noexcept move everything back, aka relocate_move
-      relocate_move(first, dest, dest + (last - first));
-    } else if constexpr (!std::is_copy_constructible<T>::value) {
-      // weak guarantee
-      D_destroy_range_a(dest, dest + (last - first));
-    } else {
-      // used copy, old data is still valid
-      D_destroy_range_a(dest, dest + (last - first));
-    }
-  }
+  void relocate_undo(T* dest, T* first, T* last) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   //===========================================================================
   //---------------------------------------------------------------------------
@@ -699,119 +396,58 @@ class fbvector {
  public:
   fbvector() = default;
 
-  explicit fbvector(const Allocator& a) : impl_(a) {}
+  explicit fbvector(const Allocator& a) : impl_(a) { __builtin_trap() /* STUB: not implemented */; }
 
   explicit fbvector(size_type n, const Allocator& a = Allocator())
-      : impl_(n, a) {
-    M_uninitialized_fill_n_e(n);
-  }
+      : impl_(n, a) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class U = T>
   fbvector(
       size_type n,
       detail::fbvector_value_param_t<U> value,
       const Allocator& a = Allocator())
-      : impl_(n, a) {
-    M_uninitialized_fill_n_e(n, value);
-  }
+      : impl_(n, a) { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       class It,
       class Category = typename std::iterator_traits<It>::iterator_category>
   fbvector(It first, It last, const Allocator& a = Allocator())
-      : fbvector(first, last, a, Category()) {}
+      : fbvector(first, last, a, Category()) { __builtin_trap() /* STUB: not implemented */; }
 
   fbvector(const fbvector& other)
       : impl_(
             other.size(),
-            A::select_on_container_copy_construction(other.impl_)) {
-    M_uninitialized_copy_e(other.begin(), other.end());
-  }
+            A::select_on_container_copy_construction(other.impl_)) { __builtin_trap() /* STUB: not implemented */; }
 
-  fbvector(fbvector&& other) noexcept : impl_(std::move(other.impl_)) {}
+  fbvector(fbvector&& other) noexcept : impl_(std::move(other.impl_)) { __builtin_trap() /* STUB: not implemented */; }
 
   fbvector(const fbvector& other, const Allocator& a)
-      : fbvector(other.begin(), other.end(), a) {}
+      : fbvector(other.begin(), other.end(), a) { __builtin_trap() /* STUB: not implemented */; }
 
-  /* may throw */ fbvector(fbvector&& other, const Allocator& a) : impl_(a) {
-    if (impl_ == other.impl_) {
-      impl_.swapData(other.impl_);
-    } else {
-      impl_.init(other.size());
-      M_uninitialized_move_e(other.begin(), other.end());
-    }
-  }
+  /* may throw */ fbvector(fbvector&& other, const Allocator& a) : impl_(a) { __builtin_trap() /* STUB: not implemented */; }
 
   fbvector(std::initializer_list<T> il, const Allocator& a = Allocator())
-      : fbvector(il.begin(), il.end(), a) {}
+      : fbvector(il.begin(), il.end(), a) { __builtin_trap() /* STUB: not implemented */; }
 
   ~fbvector() = default; // the cleanup occurs in impl_
 
-  fbvector& operator=(const fbvector& other) {
-    if (FOLLY_UNLIKELY(this == &other)) {
-      return *this;
-    }
+  fbvector& operator=(const fbvector& other) { __builtin_trap() /* STUB: not implemented */; }
 
-    if constexpr (
-        !kUsingStdAllocator &&
-        A::propagate_on_container_copy_assignment::value) {
-      if (impl_ != other.impl_) {
-        // can't use other's different allocator to clean up self
-        impl_.reset();
-      }
-      (Allocator&)impl_ = (Allocator&)other.impl_;
-    }
+  fbvector& operator=(fbvector&& other) { __builtin_trap() /* STUB: not implemented */; }
 
-    assign(other.begin(), other.end());
-    return *this;
-  }
-
-  fbvector& operator=(fbvector&& other) {
-    if (FOLLY_UNLIKELY(this == &other)) {
-      return *this;
-    }
-    moveFrom(std::move(other), moveIsSwap());
-    return *this;
-  }
-
-  fbvector& operator=(std::initializer_list<T> il) {
-    assign(il.begin(), il.end());
-    return *this;
-  }
+  fbvector& operator=(std::initializer_list<T> il) { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       class It,
       class Category = typename std::iterator_traits<It>::iterator_category>
-  void assign(It first, It last) {
-    assign(first, last, Category());
-  }
+  void assign(It first, It last) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class U = T>
-  void assign(size_type n, detail::fbvector_value_param_t<U> value) {
-    if (n > capacity()) {
-      // Not enough space. Do not reserve in place, since we will
-      // discard the old values anyways.
-      if (dataIsInternalAndNotVT(value)) {
-        T copy(std::move(value));
-        impl_.reset(n);
-        M_uninitialized_fill_n_e(n, copy);
-      } else {
-        impl_.reset(n);
-        M_uninitialized_fill_n_e(n, value);
-      }
-    } else if (n <= size()) {
-      auto newE = impl_.b_ + n;
-      std::fill(impl_.b_, newE, value);
-      M_destroy_range_e(newE);
-    } else {
-      std::fill(impl_.b_, impl_.e_, value);
-      M_uninitialized_fill_n_e(n - size(), value);
-    }
-  }
+  void assign(size_type n, detail::fbvector_value_param_t<U> value) { __builtin_trap() /* STUB: not implemented */; }
 
-  void assign(std::initializer_list<T> il) { assign(il.begin(), il.end()); }
+  void assign(std::initializer_list<T> il) { __builtin_trap() /* STUB: not implemented */; }
 
-  allocator_type get_allocator() const noexcept { return impl_; }
+  allocator_type get_allocator() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   // contract dispatch for iterator types fbvector(It first, It last)
@@ -821,9 +457,7 @@ class fbvector {
       ForwardIterator last,
       const Allocator& a,
       std::forward_iterator_tag)
-      : impl_(size_type(std::distance(first, last)), a) {
-    M_uninitialized_copy_e(first, last);
-  }
+      : impl_(size_type(std::distance(first, last)), a) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class InputIterator>
   fbvector(
@@ -831,218 +465,66 @@ class fbvector {
       InputIterator last,
       const Allocator& a,
       std::input_iterator_tag)
-      : impl_(a) {
-    for (; first != last; ++first) {
-      emplace_back(*first);
-    }
-  }
+      : impl_(a) { __builtin_trap() /* STUB: not implemented */; }
 
   // contract dispatch for allocator movement in operator=(fbvector&&)
-  void moveFrom(fbvector&& other, std::true_type) { swap(impl_, other.impl_); }
-  void moveFrom(fbvector&& other, std::false_type) {
-    if (impl_ == other.impl_) {
-      impl_.swapData(other.impl_);
-    } else {
-      impl_.reset(other.size());
-      M_uninitialized_move_e(other.begin(), other.end());
-    }
-  }
+  void moveFrom(fbvector&& other, std::true_type) { __builtin_trap() /* STUB: not implemented */; }
+  void moveFrom(fbvector&& other, std::false_type) { __builtin_trap() /* STUB: not implemented */; }
 
   // contract dispatch for iterator types in assign(It first, It last)
   template <class ForwardIterator>
   void assign(
-      ForwardIterator first, ForwardIterator last, std::forward_iterator_tag) {
-    const auto newSize = size_type(std::distance(first, last));
-    if (newSize > capacity()) {
-      impl_.reset(newSize);
-      M_uninitialized_copy_e(first, last);
-    } else if (newSize <= size()) {
-      auto newEnd = std::copy(first, last, impl_.b_);
-      M_destroy_range_e(newEnd);
-    } else {
-      auto mid = S_copy_n(impl_.b_, first, size());
-      M_uninitialized_copy_e<decltype(last)>(mid, last);
-    }
-  }
+      ForwardIterator first, ForwardIterator last, std::forward_iterator_tag) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class InputIterator>
   void assign(
-      InputIterator first, InputIterator last, std::input_iterator_tag) {
-    auto p = impl_.b_;
-    for (; first != last && p != impl_.e_; ++first, ++p) {
-      *p = *first;
-    }
-    if (p != impl_.e_) {
-      M_destroy_range_e(p);
-    } else {
-      for (; first != last; ++first) {
-        emplace_back(*first);
-      }
-    }
-  }
+      InputIterator first, InputIterator last, std::input_iterator_tag) { __builtin_trap() /* STUB: not implemented */; }
 
   // contract dispatch for aliasing under VT optimization
-  bool dataIsInternalAndNotVT(const T& t) {
-    if constexpr (detail::fbvector_should_pass_by_value<T>) {
-      return false;
-    } else {
-      return dataIsInternal(t);
-    }
-  }
-  bool dataIsInternal(const T& t) {
-    return FOLLY_UNLIKELY(
-        impl_.b_ <= std::addressof(t) && std::addressof(t) < impl_.e_);
-  }
+  bool dataIsInternalAndNotVT(const T& t) { __builtin_trap() /* STUB: not implemented */; }
+  bool dataIsInternal(const T& t) { __builtin_trap() /* STUB: not implemented */; }
 
   //===========================================================================
   //---------------------------------------------------------------------------
   // iterators
  public:
-  iterator begin() noexcept { return impl_.b_; }
-  const_iterator begin() const noexcept { return impl_.b_; }
-  iterator end() noexcept { return impl_.e_; }
-  const_iterator end() const noexcept { return impl_.e_; }
-  reverse_iterator rbegin() noexcept { return reverse_iterator(end()); }
-  const_reverse_iterator rbegin() const noexcept {
-    return const_reverse_iterator(end());
-  }
-  reverse_iterator rend() noexcept { return reverse_iterator(begin()); }
-  const_reverse_iterator rend() const noexcept {
-    return const_reverse_iterator(begin());
-  }
+  iterator begin() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  const_iterator begin() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  iterator end() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  const_iterator end() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  reverse_iterator rbegin() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  const_reverse_iterator rbegin() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  reverse_iterator rend() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  const_reverse_iterator rend() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  const_iterator cbegin() const noexcept { return impl_.b_; }
-  const_iterator cend() const noexcept { return impl_.e_; }
-  const_reverse_iterator crbegin() const noexcept {
-    return const_reverse_iterator(end());
-  }
-  const_reverse_iterator crend() const noexcept {
-    return const_reverse_iterator(begin());
-  }
+  const_iterator cbegin() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  const_iterator cend() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  const_reverse_iterator crbegin() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  const_reverse_iterator crend() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   //===========================================================================
   //---------------------------------------------------------------------------
   // capacity
  public:
-  size_type size() const noexcept { return size_type(impl_.e_ - impl_.b_); }
+  size_type size() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  size_type max_size() const noexcept {
-    // good luck gettin' there
-    return ~size_type(0);
-  }
+  size_type max_size() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void resize(size_type n) {
-    if (n <= size()) {
-      M_destroy_range_e(impl_.b_ + n);
-    } else {
-      reserve(n);
-      M_uninitialized_fill_n_e(n - size());
-    }
-  }
+  void resize(size_type n) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class U = T>
-  void resize(size_type n, detail::fbvector_value_param_t<U> t) {
-    if (n <= size()) {
-      M_destroy_range_e(impl_.b_ + n);
-    } else if (dataIsInternalAndNotVT(t) && n > capacity()) {
-      T copy(t);
-      reserve(n);
-      M_uninitialized_fill_n_e(n - size(), copy);
-    } else {
-      reserve(n);
-      M_uninitialized_fill_n_e(n - size(), t);
-    }
-  }
+  void resize(size_type n, detail::fbvector_value_param_t<U> t) { __builtin_trap() /* STUB: not implemented */; }
 
-  size_type capacity() const noexcept { return size_type(impl_.z_ - impl_.b_); }
+  size_type capacity() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bool empty() const noexcept { return impl_.b_ == impl_.e_; }
+  bool empty() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void reserve(size_type n) {
-    if (n <= capacity()) {
-      return;
-    }
-    if (impl_.b_ && reserve_in_place(n)) {
-      return;
-    }
+  void reserve(size_type n) { __builtin_trap() /* STUB: not implemented */; }
 
-    auto newCap = folly::goodMallocSize(n * sizeof(T)) / sizeof(T);
-    auto newB = M_allocate(newCap);
-    {
-      auto rollback = makeGuard([&] { M_deallocate(newB, newCap); });
-      M_relocate(newB);
-      rollback.dismiss();
-    }
-    if (impl_.b_) {
-      M_deallocate(impl_.b_, size_type(impl_.z_ - impl_.b_));
-    }
-    impl_.z_ = newB + newCap;
-    impl_.e_ = newB + (impl_.e_ - impl_.b_);
-    impl_.b_ = newB;
-  }
-
-  void shrink_to_fit() noexcept {
-    if (empty()) {
-      impl_.reset();
-      return;
-    }
-
-    auto const newCapacityBytes = folly::goodMallocSize(size() * sizeof(T));
-    auto const newCap = newCapacityBytes / sizeof(T);
-    auto const oldCap = capacity();
-
-    if (newCap >= oldCap) {
-      return;
-    }
-
-    void* p = impl_.b_;
-    // xallocx() will shrink to precisely newCapacityBytes (which was generated
-    // by goodMallocSize()) if it successfully shrinks in place.
-    if ((usingJEMalloc() && kUsingStdAllocator) &&
-        newCapacityBytes >= folly::jemallocMinInPlaceExpandable &&
-        xallocx(p, newCapacityBytes, 0, 0) == newCapacityBytes) {
-      impl_.z_ += newCap - oldCap;
-    } else {
-      T* newB = static_cast<T*>(catch_exception(
-          [&] { return M_allocate(newCap); }, //
-          &detail::thunk_return_nullptr));
-      if (!newB) {
-        return;
-      }
-      if (!catch_exception(
-              [&] { return M_relocate(newB), true; },
-              [&] { return M_deallocate(newB, newCap), false; })) {
-        return;
-      }
-      if (impl_.b_) {
-        M_deallocate(impl_.b_, size_type(impl_.z_ - impl_.b_));
-      }
-      impl_.z_ = newB + newCap;
-      impl_.e_ = newB + (impl_.e_ - impl_.b_);
-      impl_.b_ = newB;
-    }
-  }
+  void shrink_to_fit() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  bool reserve_in_place(size_type n) {
-    if (!kUsingStdAllocator || !usingJEMalloc()) {
-      return false;
-    }
-
-    // jemalloc can never grow in place blocks smaller than 4096 bytes.
-    if ((impl_.z_ - impl_.b_) * sizeof(T) <
-        folly::jemallocMinInPlaceExpandable) {
-      return false;
-    }
-
-    auto const newCapacityBytes = folly::goodMallocSize(n * sizeof(T));
-    void* p = impl_.b_;
-    if (xallocx(p, newCapacityBytes, 0, 0) == newCapacityBytes) {
-      impl_.z_ = impl_.b_ + newCapacityBytes / sizeof(T);
-      return true;
-    }
-    return false;
-  }
+  bool reserve_in_place(size_type n) { __builtin_trap() /* STUB: not implemented */; }
 
   //===========================================================================
   //---------------------------------------------------------------------------
@@ -1089,58 +571,25 @@ class fbvector {
   //---------------------------------------------------------------------------
   // data access
  public:
-  T* data() noexcept { return impl_.b_; }
-  const T* data() const noexcept { return impl_.b_; }
+  T* data() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  const T* data() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   //===========================================================================
   //---------------------------------------------------------------------------
   // modifiers (common)
  public:
   template <class... Args>
-  reference emplace_back(Args&&... args) {
-    if (impl_.e_ != impl_.z_) {
-      M_construct(impl_.e_, std::forward<Args>(args)...);
-      ++impl_.e_;
-    } else {
-      emplace_back_aux(std::forward<Args>(args)...);
-    }
-    return back();
-  }
+  reference emplace_back(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
-  void push_back(const T& value) {
-    if (impl_.e_ != impl_.z_) {
-      M_construct(impl_.e_, value);
-      ++impl_.e_;
-    } else {
-      emplace_back_aux(value);
-    }
-  }
+  void push_back(const T& value) { __builtin_trap() /* STUB: not implemented */; }
 
-  void push_back(T&& value) {
-    if (impl_.e_ != impl_.z_) {
-      M_construct(impl_.e_, std::move(value));
-      ++impl_.e_;
-    } else {
-      emplace_back_aux(std::move(value));
-    }
-  }
+  void push_back(T&& value) { __builtin_trap() /* STUB: not implemented */; }
 
-  void pop_back() {
-    assert(!empty());
-    --impl_.e_;
-    M_destroy(impl_.e_);
-  }
+  void pop_back() { __builtin_trap() /* STUB: not implemented */; }
 
-  void swap(fbvector& other) noexcept {
-    if constexpr (
-        !kUsingStdAllocator && A::propagate_on_container_swap::value) {
-      swap(impl_, other.impl_);
-    } else {
-      impl_.swapData(other.impl_);
-    }
-  }
+  void swap(fbvector& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void clear() noexcept { M_destroy_range_e(impl_.b_); }
+  void clear() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   // std::vector implements a similar function with a different growth
@@ -1161,147 +610,33 @@ class fbvector {
   //     defined growth strategy, probably as part of the allocator.
   //
 
-  size_type computePushBackCapacity() const {
-    if (capacity() == 0) {
-      return std::max(64 / sizeof(T), size_type(1));
-    }
-    if (capacity() < folly::jemallocMinInPlaceExpandable / sizeof(T)) {
-      return capacity() * 2;
-    }
-    if (capacity() > 4096 * 32 / sizeof(T)) {
-      return capacity() * 2;
-    }
-    return (capacity() * 3 + 1) / 2;
-  }
+  size_type computePushBackCapacity() const { __builtin_trap() /* STUB: not implemented */; }
 
   static bool emplace_back_aux_xallocx(
       size_type& byte_sz,
       size_type current_size,
       size_type push_back_capacity,
       pointer& z,
-      pointer b) {
-    byte_sz = folly::goodMallocSize(push_back_capacity * sizeof(T));
-    if (kUsingStdAllocator && usingJEMalloc() &&
-        ((z - b) * sizeof(T) >= folly::jemallocMinInPlaceExpandable)) {
-      // Try to reserve in place.
-      // Ask xallocx to allocate in place at least size()+1 and at most sz
-      //  space.
-      // xallocx will allocate as much as possible within that range, which
-      //  is the best possible outcome: if sz space is available, take it all,
-      //  otherwise take as much as possible. If nothing is available, then
-      //  fail.
-      // In this fashion, we never relocate if there is a possibility of
-      //  expanding in place, and we never reallocate by less than the desired
-      //  amount unless we cannot expand further. Hence we will not reallocate
-      //  sub-optimally twice in a row (modulo the blocking memory being freed).
-      size_type lower =
-          folly::goodMallocSize(sizeof(T) + current_size * sizeof(T));
-      size_type upper = byte_sz;
-      size_type extra = upper - lower;
-
-      void* p = b;
-      size_t actual;
-
-      if ((actual = xallocx(p, lower, extra, 0)) >= lower) {
-        z = b + actual / sizeof(T);
-        return true;
-      }
-    }
-
-    return false;
-  }
+      pointer b) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class... Args>
-  void emplace_back_aux(Args&&... args) {
-    // Try to reserve in place.
-    size_type byte_sz;
-    if (emplace_back_aux_xallocx(
-            byte_sz, size(), computePushBackCapacity(), impl_.z_, impl_.b_)) {
-      M_construct(impl_.e_, std::forward<Args>(args)...);
-      ++impl_.e_;
-      return;
-    }
-
-    // Reallocation failed. Perform a manual relocation.
-    size_type sz = byte_sz / sizeof(T);
-    auto newB = M_allocate(sz);
-    auto newE = newB + size();
-    {
-      auto rollback1 = makeGuard([&] { M_deallocate(newB, sz); });
-      if constexpr (folly::IsRelocatable<T>::value && kUsingStdAllocator) {
-        // For linear memory access, relocate before construction.
-        // By the test condition, relocate is noexcept.
-        // Note that there is no cleanup to do if M_construct throws - that's
-        //  one of the beauties of relocation.
-        // Benchmarks for this code have high variance, and seem to be close.
-        relocate_move(newB, impl_.b_, impl_.e_);
-        M_construct(newE, std::forward<Args>(args)...);
-        ++newE;
-      } else {
-        M_construct(newE, std::forward<Args>(args)...);
-        ++newE;
-        auto rollback2 = makeGuard([&] { M_destroy(newE - 1); });
-        M_relocate(newB);
-        rollback2.dismiss();
-      }
-      rollback1.dismiss();
-    }
-    if (impl_.b_) {
-      M_deallocate(impl_.b_, size());
-    }
-    impl_.b_ = newB;
-    impl_.e_ = newE;
-    impl_.z_ = newB + sz;
-  }
+  void emplace_back_aux(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
   //===========================================================================
   //---------------------------------------------------------------------------
   // modifiers (erase)
  public:
-  iterator erase(const_iterator position) {
-    return erase(position, position + 1);
-  }
+  iterator erase(const_iterator position) { __builtin_trap() /* STUB: not implemented */; }
 
-  iterator erase(const_iterator first, const_iterator last) {
-    assert(isValid(first) && isValid(last));
-    assert(first <= last);
-    if (first != last) {
-      if (last == end()) {
-        M_destroy_range_e((iterator)first);
-      } else {
-        if constexpr (folly::IsRelocatable<T>::value && kUsingStdAllocator) {
-          D_destroy_range_a((iterator)first, (iterator)last);
-          if (last - first >= cend() - last) {
-            std::memcpy((void*)first, (void*)last, (cend() - last) * sizeof(T));
-          } else {
-            std::memmove(
-                (void*)first, (void*)last, (cend() - last) * sizeof(T));
-          }
-          impl_.e_ -= (last - first);
-        } else {
-          std::copy(
-              std::make_move_iterator((iterator)last),
-              std::make_move_iterator(end()),
-              (iterator)first);
-          auto newEnd = impl_.e_ - std::distance(first, last);
-          M_destroy_range_e(newEnd);
-        }
-      }
-    }
-    return (iterator)first;
-  }
+  iterator erase(const_iterator first, const_iterator last) { __builtin_trap() /* STUB: not implemented */; }
 
   //===========================================================================
   //---------------------------------------------------------------------------
   // modifiers (insert)
  private: // we have the private section first because it defines some macros
-  bool isValid(const_iterator it) { return cbegin() <= it && it <= cend(); }
+  bool isValid(const_iterator it) { __builtin_trap() /* STUB: not implemented */; }
 
-  size_type computeInsertCapacity(size_type n) {
-    size_type nc = std::max(computePushBackCapacity(), size() + n);
-    size_type ac = folly::goodMallocSize(nc * sizeof(T)) / sizeof(T);
-    return ac;
-  }
+  size_type computeInsertCapacity(size_type n) { __builtin_trap() /* STUB: not implemented */; }
 
   //---------------------------------------------------------------------------
   //
@@ -1358,82 +693,19 @@ class fbvector {
   //---------------------------------------------------------------------------
   // window
 
-  void make_window(iterator position, size_type n) {
-    // The result is guaranteed to be non-negative, so use an unsigned type:
-    size_type tail = size_type(std::distance(position, impl_.e_));
+  void make_window(iterator position, size_type n) { __builtin_trap() /* STUB: not implemented */; }
 
-    if (tail <= n) {
-      relocate_move(position + n, position, impl_.e_);
-      relocate_done(position + n, position, impl_.e_);
-      impl_.e_ += n;
-    } else {
-      if constexpr (folly::IsRelocatable<T>::value && kUsingStdAllocator) {
-        compiler_may_unsafely_assume(position != nullptr);
-        std::memmove((void*)(position + n), (void*)position, tail * sizeof(T));
-        impl_.e_ += n;
-      } else {
-        D_uninitialized_move_a(impl_.e_, impl_.e_ - n, impl_.e_);
-        {
-          auto rollback = makeGuard([&] {
-            D_destroy_range_a(impl_.e_ - n, impl_.e_ + n);
-            impl_.e_ -= n;
-          });
-          std::copy_backward(
-              std::make_move_iterator(position),
-              std::make_move_iterator(impl_.e_ - n),
-              impl_.e_);
-          rollback.dismiss();
-        }
-        impl_.e_ += n;
-        D_destroy_range_a(position, position + n);
-      }
-    }
-  }
-
-  void undo_window(iterator position, size_type n) noexcept {
-    D_destroy_range_a(position + n, impl_.e_);
-    impl_.e_ = position;
-  }
+  void undo_window(iterator position, size_type n) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   //---------------------------------------------------------------------------
   // frame
 
-  void wrap_frame(T* ledge, size_type idx, size_type n) {
-    assert(size() >= idx);
-    assert(n != 0);
-
-    relocate_move(ledge, impl_.b_, impl_.b_ + idx);
-    {
-      auto rollback = makeGuard([&] { //
-        relocate_undo(ledge, impl_.b_, impl_.b_ + idx);
-      });
-      relocate_move(ledge + idx + n, impl_.b_ + idx, impl_.e_);
-      rollback.dismiss();
-    }
-    relocate_done(ledge, impl_.b_, impl_.b_ + idx);
-    relocate_done(ledge + idx + n, impl_.b_ + idx, impl_.e_);
-  }
+  void wrap_frame(T* ledge, size_type idx, size_type n) { __builtin_trap() /* STUB: not implemented */; }
 
   //---------------------------------------------------------------------------
   // use fresh?
 
-  bool insert_use_fresh(bool at_end, size_type n) {
-    if (at_end) {
-      if (size() + n <= capacity()) {
-        return false;
-      }
-      if (reserve_in_place(size() + n)) {
-        return false;
-      }
-      return true;
-    }
-
-    if (size() + n > capacity()) {
-      return true;
-    }
-
-    return false;
-  }
+  bool insert_use_fresh(bool at_end, size_type n) { __builtin_trap() /* STUB: not implemented */; }
 
   //---------------------------------------------------------------------------
   // interface
@@ -1449,191 +721,55 @@ class fbvector {
       IsInternalFunc&& isInternalFunc,
       InsertInternalFunc&& insertInternalFunc,
       ConstructFunc&& constructFunc,
-      DestroyFunc&& destroyFunc) {
-    if (n == 0) {
-      return iterator(cpos);
-    }
-    bool at_end = cpos == cend();
-    bool fresh = insert_use_fresh(at_end, n);
-    if (!at_end) {
-      if (!fresh && isInternalFunc()) {
-        // check for internal data (technically not required by the standard)
-        return insertInternalFunc();
-      }
-      assert(isValid(cpos));
-    }
-    T* position = const_cast<T*>(cpos);
-    size_type idx = size_type(std::distance(impl_.b_, position));
-    T* b;
-    size_type newCap; /* intentionally uninitialized */
-
-    if (fresh) {
-      newCap = computeInsertCapacity(n);
-      b = M_allocate(newCap);
-    } else {
-      if (!at_end) {
-        make_window(position, n);
-      } else {
-        impl_.e_ += n;
-      }
-      b = impl_.b_;
-    }
-
-    T* start = b + idx;
-    {
-      auto rollback = makeGuard([&] {
-        if (fresh) {
-          M_deallocate(b, newCap);
-        } else {
-          if (!at_end) {
-            undo_window(position, n);
-          } else {
-            impl_.e_ -= n;
-          }
-        }
-      });
-      // construct the inserted elements
-      constructFunc(start);
-      rollback.dismiss();
-    }
-
-    if (fresh) {
-      {
-        auto rollback = makeGuard([&] {
-          // delete the inserted elements (exception has been thrown)
-          destroyFunc(start);
-          M_deallocate(b, newCap);
-        });
-        wrap_frame(b, idx, n);
-        rollback.dismiss();
-      }
-      if (impl_.b_) {
-        M_deallocate(impl_.b_, capacity());
-      }
-      impl_.set(b, size() + n, newCap);
-      return impl_.b_ + idx;
-    } else {
-      return position;
-    }
-  }
+      DestroyFunc&& destroyFunc) { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   template <class... Args>
-  iterator emplace(const_iterator cpos, Args&&... args) {
-    return do_real_insert(
-        cpos,
-        1,
-        [&] { return false; },
-        [&] { return iterator{}; },
-        [&](iterator start) {
-          M_construct(start, std::forward<Args>(args)...);
-        },
-        [&](iterator start) { M_destroy(start); });
-  }
+  iterator emplace(const_iterator cpos, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
-  iterator insert(const_iterator cpos, const T& value) {
-    return do_real_insert(
-        cpos,
-        1,
-        [&] { return dataIsInternal(value); },
-        [&] { return insert(cpos, T(value)); },
-        [&](iterator start) { M_construct(start, value); },
-        [&](iterator start) { M_destroy(start); });
-  }
+  iterator insert(const_iterator cpos, const T& value) { __builtin_trap() /* STUB: not implemented */; }
 
-  iterator insert(const_iterator cpos, T&& value) {
-    return do_real_insert(
-        cpos,
-        1,
-        [&] { return dataIsInternal(value); },
-        [&] { return insert(cpos, T(std::move(value))); },
-        [&](iterator start) { M_construct(start, std::move(value)); },
-        [&](iterator start) { M_destroy(start); });
-  }
+  iterator insert(const_iterator cpos, T&& value) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class U = T>
   iterator insert(
       const_iterator cpos,
       size_type n,
-      detail::fbvector_value_param_t<U> value) {
-    return do_real_insert(
-        cpos,
-        n,
-        [&] { return dataIsInternalAndNotVT(value); },
-        [&] { return insert(cpos, n, T(value)); },
-        [&](iterator start) { D_uninitialized_fill_n_a(start, n, value); },
-        [&](iterator start) { D_destroy_range_a(start, start + n); });
-  }
+      detail::fbvector_value_param_t<U> value) { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       class It,
       class Category = typename std::iterator_traits<It>::iterator_category>
-  iterator insert(const_iterator cpos, It first, It last) {
-    return insert(cpos, first, last, Category());
-  }
+  iterator insert(const_iterator cpos, It first, It last) { __builtin_trap() /* STUB: not implemented */; }
 
-  iterator insert(const_iterator cpos, std::initializer_list<T> il) {
-    return insert(cpos, il.begin(), il.end());
-  }
+  iterator insert(const_iterator cpos, std::initializer_list<T> il) { __builtin_trap() /* STUB: not implemented */; }
 
   //---------------------------------------------------------------------------
   // insert dispatch for iterator types
  private:
   template <class FIt>
   iterator insert(
-      const_iterator cpos, FIt first, FIt last, std::forward_iterator_tag) {
-    size_type n = size_type(std::distance(first, last));
-    return do_real_insert(
-        cpos,
-        n,
-        [&] { return false; },
-        [&] { return iterator{}; },
-        [&](iterator start) { D_uninitialized_copy_a(start, first, last); },
-        [&](iterator start) { D_destroy_range_a(start, start + n); });
-  }
+      const_iterator cpos, FIt first, FIt last, std::forward_iterator_tag) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class IIt>
   iterator insert(
-      const_iterator cpos, IIt first, IIt last, std::input_iterator_tag) {
-    T* position = const_cast<T*>(cpos);
-    assert(isValid(position));
-    size_type idx = std::distance(begin(), position);
-
-    fbvector storage(
-        std::make_move_iterator(position),
-        std::make_move_iterator(end()),
-        A::select_on_container_copy_construction(impl_));
-    M_destroy_range_e(position);
-    for (; first != last; ++first) {
-      emplace_back(*first);
-    }
-    insert(
-        cend(),
-        std::make_move_iterator(storage.begin()),
-        std::make_move_iterator(storage.end()));
-    return impl_.b_ + idx;
-  }
+      const_iterator cpos, IIt first, IIt last, std::input_iterator_tag) { __builtin_trap() /* STUB: not implemented */; }
 
   //===========================================================================
   //---------------------------------------------------------------------------
   // lexicographical functions
  public:
-  bool operator==(const fbvector& other) const {
-    return size() == other.size() && std::equal(begin(), end(), other.begin());
-  }
+  bool operator==(const fbvector& other) const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool operator!=(const fbvector& other) const { return !(*this == other); }
+  bool operator!=(const fbvector& other) const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool operator<(const fbvector& other) const {
-    return std::lexicographical_compare(
-        begin(), end(), other.begin(), other.end());
-  }
+  bool operator<(const fbvector& other) const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool operator>(const fbvector& other) const { return other < *this; }
+  bool operator>(const fbvector& other) const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool operator<=(const fbvector& other) const { return !(*this > other); }
+  bool operator<=(const fbvector& other) const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool operator>=(const fbvector& other) const { return !(*this < other); }
+  bool operator>=(const fbvector& other) const { __builtin_trap() /* STUB: not implemented */; }
 
   //===========================================================================
   //---------------------------------------------------------------------------
@@ -1652,9 +788,7 @@ class fbvector {
 // specialized functions
 
 template <class T, class A>
-void swap(fbvector<T, A>& lhs, fbvector<T, A>& rhs) noexcept {
-  lhs.swap(rhs);
-}
+void swap(fbvector<T, A>& lhs, fbvector<T, A>& rhs) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 //=============================================================================
 //-----------------------------------------------------------------------------
@@ -1670,10 +804,7 @@ struct IndexableTraits<fbvector<T, A>>
 } // namespace detail
 
 template <class T, class A>
-void compactResize(fbvector<T, A>* v, size_t sz) {
-  v->resize(sz);
-  v->shrink_to_fit();
-}
+void compactResize(fbvector<T, A>* v, size_t sz) { __builtin_trap() /* STUB: not implemented */; }
 
 // DANGER
 //
@@ -1699,19 +830,10 @@ void compactResize(fbvector<T, A>* v, size_t sz) {
 //
 
 template <class T, class A>
-T* relinquish(fbvector<T, A>& v) {
-  T* ret = v.data();
-  v.impl_.b_ = v.impl_.e_ = v.impl_.z_ = nullptr;
-  return ret;
-}
+T* relinquish(fbvector<T, A>& v) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T, class A>
-void attach(fbvector<T, A>& v, T* data, size_t sz, size_t cap) {
-  assert(v.data() == nullptr);
-  v.impl_.b_ = data;
-  v.impl_.e_ = data + sz;
-  v.impl_.z_ = data + cap;
-}
+void attach(fbvector<T, A>& v, T* data, size_t sz, size_t cap) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class InputIt,
@@ -1721,12 +843,8 @@ fbvector(InputIt, InputIt, Allocator = Allocator())
     -> fbvector<typename std::iterator_traits<InputIt>::value_type, Allocator>;
 
 template <class T, class A, class U>
-void erase(fbvector<T, A>& v, U value) {
-  v.erase(std::remove(v.begin(), v.end(), value), v.end());
-}
+void erase(fbvector<T, A>& v, U value) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T, class A, class Predicate>
-void erase_if(fbvector<T, A>& v, Predicate predicate) {
-  v.erase(std::remove_if(v.begin(), v.end(), std::ref(predicate)), v.end());
-}
+void erase_if(fbvector<T, A>& v, Predicate predicate) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace folly

@@ -180,50 +180,30 @@ struct PolyExtends : virtual I... {
 template <std::size_t N, typename This, typename... As>
 auto poly_call(This&& _this, As&&... as)
     -> decltype(detail::PolyAccess::call<N>(
-        static_cast<This&&>(_this), static_cast<As&&>(as)...)) {
-  return detail::PolyAccess::call<N>(
-      static_cast<This&&>(_this), static_cast<As&&>(as)...);
-}
+        static_cast<This&&>(_this), static_cast<As&&>(as)...)) { __builtin_trap() /* STUB: not implemented */; }
 
 /// \overload
 template <std::size_t N, class I, class Tail, typename... As>
-decltype(auto) poly_call(detail::PolyNode<I, Tail>&& _this, As&&... as) {
-  using This = detail::InterfaceOf<I, detail::PolyNode<I, Tail>>;
-  return detail::PolyAccess::call<N>(
-      static_cast<This&&>(_this), static_cast<As&&>(as)...);
-}
+decltype(auto) poly_call(detail::PolyNode<I, Tail>&& _this, As&&... as) { __builtin_trap() /* STUB: not implemented */; }
 
 /// \overload
 template <std::size_t N, class I, class Tail, typename... As>
-decltype(auto) poly_call(detail::PolyNode<I, Tail>& _this, As&&... as) {
-  using This = detail::InterfaceOf<I, detail::PolyNode<I, Tail>>;
-  return detail::PolyAccess::call<N>(
-      static_cast<This&>(_this), static_cast<As&&>(as)...);
-}
+decltype(auto) poly_call(detail::PolyNode<I, Tail>& _this, As&&... as) { __builtin_trap() /* STUB: not implemented */; }
 
 /// \overload
 template <std::size_t N, class I, class Tail, typename... As>
-decltype(auto) poly_call(detail::PolyNode<I, Tail> const& _this, As&&... as) {
-  using This = detail::InterfaceOf<I, detail::PolyNode<I, Tail>>;
-  return detail::PolyAccess::call<N>(
-      static_cast<This const&>(_this), static_cast<As&&>(as)...);
-}
+decltype(auto) poly_call(detail::PolyNode<I, Tail> const& _this, As&&... as) { __builtin_trap() /* STUB: not implemented */; }
 
 /// \overload
 template <std::size_t N, class I, class Poly, typename... As>
   requires detail::IsPoly<Poly>::value
 auto poly_call(Poly&& _this, As&&... as) -> decltype(poly_call<N, I>(
-    static_cast<Poly&&>(_this).get(), static_cast<As&&>(as)...)) {
-  return poly_call<N, I>(
-      static_cast<Poly&&>(_this).get(), static_cast<As&&>(as)...);
-}
+    static_cast<Poly&&>(_this).get(), static_cast<As&&>(as)...)) { __builtin_trap() /* STUB: not implemented */; }
 
 /// \cond
 /// \overload
 template <std::size_t N, class I, typename... As>
-[[noreturn]] detail::Bottom poly_call(detail::ArchetypeBase const&, As&&...) {
-  assume_unreachable();
-}
+[[noreturn]] detail::Bottom poly_call(detail::ArchetypeBase const&, As&&...) { __builtin_trap() /* STUB: not implemented */; }
 /// \endcond
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -240,50 +220,36 @@ template <std::size_t N, class I, typename... As>
  *        `T`.
  */
 template <class T, class I>
-detail::AddCvrefOf<T, I>&& poly_cast(detail::PolyRoot<I>&& that) {
-  return detail::PolyAccess::cast<T>(std::move(that));
-}
+detail::AddCvrefOf<T, I>&& poly_cast(detail::PolyRoot<I>&& that) { __builtin_trap() /* STUB: not implemented */; }
 
 /// \overload
 template <class T, class I>
-detail::AddCvrefOf<T, I>& poly_cast(detail::PolyRoot<I>& that) {
-  return detail::PolyAccess::cast<T>(that);
-}
+detail::AddCvrefOf<T, I>& poly_cast(detail::PolyRoot<I>& that) { __builtin_trap() /* STUB: not implemented */; }
 
 /// \overload
 template <class T, class I>
-detail::AddCvrefOf<T, I> const& poly_cast(detail::PolyRoot<I> const& that) {
-  return detail::PolyAccess::cast<T>(that);
-}
+detail::AddCvrefOf<T, I> const& poly_cast(detail::PolyRoot<I> const& that) { __builtin_trap() /* STUB: not implemented */; }
 
 /// \cond
 /// \overload
 template <class T, class I>
-[[noreturn]] detail::AddCvrefOf<T, I>&& poly_cast(detail::ArchetypeRoot<I>&&) {
-  assume_unreachable();
-}
+[[noreturn]] detail::AddCvrefOf<T, I>&& poly_cast(detail::ArchetypeRoot<I>&&) { __builtin_trap() /* STUB: not implemented */; }
 
 /// \overload
 template <class T, class I>
-[[noreturn]] detail::AddCvrefOf<T, I>& poly_cast(detail::ArchetypeRoot<I>&) {
-  assume_unreachable();
-}
+[[noreturn]] detail::AddCvrefOf<T, I>& poly_cast(detail::ArchetypeRoot<I>&) { __builtin_trap() /* STUB: not implemented */; }
 
 /// \overload
 template <class T, class I>
 [[noreturn]] detail::AddCvrefOf<T, I> const& poly_cast(
-    detail::ArchetypeRoot<I> const&) {
-  assume_unreachable();
-}
+    detail::ArchetypeRoot<I> const&) { __builtin_trap() /* STUB: not implemented */; }
 /// \endcond
 
 /// \overload
 template <class T, class Poly>
   requires detail::IsPoly<Poly>::value
 constexpr auto poly_cast(Poly&& that)
-    -> decltype(poly_cast<T>(std::declval<Poly>().get())) {
-  return poly_cast<T>(static_cast<Poly&&>(that).get());
-}
+    -> decltype(poly_cast<T>(std::declval<Poly>().get())) { return {}; }
 
 ////////////////////////////////////////////////////////////////////////////////
 /**
@@ -292,25 +258,19 @@ constexpr auto poly_cast(Poly&& that)
  * `typeid(void)`.
  */
 template <class I>
-std::type_info const& poly_type(detail::PolyRoot<I> const& that) noexcept {
-  return detail::PolyAccess::type(that);
-}
+std::type_info const& poly_type(detail::PolyRoot<I> const& that) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /// \cond
 /// \overload
 [[noreturn]] inline std::type_info const& poly_type(
-    detail::ArchetypeBase const&) noexcept {
-  assume_unreachable();
-}
+    detail::ArchetypeBase const&) noexcept { __builtin_trap() /* STUB: not implemented */; }
 /// \endcond
 
 /// \overload
 template <class Poly>
   requires detail::IsPoly<Poly>::value
 constexpr auto poly_type(Poly const& that) noexcept
-    -> decltype(poly_type(that.get())) {
-  return poly_type(that.get());
-}
+    -> decltype(poly_type(that.get())) { return {}; }
 
 ////////////////////////////////////////////////////////////////////////////////
 /**
@@ -318,38 +278,26 @@ constexpr auto poly_type(Poly const& that) noexcept
  * otherwise.
  */
 template <class I>
-bool poly_empty(detail::PolyRoot<I> const& that) noexcept {
-  return detail::State::eEmpty == detail::PolyAccess::vtable(that)->state_;
-}
+bool poly_empty(detail::PolyRoot<I> const& that) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /// \overload
 template <class I>
-constexpr bool poly_empty(detail::PolyRoot<I&&> const&) noexcept {
-  return false;
-}
+constexpr bool poly_empty(detail::PolyRoot<I&&> const&) noexcept { return {}; }
 
 /// \overload
 template <class I>
-constexpr bool poly_empty(detail::PolyRoot<I&> const&) noexcept {
-  return false;
-}
+constexpr bool poly_empty(detail::PolyRoot<I&> const&) noexcept { return {}; }
 
 /// \overload
 template <class I>
-constexpr bool poly_empty(Poly<I&&> const&) noexcept {
-  return false;
-}
+constexpr bool poly_empty(Poly<I&&> const&) noexcept { return {}; }
 
 /// \overload
 template <class I>
-constexpr bool poly_empty(Poly<I&> const&) noexcept {
-  return false;
-}
+constexpr bool poly_empty(Poly<I&> const&) noexcept { return {}; }
 
 /// \cond
-[[noreturn]] inline bool poly_empty(detail::ArchetypeBase const&) noexcept {
-  assume_unreachable();
-}
+[[noreturn]] inline bool poly_empty(detail::ArchetypeBase const&) noexcept { __builtin_trap() /* STUB: not implemented */; }
 /// \endcond
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -360,38 +308,28 @@ constexpr bool poly_empty(Poly<I&> const&) noexcept {
  */
 template <class I>
   requires(!std::is_reference<I>::value)
-constexpr Poly<I>&& poly_move(detail::PolyRoot<I>& that) noexcept {
-  return static_cast<Poly<I>&&>(static_cast<Poly<I>&>(that));
-}
+constexpr Poly<I>&& poly_move(detail::PolyRoot<I>& that) noexcept { return {}; }
 
 /// \overload
 template <class I>
   requires(!std::is_const<I>::value)
-Poly<I&&> poly_move(detail::PolyRoot<I&> const& that) noexcept {
-  return detail::PolyAccess::move(that);
-}
+Poly<I&&> poly_move(detail::PolyRoot<I&> const& that) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /// \overload
 template <class I>
-Poly<I const&> poly_move(detail::PolyRoot<I const&> const& that) noexcept {
-  return detail::PolyAccess::move(that);
-}
+Poly<I const&> poly_move(detail::PolyRoot<I const&> const& that) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /// \cond
 /// \overload
 [[noreturn]] inline detail::ArchetypeBase poly_move(
-    detail::ArchetypeBase const&) noexcept {
-  assume_unreachable();
-}
+    detail::ArchetypeBase const&) noexcept { __builtin_trap() /* STUB: not implemented */; }
 /// \endcond
 
 /// \overload
 template <class Poly>
   requires detail::IsPoly<Poly>::value
 constexpr auto poly_move(Poly& that) noexcept
-    -> decltype(poly_move(that.get())) {
-  return poly_move(that.get());
-}
+    -> decltype(poly_move(that.get())) { return {}; }
 
 /// \cond
 namespace detail {
@@ -410,11 +348,11 @@ struct PolyVal : PolyImpl<I> {
 
   using PolyRoot<I>::vptr_;
 
-  PolyRoot<I>& _polyRoot_() noexcept { return *this; }
-  PolyRoot<I> const& _polyRoot_() const noexcept { return *this; }
+  PolyRoot<I>& _polyRoot_() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  PolyRoot<I> const& _polyRoot_() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  Data* _data_() noexcept { return PolyAccess::data(*this); }
-  Data const* _data_() const noexcept { return PolyAccess::data(*this); }
+  Data* _data_() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  Data const* _data_() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   /**
@@ -491,8 +429,8 @@ struct PolyRef : private PolyImpl<I> {
 
   AddCvrefOf<PolyRoot<I>, I>& _polyRoot_() const noexcept;
 
-  Data* _data_() noexcept { return PolyAccess::data(*this); }
-  Data const* _data_() const noexcept { return PolyAccess::data(*this); }
+  Data* _data_() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  Data const* _data_() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   static constexpr RefType refType() noexcept;
 
@@ -535,14 +473,14 @@ struct PolyRef : private PolyImpl<I> {
       class I2,
       std::enable_if_t<ReferenceCompatible<I, I2, I2&>::value, int> = 0>
   /* implicit */ PolyRef(Poly<I2>& that) noexcept(std::is_reference<I2>::value)
-      : PolyRef{that, Type<I2>{}} {}
+      : PolyRef{that, Type<I2>{}} { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       class I2,
       std::enable_if_t<ReferenceCompatible<I, I2, I2 const&>::value, int> = 0>
   /* implicit */ PolyRef(Poly<I2> const& that) noexcept(
       std::is_reference<I2>::value)
-      : PolyRef{that, Type<I2>{}} {}
+      : PolyRef{that, Type<I2>{}} { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Assign to a `Poly<I>` from a concrete type that satisfies concept `I`.
@@ -589,12 +527,12 @@ struct PolyRef : private PolyImpl<I> {
   /**
    * Get a reference to the interface, with correct `const`-ness applied.
    */
-  AddCvrefOf<PolyImpl<I>, I>& operator*() const noexcept { return get(); }
+  AddCvrefOf<PolyImpl<I>, I>& operator*() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get a pointer to the interface, with correct `const`-ness applied.
    */
-  auto operator->() const noexcept { return &get(); }
+  auto operator->() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <class I>
@@ -1057,9 +995,7 @@ struct Poly final : detail::PolyValOrRef<I> {
  * Swap two `Poly<I>` instances.
  */
 template <class I>
-void swap(Poly<I>& left, Poly<I>& right) noexcept {
-  left.swap(right);
-}
+void swap(Poly<I>& left, Poly<I>& right) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Pseudo-function template handy for disambiguating function overloads.

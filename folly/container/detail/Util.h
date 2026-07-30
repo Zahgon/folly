@@ -36,21 +36,11 @@ struct TemporaryEmplaceKey {
   TemporaryEmplaceKey(TemporaryEmplaceKey&&) = delete;
 
   template <typename... Args>
-  TemporaryEmplaceKey(Alloc& a, std::tuple<Args...>&& args) : alloc_(a) {
-    auto p = &value();
-    apply(
-        [&, p](auto&&... inner) {
-          std::allocator_traits<Alloc>::construct(
-              alloc_, p, std::forward<decltype(inner)>(inner)...);
-        },
-        std::move(args));
-  }
+  TemporaryEmplaceKey(Alloc& a, std::tuple<Args...>&& args) : alloc_(a) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~TemporaryEmplaceKey() {
-    std::allocator_traits<Alloc>::destroy(alloc_, &value());
-  }
+  ~TemporaryEmplaceKey() { __builtin_trap() /* STUB: not implemented */; }
 
-  KeyType& value() { return *static_cast<KeyType*>(static_cast<void*>(&raw_)); }
+  KeyType& value() { __builtin_trap() /* STUB: not implemented */; }
 
   Alloc& alloc_;
   folly::aligned_storage_for_t<KeyType> raw_;
@@ -104,12 +94,7 @@ auto callWithKeyAndPairArgs(
     Func&& f,
     UsableKeyType const& key,
     std::tuple<Arg1>&& first_args,
-    std::tuple<Arg2>&& second_args) {
-  return f(
-      key,
-      std::forward<Arg1>(std::get<0>(first_args)),
-      std::forward<Arg2>(std::get<0>(second_args)));
-}
+    std::tuple<Arg2>&& second_args) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     typename KeyType,
@@ -122,13 +107,7 @@ auto callWithKeyAndPairArgs(
     Func&& f,
     UsableKeyType const& key,
     std::tuple<Args1...>&& first_args,
-    std::tuple<Args2...>&& second_args) {
-  return f(
-      key,
-      std::piecewise_construct,
-      std::move(first_args),
-      std::move(second_args));
-}
+    std::tuple<Args2...>&& second_args) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename>
 using ExactKeyMatchOnly = std::false_type;
@@ -150,15 +129,7 @@ auto callWithExtractedKey(
     Func&& f,
     std::piecewise_construct_t /*unused*/,
     std::tuple<Arg1>&& first_args,
-    std::tuple<Args2...>&& second_args) {
-  // we found a usable key in the args :)
-  auto const& key = std::get<0>(first_args);
-  return callWithKeyAndPairArgs<KeyType, MappedType>(
-      std::forward<Func>(f),
-      key,
-      std::tuple<Arg1&&>(std::move(first_args)),
-      std::tuple<Args2&&...>(std::move(second_args)));
-}
+    std::tuple<Args2...>&& second_args) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     typename KeyType,
@@ -173,16 +144,7 @@ auto callWithExtractedKey(
     Func&& f,
     std::piecewise_construct_t /*unused*/,
     std::tuple<Args1...>&& first_args,
-    std::tuple<Args2...>&& second_args) {
-  // we will need to materialize a temporary key :(
-  TemporaryEmplaceKey<KeyType, Alloc> key(
-      a, std::tuple<Args1&&...>(std::move(first_args)));
-  return callWithKeyAndPairArgs<KeyType, MappedType>(
-      std::forward<Func>(f),
-      const_cast<KeyType const&>(key.value()),
-      std::forward_as_tuple(std::move(key.value())),
-      std::tuple<Args2&&...>(std::move(second_args)));
-}
+    std::tuple<Args2...>&& second_args) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     typename KeyType,
@@ -190,14 +152,7 @@ template <
     template <typename> class UsableAsKey = ExactKeyMatchOnly,
     typename Alloc,
     typename Func>
-auto callWithExtractedKey(Alloc& a, Func&& f) {
-  return callWithExtractedKey<KeyType, MappedType, UsableAsKey>(
-      a,
-      std::forward<Func>(f),
-      std::piecewise_construct,
-      std::tuple<>{},
-      std::tuple<>{});
-}
+auto callWithExtractedKey(Alloc& a, Func&& f) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     typename KeyType,
@@ -207,14 +162,7 @@ template <
     typename Func,
     typename U1,
     typename U2>
-auto callWithExtractedKey(Alloc& a, Func&& f, U1&& x, U2&& y) {
-  return callWithExtractedKey<KeyType, MappedType, UsableAsKey>(
-      a,
-      std::forward<Func>(f),
-      std::piecewise_construct,
-      std::forward_as_tuple(std::forward<U1>(x)),
-      std::forward_as_tuple(std::forward<U2>(y)));
-}
+auto callWithExtractedKey(Alloc& a, Func&& f, U1&& x, U2&& y) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     typename KeyType,
@@ -224,14 +172,7 @@ template <
     typename Func,
     typename U1,
     typename U2>
-auto callWithExtractedKey(Alloc& a, Func&& f, std::pair<U1, U2> const& p) {
-  return callWithExtractedKey<KeyType, MappedType, UsableAsKey>(
-      a,
-      std::forward<Func>(f),
-      std::piecewise_construct,
-      std::forward_as_tuple(p.first),
-      std::forward_as_tuple(p.second));
-}
+auto callWithExtractedKey(Alloc& a, Func&& f, std::pair<U1, U2> const& p) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     typename KeyType,
@@ -241,17 +182,7 @@ template <
     typename Func,
     typename U1,
     typename U2>
-auto callWithExtractedKey(Alloc& a, Func&& f, std::pair<U1, U2>&& p) {
-  // std::move(p.first) is wrong because if U1 is an lvalue reference the
-  // result will incorrectly be an rvalue ref.  static_cast here allows
-  // proper ref collapsing
-  return callWithExtractedKey<KeyType, MappedType, UsableAsKey>(
-      a,
-      std::forward<Func>(f),
-      std::piecewise_construct,
-      std::forward_as_tuple(static_cast<U1&&>(p.first)),
-      std::forward_as_tuple(static_cast<U2&&>(p.second)));
-}
+auto callWithExtractedKey(Alloc& a, Func&& f, std::pair<U1, U2>&& p) { __builtin_trap() /* STUB: not implemented */; }
 
 // callWithConstructedKey is the set container analogue of
 // callWithExtractedKey
@@ -266,11 +197,7 @@ template <
         std::is_same<remove_cvref_t<Arg>, KeyType>::value ||
             UsableAsKey<remove_cvref_t<Arg>>::value,
         int> = 0>
-auto callWithConstructedKey(Alloc& /*unused*/, Func&& f, Arg&& arg) {
-  // we found a usable key in the args :)
-  auto const& key = arg;
-  return f(key, std::forward<Arg>(arg));
-}
+auto callWithConstructedKey(Alloc& /*unused*/, Func&& f, Arg&& arg) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     typename KeyType,
@@ -278,12 +205,7 @@ template <
     typename Alloc,
     typename Func,
     typename... Args>
-auto callWithConstructedKey(Alloc& a, Func&& f, Args&&... args) {
-  // we will need to materialize a temporary key :(
-  TemporaryEmplaceKey<KeyType, Alloc> key(
-      a, std::forward_as_tuple(std::forward<Args>(args)...));
-  return f(const_cast<KeyType const&>(key.value()), std::move(key.value()));
-}
+auto callWithConstructedKey(Alloc& a, Func&& f, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 // Traits to simplify deduction guides implementation for containers.
 

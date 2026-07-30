@@ -34,72 +34,11 @@ std::unique_ptr<folly::IOBuf> iobuf_from_memoryview(
     folly::Executor* executor,
     PyObject* py_object,
     void* buf,
-    uint64_t length) {
-  Py_INCREF(py_object);
-  auto* pyUserData = new PyBufferData();
-  pyUserData->executor = executor;
-  pyUserData->py_object = py_object;
-
-  return folly::IOBuf::takeOwnership(
-      buf,
-      length,
-      [](void* /* buf */, void* userData) {
-        auto* py_data = (PyBufferData*)userData;
-        auto* pyObject = py_data->py_object;
-        // First of all make sure python is not finalizing, in that case don't
-        // bother taking care of memory the process is about to die anyway.
-        if (!Py_IsFinalizing()) {
-          if (PyGILState_Check()) {
-            // if we have the GIL, we can just decref the object.
-            Py_DECREF(pyObject);
-          } else if (py_data->executor) {
-            // we have an executor, we can schedule the decref on it.
-            py_data->executor->add([pyObject]() mutable {
-              Py_DECREF(pyObject);
-            });
-          } else {
-            /*
-              This is the last ditch effort. We don't have the GIL and we have
-              no asyncio executor.  In this case we will attempt to use the
-              pendingCall interface to cpython.  This is likely to fail under
-              heavy load due to lock contention.
-            */
-            int ret = Py_AddPendingCall(
-                [](void* userData1) {
-                  Py_DECREF((PyObject*)userData1);
-                  return 0;
-                },
-                (void*)pyObject);
-            if (ret == -1) {
-              // That failed, we are out of options
-              // Grab the gil and decref the object
-              // This is better than leaking memory
-              PyGILState_STATE gil_state = PyGILState_Ensure();
-              Py_DECREF(pyObject);
-              PyGILState_Release(gil_state);
-            }
-          }
-        }
-        delete py_data;
-      },
-      pyUserData);
-}
+    uint64_t length) { __builtin_trap() /* STUB: not implemented */; }
 
 std::unique_ptr<folly::IOBuf> iobuf_copy_from_buffer(
-    const void* buf, std::size_t length) {
-  // Create an IOBuf that OWNS a copy of the data. Unlike
-  // iobuf_from_memoryview (which shares the Python buffer via Py_INCREF),
-  // this function copies data into IOBuf-managed memory. Use this when the
-  // IOBuf may outlive the Python buffer (e.g., thrift transport retains the
-  // IOBuf after the Python caller has dropped its references).
-  auto iobuf = folly::IOBuf::create(length);
-  std::memcpy(iobuf->writableData(), buf, length);
-  iobuf->append(length);
-  return iobuf;
-}
+    const void* buf, std::size_t length) { __builtin_trap() /* STUB: not implemented */; }
 
-std::unique_ptr<folly::IOBuf> create_iobuf(std::size_t capacity) {
-  return folly::IOBuf::create(capacity);
-}
+std::unique_ptr<folly::IOBuf> create_iobuf(std::size_t capacity) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly::python

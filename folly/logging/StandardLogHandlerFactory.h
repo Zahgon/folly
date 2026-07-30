@@ -39,7 +39,7 @@ class StandardLogHandlerFactory {
 
   class OptionProcessor {
    public:
-    virtual ~OptionProcessor() {}
+    virtual ~OptionProcessor() { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Process an option.

@@ -35,24 +35,21 @@ namespace detail {
 template <typename T>
 class ManualLifetime {
  public:
-  ManualLifetime() noexcept {}
-  ~ManualLifetime() {}
+  ManualLifetime() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  ~ManualLifetime() { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       typename... Args,
       std::enable_if_t<std::is_constructible<T, Args...>::value, int> = 0>
   void construct(Args&&... args) noexcept(
-      noexcept(std::is_nothrow_constructible<T, Args...>::value)) {
-    ::new (static_cast<void*>(std::addressof(value_)))
-        T(static_cast<Args&&>(args)...);
-  }
+      noexcept(std::is_nothrow_constructible<T, Args...>::value)) { __builtin_trap() /* STUB: not implemented */; }
 
-  void destruct() noexcept { value_.~T(); }
+  void destruct() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  const T& get() const& { return value_; }
-  T& get() & { return value_; }
-  const T&& get() const&& { return static_cast<const T&&>(value_); }
-  T&& get() && { return static_cast<T&&>(value_); }
+  const T& get() const& { __builtin_trap() /* STUB: not implemented */; }
+  T& get() & { __builtin_trap() /* STUB: not implemented */; }
+  const T&& get() const&& { __builtin_trap() /* STUB: not implemented */; }
+  T&& get() && { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   union {
@@ -63,14 +60,14 @@ class ManualLifetime {
 template <typename T>
 class ManualLifetime<T&> {
  public:
-  ManualLifetime() noexcept : ptr_(nullptr) {}
-  ~ManualLifetime() {}
+  ManualLifetime() noexcept : ptr_(nullptr) { __builtin_trap() /* STUB: not implemented */; }
+  ~ManualLifetime() { __builtin_trap() /* STUB: not implemented */; }
 
-  void construct(T& value) noexcept { ptr_ = std::addressof(value); }
+  void construct(T& value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void destruct() noexcept { ptr_ = nullptr; }
+  void destruct() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  T& get() const noexcept { return *ptr_; }
+  T& get() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   T* ptr_;
@@ -79,14 +76,14 @@ class ManualLifetime<T&> {
 template <typename T>
 class ManualLifetime<T&&> {
  public:
-  ManualLifetime() noexcept : ptr_(nullptr) {}
-  ~ManualLifetime() {}
+  ManualLifetime() noexcept : ptr_(nullptr) { __builtin_trap() /* STUB: not implemented */; }
+  ~ManualLifetime() { __builtin_trap() /* STUB: not implemented */; }
 
-  void construct(T&& value) noexcept { ptr_ = std::addressof(value); }
+  void construct(T&& value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void destruct() noexcept { ptr_ = nullptr; }
+  void destruct() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  T&& get() const noexcept { return static_cast<T&&>(*ptr_); }
+  T&& get() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   T* ptr_;
@@ -95,11 +92,11 @@ class ManualLifetime<T&&> {
 template <>
 class ManualLifetime<void> {
  public:
-  void construct() noexcept {}
+  void construct() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void destruct() noexcept {}
+  void destruct() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void get() const noexcept {}
+  void get() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // For use when the ManualLifetime is a member of a union. First,
@@ -111,23 +108,14 @@ template <
     typename... Args,
     std::enable_if_t<std::is_constructible<T, Args...>::value, int> = 0>
 void activate(ManualLifetime<T>& box, Args&&... args) noexcept(
-    std::is_nothrow_constructible<T, Args...>::value) {
-  auto* p = ::new (&box) ManualLifetime<T>{};
-  // Use ScopeGuard to destruct the ManualLifetime if the 'construct' throws.
-  auto guard = makeGuard([p]() noexcept { p->~ManualLifetime(); });
-  p->construct(static_cast<Args&&>(args)...);
-  guard.dismiss();
-}
+    std::is_nothrow_constructible<T, Args...>::value) { __builtin_trap() /* STUB: not implemented */; }
 
 // For use when the ManualLifetime is a member of a union. First,
 // it calls 'destruct' on the ManualLifetime to destroy the value
 // inside it. Then it calls the destructor of the ManualLifetime
 // object itself.
 template <typename T>
-void deactivate(ManualLifetime<T>& box) noexcept {
-  box.destruct();
-  box.~ManualLifetime();
-}
+void deactivate(ManualLifetime<T>& box) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 } // namespace coro

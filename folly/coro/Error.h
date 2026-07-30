@@ -35,17 +35,11 @@ class co_error final {
           int> = 0>
   explicit co_error(A&&... a) noexcept(
       std::is_nothrow_constructible<exception_wrapper, A...>::value)
-      : ex_(static_cast<A&&>(a)...) {
-    static_assert(
-        sizeof...(A) != 1 ||
-            !(std::is_same_v<std::decay_t<A>, OperationCancelled> && ...),
-        "Use co_stopped_may_throw instead of co_error(OperationCancelled{})");
-    assert(ex_);
-  }
+      : ex_(static_cast<A&&>(a)...) { __builtin_trap() /* STUB: not implemented */; }
 
-  const exception_wrapper& exception() const { return ex_; }
+  const exception_wrapper& exception() const { __builtin_trap() /* STUB: not implemented */; }
 
-  exception_wrapper& exception() { return ex_; }
+  exception_wrapper& exception() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   exception_wrapper ex_;
@@ -53,9 +47,7 @@ class co_error final {
 
 class co_stopped_may_throw_t final {
  public:
-  /* implicit */ operator co_error() const {
-    return co_error(make_exception_wrapper<OperationCancelled>());
-  }
+  /* implicit */ operator co_error() const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 inline constexpr co_stopped_may_throw_t co_stopped_may_throw{};

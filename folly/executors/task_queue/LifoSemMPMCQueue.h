@@ -32,43 +32,17 @@ class LifoSemMPMCQueue : public BlockingQueue<T> {
   explicit LifoSemMPMCQueue(
       size_t max_capacity,
       const typename Semaphore::Options& semaphoreOptions = {})
-      : sem_(semaphoreOptions), queue_(max_capacity) {}
+      : sem_(semaphoreOptions), queue_(max_capacity) { __builtin_trap() /* STUB: not implemented */; }
 
-  BlockingQueueAddResult add(T&& item) override {
-    switch (kBehavior) { // static
-      case QueueBehaviorIfFull::THROW:
-        if (!queue_.writeIfNotFull(std::move(item))) {
-          throw QueueFullException("LifoSemMPMCQueue full, can't add item");
-        }
-        break;
-      case QueueBehaviorIfFull::BLOCK:
-        queue_.blockingWrite(std::move(item));
-        break;
-    }
-    return sem_.post();
-  }
+  BlockingQueueAddResult add(T&& item) override { __builtin_trap() /* STUB: not implemented */; }
 
-  T take() override {
-    sem_.wait();
-    T item;
-    while (!queue_.readIfNotEmpty(item)) {
-    }
-    return item;
-  }
+  T take() override { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::Optional<T> try_take_for(std::chrono::milliseconds time) override {
-    if (!sem_.try_wait_for(time)) {
-      return folly::none;
-    }
-    T item;
-    while (!queue_.readIfNotEmpty(item)) {
-    }
-    return item;
-  }
+  folly::Optional<T> try_take_for(std::chrono::milliseconds time) override { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t capacity() { return queue_.capacity(); }
+  size_t capacity() { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t size() override { return sem_.valueGuess(); }
+  size_t size() override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   Semaphore sem_;

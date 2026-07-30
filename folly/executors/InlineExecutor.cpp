@@ -20,11 +20,7 @@
 
 namespace folly {
 
-InlineExecutor& InlineExecutor::instance_slow() noexcept {
-  static Indestructible<InlineExecutor> instance;
-  cache.store(&*instance, std::memory_order_release);
-  return *instance;
-}
+InlineExecutor& InlineExecutor::instance_slow() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 std::atomic<InlineExecutor*> InlineExecutor::cache;
 

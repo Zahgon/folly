@@ -45,50 +45,16 @@ class NativeSemaphore {
   static constexpr size_t value_max_v =
       static_cast<size_t>(std::numeric_limits<int>::max());
 
-  NativeSemaphore() : NativeSemaphore(0) {}
-  explicit NativeSemaphore(size_t value) {
-    if (value > value_max_v) {
-      throw_exception<std::runtime_error>("sem: value too large");
-    }
-    auto sem = CreateSemaphoreA(nullptr, value, value_max_v, nullptr);
-    if (!sem) {
-      throw_exception<std::runtime_error>("sem: init failed");
-    }
-    sem_ = sem;
-  }
+  NativeSemaphore() : NativeSemaphore(0) { __builtin_trap() /* STUB: not implemented */; }
+  explicit NativeSemaphore(size_t value) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~NativeSemaphore() {
-    if (!CloseHandle(sem_)) {
-      terminate_with<std::runtime_error>("sem: fini failed");
-    }
-    sem_ = INVALID_HANDLE_VALUE;
-  }
+  ~NativeSemaphore() { __builtin_trap() /* STUB: not implemented */; }
 
-  void post() {
-    if (!ReleaseSemaphore(sem_, 1, nullptr)) {
-      throw_exception<std::runtime_error>("sem: post failed");
-    }
-  }
+  void post() { __builtin_trap() /* STUB: not implemented */; }
 
-  void wait() {
-    switch (WaitForSingleObject(sem_, INFINITE)) {
-      case WAIT_OBJECT_0:
-        return;
-      default:
-        throw_exception<std::runtime_error>("sem: wait failed");
-    }
-  }
+  void wait() { __builtin_trap() /* STUB: not implemented */; }
 
-  bool try_wait() {
-    switch (WaitForSingleObject(sem_, 0)) {
-      case WAIT_OBJECT_0:
-        return true;
-      case WAIT_TIMEOUT:
-        return false;
-      default:
-        throw_exception<std::runtime_error>("sem: wait failed");
-    }
-  }
+  bool try_wait() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   HANDLE sem_{INVALID_HANDLE_VALUE};
@@ -101,24 +67,16 @@ class NativeSemaphore {
   static constexpr size_t value_max_v =
       static_cast<size_t>(std::numeric_limits<intptr_t>::max());
 
-  NativeSemaphore() : NativeSemaphore(0) {}
-  explicit NativeSemaphore(size_t value) {
-    if (value > value_max_v) {
-      throw_exception<std::runtime_error>("sem: value too large");
-    }
-    sem_ = dispatch_semaphore_create(to_signed(value));
-  }
+  NativeSemaphore() : NativeSemaphore(0) { __builtin_trap() /* STUB: not implemented */; }
+  explicit NativeSemaphore(size_t value) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~NativeSemaphore() {
-    dispatch_release(sem_);
-    sem_ = {};
-  }
+  ~NativeSemaphore() { __builtin_trap() /* STUB: not implemented */; }
 
-  void post() { dispatch_semaphore_signal(sem_); }
+  void post() { __builtin_trap() /* STUB: not implemented */; }
 
-  void wait() { dispatch_semaphore_wait(sem_, DISPATCH_TIME_FOREVER); }
+  void wait() { __builtin_trap() /* STUB: not implemented */; }
 
-  bool try_wait() { return !dispatch_semaphore_wait(sem_, 0); }
+  bool try_wait() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   dispatch_semaphore_t sem_{};
@@ -131,52 +89,16 @@ class NativeSemaphore {
   static constexpr size_t value_max_v =
       static_cast<size_t>(std::numeric_limits<int>::max());
 
-  NativeSemaphore() : NativeSemaphore(0) {}
-  explicit NativeSemaphore(size_t value) {
-    if (value > value_max_v) {
-      throw_exception<std::runtime_error>("sem: value too large");
-    }
-    if (sem_init(&sem_, 0, to_narrow(value))) {
-      throw_exception<std::runtime_error>("sem: init failed");
-    }
-  }
+  NativeSemaphore() : NativeSemaphore(0) { __builtin_trap() /* STUB: not implemented */; }
+  explicit NativeSemaphore(size_t value) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~NativeSemaphore() {
-    if (sem_destroy(&sem_)) {
-      terminate_with<std::runtime_error>("sem: fini failed");
-    }
-    sem_ = {};
-  }
+  ~NativeSemaphore() { __builtin_trap() /* STUB: not implemented */; }
 
-  void post() {
-    if (sem_post(&sem_)) {
-      throw_exception<std::runtime_error>("sem: post failed");
-    }
-  }
+  void post() { __builtin_trap() /* STUB: not implemented */; }
 
-  void wait() {
-  start:
-    if (sem_wait(&sem_)) {
-      switch (errno) {
-        case EINTR:
-          goto start;
-        default:
-          throw_exception<std::runtime_error>("sem: wait failed");
-      }
-    }
-  }
+  void wait() { __builtin_trap() /* STUB: not implemented */; }
 
-  bool try_wait() {
-    if (sem_trywait(&sem_)) {
-      switch (errno) {
-        case EAGAIN:
-          return false;
-        default:
-          throw_exception<std::runtime_error>("sem: wait failed");
-      }
-    }
-    return true;
-  }
+  bool try_wait() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   sem_t sem_{};

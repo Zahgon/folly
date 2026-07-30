@@ -24,228 +24,100 @@ namespace folly {
 template <typename Task>
 AtomicNotificationQueue<Task>::Queue::Queue(Queue&& other) noexcept
     : head_(std::exchange(other.head_, nullptr)),
-      size_(std::exchange(other.size_, 0)) {}
+      size_(std::exchange(other.size_, 0)) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Task>
 typename AtomicNotificationQueue<Task>::Queue&
-AtomicNotificationQueue<Task>::Queue::operator=(Queue&& other) noexcept {
-  clear();
-  std::swap(head_, other.head_);
-  std::swap(size_, other.size_);
-  return *this;
-}
+AtomicNotificationQueue<Task>::Queue::operator=(Queue&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Task>
-AtomicNotificationQueue<Task>::Queue::~Queue() {
-  clear();
-}
+AtomicNotificationQueue<Task>::Queue::~Queue() { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Task>
-bool AtomicNotificationQueue<Task>::Queue::empty() const {
-  return !head_;
-}
+bool AtomicNotificationQueue<Task>::Queue::empty() const { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Task>
-ssize_t AtomicNotificationQueue<Task>::Queue::size() const {
-  return size_;
-}
+ssize_t AtomicNotificationQueue<Task>::Queue::size() const { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Task>
 typename AtomicNotificationQueue<Task>::Node&
-AtomicNotificationQueue<Task>::Queue::front() {
-  return *head_;
-}
+AtomicNotificationQueue<Task>::Queue::front() { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Task>
-void AtomicNotificationQueue<Task>::Queue::pop() {
-  std::unique_ptr<Node>(std::exchange(head_, head_->next));
-  --size_;
-}
+void AtomicNotificationQueue<Task>::Queue::pop() { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Task>
-void AtomicNotificationQueue<Task>::Queue::clear() {
-  while (!empty()) {
-    pop();
-  }
-}
+void AtomicNotificationQueue<Task>::Queue::clear() { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Task>
 AtomicNotificationQueue<Task>::Queue::Queue(Node* head, ssize_t size)
-    : head_(head), size_(size) {}
+    : head_(head), size_(size) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Task>
 typename AtomicNotificationQueue<Task>::Queue
-AtomicNotificationQueue<Task>::Queue::fromReversed(Node* tail) {
-  // Reverse a linked list.
-  Node* head{nullptr};
-  ssize_t size = 0;
-  while (tail) {
-    head = std::exchange(tail, std::exchange(tail->next, head));
-    ++size;
-  }
-  return Queue(head, size);
-}
+AtomicNotificationQueue<Task>::Queue::fromReversed(Node* tail) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Task>
-AtomicNotificationQueue<Task>::AtomicQueue::~AtomicQueue() {
-  DCHECK(!head_);
-  if (reinterpret_cast<intptr_t>(head_.load(std::memory_order_relaxed)) ==
-      kQueueArmedTag) {
-    return;
-  }
-  if (auto head = head_.load(std::memory_order_acquire)) {
-    auto queueContentsToDrop = Queue::fromReversed(head);
-  }
-}
+AtomicNotificationQueue<Task>::AtomicQueue::~AtomicQueue() { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Task>
 template <typename... Args>
 bool AtomicNotificationQueue<Task>::AtomicQueue::pushImpl(
-    std::shared_ptr<RequestContext> rctx, Args&&... args) {
-  std::unique_ptr<Node> node(
-      new Node(std::move(rctx), std::forward<Args>(args)...));
-  auto head = head_.load(std::memory_order_relaxed);
-  while (true) {
-    node->next =
-        reinterpret_cast<intptr_t>(head) == kQueueArmedTag ? nullptr : head;
-    if (head_.compare_exchange_weak(
-            head,
-            node.get(),
-            std::memory_order_acq_rel,
-            std::memory_order_relaxed)) {
-      node.release();
-      return reinterpret_cast<intptr_t>(head) == kQueueArmedTag;
-    }
-  }
-}
+    std::shared_ptr<RequestContext> rctx, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Task>
 template <typename... Args>
-bool AtomicNotificationQueue<Task>::AtomicQueue::push(Args&&... args) {
-  auto rctx = RequestContext::saveContext();
-  return pushImpl(std::move(rctx), std::forward<Args>(args)...);
-}
+bool AtomicNotificationQueue<Task>::AtomicQueue::push(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Task>
 template <typename... Args>
 bool AtomicNotificationQueue<Task>::AtomicQueue::push(
-    std::shared_ptr<RequestContext> rctx, Args&&... args) {
-  return pushImpl(std::move(rctx), std::forward<Args>(args)...);
-}
+    std::shared_ptr<RequestContext> rctx, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Task>
-bool AtomicNotificationQueue<Task>::AtomicQueue::hasTasks() const {
-  auto head = head_.load(std::memory_order_relaxed);
-  return head && reinterpret_cast<intptr_t>(head) != kQueueArmedTag;
-}
+bool AtomicNotificationQueue<Task>::AtomicQueue::hasTasks() const { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Task>
 typename AtomicNotificationQueue<Task>::Queue
-AtomicNotificationQueue<Task>::AtomicQueue::getTasks() {
-  auto head = head_.exchange(nullptr, std::memory_order_acquire);
-  if (head && reinterpret_cast<intptr_t>(head) != kQueueArmedTag) {
-    return Queue::fromReversed(head);
-  }
-  return {};
-}
+AtomicNotificationQueue<Task>::AtomicQueue::getTasks() { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Task>
 typename AtomicNotificationQueue<Task>::Queue
-AtomicNotificationQueue<Task>::AtomicQueue::arm() {
-  auto head = head_.load(std::memory_order_relaxed);
-  if (!head &&
-      head_.compare_exchange_strong(
-          head,
-          reinterpret_cast<Node*>(kQueueArmedTag),
-          std::memory_order_release,
-          std::memory_order_relaxed)) {
-    return {};
-  }
-  DCHECK(reinterpret_cast<intptr_t>(head) != kQueueArmedTag);
-  return getTasks();
-}
+AtomicNotificationQueue<Task>::AtomicQueue::arm() { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Task>
-AtomicNotificationQueue<Task>::AtomicNotificationQueue() {}
+AtomicNotificationQueue<Task>::AtomicNotificationQueue() { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Task>
-AtomicNotificationQueue<Task>::~AtomicNotificationQueue() {
-  // Empty the queue
-  atomicQueue_.getTasks();
-}
+AtomicNotificationQueue<Task>::~AtomicNotificationQueue() { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Task>
-uint32_t AtomicNotificationQueue<Task>::getMaxReadAtOnce() const {
-  return maxReadAtOnce_;
-}
+uint32_t AtomicNotificationQueue<Task>::getMaxReadAtOnce() const { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Task>
-void AtomicNotificationQueue<Task>::setMaxReadAtOnce(uint32_t maxAtOnce) {
-  maxReadAtOnce_ = maxAtOnce;
-}
+void AtomicNotificationQueue<Task>::setMaxReadAtOnce(uint32_t maxAtOnce) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Task>
-size_t AtomicNotificationQueue<Task>::size() const {
-  auto queueSize = pushCount_.load(std::memory_order_relaxed) -
-      taskExecuteCount_.load(std::memory_order_relaxed);
-  return queueSize >= 0 ? queueSize : 0;
-}
+size_t AtomicNotificationQueue<Task>::size() const { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Task>
-bool AtomicNotificationQueue<Task>::empty() const {
-  return queue_.empty() && !atomicQueue_.hasTasks();
-}
+bool AtomicNotificationQueue<Task>::empty() const { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Task>
-bool AtomicNotificationQueue<Task>::arm() {
-  if (!queue_.empty()) {
-    return false;
-  }
-  auto queue = atomicQueue_.arm();
-  if (queue.empty()) {
-    return true;
-  } else {
-    queue_ = std::move(queue);
-    return false;
-  }
-}
+bool AtomicNotificationQueue<Task>::arm() { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Task>
 template <typename... Args>
-bool AtomicNotificationQueue<Task>::push(Args&&... args) {
-  pushCount_.fetch_add(1, std::memory_order_relaxed);
-  return atomicQueue_.push(std::forward<Args>(args)...);
-}
+bool AtomicNotificationQueue<Task>::push(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Task>
 template <typename... Args>
 bool AtomicNotificationQueue<Task>::push(
-    std::shared_ptr<RequestContext> rctx, Args&&... args) {
-  pushCount_.fetch_add(1, std::memory_order_relaxed);
-  return atomicQueue_.push(std::move(rctx), std::forward<Args>(args)...);
-}
+    std::shared_ptr<RequestContext> rctx, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Task>
 typename AtomicNotificationQueue<Task>::TryPushResult
-AtomicNotificationQueue<Task>::tryPush(Task&& task, uint32_t maxSize) {
-  auto pushed = pushCount_.load(std::memory_order_relaxed);
-  while (true) {
-    auto executed = taskExecuteCount_.load(std::memory_order_relaxed);
-    if (pushed - executed >= maxSize) {
-      return TryPushResult::FAILED_LIMIT_REACHED;
-    }
-    if (pushCount_.compare_exchange_weak(
-            pushed,
-            pushed + 1,
-            std::memory_order_relaxed,
-            std::memory_order_relaxed)) {
-      break;
-    }
-  }
-  return atomicQueue_.push(std::move(task))
-      ? TryPushResult::SUCCESS_AND_ARMED
-      : TryPushResult::SUCCESS;
-}
+AtomicNotificationQueue<Task>::tryPush(Task&& task, uint32_t maxSize) { __builtin_trap() /* STUB: not implemented */; }
 
 namespace detail {
 template <typename Task, typename Consumer>
@@ -253,97 +125,31 @@ template <typename Task, typename Consumer>
       invoke_result_t<Consumer, Task&&>,
       AtomicNotificationQueueTaskStatus>::value
 AtomicNotificationQueueTaskStatus invokeConsumerWithTask(
-    Consumer&& consumer, Task&& task, std::shared_ptr<RequestContext>&& rctx) {
-  RequestContextScopeGuard rcsg(std::move(rctx));
-  return consumer(std::forward<Task>(task));
-}
+    Consumer&& consumer, Task&& task, std::shared_ptr<RequestContext>&& rctx) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Task, typename Consumer>
   requires std::is_same<
       invoke_result_t<Consumer, Task&&, std::shared_ptr<RequestContext>&&>,
       AtomicNotificationQueueTaskStatus>::value
 AtomicNotificationQueueTaskStatus invokeConsumerWithTask(
-    Consumer&& consumer, Task&& task, std::shared_ptr<RequestContext>&& rctx) {
-  return consumer(
-      std::forward<Task>(task),
-      std::forward<std::shared_ptr<RequestContext>>(rctx));
-}
+    Consumer&& consumer, Task&& task, std::shared_ptr<RequestContext>&& rctx) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Task, typename Consumer>
   requires std::is_same<invoke_result_t<Consumer, Task&&>, void>::value
 AtomicNotificationQueueTaskStatus invokeConsumerWithTask(
-    Consumer&& consumer, Task&& task, std::shared_ptr<RequestContext>&& rctx) {
-  RequestContextScopeGuard rcsg(std::move(rctx));
-  consumer(std::forward<Task>(task));
-  return AtomicNotificationQueueTaskStatus::CONSUMED;
-}
+    Consumer&& consumer, Task&& task, std::shared_ptr<RequestContext>&& rctx) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Task, typename Consumer>
   requires std::is_same<
       invoke_result_t<Consumer, Task&&, std::shared_ptr<RequestContext>&&>,
       void>::value
 AtomicNotificationQueueTaskStatus invokeConsumerWithTask(
-    Consumer&& consumer, Task&& task, std::shared_ptr<RequestContext>&& rctx) {
-  consumer(
-      std::forward<Task>(task),
-      std::forward<std::shared_ptr<RequestContext>>(rctx));
-  return AtomicNotificationQueueTaskStatus::CONSUMED;
-}
+    Consumer&& consumer, Task&& task, std::shared_ptr<RequestContext>&& rctx) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 
 template <typename Task>
 template <typename Consumer>
-bool AtomicNotificationQueue<Task>::drive(Consumer&& consumer) {
-  auto* atomicQueueLastTask = atomicQueue_.peekHead();
-  bool queueRefilled = false;
-  bool wasAnyProcessed = false;
-  bool stop = false;
-  for (uint32_t numConsumed = 0;
-       !stop && (maxReadAtOnce_ == 0 || numConsumed < maxReadAtOnce_);) {
-    if (queue_.empty()) {
-      queue_ = atomicQueue_.getTasks();
-      if (queue_.empty()) {
-        break;
-      }
-      DCHECK(!queueRefilled); // We should have already stopped.
-      queueRefilled = true;
-    }
-    wasAnyProcessed = true;
-    // This is faster than fetch_add and is safe because only consumer thread
-    // writes to taskExecuteCount_.
-    taskExecuteCount_.store(
-        taskExecuteCount_.load(std::memory_order_relaxed) + 1,
-        std::memory_order_relaxed);
-    {
-      auto& curNode = queue_.front();
-      // If we reached the last task in atomicQueue_ at the time drive() was
-      // called, stop after processing this task.
-      if (queueRefilled &&
-          (atomicQueueLastTask == nullptr || &curNode == atomicQueueLastTask)) {
-        stop = true;
-      }
-
-      AtomicNotificationQueueTaskStatus consumeTaskStatus =
-          detail::invokeConsumerWithTask(
-              std::forward<Consumer>(consumer),
-              std::move(curNode.task),
-              std::move(curNode.rctx));
-
-      switch (consumeTaskStatus) {
-        case AtomicNotificationQueueTaskStatus::CONSUMED_STOP:
-          stop = true;
-          [[fallthrough]];
-        case AtomicNotificationQueueTaskStatus::CONSUMED:
-          ++numConsumed;
-          break;
-        case AtomicNotificationQueueTaskStatus::DISCARD:
-          break;
-      }
-    }
-    queue_.pop();
-  }
-  return wasAnyProcessed;
-}
+bool AtomicNotificationQueue<Task>::drive(Consumer&& consumer) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

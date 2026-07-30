@@ -69,20 +69,18 @@ class SerialExecutorImpl : public SerializedExecutor {
   static KeepAlive<SerialExecutorImpl> create(
       KeepAlive<Executor> parent = getGlobalCPUExecutor());
 
-  const KeepAlive<Executor>& parent() const { return parent_; }
+  const KeepAlive<Executor>& parent() const { __builtin_trap() /* STUB: not implemented */; }
 
   class Deleter {
    public:
-    Deleter() {}
+    Deleter() { __builtin_trap() /* STUB: not implemented */; }
 
-    void operator()(SerialExecutorImpl* executor) {
-      executor->keepAliveRelease();
-    }
+    void operator()(SerialExecutorImpl* executor) { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     friend class SerialExecutorImpl;
     explicit Deleter(std::shared_ptr<Executor> parent)
-        : parent_(std::move(parent)) {}
+        : parent_(std::move(parent)) { __builtin_trap() /* STUB: not implemented */; }
 
     std::shared_ptr<Executor> parent_;
   };
@@ -107,9 +105,7 @@ class SerialExecutorImpl : public SerializedExecutor {
    * for the execution of one of the SerialExecutor's tasks.
    */
   void addWithPriority(Func func, int8_t priority) override;
-  uint8_t getNumPriorities() const override {
-    return parent_->getNumPriorities();
-  }
+  uint8_t getNumPriorities() const override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   struct Task {

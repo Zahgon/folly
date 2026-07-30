@@ -61,34 +61,7 @@ class bind_to_storage_policy<binding_t<BI, BindingType>> {
       "`const_ref` / `mut_ref` is incompatible with `bind::in_place*`");
 
  protected:
-  constexpr static auto project_type() {
-    if constexpr (BI.category == category_t::ref) {
-      // By-reference: `const` by default
-      if constexpr (BI.constness == constness_t::mut) {
-        return std::type_identity<BindingType&&>{}; // Leave existing `const`
-      } else {
-        return std::type_identity<
-            detail::add_const_inside_ref_t<BindingType>&&>{};
-      }
-    } else {
-      if constexpr (BI.category == category_t::copy) {
-        static_assert(!std::is_rvalue_reference_v<BindingType>);
-      } else if constexpr (BI.category == category_t::move) {
-        static_assert(std::is_rvalue_reference_v<BindingType>);
-      } else {
-        static_assert(
-            (BI.category == category_t::value) ||
-            (BI.category == category_t::unset));
-      }
-      // By-value: non-`const` by default
-      using UnrefT = std::remove_reference_t<BindingType>;
-      if constexpr (BI.constness == constness_t::constant) {
-        return std::type_identity<const UnrefT>{};
-      } else {
-        return std::type_identity<UnrefT>{};
-      }
-    }
-  }
+  constexpr static auto project_type() { return {}; }
 
  public:
   using storage_type = typename decltype(project_type())::type;

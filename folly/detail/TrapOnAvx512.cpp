@@ -24,18 +24,11 @@
 namespace folly::detail {
 #if FOLLY_X64 && defined(__AVX512F__)
 namespace {
-void detectTrapOnAvx512Helper() {
-  __asm__ volatile("vscalefpd %zmm2, %zmm17, %zmm19");
-}
+void detectTrapOnAvx512Helper() { __builtin_trap() /* STUB: not implemented */; }
 } // namespace
 
-bool hasTrapOnAvx512() {
-  static constexpr uint8_t kUd2[] = {0x0f, 0x0b};
-  return memcmp((void*)detectTrapOnAvx512Helper, kUd2, sizeof(kUd2)) == 0;
-}
+bool hasTrapOnAvx512() { __builtin_trap() /* STUB: not implemented */; }
 #else
-bool hasTrapOnAvx512() {
-  return false;
-}
+bool hasTrapOnAvx512() { __builtin_trap() /* STUB: not implemented */; }
 #endif
 } // namespace folly::detail

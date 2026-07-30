@@ -31,22 +31,11 @@ struct WTCallback : public TBase::Callback {
   struct PrivateConstructorTag {};
 
  public:
-  explicit WTCallback(PrivateConstructorTag) {}
+  explicit WTCallback(PrivateConstructorTag) { __builtin_trap() /* STUB: not implemented */; }
 
   // Only allow creation by this factory, to ensure heap allocation.
   static std::pair<std::shared_ptr<WTCallback>, SemiFuture<Unit>> create(
-      EventBase* base) {
-    // optimization opportunity: memory pool
-    auto cob = std::make_shared<WTCallback>(PrivateConstructorTag{});
-    auto& state = cob->state_.unsafeGetUnlocked().emplace(State{base, {}});
-    // Capture shared_ptr of cob in lambda so that Core inside Promise will
-    // hold a ref count to it. The ref count will be released when Core goes
-    // away which happens when both Promise and Future go away
-    state.promise.setInterruptHandler([cob](exception_wrapper ew) mutable {
-      interruptHandler(std::move(cob), std::move(ew));
-    });
-    return {std::move(cob), state.promise.getSemiFuture()};
-  }
+      EventBase* base) { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   struct State {
@@ -58,35 +47,12 @@ struct WTCallback : public TBase::Callback {
   // circular reference WTCallback -> promise -> core -> WTCallback.
   folly::Synchronized<std::optional<State>> state_;
 
-  void timeoutExpired() noexcept override {
-    if (auto state = state_.exchange({})) {
-      state->promise.setValue();
-    }
-  }
+  void timeoutExpired() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  void callbackCanceled() noexcept override {
-    if (auto state = state_.exchange({})) {
-      state->promise.setException(FutureNoTimekeeper{});
-    }
-  }
+  void callbackCanceled() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
   static void interruptHandler(
-      std::shared_ptr<WTCallback> self, exception_wrapper ew) {
-    // Hold the lock while scheduling the callback, so that callbackCanceled()
-    // blocks the timekeeper destructor keeping the base pointer valid.
-    auto wState = self->state_.wlock();
-    if (!*wState) {
-      return;
-    }
-
-    auto state = std::exchange(*wState, {});
-    auto* base_2 = state->base;
-    base_2->runInEventBaseThreadAlwaysEnqueue(
-        [self, state_2 = std::move(state), ew_2 = std::move(ew)]() mutable {
-          self->cancelTimeout();
-          state_2->promise.setException(std::move(ew_2));
-        });
-  }
+      std::shared_ptr<WTCallback> self, exception_wrapper ew) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace folly

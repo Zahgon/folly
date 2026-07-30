@@ -24,13 +24,9 @@
 
 using jha = folly::JemallocHugePageAllocator;
 
-static constexpr int kb(int kilos) {
-  return kilos * 1024;
-}
+static constexpr int kb(int kilos) { return {}; }
 
-static constexpr int mb(int megs) {
-  return kb(megs * 1024);
-}
+static constexpr int mb(int megs) { return {}; }
 
 TEST(JemallocHugePageAllocatorTest, Basic) {
   EXPECT_FALSE(jha::initialized());

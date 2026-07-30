@@ -46,20 +46,16 @@ class HHWheelTimerDurationInterval {
             std::chrono::duration_cast<std::chrono::steady_clock::duration>(
                 interval)
                 .count()),
-        interval_(interval) {}
+        interval_(interval) { __builtin_trap() /* STUB: not implemented */; }
 
   int64_t toWheelTicksFromSteadyClock(
-      std::chrono::steady_clock::duration t) const {
-    return divIntervalForSteadyClock_.divide(t.count());
-  }
+      std::chrono::steady_clock::duration t) const { __builtin_trap() /* STUB: not implemented */; }
 
-  int64_t toWheelTicks(Duration t) const {
-    return divInterval_.divide(t.count());
-  }
+  int64_t toWheelTicks(Duration t) const { __builtin_trap() /* STUB: not implemented */; }
 
-  Duration fromWheelTicks(int64_t t) const { return t * interval_; }
+  Duration fromWheelTicks(int64_t t) const { __builtin_trap() /* STUB: not implemented */; }
 
-  Duration interval() const { return interval_; }
+  Duration interval() const { __builtin_trap() /* STUB: not implemented */; }
 
   class Divider {
    public:
@@ -71,18 +67,13 @@ class HHWheelTimerDurationInterval {
     // l = 32. For larger numerator or denominator it is still frequently
     // accurate, but it can overestimate the quotient by 1, which is acceptable
     // here.
-    explicit Divider(uint64_t v) : value(~uint64_t(0) / v + 1) {}
+    explicit Divider(uint64_t v) : value(~uint64_t(0) / v + 1) { __builtin_trap() /* STUB: not implemented */; }
 
-    uint64_t divide(uint64_t num) const {
-      if (value == 0) {
-        return num;
-      }
-      return static_cast<uint64_t>((__uint128_t(num) * value) >> 64);
-    }
+    uint64_t divide(uint64_t num) const { __builtin_trap() /* STUB: not implemented */; }
 #else
-    explicit Divider(uint64_t v) : value(v) {}
+    explicit Divider(uint64_t v) : value(v) { __builtin_trap() /* STUB: not implemented */; }
 
-    uint64_t divide(uint64_t num) const { return num / value; }
+    uint64_t divide(uint64_t num) const { __builtin_trap() /* STUB: not implemented */; }
 #endif
    private:
     uint64_t const value;
@@ -135,9 +126,7 @@ class HHWheelTimerBase
   using SharedPtr = std::shared_ptr<HHWheelTimerBase>;
 
   template <typename... Args>
-  static UniquePtr newTimer(Args&&... args) {
-    return UniquePtr(new HHWheelTimerBase(std::forward<Args>(args)...));
-  }
+  static UniquePtr newTimer(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * A callback to be notified when a timeout has expired.
@@ -157,43 +146,30 @@ class HHWheelTimerBase
     /// This callback was canceled. The default implementation is to just
     /// proxy to `timeoutExpired` but if you care about the difference between
     /// the timeout finishing or being canceled you can override this.
-    virtual void callbackCanceled() noexcept { timeoutExpired(); }
+    virtual void callbackCanceled() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Cancel the timeout, if it is running.
      *
      * If the timeout is not scheduled, cancelTimeout() does nothing.
      */
-    void cancelTimeout() {
-      if (wheel_ == nullptr) {
-        // We're not scheduled, so there's nothing to do.
-        return;
-      }
-      cancelTimeoutImpl();
-    }
+    void cancelTimeout() { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Return true if this timeout is currently scheduled, and false otherwise.
      */
-    bool isScheduled() const { return wheel_ != nullptr; }
+    bool isScheduled() const { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Get the time remaining until this timeout expires. Return 0 if this
      * timeout is not scheduled or expired. Otherwise, return expiration
      * time minus current time.
      */
-    Duration getTimeRemaining() const {
-      return getTimeRemaining(std::chrono::steady_clock::now());
-    }
+    Duration getTimeRemaining() const { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     // Get the time remaining until this timeout expires
-    Duration getTimeRemaining(std::chrono::steady_clock::time_point now) const {
-      if (now >= expiration_) {
-        return Duration(0);
-      }
-      return std::chrono::duration_cast<Duration>(expiration_ - now);
-    }
+    Duration getTimeRemaining(std::chrono::steady_clock::time_point now) const { __builtin_trap() /* STUB: not implemented */; }
 
     void setScheduled(
         HHWheelTimerBase* wheel,
@@ -242,19 +218,19 @@ class HHWheelTimerBase
    *
    * Returns the tick interval in milliseconds.
    */
-  Duration getTickInterval() const { return interval_.interval(); }
+  Duration getTickInterval() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the default timeout interval for this HHWheelTimerBase.
    *
    * Returns the timeout interval in milliseconds.
    */
-  Duration getDefaultTimeout() const { return defaultTimeout_; }
+  Duration getDefaultTimeout() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set the default timeout interval for this HHWheelTimerBase.
    */
-  void setDefaultTimeout(Duration timeout) { defaultTimeout_ = timeout; }
+  void setDefaultTimeout(Duration timeout) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Schedule the specified Callback to be invoked after the
@@ -278,30 +254,14 @@ class HHWheelTimerBase
   void scheduleTimeout(Callback* callback);
 
   template <class F>
-  void scheduleTimeoutFn(F fn, Duration timeout) {
-    struct Wrapper : Callback {
-      Wrapper(F f) : fn_(std::move(f)) {}
-      void timeoutExpired() noexcept override {
-        try {
-          fn_();
-        } catch (...) {
-          LOG(ERROR) << "HHWheelTimerBase timeout callback threw unhandled "
-                     << exceptionStr(current_exception());
-        }
-        delete this;
-      }
-      F fn_;
-    };
-    Wrapper* w = new Wrapper(std::move(fn));
-    scheduleTimeout(w, timeout);
-  }
+  void scheduleTimeoutFn(F fn, Duration timeout) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return the number of currently pending timeouts
    */
-  std::size_t count() const { return count_; }
+  std::size_t count() const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool isDetachable() const { return !folly::AsyncTimeout::isScheduled(); }
+  bool isDetachable() const { __builtin_trap() /* STUB: not implemented */; }
 
   using folly::AsyncTimeout::attachEventBase;
   using folly::AsyncTimeout::detachEventBase;
@@ -337,7 +297,7 @@ class HHWheelTimerBase
   CallbackList buckets_[WHEEL_BUCKETS][WHEEL_SIZE];
   std::array<std::size_t, (WHEEL_SIZE / sizeof(std::size_t)) / 8> bitmap_;
 
-  int64_t timeToWheelTicks(Duration t) { return interval_.toWheelTicks(t); }
+  int64_t timeToWheelTicks(Duration t) { __builtin_trap() /* STUB: not implemented */; }
 
   bool cascadeTimers(
       int bucket, int tick, std::chrono::steady_clock::time_point curTime);
@@ -350,9 +310,7 @@ class HHWheelTimerBase
   int64_t calcNextTick();
   int64_t calcNextTick(std::chrono::steady_clock::time_point curTime);
 
-  static bool inSameEpoch(int64_t tickA, int64_t tickB) {
-    return (tickA >> WHEEL_BITS) == (tickB >> WHEEL_BITS);
-  }
+  static bool inSameEpoch(int64_t tickA, int64_t tickB) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Schedule a given timeout by putting it into the appropriate bucket of the
@@ -394,9 +352,7 @@ class HHWheelTimerBase
   // to cancel them.
   CallbackList timeoutsToRunNow_;
 
-  std::chrono::steady_clock::time_point getCurTime() {
-    return std::chrono::steady_clock::now();
-  }
+  std::chrono::steady_clock::time_point getCurTime() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // std::chrono::milliseconds

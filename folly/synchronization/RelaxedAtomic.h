@@ -46,54 +46,26 @@ struct relaxed_atomic_base : protected std::atomic<T> {
   using atomic::is_always_lock_free;
   using atomic::is_lock_free;
 
-  T operator=(T desired) noexcept {
-    store(desired);
-    return desired;
-  }
-  T operator=(T desired) volatile noexcept {
-    store(desired);
-    return desired;
-  }
+  T operator=(T desired) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  T operator=(T desired) volatile noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void store(T desired) noexcept {
-    atomic::store(desired, std::memory_order_relaxed);
-  }
-  void store(T desired) volatile noexcept {
-    atomic::store(desired, std::memory_order_relaxed);
-  }
+  void store(T desired) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  void store(T desired) volatile noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  T load() const noexcept { return atomic::load(std::memory_order_relaxed); }
-  T load() const volatile noexcept {
-    return atomic::load(std::memory_order_relaxed);
-  }
+  T load() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  T load() const volatile noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  operator T() const noexcept { return load(); }
-  operator T() const volatile noexcept { return load(); }
+  operator T() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  operator T() const volatile noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  T exchange(T desired) noexcept {
-    return atomic::exchange(desired, std::memory_order_relaxed);
-  }
-  T exchange(T desired) volatile noexcept {
-    return atomic::exchange(desired, std::memory_order_relaxed);
-  }
+  T exchange(T desired) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  T exchange(T desired) volatile noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bool compare_exchange_weak(T& expected, T desired) noexcept {
-    return atomic::compare_exchange_weak(
-        expected, desired, std::memory_order_relaxed);
-  }
-  bool compare_exchange_weak(T& expected, T desired) volatile noexcept {
-    return atomic::compare_exchange_weak(
-        expected, desired, std::memory_order_relaxed);
-  }
+  bool compare_exchange_weak(T& expected, T desired) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  bool compare_exchange_weak(T& expected, T desired) volatile noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bool compare_exchange_strong(T& expected, T desired) noexcept {
-    return atomic::compare_exchange_strong(
-        expected, desired, std::memory_order_relaxed);
-  }
-  bool compare_exchange_strong(T& expected, T desired) volatile noexcept {
-    return atomic::compare_exchange_strong(
-        expected, desired, std::memory_order_relaxed);
-  }
+  bool compare_exchange_strong(T& expected, T desired) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  bool compare_exchange_strong(T& expected, T desired) volatile noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename T>
@@ -115,67 +87,47 @@ struct relaxed_atomic_integral_base : private relaxed_atomic_base<T> {
   using base::load;
   using base::store;
 
-  T fetch_add(T arg) noexcept {
-    return atomic::fetch_add(arg, std::memory_order_relaxed);
-  }
-  T fetch_add(T arg) volatile noexcept {
-    return atomic::fetch_add(arg, std::memory_order_relaxed);
-  }
+  T fetch_add(T arg) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  T fetch_add(T arg) volatile noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  T fetch_sub(T arg) noexcept {
-    return atomic::fetch_sub(arg, std::memory_order_relaxed);
-  }
-  T fetch_sub(T arg) volatile noexcept {
-    return atomic::fetch_sub(arg, std::memory_order_relaxed);
-  }
+  T fetch_sub(T arg) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  T fetch_sub(T arg) volatile noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  T fetch_and(T arg) noexcept {
-    return atomic::fetch_and(arg, std::memory_order_relaxed);
-  }
-  T fetch_and(T arg) volatile noexcept {
-    return atomic::fetch_and(arg, std::memory_order_relaxed);
-  }
+  T fetch_and(T arg) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  T fetch_and(T arg) volatile noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  T fetch_or(T arg) noexcept {
-    return atomic::fetch_or(arg, std::memory_order_relaxed);
-  }
-  T fetch_or(T arg) volatile noexcept {
-    return atomic::fetch_or(arg, std::memory_order_relaxed);
-  }
+  T fetch_or(T arg) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  T fetch_or(T arg) volatile noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  T fetch_xor(T arg) noexcept {
-    return atomic::fetch_xor(arg, std::memory_order_relaxed);
-  }
-  T fetch_xor(T arg) volatile noexcept {
-    return atomic::fetch_xor(arg, std::memory_order_relaxed);
-  }
+  T fetch_xor(T arg) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  T fetch_xor(T arg) volatile noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  T operator++() noexcept { return fetch_add(1) + 1; }
-  T operator++() volatile noexcept { return fetch_add(1) + 1; }
+  T operator++() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  T operator++() volatile noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  T operator++(int) noexcept { return fetch_add(1); }
-  T operator++(int) volatile noexcept { return fetch_add(1); }
+  T operator++(int) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  T operator++(int) volatile noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  T operator--() noexcept { return fetch_sub(1) - 1; }
-  T operator--() volatile noexcept { return fetch_sub(1) - 1; }
+  T operator--() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  T operator--() volatile noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  T operator--(int) noexcept { return fetch_sub(1); }
-  T operator--(int) volatile noexcept { return fetch_sub(1); }
+  T operator--(int) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  T operator--(int) volatile noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  T operator+=(T arg) noexcept { return fetch_add(arg) + arg; }
-  T operator+=(T arg) volatile noexcept { return fetch_add(arg) + arg; }
+  T operator+=(T arg) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  T operator+=(T arg) volatile noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  T operator-=(T arg) noexcept { return fetch_sub(arg) - arg; }
-  T operator-=(T arg) volatile noexcept { return fetch_sub(arg) - arg; }
+  T operator-=(T arg) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  T operator-=(T arg) volatile noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  T operator&=(T arg) noexcept { return fetch_and(arg) & arg; }
-  T operator&=(T arg) volatile noexcept { return fetch_and(arg) & arg; }
+  T operator&=(T arg) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  T operator&=(T arg) volatile noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  T operator|=(T arg) noexcept { return fetch_or(arg) | arg; }
-  T operator|=(T arg) volatile noexcept { return fetch_or(arg) | arg; }
+  T operator|=(T arg) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  T operator|=(T arg) volatile noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  T operator^=(T arg) noexcept { return fetch_xor(arg) ^ arg; }
-  T operator^=(T arg) volatile noexcept { return fetch_xor(arg) ^ arg; }
+  T operator^=(T arg) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  T operator^=(T arg) volatile noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail
@@ -221,41 +173,29 @@ struct relaxed_atomic<T*> : detail::relaxed_atomic_base<T*> {
   using base::operator=;
   using base::operator T*;
 
-  T* fetch_add(std::ptrdiff_t arg) noexcept {
-    return atomic::fetch_add(arg, std::memory_order_relaxed);
-  }
-  T* fetch_add(std::ptrdiff_t arg) volatile noexcept {
-    return atomic::fetch_add(arg, std::memory_order_relaxed);
-  }
+  T* fetch_add(std::ptrdiff_t arg) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  T* fetch_add(std::ptrdiff_t arg) volatile noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  T* fetch_sub(std::ptrdiff_t arg) noexcept {
-    return atomic::fetch_sub(arg, std::memory_order_relaxed);
-  }
-  T* fetch_sub(std::ptrdiff_t arg) volatile noexcept {
-    return atomic::fetch_sub(arg, std::memory_order_relaxed);
-  }
+  T* fetch_sub(std::ptrdiff_t arg) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  T* fetch_sub(std::ptrdiff_t arg) volatile noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  T* operator++() noexcept { return fetch_add(1) + 1; }
-  T* operator++() volatile noexcept { return fetch_add(1) + 1; }
+  T* operator++() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  T* operator++() volatile noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  T* operator++(int) noexcept { return fetch_add(1); }
-  T* operator++(int) volatile noexcept { return fetch_add(1); }
+  T* operator++(int) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  T* operator++(int) volatile noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  T* operator--() noexcept { return fetch_sub(1) - 1; }
-  T* operator--() volatile noexcept { return fetch_sub(1) - 1; }
+  T* operator--() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  T* operator--() volatile noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  T* operator--(int) noexcept { return fetch_sub(1); }
-  T* operator--(int) volatile noexcept { return fetch_sub(1); }
+  T* operator--(int) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  T* operator--(int) volatile noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  T* operator+=(std::ptrdiff_t arg) noexcept { return fetch_add(arg) + arg; }
-  T* operator+=(std::ptrdiff_t arg) volatile noexcept {
-    return fetch_add(arg) + arg;
-  }
+  T* operator+=(std::ptrdiff_t arg) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  T* operator+=(std::ptrdiff_t arg) volatile noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  T* operator-=(std::ptrdiff_t arg) noexcept { return fetch_sub(arg) - arg; }
-  T* operator-=(std::ptrdiff_t arg) volatile noexcept {
-    return fetch_sub(arg) - arg;
-  }
+  T* operator-=(std::ptrdiff_t arg) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  T* operator-=(std::ptrdiff_t arg) volatile noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename T>

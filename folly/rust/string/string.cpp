@@ -21,77 +21,41 @@ namespace rust {
 
 using namespace folly;
 
-StringPiece make_stringpiece(const char* base, size_t len) {
-  return StringPiece(base, len);
-}
+StringPiece make_stringpiece(const char* base, size_t len) { __builtin_trap() /* STUB: not implemented */; }
 
-const char* stringpiece_start(const StringPiece* piece) {
-  return piece->data();
-}
+const char* stringpiece_start(const StringPiece* piece) { __builtin_trap() /* STUB: not implemented */; }
 
-const char* stringpiece_end(const StringPiece* piece) {
-  return piece->end();
-}
+const char* stringpiece_end(const StringPiece* piece) { __builtin_trap() /* STUB: not implemented */; }
 
-size_t stringpiece_size(const StringPiece* piece) {
-  return piece->size();
-}
+size_t stringpiece_size(const StringPiece* piece) { __builtin_trap() /* STUB: not implemented */; }
 
-MutableStringPiece make_mutablestringpiece(char* base, size_t len) {
-  return MutableStringPiece(base, len);
-}
+MutableStringPiece make_mutablestringpiece(char* base, size_t len) { __builtin_trap() /* STUB: not implemented */; }
 
-char* mutablestringpiece_start_mut(MutableStringPiece* piece) {
-  return piece->data();
-}
+char* mutablestringpiece_start_mut(MutableStringPiece* piece) { __builtin_trap() /* STUB: not implemented */; }
 
-const char* mutablestringpiece_start(const MutableStringPiece* piece) {
-  return piece->data();
-}
+const char* mutablestringpiece_start(const MutableStringPiece* piece) { __builtin_trap() /* STUB: not implemented */; }
 
-char* mutablestringpiece_end(MutableStringPiece* piece) {
-  return piece->end();
-}
+char* mutablestringpiece_end(MutableStringPiece* piece) { __builtin_trap() /* STUB: not implemented */; }
 
-size_t mutablestringpiece_size(const MutableStringPiece* piece) {
-  return piece->size();
-}
+size_t mutablestringpiece_size(const MutableStringPiece* piece) { __builtin_trap() /* STUB: not implemented */; }
 
-ByteRange make_byterange(const unsigned char* base, size_t len) {
-  return ByteRange(base, len);
-}
+ByteRange make_byterange(const unsigned char* base, size_t len) { __builtin_trap() /* STUB: not implemented */; }
 
-const unsigned char* byterange_start(const ByteRange* piece) {
-  return piece->data();
-}
+const unsigned char* byterange_start(const ByteRange* piece) { __builtin_trap() /* STUB: not implemented */; }
 
-const unsigned char* byterange_end(const ByteRange* piece) {
-  return piece->end();
-}
+const unsigned char* byterange_end(const ByteRange* piece) { __builtin_trap() /* STUB: not implemented */; }
 
-size_t byterange_size(const ByteRange* piece) {
-  return piece->size();
-}
+size_t byterange_size(const ByteRange* piece) { __builtin_trap() /* STUB: not implemented */; }
 
-MutableByteRange make_mutablebyterange(unsigned char* base, size_t len) {
-  return MutableByteRange(base, len);
-}
+MutableByteRange make_mutablebyterange(unsigned char* base, size_t len) { __builtin_trap() /* STUB: not implemented */; }
 
-unsigned char* mutablebyterange_start_mut(MutableByteRange* piece) {
-  return piece->data();
-}
+unsigned char* mutablebyterange_start_mut(MutableByteRange* piece) { __builtin_trap() /* STUB: not implemented */; }
 
-const unsigned char* mutablebyterange_start(const MutableByteRange* piece) {
-  return piece->data();
-}
+const unsigned char* mutablebyterange_start(const MutableByteRange* piece) { __builtin_trap() /* STUB: not implemented */; }
 
-unsigned char* mutablebyterange_end(MutableByteRange* piece) {
-  return piece->end();
-}
+unsigned char* mutablebyterange_end(MutableByteRange* piece) { __builtin_trap() /* STUB: not implemented */; }
 
-size_t mutablebyterange_size(const MutableByteRange* piece) {
-  return piece->size();
-}
+size_t mutablebyterange_size(const MutableByteRange* piece) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace rust
 } // namespace facebook

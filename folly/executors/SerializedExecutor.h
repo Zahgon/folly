@@ -25,7 +25,7 @@ namespace folly {
 // were not sequenced.
 class SerializedExecutor : public SequencedExecutor {
  public:
-  virtual ~SerializedExecutor() override {}
+  virtual ~SerializedExecutor() override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace folly

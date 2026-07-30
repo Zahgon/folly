@@ -32,21 +32,15 @@ class reentrant_allocator_options {
   //
   //  The log2 of the block size, which is the size of the blocks from which
   //  small allocations are returned.
-  std::size_t block_size_lg() const noexcept { return block_size_lg_; }
-  reentrant_allocator_options& block_size_lg(std::size_t const value) noexcept {
-    block_size_lg_ = value;
-    return *this;
-  }
+  std::size_t block_size_lg() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  reentrant_allocator_options& block_size_lg(std::size_t const value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   //  large_size_lg
   //
   //  The log2 of the large size, which is the size starting at which
   //  allocations are considered large and are returned directly from mmap.
-  std::size_t large_size_lg() const noexcept { return large_size_lg_; }
-  reentrant_allocator_options& large_size_lg(std::size_t const value) noexcept {
-    large_size_lg_ = value;
-    return *this;
-  }
+  std::size_t large_size_lg() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  reentrant_allocator_options& large_size_lg(std::size_t const value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   std::size_t block_size_lg_ = 16;
@@ -67,20 +61,14 @@ class reentrant_allocator_base {
   void* allocate(std::size_t n, std::size_t a) noexcept;
   void deallocate(void* p, std::size_t n) noexcept;
 
-  std::size_t max_size() const noexcept {
-    return std::numeric_limits<std::size_t>::max();
-  }
+  std::size_t max_size() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   friend bool operator==(
       reentrant_allocator_base const& a,
-      reentrant_allocator_base const& b) noexcept {
-    return a.meta_ == b.meta_;
-  }
+      reentrant_allocator_base const& b) noexcept { __builtin_trap() /* STUB: not implemented */; }
   friend bool operator!=(
       reentrant_allocator_base const& a,
-      reentrant_allocator_base const& b) noexcept {
-    return a.meta_ != b.meta_;
-  }
+      reentrant_allocator_base const& b) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   //  For small sizes, maintain a shared list of segments. Segments are each
@@ -95,7 +83,7 @@ class reentrant_allocator_base {
   struct node_t {
     node_t* next = nullptr;
     std::atomic<std::size_t> size{sizeof(node_t)};
-    explicit node_t(node_t* next_) noexcept : next{next_} {}
+    explicit node_t(node_t* next_) noexcept : next{next_} { __builtin_trap() /* STUB: not implemented */; }
   };
 
   //  The shared state which all copies of the allocator share.
@@ -115,7 +103,7 @@ class reentrant_allocator_base {
 
     explicit meta_t(reentrant_allocator_options const& options) noexcept
         : block_size{std::size_t(1) << options.block_size_lg()},
-          large_size{std::size_t(1) << options.large_size_lg()} {}
+          large_size{std::size_t(1) << options.large_size_lg()} { __builtin_trap() /* STUB: not implemented */; }
   };
 
   //  Deduplicates code between dtor and copy-assignment.
@@ -205,35 +193,25 @@ class reentrant_allocator : private detail::reentrant_allocator_base {
 
   //  allocate
   template <typename..., typename S = T, if_is_not_void<S> = 0>
-  [[nodiscard]] FOLLY_ERASE T* allocate(std::size_t n) {
-    return static_cast<T*>(base::allocate(n * sizeof(T), alignof(T)));
-  }
+  [[nodiscard]] FOLLY_ERASE T* allocate(std::size_t n) { __builtin_trap() /* STUB: not implemented */; }
 
   //  deallocate
   template <typename..., typename S = T, if_is_not_void<S> = 0>
-  FOLLY_ERASE void deallocate(T* p, std::size_t n) {
-    base::deallocate(p, n * sizeof(T));
-  }
+  FOLLY_ERASE void deallocate(T* p, std::size_t n) { __builtin_trap() /* STUB: not implemented */; }
 
   //  max_size
   //
   //  Deprecated in C++17. Removed in C++20.
   template <typename..., typename S = T, if_is_not_void<S> = 0>
-  FOLLY_ERASE std::size_t max_size() const noexcept {
-    return base::max_size() / sizeof(T);
-  }
+  FOLLY_ERASE std::size_t max_size() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   //  address
   //
   //  Deprecated in C++17. Removed in C++20.
   template <typename..., typename S = T>
-  FOLLY_ERASE T* address(undeducible<S>& v) const noexcept {
-    return std::addressof(v);
-  }
+  FOLLY_ERASE T* address(undeducible<S>& v) const noexcept { __builtin_trap() /* STUB: not implemented */; }
   template <typename..., typename S = T>
-  FOLLY_ERASE T const* address(undeducible<S> const& v) const noexcept {
-    return std::addressof(v);
-  }
+  FOLLY_ERASE T const* address(undeducible<S> const& v) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename A, typename B>
   friend bool operator==(
@@ -247,15 +225,9 @@ class reentrant_allocator : private detail::reentrant_allocator_base {
 
 template <typename A, typename B>
 FOLLY_ERASE bool operator==(
-    reentrant_allocator<A> const& a, reentrant_allocator<B> const& b) noexcept {
-  using base = detail::reentrant_allocator_base;
-  return static_cast<base const&>(a) == static_cast<base const&>(b);
-}
+    reentrant_allocator<A> const& a, reentrant_allocator<B> const& b) noexcept { __builtin_trap() /* STUB: not implemented */; }
 template <typename A, typename B>
 FOLLY_ERASE bool operator!=(
-    reentrant_allocator<A> const& a, reentrant_allocator<B> const& b) noexcept {
-  using base = detail::reentrant_allocator_base;
-  return static_cast<base const&>(a) != static_cast<base const&>(b);
-}
+    reentrant_allocator<A> const& a, reentrant_allocator<B> const& b) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

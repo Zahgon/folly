@@ -77,55 +77,37 @@ enum class WriteFlags : uint32_t {
 /*
  * union operator
  */
-constexpr WriteFlags operator|(WriteFlags a, WriteFlags b) {
-  return static_cast<WriteFlags>(
-      static_cast<uint32_t>(a) | static_cast<uint32_t>(b));
-}
+constexpr WriteFlags operator|(WriteFlags a, WriteFlags b) { return {}; }
 
 /*
  * compound assignment union operator
  */
-constexpr WriteFlags& operator|=(WriteFlags& a, WriteFlags b) {
-  a = a | b;
-  return a;
-}
+constexpr WriteFlags& operator|=(WriteFlags& a, WriteFlags b) { return {}; }
 
 /*
  * intersection operator
  */
-constexpr WriteFlags operator&(WriteFlags a, WriteFlags b) {
-  return static_cast<WriteFlags>(
-      static_cast<uint32_t>(a) & static_cast<uint32_t>(b));
-}
+constexpr WriteFlags operator&(WriteFlags a, WriteFlags b) { return {}; }
 
 /*
  * compound assignment intersection operator
  */
-constexpr WriteFlags& operator&=(WriteFlags& a, WriteFlags b) {
-  a = a & b;
-  return a;
-}
+constexpr WriteFlags& operator&=(WriteFlags& a, WriteFlags b) { return {}; }
 
 /*
  * exclusion parameter
  */
-constexpr WriteFlags operator~(WriteFlags a) {
-  return static_cast<WriteFlags>(~static_cast<uint32_t>(a));
-}
+constexpr WriteFlags operator~(WriteFlags a) { return {}; }
 
 /*
  * unset operator
  */
-constexpr WriteFlags unSet(WriteFlags a, WriteFlags b) {
-  return a & ~b;
-}
+constexpr WriteFlags unSet(WriteFlags a, WriteFlags b) { return {}; }
 
 /*
  * inclusion operator
  */
-constexpr bool isSet(WriteFlags a, WriteFlags b) {
-  return (a & b) == b;
-}
+constexpr bool isSet(WriteFlags a, WriteFlags b) { return {}; }
 
 /**
  * Write flags that are related to timestamping.

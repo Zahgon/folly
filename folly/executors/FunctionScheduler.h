@@ -72,7 +72,7 @@ class FunctionScheduler {
    *
    * NOTE: it's only safe to set this before calling start()
    */
-  void setSteady(bool steady) { steady_ = steady; }
+  void setSteady(bool steady) { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Parameters to control the function interval.
@@ -88,7 +88,7 @@ class FunctionScheduler {
     std::chrono::microseconds poissonMean;
 
     LatencyDistribution(bool poisson, std::chrono::microseconds mean)
-        : isPoisson(poisson), poissonMean(mean) {}
+        : isPoisson(poisson), poissonMean(mean) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   /**
@@ -269,7 +269,7 @@ class FunctionScheduler {
               nameID,
               intervalDistDescription,
               delay,
-              once) {}
+              once) { __builtin_trap() /* STUB: not implemented */; }
 
     RepeatFunc(
         Function<void()>&& cback,
@@ -284,29 +284,15 @@ class FunctionScheduler {
           name(nameID),
           startDelay(delay),
           intervalDescr(intervalDistDescription),
-          runOnce(once) {}
+          runOnce(once) { __builtin_trap() /* STUB: not implemented */; }
 
     static NextRunTimeFunc getNextRunTimeFunc(
-        IntervalDistributionFunc&& intervalFn) {
-      return [intervalFn_2 = std::move(intervalFn)](
-                 std::chrono::steady_clock::time_point /* curNextRunTime */,
-                 std::chrono::steady_clock::time_point curTime) mutable {
-        return curTime + intervalFn_2();
-      };
-    }
+        IntervalDistributionFunc&& intervalFn) { __builtin_trap() /* STUB: not implemented */; }
 
-    std::chrono::steady_clock::time_point getNextRunTime() const {
-      return nextRunTime;
-    }
-    void setNextRunTimeStrict(std::chrono::steady_clock::time_point curTime) {
-      nextRunTime = nextRunTimeFunc(nextRunTime, curTime);
-    }
-    void setNextRunTimeSteady() {
-      nextRunTime = nextRunTimeFunc(nextRunTime, nextRunTime);
-    }
-    void resetNextRunTime(std::chrono::steady_clock::time_point curTime) {
-      nextRunTime = curTime + startDelay;
-    }
+    std::chrono::steady_clock::time_point getNextRunTime() const { __builtin_trap() /* STUB: not implemented */; }
+    void setNextRunTimeStrict(std::chrono::steady_clock::time_point curTime) { __builtin_trap() /* STUB: not implemented */; }
+    void setNextRunTimeSteady() { __builtin_trap() /* STUB: not implemented */; }
+    void resetNextRunTime(std::chrono::steady_clock::time_point curTime) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   void run();
@@ -361,9 +347,7 @@ class FunctionScheduler {
   bool running_{false};
 
   struct RunTimeOrder {
-    bool operator()(const RepeatFunc& f1, const RepeatFunc& f2) const {
-      return f1.getNextRunTime() > f2.getNextRunTime();
-    }
+    bool operator()(const RepeatFunc& f1, const RepeatFunc& f2) const { __builtin_trap() /* STUB: not implemented */; }
   };
   using FunctionHeap = IntrusiveHeap<RepeatFunc, RunTimeOrder>;
   using FunctionMap = folly::F14FastMap<StringPiece, RepeatFunc*, Hash>;

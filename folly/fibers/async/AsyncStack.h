@@ -27,26 +27,7 @@ namespace detail {
 
 template <typename F>
 FOLLY_NOINLINE invoke_result_t<F> executeWithNewRoot(
-    F&& func, AsyncStackFrame* FOLLY_NULLABLE callerFrame) {
-  AsyncStackRoot newRoot;
-  newRoot.setStackFrameContext();
-
-  AsyncStackFrame frame;
-  frame.setReturnAddress();
-  if (callerFrame) {
-    frame.setParentFrame(*callerFrame);
-  }
-
-  auto* oldRoot = exchangeCurrentAsyncStackRoot(&newRoot);
-  activateAsyncStackFrame(newRoot, frame);
-
-  SCOPE_EXIT {
-    deactivateAsyncStackFrame(frame);
-    CHECK_EQ(&newRoot, exchangeCurrentAsyncStackRoot(oldRoot));
-  };
-
-  return func();
-}
+    F&& func, AsyncStackFrame* FOLLY_NULLABLE callerFrame) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace detail
 
 /**
@@ -57,9 +38,7 @@ FOLLY_NOINLINE invoke_result_t<F> executeWithNewRoot(
  */
 template <typename F>
 Async<async_invocable_inner_type_t<F>> executeWithNewRoot(
-    F&& func, AsyncStackFrame* FOLLY_NULLABLE callerFrame) {
-  return detail::executeWithNewRoot(std::forward<F>(func), callerFrame);
-}
+    F&& func, AsyncStackFrame* FOLLY_NULLABLE callerFrame) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Connects the execution of synchronous function `F` (on the main thread
@@ -69,14 +48,5 @@ Async<async_invocable_inner_type_t<F>> executeWithNewRoot(
  * stacks.
  */
 template <typename F>
-invoke_result_t<F> runInMainContextWithTracing(F&& func) {
-  DCHECK(detail::onFiber());
-  auto* callerFrame = []() {
-    auto* root = tryGetCurrentAsyncStackRoot();
-    return root ? root->getTopFrame() : nullptr;
-  }();
-  return runInMainContext([&]() {
-    return detail::executeWithNewRoot(std::forward<F>(func), callerFrame);
-  });
-}
+invoke_result_t<F> runInMainContextWithTracing(F&& func) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace folly::fibers::async

@@ -31,19 +31,7 @@ template <
     typename Value,
     typename ReturnReference>
 AsyncGenerator<ReturnReference> transform(
-    AsyncGenerator<Reference, Value> source, TransformFn transformFn) {
-  while (auto item = co_await source.next()) {
-    using InvokeResult =
-        decltype(std::invoke(transformFn, std::move(item).value()));
-    if constexpr (std::is_constructible_v<ReturnReference&&, InvokeResult>) {
-      co_yield std::invoke(transformFn, std::move(item).value());
-    } else {
-      remove_cvref_t<ReturnReference> result =
-          std::invoke(transformFn, std::move(item).value());
-      co_yield std::forward<ReturnReference>(result);
-    }
-  }
-}
+    AsyncGenerator<Reference, Value> source, TransformFn transformFn) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace coro
 } // namespace folly

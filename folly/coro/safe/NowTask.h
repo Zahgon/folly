@@ -98,9 +98,7 @@ now_task_with_executor final : public detail::now_task_with_executor_base<T> {
       "abounds with footguns like `start()` and `semi()` -- including UB, "
       "leaks, and lost errors. See `folly/coro/safe/docs/AsUnsafe.md` for "
       " safe migration patterns.")]]
-  TaskWithExecutor<T> as_unsafe() && {
-    return std::move(*this).unwrapTaskWithExecutor();
-  }
+  TaskWithExecutor<T> as_unsafe() && { __builtin_trap() /* STUB: not implemented */; }
 };
 
 namespace detail {
@@ -152,13 +150,9 @@ class FOLLY_CORO_TASK_ATTRS now_task final : public detail::now_task_base<T> {
 
 // NB: `to_now_task(safe_task)` is in `SafeTask.h` to avoid circular deps.
 template <typename T>
-auto to_now_task(Task<T> t) {
-  return now_task<T>{std::move(t)};
-}
+auto to_now_task(Task<T> t) { __builtin_trap() /* STUB: not implemented */; }
 template <typename T>
-auto to_now_task(now_task<T> t) {
-  return now_task<T>{std::move(t).unwrapTask()};
-}
+auto to_now_task(now_task<T> t) { __builtin_trap() /* STUB: not implemented */; }
 
 // Apparently, Clang 15 has a bug in prvalue semantics support, so it cannot
 // return immovable coroutines.
@@ -166,24 +160,16 @@ auto to_now_task(now_task<T> t) {
 
 /// Make a `now_task` that trivially returns a value.
 template <class T>
-now_task<T> make_now_task(T t) {
-  co_return t;
-}
+now_task<T> make_now_task(T t) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Make a `now_task` that trivially returns no value
-inline now_task<> make_now_task() {
-  co_return;
-}
+inline now_task<> make_now_task() { __builtin_trap() /* STUB: not implemented */; }
 /// Same as make_now_task(). See Unit
-inline now_task<> make_now_task(Unit /*unused*/) {
-  co_return;
-}
+inline now_task<> make_now_task(Unit /*unused*/) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Make a `now_task` that will trivially yield an exception.
 template <class T>
-now_task<T> make_error_now_task(exception_wrapper ew) {
-  co_yield co_error(std::move(ew));
-}
+now_task<T> make_error_now_task(exception_wrapper ew) { __builtin_trap() /* STUB: not implemented */; }
 
 #endif // no `make_now_task` on old/buggy clang
 

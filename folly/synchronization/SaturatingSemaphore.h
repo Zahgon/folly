@@ -129,75 +129,44 @@ class SaturatingSemaphore {
   };
 
  public:
-  FOLLY_ALWAYS_INLINE static constexpr WaitOptions wait_options() { return {}; }
+  FOLLY_ALWAYS_INLINE static constexpr WaitOptions wait_options() { __builtin_trap() /* STUB: not implemented */; }
 
   /** constructor */
-  constexpr SaturatingSemaphore() noexcept : state_(NOTREADY) {}
+  constexpr SaturatingSemaphore() noexcept : state_(NOTREADY) { }
 
   /** destructor */
-  ~SaturatingSemaphore() {}
+  ~SaturatingSemaphore() { __builtin_trap() /* STUB: not implemented */; }
 
   /** ready */
-  FOLLY_ALWAYS_INLINE bool ready() const noexcept {
-    return state_.load(std::memory_order_acquire) == READY;
-  }
+  FOLLY_ALWAYS_INLINE bool ready() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** reset */
-  void reset() noexcept { state_.store(NOTREADY, std::memory_order_relaxed); }
+  void reset() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** post */
-  FOLLY_ALWAYS_INLINE void post() noexcept {
-    if (!MayBlock) {
-      state_.store(READY, std::memory_order_release);
-    } else {
-      postFastWaiterMayBlock();
-    }
-  }
+  FOLLY_ALWAYS_INLINE void post() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** wait */
   FOLLY_ALWAYS_INLINE
-  void wait(const WaitOptions& opt = wait_options()) noexcept {
-    try_wait_until(std::chrono::steady_clock::time_point::max(), opt);
-  }
+  void wait(const WaitOptions& opt = wait_options()) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** try_wait */
-  FOLLY_ALWAYS_INLINE bool try_wait() noexcept { return ready(); }
+  FOLLY_ALWAYS_INLINE bool try_wait() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** try_wait_until */
   template <typename Clock, typename Duration>
   FOLLY_ALWAYS_INLINE bool try_wait_until(
       const std::chrono::time_point<Clock, Duration>& deadline,
-      const WaitOptions& opt = wait_options()) noexcept {
-    if (FOLLY_LIKELY(try_wait())) {
-      return true;
-    }
-    return tryWaitSlow(deadline, opt);
-  }
+      const WaitOptions& opt = wait_options()) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** try_wait_for */
   template <class Rep, class Period>
   FOLLY_ALWAYS_INLINE bool try_wait_for(
       const std::chrono::duration<Rep, Period>& duration,
-      const WaitOptions& opt = wait_options()) noexcept {
-    if (FOLLY_LIKELY(try_wait())) {
-      return true;
-    }
-    auto deadline = std::chrono::steady_clock::now() + duration;
-    return tryWaitSlow(deadline, opt);
-  }
+      const WaitOptions& opt = wait_options()) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  FOLLY_ALWAYS_INLINE void postFastWaiterMayBlock() noexcept {
-    uint32_t before = NOTREADY;
-    if (FOLLY_LIKELY(state_.compare_exchange_strong(
-            before,
-            READY,
-            std::memory_order_release,
-            std::memory_order_relaxed))) {
-      return;
-    }
-    postSlowWaiterMayBlock(before);
-  }
+  FOLLY_ALWAYS_INLINE void postFastWaiterMayBlock() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   void postSlowWaiterMayBlock(uint32_t before) noexcept; // defined below
 
@@ -214,123 +183,13 @@ class SaturatingSemaphore {
 /** postSlowWaiterMayBlock */
 template <bool MayBlock, template <typename> class Atom>
 FOLLY_NOINLINE void SaturatingSemaphore<MayBlock, Atom>::postSlowWaiterMayBlock(
-    uint32_t before) noexcept {
-  while (true) {
-    if (before == NOTREADY) {
-      if (state_.compare_exchange_strong(
-              before,
-              READY,
-              std::memory_order_release,
-              std::memory_order_relaxed)) {
-        return;
-      }
-    }
-    if (before == READY) { // Only if multiple posters
-      // The reason for not simply returning (without the following
-      // steps) is to prevent the following case:
-      //
-      //  T1:             T2:             T3:
-      //  local1.post();  local2.post();  global.wait();
-      //  global.post();  global.post();  global.reset();
-      //                                  seq_cst fence
-      //                                  local1.try_wait() == true;
-      //                                  local2.try_wait() == false;
-      //
-      // This following steps correspond to T2's global.post(), where
-      // global is already posted by T1.
-      //
-      // The following fence and load guarantee that T3 does not miss
-      // T2's prior stores, i.e., local2.post() in this example.
-      //
-      // The following case is prevented:
-      //
-      // Starting with local2 == NOTREADY and global == READY
-      //
-      // T2:                              T3:
-      // store READY to local2 // post    store NOTREADY to global // reset
-      // seq_cst fenc                     seq_cst fence
-      // load READY from global // post   load NOTREADY from local2 // try_wait
-      //
-      std::atomic_thread_fence(std::memory_order_seq_cst);
-      before = state_.load(std::memory_order_relaxed);
-      if (before == READY) {
-        return;
-      }
-      continue;
-    }
-    DCHECK_EQ(before, BLOCKED);
-    if (state_.compare_exchange_strong(
-            before,
-            READY,
-            std::memory_order_release,
-            std::memory_order_relaxed)) {
-      detail::futexWake(&state_);
-      return;
-    }
-  }
-}
+    uint32_t before) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /** tryWaitSlow */
 template <bool MayBlock, template <typename> class Atom>
 template <typename Clock, typename Duration>
 FOLLY_NOINLINE bool SaturatingSemaphore<MayBlock, Atom>::tryWaitSlow(
     const std::chrono::time_point<Clock, Duration>& deadline,
-    const WaitOptions& opt) noexcept {
-  FOLLY_EXHAUSTIVE_SWITCH({
-    switch (detail::spin_pause_until(deadline, opt, [this] {
-      return ready();
-    })) {
-      case detail::spin_result::success:
-        return true;
-      case detail::spin_result::timeout:
-        return false;
-      case detail::spin_result::advance:
-        break;
-      default:
-        folly::assume_unreachable();
-    }
-  });
-
-  if (!MayBlock) {
-    FOLLY_EXHAUSTIVE_SWITCH({
-      switch (detail::spin_yield_until(deadline, [this] { return ready(); })) {
-        case detail::spin_result::success:
-          return true;
-        case detail::spin_result::timeout:
-          return false;
-        case detail::spin_result::advance:
-          break;
-        default:
-          folly::assume_unreachable();
-      }
-    });
-  }
-
-  auto before = state_.load(std::memory_order_relaxed);
-  while (
-      before == NOTREADY &&
-      !folly::atomic_compare_exchange_weak_explicit<Atom>(
-          &state_,
-          &before,
-          BLOCKED,
-          std::memory_order_relaxed,
-          std::memory_order_acquire)) {
-    if (before == READY) {
-      return true;
-    }
-  }
-
-  while (true) {
-    auto rv = detail::MemoryIdler::futexWaitUntil(state_, BLOCKED, deadline);
-    if (rv == detail::FutexResult::TIMEDOUT) {
-      assert(deadline != (std::chrono::time_point<Clock, Duration>::max()));
-      return false;
-    }
-
-    if (ready()) {
-      return true;
-    }
-  }
-}
+    const WaitOptions& opt) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

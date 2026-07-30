@@ -24,14 +24,7 @@
 
 using namespace std::literals::chrono_literals;
 
-auto sleepAndNotify(std::function<void(int)>&& cob) {
-  return std::thread(
-      [cob = std::forward<std::function<void(int)>>(cob)]() mutable {
-        // NOLINTNEXTLINE(facebook-hte-BadCall-sleep_for)
-        std::this_thread::sleep_for(1s);
-        cob(1);
-      });
-}
+auto sleepAndNotify(std::function<void(int)>&& cob) { __builtin_trap() /* STUB: not implemented */; }
 
 CO_TEST(CodeExamples, promiseFuturePoc) {
   auto&& pf = folly::coro::makePromiseContract<int>();

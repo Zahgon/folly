@@ -112,105 +112,44 @@ class SharedPromise {
 
 template <typename T>
 SharedPromise<T>::SharedPromise(SharedPromise&& other) noexcept
-    : state_{std::exchange(*other.state_.wlock(), {})} {}
+    : state_{std::exchange(*other.state_.wlock(), {})} { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-SharedPromise<T>& SharedPromise<T>::operator=(SharedPromise&& other) noexcept {
-  if (FOLLY_LIKELY(this != &other)) {
-    synchronized(
-        [](auto self, auto other) { *self = std::exchange(*other, {}); },
-        wlock(state_),
-        wlock(other.state_));
-  }
-  return *this;
-}
+SharedPromise<T>& SharedPromise<T>::operator=(SharedPromise&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-folly::coro::Future<T> SharedPromise<T>::getFuture() const {
-  return state_.withWLock([&](auto& state) {
-    // if the promise already has a value, then we just return a ready future
-    if (isFulfilled(state)) {
-      if constexpr (std::is_void_v<T>) {
-        return state.result.hasValue()
-            ? folly::coro::makeFuture()
-            : folly::coro::makeFuture<void>(
-                  folly::copy(state.result.exception()));
-      } else {
-        return state.result.hasValue()
-            ? folly::coro::makeFuture<T>(folly::copy(state.result.value()))
-            : folly::coro::makeFuture<T>(folly::copy(state.result.exception()));
-      }
-    }
-
-    auto [promise, future] = folly::coro::makePromiseContract<T>();
-    state.promises.push_back(std::move(promise));
-    return std::move(future);
-  });
-}
+folly::coro::Future<T> SharedPromise<T>::getFuture() const { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-std::size_t SharedPromise<T>::size() const {
-  return state_.withRLock([](auto& state) { return state.promises.size(); });
-}
+std::size_t SharedPromise<T>::size() const { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-bool SharedPromise<T>::isFulfilled() const {
-  return state_.withRLock([](auto& state) { return isFulfilled(state); });
-}
+bool SharedPromise<T>::isFulfilled() const { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-auto SharedPromise<T>::poll() const -> std::optional<TryType> {
-  return state_.withRLock([](const auto& state) {
-    return isFulfilled(state) ? std::make_optional(state.result) : std::nullopt;
-  });
-}
+auto SharedPromise<T>::poll() const -> std::optional<TryType> { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-void SharedPromise<T>::setException(folly::exception_wrapper&& exception) {
-  state_.withWLock([&](auto& state) {
-    setTry(state, TryType{std::move(exception)});
-  });
-}
+void SharedPromise<T>::setException(folly::exception_wrapper&& exception) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
 template <typename U>
-void SharedPromise<T>::setValue(U&& input) {
-  state_.withWLock([&](auto& state) {
-    setTry(state, TryType{std::in_place, std::forward<U>(input)});
-  });
-}
+void SharedPromise<T>::setValue(U&& input) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
 template <typename U>
   requires std::is_void_v<U>
-void SharedPromise<T>::setValue() {
-  setTry(TryType{unit});
-}
+void SharedPromise<T>::setValue() { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-void SharedPromise<T>::setTry(TryType&& result) {
-  state_.withWLock([&](auto& state) { setTry(state, std::move(result)); });
-}
+void SharedPromise<T>::setTry(TryType&& result) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-bool SharedPromise<T>::isFulfilled(const SharedPromise<T>::State& state) {
-  return state.result.hasException() || state.result.hasValue();
-}
+bool SharedPromise<T>::isFulfilled(const SharedPromise<T>::State& state) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
 void SharedPromise<T>::setTry(
-    SharedPromise<T>::State& state, TryType&& result) {
-  if (isFulfilled(state)) {
-    throw_exception<PromiseAlreadySatisfied>();
-  }
-
-  auto promises = std::exchange(state.promises, {});
-  for (auto& promise : promises) {
-    promise.setResult(folly::copy(result));
-  }
-
-  state.result = std::move(result);
-}
+    SharedPromise<T>::State& state, TryType&& result) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly::coro
 

@@ -22,9 +22,7 @@
 namespace folly {
 namespace portability {
 namespace detail {
-void call_flush_instruction_cache_self_pid(void* begin, size_t size) {
-  FlushInstructionCache(GetCurrentProcess(), begin, size);
-}
+void call_flush_instruction_cache_self_pid(void* begin, size_t size) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace detail
 } // namespace portability
 } // namespace folly

@@ -70,23 +70,16 @@ class IoUringBackend : public EventBaseBackendBase {
 
   explicit IoUringBackend(Options options);
   ~IoUringBackend() override;
-  Options const& options() const { return options_; }
+  Options const& options() const { __builtin_trap() /* STUB: not implemented */; }
 
-  uint32_t getArenaIndex() const { return options_.arenaIndex; }
+  uint32_t getArenaIndex() const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool isWaitingToSubmit() const {
-    return waitingToSubmit_ || !submitList_.empty();
-  }
-  io_uring* ioRingPtr() { return &ioRing_; }
-  io_uring_params const& params() const { return params_; }
-  bool useReqBatching() const {
-    return options_.timeout.count() > 0 && options_.batchSize > 0;
-  }
-  bool supportAsyncSocket() { return options_.nativeAsyncSocketSupport; }
-  bool useBundles() const {
-    return options_.providedBufUseBundles &&
-        (params_.features & IORING_FEAT_RECVSEND_BUNDLE);
-  }
+  bool isWaitingToSubmit() const { __builtin_trap() /* STUB: not implemented */; }
+  io_uring* ioRingPtr() { __builtin_trap() /* STUB: not implemented */; }
+  io_uring_params const& params() const { __builtin_trap() /* STUB: not implemented */; }
+  bool useReqBatching() const { __builtin_trap() /* STUB: not implemented */; }
+  bool supportAsyncSocket() { __builtin_trap() /* STUB: not implemented */; }
+  bool useBundles() const { __builtin_trap() /* STUB: not implemented */; }
 
   int computeSrcPortForQueueId(
       const folly::IPAddress& destAddr,
@@ -96,13 +89,13 @@ class IoUringBackend : public EventBaseBackendBase {
       uint16_t maxPort);
 
   // from EventBaseBackendBase
-  int getPollableFd() const override { return ioRing_.ring_fd; }
-  int getNapiId() const override { return napiId_; }
+  int getPollableFd() const override { __builtin_trap() /* STUB: not implemented */; }
+  int getNapiId() const override { __builtin_trap() /* STUB: not implemented */; }
   void queueRecvZc(
       int fd, void* buf, unsigned long nbytes, RecvZcCallback&& callback)
       override;
 
-  event_base* getEventBase() override { return nullptr; }
+  event_base* getEventBase() override { __builtin_trap() /* STUB: not implemented */; }
 
   int eb_event_base_loop(int flags) override;
   int eb_event_base_loopbreak() override;
@@ -110,7 +103,7 @@ class IoUringBackend : public EventBaseBackendBase {
   int eb_event_add(Event& event, const timeval* timeout) override;
   int eb_event_del(Event& event) override;
 
-  bool eb_event_active(Event&, int) override { return false; }
+  bool eb_event_active(Event&, int) override { __builtin_trap() /* STUB: not implemented */; }
 
   size_t loopPoll();
   void submitOutstanding();
@@ -120,20 +113,14 @@ class IoUringBackend : public EventBaseBackendBase {
   // supports the io_uring backend
   static bool isAvailable();
 
-  IoUringFdRegistrationRecord* registerFd(int fd) noexcept {
-    return fdRegistry_.alloc(fd);
-  }
+  IoUringFdRegistrationRecord* registerFd(int fd) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bool unregisterFd(IoUringFdRegistrationRecord* rec) {
-    return fdRegistry_.free(rec);
-  }
+  bool unregisterFd(IoUringFdRegistrationRecord* rec) { __builtin_trap() /* STUB: not implemented */; }
 
   // CQ poll mode loop callback
   using CQPollLoopCallback = folly::Function<void()>;
 
-  void setCQPollLoopCallback(CQPollLoopCallback&& cb) {
-    cqPollLoopCallback_ = std::move(cb);
-  }
+  void setCQPollLoopCallback(CQPollLoopCallback&& cb) { __builtin_trap() /* STUB: not implemented */; }
 
   // read/write/fsync/fdatasync file operation callback
   // int param is the io_uring_cqe res field
@@ -198,10 +185,7 @@ class IoUringBackend : public EventBaseBackendBase {
   void queueRecvmsg(
       int fd, msghdr* msg, unsigned int flags, FileOpCallback&& cb);
 
-  void submit(IoSqeBase& ioSqe) {
-    // todo verify that the sqe is valid!
-    submitImmediateIoSqe(ioSqe);
-  }
+  void submit(IoSqeBase& ioSqe) { __builtin_trap() /* STUB: not implemented */; }
 
   void submitNextLoop(IoSqeBase& ioSqe) noexcept;
   void submitSoon(IoSqeBase& ioSqe) noexcept;
@@ -209,14 +193,10 @@ class IoUringBackend : public EventBaseBackendBase {
   void cancel(IoSqeBase* sqe);
 
   // built in buffer provider
-  IoUringProvidedBufferRing* bufferProvider() {
-    return bufferProviders_
-        [bufferProviderIdx_++ & (bufferProviders_.size() - 1)]
-            .get();
-  }
-  bool hasBufferProvider() { return !bufferProviders_.empty(); }
-  uint16_t nextBufferProviderGid() { return bufferProviderGidNext_++; }
-  IoUringZeroCopyBufferPool* zcBufferPool() { return zcBufferPool_.get(); }
+  IoUringProvidedBufferRing* bufferProvider() { __builtin_trap() /* STUB: not implemented */; }
+  bool hasBufferProvider() { __builtin_trap() /* STUB: not implemented */; }
+  uint16_t nextBufferProviderGid() { __builtin_trap() /* STUB: not implemented */; }
+  IoUringZeroCopyBufferPool* zcBufferPool() { __builtin_trap() /* STUB: not implemented */; }
   bool createZcBufferPool();
   bool importZcBufferPool(IoUringZeroCopyBufferPool::ExportHandle handle);
   IoUringZeroCopyBufferPool::ExportHandle exportZcBufferPool();
@@ -228,20 +208,7 @@ class IoUringBackend : public EventBaseBackendBase {
     auto operator<=>(const IoUringStats&) const = default;
   };
 
-  IoUringStats getStats() {
-    IoUringStats stats;
-    if (zcBufferPool_) {
-      zcBufferPool_->getStats(stats.zcrx);
-    }
-
-    if (hasBufferProvider()) {
-      IoUringProvidedBufferRing* bufProvider =
-          bufferProviders_[bufferProviderIdx_ & (bufferProviders_.size() - 1)]
-              .get();
-      bufProvider->getStats(stats.providedBuffer);
-    }
-    return stats;
-  }
+  IoUringStats getStats() { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   enum class WaitForEventsMode { WAIT, DONT_WAIT };
@@ -255,9 +222,9 @@ class IoUringBackend : public EventBaseBackendBase {
 
     ~SocketPair();
 
-    int readFd() const { return fds_[1]; }
+    int readFd() const { __builtin_trap() /* STUB: not implemented */; }
 
-    int writeFd() const { return fds_[0]; }
+    int writeFd() const { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     std::array<int, 2> fds_{{-1, -1}};
@@ -266,44 +233,14 @@ class IoUringBackend : public EventBaseBackendBase {
   struct UserData {
     uintptr_t value;
     explicit UserData(void* p) noexcept
-        : value{reinterpret_cast<uintptr_t>(p)} {}
-    /* implicit */ operator uint64_t() const noexcept { return value; }
-    /* implicit */ operator void*() const noexcept {
-      return reinterpret_cast<void*>(value);
-    }
+        : value{reinterpret_cast<uintptr_t>(p)} { __builtin_trap() /* STUB: not implemented */; }
+    /* implicit */ operator uint64_t() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+    /* implicit */ operator void*() const noexcept { __builtin_trap() /* STUB: not implemented */; }
   };
 
-  static uint32_t getPollFlags(short events) {
-    uint32_t ret = 0;
-    if (events & EV_READ) {
-      ret |= POLLIN;
-    }
+  static uint32_t getPollFlags(short events) { __builtin_trap() /* STUB: not implemented */; }
 
-    if (events & EV_WRITE) {
-      ret |= POLLOUT;
-    }
-
-    return ret;
-  }
-
-  static short getPollEvents(uint32_t flags, short events) {
-    short ret = 0;
-    if (flags & POLLIN) {
-      ret |= EV_READ;
-    }
-
-    if (flags & POLLOUT) {
-      ret |= EV_WRITE;
-    }
-
-    if (flags & (POLLERR | POLLHUP)) {
-      ret |= (EV_READ | EV_WRITE);
-    }
-
-    ret &= events;
-
-    return ret;
-  }
+  static short getPollEvents(uint32_t flags, short events) { __builtin_trap() /* STUB: not implemented */; }
 
   // timer processing
   bool addTimerFd();
@@ -378,12 +315,10 @@ class IoUringBackend : public EventBaseBackendBase {
         IoUringBackend* backend = nullptr,
         bool poolAlloc = false,
         bool persist = false)
-        : backend_(backend), poolAlloc_(poolAlloc), persist_(persist) {}
+        : backend_(backend), poolAlloc_(poolAlloc), persist_(persist) { __builtin_trap() /* STUB: not implemented */; }
 
-    void callback(const io_uring_cqe* cqe) noexcept override {
-      backendCb_(backend_, this, cqe);
-    }
-    void callbackCancelled(const io_uring_cqe*) noexcept override { release(); }
+    void callback(const io_uring_cqe* cqe) noexcept override { __builtin_trap() /* STUB: not implemented */; }
+    void callbackCancelled(const io_uring_cqe*) noexcept override { __builtin_trap() /* STUB: not implemented */; }
     virtual void release() noexcept;
 
     IoUringBackend* backend_;
@@ -396,96 +331,35 @@ class IoUringBackend : public EventBaseBackendBase {
     int res_;
     uint32_t cqeFlags_;
 
-    FOLLY_ALWAYS_INLINE void resetEvent() {
-      // remove it from the list
-      unlink();
-      setEventBase(nullptr);
-      if (event_) {
-        event_->setUserData(nullptr);
-        event_ = nullptr;
-      }
-    }
+    FOLLY_ALWAYS_INLINE void resetEvent() { __builtin_trap() /* STUB: not implemented */; }
 
-    void processSubmit(io_uring_sqe* sqe) noexcept override {
-      auto* ev = event_->getEvent();
-      if (ev) {
-        prepPollAdd(sqe, ev->ev_fd, getPollFlags(ev->ev_events));
-      }
-    }
+    void processSubmit(io_uring_sqe* sqe) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-    virtual void processActive() {}
+    virtual void processActive() { __builtin_trap() /* STUB: not implemented */; }
 
-    void prepPollAdd(io_uring_sqe* sqe, int fd, uint32_t events) noexcept {
-      CHECK(sqe);
-      ::io_uring_prep_poll_add(sqe, fd, events);
-      ::io_uring_sqe_set_data(sqe, this);
-    }
+    void prepPollAdd(io_uring_sqe* sqe, int fd, uint32_t events) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     void prepRead(
         io_uring_sqe* sqe,
         int fd,
         const iovec* iov,
         off_t offset,
-        bool registerFd) noexcept {
-      prepUtilFunc(
-          ::io_uring_prep_read,
-          sqe,
-          registerFd,
-          fd,
-          iov->iov_base,
-          static_cast<unsigned int>(iov->iov_len),
-          offset);
-    }
+        bool registerFd) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     void prepWrite(
         io_uring_sqe* sqe,
         int fd,
         const iovec* iov,
         off_t offset,
-        bool registerFd) noexcept {
-      prepUtilFunc(
-          ::io_uring_prep_write,
-          sqe,
-          registerFd,
-          fd,
-          iov->iov_base,
-          static_cast<unsigned int>(iov->iov_len),
-          offset);
-    }
+        bool registerFd) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     template <typename Fn, typename... Args>
     void prepUtilFunc(
-        Fn fn, io_uring_sqe* sqe, bool registerFd, int fd, Args... args) {
-      CHECK(sqe);
-      if (registerFd && !fdRecord_) {
-        fdRecord_ = backend_->registerFd(fd);
-      }
+        Fn fn, io_uring_sqe* sqe, bool registerFd, int fd, Args... args) { __builtin_trap() /* STUB: not implemented */; }
 
-      if (fdRecord_) {
-        fn(sqe, fdRecord_->idx_, std::forward<Args>(args)...);
-        sqe->flags |= IOSQE_FIXED_FILE;
-      } else {
-        fn(sqe, fd, std::forward<Args>(args)...);
-      }
+    void prepRecvmsgMultishot(io_uring_sqe* sqe, int fd, msghdr* msg) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-      ::io_uring_sqe_set_data(sqe, this);
-    }
-
-    void prepRecvmsgMultishot(io_uring_sqe* sqe, int fd, msghdr* msg) noexcept {
-      CHECK(sqe);
-      ::io_uring_prep_recvmsg_multishot(sqe, fd, msg, MSG_TRUNC);
-      if (IoUringProvidedBufferRing* bp = backend_->bufferProvider()) {
-        sqe->buf_group = bp->gid();
-        sqe->flags |= IOSQE_BUFFER_SELECT;
-      }
-      ::io_uring_sqe_set_data(sqe, this);
-    }
-
-    FOLLY_ALWAYS_INLINE void prepCancel(io_uring_sqe* sqe, IoSqe* cancel_sqe) {
-      CHECK(sqe);
-      ::io_uring_prep_cancel(sqe, UserData{cancel_sqe}, 0);
-      ::io_uring_sqe_set_data(sqe, this);
-    }
+    FOLLY_ALWAYS_INLINE void prepCancel(io_uring_sqe* sqe, IoSqe* cancel_sqe) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   using IoSqeBaseList = boost::intrusive::
@@ -495,9 +369,9 @@ class IoUringBackend : public EventBaseBackendBase {
 
   struct FileOpIoSqe : public IoSqe {
     FileOpIoSqe(IoUringBackend* backend, int fd, FileOpCallback&& cb)
-        : IoSqe(backend, false), fd_(fd), cb_(std::move(cb)) {}
+        : IoSqe(backend, false), fd_(fd), cb_(std::move(cb)) { __builtin_trap() /* STUB: not implemented */; }
 
-    void processActive() override { cb_(res_); }
+    void processActive() override { __builtin_trap() /* STUB: not implemented */; }
 
     int fd_{-1};
 
@@ -513,7 +387,7 @@ class IoUringBackend : public EventBaseBackendBase {
         FileOpCallback&& cb)
         : FileOpIoSqe(backend, fd, std::move(cb)),
           iov_(iov, iov + 1),
-          offset_(offset) {}
+          offset_(offset) { __builtin_trap() /* STUB: not implemented */; }
 
     ReadWriteIoSqe(
         IoUringBackend* backend,
@@ -521,7 +395,7 @@ class IoUringBackend : public EventBaseBackendBase {
         Range<const iovec*> iov,
         off_t offset,
         FileOpCallback&& cb)
-        : FileOpIoSqe(backend, fd, std::move(cb)), iov_(iov), offset_(offset) {}
+        : FileOpIoSqe(backend, fd, std::move(cb)), iov_(iov), offset_(offset) { __builtin_trap() /* STUB: not implemented */; }
 
     folly::small_vector<iovec> iov_;
     off_t offset_;
@@ -530,45 +404,25 @@ class IoUringBackend : public EventBaseBackendBase {
   struct ReadIoSqe : public ReadWriteIoSqe {
     using ReadWriteIoSqe::ReadWriteIoSqe;
 
-    void processSubmit(io_uring_sqe* sqe) noexcept override {
-      prepRead(sqe, fd_, iov_.data(), offset_, false);
-    }
+    void processSubmit(io_uring_sqe* sqe) noexcept override { __builtin_trap() /* STUB: not implemented */; }
   };
 
   struct WriteIoSqe : public ReadWriteIoSqe {
     using ReadWriteIoSqe::ReadWriteIoSqe;
 
-    void processSubmit(io_uring_sqe* sqe) noexcept override {
-      prepWrite(sqe, fd_, iov_.data(), offset_, false);
-    }
+    void processSubmit(io_uring_sqe* sqe) noexcept override { __builtin_trap() /* STUB: not implemented */; }
   };
 
   struct ReadvIoSqe : public ReadWriteIoSqe {
     using ReadWriteIoSqe::ReadWriteIoSqe;
 
-    void processSubmit(io_uring_sqe* sqe) noexcept override {
-      ::io_uring_prep_readv(
-          sqe,
-          fd_,
-          iov_.data(),
-          static_cast<unsigned int>(iov_.size()),
-          offset_);
-      ::io_uring_sqe_set_data(sqe, this);
-    }
+    void processSubmit(io_uring_sqe* sqe) noexcept override { __builtin_trap() /* STUB: not implemented */; }
   };
 
   struct WritevIoSqe : public ReadWriteIoSqe {
     using ReadWriteIoSqe::ReadWriteIoSqe;
 
-    void processSubmit(io_uring_sqe* sqe) noexcept override {
-      ::io_uring_prep_writev(
-          sqe,
-          fd_,
-          iov_.data(),
-          static_cast<unsigned int>(iov_.size()),
-          offset_);
-      ::io_uring_sqe_set_data(sqe, this);
-    }
+    void processSubmit(io_uring_sqe* sqe) noexcept override { __builtin_trap() /* STUB: not implemented */; }
   };
 
   enum class FSyncFlags {
@@ -579,22 +433,9 @@ class IoUringBackend : public EventBaseBackendBase {
   struct FSyncIoSqe : public FileOpIoSqe {
     FSyncIoSqe(
         IoUringBackend* backend, int fd, FSyncFlags flags, FileOpCallback&& cb)
-        : FileOpIoSqe(backend, fd, std::move(cb)), flags_(flags) {}
+        : FileOpIoSqe(backend, fd, std::move(cb)), flags_(flags) { __builtin_trap() /* STUB: not implemented */; }
 
-    void processSubmit(io_uring_sqe* sqe) noexcept override {
-      unsigned int fsyncFlags = 0;
-      switch (flags_) {
-        case FSyncFlags::FLAGS_FSYNC:
-          fsyncFlags = 0;
-          break;
-        case FSyncFlags::FLAGS_FDATASYNC:
-          fsyncFlags = IORING_FSYNC_DATASYNC;
-          break;
-      }
-
-      ::io_uring_prep_fsync(sqe, fd_, fsyncFlags);
-      ::io_uring_sqe_set_data(sqe, this);
-    }
+    void processSubmit(io_uring_sqe* sqe) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
     FSyncFlags flags_;
   };
@@ -610,12 +451,9 @@ class IoUringBackend : public EventBaseBackendBase {
         : FileOpIoSqe(backend, dfd, std::move(cb)),
           path_(path),
           flags_(flags),
-          mode_(mode) {}
+          mode_(mode) { __builtin_trap() /* STUB: not implemented */; }
 
-    void processSubmit(io_uring_sqe* sqe) noexcept override {
-      ::io_uring_prep_openat(sqe, fd_, path_.c_str(), flags_, mode_);
-      ::io_uring_sqe_set_data(sqe, this);
-    }
+    void processSubmit(io_uring_sqe* sqe) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
     std::string path_;
     int flags_;
@@ -629,12 +467,9 @@ class IoUringBackend : public EventBaseBackendBase {
         const char* path,
         open_how* how,
         FileOpCallback&& cb)
-        : FileOpIoSqe(backend, dfd, std::move(cb)), path_(path), how_(*how) {}
+        : FileOpIoSqe(backend, dfd, std::move(cb)), path_(path), how_(*how) { __builtin_trap() /* STUB: not implemented */; }
 
-    void processSubmit(io_uring_sqe* sqe) noexcept override {
-      ::io_uring_prep_openat2(sqe, fd_, path_.c_str(), &how_);
-      ::io_uring_sqe_set_data(sqe, this);
-    }
+    void processSubmit(io_uring_sqe* sqe) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
     std::string path_;
     open_how how_;
@@ -643,10 +478,7 @@ class IoUringBackend : public EventBaseBackendBase {
   struct FCloseIoSqe : public FileOpIoSqe {
     using FileOpIoSqe::FileOpIoSqe;
 
-    void processSubmit(io_uring_sqe* sqe) noexcept override {
-      ::io_uring_prep_close(sqe, fd_);
-      ::io_uring_sqe_set_data(sqe, this);
-    }
+    void processSubmit(io_uring_sqe* sqe) noexcept override { __builtin_trap() /* STUB: not implemented */; }
   };
 
   struct FStatxIoSqe : public FileOpIoSqe {
@@ -662,12 +494,9 @@ class IoUringBackend : public EventBaseBackendBase {
           path_(pathname),
           flags_(flags),
           mask_(mask),
-          statxbuf_(statxbuf) {}
+          statxbuf_(statxbuf) { __builtin_trap() /* STUB: not implemented */; }
 
-    void processSubmit(io_uring_sqe* sqe) noexcept override {
-      ::io_uring_prep_statx(sqe, fd_, path_, flags_, mask_, statxbuf_);
-      ::io_uring_sqe_set_data(sqe, this);
-    }
+    void processSubmit(io_uring_sqe* sqe) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
     const char* path_;
     int flags_;
@@ -683,12 +512,9 @@ class IoUringBackend : public EventBaseBackendBase {
         FileOpCallback&& cb)
         : FileOpIoSqe(backend, -1, std::move(cb)),
           oldPath_(oldPath),
-          newPath_(newPath) {}
+          newPath_(newPath) { __builtin_trap() /* STUB: not implemented */; }
 
-    void processSubmit(io_uring_sqe* sqe) noexcept override {
-      ::io_uring_prep_rename(sqe, oldPath_, newPath_);
-      ::io_uring_sqe_set_data(sqe, this);
-    }
+    void processSubmit(io_uring_sqe* sqe) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
     const char* oldPath_;
     const char* newPath_;
@@ -703,12 +529,9 @@ class IoUringBackend : public EventBaseBackendBase {
         FileOpCallback&& cb)
         : FileOpIoSqe(backend, dirfd, std::move(cb)),
           path_(path),
-          flags_(flags) {}
+          flags_(flags) { __builtin_trap() /* STUB: not implemented */; }
 
-    void processSubmit(io_uring_sqe* sqe) noexcept override {
-      ::io_uring_prep_unlinkat(sqe, fd_, path_, flags_);
-      ::io_uring_sqe_set_data(sqe, this);
-    }
+    void processSubmit(io_uring_sqe* sqe) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
     const char* path_;
     int flags_;
@@ -725,12 +548,9 @@ class IoUringBackend : public EventBaseBackendBase {
         : FileOpIoSqe(backend, fd, std::move(cb)),
           mode_(mode),
           offset_(offset),
-          len_(len) {}
+          len_(len) { __builtin_trap() /* STUB: not implemented */; }
 
-    void processSubmit(io_uring_sqe* sqe) noexcept override {
-      ::io_uring_prep_fallocate(sqe, fd_, mode_, offset_, len_);
-      ::io_uring_sqe_set_data(sqe, this);
-    }
+    void processSubmit(io_uring_sqe* sqe) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
     int mode_;
     off_t offset_;
@@ -744,12 +564,9 @@ class IoUringBackend : public EventBaseBackendBase {
         const msghdr* msg,
         unsigned int flags,
         FileOpCallback&& cb)
-        : FileOpIoSqe(backend, fd, std::move(cb)), msg_(msg), flags_(flags) {}
+        : FileOpIoSqe(backend, fd, std::move(cb)), msg_(msg), flags_(flags) { __builtin_trap() /* STUB: not implemented */; }
 
-    void processSubmit(io_uring_sqe* sqe) noexcept override {
-      ::io_uring_prep_sendmsg(sqe, fd_, msg_, flags_);
-      ::io_uring_sqe_set_data(sqe, this);
-    }
+    void processSubmit(io_uring_sqe* sqe) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
     const msghdr* msg_;
     unsigned int flags_;
@@ -762,12 +579,9 @@ class IoUringBackend : public EventBaseBackendBase {
         msghdr* msg,
         unsigned int flags,
         FileOpCallback&& cb)
-        : FileOpIoSqe(backend, fd, std::move(cb)), msg_(msg), flags_(flags) {}
+        : FileOpIoSqe(backend, fd, std::move(cb)), msg_(msg), flags_(flags) { __builtin_trap() /* STUB: not implemented */; }
 
-    void processSubmit(io_uring_sqe* sqe) noexcept override {
-      ::io_uring_prep_recvmsg(sqe, fd_, msg_, flags_);
-      ::io_uring_sqe_set_data(sqe, this);
-    }
+    void processSubmit(io_uring_sqe* sqe) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
     msghdr* msg_;
     unsigned int flags_;
@@ -776,17 +590,7 @@ class IoUringBackend : public EventBaseBackendBase {
   struct RecvzcIoSqe : public ReadWriteIoSqe {
     using ReadWriteIoSqe::ReadWriteIoSqe;
 
-    void processSubmit(io_uring_sqe* sqe) noexcept override {
-      ::io_uring_prep_rw(
-          IORING_OP_RECV_ZC,
-          sqe,
-          fd_,
-          nullptr,
-          static_cast<unsigned int>(iov_.data()->iov_len),
-          0);
-      ::io_uring_sqe_set_data(sqe, this);
-      sqe->ioprio |= IORING_RECV_MULTISHOT;
-    }
+    void processSubmit(io_uring_sqe* sqe) noexcept override { __builtin_trap() /* STUB: not implemented */; }
   };
 
   size_t getActiveEvents(WaitForEventsMode waitForEvents);
@@ -804,26 +608,12 @@ class IoUringBackend : public EventBaseBackendBase {
   void processRecvZc(IoSqe* sqe, const io_uring_cqe* cqe) noexcept;
 
   static void processFileOpCB(
-      IoUringBackend* backend, IoSqe* ioSqe, const io_uring_cqe* cqe) {
-    backend->processFileOp(ioSqe, cqe->res);
-  }
+      IoUringBackend* backend, IoSqe* ioSqe, const io_uring_cqe* cqe) { __builtin_trap() /* STUB: not implemented */; }
 
   static void processRecvZcCB(
-      IoUringBackend* backend, IoSqe* ioSqe, const io_uring_cqe* cqe) {
-    backend->processRecvZc(ioSqe, cqe);
-  }
+      IoUringBackend* backend, IoSqe* ioSqe, const io_uring_cqe* cqe) { __builtin_trap() /* STUB: not implemented */; }
 
-  IoUringBackend::IoSqe* allocNewIoSqe() {
-    // allow pool alloc if poolAllocRemaining_ > 0
-    bool poolAlloc = poolAllocRemaining_ > 0;
-    auto* ret = new IoSqe(this, poolAlloc);
-    if (poolAlloc) {
-      --poolAllocRemaining_;
-    }
-    ret->backendCb_ = IoUringBackend::processPollIoSqe;
-
-    return ret;
-  }
+  IoUringBackend::IoSqe* allocNewIoSqe() { __builtin_trap() /* STUB: not implemented */; }
 
   void cleanup();
 
@@ -897,9 +687,9 @@ class IoUringBackend : public EventBaseBackendBase {
   int isSubmitting_{0};
   bool gettingEvents_{false};
   void dCheckSubmitTid();
-  void setSubmitting() noexcept { isSubmitting_++; }
-  void doneSubmitting() noexcept { isSubmitting_--; }
-  bool isSubmitting() const noexcept { return isSubmitting_; }
+  void setSubmitting() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  void doneSubmitting() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  bool isSubmitting() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 } // namespace folly
 

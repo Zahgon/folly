@@ -27,61 +27,28 @@ class HazptrLockFreeLIFO {
   Atom<Node*> head_;
 
  public:
-  HazptrLockFreeLIFO() : head_(nullptr) {}
+  HazptrLockFreeLIFO() : head_(nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~HazptrLockFreeLIFO() {
-    Node* next;
-    for (auto node = head(); node; node = next) {
-      next = node->next();
-      node->retire();
-    }
-    hazptr_cleanup<Atom>();
-  }
+  ~HazptrLockFreeLIFO() { __builtin_trap() /* STUB: not implemented */; }
 
-  void push(T val) {
-    auto node = new Node(val, head());
-    while (!cas_head(node->next_, node)) {
-      /* try again */;
-    }
-  }
+  void push(T val) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool pop(T& val) {
-    hazptr_local<1, Atom> h;
-    hazptr_holder<Atom>& hptr = h[0];
-    Node* node;
-    while (true) {
-      node = hptr.protect(head_);
-      if (node == nullptr) {
-        return false;
-      }
-      auto next = node->next();
-      if (cas_head(node, next)) {
-        break;
-      }
-    }
-    hptr.reset_protection();
-    val = node->value();
-    node->retire();
-    return true;
-  }
+  bool pop(T& val) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  Node* head() { return head_.load(std::memory_order_acquire); }
+  Node* head() { __builtin_trap() /* STUB: not implemented */; }
 
-  bool cas_head(Node*& expected, Node* newval) {
-    return head_.compare_exchange_weak(
-        expected, newval, std::memory_order_acq_rel, std::memory_order_acquire);
-  }
+  bool cas_head(Node*& expected, Node* newval) { __builtin_trap() /* STUB: not implemented */; }
 
   struct Node : public hazptr_obj_base<Node, Atom> {
     T value_;
     Node* next_;
 
-    Node(T v, Node* n) : value_(v), next_(n) {}
+    Node(T v, Node* n) : value_(v), next_(n) { __builtin_trap() /* STUB: not implemented */; }
 
-    Node* next() { return next_; }
+    Node* next() { __builtin_trap() /* STUB: not implemented */; }
 
-    T value() { return value_; }
+    T value() { __builtin_trap() /* STUB: not implemented */; }
   };
 };
 

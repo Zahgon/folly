@@ -21,129 +21,65 @@
 namespace facebook::folly_rust::dynamic {
 using folly::dynamic;
 
-std::unique_ptr<dynamic> new_dynamic_null() noexcept {
-  return std::make_unique<dynamic>();
-}
+std::unique_ptr<dynamic> new_dynamic_null() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-std::unique_ptr<dynamic> new_dynamic_bool(bool value) noexcept {
-  return std::make_unique<dynamic>(value);
-}
+std::unique_ptr<dynamic> new_dynamic_bool(bool value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-std::unique_ptr<dynamic> new_dynamic_int(int64_t value) noexcept {
-  return std::make_unique<dynamic>(value);
-}
+std::unique_ptr<dynamic> new_dynamic_int(int64_t value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-std::unique_ptr<dynamic> new_dynamic_double(double value) noexcept {
-  return std::make_unique<dynamic>(value);
-}
+std::unique_ptr<dynamic> new_dynamic_double(double value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-std::unique_ptr<dynamic> new_dynamic_string(folly::StringPiece value) noexcept {
-  return std::make_unique<dynamic>(std::string(value));
-}
+std::unique_ptr<dynamic> new_dynamic_string(folly::StringPiece value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-std::unique_ptr<dynamic> new_dynamic_array() noexcept {
-  return std::make_unique<dynamic>(dynamic::array());
-}
+std::unique_ptr<dynamic> new_dynamic_array() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-std::unique_ptr<dynamic> new_dynamic_object() noexcept {
-  return std::make_unique<dynamic>(dynamic::object());
-}
+std::unique_ptr<dynamic> new_dynamic_object() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-rust::String get_string(const dynamic& d) {
-  return rust::String(d.getString());
-}
+rust::String get_string(const dynamic& d) { __builtin_trap() /* STUB: not implemented */; }
 
-void array_push_back(dynamic& d, std::unique_ptr<dynamic> value) {
-  d.push_back(std::move(*value));
-}
+void array_push_back(dynamic& d, std::unique_ptr<dynamic> value) { __builtin_trap() /* STUB: not implemented */; }
 
-void array_pop_back(dynamic& d) {
-  d.pop_back();
-}
+void array_pop_back(dynamic& d) { __builtin_trap() /* STUB: not implemented */; }
 
-const dynamic& at(const dynamic& d, size_t index) {
-  return d[index];
-}
+const dynamic& at(const dynamic& d, size_t index) { __builtin_trap() /* STUB: not implemented */; }
 
-dynamic& at_mut(dynamic& d, size_t index) {
-  return d[index];
-}
+dynamic& at_mut(dynamic& d, size_t index) { __builtin_trap() /* STUB: not implemented */; }
 
-void array_set(dynamic& d, size_t index, std::unique_ptr<dynamic> value) {
-  d[index] = std::move(*value);
-}
+void array_set(dynamic& d, size_t index, std::unique_ptr<dynamic> value) { __builtin_trap() /* STUB: not implemented */; }
 
-bool object_contains(const dynamic& d, folly::StringPiece key) {
-  return d.count(key) > 0;
-}
+bool object_contains(const dynamic& d, folly::StringPiece key) { __builtin_trap() /* STUB: not implemented */; }
 
-const dynamic& get(const dynamic& d, folly::StringPiece key) {
-  return d[key];
-}
+const dynamic& get(const dynamic& d, folly::StringPiece key) { __builtin_trap() /* STUB: not implemented */; }
 
-dynamic& get_mut(dynamic& d, folly::StringPiece key) {
-  return d[key];
-}
+dynamic& get_mut(dynamic& d, folly::StringPiece key) { __builtin_trap() /* STUB: not implemented */; }
 
 void object_set(
-    dynamic& d, folly::StringPiece key, std::unique_ptr<dynamic> value) {
-  d[key] = std::move(*value);
-}
+    dynamic& d, folly::StringPiece key, std::unique_ptr<dynamic> value) { __builtin_trap() /* STUB: not implemented */; }
 
-bool object_erase(dynamic& d, folly::StringPiece key) {
-  return d.erase(key) > 0;
-}
+bool object_erase(dynamic& d, folly::StringPiece key) { __builtin_trap() /* STUB: not implemented */; }
 
-rust::Vec<rust::String> object_keys(const dynamic& d) {
-  rust::Vec<rust::String> keys;
-  for (const auto& item : d.items()) {
-    keys.push_back(rust::String(item.first.getString()));
-  }
-  return keys;
-}
+rust::Vec<rust::String> object_keys(const dynamic& d) { __builtin_trap() /* STUB: not implemented */; }
 
-std::unique_ptr<dynamic> clone_dynamic(const dynamic& d) noexcept {
-  return std::make_unique<dynamic>(d);
-}
+std::unique_ptr<dynamic> clone_dynamic(const dynamic& d) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void set_null(dynamic& d) noexcept {
-  d = nullptr;
-}
+void set_null(dynamic& d) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void set_bool(dynamic& d, bool value) noexcept {
-  d = value;
-}
+void set_bool(dynamic& d, bool value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void set_int(dynamic& d, int64_t value) noexcept {
-  d = value;
-}
+void set_int(dynamic& d, int64_t value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void set_double(dynamic& d, double value) noexcept {
-  d = value;
-}
+void set_double(dynamic& d, double value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void set_string(dynamic& d, folly::StringPiece value) noexcept {
-  d = std::string(value);
-}
+void set_string(dynamic& d, folly::StringPiece value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void set_dynamic(dynamic& d, const dynamic& value) noexcept {
-  d = value;
-}
+void set_dynamic(dynamic& d, const dynamic& value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-rust::String to_json(const dynamic& d) {
-  return rust::String(folly::toJson(d));
-}
+rust::String to_json(const dynamic& d) { __builtin_trap() /* STUB: not implemented */; }
 
-rust::String to_pretty_json(const dynamic& d) {
-  return rust::String(folly::toPrettyJson(d));
-}
+rust::String to_pretty_json(const dynamic& d) { __builtin_trap() /* STUB: not implemented */; }
 
-std::unique_ptr<dynamic> parse_json(folly::StringPiece json) {
-  return std::make_unique<dynamic>(folly::parseJson(json));
-}
+std::unique_ptr<dynamic> parse_json(folly::StringPiece json) { __builtin_trap() /* STUB: not implemented */; }
 
-bool equals(const dynamic& lhs, const dynamic& rhs) noexcept {
-  return lhs == rhs;
-}
+bool equals(const dynamic& lhs, const dynamic& rhs) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace facebook::folly_rust::dynamic

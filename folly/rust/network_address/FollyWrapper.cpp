@@ -27,68 +27,39 @@
 namespace facebook::rust {
 
 ::std::unique_ptr<::folly::IPAddressV4> IPAddressV4_create(
-    const ::std::array<uint8_t, 4>& addr) noexcept {
-  return ::std::make_unique<::folly::IPAddressV4>(addr);
-}
+    const ::std::array<uint8_t, 4>& addr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 ::std::unique_ptr<::folly::IPAddressV4> IPAddressV4_create_from_IPAddress(
-    const ::folly::IPAddress& addr) {
-  return ::std::make_unique<::folly::IPAddressV4>(addr.asV4());
-}
+    const ::folly::IPAddress& addr) { __builtin_trap() /* STUB: not implemented */; }
 
 ::rust::String IPAddressV4_to_string(
-    const ::folly::IPAddressV4& addr) noexcept {
-  std::string addr_str = addr.str();
-  return addr_str;
-}
+    const ::folly::IPAddressV4& addr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 ::std::array<uint8_t, 4> IPAddressV4_to_byte_array(
-    const ::folly::IPAddressV4& addr) noexcept {
-  return addr.toByteArray();
-}
+    const ::folly::IPAddressV4& addr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 ::std::unique_ptr<::folly::IPAddressV6> IPAddressV6_create(
-    const ::std::array<uint8_t, 16>& addr) noexcept {
-  return ::std::make_unique<::folly::IPAddressV6>(addr);
-}
+    const ::std::array<uint8_t, 16>& addr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 ::std::unique_ptr<::folly::IPAddressV6> IPAddressV6_create_from_IPAddress(
-    const ::folly::IPAddress& addr) {
-  return ::std::make_unique<::folly::IPAddressV6>(addr.asV6());
-}
+    const ::folly::IPAddress& addr) { __builtin_trap() /* STUB: not implemented */; }
 
 ::rust::String IPAddressV6_to_string(
-    const ::folly::IPAddressV6& addr) noexcept {
-  std::string addr_str = addr.str();
-  return addr_str;
-}
+    const ::folly::IPAddressV6& addr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 ::std::array<uint8_t, 16> IPAddressV6_to_byte_array(
-    const ::folly::IPAddressV6& addr) noexcept {
-  return addr.toByteArray();
-}
+    const ::folly::IPAddressV6& addr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 ::std::unique_ptr<::folly::IPAddress> IPAddress_create_from_IPAddressV4(
-    const ::folly::IPAddressV4& addr) noexcept {
-  return ::std::make_unique<::folly::IPAddress>(addr);
-}
+    const ::folly::IPAddressV4& addr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 ::std::unique_ptr<::folly::IPAddress> IPAddress_create_from_IPAddressV6(
-    const ::folly::IPAddressV6& addr) noexcept {
-  return ::std::make_unique<::folly::IPAddress>(addr);
-}
+    const ::folly::IPAddressV6& addr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-::rust::String IPAddress_to_string(const ::folly::IPAddress& addr) noexcept {
-  std::string addr_str = addr.str();
-  return addr_str;
-}
+::rust::String IPAddress_to_string(const ::folly::IPAddress& addr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-bool IPAddress_isV4(const ::folly::IPAddress& addr) noexcept {
-  return addr.isV4();
-}
+bool IPAddress_isV4(const ::folly::IPAddress& addr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-bool IPAddress_isV6(const ::folly::IPAddress& addr) noexcept {
-  return addr.isV6();
-}
+bool IPAddress_isV6(const ::folly::IPAddress& addr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace facebook::rust

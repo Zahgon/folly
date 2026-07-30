@@ -42,66 +42,43 @@ class [[nodiscard]] LockBase {
                 bool,
                 invoke_result_t<typename Policy::try_lock_fn, Mutex&>>);
 
-  LockBase() noexcept : mutex_(nullptr), locked_(false) {}
+  LockBase() noexcept : mutex_(nullptr), locked_(false) { __builtin_trap() /* STUB: not implemented */; }
 
   explicit LockBase(Mutex& mutex, std::defer_lock_t) noexcept
-      : mutex_(std::addressof(mutex)), locked_(false) {}
+      : mutex_(std::addressof(mutex)), locked_(false) { __builtin_trap() /* STUB: not implemented */; }
 
   explicit LockBase(Mutex& mutex, std::adopt_lock_t) noexcept
-      : mutex_(std::addressof(mutex)), locked_(true) {}
+      : mutex_(std::addressof(mutex)), locked_(true) { __builtin_trap() /* STUB: not implemented */; }
 
   explicit LockBase(Mutex& mutex, std::try_to_lock_t) noexcept(
       noexcept(typename Policy::try_lock_fn{}(mutex)))
       : mutex_(std::addressof(mutex)),
-        locked_(typename Policy::try_lock_fn{}(mutex)) {}
+        locked_(typename Policy::try_lock_fn{}(mutex)) { __builtin_trap() /* STUB: not implemented */; }
 
   LockBase(LockBase&& other) noexcept
       : mutex_(std::exchange(other.mutex_, nullptr)),
-        locked_(std::exchange(other.locked_, false)) {}
+        locked_(std::exchange(other.locked_, false)) { __builtin_trap() /* STUB: not implemented */; }
 
   LockBase(const LockBase&) = delete;
   LockBase& operator=(const LockBase&) = delete;
 
-  ~LockBase() {
-    if (locked_) {
-      typename Policy::unlock_fn{}(*mutex_);
-    }
-  }
+  ~LockBase() { __builtin_trap() /* STUB: not implemented */; }
 
-  LockBase& operator=(LockBase&& other) noexcept {
-    LockBase temp(std::move(other));
-    swap(temp);
-    return *this;
-  }
+  LockBase& operator=(LockBase&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  Mutex* mutex() const noexcept { return mutex_; }
+  Mutex* mutex() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  Mutex* release() noexcept {
-    locked_ = false;
-    return std::exchange(mutex_, nullptr);
-  }
+  Mutex* release() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bool owns_lock() const noexcept { return locked_; }
+  bool owns_lock() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  explicit operator bool() const noexcept { return owns_lock(); }
+  explicit operator bool() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bool try_lock() noexcept(noexcept(typename Policy::try_lock_fn{}(*mutex_))) {
-    DCHECK(!locked_);
-    DCHECK(mutex_ != nullptr);
-    locked_ = typename Policy::try_lock{}(*mutex_);
-    return locked_;
-  }
+  bool try_lock() noexcept(noexcept(typename Policy::try_lock_fn{}(*mutex_))) { __builtin_trap() /* STUB: not implemented */; }
 
-  void unlock() noexcept(noexcept(typename Policy::unlock_fn{}(*mutex_))) {
-    DCHECK(locked_);
-    locked_ = false;
-    typename Policy::unlock_fn{}(*mutex_);
-  }
+  void unlock() noexcept(noexcept(typename Policy::unlock_fn{}(*mutex_))) { __builtin_trap() /* STUB: not implemented */; }
 
-  void swap(LockBase& other) noexcept {
-    std::swap(mutex_, other.mutex_);
-    std::swap(locked_, other.locked_);
-  }
+  void swap(LockBase& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   Mutex* mutex_;
@@ -153,13 +130,7 @@ explicit UpgradeLock(Mutex&, A const&...) -> UpgradeLock<Mutex>;
 /// TODO: add more transition policies beyond just from upgrade to exclusive
 template <typename Mutex>
 folly::coro::Task<std::unique_lock<Mutex>> co_transition_lock(
-    UpgradeLock<Mutex>& lock) {
-  if (lock.owns_lock()) {
-    co_return co_await lock.release()->co_scoped_unlock_upgrade_and_lock();
-  } else {
-    co_return std::unique_lock<Mutex>{*lock.release(), std::defer_lock};
-  }
-}
+    UpgradeLock<Mutex>& lock) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace coro
 } // namespace folly

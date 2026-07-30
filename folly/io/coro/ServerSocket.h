@@ -46,15 +46,9 @@ class ServerSocket {
 
   Task<std::unique_ptr<Transport>> accept();
 
-  void close() noexcept {
-    if (socket_) {
-      socket_->stopAccepting();
-    }
-  }
+  void close() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  const AsyncServerSocket* getAsyncServerSocket() const {
-    return socket_.get();
-  }
+  const AsyncServerSocket* getAsyncServerSocket() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   // non-copyable

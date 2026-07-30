@@ -41,13 +41,13 @@ class MoveWrapper {
   MoveWrapper() = default;
 
   /// Move a value in.
-  explicit MoveWrapper(T&& t) : value(std::move(t)) {}
+  explicit MoveWrapper(T&& t) : value(std::move(t)) { __builtin_trap() /* STUB: not implemented */; }
 
   /// copy is move
-  MoveWrapper(const MoveWrapper& other) : value(std::move(other.value)) {}
+  MoveWrapper(const MoveWrapper& other) : value(std::move(other.value)) { __builtin_trap() /* STUB: not implemented */; }
 
   /// move is also move
-  MoveWrapper(MoveWrapper&& other) : value(std::move(other.value)) {}
+  MoveWrapper(MoveWrapper&& other) : value(std::move(other.value)) { __builtin_trap() /* STUB: not implemented */; }
 
   const T& operator*() const [[FOLLY_ATTR_CLANG_LIFETIMEBOUND]] {
     return value;
@@ -60,7 +60,7 @@ class MoveWrapper {
   T* operator->() [[FOLLY_ATTR_CLANG_LIFETIMEBOUND]] { return &value; }
 
   /// move the value out (sugar for std::move(*moveWrapper))
-  T&& move() { return std::move(value); }
+  T&& move() { __builtin_trap() /* STUB: not implemented */; }
 
   // If you want these you're probably doing it wrong, though they'd be
   // easy enough to implement
@@ -75,8 +75,6 @@ class MoveWrapper {
 /// is already quite transparent in its intent, this will work for lvalues as
 /// if you had wrapped them in std::move.
 template <class T, class T0 = typename std::remove_reference<T>::type>
-MoveWrapper<T0> makeMoveWrapper(T&& t) {
-  return MoveWrapper<T0>(std::forward<T0>(t));
-}
+MoveWrapper<T0> makeMoveWrapper(T&& t) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

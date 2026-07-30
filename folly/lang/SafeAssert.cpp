@@ -461,35 +461,9 @@ constexpr std::pair<int, const char*> errors[] = {
 
 constexpr int stderr_fileno = 2;
 
-ssize_t write(int fh, void const* buf, size_t count) {
-  auto r = _write(fh, buf, static_cast<unsigned int>(count));
-  if ((r > 0 && size_t(r) != count) || (r == -1 && errno == ENOSPC)) {
-    // Writing to a pipe with a full buffer doesn't generate
-    // any error type, unless it caused us to write exactly 0
-    // bytes, so we have to see if we have a pipe first. We
-    // don't touch the errno for anything else.
-    HANDLE h = (HANDLE)_get_osfhandle(fh);
-    if (GetFileType(h) == FILE_TYPE_PIPE) {
-      DWORD state = 0;
-      if (GetNamedPipeHandleState(
-              h, &state, nullptr, nullptr, nullptr, nullptr, 0)) {
-        if ((state & PIPE_NOWAIT) == PIPE_NOWAIT) {
-          errno = EAGAIN;
-          return -1;
-        }
-      }
-    }
-  }
-  return r;
-}
+ssize_t write(int fh, void const* buf, size_t count) { __builtin_trap() /* STUB: not implemented */; }
 
-int fsync(int fh) {
-  HANDLE h = (HANDLE)_get_osfhandle(fh);
-  if (!FlushFileBuffers(h)) {
-    return -1;
-  }
-  return 0;
-}
+int fsync(int fh) { __builtin_trap() /* STUB: not implemented */; }
 
 #else
 
@@ -499,90 +473,24 @@ constexpr int stderr_fileno = STDERR_FILENO;
 
 #if !defined(_WIN32) && !defined(_POSIX_FSYNC) || defined(__XTENSA__)
 
-int fsync(int fh) {
-  return 0;
-}
+int fsync(int fh) { __builtin_trap() /* STUB: not implemented */; }
 
 #endif
 
-void writeStderr(const char* s, size_t len) {
-  fileutil_detail::wrapFull(write, stderr_fileno, const_cast<char*>(s), len);
-}
-void writeStderr(const char* s) {
-  writeStderr(s, strlen(s));
-}
-void flushStderr() {
-  fileutil_detail::wrapNoInt(fsync, stderr_fileno);
-}
+void writeStderr(const char* s, size_t len) { __builtin_trap() /* STUB: not implemented */; }
+void writeStderr(const char* s) { __builtin_trap() /* STUB: not implemented */; }
+void flushStderr() { __builtin_trap() /* STUB: not implemented */; }
 
 [[noreturn, FOLLY_ATTR_GNU_COLD]] void safe_assert_terminate_v(
-    safe_assert_arg const* arg_, int const error, va_list msg) noexcept {
-  auto const& arg = *arg_;
-  char buf[to_ascii_size_max_decimal<uint64_t>];
-
-  if (arg.expr) {
-    writeStderr("\n\nAssertion failure: ");
-    writeStderr(arg.expr);
-  }
-  if (*arg.msg_types != safe_assert_msg_type::term) {
-    writeStderr("\nMessage: ");
-    auto msg_types = arg.msg_types;
-    bool stop = false;
-    while (!stop) {
-      switch (*msg_types++) {
-        case safe_assert_msg_type::term:
-          stop = true;
-          break;
-        case safe_assert_msg_type::cstr:
-          writeStderr(va_arg(msg, char const*));
-          break;
-        case safe_assert_msg_type::ui64:
-          writeStderr(buf, to_ascii_decimal(buf, va_arg(msg, uint64_t)));
-          break;
-      }
-    }
-  }
-  writeStderr("\nFile: ");
-  writeStderr(arg.file);
-  writeStderr("\nLine: ");
-  writeStderr(buf, to_ascii_decimal(buf, arg.line));
-  writeStderr("\nFunction: ");
-  writeStderr(arg.function);
-  if (error) {
-    // if errno is set, print the number and the symbolic constant
-    // the symbolic constant is necessary since actual numbers may vary
-    // for simplicity, do not attempt to mimic strerror printing descriptions
-    writeStderr("\nError: ");
-    writeStderr(buf, to_ascii_decimal(buf, error));
-    writeStderr(" (");
-    // the list is not required to be sorted; but the program is about to die
-    auto const pred = [=](auto const e) { return e.first == error; };
-    auto const it = std::find_if(std::begin(errors), std::end(errors), pred);
-    writeStderr(it != std::end(errors) ? it->second : "<unknown>");
-    writeStderr(")");
-  }
-  writeStderr("\n");
-  flushStderr();
-  abort();
-}
+    safe_assert_arg const* arg_, int const error, va_list msg) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
 template <>
-void safe_assert_terminate<0>(safe_assert_arg const* arg, ...) noexcept {
-  va_list msg;
-  va_start(msg, arg);
-  safe_assert_terminate_v(arg, 0, msg);
-  va_end(msg);
-}
+void safe_assert_terminate<0>(safe_assert_arg const* arg, ...) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <>
-void safe_assert_terminate<1>(safe_assert_arg const* arg, ...) noexcept {
-  va_list msg;
-  va_start(msg, arg);
-  safe_assert_terminate_v(arg, errno, msg);
-  va_end(msg);
-}
+void safe_assert_terminate<1>(safe_assert_arg const* arg, ...) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 } // namespace folly

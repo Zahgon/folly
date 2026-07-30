@@ -67,9 +67,7 @@ namespace folly {
 /// cancellation-specific constructs, WITHOUT assuming that cancellation /
 /// stopping is implemented as an exception.
 struct OperationCancelled final : public std::exception {
-  const char* what() const noexcept override {
-    return "coroutine operation cancelled";
-  }
+  const char* what() const noexcept override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace folly

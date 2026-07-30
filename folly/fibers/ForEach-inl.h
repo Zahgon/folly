@@ -24,63 +24,15 @@ namespace {
 
 template <class F, class G>
 typename std::enable_if<!std::is_same<invoke_result_t<F>, void>::value, void>::
-    type inline callFuncs(F&& f, G&& g, size_t id) {
-  g(id, f());
-}
+    type inline callFuncs(F&& f, G&& g, size_t id) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class F, class G>
 typename std::enable_if<std::is_same<invoke_result_t<F>, void>::value, void>::
-    type inline callFuncs(F&& f, G&& g, size_t id) {
-  f();
-  g(id);
-}
+    type inline callFuncs(F&& f, G&& g, size_t id) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
 template <class InputIterator, class F>
-inline void forEach(InputIterator first, InputIterator last, F&& f) {
-  if (first == last) {
-    return;
-  }
-
-  using FuncType = typename std::iterator_traits<InputIterator>::value_type;
-
-  size_t tasksTodo = 1;
-  std::exception_ptr e;
-  Baton baton;
-
-  auto taskFunc = [&tasksTodo, &e, &f, &baton](size_t id, FuncType&& func) {
-    return
-        [id,
-         &tasksTodo,
-         &e,
-         &f,
-         &baton,
-         func_ = std::forward<FuncType>(func)]() mutable {
-          try {
-            callFuncs(std::forward<FuncType>(func_), f, id);
-          } catch (...) {
-            e = current_exception();
-          }
-          if (--tasksTodo == 0) {
-            baton.post();
-          }
-        };
-  };
-
-  auto firstTask = first;
-  ++first;
-
-  for (size_t i = 1; first != last; ++i, ++first, ++tasksTodo) {
-    addTask(taskFunc(i, std::move(*first)));
-  }
-
-  taskFunc(0, std::move(*firstTask))();
-  baton.wait();
-
-  if (e != std::exception_ptr()) {
-    std::rethrow_exception(e);
-  }
-}
+inline void forEach(InputIterator first, InputIterator last, F&& f) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace fibers
 } // namespace folly

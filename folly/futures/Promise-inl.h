@@ -28,137 +28,74 @@ namespace folly {
 namespace futures {
 namespace detail {
 template <typename T>
-void coreDetachPromiseMaybeWithResult(Core<T>& core) {
-  if (!core.hasResult()) {
-    core.setResult(Try<T>(exception_wrapper(BrokenPromise(tag<T>))));
-  }
-  core.detachPromise();
-}
+void coreDetachPromiseMaybeWithResult(Core<T>& core) { __builtin_trap() /* STUB: not implemented */; }
 template <typename T>
-void setTry(Promise<T>& p, Executor::KeepAlive<>&& ka, Try<T>&& t) {
-  p.setTry(std::move(ka), std::move(t));
-}
+void setTry(Promise<T>& p, Executor::KeepAlive<>&& ka, Try<T>&& t) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace detail
 } // namespace futures
 
 template <class T>
-Promise<T> Promise<T>::makeEmpty() noexcept {
-  return Promise<T>(futures::detail::EmptyConstruct{});
-}
+Promise<T> Promise<T>::makeEmpty() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-Promise<T>::Promise() : retrieved_(false), core_(Core::make()) {}
+Promise<T>::Promise() : retrieved_(false), core_(Core::make()) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
 Promise<T>::Promise(Promise<T>&& other) noexcept
     : retrieved_(std::exchange(other.retrieved_, false)),
-      core_(std::exchange(other.core_, nullptr)) {}
+      core_(std::exchange(other.core_, nullptr)) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-Promise<T>& Promise<T>::operator=(Promise<T>&& other) noexcept {
-  detach();
-  retrieved_ = std::exchange(other.retrieved_, false);
-  core_ = std::exchange(other.core_, nullptr);
-  return *this;
-}
+Promise<T>& Promise<T>::operator=(Promise<T>&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-void Promise<T>::throwIfFulfilled() const {
-  if (getCore().hasResult()) {
-    throw_exception<PromiseAlreadySatisfied>();
-  }
-}
+void Promise<T>::throwIfFulfilled() const { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
 Promise<T>::Promise(futures::detail::EmptyConstruct) noexcept
-    : retrieved_(false), core_(nullptr) {}
+    : retrieved_(false), core_(nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-Promise<T>::~Promise() {
-  detach();
-}
+Promise<T>::~Promise() { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-void Promise<T>::detach() {
-  if (core_) {
-    if (!retrieved_) {
-      core_->detachFuture();
-    }
-    futures::detail::coreDetachPromiseMaybeWithResult(*core_);
-    core_ = nullptr;
-  }
-}
+void Promise<T>::detach() { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-SemiFuture<T> Promise<T>::getSemiFuture() {
-  if (retrieved_) {
-    throw_exception<FutureAlreadyRetrieved>();
-  }
-  retrieved_ = true;
-  return SemiFuture<T>(&getCore());
-}
+SemiFuture<T> Promise<T>::getSemiFuture() { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-Future<T> Promise<T>::getFuture() {
-  // An InlineExecutor approximates the old behaviour of continuations
-  // running inine on setting the value of the promise.
-  return getSemiFuture().via(&InlineExecutor::instance());
-}
+Future<T> Promise<T>::getFuture() { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
 template <class E>
 typename std::enable_if<
     std::is_base_of<std::exception, typename std::decay<E>::type>::value>::type
-Promise<T>::setException(E&& e) {
-  setException(
-      make_exception_wrapper<typename std::decay<E>::type>(std::forward<E>(e)));
-}
+Promise<T>::setException(E&& e) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-void Promise<T>::setException(exception_wrapper ew) {
-  setTry(Try<T>(std::move(ew)));
-}
+void Promise<T>::setException(exception_wrapper ew) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
 template <typename F>
-void Promise<T>::setInterruptHandler(F&& fn) {
-  getCore().setInterruptHandler(static_cast<F&&>(fn));
-}
+void Promise<T>::setInterruptHandler(F&& fn) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-void Promise<T>::setTry(Try<T>&& t) {
-  throwIfFulfilled();
-  core_->setResult(std::move(t));
-}
+void Promise<T>::setTry(Try<T>&& t) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-void Promise<T>::setTry(Executor::KeepAlive<>&& ka, Try<T>&& t) {
-  throwIfFulfilled();
-  core_->setResult(std::move(ka), std::move(t));
-}
+void Promise<T>::setTry(Executor::KeepAlive<>&& ka, Try<T>&& t) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
 template <class M>
-void Promise<T>::setValue(M&& v) {
-  static_assert(!std::is_same<T, void>::value, "Use setValue() instead");
-
-  setTry(Try<T>(static_cast<M&&>(v)));
-}
+void Promise<T>::setValue(M&& v) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
 template <class F>
-void Promise<T>::setWith(F&& func) {
-  throwIfFulfilled();
-  setTry(makeTryWith(static_cast<F&&>(func)));
-}
+void Promise<T>::setWith(F&& func) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-bool Promise<T>::isFulfilled() const noexcept {
-  if (core_) {
-    return core_->hasResult();
-  }
-  return true;
-}
+bool Promise<T>::isFulfilled() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 #if FOLLY_USE_EXTERN_FUTURE_UNIT
 // limited to the instances unconditionally forced by the futures library

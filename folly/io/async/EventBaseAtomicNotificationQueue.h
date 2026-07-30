@@ -50,7 +50,7 @@ class EventBaseAtomicNotificationQueue
       typename C = Consumer,
       typename = std::enable_if_t<std::is_default_constructible<C>::value>>
   EventBaseAtomicNotificationQueue()
-      : EventBaseAtomicNotificationQueue(Consumer()) {}
+      : EventBaseAtomicNotificationQueue(Consumer()) { __builtin_trap() /* STUB: not implemented */; }
 
   ~EventBaseAtomicNotificationQueue() override;
 

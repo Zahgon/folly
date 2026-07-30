@@ -35,307 +35,41 @@ namespace fibers {
 
 namespace {
 
-inline FiberManager::Options preprocessOptions(FiberManager::Options opts) {
-  /**
-   * Adjust the stack size according to the multiplier config.
-   * Typically used with sanitizers, which need a lot of extra stack space.
-   */
-  opts.stackSize *= std::exchange(opts.stackSizeMultiplier, 1);
-  return opts;
-}
+inline FiberManager::Options preprocessOptions(FiberManager::Options opts) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class F>
-FOLLY_NOINLINE invoke_result_t<F> runNoInline(F&& func) {
-  return func();
-}
+FOLLY_NOINLINE invoke_result_t<F> runNoInline(F&& func) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Result, class F>
 FOLLY_NOINLINE void tryEmplaceWithNoInline(
-    folly::Try<Result>& result, F&& func) {
-  folly::tryEmplaceWith(result, std::forward<F>(func));
-}
+    folly::Try<Result>& result, F&& func) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
-inline void FiberManager::ensureLoopScheduled() {
-  if (isLoopScheduled_) {
-    return;
-  }
+inline void FiberManager::ensureLoopScheduled() { __builtin_trap() /* STUB: not implemented */; }
 
-  isLoopScheduled_ = true;
-  loopController_->schedule();
-}
+inline void FiberManager::activateFiber(Fiber* fiber) { __builtin_trap() /* STUB: not implemented */; }
 
-inline void FiberManager::activateFiber(Fiber* fiber) {
-  DCHECK_EQ(activeFiber_, (Fiber*)nullptr);
+inline void FiberManager::deactivateFiber(Fiber* fiber) { __builtin_trap() /* STUB: not implemented */; }
 
-#ifdef FOLLY_SANITIZE_ADDRESS
-  DCHECK(!fiber->asanMainStackBase_);
-  DCHECK(!fiber->asanMainStackSize_);
-  auto stack = fiber->getStack();
-  void* asanFakeStack;
-  registerStartSwitchStackWithAsan(&asanFakeStack, stack.first, stack.second);
-  SCOPE_EXIT {
-    registerFinishSwitchStackWithAsan(asanFakeStack, nullptr, nullptr);
-    fiber->asanMainStackBase_ = nullptr;
-    fiber->asanMainStackSize_ = 0;
-  };
-#endif
+inline void FiberManager::runReadyFiber(Fiber* fiber) { __builtin_trap() /* STUB: not implemented */; }
 
-  activeFiber_ = fiber;
-
-#ifdef FOLLY_SANITIZE_THREAD
-  auto tsanCtx = __tsan_get_current_fiber();
-  __tsan_switch_to_fiber(fiber->tsanCtx_, 0);
-#endif
-
-  fiber->fiberImpl_.activate();
-
-#ifdef FOLLY_SANITIZE_THREAD
-  __tsan_switch_to_fiber(tsanCtx, 0);
-#endif
-}
-
-inline void FiberManager::deactivateFiber(Fiber* fiber) {
-  DCHECK_EQ(activeFiber_, fiber);
-
-#ifdef FOLLY_SANITIZE_ADDRESS
-  DCHECK(fiber->asanMainStackBase_);
-  DCHECK(fiber->asanMainStackSize_);
-
-  registerStartSwitchStackWithAsan(
-      &fiber->asanFakeStack_,
-      fiber->asanMainStackBase_,
-      fiber->asanMainStackSize_);
-  SCOPE_EXIT {
-    registerFinishSwitchStackWithAsan(
-        fiber->asanFakeStack_,
-        &fiber->asanMainStackBase_,
-        &fiber->asanMainStackSize_);
-    fiber->asanFakeStack_ = nullptr;
-  };
-#endif
-
-  activeFiber_ = nullptr;
-  fiber->fiberImpl_.deactivate();
-}
-
-inline void FiberManager::runReadyFiber(Fiber* fiber) {
-  SCOPE_EXIT {
-    assert(currentFiber_ == nullptr);
-    assert(activeFiber_ == nullptr);
-  };
-
-  assert(
-      fiber->state_ == Fiber::NOT_STARTED ||
-      fiber->state_ == Fiber::READY_TO_RUN);
-  currentFiber_ = fiber;
-  // Note: resetting the context is handled by the loop
-  RequestContext::setContext(std::move(fiber->rcontext_));
-
-  (void)folly::exchangeCurrentAsyncStackRoot(
-      std::exchange(fiber->asyncRoot_, nullptr));
-
-  folly::Optional<ExecutionObserverScopeGuard> observersGuard{
-      std::in_place,
-      &observerList_,
-      fiber,
-      folly::ExecutionObserver::CallbackType::Fiber};
-  SCOPE_EXIT {
-    // Ensure that the guard is explicitly destroyed for all terminal states, so
-    // that it is done at the right time.
-    assert(!observersGuard);
-  };
-
-  while (fiber->state_ == Fiber::NOT_STARTED ||
-         fiber->state_ == Fiber::READY_TO_RUN) {
-    activateFiber(fiber);
-    if (fiber->state_ == Fiber::AWAITING_IMMEDIATE) {
-      try {
-        immediateFunc_();
-      } catch (...) {
-        exceptionCallback_(current_exception(), "running immediateFunc_");
-      }
-      immediateFunc_ = nullptr;
-      fiber->state_ = Fiber::READY_TO_RUN;
-    }
-  }
-
-  if (fiber->state_ == Fiber::AWAITING) {
-    awaitFunc_(*fiber);
-    awaitFunc_ = nullptr;
-    observersGuard.reset();
-    currentFiber_ = nullptr;
-    fiber->rcontext_ = RequestContext::saveContext();
-    fiber->asyncRoot_ = folly::exchangeCurrentAsyncStackRoot(nullptr);
-  } else if (fiber->state_ == Fiber::INVALID) {
-    assert(fibersActive_.load(std::memory_order_relaxed) > 0);
-    fibersActive_.fetch_sub(1, std::memory_order_relaxed);
-    // Making sure that task functor is deleted once task is complete.
-    // NOTE: we must do it on main context, as the fiber is not
-    // running at this point.
-    fiber->func_ = nullptr;
-    fiber->resultFunc_ = nullptr;
-    fiber->taskOptions_ = TaskOptions();
-    if (fiber->finallyFunc_) {
-      try {
-        fiber->finallyFunc_();
-      } catch (...) {
-        exceptionCallback_(current_exception(), "running finallyFunc_");
-      }
-      fiber->finallyFunc_ = nullptr;
-    }
-    observersGuard.reset();
-
-    // Make sure LocalData is not accessible from its destructor
-    currentFiber_ = nullptr;
-    fiber->rcontext_ = RequestContext::saveContext();
-    // Async stack roots should have been popped by the time the
-    // func_() call has returned.
-    fiber->asyncRoot_ = folly::exchangeCurrentAsyncStackRoot(nullptr);
-    CHECK(fiber->asyncRoot_ == nullptr);
-
-    fiber->localData_.reset();
-    fiber->rcontext_.reset();
-
-    if (fibersPoolSize_ < options_.maxFibersPoolSize ||
-        options_.fibersPoolResizePeriodMs > 0) {
-      fiber->fiberStackHighWatermark_ = 0;
-      fibersPool_.push_front(*fiber);
-      ++fibersPoolSize_;
-    } else {
-      delete fiber;
-      assert(fibersAllocated_ > 0);
-      --fibersAllocated_;
-    }
-  } else if (fiber->state_ == Fiber::YIELDED) {
-    observersGuard.reset();
-    currentFiber_ = nullptr;
-    fiber->rcontext_ = RequestContext::saveContext();
-    fiber->asyncRoot_ = folly::exchangeCurrentAsyncStackRoot(nullptr);
-    fiber->state_ = Fiber::READY_TO_RUN;
-    yieldedFibers_->push_back(*fiber);
-  }
-}
-
-inline void FiberManager::loopUntilNoReady() {
-  return loopController_->runLoop();
-}
+inline void FiberManager::loopUntilNoReady() { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename LoopFunc>
-void FiberManager::runFibersHelper(LoopFunc&& loopFunc) {
-  if (FOLLY_UNLIKELY(!alternateSignalStackRegistered_)) {
-    maybeRegisterAlternateSignalStack();
-  }
+void FiberManager::runFibersHelper(LoopFunc&& loopFunc) { __builtin_trap() /* STUB: not implemented */; }
 
-  // Support nested FiberManagers
-  auto originalFiberManager = std::exchange(getCurrentFiberManager(), this);
+inline size_t FiberManager::recordStackPosition(size_t position) { __builtin_trap() /* STUB: not implemented */; }
 
-  numUncaughtExceptions_ = uncaught_exceptions();
-  currentException_ = current_exception();
+inline void FiberManager::loopUntilNoReadyImpl() { __builtin_trap() /* STUB: not implemented */; }
 
-  // Save current context, and reset it after executing all fibers.
-  // This can avoid a lot of context swapping,
-  // if the Fibers share the same context
-  auto curCtx = RequestContext::saveContext();
+inline void FiberManager::runEagerFiber(Fiber* fiber) { __builtin_trap() /* STUB: not implemented */; }
 
-  auto* curAsyncRoot = folly::exchangeCurrentAsyncStackRoot(nullptr);
+inline void FiberManager::runEagerFiberImpl(Fiber* fiber) { __builtin_trap() /* STUB: not implemented */; }
 
-  FiberTailQueue yieldedFibers;
-  auto prevYieldedFibers = std::exchange(yieldedFibers_, &yieldedFibers);
+inline bool FiberManager::shouldRunLoopRemote() { __builtin_trap() /* STUB: not implemented */; }
 
-  SCOPE_EXIT {
-    // Restore the previous AsyncStackRoot and make sure that none of
-    // the fibers left any AsyncStackRoot pointers lying around.
-    auto* oldAsyncRoot = folly::exchangeCurrentAsyncStackRoot(curAsyncRoot);
-    CHECK(oldAsyncRoot == nullptr);
-
-    yieldedFibers_ = prevYieldedFibers;
-    readyFibers_.splice(readyFibers_.end(), yieldedFibers);
-    RequestContext::setContext(std::move(curCtx));
-    if (!readyFibers_.empty()) {
-      ensureLoopScheduled();
-    }
-    std::swap(getCurrentFiberManager(), originalFiberManager);
-    CHECK_EQ(this, originalFiberManager);
-  };
-
-  loopFunc();
-}
-
-inline size_t FiberManager::recordStackPosition(size_t position) {
-  auto newPosition = std::max(stackHighWatermark(), position);
-  stackHighWatermark_.store(newPosition, std::memory_order_relaxed);
-  return newPosition;
-}
-
-inline void FiberManager::loopUntilNoReadyImpl() {
-  runFibersHelper([&] {
-    SCOPE_EXIT {
-      isLoopScheduled_ = false;
-    };
-
-    bool hadRemote = true;
-    while (hadRemote) {
-      while (!readyFibers_.empty()) {
-        auto& fiber = readyFibers_.front();
-        readyFibers_.pop_front();
-        runReadyFiber(&fiber);
-      }
-
-      auto hadRemoteFiber = remoteReadyQueue_.sweepOnce([this](Fiber* fiber) {
-        runReadyFiber(fiber);
-      });
-
-      if (hadRemoteFiber) {
-        ++remoteCount_;
-      }
-
-      auto hadRemoteTask =
-          remoteTaskQueue_.sweepOnce([this](RemoteTask* taskPtr) {
-            std::unique_ptr<RemoteTask> task(taskPtr);
-            auto fiber = getFiber();
-            if (task->localData) {
-              fiber->localData_ = *task->localData;
-            }
-            fiber->rcontext_ = std::move(task->rcontext);
-
-            fiber->setFunction(std::move(task->func), TaskOptions());
-            runReadyFiber(fiber);
-          });
-
-      if (hadRemoteTask) {
-        ++remoteCount_;
-      }
-
-      hadRemote = hadRemoteTask || hadRemoteFiber;
-    }
-  });
-}
-
-inline void FiberManager::runEagerFiber(Fiber* fiber) {
-  loopController_->runEagerFiber(fiber);
-}
-
-inline void FiberManager::runEagerFiberImpl(Fiber* fiber) {
-  folly::fibers::runInMainContext([&] {
-    auto prevCurrentFiber = std::exchange(currentFiber_, fiber);
-    SCOPE_EXIT {
-      currentFiber_ = prevCurrentFiber;
-    };
-    runFibersHelper([&] { runReadyFiber(fiber); });
-  });
-}
-
-inline bool FiberManager::shouldRunLoopRemote() {
-  --remoteCount_;
-  return !remoteReadyQueue_.empty() || !remoteTaskQueue_.empty();
-}
-
-inline bool FiberManager::hasReadyTasks() const {
-  return !readyFibers_.empty() || !remoteReadyQueue_.empty() ||
-      !remoteTaskQueue_.empty();
-}
+inline bool FiberManager::hasReadyTasks() const { __builtin_trap() /* STUB: not implemented */; }
 
 // We need this to be in a struct, not inlined in addTask, because clang crashes
 // otherwise.
@@ -348,20 +82,9 @@ struct FiberManager::AddTaskHelper {
 
   class Func {
    public:
-    Func(F&& func, FiberManager& fm) : func_(std::forward<F>(func)), fm_(fm) {}
+    Func(F&& func, FiberManager& fm) : func_(std::forward<F>(func)), fm_(fm) { __builtin_trap() /* STUB: not implemented */; }
 
-    void operator()() {
-      try {
-        func_();
-      } catch (...) {
-        fm_.exceptionCallback_(current_exception(), "running Func functor");
-      }
-      if (allocateInBuffer) {
-        this->~Func();
-      } else {
-        delete this;
-      }
-    }
+    void operator()() { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     F func_;
@@ -370,53 +93,16 @@ struct FiberManager::AddTaskHelper {
 };
 
 template <typename F>
-Fiber* FiberManager::createTask(F&& func, TaskOptions taskOptions) {
-  typedef AddTaskHelper<F> Helper;
-
-  auto fiber = getFiber();
-  initLocalData(*fiber);
-
-  if (Helper::allocateInBuffer) {
-    auto funcLoc = static_cast<typename Helper::Func*>(fiber->getUserBuffer());
-    new (funcLoc) typename Helper::Func(std::forward<F>(func), *this);
-
-    fiber->setFunction(std::ref(*funcLoc), std::move(taskOptions));
-  } else {
-    auto funcLoc = new typename Helper::Func(std::forward<F>(func), *this);
-
-    fiber->setFunction(std::ref(*funcLoc), std::move(taskOptions));
-  }
-
-  return fiber;
-}
+Fiber* FiberManager::createTask(F&& func, TaskOptions taskOptions) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename F>
-void FiberManager::addTask(F&& func, TaskOptions taskOptions) {
-  readyFibers_.push_back(
-      *createTask(std::forward<F>(func), std::move(taskOptions)));
-  ensureLoopScheduled();
-}
+void FiberManager::addTask(F&& func, TaskOptions taskOptions) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename F>
-void FiberManager::addTaskEager(F&& func) {
-  runEagerFiber(createTask(std::forward<F>(func), TaskOptions()));
-}
+void FiberManager::addTaskEager(F&& func) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename F>
-void FiberManager::addTaskRemote(F&& func) {
-  auto task = [&]() {
-    auto currentFm = getFiberManagerUnsafe();
-    if (currentFm && currentFm->currentFiber_ &&
-        currentFm->localType_ == localType_) {
-      return std::make_unique<RemoteTask>(
-          std::forward<F>(func), currentFm->currentFiber_->localData_);
-    }
-    return std::make_unique<RemoteTask>(std::forward<F>(func));
-  }();
-  if (remoteTaskQueue_.insertHead(task.release())) {
-    loopController_->scheduleThreadSafe();
-  }
-}
+void FiberManager::addTaskRemote(F&& func) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename X>
 struct IsRvalueRefTry {
@@ -438,21 +124,9 @@ struct FiberManager::AddTaskFinallyHelper {
   class Finally {
    public:
     Finally(G finally, FiberManager& fm)
-        : finally_(std::move(finally)), fm_(fm) {}
+        : finally_(std::move(finally)), fm_(fm) { __builtin_trap() /* STUB: not implemented */; }
 
-    void operator()() {
-      try {
-        finally_(std::move(result_));
-      } catch (...) {
-        fm_.exceptionCallback_(current_exception(), "running Finally functor");
-      }
-
-      if (allocateInBuffer) {
-        this->~Finally();
-      } else {
-        delete this;
-      }
-    }
+    void operator()() { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     friend class Func;
@@ -465,17 +139,9 @@ struct FiberManager::AddTaskFinallyHelper {
   class Func {
    public:
     Func(F func, Finally& finally)
-        : func_(std::move(func)), result_(finally.result_) {}
+        : func_(std::move(func)), result_(finally.result_) { __builtin_trap() /* STUB: not implemented */; }
 
-    void operator()() {
-      folly::tryEmplaceWith(result_, std::move(func_));
-
-      if (allocateInBuffer) {
-        this->~Func();
-      } else {
-        delete this;
-      }
-    }
+    void operator()() { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     F func_;
@@ -487,126 +153,35 @@ struct FiberManager::AddTaskFinallyHelper {
 };
 
 template <typename F, typename G>
-Fiber* FiberManager::createTaskFinally(F&& func, G&& finally) {
-  typedef invoke_result_t<F> Result;
-
-  static_assert(
-      IsRvalueRefTry<typename FirstArgOf<G>::type>::value,
-      "finally(arg): arg must be Try<T>&&");
-  static_assert(
-      std::is_convertible<
-          Result,
-          typename std::remove_reference<
-              typename FirstArgOf<G>::type>::type::element_type>::value,
-      "finally(Try<T>&&): T must be convertible from func()'s return type");
-
-  auto fiber = getFiber();
-  initLocalData(*fiber);
-
-  typedef AddTaskFinallyHelper<
-      typename std::decay<F>::type,
-      typename std::decay<G>::type>
-      Helper;
-
-  if (Helper::allocateInBuffer) {
-    auto funcLoc = static_cast<typename Helper::Func*>(fiber->getUserBuffer());
-    auto finallyLoc =
-        static_cast<typename Helper::Finally*>(static_cast<void*>(funcLoc + 1));
-
-    new (finallyLoc) typename Helper::Finally(std::forward<G>(finally), *this);
-    new (funcLoc) typename Helper::Func(std::forward<F>(func), *finallyLoc);
-
-    fiber->setFunctionFinally(std::ref(*funcLoc), std::ref(*finallyLoc));
-  } else {
-    auto finallyLoc =
-        new typename Helper::Finally(std::forward<G>(finally), *this);
-    auto funcLoc =
-        new typename Helper::Func(std::forward<F>(func), *finallyLoc);
-
-    fiber->setFunctionFinally(std::ref(*funcLoc), std::ref(*finallyLoc));
-  }
-
-  return fiber;
-}
+Fiber* FiberManager::createTaskFinally(F&& func, G&& finally) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename F, typename G>
-void FiberManager::addTaskFinally(F&& func, G&& finally) {
-  readyFibers_.push_back(
-      *createTaskFinally(std::forward<F>(func), std::forward<G>(finally)));
-  ensureLoopScheduled();
-}
+void FiberManager::addTaskFinally(F&& func, G&& finally) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename F, typename G>
-void FiberManager::addTaskFinallyEager(F&& func, G&& finally) {
-  runEagerFiber(
-      createTaskFinally(std::forward<F>(func), std::forward<G>(finally)));
-}
+void FiberManager::addTaskFinallyEager(F&& func, G&& finally) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename F>
-invoke_result_t<F> FiberManager::runInMainContext(F&& func) {
-  if (FOLLY_UNLIKELY(activeFiber_ == nullptr)) {
-    return runNoInline(std::forward<F>(func));
-  }
+invoke_result_t<F> FiberManager::runInMainContext(F&& func) { __builtin_trap() /* STUB: not implemented */; }
 
-  typedef invoke_result_t<F> Result;
+inline FiberManager& FiberManager::getFiberManager() { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::Try<Result> result;
-  auto f = [&func, &result]() mutable {
-    tryEmplaceWithNoInline(result, std::forward<F>(func));
-  };
+inline FiberManager* FiberManager::getFiberManagerUnsafe() { __builtin_trap() /* STUB: not implemented */; }
 
-  immediateFunc_ = std::ref(f);
-  activeFiber_->preempt(Fiber::AWAITING_IMMEDIATE);
-
-  return std::move(result).value();
-}
-
-inline FiberManager& FiberManager::getFiberManager() {
-  assert(getCurrentFiberManager() != nullptr);
-  return *getCurrentFiberManager();
-}
-
-inline FiberManager* FiberManager::getFiberManagerUnsafe() {
-  return getCurrentFiberManager();
-}
-
-inline bool FiberManager::hasActiveFiber() const {
-  return activeFiber_ != nullptr;
-}
+inline bool FiberManager::hasActiveFiber() const { __builtin_trap() /* STUB: not implemented */; }
 
 inline folly::Optional<std::chrono::nanoseconds>
-FiberManager::getCurrentTaskRunningTime() const {
-  return currentFiber_ ? currentFiber_->getRunningTime() : folly::none;
-}
+FiberManager::getCurrentTaskRunningTime() const { __builtin_trap() /* STUB: not implemented */; }
 
-inline void FiberManager::yield() {
-  assert(getCurrentFiberManager() == this);
-  assert(activeFiber_ != nullptr);
-  assert(activeFiber_->state_ == Fiber::RUNNING);
-  activeFiber_->preempt(Fiber::YIELDED);
-}
+inline void FiberManager::yield() { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-T& FiberManager::local() {
-  if (std::type_index(typeid(T)) == localType_ && currentFiber_) {
-    return currentFiber_->localData_.get<T>();
-  }
-  return localThread<T>();
-}
+T& FiberManager::local() { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-T& FiberManager::localThread() {
-  static thread_local T t;
-  return t;
-}
+T& FiberManager::localThread() { __builtin_trap() /* STUB: not implemented */; }
 
-inline void FiberManager::initLocalData(Fiber& fiber) {
-  auto fm = getFiberManagerUnsafe();
-  if (fm && fm->currentFiber_ && fm->localType_ == localType_) {
-    fiber.localData_ = fm->currentFiber_->localData_;
-  }
-  fiber.rcontext_ = RequestContext::saveContext();
-}
+inline void FiberManager::initLocalData(Fiber& fiber) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename LocalT>
 FiberManager::FiberManager(
@@ -618,26 +193,13 @@ FiberManager::FiberManager(
       options_(preprocessOptions(std::move(options))),
       exceptionCallback_(defaultExceptionCallback),
       fibersPoolResizer_(*this),
-      localType_(typeid(LocalT)) {
-  loopController_->setFiberManager(this);
-}
+      localType_(typeid(LocalT)) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename F>
-typename FirstArgOf<F>::type::value_type inline await_async(F&& func) {
-  typedef typename FirstArgOf<F>::type::value_type Result;
-  typedef typename FirstArgOf<F>::type::baton_type BatonT;
-
-  return Promise<Result, BatonT>::await_async(std::forward<F>(func));
-}
+typename FirstArgOf<F>::type::value_type inline await_async(F&& func) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename F>
-invoke_result_t<F> inline runInMainContext(F&& func) {
-  auto fm = FiberManager::getFiberManagerUnsafe();
-  if (FOLLY_UNLIKELY(fm == nullptr)) {
-    return runNoInline(std::forward<F>(func));
-  }
-  return fm->runInMainContext(std::forward<F>(func));
-}
+invoke_result_t<F> inline runInMainContext(F&& func) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace fibers
 } // namespace folly

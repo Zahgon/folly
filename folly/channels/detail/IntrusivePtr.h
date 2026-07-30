@@ -44,9 +44,7 @@ using IntrusivePtrBase =
     boost::intrusive_ref_counter<T, boost::thread_safe_counter>;
 
 template <typename T, typename... Args>
-intrusive_ptr<T> make_intrusive(Args&&... args) {
-  return intrusive_ptr<T>(new T(std::forward<Args>(args)...));
-}
+intrusive_ptr<T> make_intrusive(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace detail
 } // namespace channels
 } // namespace folly

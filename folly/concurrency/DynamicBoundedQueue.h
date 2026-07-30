@@ -270,9 +270,7 @@ namespace folly {
 template <typename T>
 struct DefaultWeightFn {
   template <typename Arg>
-  uint64_t operator()(Arg&&) const noexcept {
-    return 1;
-  }
+  uint64_t operator()(Arg&&) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <
@@ -334,343 +332,150 @@ class DynamicBoundedQueue {
         credit_(0),
         threshold_(threshold(capacity)),
         transfer_(0),
-        waiting_(0) {}
+        waiting_(0) { __builtin_trap() /* STUB: not implemented */; }
 
   /** destructor */
-  ~DynamicBoundedQueue() {}
+  ~DynamicBoundedQueue() { __builtin_trap() /* STUB: not implemented */; }
 
   /// Enqueue functions
 
   /** enqueue */
-  FOLLY_ALWAYS_INLINE void enqueue(const T& v) { enqueueImpl(v); }
+  FOLLY_ALWAYS_INLINE void enqueue(const T& v) { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE void enqueue(T&& v) { enqueueImpl(std::move(v)); }
+  FOLLY_ALWAYS_INLINE void enqueue(T&& v) { __builtin_trap() /* STUB: not implemented */; }
 
   /** try_enqueue */
-  FOLLY_ALWAYS_INLINE bool try_enqueue(const T& v) { return tryEnqueueImpl(v); }
+  FOLLY_ALWAYS_INLINE bool try_enqueue(const T& v) { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE bool try_enqueue(T&& v) {
-    return tryEnqueueImpl(std::move(v));
-  }
+  FOLLY_ALWAYS_INLINE bool try_enqueue(T&& v) { __builtin_trap() /* STUB: not implemented */; }
 
   /** try_enqueue_until */
   template <typename Clock, typename Duration>
   FOLLY_ALWAYS_INLINE bool try_enqueue_until(
-      const T& v, const std::chrono::time_point<Clock, Duration>& deadline) {
-    return tryEnqueueUntilImpl(v, deadline);
-  }
+      const T& v, const std::chrono::time_point<Clock, Duration>& deadline) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Clock, typename Duration>
   FOLLY_ALWAYS_INLINE bool try_enqueue_until(
-      T&& v, const std::chrono::time_point<Clock, Duration>& deadline) {
-    return tryEnqueueUntilImpl(std::move(v), deadline);
-  }
+      T&& v, const std::chrono::time_point<Clock, Duration>& deadline) { __builtin_trap() /* STUB: not implemented */; }
 
   /** try_enqueue_for */
   template <typename Rep, typename Period>
   FOLLY_ALWAYS_INLINE bool try_enqueue_for(
-      const T& v, const std::chrono::duration<Rep, Period>& duration) {
-    return tryEnqueueForImpl(v, duration);
-  }
+      const T& v, const std::chrono::duration<Rep, Period>& duration) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Rep, typename Period>
   FOLLY_ALWAYS_INLINE bool try_enqueue_for(
-      T&& v, const std::chrono::duration<Rep, Period>& duration) {
-    return tryEnqueueForImpl(std::move(v), duration);
-  }
+      T&& v, const std::chrono::duration<Rep, Period>& duration) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Dequeue functions
 
   /** dequeue */
-  FOLLY_ALWAYS_INLINE void dequeue(T& elem) {
-    q_.dequeue(elem);
-    addCredit(WeightFn()(elem));
-  }
+  FOLLY_ALWAYS_INLINE void dequeue(T& elem) { __builtin_trap() /* STUB: not implemented */; }
 
   /** try_dequeue */
-  FOLLY_ALWAYS_INLINE bool try_dequeue(T& elem) {
-    if (q_.try_dequeue(elem)) {
-      addCredit(WeightFn()(elem));
-      return true;
-    }
-    return false;
-  }
+  FOLLY_ALWAYS_INLINE bool try_dequeue(T& elem) { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE folly::Optional<T> try_dequeue() {
-    auto elem = q_.try_dequeue();
-    if (elem.hasValue()) {
-      addCredit(WeightFn()(*elem));
-    }
-    return elem;
-  }
+  FOLLY_ALWAYS_INLINE folly::Optional<T> try_dequeue() { __builtin_trap() /* STUB: not implemented */; }
 
   /** try_dequeue_until */
   template <typename Clock, typename Duration>
   FOLLY_ALWAYS_INLINE bool try_dequeue_until(
-      T& elem, const std::chrono::time_point<Clock, Duration>& deadline) {
-    if (q_.try_dequeue_until(elem, deadline)) {
-      addCredit(WeightFn()(elem));
-      return true;
-    }
-    return false;
-  }
+      T& elem, const std::chrono::time_point<Clock, Duration>& deadline) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Clock, typename Duration>
   FOLLY_ALWAYS_INLINE folly::Optional<T> try_dequeue_until(
-      const std::chrono::time_point<Clock, Duration>& deadline) {
-    auto elem = q_.try_dequeue_until(deadline);
-    if (elem.hasValue()) {
-      addCredit(WeightFn()(*elem));
-    }
-    return elem;
-  }
+      const std::chrono::time_point<Clock, Duration>& deadline) { __builtin_trap() /* STUB: not implemented */; }
 
   /** try_dequeue_for */
   template <typename Rep, typename Period>
   FOLLY_ALWAYS_INLINE bool try_dequeue_for(
-      T& elem, const std::chrono::duration<Rep, Period>& duration) {
-    if (q_.try_dequeue_for(elem, duration)) {
-      addCredit(WeightFn()(elem));
-      return true;
-    }
-    return false;
-  }
+      T& elem, const std::chrono::duration<Rep, Period>& duration) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Rep, typename Period>
   FOLLY_ALWAYS_INLINE folly::Optional<T> try_dequeue_for(
-      const std::chrono::duration<Rep, Period>& duration) {
-    auto elem = q_.try_dequeue_for(duration);
-    if (elem.hasValue()) {
-      addCredit(WeightFn()(*elem));
-    }
-    return elem;
-  }
+      const std::chrono::duration<Rep, Period>& duration) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Secondary functions
 
   /** reset_capacity */
-  void reset_capacity(Weight capacity) noexcept {
-    Weight thresh = threshold(capacity);
-    capacity_.store(capacity + thresh, std::memory_order_release);
-    threshold_.store(thresh, std::memory_order_release);
-  }
+  void reset_capacity(Weight capacity) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** weight */
-  Weight weight() const noexcept {
-    auto d = getDebit();
-    auto c = getCredit();
-    auto t = getTransfer();
-    return d > (c + t) ? d - (c + t) : 0;
-  }
+  Weight weight() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** size */
-  size_t size() const noexcept { return q_.size(); }
+  size_t size() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** empty */
-  bool empty() const noexcept { return q_.empty(); }
+  bool empty() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   /// Private functions ///
 
   // Calculation of threshold to move credits in bulk from consumers
   // to producers
-  constexpr Weight threshold(Weight capacity) const noexcept {
-    return (capacity + 9) / 10;
-  }
+  constexpr Weight threshold(Weight capacity) const noexcept { return {}; }
 
   // Functions called frequently by producers
 
   template <typename Arg>
-  FOLLY_ALWAYS_INLINE void enqueueImpl(Arg&& v) {
-    tryEnqueueUntilImpl(
-        std::forward<Arg>(v), std::chrono::steady_clock::time_point::max());
-  }
+  FOLLY_ALWAYS_INLINE void enqueueImpl(Arg&& v) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Arg>
-  FOLLY_ALWAYS_INLINE bool tryEnqueueImpl(Arg&& v) {
-    return tryEnqueueUntilImpl(
-        std::forward<Arg>(v), std::chrono::steady_clock::time_point::min());
-  }
+  FOLLY_ALWAYS_INLINE bool tryEnqueueImpl(Arg&& v) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Clock, typename Duration, typename Arg>
   FOLLY_ALWAYS_INLINE bool tryEnqueueUntilImpl(
-      Arg&& v, const std::chrono::time_point<Clock, Duration>& deadline) {
-    Weight weight = WeightFn()(std::forward<Arg>(v));
-    if (FOLLY_LIKELY(tryAddDebit(weight))) {
-      q_.enqueue(std::forward<Arg>(v));
-      return true;
-    }
-    return tryEnqueueUntilSlow(std::forward<Arg>(v), deadline);
-  }
+      Arg&& v, const std::chrono::time_point<Clock, Duration>& deadline) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Rep, typename Period, typename Arg>
   FOLLY_ALWAYS_INLINE bool tryEnqueueForImpl(
-      Arg&& v, const std::chrono::duration<Rep, Period>& duration) {
-    if (FOLLY_LIKELY(tryEnqueueImpl(std::forward<Arg>(v)))) {
-      return true;
-    }
-    auto deadline = std::chrono::steady_clock::now() + duration;
-    return tryEnqueueUntilSlow(std::forward<Arg>(v), deadline);
-  }
+      Arg&& v, const std::chrono::duration<Rep, Period>& duration) { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE bool tryAddDebit(Weight weight) noexcept {
-    Weight capacity = getCapacity();
-    Weight before = fetchAddDebit(weight);
-    if (FOLLY_LIKELY(before + weight <= capacity)) {
-      return true;
-    } else {
-      subDebit(weight);
-      return false;
-    }
-  }
+  FOLLY_ALWAYS_INLINE bool tryAddDebit(Weight weight) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE Weight getCapacity() const noexcept {
-    return capacity_.load(std::memory_order_acquire);
-  }
+  FOLLY_ALWAYS_INLINE Weight getCapacity() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE Weight fetchAddDebit(Weight weight) noexcept {
-    Weight before;
-    if (SingleProducer) {
-      before = getDebit();
-      debit_.store(before + weight, std::memory_order_relaxed);
-    } else {
-      before = debit_.fetch_add(weight, std::memory_order_acq_rel);
-    }
-    return before;
-  }
+  FOLLY_ALWAYS_INLINE Weight fetchAddDebit(Weight weight) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE Weight getDebit() const noexcept {
-    return debit_.load(std::memory_order_acquire);
-  }
+  FOLLY_ALWAYS_INLINE Weight getDebit() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // Functions called frequently by consumers
 
-  FOLLY_ALWAYS_INLINE void addCredit(Weight weight) noexcept {
-    Weight before = fetchAddCredit(weight);
-    Weight thresh = getThreshold();
-    if (before + weight >= thresh && before < thresh) {
-      transferCredit();
-    }
-  }
+  FOLLY_ALWAYS_INLINE void addCredit(Weight weight) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE Weight fetchAddCredit(Weight weight) noexcept {
-    Weight before;
-    if (SingleConsumer) {
-      before = getCredit();
-      credit_.store(before + weight, std::memory_order_relaxed);
-    } else {
-      before = credit_.fetch_add(weight, std::memory_order_acq_rel);
-    }
-    return before;
-  }
+  FOLLY_ALWAYS_INLINE Weight fetchAddCredit(Weight weight) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE Weight getCredit() const noexcept {
-    return credit_.load(std::memory_order_acquire);
-  }
+  FOLLY_ALWAYS_INLINE Weight getCredit() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE Weight getThreshold() const noexcept {
-    return threshold_.load(std::memory_order_acquire);
-  }
+  FOLLY_ALWAYS_INLINE Weight getThreshold() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** Functions called infrequently by producers */
 
-  void subDebit(Weight weight) noexcept {
-    Weight before;
-    if (SingleProducer) {
-      before = getDebit();
-      debit_.store(before - weight, std::memory_order_relaxed);
-    } else {
-      before = debit_.fetch_sub(weight, std::memory_order_acq_rel);
-    }
-    DCHECK_GE(before, weight);
-  }
+  void subDebit(Weight weight) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Clock, typename Duration, typename Arg>
   bool tryEnqueueUntilSlow(
-      Arg&& v, const std::chrono::time_point<Clock, Duration>& deadline) {
-    Weight weight = WeightFn()(std::forward<Arg>(v));
-    if (canEnqueue(deadline, weight)) {
-      q_.enqueue(std::forward<Arg>(v));
-      return true;
-    } else {
-      return false;
-    }
-  }
+      Arg&& v, const std::chrono::time_point<Clock, Duration>& deadline) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Clock, typename Duration>
   bool canEnqueue(
       const std::chrono::time_point<Clock, Duration>& deadline,
-      Weight weight) noexcept {
-    Weight capacity = getCapacity();
-    while (true) {
-      tryReduceDebit();
-      Weight debit = getDebit();
-      if ((debit + weight <= capacity) && tryAddDebit(weight)) {
-        return true;
-      }
-      if (deadline < Clock::time_point::max() && Clock::now() >= deadline) {
-        return false;
-      }
-      if (MayBlock) {
-        if (canBlock(weight, capacity)) {
-          detail::futexWaitUntil(&waiting_, WAITING, deadline);
-        }
-      } else {
-        asm_volatile_pause();
-      }
-    }
-  }
+      Weight weight) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bool canBlock(Weight weight, Weight capacity) noexcept {
-    waiting_.store(WAITING, std::memory_order_relaxed);
-    std::atomic_thread_fence(std::memory_order_seq_cst);
-    tryReduceDebit();
-    Weight debit = getDebit();
-    return debit + weight > capacity;
-  }
+  bool canBlock(Weight weight, Weight capacity) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bool tryReduceDebit() noexcept {
-    Weight w = takeTransfer();
-    if (w > 0) {
-      subDebit(w);
-    }
-    return w > 0;
-  }
+  bool tryReduceDebit() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  Weight takeTransfer() noexcept {
-    Weight w = getTransfer();
-    if (w > 0) {
-      w = transfer_.exchange(0, std::memory_order_acq_rel);
-    }
-    return w;
-  }
+  Weight takeTransfer() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  Weight getTransfer() const noexcept {
-    return transfer_.load(std::memory_order_acquire);
-  }
+  Weight getTransfer() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** Functions called infrequently by consumers */
 
-  void transferCredit() noexcept {
-    Weight credit = takeCredit();
-    transfer_.fetch_add(credit, std::memory_order_acq_rel);
-    if (MayBlock) {
-      std::atomic_thread_fence(std::memory_order_seq_cst);
-      waiting_.store(NOTWAITING, std::memory_order_relaxed);
-      detail::futexWake(&waiting_);
-    }
-  }
+  void transferCredit() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  Weight takeCredit() noexcept {
-    Weight credit;
-    if (SingleConsumer) {
-      credit = credit_.load(std::memory_order_relaxed);
-      credit_.store(0, std::memory_order_relaxed);
-    } else {
-      credit = credit_.exchange(0, std::memory_order_acq_rel);
-    }
-    return credit;
-  }
+  Weight takeCredit() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 }; // DynamicBoundedQueue
 

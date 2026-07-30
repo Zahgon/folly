@@ -35,26 +35,13 @@ namespace simd::detail {
 template <typename Platform, typename I, typename P>
 struct AnyOfDelegate {
   // _p to deal with a shadow warning on an old gcc
-  explicit AnyOfDelegate(P _p) : p(_p) {}
+  explicit AnyOfDelegate(P _p) : p(_p) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Ignore, typename UnrollStep>
-  FOLLY_ALWAYS_INLINE bool step(I it, Ignore ignore, UnrollStep) {
-    auto test = p(Platform::loada(it, ignore));
-    res = Platform::any(test, ignore);
-    return res;
-  }
+  FOLLY_ALWAYS_INLINE bool step(I it, Ignore ignore, UnrollStep) { __builtin_trap() /* STUB: not implemented */; }
 
   template <std::size_t N>
-  FOLLY_ALWAYS_INLINE bool unrolledStep(std::array<I, N> arr) {
-    // Don't have to forceinline - no user code dependency
-    auto loaded = detail::UnrollUtils::arrayMap(arr, [](I it) {
-      return Platform::loada(it, ignore_none{});
-    });
-    auto tests = detail::UnrollUtils::arrayMap(loaded, p);
-    auto test = detail::UnrollUtils::arrayReduce(tests, Platform::logical_or);
-    res = Platform::any(test, ignore_none{});
-    return res;
-  }
+  FOLLY_ALWAYS_INLINE bool unrolledStep(std::array<I, N> arr) { __builtin_trap() /* STUB: not implemented */; }
 
   P p;
   bool res = false;
@@ -74,11 +61,7 @@ struct AnyOfDelegate {
  * that code behind a compile time boundary.
  */
 template <typename Platform, int unrolling = 4, typename T, typename P>
-FOLLY_ALWAYS_INLINE bool simdAnyOf(T* f, T* l, P p) {
-  AnyOfDelegate<Platform, T*, P> delegate{p};
-  simdForEachAligning<unrolling>(Platform::kCardinal, f, l, delegate);
-  return delegate.res;
-}
+FOLLY_ALWAYS_INLINE bool simdAnyOf(T* f, T* l, P p) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace simd::detail
 } // namespace folly

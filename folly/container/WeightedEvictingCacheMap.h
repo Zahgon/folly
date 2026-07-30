@@ -75,9 +75,7 @@ class ImplicitlyWeightedEvictingCacheMap {
       : ecm_(/* no max size*/ 0, 1, keyHash, keyEqual),
         weightFn_(weightFn),
         maxTotalWeight_(maxTotalWeight),
-        currentTotalWeight_(0) {
-    setupPruneHook();
-  }
+        currentTotalWeight_(0) { __builtin_trap() /* STUB: not implemented */; }
 
   // Like EvictingCacheMap
   ImplicitlyWeightedEvictingCacheMap(
@@ -85,39 +83,11 @@ class ImplicitlyWeightedEvictingCacheMap {
   ImplicitlyWeightedEvictingCacheMap& operator=(
       const ImplicitlyWeightedEvictingCacheMap&) = delete;
   ImplicitlyWeightedEvictingCacheMap& operator=(
-      ImplicitlyWeightedEvictingCacheMap&& that) {
-    if (this == &that) {
-      return *this;
-    }
-    // Put moved-from in a valid but empty state
-    ecm_ = std::move(that.ecm_);
-    that.ecm_.clear();
-    weightFn_ = std::move(that.weightFn_);
-    that.weightFn_ = TWeightFn();
-    maxTotalWeight_ = std::move(that.maxTotalWeight_);
-    that.maxTotalWeight_ = 0;
-    currentTotalWeight_ = std::move(that.currentTotalWeight_);
-    that.currentTotalWeight_ = 0;
-    // Set prune hook for this 'this' (not that this)
-    setupPruneHook();
-    return *this;
-  }
+      ImplicitlyWeightedEvictingCacheMap&& that) { __builtin_trap() /* STUB: not implemented */; }
   ImplicitlyWeightedEvictingCacheMap(ImplicitlyWeightedEvictingCacheMap&& that)
-      : ecm_(/* no max size*/ 0) {
-    *this = std::move(that);
-  }
+      : ecm_(/* no max size*/ 0) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~ImplicitlyWeightedEvictingCacheMap() {
-#ifndef NDEBUG
-    // Verify remaining total weight is properly tracked. This can break if
-    // improperly mutating the TValues that changes the result of TWeightFn.
-    std::size_t actual_total_weight = 0;
-    for (auto& e : ecm_) {
-      actual_total_weight += weightFn_(e.first, e.second);
-    }
-    assert(actual_total_weight == currentTotalWeight_);
-#endif
-  }
+  ~ImplicitlyWeightedEvictingCacheMap() { __builtin_trap() /* STUB: not implemented */; }
 
   static constexpr std::size_t kApproximateEntryMemUsage =
       ECM::kApproximateEntryMemUsage;
@@ -128,43 +98,40 @@ class ImplicitlyWeightedEvictingCacheMap {
   using const_iterator = typename ECM::const_iterator;
   using const_reverse_iterator = typename ECM::const_reverse_iterator;
 
-  const_iterator begin() const { return ecm_.begin(); }
-  const_iterator end() const { return ecm_.end(); }
+  const_iterator begin() const { __builtin_trap() /* STUB: not implemented */; }
+  const_iterator end() const { __builtin_trap() /* STUB: not implemented */; }
 
-  const_reverse_iterator rbegin() const { return ecm_.rbegin(); }
-  const_reverse_iterator rend() const { return ecm_.rend(); }
+  const_reverse_iterator rbegin() const { __builtin_trap() /* STUB: not implemented */; }
+  const_reverse_iterator rend() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the number of elements in the dictionary
    * @return the size of the dictionary
    */
-  std::size_t size() const { return ecm_.size(); }
+  std::size_t size() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Typical empty function
    * @return true if empty, false otherwise
    */
-  bool empty() const { return ecm_.empty(); }
+  bool empty() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns total weight of all entries currently in the cache.
    */
-  std::size_t getCurrentTotalWeight() const { return currentTotalWeight_; }
+  std::size_t getCurrentTotalWeight() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns the maximum allowed total weight of all entries in
    * the cache.
    */
-  std::size_t getMaxTotalWeight() const { return maxTotalWeight_; }
+  std::size_t getMaxTotalWeight() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Sets the maximum allowed total weight of all entries in
    * the cache, evicting entries as needed for the new limit.
    */
-  void setMaxTotalWeight(std::size_t newMaxTotalWeight) {
-    maxTotalWeight_ = newMaxTotalWeight;
-    pruneToMaxTotalWeight();
-  }
+  void setMaxTotalWeight(std::size_t newMaxTotalWeight) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Check for existence of a specific key in the map.  This operation has
@@ -173,9 +140,7 @@ class ImplicitlyWeightedEvictingCacheMap {
    * @return true if exists, false otherwise
    */
   template <typename K>
-  bool exists(const K& key) const {
-    return ecm_.exists(key);
-  }
+  bool exists(const K& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the value associated with a specific key.  This function always
@@ -188,15 +153,11 @@ class ImplicitlyWeightedEvictingCacheMap {
    * @throw std::out_of_range exception of the key does not exist
    */
   template <typename K>
-  const TValue& get(const K& key) {
-    return ecm_.get(key);
-  }
+  const TValue& get(const K& key) { __builtin_trap() /* STUB: not implemented */; }
 
   // Same but without LRU promotion
   template <typename K>
-  const TValue& getWithoutPromotion(const K& key) const {
-    return ecm_.getWithoutPromotion(key);
-  }
+  const TValue& getWithoutPromotion(const K& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set a key-value pair in the dictionary with a given weight. If its weight
@@ -210,38 +171,10 @@ class ImplicitlyWeightedEvictingCacheMap {
    * @param value value to associate with the key
    */
   template <typename K>
-  void set(const K& key, TValue&& value) {
-    std::size_t new_weight = weightFn_(key, value);
-    std::size_t old_weight = 0;
-    auto it = find(key); // Does promotion
-    if (it != end()) {
-      using TMutableValue = std::remove_const_t<TValue>;
-
-      // Existing entry
-      old_weight = weightFn_(it->first, it->second);
-      auto ptr = const_cast<TMutableValue*>(&it->second);
-      // Overwrite
-      // Would be this, but need to work around
-      // const values, which don't allow move-assignment:
-      //   it->second = std::move(value);
-      // Below hack is OK because we reserve the right to "entirely new
-      // entry" semantics for set() (invalidate pointers/iterators/etc.) but
-      // optimize with "replace in place" implementation.
-      ptr->~TValue();
-      new (ptr) TValue(std::move(value));
-    } else {
-      // No existing entry
-      ecm_.insert(key, std::move(value));
-    }
-    // Protect the entry we just put at the head of the LRU
-    entryWeightUpdated(old_weight, new_weight, /*protect_one*/ true);
-  }
+  void set(const K& key, TValue&& value) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
-  void set(const K& key, const TValue& value) {
-    TValue tmp{value}; // can't yet rely on C++17 temporary materialization
-    set(key, std::move(tmp));
-  }
+  void set(const K& key, const TValue& value) { __builtin_trap() /* STUB: not implemented */; }
 
   // TODO: insert() functions, which would refuse insert if new entry weight
   // exceeds max (or existing entry for key)
@@ -254,10 +187,7 @@ class ImplicitlyWeightedEvictingCacheMap {
    * @param key_or_it key to search for or iterator
    */
   template <typename KI>
-  void erase(const KI& key_or_it) {
-    // Use prune hook as erase hook to keep total weight updated
-    ecm_.erase(key_or_it, ecm_.getPruneHook());
-  }
+  void erase(const KI& key_or_it) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the iterator associated with a specific key.  This function always
@@ -268,15 +198,11 @@ class ImplicitlyWeightedEvictingCacheMap {
    *     TValue) or end() if it does not exist
    */
   template <typename K>
-  const_iterator find(const K& key) {
-    return const_iterator(ecm_.find(key).base());
-  }
+  const_iterator find(const K& key) { __builtin_trap() /* STUB: not implemented */; }
 
   // Same but without LRU promotion
   template <typename K>
-  const_iterator findWithoutPromotion(const K& key) const {
-    return ecm_.findWithoutPromotion(key);
-  }
+  const_iterator findWithoutPromotion(const K& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Replace the value associated with an entry from a const_iterator, in a
@@ -294,28 +220,14 @@ class ImplicitlyWeightedEvictingCacheMap {
    * this cache map
    * @param value replacement value
    */
-  void replace(const_iterator it, TValue&& value) {
-    assert(it != end());
-    size_t old_weight = weightFn_(it->first, it->second);
-    size_t new_weight = weightFn_(it->first, value);
-    // Overwrite in place
-    const_cast<TValue&>(it->second) = std::move(value);
-    // Evict as needed (possibly including this entry, unless it's LRU head)
-    entryWeightUpdated(old_weight, new_weight, /*protect_one*/ true);
-  }
+  void replace(const_iterator it, TValue&& value) { __builtin_trap() /* STUB: not implemented */; }
 
-  void replace(const_iterator it, const TValue& value) {
-    TValue tmp{value}; // can't yet rely on C++17 temporary materialization
-    replace(it, std::move(tmp));
-  }
+  void replace(const_iterator it, const TValue& value) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Clear the cache to an empty state.
    */
-  void clear() {
-    ecm_.clear();
-    assert(currentTotalWeight_ == 0);
-  }
+  void clear() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set the prune hook, which is the function invoked on the key and value
@@ -324,36 +236,17 @@ class ImplicitlyWeightedEvictingCacheMap {
    *     explicitly erase()ed nor on remaining entries at destruction time.
    * @param pruneHook eviction callback to set as default, or nullptr to clear
    */
-  void setPruneHook(PruneHookCall pruneHook) { pruneHook_ = pruneHook; }
+  void setPruneHook(PruneHookCall pruneHook) { __builtin_trap() /* STUB: not implemented */; }
 
  private: // fns
-  void setupPruneHook() {
-    ecm_.setPruneHook([this](const TKey& key, TValue&& value) {
-      std::size_t weight = weightFn_(key, value);
-      assert(currentTotalWeight_ >= weight);
-      currentTotalWeight_ -= weight;
-      if (pruneHook_) {
-        pruneHook_(key, std::move(value));
-      }
-    });
-  }
+  void setupPruneHook() { __builtin_trap() /* STUB: not implemented */; }
 
   void entryWeightUpdated(
       std::size_t old_weight,
       std::size_t new_weight,
-      bool protect_one = false) {
-    assert(old_weight <= currentTotalWeight_);
-    currentTotalWeight_ += new_weight - old_weight;
-    pruneToMaxTotalWeight(protect_one);
-  }
+      bool protect_one = false) { __builtin_trap() /* STUB: not implemented */; }
 
-  void pruneToMaxTotalWeight(bool protect_one = false) {
-    // NOTE: Avoid infinite loop even in the case of weight tracking bug
-    size_t min_count = protect_one ? 1 : 0;
-    while (currentTotalWeight_ > maxTotalWeight_ && ecm_.size() > min_count) {
-      ecm_.prune(1);
-    }
-  }
+  void pruneToMaxTotalWeight(bool protect_one = false) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class _TKey, class _TValue, class _THash, class _TKeyEqual>
   friend class WeightedEvictingCacheMap;
@@ -401,7 +294,7 @@ class WeightedEvictingCacheMap {
  public: // types
   struct ValueAndWeight {
     /*implicit*/ ValueAndWeight(TValue&& _value, std::size_t _weight)
-        : value(std::move(_value)), weight(_weight) {}
+        : value(std::move(_value)), weight(_weight) { __builtin_trap() /* STUB: not implemented */; }
     // Value is mutable through non-const iterator
     TValue value;
     // Weight is not mutable to ensure proper tracking. See updateWeight().
@@ -410,9 +303,7 @@ class WeightedEvictingCacheMap {
 
  private: // types
   struct WeightFn {
-    std::size_t operator()(const TKey& /*key*/, const ValueAndWeight& p) {
-      return p.weight;
-    }
+    std::size_t operator()(const TKey& /*key*/, const ValueAndWeight& p) { __builtin_trap() /* STUB: not implemented */; }
   };
   using IWECM = ImplicitlyWeightedEvictingCacheMap<
       TKey,
@@ -428,7 +319,7 @@ class WeightedEvictingCacheMap {
       std::size_t maxTotalWeight,
       const THash& keyHash = THash(),
       const TKeyEqual& keyEqual = TKeyEqual())
-      : iwecm_(maxTotalWeight, WeightFn(), keyHash, keyEqual) {}
+      : iwecm_(maxTotalWeight, WeightFn(), keyHash, keyEqual) { __builtin_trap() /* STUB: not implemented */; }
 
   // Like EvictingCacheMap
   WeightedEvictingCacheMap(const WeightedEvictingCacheMap&) = delete;
@@ -445,56 +336,52 @@ class WeightedEvictingCacheMap {
   using const_iterator = typename IWECM::const_iterator;
   using const_reverse_iterator = typename IWECM::const_reverse_iterator;
 
-  iterator begin() { return iwecm_.ecm_.begin(); }
-  iterator end() { return iwecm_.ecm_.end(); }
+  iterator begin() { __builtin_trap() /* STUB: not implemented */; }
+  iterator end() { __builtin_trap() /* STUB: not implemented */; }
 
-  const_iterator begin() const { return cbegin(); }
-  const_iterator end() const { return cend(); }
+  const_iterator begin() const { __builtin_trap() /* STUB: not implemented */; }
+  const_iterator end() const { __builtin_trap() /* STUB: not implemented */; }
 
-  const_iterator cbegin() const { return iwecm_.begin(); }
-  const_iterator cend() const { return iwecm_.end(); }
+  const_iterator cbegin() const { __builtin_trap() /* STUB: not implemented */; }
+  const_iterator cend() const { __builtin_trap() /* STUB: not implemented */; }
 
-  reverse_iterator rbegin() { return iwecm_.ecm_.rbegin(); }
-  reverse_iterator rend() { return iwecm_.ecm_.rend(); }
+  reverse_iterator rbegin() { __builtin_trap() /* STUB: not implemented */; }
+  reverse_iterator rend() { __builtin_trap() /* STUB: not implemented */; }
 
-  const_reverse_iterator rbegin() const { return crbegin(); }
-  const_reverse_iterator rend() const { return crend(); }
+  const_reverse_iterator rbegin() const { __builtin_trap() /* STUB: not implemented */; }
+  const_reverse_iterator rend() const { __builtin_trap() /* STUB: not implemented */; }
 
-  const_reverse_iterator crbegin() const { return iwecm_.rbegin(); }
-  const_reverse_iterator crend() const { return iwecm_.rend(); }
+  const_reverse_iterator crbegin() const { __builtin_trap() /* STUB: not implemented */; }
+  const_reverse_iterator crend() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the number of elements in the dictionary
    * @return the size of the dictionary
    */
-  std::size_t size() const { return iwecm_.size(); }
+  std::size_t size() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Typical empty function
    * @return true if empty, false otherwise
    */
-  bool empty() const { return iwecm_.empty(); }
+  bool empty() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns total weight of all entries currently in the cache.
    */
-  std::size_t getCurrentTotalWeight() const {
-    return iwecm_.getCurrentTotalWeight();
-  }
+  std::size_t getCurrentTotalWeight() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns the maximum allowed total weight of all entries in
    * the cache.
    */
-  std::size_t getMaxTotalWeight() const { return iwecm_.getMaxTotalWeight(); }
+  std::size_t getMaxTotalWeight() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Sets the maximum allowed total weight of all entries in
    * the cache, evicting entries as needed for the new limit.
    */
-  void setMaxTotalWeight(std::size_t newMaxTotalWeight) {
-    iwecm_.setMaxTotalWeight(newMaxTotalWeight);
-  }
+  void setMaxTotalWeight(std::size_t newMaxTotalWeight) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Check for existence of a specific key in the map.  This operation has
@@ -503,9 +390,7 @@ class WeightedEvictingCacheMap {
    * @return true if exists, false otherwise
    */
   template <typename K>
-  bool exists(const K& key) const {
-    return iwecm_.exists(key);
-  }
+  bool exists(const K& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the value associated with a specific key.  This function always
@@ -517,18 +402,12 @@ class WeightedEvictingCacheMap {
    * @throw std::out_of_range exception of the key does not exist
    */
   template <typename K>
-  TValue& get(const K& key) {
-    return const_cast<TValue&>(iwecm_.get(key).value);
-  }
+  TValue& get(const K& key) { __builtin_trap() /* STUB: not implemented */; }
   // Same but without LRU promotion
   template <typename K>
-  TValue& getWithoutPromotion(const K& key) {
-    return const_cast<TValue&>(iwecm_.getWithoutPromotion(key).value);
-  }
+  TValue& getWithoutPromotion(const K& key) { __builtin_trap() /* STUB: not implemented */; }
   template <typename K>
-  const TValue& getWithoutPromotion(const K& key) const {
-    return iwecm_.getWithoutPromotion(key).value;
-  }
+  const TValue& getWithoutPromotion(const K& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set a key-value pair in the dictionary with a given weight. If its weight
@@ -543,16 +422,10 @@ class WeightedEvictingCacheMap {
    * @param weight weight to associate with the key-value entry
    */
   template <typename K>
-  void set(const K& key, TValue&& value, std::size_t weight) {
-    ValueAndWeight tmp{std::move(value), weight};
-    return iwecm_.set(key, std::move(tmp));
-  }
+  void set(const K& key, TValue&& value, std::size_t weight) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
-  void set(const K& key, const TValue& value, std::size_t weight) {
-    TValue tmp{value}; // can't yet rely on C++17 temporary materialization
-    return set(key, std::move(tmp), weight);
-  }
+  void set(const K& key, const TValue& value, std::size_t weight) { __builtin_trap() /* STUB: not implemented */; }
 
   // TODO: insert() functions, which would refuse insert if new entry weight
   // exceeds max (or existing entry for key)
@@ -565,9 +438,7 @@ class WeightedEvictingCacheMap {
    * @param key_or_it key to search for or iterator
    */
   template <typename KI>
-  void erase(const KI& key_or_it) {
-    iwecm_.erase(key_or_it);
-  }
+  void erase(const KI& key_or_it) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the iterator associated with a specific key. This function always
@@ -578,19 +449,13 @@ class WeightedEvictingCacheMap {
    *     end() if it does not exist
    */
   template <typename K>
-  iterator find(const K& key) {
-    return iwecm_.ecm_.find(key);
-  }
+  iterator find(const K& key) { __builtin_trap() /* STUB: not implemented */; }
 
   // Same but without LRU promotion
   template <typename K>
-  iterator findWithoutPromotion(const K& key) {
-    return iwecm_.ecm_.findWithoutPromotion(key);
-  }
+  iterator findWithoutPromotion(const K& key) { __builtin_trap() /* STUB: not implemented */; }
   template <typename K>
-  const_iterator findWithoutPromotion(const K& key) const {
-    return iwecm_.findWithoutPromotion(key);
-  }
+  const_iterator findWithoutPromotion(const K& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Overwrite the weight associated with a specific entry. As usual, entries
@@ -606,17 +471,13 @@ class WeightedEvictingCacheMap {
    * this cache map
    * @param new_weight the updated weight to assign
    */
-  void updateWeight(const_iterator it, std::size_t new_weight) {
-    updateWeightImpl(it, new_weight);
-  }
-  void updateWeight(iterator it, std::size_t new_weight) {
-    updateWeightImpl(it, new_weight);
-  }
+  void updateWeight(const_iterator it, std::size_t new_weight) { __builtin_trap() /* STUB: not implemented */; }
+  void updateWeight(iterator it, std::size_t new_weight) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Clear the cache to an empty state.
    */
-  void clear() { iwecm_.clear(); }
+  void clear() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set the prune hook, which is the function invoked on the key and value
@@ -625,27 +486,12 @@ class WeightedEvictingCacheMap {
    *     explicitly erase()ed nor on remaining entries at destruction time.
    * @param pruneHook eviction callback to set as default, or nullptr to clear
    */
-  void setPruneHook(PruneHookCall pruneHook) {
-    iwecm_.setPruneHook([pruneHook = std::move(pruneHook)](
-                            const TKey& key, ValueAndWeight&& valueAndWeight) {
-      if (!pruneHook) {
-        return;
-      }
-      pruneHook(key, std::move(valueAndWeight.value), valueAndWeight.weight);
-    });
-  }
+  void setPruneHook(PruneHookCall pruneHook) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   // Like IWECM::replace
   template <typename It>
-  void updateWeightImpl(It it, std::size_t new_weight) {
-    assert(it != end());
-    size_t old_weight = it->second.weight;
-    // Overwrite in place
-    const_cast<std::size_t&>(it->second.weight) = new_weight;
-    // Evict as needed (possibly including this entry, unless it's LRU head)
-    iwecm_.entryWeightUpdated(old_weight, new_weight, /*protect_one*/ true);
-  }
+  void updateWeightImpl(It it, std::size_t new_weight) { __builtin_trap() /* STUB: not implemented */; }
 
   PruneHookCall pruneHook_;
   IWECM iwecm_;

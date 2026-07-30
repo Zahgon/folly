@@ -67,30 +67,26 @@ class TcpInfoDispatcherContainer {
    *
    * If no override is set, return the default TcpInfoDispatcher instance.
    */
-  TcpInfoDispatcher* getDispatcher() const {
-    return dispatcher_ ? dispatcher_.get() : TcpInfoDispatcher::getInstance();
-  }
+  TcpInfoDispatcher* getDispatcher() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return a TcpInfoDispatcher.
    *
    * If no override is set, return the default TcpInfoDispatcher instance.
    */
-  TcpInfoDispatcher* operator->() const { return getDispatcher(); }
+  TcpInfoDispatcher* operator->() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Sets override TcpInfoDispatcher. Pass empty shared_ptr to remove the
    * override.
    */
-  void setOverride(std::shared_ptr<TcpInfoDispatcher> dispatcher) {
-    dispatcher_ = std::move(dispatcher);
-  }
+  void setOverride(std::shared_ptr<TcpInfoDispatcher> dispatcher) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns shared_ptr to the override TcpInfoDispatcher if installed, else
    * returns empty ptr.
    */
-  std::shared_ptr<TcpInfoDispatcher> getOverride() const { return dispatcher_; }
+  std::shared_ptr<TcpInfoDispatcher> getOverride() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   std::shared_ptr<TcpInfoDispatcher> dispatcher_;

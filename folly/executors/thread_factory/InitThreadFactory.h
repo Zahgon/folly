@@ -33,28 +33,17 @@ class InitThreadFactory : public ThreadFactory {
       : threadFactory_(std::move(threadFactory)),
         threadInitFini_(
             std::make_shared<ThreadInitFini>(
-                std::move(threadInitializer), std::move(threadFinializer))) {}
+                std::move(threadInitializer), std::move(threadFinializer))) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::thread newThread(Func&& func) override {
-    return threadFactory_->newThread(
-        [func = std::move(func), threadInitFini = threadInitFini_]() mutable {
-          threadInitFini->initializer();
-          SCOPE_EXIT {
-            threadInitFini->finalizer();
-          };
-          func();
-        });
-  }
+  std::thread newThread(Func&& func) override { __builtin_trap() /* STUB: not implemented */; }
 
-  const std::string& getNamePrefix() const override {
-    return threadFactory_->getNamePrefix();
-  }
+  const std::string& getNamePrefix() const override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   std::shared_ptr<ThreadFactory> threadFactory_;
   struct ThreadInitFini {
     ThreadInitFini(Func&& init, Func&& fini)
-        : initializer(std::move(init)), finalizer(std::move(fini)) {}
+        : initializer(std::move(init)), finalizer(std::move(fini)) { __builtin_trap() /* STUB: not implemented */; }
 
     Func initializer;
     Func finalizer;

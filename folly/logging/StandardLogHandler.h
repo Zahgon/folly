@@ -51,14 +51,12 @@ class StandardLogHandler : public LogHandler {
   /**
    * Get the LogFormatter used by this handler.
    */
-  const std::shared_ptr<LogFormatter>& getFormatter() const {
-    return formatter_;
-  }
+  const std::shared_ptr<LogFormatter>& getFormatter() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the LogWriter used by this handler.
    */
-  const std::shared_ptr<LogWriter>& getWriter() const { return writer_; }
+  const std::shared_ptr<LogWriter>& getWriter() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the handler's current LogLevel.
@@ -66,16 +64,14 @@ class StandardLogHandler : public LogHandler {
    * Messages less than this LogLevel will be ignored.  This defaults to
    * LogLevel::NONE when the handler is constructed.
    */
-  LogLevel getLevel() const { return level_.load(std::memory_order_acquire); }
+  LogLevel getLevel() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set the handler's current LogLevel.
    *
    * Messages less than this LogLevel will be ignored.
    */
-  void setLevel(LogLevel level) {
-    return level_.store(level, std::memory_order_release);
-  }
+  void setLevel(LogLevel level) { __builtin_trap() /* STUB: not implemented */; }
 
   void handleMessage(
       const LogMessage& message, const LogCategory* handlerCategory) override;

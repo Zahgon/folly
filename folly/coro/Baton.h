@@ -97,20 +97,17 @@ class Baton {
 
   class WaitOperation {
    public:
-    explicit WaitOperation(const Baton& baton) noexcept : baton_(baton) {}
+    explicit WaitOperation(const Baton& baton) noexcept : baton_(baton) { __builtin_trap() /* STUB: not implemented */; }
 
-    bool await_ready() const noexcept { return baton_.ready(); }
+    bool await_ready() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    bool await_suspend(coroutine_handle<> awaitingCoroutine) noexcept {
-      awaitingCoroutine_ = awaitingCoroutine;
-      return baton_.waitImpl(this);
-    }
+    bool await_suspend(coroutine_handle<> awaitingCoroutine) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    void await_resume() noexcept {}
+    void await_resume() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     // Awaiting a baton doesn't throw, so supporting `co_awaitTry` here only
     // serves to simplify generic code.
-    folly::Try<void> await_resume_try() noexcept { return {}; }
+    folly::Try<void> await_resume_try() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
    protected:
     friend class Baton;
@@ -132,23 +129,13 @@ class Baton {
 };
 
 inline Baton::Baton(bool initiallySignalled) noexcept
-    : state_(initiallySignalled ? static_cast<void*>(this) : nullptr) {}
+    : state_(initiallySignalled ? static_cast<void*>(this) : nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
-inline bool Baton::ready() const noexcept {
-  return state_.load(std::memory_order_acquire) ==
-      static_cast<const void*>(this);
-}
+inline bool Baton::ready() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline Baton::WaitOperation Baton::operator co_await() const noexcept {
-  return Baton::WaitOperation{*this};
-}
+inline Baton::WaitOperation Baton::operator co_await() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline void Baton::reset() noexcept {
-  // Transition from 'signalled' (ie. 'this') to not-signalled (ie. nullptr).
-  void* oldState = this;
-  (void)state_.compare_exchange_strong(
-      oldState, nullptr, std::memory_order_acq_rel, std::memory_order_relaxed);
-}
+inline void Baton::reset() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace coro
 } // namespace folly

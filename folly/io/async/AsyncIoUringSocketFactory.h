@@ -23,45 +23,16 @@ namespace folly {
 
 class AsyncIoUringSocketFactory {
  public:
-  static bool supports([[maybe_unused]] folly::EventBase* eb) {
-#if FOLLY_HAS_LIBURING
-    return AsyncIoUringSocket::supports(eb);
-#else
-    return false;
-#endif
-  }
+  static bool supports([[maybe_unused]] folly::EventBase* eb) { __builtin_trap() /* STUB: not implemented */; }
 
-  static bool supportsZcRx([[maybe_unused]] folly::EventBase* eb) {
-#if FOLLY_HAS_LIBURING
-    return AsyncIoUringSocket::supportsZcRx(eb);
-#else
-    return false;
-#endif
-  }
+  static bool supportsZcRx([[maybe_unused]] folly::EventBase* eb) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class TWrapper, class... Args>
-  static TWrapper create([[maybe_unused]] Args&&... args) {
-#if FOLLY_HAS_LIBURING
-    return TWrapper(new AsyncIoUringSocket(std::forward<Args>(args)...));
-#else
-    throw std::runtime_error("AsyncIoUringSocket not supported");
-#endif
-  }
+  static TWrapper create([[maybe_unused]] Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
   static bool asyncDetachFd(
       [[maybe_unused]] AsyncTransport& transport,
-      [[maybe_unused]] AsyncDetachFdCallback* callback) {
-#if FOLLY_HAS_LIBURING
-    AsyncIoUringSocket* socket =
-        transport.getUnderlyingTransport<AsyncIoUringSocket>();
-    if (socket) {
-      socket->asyncDetachFd(callback);
-      return true;
-    }
-#endif
-
-    return false;
-  }
+      [[maybe_unused]] AsyncDetachFdCallback* callback) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Create a socket bound to a source port that hashes to the ZC-RX queue.

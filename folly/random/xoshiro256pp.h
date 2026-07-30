@@ -73,21 +73,15 @@ class xoshiro256pp {
   static_assert(
       std::is_unsigned_v<result_type>, "ResType must be an unsigned type.");
 
-  xoshiro256pp(result_type value = default_seed) noexcept { seed(value); }
+  xoshiro256pp(result_type value = default_seed) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename SeedSeq>
     requires is_seed_seq<SeedSeq>
-  explicit xoshiro256pp(SeedSeq& seq) noexcept {
-    seed(seq);
-  }
+  explicit xoshiro256pp(SeedSeq& seq) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  result_type operator()() noexcept { return next(); }
-  static constexpr result_type min() noexcept {
-    return std::numeric_limits<result_type>::min();
-  }
-  static constexpr result_type max() noexcept {
-    return std::numeric_limits<result_type>::max();
-  }
+  result_type operator()() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  static constexpr result_type min() noexcept { return {}; }
+  static constexpr result_type max() noexcept { return {}; }
 
   /// seed
   ///
@@ -96,15 +90,7 @@ class xoshiro256pp {
   ///
   /// Note: the internal state is larger than result_type, so the entropy of the
   /// internal state will be smaller than the maximum possible entropy.
-  void seed(result_type value = default_seed) noexcept {
-    uint64_t seed = value;
-    for (uint64_t re = 0; re < VecResCount; re++) {
-      for (uint64_t stat = 0; stat < StateSize; stat++) {
-        state[re][stat] = seed_vec<vector_type>(seed);
-      }
-    }
-    cur = ResultCount;
-  }
+  void seed(result_type value = default_seed) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// seed
   ///
@@ -112,13 +98,7 @@ class xoshiro256pp {
   /// generated from seq.
   template <typename SeedSeq>
     requires is_seed_seq<SeedSeq>
-  void seed(SeedSeq& seq) {
-    state_array arr;
-    std::memcpy(&arr, &state, sizeof(state_array));
-    seed_seq_generate(span(arr), seq);
-    std::memcpy(&state, &arr, sizeof(state_array));
-    cur = ResultCount;
-  }
+  void seed(SeedSeq& seq) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   using vector_type = VectorType;
@@ -140,56 +120,20 @@ class xoshiro256pp {
       const xoshiro256pp<Size, VType>& rng);
 
   template <typename T>
-  static inline T seed_vec(uint64_t& seed) {
-    if constexpr (sizeof(T) != sizeof(uint64_t)) {
-      T sbase{};
-      for (uint64_t i = 0; i < sizeof(vector_type) / sizeof(uint64_t); i++) {
-        sbase[i] = folly::to_narrow(splitmix64(seed));
-      }
-      return sbase;
-    } else {
-      return T(splitmix64(seed));
-    }
-  }
+  static inline T seed_vec(uint64_t& seed) { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_ALWAYS_INLINE static vector_type rotl(
-      const vector_type x, int k) noexcept {
-    return (x << k) | (x >> (64 - k));
-  }
+      const vector_type x, int k) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void calc() noexcept {
-    for (uint64_t i = 0; i < VecResCount; i++) {
-      auto& curState = state[i];
-      vecRes[i] = rotl(curState[0] + curState[3], 23) + curState[0];
-      const auto t = curState[1] << 17;
-      curState[2] ^= curState[0];
-      curState[3] ^= curState[1];
-      curState[1] ^= curState[2];
-      curState[0] ^= curState[3];
-      curState[2] ^= t;
-      curState[3] = rotl(curState[3], 45);
-    }
-    cur = 0;
-  }
+  void calc() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE result_type next() noexcept {
-    if (FOLLY_UNLIKELY(cur == ResultCount)) {
-      calc();
-    }
-    return res[cur++];
-  }
+  FOLLY_ALWAYS_INLINE result_type next() noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename Size, typename VectorType, typename CharT, typename Traits>
 std::basic_ostream<CharT, Traits>& operator<<(
     std::basic_ostream<CharT, Traits>& os,
-    const xoshiro256pp<Size, VectorType>& rng) {
-  for (auto i2 : rng.res) {
-    os << i2 << " ";
-  }
-  os << "cur: " << rng.cur;
-  return os;
-}
+    const xoshiro256pp<Size, VectorType>& rng) { __builtin_trap() /* STUB: not implemented */; }
 
 using xoshiro256pp_32 = xoshiro256pp<uint32_t>;
 using xoshiro256pp_64 = xoshiro256pp<uint64_t>;

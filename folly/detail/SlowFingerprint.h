@@ -32,55 +32,22 @@ namespace detail {
 template <int BITS>
 class SlowFingerprint {
  public:
-  SlowFingerprint() : poly_(FingerprintTable<BITS>::poly) {
-    // Use the same starting value as Fingerprint, (1 << (BITS-1))
-    fp_.addXk(BITS - 1);
-  }
+  SlowFingerprint() : poly_(FingerprintTable<BITS>::poly) { __builtin_trap() /* STUB: not implemented */; }
 
-  SlowFingerprint& update8(uint8_t v) {
-    updateLSB(v, 8);
-    return *this;
-  }
+  SlowFingerprint& update8(uint8_t v) { __builtin_trap() /* STUB: not implemented */; }
 
-  SlowFingerprint& update32(uint32_t v) {
-    updateLSB(v, 32);
-    return *this;
-  }
+  SlowFingerprint& update32(uint32_t v) { __builtin_trap() /* STUB: not implemented */; }
 
-  SlowFingerprint& update64(uint64_t v) {
-    updateLSB(v, 64);
-    return *this;
-  }
+  SlowFingerprint& update64(uint64_t v) { __builtin_trap() /* STUB: not implemented */; }
 
-  SlowFingerprint& update(const folly::StringPiece str) {
-    const char* p = str.start();
-    for (int i = str.size(); i != 0; p++, i--) {
-      update8(static_cast<uint8_t>(*p));
-    }
-    return *this;
-  }
+  SlowFingerprint& update(const folly::StringPiece str) { __builtin_trap() /* STUB: not implemented */; }
 
-  void write(uint64_t* out) const {
-    for (int i = 0; i < fp_.size(); ++i) {
-      out[i] = fp_.get(i);
-    }
-  }
+  void write(uint64_t* out) const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  void updateBit(bool bit) {
-    fp_.mulXmod(poly_);
-    if (bit) {
-      fp_.addXk(0);
-    }
-  }
+  void updateBit(bool bit) { __builtin_trap() /* STUB: not implemented */; }
 
-  void updateLSB(uint64_t val, int bits) {
-    val <<= (64 - bits);
-    for (; bits != 0; --bits) {
-      updateBit(val & (1ULL << 63));
-      val <<= 1;
-    }
-  }
+  void updateLSB(uint64_t val, int bits) { __builtin_trap() /* STUB: not implemented */; }
 
   const FingerprintPolynomial<BITS - 1> poly_;
   FingerprintPolynomial<BITS - 1> fp_;

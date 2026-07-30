@@ -33,83 +33,28 @@ class StackTraceStack::Node : public StackTrace {
   Node* next;
 
  private:
-  Node() : next(nullptr) {}
+  Node() : next(nullptr) { __builtin_trap() /* STUB: not implemented */; }
   ~Node() = default;
 };
 
-auto StackTraceStack::Node::allocate() -> Node* {
-  // Null pointer on error, please.
-  return new (std::nothrow) Node();
-}
+auto StackTraceStack::Node::allocate() -> Node* { __builtin_trap() /* STUB: not implemented */; }
 
-void StackTraceStack::Node::deallocate() {
-  delete this;
-}
+void StackTraceStack::Node::deallocate() { __builtin_trap() /* STUB: not implemented */; }
 
-bool StackTraceStack::pushCurrent() {
-  auto node = Node::allocate();
-  if (!node) {
-    // cannot allocate memory
-    return false;
-  }
+bool StackTraceStack::pushCurrent() { __builtin_trap() /* STUB: not implemented */; }
 
-  ssize_t n = folly::symbolizer::getStackTrace(node->addresses, kMaxFrames);
-  if (n == -1) {
-    node->deallocate();
-    return false;
-  }
-  node->frameCount = n;
+bool StackTraceStack::pop() { __builtin_trap() /* STUB: not implemented */; }
 
-  node->next = state_;
-  state_ = node;
-  return true;
-}
+bool StackTraceStack::moveTopFrom(StackTraceStack& other) { __builtin_trap() /* STUB: not implemented */; }
 
-bool StackTraceStack::pop() {
-  if (!state_) {
-    return false;
-  }
+void StackTraceStack::clear() { __builtin_trap() /* STUB: not implemented */; }
 
-  auto node = state_;
-  state_ = node->next;
-  node->deallocate();
-  return true;
-}
+StackTrace* StackTraceStack::top() { __builtin_trap() /* STUB: not implemented */; }
 
-bool StackTraceStack::moveTopFrom(StackTraceStack& other) {
-  if (!other.state_) {
-    return false;
-  }
+const StackTrace* StackTraceStack::top() const { __builtin_trap() /* STUB: not implemented */; }
 
-  auto node = other.state_;
-  other.state_ = node->next;
-  node->next = state_;
-  state_ = node;
-  return true;
-}
+StackTrace* StackTraceStack::next(StackTrace* p) { __builtin_trap() /* STUB: not implemented */; }
 
-void StackTraceStack::clear() {
-  while (state_) {
-    pop();
-  }
-}
-
-StackTrace* StackTraceStack::top() {
-  return state_;
-}
-
-const StackTrace* StackTraceStack::top() const {
-  return state_;
-}
-
-StackTrace* StackTraceStack::next(StackTrace* p) {
-  assert(p);
-  return static_cast<Node*>(p)->next;
-}
-
-const StackTrace* StackTraceStack::next(const StackTrace* p) const {
-  assert(p);
-  return static_cast<const Node*>(p)->next;
-}
+const StackTrace* StackTraceStack::next(const StackTrace* p) const { __builtin_trap() /* STUB: not implemented */; }
 } // namespace exception_tracer
 } // namespace folly

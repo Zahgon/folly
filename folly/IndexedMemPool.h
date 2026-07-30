@@ -44,47 +44,23 @@ template <
     bool EagerRecycleWhenTrivial = false,
     bool EagerRecycleWhenNotTrivial = true>
 struct IndexedMemPoolTraits {
-  static constexpr bool eagerRecycle() {
-    return std::is_trivial<T>::value
-        ? EagerRecycleWhenTrivial
-        : EagerRecycleWhenNotTrivial;
-  }
+  static constexpr bool eagerRecycle() { return {}; }
 
   /// Called when the element pointed to by ptr is allocated for the
   /// first time.
-  static void initialize(T* ptr) {
-    if constexpr (!eagerRecycle()) {
-      new (ptr) T();
-    }
-  }
+  static void initialize(T* ptr) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Called when the element pointed to by ptr is freed at the pool
   /// destruction time.
-  static void cleanup(T* ptr) {
-    if constexpr (!eagerRecycle()) {
-      ptr->~T();
-    }
-  }
+  static void cleanup(T* ptr) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Called when the element is allocated with the arguments forwarded from
   /// IndexedMemPool::allocElem.
   template <typename... Args>
-  static void onAllocate(T* ptr, Args&&... args) {
-    static_assert(
-        sizeof...(Args) == 0 || eagerRecycle(),
-        "emplace-style allocation requires eager recycle, "
-        "which is defaulted only for non-trivial types");
-    if (eagerRecycle()) {
-      new (ptr) T(std::forward<Args>(args)...);
-    }
-  }
+  static void onAllocate(T* ptr, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Called when the element is recycled.
-  static void onRecycle(T* ptr) {
-    if (eagerRecycle()) {
-      ptr->~T();
-    }
-  }
+  static void onRecycle(T* ptr) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /// IndexedMemPool traits that implements the lazy lifecycle strategy. In this
@@ -178,69 +154,29 @@ struct IndexedMemPool {
   // these are public because clients may need to reason about the number
   // of bits required to hold indices from a pool, given its capacity
 
-  static constexpr uint32_t maxIndexForCapacity(uint32_t capacity) {
-    // index of std::numeric_limits<uint32_t>::max() is reserved for isAllocated
-    // tracking
-    return uint32_t(
-        std::min(
-            uint64_t(capacity) + (NumLocalLists - 1) * LocalListLimit,
-            uint64_t(std::numeric_limits<uint32_t>::max() - 1)));
-  }
+  static constexpr uint32_t maxIndexForCapacity(uint32_t capacity) { return {}; }
 
-  static constexpr uint32_t capacityForMaxIndex(uint32_t maxIndex) {
-    return maxIndex - (NumLocalLists - 1) * LocalListLimit;
-  }
+  static constexpr uint32_t capacityForMaxIndex(uint32_t maxIndex) { return {}; }
 
   /// Constructs a pool that can allocate at least _capacity_ elements,
   /// even if all the local lists are full
   explicit IndexedMemPool(uint32_t capacity)
       : actualCapacity_(maxIndexForCapacity(capacity)),
         size_(0),
-        globalHead_(TaggedPtr{}) {
-    const size_t needed = sizeof(Slot) * (actualCapacity_ + 1);
-    size_t pagesize = size_t(sysconf(_SC_PAGESIZE));
-    mmapLength_ = ((needed - 1) & ~(pagesize - 1)) + pagesize;
-    assert(needed <= mmapLength_ && mmapLength_ < needed + pagesize);
-    assert((mmapLength_ % pagesize) == 0);
-
-    slots_ = static_cast<Slot*>(mmap(
-        nullptr,
-        mmapLength_,
-        PROT_READ | PROT_WRITE,
-        MAP_PRIVATE | MAP_ANONYMOUS,
-        -1,
-        0));
-    if (slots_ == MAP_FAILED) {
-      assert(errno == ENOMEM);
-      throw std::bad_alloc();
-    }
-  }
+        globalHead_(TaggedPtr{}) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Destroys all of the contained elements
-  ~IndexedMemPool() {
-    using A = Atom<uint32_t>;
-    for (uint32_t i = maxAllocatedIndex(); i > 0; --i) {
-      Traits::cleanup(slots_[i].elemPtr());
-      slots_[i].localNext.~A();
-      slots_[i].globalNext.~A();
-    }
-    munmap(slots_, mmapLength_);
-  }
+  ~IndexedMemPool() { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns a lower bound on the number of elements that may be
   /// simultaneously allocated and not yet recycled.  Because of the
   /// local lists it is possible that more elements than this are returned
   /// successfully
-  uint32_t capacity() { return capacityForMaxIndex(actualCapacity_); }
+  uint32_t capacity() { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the maximum index of elements ever allocated in this pool
   /// including elements that have been recycled.
-  uint32_t maxAllocatedIndex() const {
-    // Take the minimum since it is possible that size_ > actualCapacity_.
-    // This can happen if there are multiple concurrent requests
-    // when size_ == actualCapacity_ - 1.
-    return std::min(uint32_t(size_), uint32_t(actualCapacity_));
-  }
+  uint32_t maxAllocatedIndex() const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Finds a slot with a non-zero index, emplaces a T there if we're
   /// using the eager recycle lifecycle mode, and returns the index,
@@ -248,61 +184,30 @@ struct IndexedMemPool {
   /// the element to Traits::onAllocate before the slot is marked as
   /// allocated.
   template <typename... Args>
-  uint32_t allocIndex(Args&&... args) {
-    auto idx = localPop(localHead());
-    if (idx != 0) {
-      Slot& s = slot(idx);
-      Traits::onAllocate(s.elemPtr(), std::forward<Args>(args)...);
-      markAllocated(s);
-    }
-    return idx;
-  }
+  uint32_t allocIndex(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
   /// If an element is available, returns a std::unique_ptr to it that will
   /// recycle the element to the pool when it is reclaimed, otherwise returns
   /// a null (falsy) std::unique_ptr.  Passes a pointer to the element to
   /// Traits::onAllocate before the slot is marked as allocated.
   template <typename... Args>
-  UniquePtr allocElem(Args&&... args) {
-    auto idx = allocIndex(std::forward<Args>(args)...);
-    T* ptr = idx == 0 ? nullptr : slot(idx).elemPtr();
-    return UniquePtr(ptr, typename UniquePtr::deleter_type(this));
-  }
+  UniquePtr allocElem(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Gives up ownership previously granted by alloc()
-  void recycleIndex(uint32_t idx) {
-    assert(isAllocated(idx));
-    localPush(localHead(), idx);
-  }
+  void recycleIndex(uint32_t idx) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Provides access to the pooled element referenced by idx
-  T& operator[](uint32_t idx) { return *(slot(idx).elemPtr()); }
+  T& operator[](uint32_t idx) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Provides access to the pooled element referenced by idx
-  const T& operator[](uint32_t idx) const { return *(slot(idx).elemPtr()); }
+  const T& operator[](uint32_t idx) const { __builtin_trap() /* STUB: not implemented */; }
 
   /// If elem == &pool[idx], then pool.locateElem(elem) == idx.  Also,
   /// pool.locateElem(nullptr) == 0
-  uint32_t locateElem(const T* elem) const {
-    if (!elem) {
-      return 0;
-    }
-
-    static_assert(std::is_standard_layout<Slot>::value, "offsetof needs POD");
-
-    auto slot = reinterpret_cast<const Slot*>(
-        reinterpret_cast<const char*>(elem) - offsetof(Slot, elemStorage));
-    auto rv = uint32_t(slot - slots_);
-
-    // this assert also tests that rv is in range
-    assert(elem == &(*this)[rv]);
-    return rv;
-  }
+  uint32_t locateElem(const T* elem) const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns true iff idx has been alloc()ed and not recycleIndex()ed
-  bool isAllocated(uint32_t idx) const {
-    return slot(idx).localNext.load(std::memory_order_acquire) == uint32_t(-1);
-  }
+  bool isAllocated(uint32_t idx) const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   ///////////// types
@@ -312,11 +217,9 @@ struct IndexedMemPool {
     Atom<uint32_t> localNext;
     Atom<uint32_t> globalNext;
 
-    Slot() : localNext{}, globalNext{} {}
-    T* elemPtr() { return std::launder(reinterpret_cast<T*>(&elemStorage)); }
-    const T* elemPtr() const {
-      return std::launder(reinterpret_cast<const T*>(&elemStorage));
-    }
+    Slot() : localNext{}, globalNext{} { __builtin_trap() /* STUB: not implemented */; }
+    T* elemPtr() { __builtin_trap() /* STUB: not implemented */; }
+    const T* elemPtr() const { __builtin_trap() /* STUB: not implemented */; }
   };
 
   struct TaggedPtr {
@@ -333,34 +236,23 @@ struct IndexedMemPool {
       TagIncr = 1U << SizeBits,
     };
 
-    uint32_t size() const { return tagAndSize & SizeMask; }
+    uint32_t size() const { __builtin_trap() /* STUB: not implemented */; }
 
-    TaggedPtr withSize(uint32_t repl) const {
-      assert(repl <= LocalListLimit);
-      return TaggedPtr{idx, (tagAndSize & ~SizeMask) | repl};
-    }
+    TaggedPtr withSize(uint32_t repl) const { __builtin_trap() /* STUB: not implemented */; }
 
-    TaggedPtr withSizeIncr() const {
-      assert(size() < LocalListLimit);
-      return TaggedPtr{idx, tagAndSize + 1};
-    }
+    TaggedPtr withSizeIncr() const { __builtin_trap() /* STUB: not implemented */; }
 
-    TaggedPtr withSizeDecr() const {
-      assert(size() > 0);
-      return TaggedPtr{idx, tagAndSize - 1};
-    }
+    TaggedPtr withSizeDecr() const { __builtin_trap() /* STUB: not implemented */; }
 
-    TaggedPtr withIdx(uint32_t repl) const {
-      return TaggedPtr{repl, tagAndSize + TagIncr};
-    }
+    TaggedPtr withIdx(uint32_t repl) const { __builtin_trap() /* STUB: not implemented */; }
 
-    TaggedPtr withEmpty() const { return withIdx(0).withSize(0); }
+    TaggedPtr withEmpty() const { __builtin_trap() /* STUB: not implemented */; }
   };
 
   struct alignas(hardware_destructive_interference_size) LocalList {
     AtomicStruct<TaggedPtr, Atom> head;
 
-    LocalList() : head(TaggedPtr{}) {}
+    LocalList() : head(TaggedPtr{}) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   ////////// fields
@@ -397,129 +289,28 @@ struct IndexedMemPool {
 
   ///////////// private methods
 
-  uint32_t slotIndex(uint32_t idx) const {
-    assert(
-        0 < idx && idx <= actualCapacity_ &&
-        idx <= size_.load(std::memory_order_acquire));
-    return idx;
-  }
+  uint32_t slotIndex(uint32_t idx) const { __builtin_trap() /* STUB: not implemented */; }
 
-  Slot& slot(uint32_t idx) { return slots_[slotIndex(idx)]; }
+  Slot& slot(uint32_t idx) { __builtin_trap() /* STUB: not implemented */; }
 
-  const Slot& slot(uint32_t idx) const { return slots_[slotIndex(idx)]; }
+  const Slot& slot(uint32_t idx) const { __builtin_trap() /* STUB: not implemented */; }
 
   // localHead references a full list chained by localNext.  s should
   // reference slot(localHead), it is passed as a micro-optimization
-  void globalPush(Slot& s, uint32_t localHead) {
-    while (true) {
-      TaggedPtr gh = globalHead_.load(std::memory_order_acquire);
-      s.globalNext.store(gh.idx, std::memory_order_relaxed);
-      if (globalHead_.compare_exchange_strong(gh, gh.withIdx(localHead))) {
-        // success
-        return;
-      }
-    }
-  }
+  void globalPush(Slot& s, uint32_t localHead) { __builtin_trap() /* STUB: not implemented */; }
 
   // idx references a single node
-  void localPush(AtomicStruct<TaggedPtr, Atom>& head, uint32_t idx) {
-    Slot& s = slot(idx);
-    TaggedPtr h = head.load(std::memory_order_acquire);
-    bool recycled = false;
-    while (true) {
-      s.localNext.store(h.idx, std::memory_order_release);
-      if (!recycled) {
-        Traits::onRecycle(slot(idx).elemPtr());
-        recycled = true;
-      }
-
-      if (h.size() == LocalListLimit) {
-        // push will overflow local list, steal it instead
-        if (head.compare_exchange_strong(h, h.withEmpty())) {
-          // steal was successful, put everything in the global list
-          globalPush(s, idx);
-          return;
-        }
-      } else {
-        // local list has space
-        if (head.compare_exchange_strong(h, h.withIdx(idx).withSizeIncr())) {
-          // success
-          return;
-        }
-      }
-      // h was updated by failing CAS
-    }
-  }
+  void localPush(AtomicStruct<TaggedPtr, Atom>& head, uint32_t idx) { __builtin_trap() /* STUB: not implemented */; }
 
   // returns 0 if empty
-  uint32_t globalPop() {
-    while (true) {
-      TaggedPtr gh = globalHead_.load(std::memory_order_acquire);
-      if (gh.idx == 0 ||
-          globalHead_.compare_exchange_strong(
-              gh,
-              gh.withIdx(
-                  slot(gh.idx).globalNext.load(std::memory_order_relaxed)))) {
-        // global list is empty, or pop was successful
-        return gh.idx;
-      }
-    }
-  }
+  uint32_t globalPop() { __builtin_trap() /* STUB: not implemented */; }
 
   // returns 0 if allocation failed
-  uint32_t localPop(AtomicStruct<TaggedPtr, Atom>& head) {
-    while (true) {
-      TaggedPtr h = head.load(std::memory_order_acquire);
-      if (h.idx != 0) {
-        // local list is non-empty, try to pop
-        Slot& s = slot(h.idx);
-        auto next = s.localNext.load(std::memory_order_relaxed);
-        if (head.compare_exchange_strong(h, h.withIdx(next).withSizeDecr())) {
-          // success
-          return h.idx;
-        }
-        continue;
-      }
+  uint32_t localPop(AtomicStruct<TaggedPtr, Atom>& head) { __builtin_trap() /* STUB: not implemented */; }
 
-      uint32_t idx = globalPop();
-      if (idx == 0) {
-        // global list is empty, allocate and construct new slot
-        if (size_.load(std::memory_order_relaxed) >= actualCapacity_ ||
-            (idx = ++size_) > actualCapacity_) {
-          // allocation failed
-          return 0;
-        }
-        Slot& s = slot(idx);
-        // Atom is enforced above to be nothrow-default-constructible
-        // As an optimization, use default-initialization (no parens) rather
-        // than direct-initialization (with parens): these locations are
-        // stored-to before they are loaded-from
-        new (&s.localNext) Atom<uint32_t>;
-        new (&s.globalNext) Atom<uint32_t>;
-        Traits::initialize(s.elemPtr());
-        return idx;
-      }
+  AtomicStruct<TaggedPtr, Atom>& localHead() { __builtin_trap() /* STUB: not implemented */; }
 
-      Slot& s = slot(idx);
-      auto next = s.localNext.load(std::memory_order_relaxed);
-      if (head.compare_exchange_strong(
-              h, h.withIdx(next).withSize(LocalListLimit))) {
-        // global list moved to local list, keep head for us
-        return idx;
-      }
-      // local bulk push failed, return idx to the global list and try again
-      globalPush(s, idx);
-    }
-  }
-
-  AtomicStruct<TaggedPtr, Atom>& localHead() {
-    auto stripe = AccessSpreader<Atom>::current(NumLocalLists);
-    return local_[stripe].head;
-  }
-
-  void markAllocated(Slot& slot) {
-    slot.localNext.store(uint32_t(-1), std::memory_order_release);
-  }
+  void markAllocated(Slot& slot) { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   static constexpr std::size_t kSlotSize = sizeof(Slot);
@@ -534,15 +325,13 @@ template <typename Pool>
 struct IndexedMemPoolRecycler {
   Pool* pool;
 
-  explicit IndexedMemPoolRecycler(Pool* pool) : pool(pool) {}
+  explicit IndexedMemPoolRecycler(Pool* pool) : pool(pool) { __builtin_trap() /* STUB: not implemented */; }
 
   IndexedMemPoolRecycler(const IndexedMemPoolRecycler<Pool>& rhs) = default;
   IndexedMemPoolRecycler& operator=(const IndexedMemPoolRecycler<Pool>& rhs) =
       default;
 
-  void operator()(typename Pool::value_type* elem) const {
-    pool->recycleIndex(pool->locateElem(elem));
-  }
+  void operator()(typename Pool::value_type* elem) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail

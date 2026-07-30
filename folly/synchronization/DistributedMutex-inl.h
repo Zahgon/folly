@@ -225,36 +225,13 @@ using CombineFunction = detail::InlineFunctionRef<void(), 48>;
 template <template <typename> class Atomic>
 class Waiter {
  public:
-  Waiter() {}
+  Waiter() { __builtin_trap() /* STUB: not implemented */; }
   Waiter(Waiter&&) = delete;
   Waiter(const Waiter&) = delete;
   Waiter& operator=(Waiter&&) = delete;
   Waiter& operator=(const Waiter&) = delete;
 
-  void initialize(std::uint64_t futex, CombineFunction task) {
-    // we only initialize the function if we were actually given a non-null
-    // task, otherwise
-    if (task) {
-      DCHECK_EQ(futex, kCombineUninitialized);
-      new (&function_) CombineFunction{task};
-    } else {
-      DCHECK((futex == kUninitialized) || (futex == kAboutToWait));
-      new (&metadata_) WakerMetadata<Atomic>{};
-    }
-
-    // this pedantic store is needed to ensure that the waking thread
-    // synchronizes with the state in the waiter struct when it loads the
-    // value of the futex word
-    //
-    // on x86, this gets optimized away to just a regular store, it might be
-    // needed on platforms where explicit acquire-release barriers are
-    // required for synchronization
-    //
-    // note that we release here at the end of the constructor because
-    // construction is complete here, any thread that acquires this release
-    // will see a well constructed wait node
-    futex_.store(futex, std::memory_order_release);
-  }
+  void initialize(std::uint64_t futex, CombineFunction task) { __builtin_trap() /* STUB: not implemented */; }
 
   std::array<std::uint8_t, hardware_destructive_interference_size> padding1;
   // the atomic that this thread will spin on while waiting for the mutex to
@@ -373,7 +350,7 @@ class RequestWithReturn {
  public:
   using F = Func;
   using ReturnType = folly::invoke_result_t<const Func&>;
-  explicit RequestWithReturn(Func func) : func_{std::move(func)} {}
+  explicit RequestWithReturn(Func func) : func_{std::move(func)} { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * We need to define the destructor here because C++ requires (with good
@@ -385,27 +362,14 @@ class RequestWithReturn {
    * retrieved from the get() method, where the value is destroyed.  So we
    * don't need to destroy it here
    */
-  ~RequestWithReturn() {}
+  ~RequestWithReturn() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * This method can be used to return a value from the request.  This returns
    * the underlying value because return type of the function we were
    * instantiated with is not void
    */
-  ReturnType get() && {
-    // when the return value has been processed, we destroy the value
-    // contained in this request.  Using a scope_exit means that we don't have
-    // to worry about storing the value somewhere and causing potentially an
-    // extra move
-    //
-    // note that the invariant here is that this function is only called if the
-    // requesting thread had it's critical section combined, and the value_
-    // member constructed through detach()
-    SCOPE_EXIT {
-      value_.~ReturnType();
-    };
-    return std::move(value_);
-  }
+  ReturnType get() && { __builtin_trap() /* STUB: not implemented */; }
 
   // this contains a copy of the function the waiter had requested to be
   // executed as a combined critical section
@@ -427,13 +391,13 @@ class RequestWithoutReturn {
  public:
   using F = Func;
   using ReturnType = void;
-  explicit RequestWithoutReturn(Func func) : func_{std::move(func)} {}
+  explicit RequestWithoutReturn(Func func) : func_{std::move(func)} { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * In this version of the request class, get() returns nothing as there is
    * no stored value
    */
-  void get() && {}
+  void get() && { __builtin_trap() /* STUB: not implemented */; }
 
   // this contains a copy of the function the waiter had requested to be
   // executed as a combined critical section
@@ -482,12 +446,9 @@ class TaskWithCoalesce {
   using ReturnType = folly::invoke_result_t<const Func&>;
   using StorageType = folly::Unit;
   explicit TaskWithCoalesce(Func func, Waiter& waiter)
-      : func_{std::move(func)}, waiter_{waiter} {}
+      : func_{std::move(func)}, waiter_{waiter} { __builtin_trap() /* STUB: not implemented */; }
 
-  void operator()() const {
-    auto value = func_();
-    new (&waiter_.storage_) ReturnType{std::move(value)};
-  }
+  void operator()() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   Func func_;
@@ -503,9 +464,9 @@ class TaskWithoutCoalesce {
  public:
   using ReturnType = void;
   using StorageType = folly::Unit;
-  explicit TaskWithoutCoalesce(Func func, Waiter&) : func_{std::move(func)} {}
+  explicit TaskWithoutCoalesce(Func func, Waiter&) : func_{std::move(func)} { __builtin_trap() /* STUB: not implemented */; }
 
-  void operator()() const { func_(); }
+  void operator()() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   Func func_;
@@ -529,18 +490,11 @@ class TaskWithBigReturnValue {
       folly::aligned_storage_t<sizeof(ReturnType), kReturnValueAlignment>;
 
   explicit TaskWithBigReturnValue(Func func, Waiter&)
-      : func_{std::move(func)} {}
+      : func_{std::move(func)} { __builtin_trap() /* STUB: not implemented */; }
 
-  void operator()() const {
-    DCHECK(storage_);
-    auto value = func_();
-    new (storage_) ReturnType{std::move(value)};
-  }
+  void operator()() const { __builtin_trap() /* STUB: not implemented */; }
 
-  void attach(StorageType* storage) {
-    DCHECK(!storage_);
-    storage_ = storage;
-  }
+  void attach(StorageType* storage) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   Func func_;
@@ -580,34 +534,25 @@ using CoalescedTask = std::conditional_t<
  * When given a null request through nullptr_t, coalesce() returns null as well
  */
 template <typename Waiter>
-std::nullptr_t coalesce(std::nullptr_t&, Waiter&) {
-  return nullptr;
-}
+std::nullptr_t coalesce(std::nullptr_t&, Waiter&) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     typename Request,
     typename Waiter,
     typename Func = typename Request::F>
-CoalescedTask<Func, Waiter> coalesce(Request& request, Waiter& waiter) {
-  static_assert(!std::is_same<Request, std::nullptr_t>{});
-  return CoalescedTask<Func, Waiter>{request.func_, waiter};
-}
+CoalescedTask<Func, Waiter> coalesce(Request& request, Waiter& waiter) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Given a task, create storage for the return value.  When we get a type
  * of CoalescedTask, this returns an instance of CoalescedTask::StorageType.
  * std::nullptr_t otherwise
  */
-inline std::nullptr_t makeReturnValueStorageFor(std::nullptr_t&) {
-  return {};
-}
+inline std::nullptr_t makeReturnValueStorageFor(std::nullptr_t&) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     typename CoalescedTask,
     typename StorageType = typename CoalescedTask::StorageType>
-StorageType makeReturnValueStorageFor(CoalescedTask&) {
-  return {};
-}
+StorageType makeReturnValueStorageFor(CoalescedTask&) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Given a task and storage, attach them together if needed.  This only helps
@@ -616,95 +561,44 @@ StorageType makeReturnValueStorageFor(CoalescedTask&) {
  * can be transferred to this thread from the remote thread
  */
 template <typename Task, typename Storage>
-void attach(Task&, Storage&) {
-  static_assert(
-      std::is_same<Storage, std::nullptr_t>{} ||
-      std::is_same<Storage, folly::Unit>{});
-}
+void attach(Task&, Storage&) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     typename R,
     typename W,
     typename StorageType = typename TaskWithBigReturnValue<R, W>::StorageType>
-void attach(TaskWithBigReturnValue<R, W>& task, StorageType& storage) {
-  task.attach(&storage);
-}
+void attach(TaskWithBigReturnValue<R, W>& task, StorageType& storage) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Request, typename Waiter>
-void throwIfExceptionOccurred(Request&, Waiter& waiter, bool exception) {
-  using Storage = decltype(waiter.storage_);
-  using F = typename Request::F;
-  static_assert(sizeof(Storage) >= sizeof(std::exception_ptr));
-  static_assert(alignof(Storage) >= alignof(std::exception_ptr));
-
-  // we only need to check for an exception in the waiter struct if the passed
-  // callable is not noexcept
-  //
-  // we need to make another instance of the exception with automatic storage
-  // duration and destroy the exception held in the storage *before throwing* to
-  // avoid leaks.  If we don't destroy the exception_ptr in storage, the
-  // refcount for the internal exception will never hit zero, thereby leaking
-  // memory
-  if (FOLLY_UNLIKELY(!folly::is_nothrow_invocable_v<const F&> && exception)) {
-    auto storage = &waiter.storage_;
-    auto exc = std::launder(reinterpret_cast<std::exception_ptr*>(storage));
-    auto copy = std::move(*exc);
-    exc->std::exception_ptr::~exception_ptr();
-    std::rethrow_exception(std::move(copy));
-  }
-}
+void throwIfExceptionOccurred(Request&, Waiter& waiter, bool exception) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Given a CoalescedTask, a wait node and a request.  Detach the return value
  * into the request from the wait node and task.
  */
 template <typename Waiter>
-void detach(std::nullptr_t&, Waiter&, bool exception, std::nullptr_t&) {
-  DCHECK(!exception);
-}
+void detach(std::nullptr_t&, Waiter&, bool exception, std::nullptr_t&) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Waiter, typename F>
 void detach(
     RequestWithoutReturn<F>& request,
     Waiter& waiter,
     bool exception,
-    folly::Unit&) {
-  throwIfExceptionOccurred(request, waiter, exception);
-}
+    folly::Unit&) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Waiter, typename F>
 void detach(
     RequestWithReturn<F>& request,
     Waiter& waiter,
     bool exception,
-    folly::Unit&) {
-  throwIfExceptionOccurred(request, waiter, exception);
-
-  using ReturnType = typename RequestWithReturn<F>::ReturnType;
-  static_assert(!std::is_same<ReturnType, void>{});
-  static_assert(sizeof(waiter.storage_) >= sizeof(ReturnType));
-
-  auto& val = *std::launder(reinterpret_cast<ReturnType*>(&waiter.storage_));
-  new (&request.value_) ReturnType{std::move(val)};
-  val.~ReturnType();
-}
+    folly::Unit&) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Waiter, typename F, typename Storage>
 void detach(
     RequestWithReturn<F>& request,
     Waiter& waiter,
     bool exception,
-    Storage& storage) {
-  throwIfExceptionOccurred(request, waiter, exception);
-
-  using ReturnType = typename RequestWithReturn<F>::ReturnType;
-  static_assert(!std::is_same<ReturnType, void>{});
-  static_assert(sizeof(storage) >= sizeof(ReturnType));
-
-  auto& val = *std::launder(reinterpret_cast<ReturnType*>(&storage));
-  new (&request.value_) ReturnType{std::move(val)};
-  val.~ReturnType();
-}
+    Storage& storage) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Get the time since epoch in CPU cycles
@@ -716,24 +610,14 @@ void detach(
  * guaranteed to be monotonically increasing -
  * https://c9x.me/x86/html/file_module_x86_id_278.html
  */
-inline CpuTicks time() {
-  return static_cast<CpuTicks>(hardware_timestamp());
-}
+inline CpuTicks time() { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Zero out the other bits used by the implementation and return just an
  * address from a uintptr_t
  */
 template <typename Type>
-Type* extractPtr(std::uintptr_t from) {
-  // shift one bit off the end, to get all 1s followed by a single 0
-  auto mask = std::numeric_limits<std::uintptr_t>::max();
-  mask >>= 1;
-  mask <<= 1;
-  CHECK(!(mask & 0b1));
-
-  return std::bit_cast<Type*>(from & mask);
-}
+Type* extractPtr(std::uintptr_t from) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Strips the given CPU timestamp into only the least significant 56 bits by
@@ -741,17 +625,13 @@ Type* extractPtr(std::uintptr_t from) {
  * bits to be used as a medium of information transfer for the thread wait
  * nodes
  */
-inline std::uint64_t strip(CpuTicks time) {
-  return static_cast<std::uint64_t>(time) << 8;
-}
+inline std::uint64_t strip(CpuTicks time) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Recover the timestamp value from an integer that has the timestamp encoded
  * in it
  */
-inline std::uint64_t recover(std::uint64_t from) {
-  return from >> 8;
-}
+inline std::uint64_t recover(std::uint64_t from) { __builtin_trap() /* STUB: not implemented */; }
 
 template <template <typename> class Atomic, bool TimePublishing>
 class DistributedMutex<Atomic, TimePublishing>::DistributedMutexStateProxy {
@@ -764,7 +644,7 @@ class DistributedMutex<Atomic, TimePublishing>::DistributedMutexStateProxy {
 
   // The proxy is valid when a mutex acquisition attempt was successful,
   // lock() is guaranteed to return a valid proxy, try_lock() is not
-  explicit operator bool() const { return expected_; }
+  explicit operator bool() const { __builtin_trap() /* STUB: not implemented */; }
 
   // private:
   // friend the mutex class, since that will be accessing state private to
@@ -785,7 +665,7 @@ class DistributedMutex<Atomic, TimePublishing>::DistributedMutexStateProxy {
         combined_{combined},
         waker_{waker},
         waiters_{waiters},
-        ready_{ready} {}
+        ready_{ready} { __builtin_trap() /* STUB: not implemented */; }
 
   // the next thread that is to be woken up, this being null at the time of
   // unlock() shows that the current thread acquired the mutex without
@@ -832,7 +712,7 @@ class DistributedMutex<Atomic, TimePublishing>::DistributedMutexStateProxy {
 
 template <template <typename> class Atomic, bool TimePublishing>
 DistributedMutex<Atomic, TimePublishing>::DistributedMutex()
-    : state_{kUnlocked} {}
+    : state_{kUnlocked} { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Waiter>
 std::uint64_t publish(
@@ -842,309 +722,53 @@ std::uint64_t publish(
     CpuTicks elapsed,
     bool& shouldPublish,
     Waiter& waiter,
-    std::uint32_t waitMode) {
-  // time publishing has some overhead because it executes an atomic exchange on
-  // the futex word.  If this line is in a remote thread (eg.  the combiner),
-  // then each time we publish a timestamp, this thread has to submit an RFO to
-  // the remote core for the cacheline, blocking progress for both threads.
-  //
-  // the remote core uses a store in the fast path - why then does an RFO make a
-  // difference?  The only educated guess we have here is that the added
-  // roundtrip delays draining of the store buffer, which essentially exerts
-  // backpressure on future stores, preventing parallelization
-  //
-  // if we have requested a combine, time publishing is less important as it
-  // only comes into play when the combiner has exhausted their max combine
-  // passes.  So we defer time publishing to the point when the current thread
-  // gets preempted
-  if (previous != CpuTicks{0} &&
-      (current - previous) >= kScheduledAwaySpinThreshold) {
-    shouldPublish = true;
-  }
-
-  // if we have requested a combine, and this is the first iteration of the
-  // wait-loop, we publish a max timestamp to optimistically convey that we have
-  // not yet been preempted (the remote knows the meaning of max timestamps)
-  //
-  // then if we are under the maximum number of spins allowed before sleeping,
-  // we publish the exact timestamp, otherwise we publish the minimum possible
-  // timestamp to force the waking thread to skip us
-  auto now = ((waitMode == kCombineWaiting) && !spins)
-      ? std::numeric_limits<CpuTicks>::max()
-      : (elapsed < kMaxSpinTime)
-      ? current
-      : CpuTicks{0};
-  // the wait mode information is published in the bottom 8 bits of the futex
-  // word, the rest contains time information as computed above.  Overflows are
-  // not really a correctness concern because time publishing is only a
-  // heuristic.  This leaves us 56 bits of nanoseconds (2 years) before we hit
-  // two consecutive wraparounds, so the lack of bits to respresent time is
-  // neither a performance nor correctness concern
-  auto data = strip(now) | waitMode;
-  auto signal = (shouldPublish || !spins || (waitMode != kCombineWaiting))
-      ? waiter.futex_.exchange(data, std::memory_order_acq_rel)
-      : waiter.futex_.load(std::memory_order_acquire);
-  return signal & std::numeric_limits<std::uint8_t>::max();
-}
+    std::uint32_t waitMode) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Waiter>
-bool spin(Waiter& waiter, std::uint32_t& sig, std::uint32_t mode) {
-  auto spins = std::uint64_t{0};
-  auto waitMode = (mode == kCombineUninitialized) ? kCombineWaiting : kWaiting;
-  auto previous = CpuTicks{0};
-  auto shouldPublish = false;
-  // elapsed is unsigned and will intentionally underflows if time goes back
-  for (CpuTicks start = time(), current = start, elapsed = 0;;
-       previous = current, current = time(), elapsed = current - start) {
-    auto signal = publish(
-        spins++, current, previous, elapsed, shouldPublish, waiter, waitMode);
-
-    // if we got skipped, make a note of it and return if we got a skipped
-    // signal or a signal to wake up
-    auto skipped = (signal == kSkipped);
-    auto combined = (signal == kCombined);
-    auto exceptionOccurred = (signal == kExceptionOccurred);
-    auto woken = (signal == kWake);
-    if (skipped || woken || combined || exceptionOccurred) {
-      sig = static_cast<std::uint32_t>(signal);
-      return !skipped;
-    }
-
-    // if we are under the spin threshold, pause to allow the other
-    // hyperthread to run.  If not, then sleep
-    if (elapsed < kMaxSpinTime) {
-      asm_volatile_pause();
-    } else {
-      std::this_thread::sleep_for(folly::detail::Sleeper::kMinYieldingSleep);
-    }
-  }
-}
+bool spin(Waiter& waiter, std::uint32_t& sig, std::uint32_t mode) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Waiter>
-void doFutexWake(Waiter* waiter) {
-  if (waiter) {
-    // We can use a simple store operation here and not worry about checking
-    // to see if the thread had actually started waiting on the futex, that is
-    // already done in tryWake() when a sleeping thread is collected
-    //
-    // We now do not know whether the waiter had already enqueued on the futex
-    // or whether it had just stored kSleeping in its futex and was about to
-    // call futexWait().  We treat both these scenarios the same
-    //
-    // the below can theoretically cause a problem if we set the
-    // wake signal and the waiter was in between setting kSleeping in its
-    // futex and enqueueing on the futex.  In this case the waiter will just
-    // return from futexWait() immediately.  This leaves the address that the
-    // waiter was using for futexWait() possibly dangling, and the thread that
-    // we woke in the exchange above might have used that address for some
-    // other object
-    //
-    // however, even if the thread had indeed woken up simply becasue of the
-    // above exchange(), the futexWake() below is not incorrect.  It is not
-    // incorrect because futexWake() does not actually change the memory of
-    // the futex word.  It just uses the address to do a lookup in the kernel
-    // futex table.  And even if we call futexWake() on some other address,
-    // and that address was being used to wait on futex() that thread will
-    // protect itself from spurious wakeups, check the value in the futex word
-    // and enqueue itself back on the futex
-    //
-    // this dangilng pointer possibility is why we use a pointer to the futex
-    // word, and avoid dereferencing after the store() operation
-    auto sleeper = &waiter->metadata_.sleeper_;
-    sleeper->store(kWake, std::memory_order_release);
-    futexWake(sleeper, 1);
-  }
-}
+void doFutexWake(Waiter* waiter) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Waiter>
-bool doFutexWait(Waiter* waiter, Waiter*& next) {
-  // first we get ready to sleep by calling exchange() on the futex with a
-  // kSleeping value
-  DCHECK(waiter->futex_.load(std::memory_order_relaxed) == kAboutToWait);
-
-  // note the semantics of using a futex here, when we exchange the sleeper_
-  // with kSleeping, we are getting ready to sleep, but before sleeping we get
-  // ready to sleep, and we return from futexWait() when the value of
-  // sleeper_ might have changed.  We can also wake up because of a spurious
-  // wakeup, so we always check against the value in sleeper_ after returning
-  // from futexWait(), if the value is not kWake, then we continue
-  auto pre =
-      waiter->metadata_.sleeper_.exchange(kSleeping, std::memory_order_acq_rel);
-
-  // Seeing a kSleeping on a futex word before we set it ourselves means only
-  // one thing - an unlocking thread caught us before we went to futex(), and
-  // we now have the lock, so we abort
-  //
-  // if we were given an early delivery, we can return from this function with
-  // a true, meaning that we now have the lock
-  if (pre == kSleeping) {
-    return true;
-  }
-
-  // if we reach here then were were not given an early delivery, and any
-  // thread that goes to wake us up will see a consistent view of the rest of
-  // the contention chain (since the next_ variable is set before the
-  // kSleeping exchange above)
-  while (pre != kWake) {
-    // before enqueueing on the futex, we wake any waiters that we were
-    // possibly responsible for
-    doFutexWake(std::exchange(next, nullptr));
-
-    // then we wait on the futex
-    //
-    // note that we have to protect ourselves against spurious wakeups here.
-    // Because the corresponding futexWake() above does not synchronize
-    // wakeups around the futex word.  Because doing so would become
-    // inefficient
-    futexWait(&waiter->metadata_.sleeper_, kSleeping);
-    pre = waiter->metadata_.sleeper_.load(std::memory_order_acquire);
-    DCHECK((pre == kSleeping) || (pre == kWake));
-  }
-
-  // when coming out of a futex, we might have some other sleeping threads
-  // that we were supposed to wake up, assign that to the next pointer
-  DCHECK(next == nullptr);
-  next = extractPtr<Waiter>(waiter->next_.load(std::memory_order_relaxed));
-  return false;
-}
+bool doFutexWait(Waiter* waiter, Waiter*& next) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Waiter>
-bool wait(Waiter* waiter, std::uint32_t mode, Waiter*& next, uint32_t& signal) {
-  if (mode == kAboutToWait) {
-    return doFutexWait(waiter, next);
-  }
-
-  return spin(*waiter, signal, mode);
-}
+bool wait(Waiter* waiter, std::uint32_t mode, Waiter*& next, uint32_t& signal) { __builtin_trap() /* STUB: not implemented */; }
 
 inline void recordTimedWaiterAndClearTimedBit(
-    bool& timedWaiter, std::uintptr_t& previous) {
-  // the previous value in the mutex can never be kTimedWaiter, timed waiters
-  // always set (kTimedWaiter | kLocked) in the mutex word when they try and
-  // acquire the mutex
-  DCHECK(previous != kTimedWaiter);
-
-  if (FOLLY_UNLIKELY(previous & kTimedWaiter)) {
-    // record whether there was a timed waiter in the previous mutex state, and
-    // clear the timed bit from the previous state
-    timedWaiter = true;
-    previous = previous & (~kTimedWaiter);
-  }
-}
+    bool& timedWaiter, std::uintptr_t& previous) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Atomic>
-void wakeTimedWaiters(Atomic* state, bool timedWaiters) {
-  if (FOLLY_UNLIKELY(timedWaiters)) {
-    folly::atomic_notify_one(state); // evade ADL
-  }
-}
+void wakeTimedWaiters(Atomic* state, bool timedWaiters) { __builtin_trap() /* STUB: not implemented */; }
 
 template <template <typename> class Atomic, bool TimePublishing>
 template <typename Func>
 auto DistributedMutex<Atomic, TimePublishing>::lock_combine(Func func)
-    -> folly::invoke_result_t<const Func&> {
-  // invoke the lock implementation function and check whether we came out of
-  // it with our task executed as a combined critical section.  This usually
-  // happens when the mutex is contended.
-  //
-  // In the absence of contention, we just return from the try_lock() function
-  // with the lock acquired.  So we need to invoke the task and unlock
-  // the mutex before returning
-  auto&& task = Request<Func>{func};
-  auto&& state = lockImplementation(*this, state_, task);
-  if (!state.combined_) {
-    // to avoid having to play a return-value dance when the combinable
-    // returns void, we use a scope exit to perform the unlock after the
-    // function return has been processed
-    SCOPE_EXIT {
-      unlock(std::move(state));
-    };
-    return func();
-  }
-
-  // if we are here, that means we were able to get our request combined, we
-  // can return the value that was transferred to us
-  //
-  // each thread that enqueues as a part of a contention chain takes up the
-  // responsibility of any timed waiter that had come immediately before it,
-  // so we wake up timed waiters before exiting the lock function.  Another
-  // strategy might be to add the timed waiter information to the metadata and
-  // let a single leader wake up a timed waiter for better concurrency.  But
-  // this has proven not to be useful in benchmarks beyond a small 5% delta,
-  // so we avoid taking the complexity hit and branch to wake up timed waiters
-  // from each thread
-  wakeTimedWaiters(&state_, state.timedWaiters_);
-  return std::move(task).get();
-}
+    -> folly::invoke_result_t<const Func&> { __builtin_trap() /* STUB: not implemented */; }
 
 template <template <typename> class Atomic, bool TimePublishing>
 typename DistributedMutex<Atomic, TimePublishing>::DistributedMutexStateProxy
-DistributedMutex<Atomic, TimePublishing>::lock() {
-  auto null = nullptr;
-  return lockImplementation(*this, state_, null);
-}
+DistributedMutex<Atomic, TimePublishing>::lock() { __builtin_trap() /* STUB: not implemented */; }
 
 template <template <typename> class Atomic, bool TimePublishing>
 template <typename Rep, typename Period, typename Func>
 folly::Optional<invoke_result_t<Func&>>
 DistributedMutex<Atomic, TimePublishing>::try_lock_combine_for(
-    const std::chrono::duration<Rep, Period>& duration, Func func) {
-  auto state = try_lock_for(duration);
-  if (state) {
-    SCOPE_EXIT {
-      unlock(std::move(state));
-    };
-    return func();
-  }
-
-  return folly::none;
-}
+    const std::chrono::duration<Rep, Period>& duration, Func func) { __builtin_trap() /* STUB: not implemented */; }
 
 template <template <typename> class Atomic, bool TimePublishing>
 template <typename Clock, typename Duration, typename Func>
 folly::Optional<invoke_result_t<Func&>>
 DistributedMutex<Atomic, TimePublishing>::try_lock_combine_until(
-    const std::chrono::time_point<Clock, Duration>& deadline, Func func) {
-  auto state = try_lock_until(deadline);
-  if (state) {
-    SCOPE_EXIT {
-      unlock(std::move(state));
-    };
-    return func();
-  }
-
-  return folly::none;
-}
+    const std::chrono::time_point<Clock, Duration>& deadline, Func func) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Atomic, template <typename> class A, bool T>
-auto tryLockNoLoad(Atomic& atomic, DistributedMutex<A, T>&) {
-  // Try and set the least significant bit of the centralized lock state to 1,
-  // if this succeeds, it must have been the case that we had a kUnlocked (or
-  // 0) in the central storage before, since that is the only case where a 0
-  // can be found in the least significant bit
-  //
-  // If this fails, then it is a no-op
-  using Proxy = typename DistributedMutex<A, T>::DistributedMutexStateProxy;
-  auto previous = atomic_fetch_set(atomic, 0, std::memory_order_acquire);
-  return Proxy{nullptr, previous ? 0 : kLocked};
-}
+auto tryLockNoLoad(Atomic& atomic, DistributedMutex<A, T>&) { __builtin_trap() /* STUB: not implemented */; }
 
 template <template <typename> class Atomic, bool TimePublishing>
 typename DistributedMutex<Atomic, TimePublishing>::DistributedMutexStateProxy
-DistributedMutex<Atomic, TimePublishing>::try_lock() {
-  // The lock attempt below requires an expensive atomic fetch-and-mutate or
-  // an even more expensive atomic compare-and-swap loop depending on the
-  // platform.  These operations require pulling the lock cacheline into the
-  // current core in exclusive mode and are therefore hard to parallelize
-  //
-  // This probabilistically avoids the expense by first checking whether the
-  // mutex is currently locked
-  if (state_.load(std::memory_order_relaxed) != kUnlocked) {
-    return DistributedMutexStateProxy{nullptr, 0};
-  }
-
-  return tryLockNoLoad(state_, *this);
-}
+DistributedMutex<Atomic, TimePublishing>::try_lock() { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     template <typename> class Atomic,
@@ -1155,173 +779,23 @@ typename DistributedMutex<Atomic, TimePublishing>::DistributedMutexStateProxy
 lockImplementation(
     DistributedMutex<Atomic, TimePublishing>& mutex,
     State& atomic,
-    Request& request) {
-  // first try and acquire the lock as a fast path, the underlying
-  // implementation is slightly faster than using std::atomic::exchange() as
-  // is used in this function.  So we get a small perf boost in the
-  // uncontended case
-  //
-  // We only go through this fast path for the lock/unlock usage and avoid this
-  // for combined critical sections.  This check adds unnecessary overhead in
-  // that case as it causes an extra cacheline bounce
-  constexpr auto combineRequested = !std::is_same<Request, std::nullptr_t>{};
-  if (!combineRequested) {
-    if (auto state = tryLockNoLoad(atomic, mutex)) {
-      return state;
-    }
-  }
+    Request& request) { __builtin_trap() /* STUB: not implemented */; }
 
-  auto previous = std::uintptr_t{0};
-  auto waitMode = combineRequested ? kCombineUninitialized : kUninitialized;
-  auto nextWaitMode = kAboutToWait;
-  auto timedWaiter = false;
-  Waiter<Atomic>* nextSleeper = nullptr;
-  while (true) {
-    // construct the state needed to wait
-    //
-    // We can't use auto here because MSVC errors out due to a missing copy
-    // constructor
-    Waiter<Atomic> state{};
-    auto&& task = coalesce(request, state);
-    auto&& storage = makeReturnValueStorageFor(task);
-    auto&& address = std::bit_cast<std::uintptr_t>(&state);
-    attach(task, storage);
-    state.initialize(waitMode, std::move(task));
-    DCHECK(!(address & 0b1));
+inline bool preempted(std::uint64_t value, CpuTicks now) { __builtin_trap() /* STUB: not implemented */; }
 
-    // set the locked bit in the address we will be persisting in the mutex
-    address |= kLocked;
+inline bool isSleeper(std::uintptr_t value) { __builtin_trap() /* STUB: not implemented */; }
 
-    // attempt to acquire the mutex, mutex acquisition is successful if the
-    // previous value is zeroed out
-    //
-    // we use memory_order_acq_rel here because we want the read-modify-write
-    // operation to be both acquire and release.  Acquire because if this is a
-    // successful lock acquisition, we want to acquire state any other thread
-    // has released from a prior unlock.  We want release semantics because
-    // other threads that read the address of this value should see the full
-    // well-initialized node we are going to wait on if the mutex acquisition
-    // was unsuccessful
-    previous = atomic.exchange(address, std::memory_order_acq_rel);
-    recordTimedWaiterAndClearTimedBit(timedWaiter, previous);
-    state.next_.store(previous, std::memory_order_relaxed);
-    if (previous == kUnlocked) {
-      return {
-          /* next */ nullptr,
-          /* expected */ address,
-          /* timedWaiter */ timedWaiter,
-          /* combined */ false,
-          /* waker */ 0,
-          /* waiters */ nullptr,
-          /* ready */ nextSleeper};
-    }
-    DCHECK(previous & kLocked);
+inline bool isInitialized(std::uintptr_t value) { __builtin_trap() /* STUB: not implemented */; }
 
-    // wait until we get a signal from another thread, if this returns false,
-    // we got skipped and had probably been scheduled out, so try again
-    auto signal = kUninitialized;
-    if (!wait(&state, waitMode, nextSleeper, signal)) {
-      std::swap(waitMode, nextWaitMode);
-      continue;
-    }
+inline bool isCombiner(std::uintptr_t value) { __builtin_trap() /* STUB: not implemented */; }
 
-    // at this point it is safe to access the other fields in the waiter state,
-    // since the thread that woke us up is gone and nobody will be touching this
-    // state again, note that this requires memory ordering, and this is why we
-    // use memory_order_acquire (among other reasons) in the above wait
-    //
-    // first we see if the value we took off the mutex state was the thread that
-    // initated the wakeups, if so, we are the terminal node of the current
-    // contention chain.  If we are the terminal node, then we should expect to
-    // see a kLocked in the mutex state when we unlock, if we see that, we can
-    // commit the unlock to the centralized mutex state.  If not, we need to
-    // continue wakeups
-    //
-    // a nice consequence of passing kLocked as the current address if we are
-    // the terminal node is that it naturally just works with the algorithm.  If
-    // we get a contention chain when coming out of a contention chain, the tail
-    // of the new contention chain will have kLocked set as the previous, which,
-    // as it happens "just works", since we have now established a recursive
-    // relationship until broken
-    auto next = previous;
-    auto expected = address;
-    if (previous == state.metadata_.waker_) {
-      next = 0;
-      expected = kLocked;
-    }
-
-    // if we were given a combine signal, detach the return value from the
-    // wait struct into the request, so the current thread can access it
-    // outside this function
-    auto combined = (signal == kCombined);
-    auto exceptionOccurred = (signal == kExceptionOccurred);
-    if (combined || exceptionOccurred) {
-      detach(request, state, exceptionOccurred, storage);
-    }
-
-    // if we are just coming out of a futex call, then it means that the next
-    // waiter we are responsible for is also a waiter waiting on a futex, so
-    // we return that list in the list of ready threads.  We wlil be waking up
-    // the ready threads on unlock no matter what
-    return {
-        /* next */ extractPtr<Waiter<Atomic>>(next),
-        /* expected */ expected,
-        /* timedWaiter */ timedWaiter,
-        /* combined */ combineRequested && (combined || exceptionOccurred),
-        /* waker */ state.metadata_.waker_,
-        /* waiters */ extractPtr<Waiter<Atomic>>(state.metadata_.waiters_),
-        /* ready */ nextSleeper};
-  }
-}
-
-inline bool preempted(std::uint64_t value, CpuTicks now) {
-  auto currentTime = recover(strip(now));
-  auto nodeTime = recover(value);
-  auto preempted = (currentTime > nodeTime + kScheduledAwaySpinThreshold) &&
-      (nodeTime != recover(strip(std::numeric_limits<CpuTicks>::max())));
-
-  // we say that the thread has been preempted if its timestamp says so, and
-  // also if it is neither uninitialized nor skipped
-  DCHECK(value != kSkipped);
-  return (preempted) && (value != kUninitialized) &&
-      (value != kCombineUninitialized);
-}
-
-inline bool isSleeper(std::uintptr_t value) {
-  return (value == kAboutToWait);
-}
-
-inline bool isInitialized(std::uintptr_t value) {
-  return (value != kUninitialized) && (value != kCombineUninitialized);
-}
-
-inline bool isCombiner(std::uintptr_t value) {
-  auto mode = (value & 0xff);
-  return (mode == kCombineWaiting) || (mode == kCombineUninitialized);
-}
-
-inline bool isWaitingCombiner(std::uintptr_t value) {
-  return (value & 0xff) == kCombineWaiting;
-}
+inline bool isWaitingCombiner(std::uintptr_t value) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Waiter>
-CombineFunction loadTask(Waiter* current, std::uintptr_t value) {
-  // if we know that the waiter is a combiner of some sort, it is safe to read
-  // and copy the value of the function in the waiter struct, since we know
-  // that a waiter would have set it before enqueueing
-  if (isCombiner(value)) {
-    return current->function_;
-  }
-
-  return nullptr;
-}
+CombineFunction loadTask(Waiter* current, std::uintptr_t value) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Waiter>
-[[FOLLY_ATTR_GNU_COLD]] void transferCurrentException(Waiter* waiter) {
-  DCHECK(current_exception());
-  new (&waiter->storage_) std::exception_ptr{current_exception()};
-  waiter->futex_.store(kExceptionOccurred, std::memory_order_release);
-}
+[[FOLLY_ATTR_GNU_COLD]] void transferCurrentException(Waiter* waiter) { __builtin_trap() /* STUB: not implemented */; }
 
 template <template <typename> class Atomic>
 FOLLY_ALWAYS_INLINE std::uintptr_t tryCombine(
@@ -1330,38 +804,7 @@ FOLLY_ALWAYS_INLINE std::uintptr_t tryCombine(
     std::uintptr_t next,
     std::uint64_t iteration,
     CpuTicks now,
-    CombineFunction task) {
-  // if the waiter has asked for a combine operation, we should combine its
-  // critical section and move on to the next waiter
-  //
-  // the waiter is combinable if the following conditions are satisfied
-  //
-  //  1) the state in the futex word is not uninitialized (kUninitialized)
-  //  2) it has a valid combine function
-  //  3) we are not past the limit of the number of combines we can perform
-  //     or the waiter thread been preempted.  If the waiter gets preempted,
-  //     its better to just execute their critical section before moving on.
-  //     As they will have to re-queue themselves after preemption anyway,
-  //     leading to further delays in critical section completion
-  //
-  // if all the above are satisfied, then we can combine the critical section.
-  // Note that if the waiter is in a combineable state, that means that it had
-  // finished its writes to both the task and the next_ value.  And observing
-  // a waiting state also means that we have acquired the writes to the other
-  // members of the waiter struct, so it's fine to use those values here
-  if (isWaitingCombiner(value) &&
-      (iteration <= kMaxCombineIterations || preempted(value, now))) {
-    catch_exception(
-        [&] {
-          task();
-          waiter->futex_.store(kCombined, std::memory_order_release);
-        },
-        [&] { transferCurrentException(waiter); });
-    return next;
-  }
-
-  return 0;
-}
+    CombineFunction task) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Waiter>
 FOLLY_ALWAYS_INLINE std::uintptr_t tryWake(
@@ -1372,104 +815,7 @@ FOLLY_ALWAYS_INLINE std::uintptr_t tryWake(
     std::uintptr_t waker,
     Waiter*& sleepers,
     std::uint64_t iteration,
-    CombineFunction task) {
-  // try and combine the waiter's request first, if that succeeds that means
-  // we have successfully executed their critical section and can move on to
-  // the rest of the chain
-  auto now = time();
-  if (tryCombine(waiter, value, next, iteration, now, task)) {
-    return next;
-  }
-
-  // first we see if we can wake the current thread that is spinning
-  if ((!publishing || !preempted(value, now)) && !isSleeper(value)) {
-    // the Metadata class should be trivially destructible as we use placement
-    // new to set the relevant metadata without calling any destructor.  We
-    // need to use placement new because the class contains a futex, which is
-    // non-movable and non-copyable
-    using Metadata = std::decay_t<decltype(waiter->metadata_)>;
-    static_assert(std::is_trivially_destructible<Metadata>{});
-
-    // we need release here because of the write to waker_ and also because we
-    // are unlocking the mutex, the thread we do the handoff to here should
-    // see the modified data
-    new (&waiter->metadata_)
-        Metadata{waker, std::bit_cast<uintptr_t>(sleepers)};
-    waiter->futex_.store(kWake, std::memory_order_release);
-    return 0;
-  }
-
-  // if the thread is not a sleeper, and we were not able to catch it before
-  // preemption, we can just return a false, it is safe to read next_ because
-  // the thread was preempted.  Preemption signals can only come after the
-  // thread has set the next_ pointer, since the timestamp writes only start
-  // occurring after that point
-  //
-  // if a thread was preempted it must have stored next_ in the waiter struct,
-  // as the store to futex_ that resets the value from kUninitialized happens
-  // after the write to next
-  CHECK(publishing);
-  if (!isSleeper(value)) {
-    // go on to the next one
-    //
-    // Also, we need a memory_order_release here to prevent missed wakeups.  A
-    // missed wakeup here can happen when we see that a thread had been
-    // preempted and skip it.  Then go on to release the lock, and then when
-    // the thread which got skipped does an exchange on the central storage,
-    // still sees the locked bit, and never gets woken up
-    //
-    // Can we relax this?
-    DCHECK(preempted(value, now));
-    DCHECK(!isCombiner(value));
-    next = waiter->next_.load(std::memory_order_relaxed);
-    waiter->futex_.store(kSkipped, std::memory_order_release);
-    return next;
-  }
-
-  // if we are here the thread is a sleeper
-  //
-  // we attempt to catch the thread before it goes to futex().  If we are able
-  // to catch the thread before it sleeps on a futex, we are done, and don't
-  // need to go any further
-  //
-  // if we are not able to catch the thread before it goes to futex, we
-  // collect the current thread in the list of sleeping threads represented by
-  // sleepers, and return the next thread in the list and return false along
-  // with the previous next value
-  //
-  // it is safe to read the next_ pointer in the waiter struct if we were
-  // unable to catch the thread before it went to futex() because we use
-  // acquire-release ordering for the exchange operation below.  And if we see
-  // that the thread was already sleeping, we have synchronized with the write
-  // to next_ in the context of the sleeping thread
-  //
-  // Also we need to set the value of waiters_ and waker_ in the thread before
-  // doing the exchange because we need to pass on the list of sleepers in the
-  // event that we were able to catch the thread before it went to futex().
-  // If we were unable to catch the thread before it slept, these fields will
-  // be ignored when the thread wakes up anyway
-  DCHECK(isSleeper(value));
-  waiter->metadata_.waker_ = waker;
-  waiter->metadata_.waiters_ = std::bit_cast<std::uintptr_t>(sleepers);
-  auto pre =
-      waiter->metadata_.sleeper_.exchange(kSleeping, std::memory_order_acq_rel);
-
-  // we were able to catch the thread before it went to sleep, return true
-  if (pre != kSleeping) {
-    return 0;
-  }
-
-  // otherwise return false, with the value of next_, it is safe to read next
-  // because of the same logic as when a thread was preempted
-  //
-  // we also need to collect this sleeper in the list of sleepers being built
-  // up
-  next = waiter->next_.load(std::memory_order_relaxed);
-  auto head = std::bit_cast<std::uintptr_t>(sleepers);
-  waiter->next_.store(head, std::memory_order_relaxed);
-  sleepers = waiter;
-  return next;
-}
+    CombineFunction task) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Waiter>
 bool wake(
@@ -1477,240 +823,29 @@ bool wake(
     Waiter& waiter,
     std::uintptr_t waker,
     Waiter*& sleepers,
-    std::uint64_t iter) {
-  // loop till we find a node that is either at the end of the list (as
-  // specified by waker) or we find a node that is active (as specified by
-  // the last published timestamp of the node)
-  auto current = &waiter;
-  while (current) {
-    // it is important that we load the value of function and next_ after the
-    // initial acquire load.  This is required because we need to synchronize
-    // with the construction of the waiter struct before reading from it
-    //
-    // the load from the next_ variable is an optimistic load that assumes
-    // that the waiting thread has probably gone to the waiting state.  If the
-    // waiitng thread is in the waiting state (as revealed by the acquire load
-    // from the futex word), we will see a well formed next_ value because it
-    // happens-before the release store to the futex word.  The atomic load from
-    // next_ is an optimization to avoid branching before loading and prevent
-    // the compiler from eliding the load altogether (and using a pointer
-    // dereference when needed)
-    auto value = current->futex_.load(std::memory_order_acquire);
-    auto next = current->next_.load(std::memory_order_relaxed);
-    auto task = loadTask(current, value);
-    next =
-        tryWake(publishing, current, value, next, waker, sleepers, iter, task);
-
-    // if there is no next node, we have managed to wake someone up and have
-    // successfully migrated the lock to another thread
-    if (!next) {
-      return true;
-    }
-
-    // we need to read the value of the next node in the list before skipping
-    // it, this is because after we skip it the node might wake up and enqueue
-    // itself, and thereby gain a new next node
-    CHECK(publishing);
-    current = (next == waker) ? nullptr : extractPtr<Waiter>(next);
-  }
-
-  return false;
-}
+    std::uint64_t iter) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Atomic, typename Proxy, typename Sleepers>
-bool tryUnlockClean(Atomic& state, Proxy& proxy, Sleepers sleepers) {
-  auto expected = proxy.expected_;
-  while (true) {
-    if (state.compare_exchange_strong(
-            expected,
-            kUnlocked,
-            std::memory_order_release,
-            std::memory_order_relaxed)) {
-      // if we were able to commit an unlocked, we need to wake up the futex
-      // waiters, if any
-      doFutexWake(sleepers);
-      return true;
-    }
-
-    // if we failed the compare_exchange_strong() above, we check to see if
-    // the failure was because of the presence of a timed waiter.  If that
-    // was the case then we try one more time with the kTimedWaiter bit set
-    if (FOLLY_UNLIKELY(expected == (proxy.expected_ | kTimedWaiter))) {
-      proxy.timedWaiters_ = true;
-      continue;
-    }
-
-    // otherwise break, we have a contention chain
-    return false;
-  }
-}
+bool tryUnlockClean(Atomic& state, Proxy& proxy, Sleepers sleepers) { __builtin_trap() /* STUB: not implemented */; }
 
 template <template <typename> class Atomic, bool Publish>
 void DistributedMutex<Atomic, Publish>::unlock(
-    DistributedMutex::DistributedMutexStateProxy const& proxy_) {
-  auto proxy = proxy_;
-  // we always wake up ready threads and timed waiters if we saw either
-  DCHECK(proxy) << "Invalid proxy passed to DistributedMutex::unlock()";
-  DCHECK(!proxy.combined_) << "Cannot unlock mutex after a successful combine";
-  SCOPE_EXIT {
-    doFutexWake(proxy.ready_);
-    wakeTimedWaiters(&state_, proxy.timedWaiters_);
-  };
-
-  // if there is a wait queue we are responsible for, try and start wakeups,
-  // don't bother with the mutex state
-  auto sleepers = proxy.waiters_;
-  if (proxy.next_) {
-    if (wake(Publish, *proxy.next_, proxy.waker_, sleepers, 0)) {
-      return;
-    }
-
-    // At this point, if are in the if statement, we were not the terminal
-    // node of the wakeup chain.  Terminal nodes have the next_ pointer set to
-    // null in lock()
-    //
-    // So we need to pretend we were the end of the contention chain.  Coming
-    // out of a contention chain always has the kLocked state set in the
-    // mutex.  Unless there is another contention chain lined up, which does
-    // not matter since we are the terminal node anyway
-    proxy.expected_ = kLocked;
-  }
-
-  for (std::uint64_t i = 0; true; ++i) {
-    // otherwise, since we don't have anyone we need to wake up, we try and
-    // release the mutex just as is
-    //
-    // if this is successful, we can return, the unlock was successful, we have
-    // committed a nice kUnlocked to the central storage, yay
-    if (tryUnlockClean(state_, proxy, sleepers)) {
-      return;
-    }
-
-    // here we have a contention chain built up on the mutex.  We grab the
-    // wait queue and start executing wakeups.  We leave a locked bit on the
-    // centralized storage and handoff control to the head of the queue
-    //
-    // we use memory_order_acq_rel here because we want to see the
-    // full well-initialized node that the other thread is waiting on
-    //
-    // If we are unable to wake the contention chain, it is possible that when
-    // we come back to looping here, a new contention chain will form.  In
-    // that case we need to use kLocked as the waker_ value because the
-    // terminal node of the new chain will see kLocked in the central storage
-    auto head = state_.exchange(kLocked, std::memory_order_acq_rel);
-    recordTimedWaiterAndClearTimedBit(proxy.timedWaiters_, head);
-    auto next = extractPtr<Waiter<Atomic>>(head);
-    auto expected = std::exchange(proxy.expected_, kLocked);
-    DCHECK((head & kLocked) && (head != kLocked)) << "incorrect state " << head;
-    if (wake(Publish, *next, expected, sleepers, i)) {
-      break;
-    }
-  }
-}
+    DistributedMutex::DistributedMutexStateProxy const& proxy_) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Atomic, typename Deadline, typename MakeProxy>
-auto timedLock(Atomic& state, Deadline deadline, MakeProxy proxy) {
-  while (true) {
-    // we put a bit on the central state to show that there is a timed waiter
-    // and go to sleep on the central state
-    //
-    // when this thread goes to unlock the mutex, it will expect a 0b1 in the
-    // mutex state (0b1, not 0b11), but then it will see that the value in the
-    // mutex state is 0b11 and not 0b1, meaning that there might have been
-    // another timed waiter.  Even though there might not have been another
-    // timed waiter in the time being.  This sort of missed wakeup is
-    // desirable for timed waiters; it helps avoid thundering herds of timed
-    // waiters.  Because the mutex is packed in 8 bytes, and we need an
-    // address to be stored in those 8 bytes, we don't have much room to play
-    // with.  The only other solution is to issue a futexWake(INT_MAX) to wake
-    // up all waiters when a clean unlock is committed, when a thread saw a
-    // timed waiter in the mutex previously.
-    //
-    // putting a 0b11 here works for a set of reasons that is a superset of
-    // the set of reasons that make it okay to put a kLocked (0b1) in the
-    // mutex state.  Now that the thread has put (kTimedWaiter | kLocked)
-    // (0b11) in the mutex state and it expects a kLocked (0b1), there are two
-    // scenarios possible.  The first being when there is no contention chain
-    // formation in the mutex from the time a timed waiter got a lock to
-    // unlock.  In this case, the unlocker sees a 0b11 in the mutex state,
-    // adjusts to the presence of a timed waiter and cleanly unlocks with a
-    // kUnlocked (0b0).  The second is when there is a contention chain.
-    // When a thread puts its address in the mutex and sees the timed bit, it
-    // records the presence of a timed waiter, and then pretends as if it
-    // hadn't seen the timed bit.  So future contention chain releases, will
-    // terminate with a kLocked (0b1) and not a (kLocked | kTimedWaiter)
-    // (0b11).  This just works naturally with the rest of the algorithm
-    // without incurring a perf hit for the regular non-timed case
-    //
-    // this strategy does however mean, that when threads try to acquire the
-    // mutex and all time out, there will be a wasteful syscall to issue wakeups
-    // to waiting threads.  We don't do anything to try and minimize this
-    //
-    // we need to use a fetch_or() here because we need to convey two bits of
-    // information - 1, whether the mutex is locked or not, and 2, whether
-    // there is a timed waiter.  The alternative here is to use the second bit
-    // to convey information only, we can use a fetch_set() on the second bit
-    // to make this faster, but that comes at the expense of requiring regular
-    // fast path lock attempts.  Which use a single bit read-modify-write for
-    // better performance
-    auto data = kTimedWaiter | kLocked;
-    auto previous = state.fetch_or(data, std::memory_order_acquire);
-    if (!(previous & 0b1)) {
-      DCHECK(!previous);
-      return proxy(nullptr, kLocked, true);
-    }
-
-    // wait on the futex until signalled, if we get a timeout, the try_lock
-    // fails
-    auto result = folly::atomic_wait_until( // evade ADL
-        &state,
-        previous | data,
-        deadline);
-    if (result == std::cv_status::timeout) {
-      return proxy(nullptr, std::uintptr_t{0}, false);
-    }
-  }
-}
+auto timedLock(Atomic& state, Deadline deadline, MakeProxy proxy) { __builtin_trap() /* STUB: not implemented */; }
 
 template <template <typename> class Atomic, bool TimePublishing>
 template <typename Clock, typename Duration>
 typename DistributedMutex<Atomic, TimePublishing>::DistributedMutexStateProxy
 DistributedMutex<Atomic, TimePublishing>::try_lock_until(
-    const std::chrono::time_point<Clock, Duration>& deadline) {
-  // fast path for the uncontended case
-  //
-  // we get the time after trying to acquire the mutex because in the
-  // uncontended case, the price of getting the time is about 1/3 of the
-  // actual mutex acquisition.  So we only pay the price of that extra bit of
-  // latency when needed
-  //
-  // this is even higher when VDSO is involved on architectures that do not
-  // offer a direct interface to the timestamp counter
-  if (auto state = try_lock()) {
-    return state;
-  }
-
-  // fall back to the timed locking algorithm
-  using Proxy = DistributedMutexStateProxy;
-  return timedLock(state_, deadline, [](auto... as) { return Proxy{as...}; });
-}
+    const std::chrono::time_point<Clock, Duration>& deadline) { __builtin_trap() /* STUB: not implemented */; }
 
 template <template <typename> class Atomic, bool TimePublishing>
 template <typename Rep, typename Period>
 typename DistributedMutex<Atomic, TimePublishing>::DistributedMutexStateProxy
 DistributedMutex<Atomic, TimePublishing>::try_lock_for(
-    const std::chrono::duration<Rep, Period>& duration) {
-  // fast path for the uncontended case.  Reasoning for doing this here is the
-  // same as in try_lock_until()
-  if (auto state = try_lock()) {
-    return state;
-  }
-
-  // fall back to the timed locking algorithm
-  using Proxy = DistributedMutexStateProxy;
-  auto deadline = std::chrono::steady_clock::now() + duration;
-  return timedLock(state_, deadline, [](auto... as) { return Proxy{as...}; });
-}
+    const std::chrono::duration<Rep, Period>& duration) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace distributed_mutex
 } // namespace detail
 } // namespace folly

@@ -58,15 +58,9 @@ struct BitsTraits<
     Unaligned<T>,
     typename std::enable_if<(std::is_integral<T>::value)>::type> {
   using UnderlyingType = T;
-  static T load(const Unaligned<T>& x) { return x; }
-  static void store(Unaligned<T>& x, T v) { x = v; }
-  static T loadRMW(const Unaligned<T>& x) {
-    FOLLY_PUSH_WARNING
-    FOLLY_GNU_DISABLE_WARNING("-Wuninitialized")
-    FOLLY_GCC_DISABLE_WARNING("-Wmaybe-uninitialized")
-    return x;
-    FOLLY_POP_WARNING
-  }
+  static T load(const Unaligned<T>& x) { __builtin_trap() /* STUB: not implemented */; }
+  static void store(Unaligned<T>& x, T v) { __builtin_trap() /* STUB: not implemented */; }
+  static T loadRMW(const Unaligned<T>& x) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // Special version that allows one to disable address sanitizer on demand.
@@ -75,21 +69,11 @@ struct BitsTraits<
     UnalignedNoASan<T>,
     typename std::enable_if<(std::is_integral<T>::value)>::type> {
   using UnderlyingType = T;
-  static T FOLLY_DISABLE_ADDRESS_SANITIZER load(const UnalignedNoASan<T>& x) {
-    return x.value;
-  }
+  static T FOLLY_DISABLE_ADDRESS_SANITIZER load(const UnalignedNoASan<T>& x) { __builtin_trap() /* STUB: not implemented */; }
   static void FOLLY_DISABLE_ADDRESS_SANITIZER
-  store(UnalignedNoASan<T>& x, T v) {
-    x.value = v;
-  }
+  store(UnalignedNoASan<T>& x, T v) { __builtin_trap() /* STUB: not implemented */; }
   static T FOLLY_DISABLE_ADDRESS_SANITIZER
-  loadRMW(const UnalignedNoASan<T>& x) {
-    FOLLY_PUSH_WARNING
-    FOLLY_GNU_DISABLE_WARNING("-Wuninitialized")
-    FOLLY_GCC_DISABLE_WARNING("-Wmaybe-uninitialized")
-    return x.value;
-    FOLLY_POP_WARNING
-  }
+  loadRMW(const UnalignedNoASan<T>& x) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // Partial specialization for T, where T is unsigned integral
@@ -98,15 +82,9 @@ struct BitsTraits<
     T,
     typename std::enable_if<(std::is_integral<T>::value)>::type> {
   using UnderlyingType = T;
-  static T load(const T& x) { return x; }
-  static void store(T& x, T v) { x = v; }
-  static T loadRMW(const T& x) {
-    FOLLY_PUSH_WARNING
-    FOLLY_GNU_DISABLE_WARNING("-Wuninitialized")
-    FOLLY_GCC_DISABLE_WARNING("-Wmaybe-uninitialized")
-    return x;
-    FOLLY_POP_WARNING
-  }
+  static T load(const T& x) { __builtin_trap() /* STUB: not implemented */; }
+  static void store(T& x, T v) { __builtin_trap() /* STUB: not implemented */; }
+  static T loadRMW(const T& x) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail
@@ -132,19 +110,17 @@ struct Bits {
   /**
    * Byte index of the given bit.
    */
-  static constexpr size_t blockIndex(size_t bit) { return bit / bitsPerBlock; }
+  static constexpr size_t blockIndex(size_t bit) { return {}; }
 
   /**
    * Offset in block of the given bit.
    */
-  static constexpr size_t bitOffset(size_t bit) { return bit % bitsPerBlock; }
+  static constexpr size_t bitOffset(size_t bit) { return {}; }
 
   /**
    * Number of blocks used by the given number of bits.
    */
-  static constexpr size_t blockCount(size_t nbits) {
-    return nbits / bitsPerBlock + (nbits % bitsPerBlock != 0);
-  }
+  static constexpr size_t blockCount(size_t nbits) { return {}; }
 
   /**
    * Set the given bit.
@@ -195,121 +171,35 @@ struct Bits {
   static constexpr UnderlyingType one = UnderlyingType(1);
 
   using UnsignedType = typename std::make_unsigned<UnderlyingType>::type;
-  static constexpr UnderlyingType ones(size_t count) {
-    return (count < bitsPerBlock)
-        ? static_cast<UnderlyingType>((UnsignedType{1} << count) - 1)
-        : ~zero;
-  }
+  static constexpr UnderlyingType ones(size_t count) { return {}; }
 };
 
 template <class T, class Traits>
-inline void Bits<T, Traits>::set(T* p, size_t bit) {
-  auto mask = static_cast<UnderlyingType>(one << bitOffset(bit));
-  T& block = p[blockIndex(bit)];
-  Traits::store(block, Traits::loadRMW(block) | mask);
-}
+inline void Bits<T, Traits>::set(T* p, size_t bit) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T, class Traits>
-inline void Bits<T, Traits>::clear(T* p, size_t bit) {
-  auto mask = static_cast<UnderlyingType>(one << bitOffset(bit));
-  auto ksam = static_cast<UnderlyingType>(~mask);
-  T& block = p[blockIndex(bit)];
-  Traits::store(block, Traits::loadRMW(block) & ksam);
-}
+inline void Bits<T, Traits>::clear(T* p, size_t bit) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T, class Traits>
 inline void Bits<T, Traits>::set(
-    T* p, size_t bitStart, size_t count, UnderlyingType value) {
-  DCHECK_LE(count, sizeof(UnderlyingType) * 8);
-  size_t cut = bitsPerBlock - count;
-  if (cut != 8 * sizeof(UnderlyingType)) {
-    using U = typename std::make_unsigned<UnderlyingType>::type;
-    DCHECK_EQ(value, UnderlyingType(U(value) << cut) >> cut);
-  }
-  size_t idx = blockIndex(bitStart);
-  size_t offset = bitOffset(bitStart);
-  if (std::is_signed<UnderlyingType>::value) {
-    value &= ones(count);
-  }
-  if (offset + count <= bitsPerBlock) {
-    innerSet(p + idx, offset, count, value);
-  } else {
-    size_t countInThisBlock = bitsPerBlock - offset;
-    size_t countInNextBlock = count - countInThisBlock;
-
-    UnderlyingType thisBlock = UnderlyingType(value & ones(countInThisBlock));
-    UnderlyingType nextBlock = UnderlyingType(value >> countInThisBlock);
-    if (std::is_signed<UnderlyingType>::value) {
-      nextBlock &= ones(countInNextBlock);
-    }
-    innerSet(p + idx, offset, countInThisBlock, thisBlock);
-    innerSet(p + idx + 1, 0, countInNextBlock, nextBlock);
-  }
-}
+    T* p, size_t bitStart, size_t count, UnderlyingType value) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T, class Traits>
 inline void Bits<T, Traits>::innerSet(
-    T* p, size_t offset, size_t count, UnderlyingType value) {
-  // Mask out bits and set new value
-  UnderlyingType v = Traits::loadRMW(*p);
-  v &= ~(ones(count) << offset);
-  v |= (value << offset);
-  Traits::store(*p, v);
-}
+    T* p, size_t offset, size_t count, UnderlyingType value) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T, class Traits>
-inline bool Bits<T, Traits>::test(const T* p, size_t bit) {
-  return Traits::load(p[blockIndex(bit)]) & (one << bitOffset(bit));
-}
+inline bool Bits<T, Traits>::test(const T* p, size_t bit) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T, class Traits>
 inline auto Bits<T, Traits>::get(const T* p, size_t bitStart, size_t count)
-    -> UnderlyingType {
-  if (count == 0) {
-    return UnderlyingType{};
-  }
-
-  DCHECK_LE(count, sizeof(UnderlyingType) * 8);
-  size_t idx = blockIndex(bitStart);
-  size_t offset = bitOffset(bitStart);
-  UnderlyingType ret;
-  if (offset + count <= bitsPerBlock) {
-    ret = innerGet(p + idx, offset, count);
-  } else {
-    size_t countInThisBlock = bitsPerBlock - offset;
-    size_t countInNextBlock = count - countInThisBlock;
-    UnderlyingType thisBlockValue = innerGet(p + idx, offset, countInThisBlock);
-    UnderlyingType nextBlockValue = innerGet(p + idx + 1, 0, countInNextBlock);
-    ret = (nextBlockValue << countInThisBlock) | thisBlockValue;
-  }
-  if (std::is_signed<UnderlyingType>::value) {
-    size_t emptyBits = bitsPerBlock - count;
-    ret <<= emptyBits;
-    ret >>= emptyBits;
-  }
-  return ret;
-}
+    -> UnderlyingType { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T, class Traits>
 inline auto Bits<T, Traits>::innerGet(const T* p, size_t offset, size_t count)
-    -> UnderlyingType {
-#ifdef __BMI__
-  return _bextr_u64(
-      Traits::load(*p),
-      static_cast<unsigned int>(offset),
-      static_cast<unsigned int>(count));
-#else
-  return (Traits::load(*p) >> offset) & ones(count);
-#endif
-}
+    -> UnderlyingType { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T, class Traits>
-inline size_t Bits<T, Traits>::count(const T* begin, const T* end) {
-  size_t n = 0;
-  for (; begin != end; ++begin) {
-    n += popcount(Traits::load(*begin));
-  }
-  return n;
-}
+inline size_t Bits<T, Traits>::count(const T* begin, const T* end) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

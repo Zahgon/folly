@@ -31,18 +31,7 @@
 namespace folly {
 namespace chrono {
 
-static int64_t clock_gettime_ns_fallback(clockid_t clock) {
-  struct timespec ts;
-  int r = clock_gettime(clock, &ts);
-  if (FOLLY_UNLIKELY(r != 0)) {
-    // Mimic what __clock_gettime_ns does (even though this can be a legit
-    // value).
-    return -1;
-  }
-  std::chrono::nanoseconds result =
-      std::chrono::seconds(ts.tv_sec) + std::chrono::nanoseconds(ts.tv_nsec);
-  return result.count();
-}
+static int64_t clock_gettime_ns_fallback(clockid_t clock) { __builtin_trap() /* STUB: not implemented */; }
 
 // Initialize with default behavior, which we might override on Linux hosts
 // with VDSO support.
@@ -56,29 +45,9 @@ int64_t (*clock_gettime_ns)(clockid_t) = &clock_gettime_ns_fallback;
 namespace {
 
 struct VdsoInitializer {
-  VdsoInitializer() {
-    m_handle = dlopen("linux-vdso.so.1", RTLD_LAZY | RTLD_LOCAL | RTLD_NOLOAD);
-    if (!m_handle) {
-      return;
-    }
+  VdsoInitializer() { __builtin_trap() /* STUB: not implemented */; }
 
-    void* p = dlsym(m_handle, "__vdso_clock_gettime");
-    if (p) {
-      folly::chrono::clock_gettime = (int (*)(clockid_t, timespec*))p;
-    }
-    p = dlsym(m_handle, "__vdso_clock_gettime_ns");
-    if (p) {
-      folly::chrono::clock_gettime_ns = (int64_t (*)(clockid_t))p;
-    }
-  }
-
-  ~VdsoInitializer() {
-    if (m_handle) {
-      clock_gettime = &::clock_gettime;
-      clock_gettime_ns = &clock_gettime_ns_fallback;
-      dlclose(m_handle);
-    }
-  }
+  ~VdsoInitializer() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   void* m_handle;

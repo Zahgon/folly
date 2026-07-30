@@ -52,9 +52,7 @@ namespace atomic_notification {
 struct atomic_wait_fn {
  public:
   template <typename Atomic, typename Integer>
-  constexpr void operator()(const Atomic* atomic, Integer integer) const {
-    tag_invoke(*this, atomic, integer);
-  }
+  constexpr void operator()(const Atomic* atomic, Integer integer) const { }
 };
 } // namespace atomic_notification
 } // namespace detail
@@ -70,9 +68,7 @@ struct atomic_wait_until_fn {
   constexpr std::cv_status operator()(
       const Atomic* atomic,
       Integer old,
-      const std::chrono::time_point<Clock, Dur>& deadline) const {
-    return tag_invoke(*this, atomic, old, deadline);
-  }
+      const std::chrono::time_point<Clock, Dur>& deadline) const { return {}; }
 };
 } // namespace atomic_notification
 } // namespace detail
@@ -85,9 +81,7 @@ namespace atomic_notification {
 struct atomic_notify_one_fn {
  public:
   template <typename Atomic>
-  constexpr void operator()(const Atomic* atomic) const {
-    tag_invoke(*this, atomic);
-  }
+  constexpr void operator()(const Atomic* atomic) const { }
 };
 } // namespace atomic_notification
 } // namespace detail
@@ -100,9 +94,7 @@ namespace atomic_notification {
 struct atomic_notify_all_fn {
  public:
   template <typename Atomic>
-  constexpr void operator()(Atomic* atomic) const {
-    tag_invoke(*this, atomic);
-  }
+  constexpr void operator()(Atomic* atomic) const { }
 };
 } // namespace atomic_notification
 } // namespace detail

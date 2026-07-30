@@ -39,23 +39,9 @@ class IntervalRateLimiter {
 
   constexpr IntervalRateLimiter(
       uint64_t maxPerInterval, clock::duration interval)
-      : maxPerInterval_{maxPerInterval}, interval_{interval} {}
+      : maxPerInterval_{maxPerInterval}, interval_{interval} { }
 
-  bool check() {
-    // Fast path: when the current interval is saturated, skip the contended
-    // RMW on count_.
-    auto now = clock::now().time_since_epoch().count();
-    auto intervalEnd = timestamp_.load(std::memory_order_acquire);
-    if (now < intervalEnd &&
-        count_.load(std::memory_order_relaxed) >= maxPerInterval_) {
-      return false;
-    }
-    auto origCount = count_.fetch_add(1, std::memory_order_acq_rel);
-    if (origCount < maxPerInterval_) {
-      return true;
-    }
-    return checkSlow(now);
-  }
+  bool check() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   // Sentinel for "no interval has started yet"; any real `now` exceeds it,

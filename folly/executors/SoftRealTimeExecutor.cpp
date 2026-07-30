@@ -27,29 +27,17 @@ namespace {
 class DeadlineExecutor : public folly::Executor {
  public:
   static KeepAlive<> create(
-      uint64_t deadline, KeepAlive<SoftRealTimeExecutor> executor) {
-    return makeKeepAlive(new DeadlineExecutor(deadline, std::move(executor)));
-  }
+      uint64_t deadline, KeepAlive<SoftRealTimeExecutor> executor) { __builtin_trap() /* STUB: not implemented */; }
 
-  void add(folly::Func f) override { executor_->add(std::move(f), deadline_); }
+  void add(folly::Func f) override { __builtin_trap() /* STUB: not implemented */; }
 
-  bool keepAliveAcquire() noexcept override {
-    const auto count = keepAliveCount_.fetch_add(1, std::memory_order_relaxed);
-    DCHECK_GT(count, 0);
-    return true;
-  }
+  bool keepAliveAcquire() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  void keepAliveRelease() noexcept override {
-    const auto count = keepAliveCount_.fetch_sub(1, std::memory_order_acq_rel);
-    DCHECK_GT(count, 0);
-    if (count == 1) {
-      delete this;
-    }
-  }
+  void keepAliveRelease() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   DeadlineExecutor(uint64_t deadline, KeepAlive<SoftRealTimeExecutor> executor)
-      : deadline_(deadline), executor_(std::move(executor)) {}
+      : deadline_(deadline), executor_(std::move(executor)) { __builtin_trap() /* STUB: not implemented */; }
 
   std::atomic<size_t> keepAliveCount_{1};
   uint64_t deadline_;
@@ -59,8 +47,6 @@ class DeadlineExecutor : public folly::Executor {
 } // namespace
 
 folly::Executor::KeepAlive<> SoftRealTimeExecutor::deadlineExecutor(
-    uint64_t deadline) {
-  return DeadlineExecutor::create(deadline, getKeepAliveToken(this));
-}
+    uint64_t deadline) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

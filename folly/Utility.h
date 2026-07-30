@@ -117,15 +117,11 @@ using detail::decay_t;
 
 template <typename T>
 constexpr detail::decay_t<T> copy(T&& value) noexcept(
-    noexcept(detail::decay_t<T>(static_cast<T&&>(value)))) {
-  return static_cast<T&&>(value);
-}
+    noexcept(detail::decay_t<T>(static_cast<T&&>(value)))) { return {}; }
 
 //  mimic: `std::forward_like`, C++23 / p2445r0.
 template <typename Src, typename Dst>
-constexpr like_t<Src, Dst>&& forward_like(Dst&& dst) noexcept {
-  return std::forward<like_t<Src, Dst>>(static_cast<Dst&&>(dst));
-}
+constexpr like_t<Src, Dst>&& forward_like(Dst&& dst) noexcept { return {}; }
 
 /**
  * Initializer lists are a powerful compile time syntax introduced in C++11
@@ -246,9 +242,7 @@ struct transparent : T {
  */
 struct identity_fn {
   template <class T>
-  constexpr T&& operator()(T&& x) const noexcept {
-    return static_cast<T&&>(x);
-  }
+  constexpr T&& operator()(T&& x) const noexcept { return {}; }
 };
 using Identity = identity_fn;
 inline constexpr identity_fn identity{};
@@ -261,7 +255,7 @@ inline constexpr identity_fn identity{};
 /// consteval.  Like with fmt::format_string.
 struct literal_c_str {
   const char* const ptr;
-  /* implicit */ consteval literal_c_str(const char* p) : ptr(p) {}
+  /* implicit */ consteval literal_c_str(const char* p) : ptr(p) { }
 };
 
 #endif
@@ -291,36 +285,26 @@ template <typename C, std::size_t N>
 struct literal_string {
   C buffer[N] = {};
 
-  consteval /* implicit */ literal_string(C const (&buf)[N]) noexcept {
-    for (std::size_t i = 0; i < N; ++i) {
-      buffer[i] = buf[i];
-    }
-  }
+  consteval /* implicit */ literal_string(C const (&buf)[N]) noexcept { return {}; }
 
-  constexpr std::size_t size() const noexcept { return N - 1; }
-  constexpr C const* data() const noexcept { return buffer; }
-  constexpr C const* c_str() const noexcept { return buffer; }
+  constexpr std::size_t size() const noexcept { return {}; }
+  constexpr C const* data() const noexcept { return {}; }
+  constexpr C const* c_str() const noexcept { return {}; }
 
   template <
       typename String,
       decltype((void(String(FOLLY_DECLVAL(C const*), N - 1)), 0)) = 0>
   constexpr explicit operator String() const //
-      noexcept(noexcept(String(FOLLY_DECLVAL(C const*), N - 1))) {
-    return String(data(), N - 1);
-  }
+      noexcept(noexcept(String(FOLLY_DECLVAL(C const*), N - 1))) { return {}; }
 };
 
 inline namespace literals {
 inline namespace string_literals {
 
 template <literal_string Str>
-consteval decltype(Str) operator""_lit() noexcept {
-  return Str;
-}
+consteval decltype(Str) operator""_lit() noexcept { }
 template <literal_string Str>
-consteval vtag_t<Str> operator""_litv() noexcept {
-  return vtag<Str>;
-}
+consteval vtag_t<Str> operator""_litv() noexcept { return {}; }
 
 } // namespace string_literals
 } // namespace literals
@@ -385,48 +369,7 @@ using inheritable = typename inheritable_<C>::template apply<T>;
 } // namespace detail
 
 // Prevent child classes from finding anything in folly:: by ADL.
-namespace moveonly_ {
-
-/**
- * Disallow copy but not move in derived types. This is essentially
- * boost::noncopyable (the implementation is almost identical), except:
- * 1) It doesn't delete move constructor and move assignment.
- * 2) It has public methods, enabling aggregate initialization.
- */
-struct MoveOnly {
-  constexpr MoveOnly() noexcept = default;
-  ~MoveOnly() noexcept = default;
-
-  MoveOnly(MoveOnly&&) noexcept = default;
-  MoveOnly& operator=(MoveOnly&&) noexcept = default;
-  MoveOnly(const MoveOnly&) = delete;
-  MoveOnly& operator=(const MoveOnly&) = delete;
-};
-
-/**
- * Disallow copy and move for derived types. This is essentially
- * boost::noncopyable (the implementation is almost identical), except it has
- * public methods, enabling aggregate initialization.
- */
-struct NonCopyableNonMovable {
-  constexpr NonCopyableNonMovable() noexcept = default;
-  ~NonCopyableNonMovable() noexcept = default;
-
-  NonCopyableNonMovable(NonCopyableNonMovable&&) = delete;
-  NonCopyableNonMovable& operator=(NonCopyableNonMovable&&) = delete;
-  NonCopyableNonMovable(const NonCopyableNonMovable&) = delete;
-  NonCopyableNonMovable& operator=(const NonCopyableNonMovable&) = delete;
-};
-
-struct Default {};
-
-template <bool Copy, bool Move>
-using EnableCopyMove = std::conditional_t<
-    Copy,
-    Default,
-    std::conditional_t<Move, MoveOnly, NonCopyableNonMovable>>;
-
-} // namespace moveonly_
+namespace moveonly_ { return {}; } // namespace moveonly_
 
 using moveonly_::MoveOnly;
 using moveonly_::NonCopyableNonMovable;
@@ -441,7 +384,7 @@ using moveonly_::NonCopyableNonMovable;
 /// May be invoked with any arguments. Returns void.
 struct variadic_noop_fn {
   template <typename... A>
-  constexpr void operator()(A&&... /*unused*/) const noexcept {}
+  constexpr void operator()(A&&... /*unused*/) const noexcept { }
 };
 inline constexpr variadic_noop_fn variadic_noop;
 
@@ -456,9 +399,7 @@ struct variadic_constant_of_fn {
   using value_type = decltype(Value);
   static inline constexpr value_type value = Value;
   template <typename... A>
-  constexpr value_type operator()(A&&... /*unused*/) const noexcept {
-    return value;
-  }
+  constexpr value_type operator()(A&&... /*unused*/) const noexcept { return {}; }
 };
 template <auto Value>
 inline constexpr variadic_constant_of_fn<Value> variadic_constant_of;
@@ -509,20 +450,7 @@ struct unsafe_default_initialized_cv {
   // Clang doesn't implement -Wmaybe-uninitialized and warns about it
   FOLLY_GCC_DISABLE_WARNING("-Wmaybe-uninitialized")
   template <typename T>
-  FOLLY_ERASE constexpr /* implicit */ operator T() const noexcept {
-#if defined(__cpp_lib_is_constant_evaluated)
-#if __cpp_lib_is_constant_evaluated >= 201811L
-#if (defined(_MSC_VER) && !defined(__MSVC_RUNTIME_CHECKS)) || \
-    (defined(__clang__) && !defined(__GNUC__))
-    if (!std::is_constant_evaluated()) {
-      T uninit;
-      return uninit;
-    }
-#endif
-#endif
-#endif
-    return T();
-  }
+  FOLLY_ERASE constexpr /* implicit */ operator T() const noexcept { }
   FOLLY_POP_WARNING
 };
 inline constexpr unsafe_default_initialized_cv unsafe_default_initialized{};
@@ -538,37 +466,21 @@ inline constexpr unsafe_default_initialized_cv unsafe_default_initialized{};
 struct to_bool_fn {
   template <typename..., typename T>
   FOLLY_ERASE constexpr auto operator()(T const& t) const noexcept
-      -> decltype(static_cast<bool>(t)) {
-    FOLLY_PUSH_WARNING
-    FOLLY_GCC_DISABLE_WARNING("-Waddress")
-    FOLLY_GCC_DISABLE_WARNING("-Wnonnull-compare")
-    return static_cast<bool>(t);
-    FOLLY_POP_WARNING
-  }
+      -> decltype(static_cast<bool>(t)) { return {}; }
 };
 inline constexpr to_bool_fn to_bool{};
 
 struct to_signed_fn {
   template <typename..., typename T>
   constexpr auto operator()(T const& t) const noexcept ->
-      typename std::make_signed<T>::type {
-    using S = typename std::make_signed<T>::type;
-    // note: static_cast<S>(t) would be more straightforward, but it would also
-    // be implementation-defined behavior and that is typically to be avoided;
-    // the following code optimized into the same thing, though
-    constexpr auto m = static_cast<T>(std::numeric_limits<S>::max());
-    return static_cast<S>(m < t ? -static_cast<S>(~t) + S{-1} : t);
-  }
+      typename std::make_signed<T>::type { return {}; }
 };
 inline constexpr to_signed_fn to_signed{};
 
 struct to_unsigned_fn {
   template <typename..., typename T>
   constexpr auto operator()(T const& t) const noexcept ->
-      typename std::make_unsigned<T>::type {
-    using U = typename std::make_unsigned<T>::type;
-    return static_cast<U>(t);
-  }
+      typename std::make_unsigned<T>::type { return {}; }
 };
 inline constexpr to_unsigned_fn to_unsigned{};
 
@@ -589,21 +501,14 @@ class to_narrow_convertible {
 
  public:
   explicit constexpr to_narrow_convertible(Src const& value) noexcept
-      : value_(value) {}
+      : value_(value) { }
   explicit to_narrow_convertible(to_narrow_convertible const&) = default;
   explicit to_narrow_convertible(to_narrow_convertible&&) = default;
   to_narrow_convertible& operator=(to_narrow_convertible const&) = default;
   to_narrow_convertible& operator=(to_narrow_convertible&&) = default;
 
   template <typename Dst, std::enable_if_t<to_<Dst>::value, int> = 0>
-  /* implicit */ constexpr operator Dst() const noexcept {
-    FOLLY_PUSH_WARNING
-    FOLLY_MSVC_DISABLE_WARNING(4244) // lossy conversion: arguments
-    FOLLY_MSVC_DISABLE_WARNING(4267) // lossy conversion: variables
-    FOLLY_GNU_DISABLE_WARNING("-Wconversion")
-    return value_;
-    FOLLY_POP_WARNING
-  }
+  /* implicit */ constexpr operator Dst() const noexcept { return {}; }
 
  private:
   Src value_;
@@ -625,9 +530,7 @@ class to_narrow_convertible {
 struct to_narrow_fn {
   template <typename..., typename Src>
   constexpr auto operator()(Src const& src) const noexcept
-      -> to_narrow_convertible<Src> {
-    return to_narrow_convertible<Src>{src};
-  }
+      -> to_narrow_convertible<Src> { return {}; }
 };
 inline constexpr to_narrow_fn to_narrow{};
 
@@ -640,7 +543,7 @@ class to_integral_convertible {
 
  public:
   explicit constexpr to_integral_convertible(Src const& value) noexcept
-      : value_(value) {}
+      : value_(value) { }
 
   explicit to_integral_convertible(to_integral_convertible const&) = default;
   explicit to_integral_convertible(to_integral_convertible&&) = default;
@@ -648,14 +551,7 @@ class to_integral_convertible {
   to_integral_convertible& operator=(to_integral_convertible&&) = default;
 
   template <typename Dst, std::enable_if_t<to_<Dst>, int> = 0>
-  /* implicit */ constexpr operator Dst() const noexcept {
-    FOLLY_PUSH_WARNING
-    FOLLY_MSVC_DISABLE_WARNING(4244) // lossy conversion: arguments
-    FOLLY_MSVC_DISABLE_WARNING(4267) // lossy conversion: variables
-    FOLLY_GNU_DISABLE_WARNING("-Wconversion")
-    return value_;
-    FOLLY_POP_WARNING
-  }
+  /* implicit */ constexpr operator Dst() const noexcept { return {}; }
 
  private:
   Src value_;
@@ -675,9 +571,7 @@ class to_integral_convertible {
 struct to_integral_fn {
   template <typename..., typename Src>
   constexpr auto operator()(Src const& src) const noexcept
-      -> to_integral_convertible<Src> {
-    return to_integral_convertible<Src>{src};
-  }
+      -> to_integral_convertible<Src> { return {}; }
 };
 inline constexpr to_integral_fn to_integral{};
 
@@ -690,7 +584,7 @@ class to_floating_point_convertible {
 
  public:
   explicit constexpr to_floating_point_convertible(Src const& value) noexcept
-      : value_(value) {}
+      : value_(value) { }
 
   explicit to_floating_point_convertible(to_floating_point_convertible const&) =
       default;
@@ -702,12 +596,7 @@ class to_floating_point_convertible {
       default;
 
   template <typename Dst, std::enable_if_t<to_<Dst>, int> = 0>
-  /* implicit */ constexpr operator Dst() const noexcept {
-    FOLLY_PUSH_WARNING
-    FOLLY_GNU_DISABLE_WARNING("-Wconversion")
-    return value_;
-    FOLLY_POP_WARNING
-  }
+  /* implicit */ constexpr operator Dst() const noexcept { return {}; }
 
  private:
   Src value_;
@@ -727,18 +616,13 @@ class to_floating_point_convertible {
 struct to_floating_point_fn {
   template <typename..., typename Src>
   constexpr auto operator()(Src const& src) const noexcept
-      -> to_floating_point_convertible<Src> {
-    return to_floating_point_convertible<Src>{src};
-  }
+      -> to_floating_point_convertible<Src> { return {}; }
 };
 inline constexpr to_floating_point_fn to_floating_point{};
 
 struct to_underlying_fn {
   template <typename..., class E>
-  constexpr std::underlying_type_t<E> operator()(E e) const noexcept {
-    static_assert(std::is_enum<E>::value, "not an enum type");
-    return static_cast<std::underlying_type_t<E>>(e);
-  }
+  constexpr std::underlying_type_t<E> operator()(E e) const noexcept { return {}; }
 };
 inline constexpr to_underlying_fn to_underlying{};
 
@@ -867,9 +751,7 @@ struct invocable_to_fn {
       typename R = detail::invocable_to_convertible<D>,
       std::enable_if_t<std::is_constructible<D, F&&>::value, int> = 0>
   FOLLY_ERASE constexpr R operator()(F&& f) const
-      noexcept(noexcept(R(static_cast<F&&>(f)))) {
-    return R(static_cast<F&&>(f));
-  }
+      noexcept(noexcept(R(static_cast<F&&>(f)))) { return {}; }
 };
 inline constexpr invocable_to_fn invocable_to{};
 
@@ -891,38 +773,22 @@ struct object_from_member_fn {
   using ptr_t = M O::*;
 
   template <typename M, typename O>
-  static std::ptrdiff_t off(ptr_t<M, O> const p) noexcept {
-    O* o = nullptr;
-    M* m = &(o->*p);
-    return reinterpret_cast<char*>(m) - reinterpret_cast<char*>(o);
-  }
+  static std::ptrdiff_t off(ptr_t<M, O> const p) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   template <typename M, typename O>
-  O* operator()(ptr_t<M, O> const p, M* m) const noexcept {
-    return reinterpret_cast<O*>(reinterpret_cast<char*>(m) - off(p));
-  }
+  O* operator()(ptr_t<M, O> const p, M* m) const noexcept { __builtin_trap() /* STUB: not implemented */; }
   template <typename M, typename O>
-  O const* operator()(ptr_t<M, O> const p, M const* m) const noexcept {
-    return reinterpret_cast<O*>(reinterpret_cast<char const*>(m) - off(p));
-  }
+  O const* operator()(ptr_t<M, O> const p, M const* m) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename M, typename O>
-  O& operator()(ptr_t<M, O> const p, M& m) const noexcept {
-    return *operator()(p, &m);
-  }
+  O& operator()(ptr_t<M, O> const p, M& m) const noexcept { __builtin_trap() /* STUB: not implemented */; }
   template <typename M, typename O>
-  O const& operator()(ptr_t<M, O> const p, M const& m) const noexcept {
-    return *operator()(p, &m);
-  }
+  O const& operator()(ptr_t<M, O> const p, M const& m) const noexcept { __builtin_trap() /* STUB: not implemented */; }
   template <typename M, typename O>
-  O&& operator()(ptr_t<M, O> const p, M&& m) const noexcept {
-    return static_cast<O&&>(*operator()(p, &m));
-  }
+  O&& operator()(ptr_t<M, O> const p, M&& m) const noexcept { __builtin_trap() /* STUB: not implemented */; }
   template <typename M, typename O>
-  O const&& operator()(ptr_t<M, O> const p, M const& m) const noexcept {
-    return static_cast<O const&&>(*operator()(p, &m));
-  }
+  O const&& operator()(ptr_t<M, O> const p, M const& m) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 inline constexpr object_from_member_fn object_from_member{};
 

@@ -30,39 +30,20 @@ namespace detail {
 [[noreturn]] void handleMallctlError(const char* fn, const char* cmd, int err);
 
 template <typename T>
-void mallctlHelper(const char* cmd, T* out, T* in) {
-  if (!usingJEMalloc()) {
-    throw_exception<std::logic_error>("mallctl: not using jemalloc");
-  }
-
-  size_t outLen = sizeof(T);
-  int err = mallctl(cmd, out, out ? &outLen : nullptr, in, in ? sizeof(T) : 0);
-  if (err != 0) {
-    handleMallctlError("mallctl", cmd, err);
-  }
-}
+void mallctlHelper(const char* cmd, T* out, T* in) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 
 template <typename T>
-void mallctlRead(const char* cmd, T* out) {
-  detail::mallctlHelper(cmd, out, static_cast<T*>(nullptr));
-}
+void mallctlRead(const char* cmd, T* out) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-void mallctlWrite(const char* cmd, T in) {
-  detail::mallctlHelper(cmd, static_cast<T*>(nullptr), &in);
-}
+void mallctlWrite(const char* cmd, T in) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-void mallctlReadWrite(const char* cmd, T* out, T in) {
-  detail::mallctlHelper(cmd, out, &in);
-}
+void mallctlReadWrite(const char* cmd, T* out, T in) { __builtin_trap() /* STUB: not implemented */; }
 
-inline void mallctlCall(const char* cmd) {
-  // Use <unsigned> rather than <void> to avoid sizeof(void).
-  mallctlRead<unsigned>(cmd, nullptr);
-}
+inline void mallctlCall(const char* cmd) { __builtin_trap() /* STUB: not implemented */; }
 
 /*
  * The following implements a caching utility for usage cases where:
@@ -74,32 +55,10 @@ namespace detail {
 
 class MallctlMibCache {
  protected:
-  explicit MallctlMibCache(const char* cmd) {
-    if (!usingJEMalloc()) {
-      throw_exception<std::logic_error>("mallctlnametomib: not using jemalloc");
-    }
-    int err = mallctlnametomib(cmd, mib, &miblen);
-    if (err != 0) {
-      handleMallctlError("mallctlnametomib", cmd, err);
-    }
-  }
+  explicit MallctlMibCache(const char* cmd) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename ReadType, typename WriteType>
-  void mallctlbymibHelper(ReadType* out, WriteType* in) const {
-    assert((out == nullptr) == std::is_void<ReadType>::value);
-    assert((in == nullptr) == std::is_void<WriteType>::value);
-    size_t outLen = sizeofHelper<ReadType>();
-    int err = mallctlbymib(
-        mib,
-        miblen,
-        out,
-        out ? &outLen : nullptr,
-        in,
-        in ? sizeofHelper<WriteType>() : 0);
-    if (err != 0) {
-      handleMallctlError("mallctlbymib", nullptr, err);
-    }
-  }
+  void mallctlbymibHelper(ReadType* out, WriteType* in) const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   static constexpr size_t kMaxMibLen = 8;
@@ -107,57 +66,40 @@ class MallctlMibCache {
   size_t miblen = kMaxMibLen;
 
   template <typename T>
-  constexpr size_t sizeofHelper() const {
-    constexpr bool v = std::is_void<T>::value;
-    using not_used = char;
-    using S = std::conditional_t<v, not_used, T>;
-    return v ? 0 : sizeof(S);
-  }
+  constexpr size_t sizeofHelper() const { return {}; }
 };
 
 } // namespace detail
 
 class MallctlMibCallCache : private detail::MallctlMibCache {
  public:
-  explicit MallctlMibCallCache(const char* cmd) : MallctlMibCache(cmd) {}
+  explicit MallctlMibCallCache(const char* cmd) : MallctlMibCache(cmd) { __builtin_trap() /* STUB: not implemented */; }
 
-  void operator()() const {
-    mallctlbymibHelper((void*)nullptr, (void*)nullptr);
-  }
+  void operator()() const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename ReadType>
 class MallctlMibReadCache : private detail::MallctlMibCache {
  public:
-  explicit MallctlMibReadCache(const char* cmd) : MallctlMibCache(cmd) {}
+  explicit MallctlMibReadCache(const char* cmd) : MallctlMibCache(cmd) { __builtin_trap() /* STUB: not implemented */; }
 
-  ReadType operator()() const {
-    ReadType out;
-    mallctlbymibHelper(&out, (void*)nullptr);
-    return out;
-  }
+  ReadType operator()() const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename WriteType>
 class MallctlMibWriteCache : private detail::MallctlMibCache {
  public:
-  explicit MallctlMibWriteCache(const char* cmd) : MallctlMibCache(cmd) {}
+  explicit MallctlMibWriteCache(const char* cmd) : MallctlMibCache(cmd) { __builtin_trap() /* STUB: not implemented */; }
 
-  void operator()(WriteType in) const {
-    mallctlbymibHelper((void*)nullptr, &in);
-  }
+  void operator()(WriteType in) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename ReadType, typename WriteType>
 class MallctlMibReadWriteCache : private detail::MallctlMibCache {
  public:
-  explicit MallctlMibReadWriteCache(const char* cmd) : MallctlMibCache(cmd) {}
+  explicit MallctlMibReadWriteCache(const char* cmd) : MallctlMibCache(cmd) { __builtin_trap() /* STUB: not implemented */; }
 
-  ReadType operator()(WriteType in) const {
-    ReadType out;
-    mallctlbymibHelper(&out, &in);
-    return out;
-  }
+  ReadType operator()(WriteType in) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename ExchangeType>

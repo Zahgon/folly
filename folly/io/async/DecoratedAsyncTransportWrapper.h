@@ -28,201 +28,119 @@ template <class T>
 class DecoratedAsyncTransportWrapper : public folly::AsyncTransport {
  public:
   explicit DecoratedAsyncTransportWrapper(typename T::UniquePtr transport)
-      : transport_(std::move(transport)) {
-    if (FOLLY_LIKELY(nullptr != transport_)) {
-      transport_->decoratingTransport_ = this;
-    }
-  }
+      : transport_(std::move(transport)) { __builtin_trap() /* STUB: not implemented */; }
 
-  const AsyncTransport* getWrappedTransport() const override {
-    return transport_.get();
-  }
+  const AsyncTransport* getWrappedTransport() const override { __builtin_trap() /* STUB: not implemented */; }
 
   // folly::AsyncTransport
-  ReadCallback* getReadCallback() const override {
-    return transport_->getReadCallback();
-  }
+  ReadCallback* getReadCallback() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  void setReadCB(folly::AsyncTransport::ReadCallback* callback) override {
-    transport_->setReadCB(callback);
-  }
+  void setReadCB(folly::AsyncTransport::ReadCallback* callback) override { __builtin_trap() /* STUB: not implemented */; }
 
   void write(
       folly::AsyncTransport::WriteCallback* callback,
       const void* buf,
       size_t bytes,
-      folly::WriteFlags flags = folly::WriteFlags::NONE) override {
-    transport_->write(callback, buf, bytes, flags);
-  }
+      folly::WriteFlags flags = folly::WriteFlags::NONE) override { __builtin_trap() /* STUB: not implemented */; }
 
   void writeChain(
       folly::AsyncTransport::WriteCallback* callback,
       std::unique_ptr<folly::IOBuf>&& buf,
-      folly::WriteFlags flags = folly::WriteFlags::NONE) override {
-    transport_->writeChain(callback, std::move(buf), flags);
-  }
+      folly::WriteFlags flags = folly::WriteFlags::NONE) override { __builtin_trap() /* STUB: not implemented */; }
 
   void writev(
       folly::AsyncTransport::WriteCallback* callback,
       const iovec* vec,
       size_t bytes,
-      folly::WriteFlags flags = folly::WriteFlags::NONE) override {
-    transport_->writev(callback, vec, bytes, flags);
-  }
+      folly::WriteFlags flags = folly::WriteFlags::NONE) override { __builtin_trap() /* STUB: not implemented */; }
 
   // folly::AsyncSocketBase
-  folly::EventBase* getEventBase() const override {
-    return transport_->getEventBase();
-  }
+  folly::EventBase* getEventBase() const override { __builtin_trap() /* STUB: not implemented */; }
 
   // folly::AsyncTransport
-  void attachEventBase(folly::EventBase* eventBase) override {
-    transport_->attachEventBase(eventBase);
-  }
+  void attachEventBase(folly::EventBase* eventBase) override { __builtin_trap() /* STUB: not implemented */; }
 
-  void close() override { transport_->close(); }
+  void close() override { __builtin_trap() /* STUB: not implemented */; }
 
-  void closeNow() override { transport_->closeNow(); }
+  void closeNow() override { __builtin_trap() /* STUB: not implemented */; }
 
-  void closeWithReset() override {
-    transport_->closeWithReset();
+  void closeWithReset() override { __builtin_trap() /* STUB: not implemented */; }
 
-    // This will likely result in 2 closeNow() calls on the decorated transport,
-    // but otherwise it is very easy to miss the derived class's closeNow().
-    closeNow();
-  }
+  bool connecting() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  bool connecting() const override { return transport_->connecting(); }
+  void detachEventBase() override { __builtin_trap() /* STUB: not implemented */; }
 
-  void detachEventBase() override { transport_->detachEventBase(); }
+  bool error() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  bool error() const override { return transport_->error(); }
+  size_t getAppBytesReceived() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t getAppBytesReceived() const override {
-    return transport_->getAppBytesReceived();
-  }
+  size_t getAppBytesWritten() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t getAppBytesWritten() const override {
-    return transport_->getAppBytesWritten();
-  }
+  void getLocalAddress(folly::SocketAddress* address) const override { __builtin_trap() /* STUB: not implemented */; }
 
-  void getLocalAddress(folly::SocketAddress* address) const override {
-    return transport_->getLocalAddress(address);
-  }
+  void getPeerAddress(folly::SocketAddress* address) const override { __builtin_trap() /* STUB: not implemented */; }
 
-  void getPeerAddress(folly::SocketAddress* address) const override {
-    return transport_->getPeerAddress(address);
-  }
+  size_t getRawBytesReceived() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t getRawBytesReceived() const override {
-    return transport_->getRawBytesReceived();
-  }
+  size_t getRawBytesWritten() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t getRawBytesWritten() const override {
-    return transport_->getRawBytesWritten();
-  }
+  uint32_t getSendTimeout() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  uint32_t getSendTimeout() const override {
-    return transport_->getSendTimeout();
-  }
+  bool good() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  bool good() const override { return transport_->good(); }
+  bool isDetachable() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  bool isDetachable() const override { return transport_->isDetachable(); }
+  bool isEorTrackingEnabled() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  bool isEorTrackingEnabled() const override {
-    return transport_->isEorTrackingEnabled();
-  }
+  bool readable() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  bool readable() const override { return transport_->readable(); }
+  bool writable() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  bool writable() const override { return transport_->writable(); }
+  void setEorTracking(bool track) override { __builtin_trap() /* STUB: not implemented */; }
 
-  void setEorTracking(bool track) override {
-    return transport_->setEorTracking(track);
-  }
+  void setSendTimeout(uint32_t timeoutInMs) override { __builtin_trap() /* STUB: not implemented */; }
 
-  void setSendTimeout(uint32_t timeoutInMs) override {
-    transport_->setSendTimeout(timeoutInMs);
-  }
+  void shutdownWrite() override { __builtin_trap() /* STUB: not implemented */; }
 
-  void shutdownWrite() override { transport_->shutdownWrite(); }
+  void shutdownWriteNow() override { __builtin_trap() /* STUB: not implemented */; }
 
-  void shutdownWriteNow() override { transport_->shutdownWriteNow(); }
+  std::string getApplicationProtocol() const noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  std::string getApplicationProtocol() const noexcept override {
-    return transport_->getApplicationProtocol();
-  }
-
-  std::string getSecurityProtocol() const override {
-    return transport_->getSecurityProtocol();
-  }
+  std::string getSecurityProtocol() const override { __builtin_trap() /* STUB: not implemented */; }
 
   std::unique_ptr<IOBuf> getExportedKeyingMaterial(
       folly::StringPiece label,
       std::unique_ptr<IOBuf> context,
-      uint16_t length) const override {
-    return transport_->getExportedKeyingMaterial(
-        label, std::move(context), length);
-  }
+      uint16_t length) const override { __builtin_trap() /* STUB: not implemented */; }
 
-  bool isReplaySafe() const override { return transport_->isReplaySafe(); }
+  bool isReplaySafe() const override { __builtin_trap() /* STUB: not implemented */; }
 
   void setReplaySafetyCallback(
-      folly::AsyncTransport::ReplaySafetyCallback* callback) override {
-    transport_->setReplaySafetyCallback(callback);
-  }
+      folly::AsyncTransport::ReplaySafetyCallback* callback) override { __builtin_trap() /* STUB: not implemented */; }
 
-  const AsyncTransportCertificate* getPeerCertificate() const override {
-    return transport_->getPeerCertificate();
-  }
+  const AsyncTransportCertificate* getPeerCertificate() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  void dropPeerCertificate() noexcept override {
-    transport_->dropPeerCertificate();
-  }
+  void dropPeerCertificate() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  const AsyncTransportCertificate* getSelfCertificate() const override {
-    return transport_->getSelfCertificate();
-  }
+  const AsyncTransportCertificate* getSelfCertificate() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  void dropSelfCertificate() noexcept override {
-    transport_->dropSelfCertificate();
-  }
+  void dropSelfCertificate() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  bool setZeroCopy(bool enable) override {
-    return transport_->setZeroCopy(enable);
-  }
+  bool setZeroCopy(bool enable) override { __builtin_trap() /* STUB: not implemented */; }
 
-  bool getZeroCopy() const override { return transport_->getZeroCopy(); }
+  bool getZeroCopy() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  void setZeroCopyEnableFunc(ZeroCopyEnableFunc func) override {
-    transport_->setZeroCopyEnableFunc(func);
-  }
+  void setZeroCopyEnableFunc(ZeroCopyEnableFunc func) override { __builtin_trap() /* STUB: not implemented */; }
 
-  void setZeroCopyEnableThreshold(size_t threshold) override {
-    transport_->setZeroCopyEnableThreshold(threshold);
-  }
+  void setZeroCopyEnableThreshold(size_t threshold) override { __builtin_trap() /* STUB: not implemented */; }
 
   AsyncTransport::UniquePtr tryExchangeWrappedTransport(
-      AsyncTransport::UniquePtr& transport) override {
-    if (transport_) {
-      transport_->decoratingTransport_ = nullptr;
-    }
-    if (transport) {
-      transport->decoratingTransport_ = this;
-    }
-    return std::exchange(transport_, std::move(transport));
-  }
+      AsyncTransport::UniquePtr& transport) override { __builtin_trap() /* STUB: not implemented */; }
 
-  void destroy() override {
-    if (transport_) {
-      transport_->decoratingTransport_ = nullptr;
-    }
-    folly::AsyncTransport::destroy();
-  }
+  void destroy() override { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
-  ~DecoratedAsyncTransportWrapper() override {}
+  ~DecoratedAsyncTransportWrapper() override { __builtin_trap() /* STUB: not implemented */; }
 
   typename T::UniquePtr transport_;
 };

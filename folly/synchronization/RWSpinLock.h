@@ -123,88 +123,41 @@ class RWSpinLock {
   enum : int32_t { SHARED = 4, UPGRADE = 2, EXCLUSIVE = 1 };
 
  public:
-  constexpr RWSpinLock() : bits_(0) {}
+  constexpr RWSpinLock() : bits_(0) { }
 
   RWSpinLock(RWSpinLock const&) = delete;
   RWSpinLock& operator=(RWSpinLock const&) = delete;
 
   // Lockable Concept
-  void lock() {
-    uint_fast32_t count = 0;
-    while (!LIKELY(try_lock())) {
-      if (++count > 1000) {
-        std::this_thread::yield();
-      }
-    }
-  }
+  void lock() { __builtin_trap() /* STUB: not implemented */; }
 
   // Writer is responsible for clearing up both the UPGRADE and EXCLUSIVE bits.
-  void unlock() {
-    static_assert(SHARED > EXCLUSIVE + UPGRADE, "wrong bits!");
-    bits_.fetch_and(~(EXCLUSIVE | UPGRADE), std::memory_order_release);
-  }
+  void unlock() { __builtin_trap() /* STUB: not implemented */; }
 
   // SharedLockable Concept
-  void lock_shared() {
-    uint_fast32_t count = 0;
-    while (!LIKELY(try_lock_shared())) {
-      if (++count > 1000) {
-        std::this_thread::yield();
-      }
-    }
-  }
+  void lock_shared() { __builtin_trap() /* STUB: not implemented */; }
 
-  void unlock_shared() { bits_.fetch_add(-SHARED, std::memory_order_release); }
+  void unlock_shared() { __builtin_trap() /* STUB: not implemented */; }
 
   // Downgrade the lock from writer status to reader status.
-  void unlock_and_lock_shared() {
-    bits_.fetch_add(SHARED, std::memory_order_acquire);
-    unlock();
-  }
+  void unlock_and_lock_shared() { __builtin_trap() /* STUB: not implemented */; }
 
   // UpgradeLockable Concept
-  void lock_upgrade() {
-    uint_fast32_t count = 0;
-    while (!try_lock_upgrade()) {
-      if (++count > 1000) {
-        std::this_thread::yield();
-      }
-    }
-  }
+  void lock_upgrade() { __builtin_trap() /* STUB: not implemented */; }
 
-  void unlock_upgrade() {
-    bits_.fetch_add(-UPGRADE, std::memory_order_acq_rel);
-  }
+  void unlock_upgrade() { __builtin_trap() /* STUB: not implemented */; }
 
   // unlock upgrade and try to acquire write lock
-  void unlock_upgrade_and_lock() {
-    int64_t count = 0;
-    while (!try_unlock_upgrade_and_lock()) {
-      if (++count > 1000) {
-        std::this_thread::yield();
-      }
-    }
-  }
+  void unlock_upgrade_and_lock() { __builtin_trap() /* STUB: not implemented */; }
 
   // unlock upgrade and read lock atomically
-  void unlock_upgrade_and_lock_shared() {
-    bits_.fetch_add(SHARED - UPGRADE, std::memory_order_acq_rel);
-  }
+  void unlock_upgrade_and_lock_shared() { __builtin_trap() /* STUB: not implemented */; }
 
   // write unlock and upgrade lock atomically
-  void unlock_and_lock_upgrade() {
-    // need to do it in two steps here -- as the UPGRADE bit might be OR-ed at
-    // the same time when other threads are trying do try_lock_upgrade().
-    bits_.fetch_or(UPGRADE, std::memory_order_acquire);
-    bits_.fetch_add(-EXCLUSIVE, std::memory_order_release);
-  }
+  void unlock_and_lock_upgrade() { __builtin_trap() /* STUB: not implemented */; }
 
   // Attempt to acquire writer permission. Return false if we didn't get it.
-  bool try_lock() {
-    int32_t expect = 0;
-    return bits_.compare_exchange_strong(
-        expect, EXCLUSIVE, std::memory_order_acq_rel);
-  }
+  bool try_lock() { __builtin_trap() /* STUB: not implemented */; }
 
   // Try to get reader permission on the lock. This can fail if we
   // find out someone is a writer or upgrader.
@@ -212,37 +165,16 @@ class RWSpinLock {
   // its intention to write and block any new readers while waiting
   // for existing readers to finish and release their read locks. This
   // helps avoid starving writers (promoted from upgraders).
-  bool try_lock_shared() {
-    // fetch_add is considerably (100%) faster than compare_exchange,
-    // so here we are optimizing for the common (lock success) case.
-    int32_t value = bits_.fetch_add(SHARED, std::memory_order_acquire);
-    if (FOLLY_UNLIKELY(value & (EXCLUSIVE | UPGRADE))) {
-      bits_.fetch_add(-SHARED, std::memory_order_release);
-      return false;
-    }
-    return true;
-  }
+  bool try_lock_shared() { __builtin_trap() /* STUB: not implemented */; }
 
   // try to unlock upgrade and write lock atomically
-  bool try_unlock_upgrade_and_lock() {
-    int32_t expect = UPGRADE;
-    return bits_.compare_exchange_strong(
-        expect, EXCLUSIVE, std::memory_order_acq_rel);
-  }
+  bool try_unlock_upgrade_and_lock() { __builtin_trap() /* STUB: not implemented */; }
 
   // try to acquire an upgradable lock.
-  bool try_lock_upgrade() {
-    int32_t value = bits_.fetch_or(UPGRADE, std::memory_order_acquire);
-
-    // Note: when failed, we cannot flip the UPGRADE bit back,
-    // as in this case there is either another upgrade lock or a write lock.
-    // If it's a write lock, the bit will get cleared up when that lock's done
-    // with unlock().
-    return ((value & (UPGRADE | EXCLUSIVE)) == 0);
-  }
+  bool try_lock_upgrade() { __builtin_trap() /* STUB: not implemented */; }
 
   // mainly for debugging purposes.
-  int32_t bits() const { return bits_.load(std::memory_order_acquire); }
+  int32_t bits() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   std::atomic<int32_t> bits_;

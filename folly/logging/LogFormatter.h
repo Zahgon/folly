@@ -29,7 +29,7 @@ class LogMessage;
  */
 class LogFormatter {
  public:
-  virtual ~LogFormatter() {}
+  virtual ~LogFormatter() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Serialze a LogMessage object.

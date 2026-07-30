@@ -63,7 +63,7 @@ class AsyncIoUringSocket : public AsyncSocketTransport {
     Options()
         : allocateNoBufferPoolBuffer(defaultAllocateNoBufferPoolBuffer),
           multishotRecv(true),
-          useBundles(false) {}
+          useBundles(false) { __builtin_trap() /* STUB: not implemented */; }
 
     static std::unique_ptr<IOBuf> defaultAllocateNoBufferPoolBuffer();
     folly::Function<std::unique_ptr<IOBuf>()> allocateNoBufferPoolBuffer;
@@ -97,19 +97,9 @@ class AsyncIoUringSocket : public AsyncSocketTransport {
       int timeout,
       SocketOptionMap const& options,
       const BindOptions& bindOptions,
-      const std::string& ifName) noexcept override {
-    connect(
-        callback,
-        address,
-        std::chrono::milliseconds(timeout),
-        options,
-        bindOptions,
-        ifName);
-  }
+      const std::string& ifName) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  std::chrono::nanoseconds getConnectTime() const {
-    return connectEndTime_ - connectStartTime_;
-  }
+  std::chrono::nanoseconds getConnectTime() const { __builtin_trap() /* STUB: not implemented */; }
 
   void cancelConnect() override;
 
@@ -117,20 +107,16 @@ class AsyncIoUringSocket : public AsyncSocketTransport {
    * This flag controls whether or not IP_BIND_ADDRESS_NO_PORT is enabled for
    * AsyncSocket sockets. This is enabled by default.
    */
-  void setBindAddressNoPort(bool flag) { bindAddressNoPort_ = flag; }
+  void setBindAddressNoPort(bool flag) { __builtin_trap() /* STUB: not implemented */; }
 
   // AsyncSocketBase
-  EventBase* getEventBase() const override { return evb_; }
+  EventBase* getEventBase() const override { __builtin_trap() /* STUB: not implemented */; }
 
   // AsyncReader
   void setReadCB(ReadCallback* callback) override;
 
-  ReadCallback* getReadCallback() const override {
-    return readSqe_->readCallback();
-  }
-  std::unique_ptr<IOBuf> takePreReceivedData() override {
-    return readSqe_->takePreReceivedData();
-  }
+  ReadCallback* getReadCallback() const override { __builtin_trap() /* STUB: not implemented */; }
+  std::unique_ptr<IOBuf> takePreReceivedData() override { __builtin_trap() /* STUB: not implemented */; }
 
   // AsyncWriter
   void write(WriteCallback*, const void*, size_t, WriteFlags = WriteFlags::NONE)
@@ -152,23 +138,17 @@ class AsyncIoUringSocket : public AsyncSocketTransport {
   void shutdownWriteNow() override;
 
   bool good() const override;
-  bool readable() const override { return good(); }
+  bool readable() const override { __builtin_trap() /* STUB: not implemented */; }
   bool error() const override;
   bool hangup() const override;
 
-  bool connecting() const override {
-    return connectSqe_ && connectSqe_->inFlight();
-  }
+  bool connecting() const override { __builtin_trap() /* STUB: not implemented */; }
 
   void attachEventBase(EventBase*) override;
   void detachEventBase() override;
   bool isDetachable() const override;
 
-  uint32_t getSendTimeout() const override {
-    return static_cast<uint32_t>(
-        std::chrono::duration_cast<std::chrono::milliseconds>(writeTimeoutTime_)
-            .count());
-  }
+  uint32_t getSendTimeout() const override { __builtin_trap() /* STUB: not implemented */; }
 
   void setSendTimeout(uint32_t ms) override;
 
@@ -182,69 +162,45 @@ class AsyncIoUringSocket : public AsyncSocketTransport {
   /**
    * @return True iff end of record tracking is enabled
    */
-  bool isEorTrackingEnabled() const override { return false; }
+  bool isEorTrackingEnabled() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  void setEorTracking(bool) override {
-    // don't support this.
-    // as far as I can see this is only used by AsyncSSLSocket, but TLS1.3
-    // supercedes this so I think we can ignore it.
-    throw std::runtime_error(
-        "AsyncIoUringSocket::setEorTracking not supported");
-  }
+  void setEorTracking(bool) override { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t getAppBytesWritten() const override { return getRawBytesWritten(); }
-  size_t getRawBytesWritten() const override { return bytesWritten_; }
-  size_t getAppBytesReceived() const override { return getRawBytesReceived(); }
+  size_t getAppBytesWritten() const override { __builtin_trap() /* STUB: not implemented */; }
+  size_t getRawBytesWritten() const override { __builtin_trap() /* STUB: not implemented */; }
+  size_t getAppBytesReceived() const override { __builtin_trap() /* STUB: not implemented */; }
   size_t getRawBytesReceived() const override;
 
-  const AsyncTransport* getWrappedTransport() const override { return nullptr; }
+  const AsyncTransport* getWrappedTransport() const override { __builtin_trap() /* STUB: not implemented */; }
 
   // AsyncSocketTransport
   int setNoDelay(bool noDelay) override;
   int setSockOpt(
       int level, int optname, const void* optval, socklen_t optsize) override;
 
-  std::string getSecurityProtocol() const override { return securityProtocol_; }
-  std::string getApplicationProtocol() const noexcept override {
-    return applicationProtocol_;
-  }
-  NetworkSocket getNetworkSocket() const override { return fd_; }
+  std::string getSecurityProtocol() const override { __builtin_trap() /* STUB: not implemented */; }
+  std::string getApplicationProtocol() const noexcept override { __builtin_trap() /* STUB: not implemented */; }
+  NetworkSocket getNetworkSocket() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  void setSecurityProtocol(std::string s) { securityProtocol_ = std::move(s); }
-  void setApplicationProtocol(std::string s) {
-    applicationProtocol_ = std::move(s);
-  }
+  void setSecurityProtocol(std::string s) { __builtin_trap() /* STUB: not implemented */; }
+  void setApplicationProtocol(std::string s) { __builtin_trap() /* STUB: not implemented */; }
 
-  const folly::AsyncTransportCertificate* getPeerCertificate() const override {
-    return peerCert_.get();
-  }
+  const folly::AsyncTransportCertificate* getPeerCertificate() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  const folly::AsyncTransportCertificate* getSelfCertificate() const override {
-    return selfCert_.get();
-  }
+  const folly::AsyncTransportCertificate* getSelfCertificate() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  void dropPeerCertificate() noexcept override { peerCert_.reset(); }
+  void dropPeerCertificate() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  void dropSelfCertificate() noexcept override { selfCert_.reset(); }
+  void dropSelfCertificate() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  void setPeerCertificate(const std::shared_ptr<const Cert>& peerCert) {
-    peerCert_ = peerCert;
-  }
+  void setPeerCertificate(const std::shared_ptr<const Cert>& peerCert) { __builtin_trap() /* STUB: not implemented */; }
 
-  void setSelfCertificate(const std::shared_ptr<const Cert>& selfCert) {
-    selfCert_ = selfCert;
-  }
+  void setSelfCertificate(const std::shared_ptr<const Cert>& selfCert) { __builtin_trap() /* STUB: not implemented */; }
 
   void asyncDetachFd(AsyncDetachFdCallback* callback);
-  bool readSqeInFlight() const { return readSqe_->inFlight(); }
+  bool readSqeInFlight() const { __builtin_trap() /* STUB: not implemented */; }
   bool getTFOSucceeded() const override;
-  void enableTFO() override {
-    // No-op if folly does not allow tfo
-#if FOLLY_ALLOW_TFO
-    VLOG(5) << "AsyncIoUringSocket::enableTFO()";
-    enableTFO_ = true;
-#endif
-  }
+  void enableTFO() override { __builtin_trap() /* STUB: not implemented */; }
 
   void appendPreReceive(std::unique_ptr<IOBuf> iobuf) noexcept;
 
@@ -301,7 +257,7 @@ class AsyncIoUringSocket : public AsyncSocketTransport {
   };
 
   static std::string toString(State s);
-  std::string stateAsString() const { return toString(state_); }
+  std::string stateAsString() const { __builtin_trap() /* STUB: not implemented */; }
 
   struct ReadSqe : IoSqeBase, DelayedDestruction {
     using UniquePtr = std::unique_ptr<ReadSqe, Destructor>;
@@ -311,29 +267,22 @@ class AsyncIoUringSocket : public AsyncSocketTransport {
     void callbackCancelled(const io_uring_cqe* cqe) noexcept override;
 
     void setReadCallback(ReadCallback* callback, bool submitNow);
-    ReadCallback* readCallback() const { return readCallback_; }
+    ReadCallback* readCallback() const { __builtin_trap() /* STUB: not implemented */; }
 
-    size_t bytesReceived() const { return bytesReceived_; }
+    size_t bytesReceived() const { __builtin_trap() /* STUB: not implemented */; }
 
     std::unique_ptr<IOBuf> takePreReceivedData();
-    void appendPreReceive(std::unique_ptr<IOBuf> data) noexcept {
-      appendReadData(std::move(data), preReceivedData_);
-    }
+    void appendPreReceive(std::unique_ptr<IOBuf> data) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    void destroy() override {
-      parent_ = nullptr;
-      DelayedDestruction::destroy();
-    }
+    void destroy() override { __builtin_trap() /* STUB: not implemented */; }
 
     bool waitingForOldEventBaseRead() const;
-    void setOldEventBaseRead(folly::SemiFuture<std::unique_ptr<IOBuf>>&& f) {
-      oldEventBaseRead_ = std::move(f);
-    }
+    void setOldEventBaseRead(folly::SemiFuture<std::unique_ptr<IOBuf>>&& f) { __builtin_trap() /* STUB: not implemented */; }
     void attachEventBase();
     folly::Optional<folly::SemiFuture<std::unique_ptr<IOBuf>>>
     detachEventBase();
 
-    void setUseZeroCopyRx(bool val) { useZeroCopyRx_ = val; }
+    void setUseZeroCopyRx(bool val) { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     ~ReadSqe() override = default;
@@ -370,17 +319,11 @@ class AsyncIoUringSocket : public AsyncSocketTransport {
 
   struct CloseSqe : IoSqeBase {
     explicit CloseSqe(AsyncIoUringSocket* parent)
-        : IoSqeBase(IoSqeBase::Type::Close), parent_(parent) {
-      setEventBase(parent->evb_);
-    }
+        : IoSqeBase(IoSqeBase::Type::Close), parent_(parent) { __builtin_trap() /* STUB: not implemented */; }
 
-    void processSubmit(struct io_uring_sqe* sqe) noexcept override {
-      parent_->closeProcessSubmit(sqe);
-    }
-    void callback(const io_uring_cqe*) noexcept override { delete this; }
-    void callbackCancelled(const io_uring_cqe*) noexcept override {
-      delete this;
-    }
+    void processSubmit(struct io_uring_sqe* sqe) noexcept override { __builtin_trap() /* STUB: not implemented */; }
+    void callback(const io_uring_cqe*) noexcept override { __builtin_trap() /* STUB: not implemented */; }
+    void callbackCancelled(const io_uring_cqe*) noexcept override { __builtin_trap() /* STUB: not implemented */; }
     AsyncIoUringSocket* parent_;
   };
 
@@ -399,7 +342,7 @@ class AsyncIoUringSocket : public AsyncSocketTransport {
         std::unique_ptr<IOBuf>&& buf,
         WriteFlags flags,
         ZeroCopyOptions options);
-    ~WriteSqe() override { VLOG(5) << "~WriteSqe() " << this; }
+    ~WriteSqe() override { __builtin_trap() /* STUB: not implemented */; }
 
     void processSubmit(struct io_uring_sqe* sqe) noexcept override;
     void callback(const io_uring_cqe* cqe) noexcept override;
@@ -432,9 +375,9 @@ class AsyncIoUringSocket : public AsyncSocketTransport {
   class WriteTimeout : public AsyncTimeout {
    public:
     explicit WriteTimeout(AsyncIoUringSocket* socket)
-        : AsyncTimeout(socket->evb_), socket_(socket) {}
+        : AsyncTimeout(socket->evb_), socket_(socket) { __builtin_trap() /* STUB: not implemented */; }
 
-    void timeoutExpired() noexcept override { socket_->sendTimeoutExpired(); }
+    void timeoutExpired() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     AsyncIoUringSocket* socket_;
@@ -444,24 +387,12 @@ class AsyncIoUringSocket : public AsyncSocketTransport {
     explicit ConnectSqe(AsyncIoUringSocket* parent)
         : IoSqeBase(IoSqeBase::Type::Connect),
           AsyncTimeout(parent->evb_),
-          parent_(parent) {
-      setEventBase(parent->evb_);
-    }
+          parent_(parent) { __builtin_trap() /* STUB: not implemented */; }
 
-    void processSubmit(struct io_uring_sqe* sqe) noexcept override {
-      parent_->processConnectSubmit(sqe, addrStorage);
-    }
-    void callback(const io_uring_cqe* cqe) noexcept override {
-      parent_->processConnectResult(cqe);
-    }
-    void callbackCancelled(const io_uring_cqe*) noexcept override {
-      delete this;
-    }
-    void timeoutExpired() noexcept override {
-      if (!cancelled()) {
-        parent_->processConnectTimeout();
-      }
-    }
+    void processSubmit(struct io_uring_sqe* sqe) noexcept override { __builtin_trap() /* STUB: not implemented */; }
+    void callback(const io_uring_cqe* cqe) noexcept override { __builtin_trap() /* STUB: not implemented */; }
+    void callbackCancelled(const io_uring_cqe*) noexcept override { __builtin_trap() /* STUB: not implemented */; }
+    void timeoutExpired() noexcept override { __builtin_trap() /* STUB: not implemented */; }
     AsyncIoUringSocket* parent_;
     sockaddr_storage addrStorage;
   };
@@ -473,13 +404,8 @@ class AsyncIoUringSocket : public AsyncSocketTransport {
         std::unique_ptr<AsyncIoUringSocket::WriteSqe> initialWrite);
     void processSubmit(struct io_uring_sqe* sqe) noexcept override;
     void cleanupMsg() noexcept;
-    void callback(const io_uring_cqe* cqe) noexcept override {
-      cleanupMsg();
-      parent_->processFastOpenResult(cqe);
-    }
-    void callbackCancelled(const io_uring_cqe*) noexcept override {
-      delete this;
-    }
+    void callback(const io_uring_cqe* cqe) noexcept override { __builtin_trap() /* STUB: not implemented */; }
+    void callbackCancelled(const io_uring_cqe*) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
     AsyncIoUringSocket* parent_;
     std::unique_ptr<AsyncIoUringSocket::WriteSqe> initialWrite;

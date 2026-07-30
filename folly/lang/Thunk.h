@@ -39,61 +39,37 @@ namespace detail {
 //  * fail: terminating function with the given return and arguments
 struct thunk {
   template <typename T, typename... A>
-  static void* make(A... a) {
-    return new T(static_cast<A>(a)...);
-  }
+  static void* make(A... a) { __builtin_trap() /* STUB: not implemented */; }
   template <typename T>
-  static void ruin(void* const ptr) noexcept {
-    delete static_cast<T*>(ptr);
-  }
+  static void ruin(void* const ptr) noexcept { __builtin_trap() /* STUB: not implemented */; }
   template <typename T>
-  static void* make_copy(void const* const src) {
-    return new T(*reinterpret_cast<T const*>(src));
-  }
+  static void* make_copy(void const* const src) { __builtin_trap() /* STUB: not implemented */; }
   template <typename T>
-  static void* make_move(void* const src) {
-    return new T(static_cast<T&&>(*reinterpret_cast<T*>(src)));
-  }
+  static void* make_move(void* const src) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename T, typename... A>
-  static void* ctor(void* const ptr, A... a) {
-    return ::new (ptr) T(static_cast<A>(a)...);
-  }
+  static void* ctor(void* const ptr, A... a) { __builtin_trap() /* STUB: not implemented */; }
   template <typename T>
-  static void dtor(void* const ptr) noexcept {
-    static_cast<T*>(ptr)->~T();
-  }
+  static void dtor(void* const ptr) noexcept { __builtin_trap() /* STUB: not implemented */; }
   template <typename T>
   static void* ctor_copy(void* const dst, void const* const src) noexcept(
-      noexcept(T(FOLLY_DECLVAL(T const&)))) {
-    return ::new (dst) T(*reinterpret_cast<T const*>(src));
-  }
+      noexcept(T(FOLLY_DECLVAL(T const&)))) { __builtin_trap() /* STUB: not implemented */; }
   template <typename T>
   static void* ctor_move(void* const dst, void* const src) noexcept(
-      noexcept(T(FOLLY_DECLVAL(T&&)))) {
-    return ::new (dst) T(static_cast<T&&>(*reinterpret_cast<T*>(src)));
-  }
+      noexcept(T(FOLLY_DECLVAL(T&&)))) { __builtin_trap() /* STUB: not implemented */; }
 
   template <std::size_t Size, std::size_t Align>
-  static void* operator_new() {
-    return folly::operator_new(Size, std::align_val_t(Align));
-  }
+  static void* operator_new() { __builtin_trap() /* STUB: not implemented */; }
   template <std::size_t Size, std::size_t Align>
-  static void* operator_new_nx() {
-    return folly::operator_new(Size, std::align_val_t(Align), std::nothrow);
-  }
+  static void* operator_new_nx() { __builtin_trap() /* STUB: not implemented */; }
   template <std::size_t Size, std::size_t Align>
-  static void operator_delete(void* const ptr) noexcept {
-    return folly::operator_delete(ptr, Size, std::align_val_t(Align));
-  }
+  static void operator_delete(void* const ptr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename... A>
-  static void noop(A...) noexcept {}
+  static void noop(A...) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename R, typename... A>
-  static R fail(A...) noexcept {
-    std::terminate();
-  }
+  static R fail(A...) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail

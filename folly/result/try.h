@@ -34,25 +34,11 @@ namespace folly {
 // NB: If `T` is a reference type, this will fail with a `Try` static assert.
 template <typename T>
 [[nodiscard]] Try<T> result_to_try(result<T> r) noexcept(
-    std::is_nothrow_move_constructible_v<T>) {
-  if (r.has_value()) {
-    if constexpr (std::is_void_v<T>) {
-      return Try<void>{};
-    } else {
-      return Try<T>{std::move(r).value_or_throw()};
-    }
-  } else {
-    return Try<T>{
-        std::move(r).error_or_stopped().get_legacy_error_or_cancellation_slow(
-            detail::result_private_t{})};
-  }
-}
+    std::is_nothrow_move_constructible_v<T>) { __builtin_trap() /* STUB: not implemented */; }
 
 inline constexpr struct empty_try_as_error_t {
   template <typename T>
-  result<T> on_empty_try() const {
-    return {error_or_stopped{UsingUninitializedTry{}}};
-  }
+  result<T> on_empty_try() const { __builtin_trap() /* STUB: not implemented */; }
 } empty_try_as_error;
 
 template <typename Fn>
@@ -61,11 +47,9 @@ class empty_try_with {
   Fn fn_;
 
  public:
-  explicit empty_try_with(Fn fn) : fn_(std::move(fn)) {}
+  explicit empty_try_with(Fn fn) : fn_(std::move(fn)) { __builtin_trap() /* STUB: not implemented */; }
   template <typename T>
-  result<T> on_empty_try() && {
-    return {std::move(fn_)()};
-  }
+  result<T> on_empty_try() && { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /// If `t` is empty, defaults to returning a `UsingUninitializedTry` result.
@@ -73,28 +57,10 @@ class empty_try_with {
 template <typename T, typename IfEmpty>
 result<T> try_to_result(Try<T> t, IfEmpty if_empty) noexcept(
     std::is_nothrow_move_constructible_v<T> &&
-    noexcept(std::move(if_empty).template on_empty_try<T>())) {
-  if (t.hasValue()) {
-    if constexpr (std::is_void_v<T>) {
-      return result<void>{};
-    } else {
-      return {std::move(t).value()};
-    }
-  } else if (t.hasException()) {
-    return {error_or_stopped::make_legacy_error_or_cancellation_slow(
-        detail::result_private_t{}, std::move(t).exception())};
-  } else {
-    // NEVER use `private_rich_exception_ptr_sigil` here, that is reserved for
-    // a potential `Try`-in-terms-of-`result` implementation, and would make
-    // the returned `result` behave in unexpected ways.
-    return std::move(if_empty).template on_empty_try<T>();
-  }
-}
+    noexcept(std::move(if_empty).template on_empty_try<T>())) { __builtin_trap() /* STUB: not implemented */; }
 template <typename T>
 result<T> try_to_result(Try<T> t) noexcept(
-    std::is_nothrow_move_constructible_v<T>) {
-  return try_to_result(std::move(t), empty_try_as_error);
-}
+    std::is_nothrow_move_constructible_v<T>) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly
 

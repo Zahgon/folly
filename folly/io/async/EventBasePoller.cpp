@@ -81,41 +81,12 @@ namespace {
 template <class T>
 class Queue {
  public:
-  bool insert(T* t) {
-    DCHECK(t->next == nullptr);
+  bool insert(T* t) { __builtin_trap() /* STUB: not implemented */; }
 
-    auto oldHead = head_.load(std::memory_order_relaxed);
-    bool ret;
-    do {
-      t->next = (ret = (oldHead == kQueueArmedTag())) ? nullptr : oldHead;
-    } while (!head_.compare_exchange_weak(
-        oldHead, t, std::memory_order_release, std::memory_order_relaxed));
-    return ret;
-  }
-
-  T* arm() {
-    T* oldHead = head_.load(std::memory_order_relaxed);
-    T* newHead;
-    T* ret;
-    do {
-      if (oldHead == nullptr || oldHead == kQueueArmedTag()) {
-        newHead = kQueueArmedTag();
-        ret = nullptr;
-      } else {
-        newHead = nullptr;
-        ret = oldHead;
-      }
-    } while (!head_.compare_exchange_weak(
-        oldHead,
-        newHead,
-        std::memory_order_acq_rel,
-        std::memory_order_relaxed));
-
-    return ret;
-  }
+  T* arm() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  static T* kQueueArmedTag() { return reinterpret_cast<T*>(1); }
+  static T* kQueueArmedTag() { __builtin_trap() /* STUB: not implemented */; }
 
   std::atomic<T*> head_{kQueueArmedTag()};
 };
@@ -129,61 +100,34 @@ class EventBasePollerImpl : public EventBasePoller {
   explicit EventBasePollerImpl(bool rearmInline)
       : rearmInline_(rearmInline),
         notificationEv_(
-            Event::NotificationFd{}, ::eventfd(0, EFD_CLOEXEC | EFD_NONBLOCK)) {
-    PCHECK(notificationEv_.fd >= 0);
-  }
+            Event::NotificationFd{}, ::eventfd(0, EFD_CLOEXEC | EFD_NONBLOCK)) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~EventBasePollerImpl() override {
-    CHECK_EQ(numGroups_.load(), 0)
-        << "All groups must be destroyed before EventBasePoller";
-    fileops::close(notificationEv_.fd);
-  }
+  ~EventBasePollerImpl() override { __builtin_trap() /* STUB: not implemented */; }
 
   std::unique_ptr<FdGroup> makeFdGroup(ReadyCallback readyCallback) override;
 
  protected:
-  void startLoop() {
-    Baton<> started;
-    loopThread_ = std::make_unique<std::thread>([this, &started]() {
-      loop(started);
-    });
-    started.wait();
-  }
+  void startLoop() { __builtin_trap() /* STUB: not implemented */; }
 
-  void stopLoop() {
-    stop_ = true;
-    notifyEvfd();
-    loopThread_->join();
-  }
+  void stopLoop() { __builtin_trap() /* STUB: not implemented */; }
 
   struct Event final : public Handle {
     struct NotificationFd {};
 
     Event(FdGroupImpl& group_, int fd_, void* userData)
-        : Handle(userData), group(&group_), fd(fd_) {}
+        : Handle(userData), group(&group_), fd(fd_) { __builtin_trap() /* STUB: not implemented */; }
     // Special internal event to poll the notification eventfd.
-    Event(NotificationFd, int fd_) : Handle(nullptr), group(nullptr), fd(fd_) {}
+    Event(NotificationFd, int fd_) : Handle(nullptr), group(nullptr), fd(fd_) { __builtin_trap() /* STUB: not implemented */; }
 
-    ~Event() override {
-      CHECK(isNotificationFd() || joined_.ready())
-          << "Handle must be reclaimed before destruction";
-    }
+    ~Event() override { __builtin_trap() /* STUB: not implemented */; }
 
-    bool isNotificationFd() const { return group == nullptr; }
+    bool isNotificationFd() const { __builtin_trap() /* STUB: not implemented */; }
 
     // TSAN is not able to recognize the happens-before relationship between
     // rearming (epoll_ctl) and handling ready events, so use a fake mutex to
     // introduce the expected relationships and at the same time check them.
-    FOLLY_ALWAYS_INLINE void markReady() {
-#ifdef FOLLY_SANITIZE_THREAD
-      CHECK(!ready_.exchange(true, std::memory_order_acq_rel));
-#endif
-    }
-    FOLLY_ALWAYS_INLINE void markProcessed() {
-#ifdef FOLLY_SANITIZE_THREAD
-      CHECK(ready_.exchange(false, std::memory_order_release));
-#endif
-    }
+    FOLLY_ALWAYS_INLINE void markReady() { __builtin_trap() /* STUB: not implemented */; }
+    FOLLY_ALWAYS_INLINE void markProcessed() { __builtin_trap() /* STUB: not implemented */; }
 
     void handoff(bool done) override;
 
@@ -235,29 +179,13 @@ class EventBasePollerImpl : public EventBasePoller {
 class EventBasePollerImpl::FdGroupImpl final : public FdGroup {
  public:
   FdGroupImpl(EventBasePollerImpl& parent_, ReadyCallback readyCallback_)
-      : parent(parent_), readyCallback(std::move(readyCallback_)) {
-    ++parent.numGroups_;
-  }
+      : parent(parent_), readyCallback(std::move(readyCallback_)) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~FdGroupImpl() override {
-    CHECK_EQ(numHandles_, 0)
-        << "All EventBases must be reclaimed before group destruction";
-    --parent.numGroups_;
-  }
+  ~FdGroupImpl() override { __builtin_trap() /* STUB: not implemented */; }
 
-  std::unique_ptr<Handle> add(int fd, void* userData) override {
-    auto handle = std::make_unique<Event>(*this, fd, userData);
-    ++numHandles_;
-    // Run the first iteration to register the fd.
-    Handle* handlePtr = handle.get();
-    readyCallback({&handlePtr, 1});
-    return handle;
-  }
+  std::unique_ptr<Handle> add(int fd, void* userData) override { __builtin_trap() /* STUB: not implemented */; }
 
-  void reclaim(std::unique_ptr<Handle> handle) override {
-    boost::polymorphic_downcast<Event*>(handle.get())->join();
-    --numHandles_;
-  }
+  void reclaim(std::unique_ptr<Handle> handle) override { __builtin_trap() /* STUB: not implemented */; }
 
   EventBasePollerImpl& parent;
   const ReadyCallback readyCallback;
@@ -266,201 +194,41 @@ class EventBasePollerImpl::FdGroupImpl final : public FdGroup {
   size_t numHandles_ = 0;
 };
 
-void EventBasePollerImpl::Event::handoff(bool done) {
-  DCHECK(!isNotificationFd());
-  CHECK(!joining_);
-  joining_ = done;
-  if (group->parent.rearmInline_) {
-    handleHandoff();
-  } else {
-    group->parent.returnEvent(this);
-  }
-}
+void EventBasePollerImpl::Event::handoff(bool done) { __builtin_trap() /* STUB: not implemented */; }
 
-void EventBasePollerImpl::Event::handleHandoff() {
-  DCHECK(!isNotificationFd());
-  if (joining_) {
-    group->parent.delEvent(this);
-    joined_.post();
-    return;
-  }
+void EventBasePollerImpl::Event::handleHandoff() { __builtin_trap() /* STUB: not implemented */; }
 
-  markProcessed();
-  group->parent.addEvent(this);
-}
+void EventBasePollerImpl::Event::join() { __builtin_trap() /* STUB: not implemented */; }
 
-void EventBasePollerImpl::Event::join() {
-  DCHECK(!isNotificationFd());
-  joined_.wait();
-}
+void EventBasePollerImpl::notifyEvfd() { __builtin_trap() /* STUB: not implemented */; }
 
-void EventBasePollerImpl::notifyEvfd() {
-  uint64_t val = 1;
-  auto ret = writeNoInt(notificationEv_.fd, &val, sizeof(val));
-  PCHECK(ret == sizeof(val)) << ret;
-}
-
-void EventBasePollerImpl::returnEvent(Event* event) {
-  if (returnQueue_.insert(event)) {
-    notifyEvfd();
-  }
-}
+void EventBasePollerImpl::returnEvent(Event* event) { __builtin_trap() /* STUB: not implemented */; }
 
 std::unique_ptr<EventBasePoller::FdGroup> EventBasePollerImpl::makeFdGroup(
-    ReadyCallback readyCallback) {
-  return std::make_unique<FdGroupImpl>(*this, std::move(readyCallback));
-}
+    ReadyCallback readyCallback) { __builtin_trap() /* STUB: not implemented */; }
 
-void EventBasePollerImpl::handleNotification() {
-  while (auto* event = returnQueue_.arm()) {
-    while (event) {
-      auto* next = std::exchange(event->next, nullptr);
-      event->handleHandoff();
-      event = next;
-    }
-  }
-  notificationEv_.markProcessed();
-  addEvent(&notificationEv_);
-}
+void EventBasePollerImpl::handleNotification() { __builtin_trap() /* STUB: not implemented */; }
 
-void EventBasePollerImpl::handleReadyEvents() {
-  CHECK(!readyEvents_.empty());
-  // Sort by group so we can call readyCallback on each group.
-  std::sort(
-      readyEvents_.begin(),
-      readyEvents_.end(),
-      [](const Event* lhs, const Event* rhs) {
-        // Sort backwards so the notification event (group == nullptr) is
-        // processed last.
-        return std::greater<>{}(lhs->group, rhs->group);
-      });
+void EventBasePollerImpl::handleReadyEvents() { __builtin_trap() /* STUB: not implemented */; }
 
-  auto it = readyEvents_.begin();
-  FdGroupImpl* curGroup = (*it)->group;
-  while (true) {
-    if (it == readyEvents_.end() || (*it)->group != curGroup) {
-      if (curGroup == nullptr) {
-        // There can only be one notification event.
-        CHECK_EQ(readyHandles_.size(), 1);
-        CHECK_EQ(readyHandles_[0], &notificationEv_);
-        handleNotification();
-      } else {
-        curGroup->readyCallback(folly::range(readyHandles_));
-      }
-      readyHandles_.clear();
-      if (it == readyEvents_.end()) {
-        break;
-      }
-      curGroup = (*it)->group;
-    }
-    (*it)->markReady();
-    readyHandles_.push_back(*it++);
-  }
-
-  readyEvents_.clear();
-}
-
-void EventBasePollerImpl::loop(folly::Baton<>& started) {
-  setThreadName("EventBasePoller");
-
-  setup();
-  handleNotification(); // Nothing to handle, but arm notificationEv_.
-  started.post();
-
-  auto lastLoopTs = std::chrono::steady_clock::now();
-  while (!stop_.load()) {
-    if (!waitForEvents(lastLoopTs)) {
-      continue;
-    }
-    auto waitEndTs = std::chrono::steady_clock::now();
-    handleReadyEvents();
-    auto busyEndTs = std::chrono::steady_clock::now();
-    stats_.wlock()->update(
-        readyEvents_.size(), waitEndTs - lastLoopTs, busyEndTs - waitEndTs);
-    lastLoopTs = busyEndTs;
-  }
-}
+void EventBasePollerImpl::loop(folly::Baton<>& started) { __builtin_trap() /* STUB: not implemented */; }
 
 class EventBasePollerEpoll final : public EventBasePollerImpl {
  public:
   EventBasePollerEpoll()
-      : EventBasePollerImpl(FLAGS_folly_event_base_poller_epoll_rearm_inline) {
-    startLoop();
-  }
+      : EventBasePollerImpl(FLAGS_folly_event_base_poller_epoll_rearm_inline) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~EventBasePollerEpoll() override { stopLoop(); }
+  ~EventBasePollerEpoll() override { __builtin_trap() /* STUB: not implemented */; }
 
-  void setup() override {
-    epFd_ = ::epoll_create1(EPOLL_CLOEXEC);
-    PCHECK(epFd_ > 0);
-  }
+  void setup() override { __builtin_trap() /* STUB: not implemented */; }
 
-  void teardown() override { fileops::close(epFd_); }
+  void teardown() override { __builtin_trap() /* STUB: not implemented */; }
 
-  void addEvent(Event* event) override {
-    if (event->isNotificationFd() && event->registered) {
-      return; // notificationEv_ is persistent.
-    }
+  void addEvent(Event* event) override { __builtin_trap() /* STUB: not implemented */; }
 
-    epoll_event ev = {};
-    ev.data.ptr = event;
-    ev.events = EPOLLIN;
+  void delEvent(Event* event) override { __builtin_trap() /* STUB: not implemented */; }
 
-    int op = EPOLL_CTL_ADD;
-    if (!event->isNotificationFd()) {
-      ev.events |= EPOLLONESHOT;
-      if (FOLLY_UNLIKELY(!event->registered)) {
-        event->registered = true;
-      } else {
-        op = EPOLL_CTL_MOD;
-      }
-    } else {
-      // Use edge triggering, so we don't need to drain the eventfd when ready.
-      ev.events |= EPOLLET;
-      event->registered = true;
-    }
-
-    auto ret = ::epoll_ctl(epFd_, op, event->fd, &ev);
-    PCHECK(ret == 0);
-  }
-
-  void delEvent(Event* event) override {
-    CHECK(!event->isNotificationFd());
-    if (!event->registered) {
-      return;
-    }
-
-    auto ret = ::epoll_ctl(epFd_, EPOLL_CTL_DEL, event->fd, nullptr);
-    PCHECK(ret == 0);
-  }
-
-  bool waitForEvents(std::chrono::steady_clock::time_point loopStart) override {
-    int ret;
-
-    auto spinUntil = loopStart +
-        std::chrono::microseconds{FLAGS_folly_event_base_poller_spin_us};
-    do {
-      ret = ::epoll_wait(epFd_, epollEvents_.data(), kMaxEvents, 0);
-    } while (ret <= 0 && std::chrono::steady_clock::now() < spinUntil);
-
-    if (ret <= 0) {
-      if (auto sleepUs = FLAGS_folly_event_base_poller_sleep_us) {
-        /* sleep override */
-        std::this_thread::sleep_for(std::chrono::microseconds{sleepUs});
-      }
-      ret = ::epoll_wait(epFd_, epollEvents_.data(), kMaxEvents, -1);
-    }
-
-    if (ret <= 0) {
-      return false;
-    }
-
-    for (int i = 0; i < ret; ++i) {
-      readyEvents_.push_back(
-          CHECK_NOTNULL(reinterpret_cast<Event*>(epollEvents_[i].data.ptr)));
-    }
-    return true;
-  }
+  bool waitForEvents(std::chrono::steady_clock::time_point loopStart) override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   const size_t kMaxEvents = FLAGS_folly_event_base_poller_epoll_max_events;
@@ -473,22 +241,7 @@ class EventBasePollerEpoll final : public EventBasePollerImpl {
 namespace {
 
 void enableFlagsIfSupported(
-    struct io_uring_params& params, uint32_t desiredFlags, const char* msg) {
-  struct io_uring_params tmpParams;
-  ::memset(&params, 0, sizeof(tmpParams));
-  tmpParams.flags = desiredFlags;
-  int fd = ::io_uring_setup(1, &tmpParams);
-  if (fd >= 0) {
-    fileops::close(fd);
-    VLOG(1) << "io_uring flags " << msg << " supported";
-    params.flags |= desiredFlags;
-  } else if (fd == -EINVAL) {
-    VLOG(1) << "io_uring flags " << msg << " NOT supported";
-  } else {
-    LOG(ERROR) << "Unexpected error " << folly::errnoStr(-fd)
-               << " while probing supported io_uring flags";
-  }
-}
+    struct io_uring_params& params, uint32_t desiredFlags, const char* msg) { __builtin_trap() /* STUB: not implemented */; }
 
 #define ENABLE_FLAGS_IF_SUPPORTED(params, desiredFlags) \
   enableFlagsIfSupported(params, desiredFlags, #desiredFlags)
@@ -499,112 +252,22 @@ class EventBasePollerIoUring final : public EventBasePollerImpl {
  public:
   EventBasePollerIoUring()
       // io_uring does not support concurrent submissions.
-      : EventBasePollerImpl(/* rearmInline */ false) {
-    startLoop();
-  }
+      : EventBasePollerImpl(/* rearmInline */ false) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~EventBasePollerIoUring() override { stopLoop(); }
+  ~EventBasePollerIoUring() override { __builtin_trap() /* STUB: not implemented */; }
 
-  void setup() override {
-    ::memset(&ring_, 0, sizeof(ring_));
-    struct io_uring_params params;
-    ::memset(&params, 0, sizeof(params));
+  void setup() override { __builtin_trap() /* STUB: not implemented */; }
 
-    ENABLE_FLAGS_IF_SUPPORTED(
-        params, IORING_SETUP_SINGLE_ISSUER | IORING_SETUP_DEFER_TASKRUN);
-    ENABLE_FLAGS_IF_SUPPORTED(
-        params, IORING_SETUP_COOP_TASKRUN | IORING_SETUP_TASKRUN_FLAG);
-    int ret = ::io_uring_queue_init_params(
-        FLAGS_folly_event_base_poller_io_uring_sq_entries, &ring_, &params);
-    CHECK(ret == 0) << "Error creating io_uring: " << folly::errnoStr(-ret);
-  }
+  void teardown() override { __builtin_trap() /* STUB: not implemented */; }
 
-  void teardown() override { ::io_uring_queue_exit(&ring_); }
+  void addEvent(Event* event) override { __builtin_trap() /* STUB: not implemented */; }
 
-  void addEvent(Event* event) override {
-    auto* sqe = ::io_uring_get_sqe(&ring_);
-    if (sqe == nullptr) {
-      submitPendingSqes();
-      sqe = ::io_uring_get_sqe(&ring_);
-      // Single issuer, so if we can't get a sqe after a submit we have a
-      // problem.
-      CHECK(sqe != nullptr);
-    }
-    ++numPendingSqes_;
+  void delEvent(Event* /* event */) override { __builtin_trap() /* STUB: not implemented */; }
 
-    ::io_uring_sqe_set_data(sqe, event);
-    if (event->isNotificationFd()) {
-      ::io_uring_prep_read(
-          sqe, event->fd, &eventFdBuf_, sizeof(eventFdBuf_), 0);
-    } else {
-      ::io_uring_prep_poll_add(sqe, event->fd, POLLIN);
-    }
-  }
-
-  void delEvent(Event* /* event */) override {
-    // Nothing to do, no events are persistent.
-  }
-
-  bool waitForEvents(std::chrono::steady_clock::time_point loopStart) override {
-    if (numPendingSqes_ > 0) {
-      submitPendingSqes();
-    }
-
-    int ret;
-    struct io_uring_cqe* cqe = nullptr;
-
-    auto spinUntil = loopStart +
-        std::chrono::microseconds{FLAGS_folly_event_base_poller_spin_us};
-    do {
-      ret = ::io_uring_peek_cqe(&ring_, &cqe);
-    } while (ret != 0 && std::chrono::steady_clock::now() < spinUntil);
-
-    if (auto sleepUs = FLAGS_folly_event_base_poller_sleep_us;
-        ret != 0 && sleepUs > 0) {
-      // Simulate a sleep + peek by waiting for infinite events with a timeout.
-      struct __kernel_timespec timeout;
-      timeout.tv_sec = sleepUs / 1'000'000;
-      timeout.tv_nsec = (sleepUs % 1'000'000) * 1'000;
-      ret = ::io_uring_wait_cqes(
-          &ring_,
-          &cqe,
-          std::numeric_limits<unsigned>::max(),
-          &timeout,
-          nullptr);
-    }
-
-    if (ret != 0 || cqe == nullptr) {
-      // No luck, do an unbounded wait.
-      ret = ::io_uring_wait_cqe(&ring_, &cqe);
-    }
-
-    if (ret != 0 || cqe == nullptr) {
-      return false;
-    }
-
-    DCHECK_EQ(readyEvents_.size(), 0);
-    unsigned head;
-    io_uring_for_each_cqe(&ring_, head, cqe) {
-      auto* event =
-          CHECK_NOTNULL(static_cast<Event*>(io_uring_cqe_get_data(cqe)));
-      if (event->isNotificationFd()) {
-        CHECK_EQ(cqe->res, sizeof(eventFdBuf_)) << errnoStr(-cqe->res);
-      } else {
-        CHECK_GE(cqe->res, 0) << errnoStr(-cqe->res);
-      }
-      readyEvents_.push_back(event);
-    }
-    ::io_uring_cq_advance(&ring_, readyEvents_.size());
-
-    return true;
-  }
+  bool waitForEvents(std::chrono::steady_clock::time_point loopStart) override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  void submitPendingSqes() {
-    auto ret = ::io_uring_submit(&ring_);
-    CHECK_EQ(ret, numPendingSqes_);
-    numPendingSqes_ = 0;
-  }
+  void submitPendingSqes() { __builtin_trap() /* STUB: not implemented */; }
 
   struct io_uring ring_;
   size_t numPendingSqes_ = 0;
@@ -618,20 +281,7 @@ class EventBasePollerIoUring final : public EventBasePollerImpl {
 } // namespace
 
 void EventBasePoller::Stats::update(
-    int numEvents, Duration wait, Duration busy) {
-  minNumEvents = std::min(minNumEvents, numEvents);
-  maxNumEvents = std::max(maxNumEvents, numEvents);
-  totalNumEvents += static_cast<size_t>(numEvents);
-  totalWakeups += 1;
-
-  totalWait += wait;
-  minWait = std::min(minWait, wait);
-  maxWait = std::max(maxWait, wait);
-
-  totalBusy += busy;
-  minBusy = std::min(minBusy, busy);
-  maxBusy = std::max(maxBusy, busy);
-}
+    int numEvents, Duration wait, Duration busy) { __builtin_trap() /* STUB: not implemented */; }
 
 EventBasePoller::Handle::~Handle() = default;
 
@@ -639,24 +289,6 @@ EventBasePoller::FdGroup::~FdGroup() = default;
 
 EventBasePoller::~EventBasePoller() = default;
 
-/* static */ EventBasePoller& EventBasePoller::get() {
-  static auto instance = []() -> std::unique_ptr<EventBasePoller> {
-#if FOLLY_HAS_EPOLL
-    if (FLAGS_folly_event_base_poller_backend == "epoll") {
-      return std::make_unique<EventBasePollerEpoll>();
-    }
-#endif
-#if FOLLY_HAS_EPOLL && FOLLY_HAS_LIBURING
-    if (FLAGS_folly_event_base_poller_backend == "io_uring") {
-      return std::make_unique<EventBasePollerIoUring>();
-    }
-#endif
-    throw std::invalid_argument(
-        fmt::format(
-            "Unsupported EventBasePoller backend: {}",
-            FLAGS_folly_event_base_poller_backend));
-  }();
-  return *instance;
-}
+/* static */ EventBasePoller& EventBasePoller::get() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly::detail

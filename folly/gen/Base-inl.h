@@ -69,38 +69,23 @@ class Group : public GenImpl<Value&&, Group<Key, Value>> {
   typedef Value ValueType;
 
   Group(Key key, VectorType values)
-      : key_(std::move(key)), values_(std::move(values)) {}
+      : key_(std::move(key)), values_(std::move(values)) { __builtin_trap() /* STUB: not implemented */; }
 
-  const Key& key() const { return key_; }
+  const Key& key() const { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t size() const { return values_.size(); }
-  const VectorType& values() const { return values_; }
-  VectorType& values() { return values_; }
+  size_t size() const { __builtin_trap() /* STUB: not implemented */; }
+  const VectorType& values() const { __builtin_trap() /* STUB: not implemented */; }
+  VectorType& values() { __builtin_trap() /* STUB: not implemented */; }
 
-  VectorType operator|(const detail::Collect<VectorType>&) const {
-    return values();
-  }
+  VectorType operator|(const detail::Collect<VectorType>&) const { __builtin_trap() /* STUB: not implemented */; }
 
-  VectorType operator|(const detail::CollectTemplate<std::vector>&) const {
-    return values();
-  }
+  VectorType operator|(const detail::CollectTemplate<std::vector>&) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Body>
-  void foreach(Body&& body) const {
-    for (auto& value : values_) {
-      body(std::move(value));
-    }
-  }
+  void foreach(Body&& body) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Handler>
-  bool apply(Handler&& handler) const {
-    for (auto& value : values_) {
-      if (!handler(std::move(value))) {
-        return false;
-      }
-    }
-    return true;
-  }
+  bool apply(Handler&& handler) const { __builtin_trap() /* STUB: not implemented */; }
 
   // GroupBy only takes in finite generators, so we only have finite groups
   static constexpr bool infinite = false;
@@ -136,24 +121,13 @@ class ReferencedSource
   Container* container_;
 
  public:
-  explicit ReferencedSource(Container* container) : container_(container) {}
+  explicit ReferencedSource(Container* container) : container_(container) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Body>
-  void foreach(Body&& body) const {
-    for (auto&& value : *container_) {
-      body(std::forward<Value>(value));
-    }
-  }
+  void foreach(Body&& body) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Handler>
-  bool apply(Handler&& handler) const {
-    for (auto&& value : *container_) {
-      if (!handler(std::forward<Value>(value))) {
-        return false;
-      }
-    }
-    return true;
-  }
+  bool apply(Handler&& handler) const { __builtin_trap() /* STUB: not implemented */; }
 
   // from takes in a normal stl structure, which are all finite
   static constexpr bool infinite = false;
@@ -194,33 +168,20 @@ class CopiedSource
 
   template <class SourceContainer>
   explicit CopiedSource(const SourceContainer& container)
-      : copy_(new Container(access::begin(container), access::end(container))) {
-  }
+      : copy_(new Container(access::begin(container), access::end(container))) { __builtin_trap() /* STUB: not implemented */; }
 
   explicit CopiedSource(Container&& container)
-      : copy_(new Container(std::move(container))) {}
+      : copy_(new Container(std::move(container))) { __builtin_trap() /* STUB: not implemented */; }
 
   // To enable re-use of cached results.
   CopiedSource(const CopiedSource<StorageType, Container>& source)
-      : copy_(source.copy_) {}
+      : copy_(source.copy_) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Body>
-  void foreach(Body&& body) const {
-    for (const auto& value : *copy_) {
-      body(value);
-    }
-  }
+  void foreach(Body&& body) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Handler>
-  bool apply(Handler&& handler) const {
-    // The collection may be reused by others, we can't allow it to be changed.
-    for (const auto& value : *copy_) {
-      if (!handler(value)) {
-        return false;
-      }
-    }
-    return true;
-  }
+  bool apply(Handler&& handler) const { __builtin_trap() /* STUB: not implemented */; }
 
   // from takes in a normal stl structure, which are all finite
   static constexpr bool infinite = false;
@@ -246,24 +207,13 @@ class RangeSource
 
  public:
   RangeSource() = default;
-  explicit RangeSource(Range<Iterator> range) : range_(std::move(range)) {}
+  explicit RangeSource(Range<Iterator> range) : range_(std::move(range)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Handler>
-  bool apply(Handler&& handler) const {
-    for (auto& value : range_) {
-      if (!handler(value)) {
-        return false;
-      }
-    }
-    return true;
-  }
+  bool apply(Handler&& handler) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Body>
-  void foreach(Body&& body) const {
-    for (auto& value : range_) {
-      body(value);
-    }
-  }
+  void foreach(Body&& body) const { __builtin_trap() /* STUB: not implemented */; }
 
   // folly::Range only supports finite ranges
   static constexpr bool infinite = false;
@@ -290,24 +240,13 @@ class Sequence : public GenImpl<const Value&, Sequence<Value, SequenceImpl>> {
 
  public:
   explicit Sequence(Value start, SequenceImpl impl)
-      : start_(std::move(start)), impl_(std::move(impl)) {}
+      : start_(std::move(start)), impl_(std::move(impl)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Handler>
-  bool apply(Handler&& handler) const {
-    for (Value current = start_; impl_.test(current); impl_.step(current)) {
-      if (!handler(current)) {
-        return false;
-      }
-    }
-    return true;
-  }
+  bool apply(Handler&& handler) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Body>
-  void foreach(Body&& body) const {
-    for (Value current = start_; impl_.test(current); impl_.step(current)) {
-      body(current);
-    }
-  }
+  void foreach(Body&& body) const { __builtin_trap() /* STUB: not implemented */; }
 
   // Let the implementation say if we are infinite or not
   static constexpr bool infinite = SequenceImpl::infinite;
@@ -321,9 +260,9 @@ class RangeImpl {
   Value end_;
 
  public:
-  explicit RangeImpl(Value end) : end_(std::move(end)) {}
-  bool test(const Value& current) const { return current < end_; }
-  void step(Value& current) const { ++current; }
+  explicit RangeImpl(Value end) : end_(std::move(end)) { __builtin_trap() /* STUB: not implemented */; }
+  bool test(const Value& current) const { __builtin_trap() /* STUB: not implemented */; }
+  void step(Value& current) const { __builtin_trap() /* STUB: not implemented */; }
   static constexpr bool infinite = false;
 };
 
@@ -334,9 +273,9 @@ class RangeWithStepImpl {
 
  public:
   explicit RangeWithStepImpl(Value end, Distance step)
-      : end_(std::move(end)), step_(std::move(step)) {}
-  bool test(const Value& current) const { return current < end_; }
-  void step(Value& current) const { current += step_; }
+      : end_(std::move(end)), step_(std::move(step)) { __builtin_trap() /* STUB: not implemented */; }
+  bool test(const Value& current) const { __builtin_trap() /* STUB: not implemented */; }
+  void step(Value& current) const { __builtin_trap() /* STUB: not implemented */; }
   static constexpr bool infinite = false;
 };
 
@@ -345,9 +284,9 @@ class SeqImpl {
   Value end_;
 
  public:
-  explicit SeqImpl(Value end) : end_(std::move(end)) {}
-  bool test(const Value& current) const { return current <= end_; }
-  void step(Value& current) const { ++current; }
+  explicit SeqImpl(Value end) : end_(std::move(end)) { __builtin_trap() /* STUB: not implemented */; }
+  bool test(const Value& current) const { __builtin_trap() /* STUB: not implemented */; }
+  void step(Value& current) const { __builtin_trap() /* STUB: not implemented */; }
   static constexpr bool infinite = false;
 };
 
@@ -358,17 +297,17 @@ class SeqWithStepImpl {
 
  public:
   explicit SeqWithStepImpl(Value end, Distance step)
-      : end_(std::move(end)), step_(std::move(step)) {}
-  bool test(const Value& current) const { return current <= end_; }
-  void step(Value& current) const { current += step_; }
+      : end_(std::move(end)), step_(std::move(step)) { __builtin_trap() /* STUB: not implemented */; }
+  bool test(const Value& current) const { __builtin_trap() /* STUB: not implemented */; }
+  void step(Value& current) const { __builtin_trap() /* STUB: not implemented */; }
   static constexpr bool infinite = false;
 };
 
 template <class Value>
 class InfiniteImpl {
  public:
-  bool test(const Value& /* current */) const { return true; }
-  void step(Value& current) const { ++current; }
+  bool test(const Value& /* current */) const { __builtin_trap() /* STUB: not implemented */; }
+  void step(Value& current) const { __builtin_trap() /* STUB: not implemented */; }
   static constexpr bool infinite = true;
 };
 
@@ -378,9 +317,7 @@ class InfiniteImpl {
 template <class Value>
 struct GeneratorBuilder {
   template <class Source, class Yield = detail::Yield<Value, Source>>
-  Yield operator+(Source&& source) {
-    return Yield(std::forward<Source>(source));
-  }
+  Yield operator+(Source&& source) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -392,28 +329,13 @@ class Yield : public GenImpl<Value, Yield<Value, Source>> {
   Source source_;
 
  public:
-  explicit Yield(Source source) : source_(std::move(source)) {}
+  explicit Yield(Source source) : source_(std::move(source)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Handler>
-  bool apply(Handler&& handler) const {
-    struct Break {};
-    auto body = [&](Value value) {
-      if (!handler(std::forward<Value>(value))) {
-        throw Break();
-      }
-    };
-    try {
-      source_(body);
-      return true;
-    } catch (Break&) {
-      return false;
-    }
-  }
+  bool apply(Handler&& handler) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Body>
-  void foreach(Body&& body) const {
-    source_(std::forward<Body>(body));
-  }
+  void foreach(Body&& body) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <class Value>
@@ -421,12 +343,10 @@ class Empty : public GenImpl<Value, Empty<Value>> {
  public:
   Empty() = default;
   template <class Handler>
-  bool apply(Handler&&) const {
-    return true;
-  }
+  bool apply(Handler&&) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Body>
-  void foreach(Body&&) const {}
+  void foreach(Body&&) const { __builtin_trap() /* STUB: not implemented */; }
 
   // No values, so finite
   static constexpr bool infinite = false;
@@ -440,17 +360,13 @@ class SingleReference : public GenImpl<Value&, SingleReference<Value>> {
   Value* ptr_;
 
  public:
-  explicit SingleReference(Value& ref) : ptr_(&ref) {}
+  explicit SingleReference(Value& ref) : ptr_(&ref) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Handler>
-  bool apply(Handler&& handler) const {
-    return handler(*ptr_);
-  }
+  bool apply(Handler&& handler) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Body>
-  void foreach(Body&& body) const {
-    body(*ptr_);
-  }
+  void foreach(Body&& body) const { __builtin_trap() /* STUB: not implemented */; }
 
   // One value, so finite
   static constexpr bool infinite = false;
@@ -463,17 +379,13 @@ class SingleCopy : public GenImpl<const Value&, SingleCopy<Value>> {
   Value value_;
 
  public:
-  explicit SingleCopy(Value value) : value_(std::forward<Value>(value)) {}
+  explicit SingleCopy(Value value) : value_(std::forward<Value>(value)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Handler>
-  bool apply(Handler&& handler) const {
-    return handler(value_);
-  }
+  bool apply(Handler&& handler) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Body>
-  void foreach(Body&& body) const {
-    body(value_);
-  }
+  void foreach(Body&& body) const { __builtin_trap() /* STUB: not implemented */; }
 
   // One value, so finite
   static constexpr bool infinite = false;
@@ -498,7 +410,7 @@ class Map : public Operator<Map<Predicate>> {
  public:
   Map() = default;
 
-  explicit Map(Predicate pred) : pred_(std::move(pred)) {}
+  explicit Map(Predicate pred) : pred_(std::move(pred)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       class Value,
@@ -511,21 +423,13 @@ class Map : public Operator<Map<Predicate>> {
 
    public:
     explicit Generator(Source source, const Predicate& pred)
-        : source_(std::move(source)), pred_(pred) {}
+        : source_(std::move(source)), pred_(pred) { __builtin_trap() /* STUB: not implemented */; }
 
     template <class Body>
-    void foreach(Body&& body) const {
-      source_.foreach([&](Value value) {
-        body(pred_(std::forward<Value>(value)));
-      });
-    }
+    void foreach(Body&& body) const { __builtin_trap() /* STUB: not implemented */; }
 
     template <class Handler>
-    bool apply(Handler&& handler) const {
-      return source_.apply([&](Value value) {
-        return handler(pred_(std::forward<Value>(value)));
-      });
-    }
+    bool apply(Handler&& handler) const { __builtin_trap() /* STUB: not implemented */; }
 
     static constexpr bool infinite = Source::infinite;
   };
@@ -534,9 +438,7 @@ class Map : public Operator<Map<Predicate>> {
       class Source,
       class Gen =
           Generator<typename Source::ValueType, typename Source::SelfType>>
-  Gen compose(Source source) const {
-    return Gen(std::move(source.self()), pred_);
-  }
+  Gen compose(Source source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -562,7 +464,7 @@ class Filter : public Operator<Filter<Predicate>> {
 
  public:
   Filter() = default;
-  explicit Filter(Predicate pred) : pred_(std::move(pred)) {}
+  explicit Filter(Predicate pred) : pred_(std::move(pred)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Value, class Source>
   class Generator : public GenImpl<Value, Generator<Value, Source>> {
@@ -571,41 +473,22 @@ class Filter : public Operator<Filter<Predicate>> {
 
    public:
     explicit Generator(Source source, const Predicate& pred)
-        : source_(std::move(source)), pred_(pred) {}
+        : source_(std::move(source)), pred_(pred) { __builtin_trap() /* STUB: not implemented */; }
 
     template <class Body>
-    void foreach(Body&& body) const {
-      source_.foreach([&](Value value) {
-        // NB: Argument not forwarded to avoid accidental move-construction
-        if (pred_(value)) {
-          body(std::forward<Value>(value));
-        }
-      });
-    }
+    void foreach(Body&& body) const { __builtin_trap() /* STUB: not implemented */; }
 
     template <class Handler>
-    bool apply(Handler&& handler) const {
-      return source_.apply([&](Value value) -> bool {
-        // NB: Argument not forwarded to avoid accidental move-construction
-        if (pred_(value)) {
-          return handler(std::forward<Value>(value));
-        }
-        return true;
-      });
-    }
+    bool apply(Handler&& handler) const { __builtin_trap() /* STUB: not implemented */; }
 
     static constexpr bool infinite = Source::infinite;
   };
 
   template <class Source, class Value, class Gen = Generator<Value, Source>>
-  Gen compose(GenImpl<Value, Source>&& source) const {
-    return Gen(std::move(source.self()), pred_);
-  }
+  Gen compose(GenImpl<Value, Source>&& source) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Source, class Value, class Gen = Generator<Value, Source>>
-  Gen compose(const GenImpl<Value, Source>& source) const {
-    return Gen(source.self(), pred_);
-  }
+  Gen compose(const GenImpl<Value, Source>& source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -623,7 +506,7 @@ class Until : public Operator<Until<Predicate>> {
 
  public:
   Until() = default;
-  explicit Until(Predicate pred) : pred_(std::move(pred)) {}
+  explicit Until(Predicate pred) : pred_(std::move(pred)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Value, class Source>
   class Generator : public GenImpl<Value, Generator<Value, Source>> {
@@ -632,37 +515,20 @@ class Until : public Operator<Until<Predicate>> {
 
    public:
     explicit Generator(Source source, const Predicate& pred)
-        : source_(std::move(source)), pred_(pred) {}
+        : source_(std::move(source)), pred_(pred) { __builtin_trap() /* STUB: not implemented */; }
 
     template <class Handler>
-    bool apply(Handler&& handler) const {
-      bool cancelled = false;
-      source_.apply([&](Value value) -> bool {
-        if (pred_(value)) { // un-forwarded to disable move
-          return false;
-        }
-        if (!handler(std::forward<Value>(value))) {
-          cancelled = true;
-          return false;
-        }
-        return true;
-      });
-      return !cancelled;
-    }
+    bool apply(Handler&& handler) const { __builtin_trap() /* STUB: not implemented */; }
 
     // Theoretically an 'until' might stop an infinite
     static constexpr bool infinite = false;
   };
 
   template <class Source, class Value, class Gen = Generator<Value, Source>>
-  Gen compose(GenImpl<Value, Source>&& source) const {
-    return Gen(std::move(source.self()), pred_);
-  }
+  Gen compose(GenImpl<Value, Source>&& source) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Source, class Value, class Gen = Generator<Value, Source>>
-  Gen compose(const GenImpl<Value, Source>& source) const {
-    return Gen(source.self(), pred_);
-  }
+  Gen compose(const GenImpl<Value, Source>& source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -678,7 +544,7 @@ class Take : public Operator<Take> {
   size_t count_;
 
  public:
-  explicit Take(size_t count) : count_(count) {}
+  explicit Take(size_t count) : count_(count) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Value, class Source>
   class Generator : public GenImpl<Value, Generator<Value, Source>> {
@@ -687,38 +553,20 @@ class Take : public Operator<Take> {
 
    public:
     explicit Generator(Source source, size_t count)
-        : source_(std::move(source)), count_(count) {}
+        : source_(std::move(source)), count_(count) { __builtin_trap() /* STUB: not implemented */; }
 
     template <class Handler>
-    bool apply(Handler&& handler) const {
-      if (count_ == 0) {
-        return false;
-      }
-      size_t n = count_;
-      bool cancelled = false;
-      source_.apply([&](Value value) -> bool {
-        if (!handler(std::forward<Value>(value))) {
-          cancelled = true;
-          return false;
-        }
-        return --n;
-      });
-      return !cancelled;
-    }
+    bool apply(Handler&& handler) const { __builtin_trap() /* STUB: not implemented */; }
 
     // take will stop an infinite generator
     static constexpr bool infinite = false;
   };
 
   template <class Source, class Value, class Gen = Generator<Value, Source>>
-  Gen compose(GenImpl<Value, Source>&& source) const {
-    return Gen(std::move(source.self()), count_);
-  }
+  Gen compose(GenImpl<Value, Source>&& source) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Source, class Value, class Gen = Generator<Value, Source>>
-  Gen compose(const GenImpl<Value, Source>& source) const {
-    return Gen(source.self(), count_);
-  }
+  Gen compose(const GenImpl<Value, Source>& source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -739,7 +587,7 @@ class Visit : public Operator<Visit<Visitor>> {
  public:
   Visit() = default;
 
-  explicit Visit(Visitor visitor) : visitor_(std::move(visitor)) {}
+  explicit Visit(Visitor visitor) : visitor_(std::move(visitor)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Value, class Source>
   class Generator : public GenImpl<Value, Generator<Value, Source>> {
@@ -748,36 +596,22 @@ class Visit : public Operator<Visit<Visitor>> {
 
    public:
     explicit Generator(Source source, const Visitor& visitor)
-        : source_(std::move(source)), visitor_(visitor) {}
+        : source_(std::move(source)), visitor_(visitor) { __builtin_trap() /* STUB: not implemented */; }
 
     template <class Body>
-    void foreach(Body&& body) const {
-      source_.foreach([&](Value value) {
-        visitor_(value); // not forwarding to avoid accidental moves
-        body(std::forward<Value>(value));
-      });
-    }
+    void foreach(Body&& body) const { __builtin_trap() /* STUB: not implemented */; }
 
     template <class Handler>
-    bool apply(Handler&& handler) const {
-      return source_.apply([&](Value value) {
-        visitor_(value); // not forwarding to avoid accidental moves
-        return handler(std::forward<Value>(value));
-      });
-    }
+    bool apply(Handler&& handler) const { __builtin_trap() /* STUB: not implemented */; }
 
     static constexpr bool infinite = Source::infinite;
   };
 
   template <class Source, class Value, class Gen = Generator<Value, Source>>
-  Gen compose(GenImpl<Value, Source>&& source) const {
-    return Gen(std::move(source.self()), visitor_);
-  }
+  Gen compose(GenImpl<Value, Source>&& source) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Source, class Value, class Gen = Generator<Value, Source>>
-  Gen compose(const GenImpl<Value, Source>& source) const {
-    return Gen(source.self(), visitor_);
-  }
+  Gen compose(const GenImpl<Value, Source>& source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -792,11 +626,7 @@ class Stride : public Operator<Stride> {
   size_t stride_;
 
  public:
-  explicit Stride(size_t stride) : stride_(stride) {
-    if (stride == 0) {
-      throw std::invalid_argument("stride must not be 0");
-    }
-  }
+  explicit Stride(size_t stride) : stride_(stride) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Value, class Source>
   class Generator : public GenImpl<Value, Generator<Value, Source>> {
@@ -805,44 +635,23 @@ class Stride : public Operator<Stride> {
 
    public:
     explicit Generator(Source source, size_t stride)
-        : source_(std::move(source)), stride_(stride) {}
+        : source_(std::move(source)), stride_(stride) { __builtin_trap() /* STUB: not implemented */; }
 
     template <class Handler>
-    bool apply(Handler&& handler) const {
-      size_t distance = stride_;
-      return source_.apply([&](Value value) -> bool {
-        if (++distance >= stride_) {
-          distance = 0;
-          return handler(std::forward<Value>(value));
-        }
-        return true;
-      });
-    }
+    bool apply(Handler&& handler) const { __builtin_trap() /* STUB: not implemented */; }
 
     template <class Body>
-    void foreach(Body&& body) const {
-      size_t distance = stride_;
-      source_.foreach([&](Value value) {
-        if (++distance >= stride_) {
-          body(std::forward<Value>(value));
-          distance = 0;
-        }
-      });
-    }
+    void foreach(Body&& body) const { __builtin_trap() /* STUB: not implemented */; }
 
     // Taking every Nth of an infinite list is still infinte
     static constexpr bool infinite = Source::infinite;
   };
 
   template <class Source, class Value, class Gen = Generator<Value, Source>>
-  Gen compose(GenImpl<Value, Source>&& source) const {
-    return Gen(std::move(source.self()), stride_);
-  }
+  Gen compose(GenImpl<Value, Source>&& source) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Source, class Value, class Gen = Generator<Value, Source>>
-  Gen compose(const GenImpl<Value, Source>& source) const {
-    return Gen(source.self(), stride_);
-  }
+  Gen compose(const GenImpl<Value, Source>& source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -856,7 +665,7 @@ class Sample : public Operator<Sample<Random>> {
 
  public:
   explicit Sample(size_t count, Random rng)
-      : count_(count), rng_(std::move(rng)) {}
+      : count_(count), rng_(std::move(rng)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       class Value,
@@ -878,41 +687,10 @@ class Sample : public Operator<Sample<Random>> {
 
    public:
     explicit Generator(Source source, size_t count, Random rng)
-        : source_(std::move(source)), count_(count), rng_(std::move(rng)) {}
+        : source_(std::move(source)), count_(count), rng_(std::move(rng)) { __builtin_trap() /* STUB: not implemented */; }
 
     template <class Handler>
-    bool apply(Handler&& handler) const {
-      if (count_ == 0) {
-        return false;
-      }
-      std::vector<StorageType> v;
-      v.reserve(count_);
-      // use reservoir sampling to give each source value an equal chance
-      // of appearing in our output.
-      size_t n = 1;
-      source_.foreach([&](Value value) -> void {
-        if (v.size() < count_) {
-          v.push_back(std::forward<Value>(value));
-        } else {
-          // alternatively, we could create a std::uniform_int_distribution
-          // instead of using modulus, but benchmarks show this has
-          // substantial overhead.
-          size_t index = rng_() % n;
-          if (index < v.size()) {
-            v[index] = std::forward<Value>(value);
-          }
-        }
-        ++n;
-      });
-
-      // output is unsorted!
-      for (auto& val : v) {
-        if (!handler(std::move(val))) {
-          return false;
-        }
-      }
-      return true;
-    }
+    bool apply(Handler&& handler) const { __builtin_trap() /* STUB: not implemented */; }
 
     // Only takes N elements, so finite
     static constexpr bool infinite = false;
@@ -922,17 +700,13 @@ class Sample : public Operator<Sample<Random>> {
       class Source,
       class Value,
       class Gen = Generator<Value, Source, Random>>
-  Gen compose(GenImpl<Value, Source>&& source) const {
-    return Gen(std::move(source.self()), count_, rng_);
-  }
+  Gen compose(GenImpl<Value, Source>&& source) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       class Source,
       class Value,
       class Gen = Generator<Value, Source, Random>>
-  Gen compose(const GenImpl<Value, Source>& source) const {
-    return Gen(source.self(), count_, rng_);
-  }
+  Gen compose(const GenImpl<Value, Source>& source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -948,7 +722,7 @@ class Skip : public Operator<Skip> {
   size_t count_;
 
  public:
-  explicit Skip(size_t count) : count_(count) {}
+  explicit Skip(size_t count) : count_(count) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Value, class Source>
   class Generator : public GenImpl<Value, Generator<Value, Source>> {
@@ -957,52 +731,23 @@ class Skip : public Operator<Skip> {
 
    public:
     explicit Generator(Source source, size_t count)
-        : source_(std::move(source)), count_(count) {}
+        : source_(std::move(source)), count_(count) { __builtin_trap() /* STUB: not implemented */; }
 
     template <class Body>
-    void foreach(Body&& body) const {
-      if (count_ == 0) {
-        source_.foreach(body);
-        return;
-      }
-      size_t n = 0;
-      source_.foreach([&](Value value) {
-        if (n < count_) {
-          ++n;
-        } else {
-          body(std::forward<Value>(value));
-        }
-      });
-    }
+    void foreach(Body&& body) const { __builtin_trap() /* STUB: not implemented */; }
 
     template <class Handler>
-    bool apply(Handler&& handler) const {
-      if (count_ == 0) {
-        return source_.apply(std::forward<Handler>(handler));
-      }
-      size_t n = 0;
-      return source_.apply([&](Value value) -> bool {
-        if (n < count_) {
-          ++n;
-          return true;
-        }
-        return handler(std::forward<Value>(value));
-      });
-    }
+    bool apply(Handler&& handler) const { __builtin_trap() /* STUB: not implemented */; }
 
     // Skipping N items of an infinite source is still infinite
     static constexpr bool infinite = Source::infinite;
   };
 
   template <class Source, class Value, class Gen = Generator<Value, Source>>
-  Gen compose(GenImpl<Value, Source>&& source) const {
-    return Gen(std::move(source.self()), count_);
-  }
+  Gen compose(GenImpl<Value, Source>&& source) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Source, class Value, class Gen = Generator<Value, Source>>
-  Gen compose(const GenImpl<Value, Source>& source) const {
-    return Gen(source.self(), count_);
-  }
+  Gen compose(const GenImpl<Value, Source>& source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -1026,10 +771,10 @@ class Order : public Operator<Order<Selector, Comparer>> {
  public:
   Order() = default;
 
-  explicit Order(Selector selector) : selector_(std::move(selector)) {}
+  explicit Order(Selector selector) : selector_(std::move(selector)) { __builtin_trap() /* STUB: not implemented */; }
 
   Order(Selector selector, Comparer comparer)
-      : selector_(std::move(selector)), comparer_(std::move(comparer)) {}
+      : selector_(std::move(selector)), comparer_(std::move(comparer)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       class Value,
@@ -1047,67 +792,33 @@ class Order : public Operator<Order<Selector, Comparer>> {
 
     typedef std::vector<StorageType> VectorType;
 
-    VectorType asVector() const {
-      auto comparer = [&](const StorageType& a, const StorageType& b) {
-        return comparer_(selector_(a), selector_(b));
-      };
-      auto vals = source_ | as<VectorType>();
-      std::sort(vals.begin(), vals.end(), comparer);
-      return vals;
-    }
+    VectorType asVector() const { __builtin_trap() /* STUB: not implemented */; }
 
    public:
     Generator(Source source, Selector selector, Comparer comparer)
         : source_(std::move(source)),
           selector_(std::move(selector)),
-          comparer_(std::move(comparer)) {}
+          comparer_(std::move(comparer)) { __builtin_trap() /* STUB: not implemented */; }
 
-    VectorType operator|(const Collect<VectorType>&) const {
-      return asVector();
-    }
+    VectorType operator|(const Collect<VectorType>&) const { __builtin_trap() /* STUB: not implemented */; }
 
-    VectorType operator|(const CollectTemplate<std::vector>&) const {
-      return asVector();
-    }
+    VectorType operator|(const CollectTemplate<std::vector>&) const { __builtin_trap() /* STUB: not implemented */; }
 
     template <class Body>
-    void foreach(Body&& body) const {
-      for (auto& value : asVector()) {
-        body(std::move(value));
-      }
-    }
+    void foreach(Body&& body) const { __builtin_trap() /* STUB: not implemented */; }
 
     template <class Handler>
-    bool apply(Handler&& handler) const {
-      auto comparer = [&](const StorageType& a, const StorageType& b) {
-        // swapped for minHeap
-        return comparer_(selector_(b), selector_(a));
-      };
-      auto heap = source_ | as<VectorType>();
-      std::make_heap(heap.begin(), heap.end(), comparer);
-      while (!heap.empty()) {
-        std::pop_heap(heap.begin(), heap.end(), comparer);
-        if (!handler(std::move(heap.back()))) {
-          return false;
-        }
-        heap.pop_back();
-      }
-      return true;
-    }
+    bool apply(Handler&& handler) const { __builtin_trap() /* STUB: not implemented */; }
 
     // Can only be run on and produce finite generators
     static constexpr bool infinite = false;
   };
 
   template <class Source, class Value, class Gen = Generator<Value, Source>>
-  Gen compose(GenImpl<Value, Source>&& source) const {
-    return Gen(std::move(source.self()), selector_, comparer_);
-  }
+  Gen compose(GenImpl<Value, Source>&& source) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Source, class Value, class Gen = Generator<Value, Source>>
-  Gen compose(const GenImpl<Value, Source>& source) const {
-    return Gen(source.self(), selector_, comparer_);
-  }
+  Gen compose(const GenImpl<Value, Source>& source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -1130,9 +841,9 @@ class GroupBy : public Operator<GroupBy<Selector>> {
   Selector selector_;
 
  public:
-  GroupBy() {}
+  GroupBy() { __builtin_trap() /* STUB: not implemented */; }
 
-  explicit GroupBy(Selector selector) : selector_(std::move(selector)) {}
+  explicit GroupBy(Selector selector) : selector_(std::move(selector)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       class Value,
@@ -1150,41 +861,22 @@ class GroupBy : public Operator<GroupBy<Selector>> {
 
    public:
     Generator(Source source, Selector selector)
-        : source_(std::move(source)), selector_(std::move(selector)) {}
+        : source_(std::move(source)), selector_(std::move(selector)) { __builtin_trap() /* STUB: not implemented */; }
 
     typedef Group<KeyDecayed, ValueDecayed> GroupType;
 
     template <class Handler>
-    bool apply(Handler&& handler) const {
-      folly::F14FastMap<KeyDecayed, typename GroupType::VectorType> groups;
-      source_ | [&](Value value) {
-        const Value& cv = value;
-        auto& group = groups[selector_(cv)];
-        group.push_back(std::forward<Value>(value));
-      };
-      for (auto& kg : groups) {
-        GroupType group(kg.first, std::move(kg.second));
-        if (!handler(std::move(group))) {
-          return false;
-        }
-        kg.second.clear();
-      }
-      return true;
-    }
+    bool apply(Handler&& handler) const { __builtin_trap() /* STUB: not implemented */; }
 
     // Can only be run on and produce finite generators
     static constexpr bool infinite = false;
   };
 
   template <class Source, class Value, class Gen = Generator<Value, Source>>
-  Gen compose(GenImpl<Value, Source>&& source) const {
-    return Gen(std::move(source.self()), selector_);
-  }
+  Gen compose(GenImpl<Value, Source>&& source) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Source, class Value, class Gen = Generator<Value, Source>>
-  Gen compose(const GenImpl<Value, Source>& source) const {
-    return Gen(source.self(), selector_);
-  }
+  Gen compose(const GenImpl<Value, Source>& source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -1206,10 +898,10 @@ class GroupByAdjacent : public Operator<GroupByAdjacent<Selector>> {
   Selector selector_;
 
  public:
-  GroupByAdjacent() {}
+  GroupByAdjacent() { __builtin_trap() /* STUB: not implemented */; }
 
   explicit GroupByAdjacent(Selector selector)
-      : selector_(std::move(selector)) {}
+      : selector_(std::move(selector)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       class Value,
@@ -1226,66 +918,21 @@ class GroupByAdjacent : public Operator<GroupByAdjacent<Selector>> {
 
    public:
     Generator(Source source, Selector selector)
-        : source_(std::move(source)), selector_(std::move(selector)) {}
+        : source_(std::move(source)), selector_(std::move(selector)) { __builtin_trap() /* STUB: not implemented */; }
 
     typedef Group<KeyDecayed, ValueDecayed> GroupType;
 
     template <class Handler>
-    bool apply(Handler&& handler) const {
-      Optional<KeyDecayed> key = none;
-      typename GroupType::VectorType values;
-
-      bool result = source_.apply([&](Value value) mutable {
-        KeyDecayed newKey = selector_(value);
-
-        // start the first group
-        if (!key.hasValue()) {
-          key.emplace(newKey);
-        }
-
-        if (key == newKey) {
-          // grow the current group
-          values.push_back(std::forward<Value>(value));
-        } else {
-          // flush the current group
-          GroupType group(key.value(), std::move(values));
-          if (!handler(std::move(group))) {
-            return false;
-          }
-
-          // start a new group
-          key.emplace(newKey);
-          values.clear();
-          values.push_back(std::forward<Value>(value));
-        }
-        return true;
-      });
-
-      if (!result) {
-        return false;
-      }
-
-      if (!key.hasValue()) {
-        return true;
-      }
-
-      // flush the final group
-      GroupType group(key.value(), std::move(values));
-      return handler(std::move(group));
-    }
+    bool apply(Handler&& handler) const { __builtin_trap() /* STUB: not implemented */; }
 
     static constexpr bool infinite = Source::infinite;
   };
 
   template <class Source, class Value, class Gen = Generator<Value, Source>>
-  Gen compose(GenImpl<Value, Source>&& source) const {
-    return Gen(std::move(source.self()), selector_);
-  }
+  Gen compose(GenImpl<Value, Source>&& source) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Source, class Value, class Gen = Generator<Value, Source>>
-  Gen compose(const GenImpl<Value, Source>& source) const {
-    return Gen(source.self(), selector_);
-  }
+  Gen compose(const GenImpl<Value, Source>& source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /*
@@ -1302,18 +949,10 @@ class TypeAssertion : public Operator<TypeAssertion<Expected>> {
  public:
   TypeAssertion() = default;
   template <class Source, class Value>
-  const Source& compose(const GenImpl<Value, Source>& source) const {
-    static_assert(
-        std::is_same<Expected, Value>::value, "assert_type() check failed");
-    return source.self();
-  }
+  const Source& compose(const GenImpl<Value, Source>& source) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Source, class Value>
-  Source&& compose(GenImpl<Value, Source>&& source) const {
-    static_assert(
-        std::is_same<Expected, Value>::value, "assert_type() check failed");
-    return std::move(source.self());
-  }
+  Source&& compose(GenImpl<Value, Source>&& source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -1335,7 +974,7 @@ class Distinct : public Operator<Distinct<Selector>> {
  public:
   Distinct() = default;
 
-  explicit Distinct(Selector selector) : selector_(std::move(selector)) {}
+  explicit Distinct(Selector selector) : selector_(std::move(selector)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Value, class Source>
   class Generator : public GenImpl<Value, Generator<Value, Source>> {
@@ -1353,28 +992,13 @@ class Distinct : public Operator<Distinct<Selector>> {
 
    public:
     Generator(Source source, Selector selector)
-        : source_(std::move(source)), selector_(std::move(selector)) {}
+        : source_(std::move(source)), selector_(std::move(selector)) { __builtin_trap() /* STUB: not implemented */; }
 
     template <class Body>
-    void foreach(Body&& body) const {
-      folly::F14FastSet<KeyStorageType> keysSeen;
-      source_.foreach([&](Value value) {
-        if (keysSeen.insert(selector_(ParamType(value))).second) {
-          body(std::forward<Value>(value));
-        }
-      });
-    }
+    void foreach(Body&& body) const { __builtin_trap() /* STUB: not implemented */; }
 
     template <class Handler>
-    bool apply(Handler&& handler) const {
-      folly::F14FastSet<KeyStorageType> keysSeen;
-      return source_.apply([&](Value value) -> bool {
-        if (keysSeen.insert(selector_(ParamType(value))).second) {
-          return handler(std::forward<Value>(value));
-        }
-        return true;
-      });
-    }
+    bool apply(Handler&& handler) const { __builtin_trap() /* STUB: not implemented */; }
 
     // While running distinct on an infinite sequence might produce a
     // conceptually finite sequence, it will take infinite time
@@ -1382,14 +1006,10 @@ class Distinct : public Operator<Distinct<Selector>> {
   };
 
   template <class Source, class Value, class Gen = Generator<Value, Source>>
-  Gen compose(GenImpl<Value, Source>&& source) const {
-    return Gen(std::move(source.self()), selector_);
-  }
+  Gen compose(GenImpl<Value, Source>&& source) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Source, class Value, class Gen = Generator<Value, Source>>
-  Gen compose(const GenImpl<Value, Source>& source) const {
-    return Gen(source.self(), selector_);
-  }
+  Gen compose(const GenImpl<Value, Source>& source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -1401,15 +1021,13 @@ class Composer {
   Operators op_;
 
  public:
-  explicit Composer(Operators op) : op_(std::move(op)) {}
+  explicit Composer(Operators op) : op_(std::move(op)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       class Source,
       class Ret =
           decltype(std::declval<Operators>().compose(std::declval<Source>()))>
-  Ret operator()(Source&& source) const {
-    return op_.compose(std::forward<Source>(source));
-  }
+  Ret operator()(Source&& source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -1429,11 +1047,7 @@ class Batch : public Operator<Batch> {
   size_t batchSize_;
 
  public:
-  explicit Batch(size_t batchSize) : batchSize_(batchSize) {
-    if (batchSize_ == 0) {
-      throw std::invalid_argument("Batch size must be non-zero!");
-    }
-  }
+  explicit Batch(size_t batchSize) : batchSize_(batchSize) { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       class Value,
@@ -1449,43 +1063,20 @@ class Batch : public Operator<Batch> {
 
    public:
     explicit Generator(Source source, size_t batchSize)
-        : source_(std::move(source)), batchSize_(batchSize) {}
+        : source_(std::move(source)), batchSize_(batchSize) { __builtin_trap() /* STUB: not implemented */; }
 
     template <class Handler>
-    bool apply(Handler&& handler) const {
-      VectorType batch_;
-      batch_.reserve(batchSize_);
-      bool shouldContinue = source_.apply([&](Value value) -> bool {
-        batch_.push_back(std::forward<Value>(value));
-        if (batch_.size() == batchSize_) {
-          bool needMore = handler(batch_);
-          batch_.clear();
-          return needMore;
-        }
-        // Always need more if the handler is not called.
-        return true;
-      });
-      // Flush everything, if and only if `handler` hasn't returned false.
-      if (shouldContinue && !batch_.empty()) {
-        shouldContinue = handler(batch_);
-        batch_.clear();
-      }
-      return shouldContinue;
-    }
+    bool apply(Handler&& handler) const { __builtin_trap() /* STUB: not implemented */; }
 
     // Taking n-tuples of an infinite source is still infinite
     static constexpr bool infinite = Source::infinite;
   };
 
   template <class Source, class Value, class Gen = Generator<Value, Source>>
-  Gen compose(GenImpl<Value, Source>&& source) const {
-    return Gen(std::move(source.self()), batchSize_);
-  }
+  Gen compose(GenImpl<Value, Source>&& source) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Source, class Value, class Gen = Generator<Value, Source>>
-  Gen compose(const GenImpl<Value, Source>& source) const {
-    return Gen(source.self(), batchSize_);
-  }
+  Gen compose(const GenImpl<Value, Source>& source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -1505,11 +1096,7 @@ class Window : public Operator<Window> {
   size_t windowSize_;
 
  public:
-  explicit Window(size_t windowSize) : windowSize_(windowSize) {
-    if (windowSize_ == 0) {
-      throw std::invalid_argument("Window size must be non-zero!");
-    }
-  }
+  explicit Window(size_t windowSize) : windowSize_(windowSize) { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       class Value,
@@ -1522,67 +1109,20 @@ class Window : public Operator<Window> {
 
    public:
     explicit Generator(Source source, size_t windowSize)
-        : source_(std::move(source)), windowSize_(windowSize) {}
+        : source_(std::move(source)), windowSize_(windowSize) { __builtin_trap() /* STUB: not implemented */; }
 
     template <class Handler>
-    bool apply(Handler&& handler) const {
-      std::vector<StorageType> buffer;
-      buffer.reserve(windowSize_);
-      size_t readIndex = 0;
-      bool shouldContinue = source_.apply([&](Value value) -> bool {
-        if (buffer.size() < windowSize_) {
-          buffer.push_back(std::forward<Value>(value));
-        } else {
-          StorageType& entry = buffer[readIndex++];
-          if (readIndex == windowSize_) {
-            readIndex = 0;
-          }
-          if (!handler(std::move(entry))) {
-            return false;
-          }
-          entry = std::forward<Value>(value);
-        }
-        return true;
-      });
-      if (!shouldContinue) {
-        return false;
-      }
-      if (buffer.size() < windowSize_) {
-        for (StorageType& entry : buffer) {
-          if (!handler(std::move(entry))) {
-            return false;
-          }
-        }
-      } else {
-        for (size_t i = readIndex;;) {
-          StorageType& entry = buffer[i++];
-          if (!handler(std::move(entry))) {
-            return false;
-          }
-          if (i == windowSize_) {
-            i = 0;
-          }
-          if (i == readIndex) {
-            break;
-          }
-        }
-      }
-      return true;
-    }
+    bool apply(Handler&& handler) const { __builtin_trap() /* STUB: not implemented */; }
 
     // Taking n-tuples of an infinite source is still infinite
     static constexpr bool infinite = Source::infinite;
   };
 
   template <class Source, class Value, class Gen = Generator<Value, Source>>
-  Gen compose(GenImpl<Value, Source>&& source) const {
-    return Gen(std::move(source.self()), windowSize_);
-  }
+  Gen compose(GenImpl<Value, Source>&& source) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Source, class Value, class Gen = Generator<Value, Source>>
-  Gen compose(const GenImpl<Value, Source>& source) const {
-    return Gen(source.self(), windowSize_);
-  }
+  Gen compose(const GenImpl<Value, Source>& source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -1614,21 +1154,13 @@ class Concat : public Operator<Concat> {
     Source source_;
 
    public:
-    explicit Generator(Source source) : source_(std::move(source)) {}
+    explicit Generator(Source source) : source_(std::move(source)) { __builtin_trap() /* STUB: not implemented */; }
 
     template <class Handler>
-    bool apply(Handler&& handler) const {
-      return source_.apply([&](Inner inner) -> bool {
-        return inner.apply(std::forward<Handler>(handler));
-      });
-    }
+    bool apply(Handler&& handler) const { __builtin_trap() /* STUB: not implemented */; }
 
     template <class Body>
-    void foreach(Body&& body) const {
-      source_.foreach([&](Inner inner) {
-        inner.foreach(std::forward<Body>(body));
-      });
-    }
+    void foreach(Body&& body) const { __builtin_trap() /* STUB: not implemented */; }
 
     // Resulting concatenation is only finite if both Source and Inner are also
     // finite. In one sence, if dosn't make sence to call concat when the Inner
@@ -1640,14 +1172,10 @@ class Concat : public Operator<Concat> {
   };
 
   template <class Value, class Source, class Gen = Generator<Value, Source>>
-  Gen compose(GenImpl<Value, Source>&& source) const {
-    return Gen(std::move(source.self()));
-  }
+  Gen compose(GenImpl<Value, Source>&& source) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Value, class Source, class Gen = Generator<Value, Source>>
-  Gen compose(const GenImpl<Value, Source>& source) const {
-    return Gen(source.self());
-  }
+  Gen compose(const GenImpl<Value, Source>& source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -1675,28 +1203,13 @@ class RangeConcat : public Operator<RangeConcat> {
     Source source_;
 
    public:
-    explicit Generator(Source source) : source_(std::move(source)) {}
+    explicit Generator(Source source) : source_(std::move(source)) { __builtin_trap() /* STUB: not implemented */; }
 
     template <class Body>
-    void foreach(Body&& body) const {
-      source_.foreach([&](Range range) {
-        for (auto& value : range) {
-          body(value);
-        }
-      });
-    }
+    void foreach(Body&& body) const { __builtin_trap() /* STUB: not implemented */; }
 
     template <class Handler>
-    bool apply(Handler&& handler) const {
-      return source_.apply([&](Range range) -> bool {
-        for (auto& value : range) {
-          if (!handler(value)) {
-            return false;
-          }
-        }
-        return true;
-      });
-    }
+    bool apply(Handler&& handler) const { __builtin_trap() /* STUB: not implemented */; }
 
     // This is similar to concat, except that the inner iterables all are finite
     // so the only thing that matters is that the source is infinite.
@@ -1704,14 +1217,10 @@ class RangeConcat : public Operator<RangeConcat> {
   };
 
   template <class Value, class Source, class Gen = Generator<Value, Source>>
-  Gen compose(GenImpl<Value, Source>&& source) const {
-    return Gen(std::move(source.self()));
-  }
+  Gen compose(GenImpl<Value, Source>&& source) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Value, class Source, class Gen = Generator<Value, Source>>
-  Gen compose(const GenImpl<Value, Source>& source) const {
-    return Gen(source.self());
-  }
+  Gen compose(const GenImpl<Value, Source>& source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -1745,7 +1254,7 @@ class GuardImpl : public Operator<GuardImpl<Exception, ErrorHandler>> {
 
  public:
   explicit GuardImpl(ErrorHandler handler)
-      : exceptionHandler_(std::move(handler)) {}
+      : exceptionHandler_(std::move(handler)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Value, class Source>
   class Generator : public GenImpl<Value, Generator<Value, Source>> {
@@ -1754,32 +1263,20 @@ class GuardImpl : public Operator<GuardImpl<Exception, ErrorHandler>> {
 
    public:
     explicit Generator(Source source, ErrorHandler handler)
-        : source_(std::move(source)), exceptionHandler_(std::move(handler)) {}
+        : source_(std::move(source)), exceptionHandler_(std::move(handler)) { __builtin_trap() /* STUB: not implemented */; }
 
     template <class Handler>
-    bool apply(Handler&& handler) const {
-      return source_.apply([&](Value value) -> bool {
-        try {
-          return handler(std::forward<Value>(value));
-        } catch (Exception& e) {
-          return exceptionHandler_(e, std::forward<Value>(value));
-        }
-      });
-    }
+    bool apply(Handler&& handler) const { __builtin_trap() /* STUB: not implemented */; }
 
     // Just passes value though, length unaffected
     static constexpr bool infinite = Source::infinite;
   };
 
   template <class Value, class Source, class Gen = Generator<Value, Source>>
-  Gen compose(GenImpl<Value, Source>&& source) const {
-    return Gen(std::move(source.self()), exceptionHandler_);
-  }
+  Gen compose(GenImpl<Value, Source>&& source) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Value, class Source, class Gen = Generator<Value, Source>>
-  Gen compose(const GenImpl<Value, Source>& source) const {
-    return Gen(source.self(), exceptionHandler_);
-  }
+  Gen compose(const GenImpl<Value, Source>& source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -1802,37 +1299,23 @@ class Dereference : public Operator<Dereference> {
     Source source_;
 
    public:
-    explicit Generator(Source source) : source_(std::move(source)) {}
+    explicit Generator(Source source) : source_(std::move(source)) { __builtin_trap() /* STUB: not implemented */; }
 
     template <class Body>
-    void foreach(Body&& body) const {
-      source_.foreach([&](Value value) {
-        if (value) {
-          return body(*std::forward<Value>(value));
-        }
-      });
-    }
+    void foreach(Body&& body) const { __builtin_trap() /* STUB: not implemented */; }
 
     template <class Handler>
-    bool apply(Handler&& handler) const {
-      return source_.apply([&](Value value) -> bool {
-        return !value || handler(*std::forward<Value>(value));
-      });
-    }
+    bool apply(Handler&& handler) const { __builtin_trap() /* STUB: not implemented */; }
 
     // Just passes value though, length unaffected
     static constexpr bool infinite = Source::infinite;
   };
 
   template <class Source, class Value, class Gen = Generator<Value, Source>>
-  Gen compose(GenImpl<Value, Source>&& source) const {
-    return Gen(std::move(source.self()));
-  }
+  Gen compose(GenImpl<Value, Source>&& source) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Source, class Value, class Gen = Generator<Value, Source>>
-  Gen compose(const GenImpl<Value, Source>& source) const {
-    return Gen(source.self());
-  }
+  Gen compose(const GenImpl<Value, Source>& source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -1858,35 +1341,23 @@ class Indirect : public Operator<Indirect> {
         "Cannot use indirect on an rvalue");
 
    public:
-    explicit Generator(Source source) : source_(std::move(source)) {}
+    explicit Generator(Source source) : source_(std::move(source)) { __builtin_trap() /* STUB: not implemented */; }
 
     template <class Body>
-    void foreach(Body&& body) const {
-      source_.foreach([&](Value value) {
-        return body(&std::forward<Value>(value));
-      });
-    }
+    void foreach(Body&& body) const { __builtin_trap() /* STUB: not implemented */; }
 
     template <class Handler>
-    bool apply(Handler&& handler) const {
-      return source_.apply([&](Value value) -> bool {
-        return handler(&std::forward<Value>(value));
-      });
-    }
+    bool apply(Handler&& handler) const { __builtin_trap() /* STUB: not implemented */; }
 
     // Just passes value though, length unaffected
     static constexpr bool infinite = Source::infinite;
   };
 
   template <class Source, class Value, class Gen = Generator<Value, Source>>
-  Gen compose(GenImpl<Value, Source>&& source) const {
-    return Gen(std::move(source.self()));
-  }
+  Gen compose(GenImpl<Value, Source>&& source) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Source, class Value, class Gen = Generator<Value, Source>>
-  Gen compose(const GenImpl<Value, Source>& source) const {
-    return Gen(source.self());
-  }
+  Gen compose(const GenImpl<Value, Source>& source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -1909,11 +1380,7 @@ class Cycle : public Operator<Cycle<forever>> {
  public:
   Cycle() = default;
 
-  explicit Cycle(off_t limit) : limit_(limit) {
-    static_assert(
-        !forever,
-        "Cycle limit constructor should not be used when forever == true.");
-  }
+  explicit Cycle(off_t limit) : limit_(limit) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Value, class Source>
   class Generator : public GenImpl<Value, Generator<Value, Source>> {
@@ -1922,25 +1389,10 @@ class Cycle : public Operator<Cycle<forever>> {
 
    public:
     explicit Generator(Source source, off_t limit)
-        : source_(std::move(source)), limit_(limit) {}
+        : source_(std::move(source)), limit_(limit) { __builtin_trap() /* STUB: not implemented */; }
 
     template <class Handler>
-    bool apply(Handler&& handler) const {
-      bool cont;
-      auto handler2 = [&](Value value) {
-        cont = handler(std::forward<Value>(value));
-        return cont;
-      };
-      // Becomes an infinte loop if forever == true
-      for (off_t count = 0; (forever || count != limit_); ++count) {
-        cont = false;
-        source_.apply(handler2);
-        if (!cont) {
-          return false;
-        }
-      }
-      return true;
-    }
+    bool apply(Handler&& handler) const { __builtin_trap() /* STUB: not implemented */; }
 
     // This is the hardest one to infer. If we are simply doing a finite cycle,
     // then (gen | cycle(n)) is infinite if and only if gen is infinite.
@@ -1952,21 +1404,17 @@ class Cycle : public Operator<Cycle<forever>> {
   };
 
   template <class Source, class Value, class Gen = Generator<Value, Source>>
-  Gen compose(GenImpl<Value, Source>&& source) const {
-    return Gen(std::move(source.self()), limit_);
-  }
+  Gen compose(GenImpl<Value, Source>&& source) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Source, class Value, class Gen = Generator<Value, Source>>
-  Gen compose(const GenImpl<Value, Source>& source) const {
-    return Gen(source.self(), limit_);
-  }
+  Gen compose(const GenImpl<Value, Source>& source) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Convenience function for finite cycles used like:
    *
    *  auto tripled = gen | cycle(3);
    */
-  Cycle<false> operator()(off_t limit) const { return Cycle<false>(limit); }
+  Cycle<false> operator()(off_t limit) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /*
@@ -1993,17 +1441,10 @@ class FoldLeft : public Operator<FoldLeft<Seed, Fold>> {
  public:
   FoldLeft() = default;
   FoldLeft(Seed seed, Fold fold)
-      : seed_(std::move(seed)), fold_(std::move(fold)) {}
+      : seed_(std::move(seed)), fold_(std::move(fold)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Source, class Value>
-  Seed compose(const GenImpl<Value, Source>& source) const {
-    static_assert(!Source::infinite, "Cannot foldl infinite source");
-    Seed accum = seed_;
-    source | [&](Value v) {
-      accum = fold_(std::move(accum), std::forward<Value>(v));
-    };
-    return accum;
-  }
+  Seed compose(const GenImpl<Value, Source>& source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -2021,14 +1462,7 @@ class First : public Operator<First> {
       class Source,
       class Value,
       class StorageType = typename std::decay<Value>::type>
-  Optional<StorageType> compose(const GenImpl<Value, Source>& source) const {
-    Optional<StorageType> accum;
-    source | [&](Value v) -> bool {
-      accum = std::forward<Value>(v);
-      return false;
-    };
-    return accum;
-  }
+  Optional<StorageType> compose(const GenImpl<Value, Source>& source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -2052,20 +1486,7 @@ class IsEmpty : public Operator<IsEmpty<emptyResult>> {
   IsEmpty() = default;
 
   template <class Source, class Value>
-  bool compose(const GenImpl<Value, Source>& source) const {
-    static_assert(
-        !Source::infinite,
-        "Cannot call 'all', 'any', 'isEmpty', or 'notEmpty' on "
-        "infinite source. 'all' and 'isEmpty' will either return "
-        "false or hang. 'any' or 'notEmpty' will either return true "
-        "or hang.");
-    bool ans = emptyResult;
-    source | [&](Value /* v */) -> bool {
-      ans = !emptyResult;
-      return false;
-    };
-    return ans;
-  }
+  bool compose(const GenImpl<Value, Source>& source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -2086,24 +1507,13 @@ class Reduce : public Operator<Reduce<Reducer>> {
 
  public:
   Reduce() = default;
-  explicit Reduce(Reducer reducer) : reducer_(std::move(reducer)) {}
+  explicit Reduce(Reducer reducer) : reducer_(std::move(reducer)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       class Source,
       class Value,
       class StorageType = typename std::decay<Value>::type>
-  Optional<StorageType> compose(const GenImpl<Value, Source>& source) const {
-    static_assert(!Source::infinite, "Cannot reduce infinite source");
-    Optional<StorageType> accum;
-    source | [&](Value v) {
-      if (auto target = accum.get_pointer()) {
-        *target = reducer_(std::move(*target), std::forward<Value>(v));
-      } else {
-        accum = std::forward<Value>(v);
-      }
-    };
-    return accum;
-  }
+  Optional<StorageType> compose(const GenImpl<Value, Source>& source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -2118,12 +1528,7 @@ class Count : public Operator<Count> {
   Count() = default;
 
   template <class Source, class Value>
-  size_t compose(const GenImpl<Value, Source>& source) const {
-    static_assert(!Source::infinite, "Cannot count infinite source");
-    return foldl(
-               size_t(0), [](size_t accum, Value /* v */) { return accum + 1; })
-        .compose(source);
-  }
+  size_t compose(const GenImpl<Value, Source>& source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -2141,15 +1546,7 @@ class Sum : public Operator<Sum> {
       class Source,
       class Value,
       class StorageType = typename std::decay<Value>::type>
-  StorageType compose(const GenImpl<Value, Source>& source) const {
-    static_assert(!Source::infinite, "Cannot sum infinite source");
-    return foldl(
-               StorageType(0),
-               [](StorageType&& accum, Value v) {
-                 return std::move(accum) + std::forward<Value>(v);
-               })
-        .compose(source);
-  }
+  StorageType compose(const GenImpl<Value, Source>& source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -2165,21 +1562,13 @@ class Contains : public Operator<Contains<Needle>> {
   Needle needle_;
 
  public:
-  explicit Contains(Needle needle) : needle_(std::move(needle)) {}
+  explicit Contains(Needle needle) : needle_(std::move(needle)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       class Source,
       class Value,
       class StorageType = typename std::decay<Value>::type>
-  bool compose(const GenImpl<Value, Source>& source) const {
-    static_assert(
-        !Source::infinite,
-        "Calling contains on an infinite source might cause "
-        "an infinite loop.");
-    return !(source | [this](Value value) {
-      return !(needle_ == std::forward<Value>(value));
-    });
-  }
+  bool compose(const GenImpl<Value, Source>& source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -2200,42 +1589,22 @@ class Min : public Operator<Min<Selector, Comparer>> {
   Comparer comparer_;
 
   template <typename T>
-  const T& asConst(const T& t) const {
-    return t;
-  }
+  const T& asConst(const T& t) const { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   Min() = default;
 
-  explicit Min(Selector selector) : selector_(std::move(selector)) {}
+  explicit Min(Selector selector) : selector_(std::move(selector)) { __builtin_trap() /* STUB: not implemented */; }
 
   Min(Selector selector, Comparer comparer)
-      : selector_(std::move(selector)), comparer_(std::move(comparer)) {}
+      : selector_(std::move(selector)), comparer_(std::move(comparer)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       class Value,
       class Source,
       class StorageType = typename std::decay<Value>::type,
       class Key = typename std::decay<invoke_result_t<Selector, Value>>::type>
-  Optional<StorageType> compose(const GenImpl<Value, Source>& source) const {
-    static_assert(
-        !Source::infinite,
-        "Calling min or max on an infinite source will cause "
-        "an infinite loop.");
-    Optional<StorageType> min;
-    Optional<Key> minKey;
-    source | [&](Value v) {
-      Key key = selector_(asConst(v)); // so that selector_ cannot mutate v
-      if (auto lastKey = minKey.get_pointer()) {
-        if (!comparer_(key, *lastKey)) {
-          return;
-        }
-      }
-      minKey = std::move(key);
-      min = std::forward<Value>(v);
-    };
-    return min;
-  }
+  Optional<StorageType> compose(const GenImpl<Value, Source>& source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -2253,16 +1622,10 @@ class Append : public Operator<Append<Collection>> {
   Collection* collection_;
 
  public:
-  explicit Append(Collection* collection) : collection_(collection) {}
+  explicit Append(Collection* collection) : collection_(collection) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Value, class Source>
-  Collection& compose(const GenImpl<Value, Source>& source) const {
-    static_assert(!Source::infinite, "Cannot appendTo with infinite source");
-    source | [&](Value v) {
-      collection_->insert(collection_->end(), std::forward<Value>(v));
-    };
-    return *collection_;
-  }
+  Collection& compose(const GenImpl<Value, Source>& source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -2284,15 +1647,7 @@ class Collect : public Operator<Collect<Collection>> {
       class Value,
       class Source,
       class StorageType = typename std::decay<Value>::type>
-  Collection compose(const GenImpl<Value, Source>& source) const {
-    static_assert(
-        !Source::infinite, "Cannot convert infinite source to object with as.");
-    Collection collection;
-    source | [&](Value v) {
-      collection.insert(collection.end(), std::forward<Value>(v));
-    };
-    return collection;
-  }
+  Collection compose(const GenImpl<Value, Source>& source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -2322,15 +1677,7 @@ class CollectTemplate : public Operator<CollectTemplate<Container, Allocator>> {
       class Source,
       class StorageType = typename std::decay<Value>::type,
       class Collection = Container<StorageType, Allocator<StorageType>>>
-  Collection compose(const GenImpl<Value, Source>& source) const {
-    static_assert(
-        !Source::infinite, "Cannot convert infinite source to object with as.");
-    Collection collection;
-    source | [&](Value v) {
-      collection.insert(collection.end(), std::forward<Value>(v));
-    };
-    return collection;
-  }
+  Collection compose(const GenImpl<Value, Source>& source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -2347,39 +1694,24 @@ class CollectTemplate : public Operator<CollectTemplate<Container, Allocator>> {
 template <class T>
 class UnwrapOr {
  public:
-  explicit UnwrapOr(T&& value) : value_(std::move(value)) {}
-  explicit UnwrapOr(const T& value) : value_(value) {}
+  explicit UnwrapOr(T&& value) : value_(std::move(value)) { __builtin_trap() /* STUB: not implemented */; }
+  explicit UnwrapOr(const T& value) : value_(value) { __builtin_trap() /* STUB: not implemented */; }
 
-  T& value() { return value_; }
-  const T& value() const { return value_; }
+  T& value() { __builtin_trap() /* STUB: not implemented */; }
+  const T& value() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   T value_;
 };
 
 template <class T>
-T&& operator|(Optional<T>&& opt, UnwrapOr<T>&& fallback) {
-  if (T* p = opt.get_pointer()) {
-    return std::move(*p);
-  }
-  return std::move(fallback.value());
-}
+T&& operator|(Optional<T>&& opt, UnwrapOr<T>&& fallback) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-T& operator|(Optional<T>& opt, UnwrapOr<T>& fallback) {
-  if (T* p = opt.get_pointer()) {
-    return *p;
-  }
-  return fallback.value();
-}
+T& operator|(Optional<T>& opt, UnwrapOr<T>& fallback) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-const T& operator|(const Optional<T>& opt, const UnwrapOr<T>& fallback) {
-  if (const T* p = opt.get_pointer()) {
-    return *p;
-  }
-  return fallback.value();
-}
+const T& operator|(const Optional<T>& opt, const UnwrapOr<T>& fallback) { __builtin_trap() /* STUB: not implemented */; }
 
 // Mixed type unwrapping always returns values, moving where possible
 template <
@@ -2388,12 +1720,7 @@ template <
     class R = typename std::enable_if<
         !std::is_same<T, U>::value,
         typename std::common_type<T, U>::type>::type>
-R operator|(Optional<T>&& opt, UnwrapOr<U>&& fallback) {
-  if (T* p = opt.get_pointer()) {
-    return std::move(*p);
-  }
-  return std::move(fallback.value());
-}
+R operator|(Optional<T>&& opt, UnwrapOr<U>&& fallback) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class T,
@@ -2401,12 +1728,7 @@ template <
     class R = typename std::enable_if<
         !std::is_same<T, U>::value,
         typename std::common_type<T, U>::type>::type>
-R operator|(const Optional<T>& opt, UnwrapOr<U>&& fallback) {
-  if (const T* p = opt.get_pointer()) {
-    return *p;
-  }
-  return std::move(fallback.value());
-}
+R operator|(const Optional<T>& opt, UnwrapOr<U>&& fallback) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class T,
@@ -2414,12 +1736,7 @@ template <
     class R = typename std::enable_if<
         !std::is_same<T, U>::value,
         typename std::common_type<T, U>::type>::type>
-R operator|(Optional<T>&& opt, const UnwrapOr<U>& fallback) {
-  if (T* p = opt.get_pointer()) {
-    return std::move(*p);
-  }
-  return fallback.value();
-}
+R operator|(Optional<T>&& opt, const UnwrapOr<U>& fallback) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class T,
@@ -2427,12 +1744,7 @@ template <
     class R = typename std::enable_if<
         !std::is_same<T, U>::value,
         typename std::common_type<T, U>::type>::type>
-R operator|(const Optional<T>& opt, const UnwrapOr<U>& fallback) {
-  if (const T* p = opt.get_pointer()) {
-    return *p;
-  }
-  return fallback.value();
-}
+R operator|(const Optional<T>& opt, const UnwrapOr<U>& fallback) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Unwrap - For unwrapping folly::Optional values in a folly::gen style. Usually
@@ -2443,19 +1755,13 @@ R operator|(const Optional<T>& opt, const UnwrapOr<U>& fallback) {
 class Unwrap {};
 
 template <class T>
-T&& operator|(Optional<T>&& opt, const Unwrap&) {
-  return std::move(opt.value());
-}
+T&& operator|(Optional<T>&& opt, const Unwrap&) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-T& operator|(Optional<T>& opt, const Unwrap&) {
-  return opt.value();
-}
+T& operator|(Optional<T>& opt, const Unwrap&) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-const T& operator|(const Optional<T>& opt, const Unwrap&) {
-  return opt.value();
-}
+const T& operator|(const Optional<T>& opt, const Unwrap&) { __builtin_trap() /* STUB: not implemented */; }
 
 class ToVirtualGen : public Operator<ToVirtualGen> {
  public:
@@ -2463,9 +1769,7 @@ class ToVirtualGen : public Operator<ToVirtualGen> {
   template <
       class Source,
       class Generator = VirtualGenMoveOnly<typename Source::ValueType>>
-  Generator compose(Source source) const {
-    return Generator(std::move(source.self()));
-  }
+  Generator compose(Source source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 #if FOLLY_DETAIL_GEN_BASE_HAS_RANGEV3
@@ -2475,24 +1779,13 @@ class RangeV3Source
   mutable RangeV3 r_; // mutable since some ranges are not const-iteratable
 
  public:
-  explicit RangeV3Source(RangeV3 const& r) : r_(r) {}
+  explicit RangeV3Source(RangeV3 const& r) : r_(r) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Body>
-  void foreach(Body&& body) const {
-    for (auto const& value : r_) {
-      body(value);
-    }
-  }
+  void foreach(Body&& body) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Handler>
-  bool apply(Handler&& handler) const {
-    for (auto const& value : r_) {
-      if (!handler(value)) {
-        return false;
-      }
-    }
-    return true;
-  }
+  bool apply(Handler&& handler) const { __builtin_trap() /* STUB: not implemented */; }
 
   static constexpr bool infinite = false;
 };
@@ -2503,51 +1796,30 @@ class RangeV3CopySource
   mutable RangeV3 r_; // mutable since some ranges are not const-iteratable
 
  public:
-  explicit RangeV3CopySource(RangeV3&& r) : r_(std::move(r)) {}
+  explicit RangeV3CopySource(RangeV3&& r) : r_(std::move(r)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Body>
-  void foreach(Body&& body) const {
-    for (auto const& value : r_) {
-      body(value);
-    }
-  }
+  void foreach(Body&& body) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Handler>
-  bool apply(Handler&& handler) const {
-    for (auto const& value : r_) {
-      if (!handler(value)) {
-        return false;
-      }
-    }
-    return true;
-  }
+  bool apply(Handler&& handler) const { __builtin_trap() /* STUB: not implemented */; }
 
   static constexpr bool infinite = false;
 };
 
 struct from_container_fn {
   template <typename Container>
-  friend auto operator|(Container&& c, from_container_fn) {
-    return gen::from(std::forward<Container>(c));
-  }
+  friend auto operator|(Container&& c, from_container_fn) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct from_rangev3_fn {
   template <typename Range>
-  friend auto operator|(Range&& r, from_rangev3_fn) {
-    using DecayedRange = std::decay_t<Range>;
-    using DecayedValue = std::decay_t<decltype(*r.begin())>;
-    return RangeV3Source<DecayedRange, DecayedValue>(r);
-  }
+  friend auto operator|(Range&& r, from_rangev3_fn) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct from_rangev3_copy_fn {
   template <typename Range>
-  friend auto operator|(Range&& r, from_rangev3_copy_fn) {
-    using RangeDecay = std::decay_t<Range>;
-    using Value = std::decay_t<decltype(*r.begin())>;
-    return RangeV3CopySource<RangeDecay, Value>(std::move(r));
-  }
+  friend auto operator|(Range&& r, from_rangev3_copy_fn) { __builtin_trap() /* STUB: not implemented */; }
 };
 #endif // FOLLY_DETAIL_GEN_BASE_HAS_RANGEV3
 } // namespace detail
@@ -2565,20 +1837,13 @@ constexpr detail::from_rangev3_fn from_rangev3;
 constexpr detail::from_rangev3_copy_fn from_rangev3_copy;
 
 template <typename Range>
-auto from_rangev3_call(Range&& r) {
-  using Value = std::decay_t<decltype(*r.begin())>;
-  return detail::RangeV3Source<Range, Value>(r);
-}
+auto from_rangev3_call(Range&& r) { __builtin_trap() /* STUB: not implemented */; }
 
 // it is safe to pipe an rvalue into a range-v3 view if the rest of the pipeline
 // will finish its traversal within the current full-expr, a condition provided
 // by folly::gen.
 template <typename Range>
-auto rangev3_will_be_consumed(Range&& r) {
-  // intentionally use `r` instead of `std::forward<Range>(r)`; see above.
-  // range-v3 ranges copy in O(1) so it is appropriate.
-  return ::ranges::views::all(r);
-}
+auto rangev3_will_be_consumed(Range&& r) { __builtin_trap() /* STUB: not implemented */; }
 #endif // FOLLY_DETAIL_GEN_BASE_HAS_RANGEV3
 
 /**
@@ -2589,14 +1854,10 @@ class VirtualGenBase : public GenImpl<Value, Self> {
  protected:
   class WrapperBase {
    public:
-    virtual ~WrapperBase() noexcept {}
+    virtual ~WrapperBase() noexcept { __builtin_trap() /* STUB: not implemented */; }
     virtual bool apply(const FunctionRef<bool(Value)>& handler) const = 0;
     virtual void foreach(const FunctionRef<void(Value)>& body) const = 0;
-    virtual std::unique_ptr<const WrapperBase> clone() const {
-      // clone() is only ever called from VirtualGen<>, where it
-      // is overridden with a real implementation.
-      return nullptr;
-    }
+    virtual std::unique_ptr<const WrapperBase> clone() const { __builtin_trap() /* STUB: not implemented */; }
   };
 
   template <class Wrapped>
@@ -2605,15 +1866,11 @@ class VirtualGenBase : public GenImpl<Value, Self> {
     Wrapped wrapped_;
 
    public:
-    explicit WrapperImpl(Wrapped wrapped) : wrapped_(std::move(wrapped)) {}
+    explicit WrapperImpl(Wrapped wrapped) : wrapped_(std::move(wrapped)) { __builtin_trap() /* STUB: not implemented */; }
 
-    bool apply(const FunctionRef<bool(Value)>& handler) const final {
-      return wrapped_.apply(handler);
-    }
+    bool apply(const FunctionRef<bool(Value)>& handler) const final { __builtin_trap() /* STUB: not implemented */; }
 
-    void foreach(const FunctionRef<void(Value)>& body) const final {
-      wrapped_.foreach(body);
-    }
+    void foreach(const FunctionRef<void(Value)>& body) const final { __builtin_trap() /* STUB: not implemented */; }
   };
 
   std::unique_ptr<const WrapperBase> wrapper_;
@@ -2623,13 +1880,9 @@ class VirtualGenBase : public GenImpl<Value, Self> {
   VirtualGenBase& operator=(VirtualGenBase&&) = default;
 
  public:
-  bool apply(const FunctionRef<bool(Value)>& handler) const {
-    return wrapper_->apply(handler);
-  }
+  bool apply(const FunctionRef<bool(Value)>& handler) const { __builtin_trap() /* STUB: not implemented */; }
 
-  void foreach(const FunctionRef<void(Value)>& body) const {
-    wrapper_->foreach(body);
-  }
+  void foreach(const FunctionRef<void(Value)>& body) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <class Value>
@@ -2644,9 +1897,7 @@ class VirtualGen : public VirtualGenBase<Value, VirtualGen<Value>> {
    public:
     using WrapperImpl<Wrapped>::WrapperImpl;
 
-    std::unique_ptr<const WrapperBase> clone() const final {
-      return std::make_unique<CloneableWrapperImpl<Wrapped>>(this->wrapped_);
-    }
+    std::unique_ptr<const WrapperBase> clone() const final { __builtin_trap() /* STUB: not implemented */; }
   };
 
  public:
@@ -2655,18 +1906,11 @@ class VirtualGen : public VirtualGenBase<Value, VirtualGen<Value>> {
   VirtualGen& operator=(VirtualGen&& source) = default;
 
   template <class Source>
-  /* implicit */ VirtualGen(Source source) {
-    this->wrapper_ =
-        std::make_unique<CloneableWrapperImpl<Source>>(std::move(source));
-  }
+  /* implicit */ VirtualGen(Source source) { __builtin_trap() /* STUB: not implemented */; }
 
-  VirtualGen(const VirtualGen& source) {
-    this->wrapper_ = source.wrapper_->clone();
-  }
+  VirtualGen(const VirtualGen& source) { __builtin_trap() /* STUB: not implemented */; }
 
-  VirtualGen& operator=(const VirtualGen& source) {
-    return *this = VirtualGen(source);
-  }
+  VirtualGen& operator=(const VirtualGen& source) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <class Value>
@@ -2678,11 +1922,7 @@ class VirtualGenMoveOnly
   VirtualGenMoveOnly& operator=(VirtualGenMoveOnly&&) = default;
 
   template <class Source>
-  /* implicit */ VirtualGenMoveOnly(Source source) {
-    this->wrapper_ = std::make_unique<
-        typename VirtualGenBase<Value, VirtualGenMoveOnly<Value>>::
-            template WrapperImpl<Source>>(std::move(source));
-  }
+  /* implicit */ VirtualGenMoveOnly(Source source) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -2724,33 +1964,18 @@ constexpr detail::Unwrap unwrap{};
 constexpr detail::ToVirtualGen virtualize{};
 
 template <class Number>
-inline detail::Take take(Number count) {
-  if (count < 0) {
-    throw std::invalid_argument("Negative value passed to take()");
-  }
-  return detail::Take(static_cast<size_t>(count));
-}
+inline detail::Take take(Number count) { __builtin_trap() /* STUB: not implemented */; }
 
-inline detail::Stride stride(size_t s) {
-  return detail::Stride(s);
-}
+inline detail::Stride stride(size_t s) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Random = std::default_random_engine>
-inline detail::Sample<Random> sample(size_t count, Random rng = Random()) {
-  return detail::Sample<Random>(count, std::move(rng));
-}
+inline detail::Sample<Random> sample(size_t count, Random rng = Random()) { __builtin_trap() /* STUB: not implemented */; }
 
-inline detail::Skip skip(size_t count) {
-  return detail::Skip(count);
-}
+inline detail::Skip skip(size_t count) { __builtin_trap() /* STUB: not implemented */; }
 
-inline detail::Batch batch(size_t batchSize) {
-  return detail::Batch(batchSize);
-}
+inline detail::Batch batch(size_t batchSize) { __builtin_trap() /* STUB: not implemented */; }
 
-inline detail::Window window(size_t windowSize) {
-  return detail::Window(windowSize);
-}
+inline detail::Window window(size_t windowSize) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace gen
 } // namespace folly

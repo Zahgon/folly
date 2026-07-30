@@ -368,15 +368,7 @@ class LogStreamProcessor {
    */
   template <typename... Args>
   FOLLY_NOINLINE std::string formatLogString(
-      folly::StringPiece fmt, const Args&... args) noexcept {
-    bool failed = false;
-    std::string result =
-        vformatLogString(fmt, fmt::make_format_args(args...), failed);
-    if (failed) {
-      folly::logging::appendToString(result, args...);
-    }
-    return result;
-  }
+      folly::StringPiece fmt, const Args&... args) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   const LogCategory* const category_;
   LogLevel const level_;
@@ -427,7 +419,7 @@ class LogStreamVoidify {
    * eliminated by the compiler, leaving only the LogStreamProcessor destructor
    * invocation, which cannot be eliminated.
    */
-  void operator&(std::ostream& /*unused*/) noexcept {}
+  void operator&(std::ostream& /*unused*/) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <>
@@ -464,7 +456,7 @@ class LogStreamVoidify<true> {
  * out how to format it.
  */
 // clang-format off
-inline void logDisabledHelper(std::false_type /*unused*/) noexcept {}
+inline void logDisabledHelper(std::false_type /*unused*/) noexcept { __builtin_trap() /* STUB: not implemented */; }
 [[noreturn]] void logDisabledHelper(std::true_type) noexcept;
 // clang-format on
 } // namespace folly

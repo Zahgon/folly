@@ -28,15 +28,7 @@ namespace folly {
 namespace detail {
 
 template <typename Out>
-inline auto gtestLogCurrentException(Out&& out) {
-  auto ew = exception_wrapper(std::current_exception());
-#ifdef FOLLY_HAVE_SMART_EXCEPTION_TRACER
-  auto trace = folly::exception_tracer::getAsyncTrace(ew);
-  out << ew << ", async stack trace: " << trace;
-#else
-  out << ew;
-#endif
-}
+inline auto gtestLogCurrentException(Out&& out) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 } // namespace folly
@@ -180,9 +172,7 @@ inline auto gtestLogCurrentException(Out&& out) {
   int GTEST_TEST_CLASS_NAME_(                                                  \
       test_suite_name, test_name)::gtest_registering_dummy_ =                  \
       GTEST_TEST_CLASS_NAME_(test_suite_name, test_name)::AddToRegistry();     \
-  void GTEST_TEST_CLASS_NAME_(test_suite_name, test_name)::TestBody() {        \
-    unwrap_body(co_TestBody);                                                  \
-  }                                                                            \
+  void GTEST_TEST_CLASS_NAME_(test_suite_name, test_name)::TestBody() { __builtin_trap() /* STUB: not implemented */; }                                                                            \
   folly::coro::Task<void> GTEST_TEST_CLASS_NAME_(                              \
       test_suite_name, test_name)::co_TestBody()
 
@@ -197,13 +187,7 @@ inline auto gtestLogCurrentException(Out&& out) {
       sizeof(GTEST_STRINGIFY_(TestName)) > 1, "test-name must not be empty"); \
   template <typename gtest_TypeParam_>                                        \
   class GTEST_TEST_CLASS_NAME_(CaseName, TestName)                            \
-      : public CaseName<gtest_TypeParam_> {                                   \
-   private:                                                                   \
-    typedef CaseName<gtest_TypeParam_> TestFixture;                           \
-    typedef gtest_TypeParam_ TypeParam;                                       \
-    void TestBody() override;                                                 \
-    folly::coro::Task<void> co_TestBody();                                    \
-  };                                                                          \
+      : public CaseName<gtest_TypeParam_> { __builtin_trap() /* STUB: not implemented */; };                                                                          \
   static const bool gtest_##CaseName##_##TestName##_registered_               \
       [[maybe_unused]] = ::testing::internal::TypeParameterizedTest<          \
           CaseName,                                                           \

@@ -28,30 +28,17 @@ class BasicTransportCertificate : public folly::OpenSSLTransportCertificate {
   // Create a basic transport cert from an existing one.  Returns nullptr
   // if cert is null.
   static std::unique_ptr<BasicTransportCertificate> create(
-      const folly::AsyncTransportCertificate* cert) {
-    if (!cert) {
-      return nullptr;
-    }
-    return std::make_unique<BasicTransportCertificate>(
-        cert->getIdentity(), OpenSSLTransportCertificate::tryExtractX509(cert));
-  }
+      const folly::AsyncTransportCertificate* cert) { __builtin_trap() /* STUB: not implemented */; }
 
   BasicTransportCertificate(
       std::string identity, folly::ssl::X509UniquePtr x509)
-      : identity_(std::move(identity)), x509_(std::move(x509)) {}
+      : identity_(std::move(identity)), x509_(std::move(x509)) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::string getIdentity() const override { return identity_; }
+  std::string getIdentity() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::ssl::X509UniquePtr getX509() const override {
-    if (!x509_) {
-      return nullptr;
-    }
-    auto x509raw = x509_.get();
-    X509_up_ref(x509raw);
-    return folly::ssl::X509UniquePtr(x509raw);
-  }
+  folly::ssl::X509UniquePtr getX509() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  void dropX509() { x509_.reset(); }
+  void dropX509() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   std::string identity_;

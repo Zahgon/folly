@@ -72,18 +72,10 @@ class ExecutorKeepAlive : private detail::ExecutorKeepAliveBase {
 
   ExecutorKeepAlive() = default;
 
-  ~ExecutorKeepAlive() {
-    static_assert(
-        std::is_standard_layout<ExecutorKeepAlive>::value, "standard-layout");
-    static_assert(sizeof(ExecutorKeepAlive) == sizeof(void*), "pointer size");
-    static_assert(
-        alignof(ExecutorKeepAlive) == alignof(void*), "pointer align");
-
-    reset();
-  }
+  ~ExecutorKeepAlive() { __builtin_trap() /* STUB: not implemented */; }
 
   ExecutorKeepAlive(ExecutorKeepAlive&& other) noexcept
-      : storage_(std::exchange(other.storage_, 0)) {}
+      : storage_(std::exchange(other.storage_, 0)) { __builtin_trap() /* STUB: not implemented */; }
 
   ExecutorKeepAlive(const ExecutorKeepAlive& other) noexcept;
 
@@ -93,9 +85,7 @@ class ExecutorKeepAlive : private detail::ExecutorKeepAliveBase {
           std::is_convertible<OtherExecutor*, ExecutorT*>::value>::type>
   /* implicit */ ExecutorKeepAlive(
       ExecutorKeepAlive<OtherExecutor>&& other) noexcept
-      : ExecutorKeepAlive(other.get(), other.storage_ & kFlagMask) {
-    other.storage_ = 0;
-  }
+      : ExecutorKeepAlive(other.get(), other.storage_ & kFlagMask) { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       typename OtherExecutor,
@@ -106,61 +96,39 @@ class ExecutorKeepAlive : private detail::ExecutorKeepAliveBase {
 
   /* implicit */ ExecutorKeepAlive(ExecutorT* executor);
 
-  ExecutorKeepAlive& operator=(ExecutorKeepAlive&& other) noexcept {
-    reset();
-    storage_ = std::exchange(other.storage_, 0);
-    return *this;
-  }
+  ExecutorKeepAlive& operator=(ExecutorKeepAlive&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  ExecutorKeepAlive& operator=(ExecutorKeepAlive const& other) {
-    return operator=(folly::copy(other));
-  }
+  ExecutorKeepAlive& operator=(ExecutorKeepAlive const& other) { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       typename OtherExecutor,
       typename = typename std::enable_if<
           std::is_convertible<OtherExecutor*, ExecutorT*>::value>::type>
   ExecutorKeepAlive& operator=(
-      ExecutorKeepAlive<OtherExecutor>&& other) noexcept {
-    return *this = ExecutorKeepAlive(std::move(other));
-  }
+      ExecutorKeepAlive<OtherExecutor>&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       typename OtherExecutor,
       typename = typename std::enable_if<
           std::is_convertible<OtherExecutor*, ExecutorT*>::value>::type>
-  ExecutorKeepAlive& operator=(const ExecutorKeepAlive<OtherExecutor>& other) {
-    return *this = ExecutorKeepAlive(other);
-  }
+  ExecutorKeepAlive& operator=(const ExecutorKeepAlive<OtherExecutor>& other) { __builtin_trap() /* STUB: not implemented */; }
 
   void reset() noexcept;
 
-  explicit operator bool() const { return storage_; }
+  explicit operator bool() const { __builtin_trap() /* STUB: not implemented */; }
 
-  ExecutorT* get() const {
-    return reinterpret_cast<ExecutorT*>(storage_ & kExecutorMask);
-  }
+  ExecutorT* get() const { __builtin_trap() /* STUB: not implemented */; }
 
-  ExecutorT& operator*() const { return *get(); }
+  ExecutorT& operator*() const { __builtin_trap() /* STUB: not implemented */; }
 
-  ExecutorT* operator->() const { return get(); }
+  ExecutorT* operator->() const { __builtin_trap() /* STUB: not implemented */; }
 
   ExecutorKeepAlive copy() const;
 
-  ExecutorKeepAlive get_alias() const {
-    return ExecutorKeepAlive(storage_ | kAliasFlag);
-  }
+  ExecutorKeepAlive get_alias() const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class KAF>
-  void add(KAF&& f) && {
-    static_assert(
-        is_invocable<KAF, ExecutorKeepAlive&&>::value,
-        "Parameter to add must be void(ExecutorKeepAlive&&)>");
-    auto ex = get();
-    ex->add([ka = std::move(*this), f_2 = std::forward<KAF>(f)]() mutable {
-      f_2(std::move(ka));
-    });
-  }
+  void add(KAF&& f) && { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   friend class Executor;
@@ -168,13 +136,9 @@ class ExecutorKeepAlive : private detail::ExecutorKeepAliveBase {
   friend class ExecutorKeepAlive;
 
   ExecutorKeepAlive(ExecutorT* executor, uintptr_t flags) noexcept
-      : storage_(reinterpret_cast<uintptr_t>(executor) | flags) {
-    assert(executor);
-    assert(!(reinterpret_cast<uintptr_t>(executor) & ~kExecutorMask));
-    assert(!(flags & kExecutorMask));
-  }
+      : storage_(reinterpret_cast<uintptr_t>(executor) | flags) { __builtin_trap() /* STUB: not implemented */; }
 
-  explicit ExecutorKeepAlive(uintptr_t storage) noexcept : storage_(storage) {}
+  explicit ExecutorKeepAlive(uintptr_t storage) noexcept : storage_(storage) { __builtin_trap() /* STUB: not implemented */; }
 
   //  Combined storage for the executor pointer and for all flags.
   uintptr_t storage_{reinterpret_cast<uintptr_t>(nullptr)};
@@ -194,7 +158,7 @@ class Executor {
   /// This is up to the implementation to enforce
   virtual void addWithPriority(Func, int8_t priority);
 
-  virtual uint8_t getNumPriorities() const { return 1; }
+  virtual uint8_t getNumPriorities() const { __builtin_trap() /* STUB: not implemented */; }
 
   static constexpr int8_t LO_PRI = SCHAR_MIN;
   static constexpr int8_t MID_PRI = 0;
@@ -206,32 +170,13 @@ class Executor {
   using KeepAlive = ExecutorKeepAlive<ExecutorT>;
 
   template <typename ExecutorT>
-  static KeepAlive<ExecutorT> getKeepAliveToken(ExecutorT* executor) {
-    static_assert(
-        std::is_base_of<Executor, ExecutorT>::value,
-        "getKeepAliveToken only works for folly::Executor implementations.");
-    if (!executor) {
-      return {};
-    }
-    folly::Executor* executorPtr = executor;
-    if (executorPtr->keepAliveAcquire()) {
-      return makeKeepAlive<ExecutorT>(executor);
-    }
-    return makeKeepAliveDummy<ExecutorT>(executor);
-  }
+  static KeepAlive<ExecutorT> getKeepAliveToken(ExecutorT* executor) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename ExecutorT>
-  static KeepAlive<ExecutorT> getKeepAliveToken(ExecutorT& executor) {
-    static_assert(
-        std::is_base_of<Executor, ExecutorT>::value,
-        "getKeepAliveToken only works for folly::Executor implementations.");
-    return getKeepAliveToken(&executor);
-  }
+  static KeepAlive<ExecutorT> getKeepAliveToken(ExecutorT& executor) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename F>
-  FOLLY_ERASE static void invokeCatchingExns(char const* p, F f) noexcept {
-    catch_exception(f, invokeCatchingExnsLog, p);
-  }
+  FOLLY_ERASE static void invokeCatchingExns(char const* p, F f) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   template <typename>
@@ -242,16 +187,10 @@ class Executor {
    * not support the keep alive ref-counting functionality
    */
   template <typename ExecutorT>
-  static bool isKeepAliveDummy(const KeepAlive<ExecutorT>& keepAlive) {
-    return keepAlive.storage_ & KeepAlive<ExecutorT>::kDummyFlag;
-  }
+  static bool isKeepAliveDummy(const KeepAlive<ExecutorT>& keepAlive) { __builtin_trap() /* STUB: not implemented */; }
 
-  static bool keepAliveAcquire(Executor* executor) {
-    return executor->keepAliveAcquire();
-  }
-  static void keepAliveRelease(Executor* executor) {
-    return executor->keepAliveRelease();
-  }
+  static bool keepAliveAcquire(Executor* executor) { __builtin_trap() /* STUB: not implemented */; }
+  static void keepAliveRelease(Executor* executor) { __builtin_trap() /* STUB: not implemented */; }
 
   // Acquire a keep alive token. Should return false if keep-alive mechanism
   // is not supported.
@@ -261,82 +200,47 @@ class Executor {
   virtual void keepAliveRelease() noexcept;
 
   template <typename ExecutorT>
-  static KeepAlive<ExecutorT> makeKeepAlive(ExecutorT* executor) {
-    static_assert(
-        std::is_base_of<Executor, ExecutorT>::value,
-        "makeKeepAlive only works for folly::Executor implementations.");
-    return KeepAlive<ExecutorT>{executor, uintptr_t(0)};
-  }
+  static KeepAlive<ExecutorT> makeKeepAlive(ExecutorT* executor) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   static void invokeCatchingExnsLog(char const* prefix) noexcept;
 
   template <typename ExecutorT>
-  static KeepAlive<ExecutorT> makeKeepAliveDummy(ExecutorT* executor) {
-    static_assert(
-        std::is_base_of<Executor, ExecutorT>::value,
-        "makeKeepAliveDummy only works for folly::Executor implementations.");
-    return KeepAlive<ExecutorT>{executor, KeepAlive<ExecutorT>::kDummyFlag};
-  }
+  static KeepAlive<ExecutorT> makeKeepAliveDummy(ExecutorT* executor) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename ExecutorT>
 ExecutorKeepAlive<ExecutorT>::ExecutorKeepAlive(
     const ExecutorKeepAlive<ExecutorT>& other) noexcept
-    : ExecutorKeepAlive(Executor::getKeepAliveToken(other.get())) {}
+    : ExecutorKeepAlive(Executor::getKeepAliveToken(other.get())) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename ExecutorT>
 template <typename OtherExecutor, typename>
 ExecutorKeepAlive<ExecutorT>::ExecutorKeepAlive(
     const ExecutorKeepAlive<OtherExecutor>& other) noexcept
-    : ExecutorKeepAlive(Executor::getKeepAliveToken(other.get())) {}
+    : ExecutorKeepAlive(Executor::getKeepAliveToken(other.get())) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename ExecutorT>
-ExecutorKeepAlive<ExecutorT>::ExecutorKeepAlive(ExecutorT* executor) {
-  *this = Executor::getKeepAliveToken(executor);
-}
+ExecutorKeepAlive<ExecutorT>::ExecutorKeepAlive(ExecutorT* executor) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename ExecutorT>
-void ExecutorKeepAlive<ExecutorT>::reset() noexcept {
-  if (Executor* executor = get()) {
-    auto const flags = std::exchange(storage_, 0) & kFlagMask;
-    if (!(flags & (kDummyFlag | kAliasFlag))) {
-      executor->keepAliveRelease();
-    }
-  }
-}
+void ExecutorKeepAlive<ExecutorT>::reset() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename ExecutorT>
-ExecutorKeepAlive<ExecutorT> ExecutorKeepAlive<ExecutorT>::copy() const {
-  return Executor::isKeepAliveDummy(*this) //
-      ? Executor::makeKeepAliveDummy(get())
-      : Executor::getKeepAliveToken(get());
-}
+ExecutorKeepAlive<ExecutorT> ExecutorKeepAlive<ExecutorT>::copy() const { __builtin_trap() /* STUB: not implemented */; }
 
 /// Returns a keep-alive token which guarantees that Executor will keep
 /// processing tasks until the token is released (if supported by Executor).
 /// KeepAlive always contains a valid pointer to an Executor.
 template <typename ExecutorT>
-Executor::KeepAlive<ExecutorT> getKeepAliveToken(ExecutorT* executor) {
-  static_assert(
-      std::is_base_of<Executor, ExecutorT>::value,
-      "getKeepAliveToken only works for folly::Executor implementations.");
-  return Executor::getKeepAliveToken(executor);
-}
+Executor::KeepAlive<ExecutorT> getKeepAliveToken(ExecutorT* executor) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename ExecutorT>
-Executor::KeepAlive<ExecutorT> getKeepAliveToken(ExecutorT& executor) {
-  static_assert(
-      std::is_base_of<Executor, ExecutorT>::value,
-      "getKeepAliveToken only works for folly::Executor implementations.");
-  return getKeepAliveToken(&executor);
-}
+Executor::KeepAlive<ExecutorT> getKeepAliveToken(ExecutorT& executor) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename ExecutorT>
 Executor::KeepAlive<ExecutorT> getKeepAliveToken(
-    Executor::KeepAlive<ExecutorT>& ka) {
-  return ka.copy();
-}
+    Executor::KeepAlive<ExecutorT>& ka) { __builtin_trap() /* STUB: not implemented */; }
 
 struct ExecutorBlockingContext {
   bool forbid;

@@ -41,9 +41,7 @@ namespace detail {
 
 /** Threshold for the number of retired objects to trigger
     asynchronous reclamation. */
-constexpr int hazptr_domain_rcount_threshold() {
-  return 1000;
-}
+constexpr int hazptr_domain_rcount_threshold() { return {}; }
 
 void hazptr_inline_executor_add(folly::Function<void()> func);
 
@@ -114,8 +112,8 @@ class hazptr_domain {
   struct HazptrRecArrayPolicy : atomic_grow_array_policy_default<Rec, Atom> {
     hazptr_domain* domain_{};
     /* implicit */ HazptrRecArrayPolicy(hazptr_domain* domain) noexcept
-        : domain_{domain} {}
-    Rec make() const noexcept { return Rec{domain_}; }
+        : domain_{domain} { __builtin_trap() /* STUB: not implemented */; }
+    Rec make() const noexcept { __builtin_trap() /* STUB: not implemented */; }
   };
   using HazptrRecArray = atomic_grow_array<Rec, HazptrRecArrayPolicy>;
 
@@ -158,90 +156,34 @@ class hazptr_domain {
   hazptr_domain() = default;
 
   /** Destructor */
-  ~hazptr_domain() {
-    shutdown_ = true;
-    reclaim_all_objects();
-    free_hazptr_recs();
-    if (kIsDebug && !tagged_empty()) {
-      LOG(WARNING)
-          << "Tagged objects remain. This may indicate a higher-level leak "
-          << "of object(s) that use hazptr_obj_cohort.";
-    }
-  }
+  ~hazptr_domain() { __builtin_trap() /* STUB: not implemented */; }
 
   hazptr_domain(const hazptr_domain&) = delete;
   hazptr_domain(hazptr_domain&&) = delete;
   hazptr_domain& operator=(const hazptr_domain&) = delete;
   hazptr_domain& operator=(hazptr_domain&&) = delete;
 
-  bool is_default_domain() const noexcept { return is_default_domain_; }
+  bool is_default_domain() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void set_executor(ExecutorFn exfn) {
-    exec_fn_.store(exfn, std::memory_order_release);
-  }
+  void set_executor(ExecutorFn exfn) { __builtin_trap() /* STUB: not implemented */; }
 
-  void clear_executor() {
-    exec_fn_.store(&no_executor, std::memory_order_release);
-  }
+  void clear_executor() { __builtin_trap() /* STUB: not implemented */; }
 
   /** retire - nonintrusive - allocates memory */
   template <typename T, typename D = std::default_delete<T>>
-  void retire(T* obj, D reclaim = {}) {
-    struct hazptr_retire_node : hazptr_obj<Atom> {
-      std::unique_ptr<T, D> obj_;
-      hazptr_retire_node(T* retireObj, D toReclaim)
-          : obj_{retireObj, std::move(toReclaim)} {}
-    };
-
-    auto node = new hazptr_retire_node(obj, std::move(reclaim));
-    node->reclaim_ = [](hazptr_obj<Atom>* p, hazptr_obj_list<Atom>&) {
-      delete static_cast<hazptr_retire_node*>(p);
-    };
-    hazptr_obj_list<Atom> l(node);
-    push_list(l);
-  }
+  void retire(T* obj, D reclaim = {}) { __builtin_trap() /* STUB: not implemented */; }
 
   /** cleanup */
-  void cleanup() noexcept {
-    inc_num_bulk_reclaims();
-    do_reclamation(0);
-    wait_for_zero_bulk_reclaims(); // wait for concurrent bulk_reclaim-s
-  }
+  void cleanup() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** delete_hazard_pointers -- Used only for benchmarking */
-  void delete_hazard_pointers() {
-    // Call cleanup() to ensure that there is no lagging concurrent
-    // asynchronous reclamation in progress.
-    cleanup();
-    delete hprecs_.exchange(nullptr);
-    hcount_.store(0);
-    avail_.store(reinterpret_cast<uintptr_t>(nullptr));
-  }
+  void delete_hazard_pointers() { __builtin_trap() /* STUB: not implemented */; }
 
   /** cleanup_cohort_tag */
-  void cleanup_cohort_tag(const hazptr_obj_cohort<Atom>* cohort) noexcept {
-    auto ftag = reinterpret_cast<uintptr_t>(cohort) + kTagBit;
-    auto shard = calc_shard(ftag);
-    auto obj = tagged_[shard].pop_all(RetiredList::kAlsoLock);
-    ObjList match, nomatch;
-    list_match_tag(ftag, obj, match, nomatch);
-    List l(nomatch.head(), nomatch.tail());
-    tagged_[shard].push_unlock(l);
-    add_count(-match.count());
-    obj = match.head();
-    reclaim_list_transitive(obj);
-    int count = match.count() + nomatch.count();
-    if (count > kListTooLarge) {
-      hazptr_warning_list_too_large(ftag, shard, count);
-    }
-  }
+  void cleanup_cohort_tag(const hazptr_obj_cohort<Atom>* cohort) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   void list_match_tag(
-      uintptr_t ftag, Obj* obj, ObjList& match, ObjList& nomatch) {
-    list_match_condition(obj, match, nomatch, [ftag](Obj* o) {
-      return o->cohort_tag() == ftag;
-    });
-  }
+      uintptr_t ftag, Obj* obj, ObjList& match, ObjList& nomatch) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   friend struct detail::default_hazptr_domain_impl<Atom>;
@@ -257,595 +199,129 @@ class hazptr_domain {
 
   struct default_domain_tag {};
 
-  static bool no_executor(Func&&) { return false; }
+  static bool no_executor(Func&&) { __builtin_trap() /* STUB: not implemented */; }
 
   explicit hazptr_domain(default_domain_tag) noexcept
-      : is_default_domain_{true} {}
+      : is_default_domain_{true} { __builtin_trap() /* STUB: not implemented */; }
 
-  int load_count() { return count_.load(std::memory_order_acquire); }
+  int load_count() { __builtin_trap() /* STUB: not implemented */; }
 
-  void add_count(int val) { count_.fetch_add(val, std::memory_order_release); }
+  void add_count(int val) { __builtin_trap() /* STUB: not implemented */; }
 
-  int exchange_count(int val) {
-    return count_.exchange(val, std::memory_order_acq_rel);
-  }
+  int exchange_count(int val) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool cas_count(int& expected, int newval) {
-    return count_.compare_exchange_weak(
-        expected, newval, std::memory_order_acq_rel, std::memory_order_relaxed);
-  }
+  bool cas_count(int& expected, int newval) { __builtin_trap() /* STUB: not implemented */; }
 
-  uint64_t load_due_time() { return due_time_.load(std::memory_order_acquire); }
+  uint64_t load_due_time() { __builtin_trap() /* STUB: not implemented */; }
 
-  void set_due_time() {
-    uint64_t time =
-        std::chrono::duration_cast<std::chrono::nanoseconds>(
-            std::chrono::steady_clock::now().time_since_epoch())
-            .count();
-    due_time_.store(time + kSyncTimePeriod, std::memory_order_release);
-  }
+  void set_due_time() { __builtin_trap() /* STUB: not implemented */; }
 
-  bool cas_due_time(uint64_t& expected, uint64_t newval) {
-    return due_time_.compare_exchange_strong(
-        expected, newval, std::memory_order_acq_rel, std::memory_order_relaxed);
-  }
+  bool cas_due_time(uint64_t& expected, uint64_t newval) { __builtin_trap() /* STUB: not implemented */; }
 
-  uint16_t load_num_bulk_reclaims() {
-    return num_bulk_reclaims_.load(std::memory_order_acquire);
-  }
+  uint16_t load_num_bulk_reclaims() { __builtin_trap() /* STUB: not implemented */; }
 
-  void inc_num_bulk_reclaims() {
-    num_bulk_reclaims_.fetch_add(1, std::memory_order_release);
-  }
+  void inc_num_bulk_reclaims() { __builtin_trap() /* STUB: not implemented */; }
 
-  void dec_num_bulk_reclaims() {
-    DCHECK_GT(load_num_bulk_reclaims(), 0);
-    num_bulk_reclaims_.fetch_sub(1, std::memory_order_release);
-  }
+  void dec_num_bulk_reclaims() { __builtin_trap() /* STUB: not implemented */; }
 
-  uintptr_t load_avail() { return avail_.load(std::memory_order_acquire); }
+  uintptr_t load_avail() { __builtin_trap() /* STUB: not implemented */; }
 
-  void store_avail(uintptr_t val) {
-    avail_.store(val, std::memory_order_release);
-  }
+  void store_avail(uintptr_t val) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool cas_avail(uintptr_t& expval, uintptr_t newval) {
-    return avail_.compare_exchange_weak(
-        expval, newval, std::memory_order_acq_rel, std::memory_order_acquire);
-  }
+  bool cas_avail(uintptr_t& expval, uintptr_t newval) { __builtin_trap() /* STUB: not implemented */; }
 
   /** acquire_hprecs */
-  Rec* acquire_hprecs(size_t num) {
-    DCHECK_GE(num, 1);
-    auto [n, head] = try_pop_available_hprecs(num);
-    for (; n < num; ++n) {
-      Rec* rec = create_new_hprec();
-      DCHECK(rec->next_avail() == nullptr);
-      rec->set_next_avail(head);
-      head = rec;
-    }
-    DCHECK(head);
-    return head;
-  }
+  Rec* acquire_hprecs(size_t num) { __builtin_trap() /* STUB: not implemented */; }
 
   /** release_hprec */
-  void release_hprec(Rec* hprec) noexcept {
-    DCHECK(hprec);
-    DCHECK(hprec->next_avail() == nullptr);
-    push_available_hprecs(hprec, hprec);
-  }
+  void release_hprec(Rec* hprec) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** release_hprecs */
-  void release_hprecs(Rec* head, Rec* tail) noexcept {
-    DCHECK(head);
-    DCHECK(tail);
-    DCHECK(tail->next_avail() == nullptr);
-    push_available_hprecs(head, tail);
-  }
+  void release_hprecs(Rec* head, Rec* tail) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** push_list */
-  void push_list(ObjList& l) {
-    if (l.empty()) {
-      return;
-    }
-    uintptr_t btag = l.head()->cohort_tag();
-    bool tagged = ((btag & kTagBit) == kTagBit);
-    /*** Full fence ***/ asymmetric_thread_fence_light(
-        std::memory_order_seq_cst);
-    List ll(l.head(), l.tail());
-    if (!tagged) {
-      untagged_[calc_shard(l.head())].push(ll, RetiredList::kMayNotBeLocked);
-    } else {
-      tagged_[calc_shard(btag)].push(ll, RetiredList::kMayBeLocked);
-    }
-    add_count(l.count());
-    check_threshold_and_reclaim();
-  }
+  void push_list(ObjList& l) { __builtin_trap() /* STUB: not implemented */; }
 
   /** threshold */
-  int threshold() {
-    auto thresh = kThreshold;
-    auto hcount = hcount_.load(std::memory_order_relaxed);
-    return std::max(thresh, kMultiplier * hcount);
-  }
+  int threshold() { __builtin_trap() /* STUB: not implemented */; }
 
   /** check_threshold_and_reclaim */
-  void check_threshold_and_reclaim() {
-    int rcount = check_count_threshold();
-    if (rcount == 0) {
-      rcount = check_due_time();
-      if (rcount == 0) {
-        return;
-      }
-    }
-    inc_num_bulk_reclaims();
-    schedule_reclamation(rcount);
-  }
+  void check_threshold_and_reclaim() { __builtin_trap() /* STUB: not implemented */; }
 
   /** calc_shard */
-  size_t calc_shard(uintptr_t ftag) {
-    size_t shard =
-        (std::hash<uintptr_t>{}(ftag) >> kIgnoredLowBits) & kShardMask;
-    DCHECK(shard < kNumShards);
-    return shard;
-  }
+  size_t calc_shard(uintptr_t ftag) { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t calc_shard(Obj* obj) {
-    return calc_shard(reinterpret_cast<uintptr_t>(obj));
-  }
+  size_t calc_shard(Obj* obj) { __builtin_trap() /* STUB: not implemented */; }
 
   /** check_due_time */
-  int check_due_time() {
-    uint64_t time =
-        std::chrono::duration_cast<std::chrono::nanoseconds>(
-            std::chrono::steady_clock::now().time_since_epoch())
-            .count();
-    auto due = load_due_time();
-    if (time < due || !cas_due_time(due, time + kSyncTimePeriod)) {
-      return 0;
-    }
-    int rcount = exchange_count(0);
-    if (rcount < 0) {
-      add_count(rcount);
-      return 0;
-    }
-    return rcount;
-  }
+  int check_due_time() { __builtin_trap() /* STUB: not implemented */; }
 
   /** check_count_threshold */
-  int check_count_threshold() {
-    int rcount = load_count();
-    while (rcount >= threshold()) {
-      if (cas_count(rcount, 0)) {
-        set_due_time();
-        return rcount;
-      }
-    }
-    return 0;
-  }
+  int check_count_threshold() { __builtin_trap() /* STUB: not implemented */; }
 
   /** tagged_empty */
-  bool tagged_empty() {
-    for (int s = 0; s < kNumShards; ++s) {
-      if (!tagged_[s].empty()) {
-        return false;
-      }
-    }
-    return true;
-  }
+  bool tagged_empty() { __builtin_trap() /* STUB: not implemented */; }
 
   /** untagged_empty */
-  bool untagged_empty() {
-    for (int s = 0; s < kNumShards; ++s) {
-      if (!untagged_[s].empty()) {
-        return false;
-      }
-    }
-    return true;
-  }
+  bool untagged_empty() { __builtin_trap() /* STUB: not implemented */; }
 
   /** extract_retired_objects */
-  bool extract_retired_objects(Obj* untagged[], Obj* tagged[]) {
-    bool empty = true;
-    for (int s = 0; s < kNumShards; ++s) {
-      untagged[s] = untagged_[s].pop_all(RetiredList::kDontLock);
-      if (untagged[s]) {
-        empty = false;
-      }
-    }
-    for (int s = 0; s < kNumShards; ++s) {
-      /* Tagged lists need to be locked because tagging is used to
-       * guarantee the identification of all objects with a specific
-       * tag. Locking protects against concurrent hazptr_cleanup_tag()
-       * calls missing tagged objects. */
-      if (tagged_[s].check_lock()) {
-        tagged[s] = nullptr;
-      } else {
-        tagged[s] = tagged_[s].pop_all(RetiredList::kAlsoLock);
-        if (tagged[s]) {
-          empty = false;
-        } else {
-          List l;
-          tagged_[s].push_unlock(l);
-        }
-      }
-    }
-    return !empty;
-  }
+  bool extract_retired_objects(Obj* untagged[], Obj* tagged[]) { __builtin_trap() /* STUB: not implemented */; }
 
   /** load_hazptr_vals */
-  Set load_hazptr_vals() {
-    Set hs;
-    auto sz = std::max(0, hcount_.load(std::memory_order_relaxed));
-    if (auto* hprecs = hprecs_.load(std::memory_order_acquire)) {
-      // chunk the loop to avoid a single loop-carried dependency on the loop
-      // counter; helpful when the hprecs array is large but sparse
-      constexpr size_t chunk_width = kNumShards;
-      constexpr auto order = kIsSanitizeThread
-          ? std::memory_order_acquire // tsan does not instrument fences
-          : std::memory_order_relaxed; // fence below provides acquire order
-      auto ptrspan = hprecs->as_ptr_span(size_t(sz));
-      for (size_t i = 0; i + chunk_width <= ptrspan.size(); i += chunk_width) {
-        // load a batch of hazard pointers up-front so that the branches below
-        // can run in parallel with each other on x86
-        const void* ptrs[chunk_width];
-        for (size_t j = 0; j < chunk_width; ++j) {
-          auto hprec = ptrspan[i + j];
-          ptrs[j] = hprec->hazptr(order);
-        }
-        // when the hprecs array is sparse, the branches in this loop can run in
-        // parallel with each other on x86 since they are not blocked on loads
-        // from memory or cache; the loads are served either from registers or
-        // from the store buffer and do not block each other
-        for (auto ptr : ptrs) {
-          if (ptr) {
-            hs.insert(ptr);
-          }
-        }
-      }
-      // final undersized chunk; keep it here, rather than blending into the
-      // chunked loop above, to minimize the number of instructions executed in
-      // the main loop body
-      ptrspan = ptrspan.subspan(ptrspan.size() & ~(chunk_width - 1));
-      for (auto hprec : ptrspan) {
-        if (auto ptr = hprec->hazptr(order)) {
-          hs.insert(ptr);
-        }
-      }
-      if constexpr (detail::hazptr_prefer_fence_light) {
-        asymmetric_thread_fence_traits<Atom>::heavy(std::memory_order_acquire);
-      } else {
-        atomic_thread_fence_traits<Atom>::fence(std::memory_order_acquire);
-      }
-    }
-    return hs;
-  }
+  Set load_hazptr_vals() { __builtin_trap() /* STUB: not implemented */; }
 
   /** match_tagged */
-  int match_tagged(Obj* tagged[], Set& hs) {
-    int counts[kNumShards] = {}; // avoid single loop-carried dependency
-    ObjList match[kNumShards]; // protected, not reclaimable, to be reinserted
-    list_walk_sharded(tagged, [&](int s, Obj* obj) {
-      if (hs.contains(obj->raw_ptr())) {
-        match[s].push(obj);
-      } else {
-        counts[s] += 1;
-        auto cohort = obj->cohort();
-        DCHECK(cohort);
-        cohort->push_safe_obj(obj);
-      }
-    });
-    int count = 0;
-    for (int s = 0; s < kNumShards; ++s) {
-      if (tagged[s]) {
-        List l(match[s].head(), match[s].tail());
-        tagged_[s].push_unlock(l);
-      }
-      count += counts[s];
-    }
-    return count;
-  }
+  int match_tagged(Obj* tagged[], Set& hs) { __builtin_trap() /* STUB: not implemented */; }
 
   /** match_reclaim_untagged */
-  int match_reclaim_untagged(Obj* untagged[], Set& hs, bool& done) {
-    done = true;
-    int counts[kNumShards] = {}; // avoid single loop-carried dependency
-    ObjList not_reclaimed[kNumShards]; // not reclaimed, to be reinserted
-    list_walk_sharded(untagged, [&](int s, Obj* obj) {
-      if (hs.contains(obj->raw_ptr())) {
-        not_reclaimed[s].push(obj);
-      } else {
-        counts[s] += 1;
-        ObjList children;
-        (*(obj->reclaim()))(obj, children);
-        if (!children.empty()) {
-          done = false;
-          not_reclaimed[s].splice(children);
-        }
-      }
-    });
-    if (!untagged_empty()) {
-      done = false;
-    }
-    int count = 0;
-    for (int s = 0; s < kNumShards; ++s) {
-      List l(not_reclaimed[s].head(), not_reclaimed[s].tail());
-      untagged_[s].push(l, RetiredList::kMayNotBeLocked);
-      count += counts[s];
-    }
-    return count;
-  }
+  int match_reclaim_untagged(Obj* untagged[], Set& hs, bool& done) { __builtin_trap() /* STUB: not implemented */; }
 
   /** do_reclamation */
-  void do_reclamation(int rcount) {
-    DCHECK_GE(rcount, 0);
-    while (true) {
-      Obj* untagged[kNumShards];
-      Obj* tagged[kNumShards];
-      bool done = true;
-      if (extract_retired_objects(untagged, tagged)) {
-        /*** Full fence ***/ asymmetric_thread_fence_heavy(
-            std::memory_order_seq_cst);
-        Set hs = load_hazptr_vals();
-        rcount -= match_tagged(tagged, hs);
-        rcount -= match_reclaim_untagged(untagged, hs, done);
-      }
-      if (rcount) {
-        add_count(rcount);
-      }
-      rcount = check_count_threshold();
-      if (rcount == 0 && done) {
-        break;
-      }
-    }
-    dec_num_bulk_reclaims();
-  }
+  void do_reclamation(int rcount) { __builtin_trap() /* STUB: not implemented */; }
 
   /** list_walk_sharded */
   template <typename Body>
-  void list_walk_sharded(Obj* objs[kNumShards], Body body) {
-    // Walk shards of a linked list in parallel. A long linked-list can create
-    // long loop-carried dependency chains, eventually stalling the processor.
-    // If a long linked-list is sharded, walking the shards in parallel can help
-    // reduce the impact of loop-carried dependencies. Note that the parallelism
-    // here refers to instruction-level parallism v.s. thread-level parallelism
-    // or processor-level parallelism.
-    Obj* heads[kNumShards];
-    for (int s = 0; s < kNumShards; ++s) {
-      heads[s] = objs[s];
-    }
-    for (bool more = true; more;) {
-      more = false;
-      for (int s = 0; s < kNumShards; ++s) {
-        if (auto obj = heads[s]) {
-          more = true;
-          heads[s] = obj->next();
-          body(s, obj);
-        }
-      }
-    }
-  }
+  void list_walk_sharded(Obj* objs[kNumShards], Body body) { __builtin_trap() /* STUB: not implemented */; }
 
   /** list_match_condition */
   template <typename Cond>
   void list_match_condition(
-      Obj* obj, ObjList& match, ObjList& nomatch, const Cond& cond) {
-    while (obj) {
-      auto next = obj->next();
-      DCHECK_NE(obj, next);
-      auto& list = cond(obj) ? match : nomatch;
-      list.push(obj);
-      obj = next;
-    }
-  }
+      Obj* obj, ObjList& match, ObjList& nomatch, const Cond& cond) { __builtin_trap() /* STUB: not implemented */; }
 
   /** reclaim_unconditional */
-  void reclaim_unconditional(Obj* head, ObjList& children) {
-    while (head) {
-      auto next = head->next();
-      (*(head->reclaim()))(head, children);
-      head = next;
-    }
-  }
+  void reclaim_unconditional(Obj* head, ObjList& children) { __builtin_trap() /* STUB: not implemented */; }
 
-  void reclaim_all_objects() {
-    for (int s = 0; s < kNumShards; ++s) {
-      Obj* head = untagged_[s].pop_all(RetiredList::kDontLock);
-      reclaim_list_transitive(head);
-    }
-  }
+  void reclaim_all_objects() { __builtin_trap() /* STUB: not implemented */; }
 
-  void reclaim_list_transitive(Obj* head) {
-    while (head) {
-      ObjList children;
-      reclaim_unconditional(head, children);
-      head = children.head();
-    }
-  }
+  void reclaim_list_transitive(Obj* head) { __builtin_trap() /* STUB: not implemented */; }
 
-  void free_hazptr_recs() {
-    /* Leak the hazard pointers for the default domain to avoid
-       destruction order issues with thread caches. */
-    if (is_default_domain()) {
-      return;
-    }
-    delete hprecs_.load(std::memory_order_acquire);
-  }
+  void free_hazptr_recs() { __builtin_trap() /* STUB: not implemented */; }
 
-  void wait_for_zero_bulk_reclaims() {
-    while (load_num_bulk_reclaims() > 0) {
-      std::this_thread::yield();
-    }
-  }
+  void wait_for_zero_bulk_reclaims() { __builtin_trap() /* STUB: not implemented */; }
 
-  std::pair<size_t, Rec*> try_pop_available_hprecs(size_t num) {
-    DCHECK_GE(num, 1);
-    detail::Sleeper sleeper;
-    while (true) {
-      uintptr_t avail = load_avail();
-      if (avail == reinterpret_cast<uintptr_t>(nullptr)) {
-        return {0, nullptr};
-      }
-      if ((avail & kLockBit) == 0) {
-        // Try to lock avail list
-        if (cas_avail(avail, avail | kLockBit)) {
-          // Lock acquired
-          Rec* head = reinterpret_cast<Rec*>(avail);
-          size_t nn = pop_available_hprecs_release_lock(num, head);
-          // Lock released
-          DCHECK_GE(nn, 1);
-          DCHECK_LE(nn, num);
-          return {nn, head};
-        }
-      } else {
-        sleeper.wait();
-      }
-    }
-  }
+  std::pair<size_t, Rec*> try_pop_available_hprecs(size_t num) { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t pop_available_hprecs_release_lock(size_t num, Rec* head) {
-    // Lock already acquired
-    DCHECK_GE(num, 1);
-    DCHECK(head);
-    Rec* tail = head;
-    size_t nn = 1;
-    Rec* next = tail->next_avail();
-    while ((next != nullptr) && (nn < num)) {
-      DCHECK_EQ(reinterpret_cast<uintptr_t>(next) & kLockBit, 0);
-      tail = next;
-      next = tail->next_avail();
-      ++nn;
-    }
-    uintptr_t newval = reinterpret_cast<uintptr_t>(next);
-    DCHECK_EQ(newval & kLockBit, 0);
-    // Release lock
-    store_avail(newval);
-    tail->set_next_avail(nullptr);
-    return nn;
-  }
+  size_t pop_available_hprecs_release_lock(size_t num, Rec* head) { __builtin_trap() /* STUB: not implemented */; }
 
-  void push_available_hprecs(Rec* head, Rec* tail) {
-    DCHECK(head);
-    DCHECK(tail);
-    DCHECK(tail->next_avail() == nullptr);
-    if (kIsDebug) {
-      dcheck_connected(head, tail);
-    }
-    uintptr_t newval = reinterpret_cast<uintptr_t>(head);
-    DCHECK_EQ(newval & kLockBit, 0);
-    detail::Sleeper sleeper;
-    while (true) {
-      uintptr_t avail = load_avail();
-      if ((avail & kLockBit) == 0) {
-        // Try to push if unlocked
-        auto next = reinterpret_cast<Rec*>(avail);
-        tail->set_next_avail(next);
-        if (cas_avail(avail, newval)) {
-          break;
-        }
-      } else {
-        sleeper.wait();
-      }
-    }
-  }
+  void push_available_hprecs(Rec* head, Rec* tail) { __builtin_trap() /* STUB: not implemented */; }
 
-  void dcheck_connected(Rec* head, Rec* tail) {
-    Rec* rec = head;
-    bool connected = false;
-    while (rec) {
-      Rec* next = rec->next_avail();
-      if (rec == tail) {
-        connected = true;
-        DCHECK(next == nullptr);
-      }
-      rec = next;
-    }
-    DCHECK(connected);
-  }
+  void dcheck_connected(Rec* head, Rec* tail) { __builtin_trap() /* STUB: not implemented */; }
 
-  HazptrRecArray& get_or_create_hprecs() {
-    HazptrRecArray* hprecs = hprecs_.load(std::memory_order_acquire);
-    return FOLLY_LIKELY(!!hprecs) ? *hprecs : get_or_create_hprecs_slow();
-  }
-  FOLLY_NOINLINE HazptrRecArray& get_or_create_hprecs_slow() {
-    auto* instance = new HazptrRecArray(this);
-    HazptrRecArray* expected = nullptr;
+  HazptrRecArray& get_or_create_hprecs() { __builtin_trap() /* STUB: not implemented */; }
+  FOLLY_NOINLINE HazptrRecArray& get_or_create_hprecs_slow() { __builtin_trap() /* STUB: not implemented */; }
 
-    if (!hprecs_.compare_exchange_strong(
-            expected,
-            instance,
-            std::memory_order_release,
-            std::memory_order_acquire)) {
-      delete std::exchange(instance, expected);
-    }
-    return *instance;
-  }
+  Rec* create_new_hprec() { __builtin_trap() /* STUB: not implemented */; }
 
-  Rec* create_new_hprec() {
-    auto& hprecs = get_or_create_hprecs();
-    //  As explanation, this increment happens-before the load-relaxed in any
-    //  call to load_hazptr_vals where this newly-created hprec would need to be
-    //  seen. May ccur in some calls to make_hazard_pointer, which precede the
-    //  fence-light-seq-cst in try_protect using the created hprecs, which
-    //  synchronize-with the fence-heavy-seq-cst in do_reclamation, which
-    //  precedes the load-relaxed in load_hazptr_vals. The fences provide the
-    //  required ordering.
-    auto const idx = hcount_.fetch_add(1, std::memory_order_relaxed);
-    return &hprecs[idx];
-  }
+  void schedule_reclamation(int rcount) { __builtin_trap() /* STUB: not implemented */; }
 
-  void schedule_reclamation(int rcount) {
-    auto backlog = exec_backlog_.fetch_add(1, std::memory_order_relaxed);
-    if (backlog >= 10) {
-      hazptr_warning_executor_backlog(backlog);
-    }
-
-    Func recl_fn = [this, rcount] {
-      exec_backlog_.store(0, std::memory_order_relaxed);
-      do_reclamation(rcount);
-    };
-
-    bool canUseExecutor = std::is_same<Atom<int>, std::atomic<int>>{} &&
-        is_default_domain() && hazptr_use_executor();
-    if (canUseExecutor) {
-      auto fn = exec_fn_.load(std::memory_order_acquire);
-      if (fn(std::move(recl_fn))) {
-        return;
-      }
-    }
-
-    // NOLINTNEXTLINE(bugprone-use-after-move)
-    invoke_reclamation_may_deadlock(std::move(recl_fn));
-  }
-
-  void invoke_reclamation_may_deadlock(Func recl_fn) {
-    // Reclamation is not being delegated to an executor, and being executed
-    // inline instead. This is not necessarily a problem. But if this program
-    // encounters deadlock, then this may be the cause. Most likely this program
-    // did not call folly::enable_hazptr_thread_pool_executor (which is normally
-    // called by folly::init). If this is a problem check if your program is
-    // missing a call to folly::init or an alternative.
-    detail::hazptr_inline_executor_add(std::move(recl_fn));
-  }
+  void invoke_reclamation_may_deadlock(Func recl_fn) { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_EXPORT FOLLY_NOINLINE void hazptr_warning_list_too_large(
-      uintptr_t ftag, size_t shard, int count) {
-    static std::atomic<uint64_t> warning_count{0};
-    if ((warning_count++ % 10000) == 0) {
-      LOG(WARNING) << "Hazptr retired list too large:" << " ftag=" << ftag
-                   << " shard=" << shard << " count=" << count;
-    }
-  }
+      uintptr_t ftag, size_t shard, int count) { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_EXPORT FOLLY_NOINLINE void hazptr_warning_executor_backlog(
-      int backlog) {
-    static std::atomic<uint64_t> warning_count{0};
-    if ((warning_count++ % 10000) == 0) {
-      LOG(WARNING) << backlog
-                   << " request backlog for hazptr asynchronous "
-                      "reclamation executor";
-    }
-  }
+      int backlog) { __builtin_trap() /* STUB: not implemented */; }
 }; // hazptr_domain
 
 namespace detail {
@@ -854,7 +330,7 @@ template <template <typename> class Atom>
 struct default_hazptr_domain_impl : hazptr_domain<Atom> {
   using base = hazptr_domain<Atom>;
   using tag = typename base::default_domain_tag;
-  default_hazptr_domain_impl() noexcept : base{tag{}} {}
+  default_hazptr_domain_impl() noexcept : base{tag{}} { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail
@@ -866,39 +342,26 @@ struct default_hazptr_domain_impl : hazptr_domain<Atom> {
 /** default_hazptr_domain: Returns reference to the default domain */
 
 template <template <typename> class Atom>
-FOLLY_ALWAYS_INLINE hazptr_domain<Atom>& default_hazptr_domain() {
-  using impl = detail::default_hazptr_domain_impl<Atom>;
-  return detail::createGlobal<impl, void>();
-}
+FOLLY_ALWAYS_INLINE hazptr_domain<Atom>& default_hazptr_domain() { __builtin_trap() /* STUB: not implemented */; }
 
 template <template <typename> class Atom>
 FOLLY_ALWAYS_INLINE hazard_pointer_domain<Atom>&
-hazard_pointer_default_domain() {
-  return default_hazptr_domain<Atom>();
-}
+hazard_pointer_default_domain() { __builtin_trap() /* STUB: not implemented */; }
 
 /** hazptr_domain_push_retired: push a list of retired objects into a domain */
 template <template <typename> class Atom>
 void hazptr_domain_push_retired(
-    hazptr_obj_list<Atom>& l, hazptr_domain<Atom>& domain) noexcept {
-  domain.push_list(l);
-}
+    hazptr_obj_list<Atom>& l, hazptr_domain<Atom>& domain) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /** hazptr_retire */
 template <template <typename> class Atom, typename T, typename D>
-FOLLY_ALWAYS_INLINE void hazptr_retire(T* obj, D reclaim) {
-  default_hazptr_domain<Atom>().retire(obj, std::move(reclaim));
-}
+FOLLY_ALWAYS_INLINE void hazptr_retire(T* obj, D reclaim) { __builtin_trap() /* STUB: not implemented */; }
 
 /** hazptr_cleanup: Reclaims all reclaimable objects retired to the domain */
 template <template <typename> class Atom>
-void hazptr_cleanup(hazptr_domain<Atom>& domain) noexcept {
-  domain.cleanup();
-}
+void hazptr_cleanup(hazptr_domain<Atom>& domain) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <template <typename> class Atom>
-void hazard_pointer_clean_up(hazard_pointer_domain<Atom>& domain) noexcept {
-  hazptr_cleanup(domain);
-}
+void hazard_pointer_clean_up(hazard_pointer_domain<Atom>& domain) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

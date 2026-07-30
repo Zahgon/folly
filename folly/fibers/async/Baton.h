@@ -28,23 +28,13 @@ namespace fibers {
 namespace async {
 
 template <typename... Args>
-Async<void> baton_wait(Baton& baton, Args&&... args) {
-  // Call into blocking API
-  baton.wait(std::forward<Args>(args)...);
-  return {};
-}
+Async<void> baton_wait(Baton& baton, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename... Args>
-Async<bool> baton_try_wait_for(Baton& baton, Args&&... args) {
-  // Call into blocking API
-  return baton.try_wait_for(std::forward<Args>(args)...);
-}
+Async<bool> baton_try_wait_for(Baton& baton, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename... Args>
-Async<bool> baton_try_wait_until(Baton& baton, Args&&... args) {
-  // Call into blocking API
-  return baton.try_wait_until(std::forward<Args>(args)...);
-}
+Async<bool> baton_try_wait_until(Baton& baton, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace async
 } // namespace fibers

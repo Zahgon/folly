@@ -25,35 +25,25 @@ template <typename T>
 template <typename U>
   requires std::is_default_constructible<U>::value
 SimpleObservable<T>::SimpleObservable()
-    : context_(std::make_shared<Context>(std::make_shared<T>())) {}
+    : context_(std::make_shared<Context>(std::make_shared<T>())) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
 SimpleObservable<T>::SimpleObservable(T value)
-    : SimpleObservable(std::make_shared<const T>(std::move(value))) {}
+    : SimpleObservable(std::make_shared<const T>(std::move(value))) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
 SimpleObservable<T>::SimpleObservable(std::shared_ptr<const T> value)
-    : context_(std::make_shared<Context>(std::move(value))) {}
+    : context_(std::make_shared<Context>(std::move(value))) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-void SimpleObservable<T>::setValue(T value) {
-  setValue(std::make_shared<const T>(std::move(value)));
-}
+void SimpleObservable<T>::setValue(T value) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-void SimpleObservable<T>::setValue(std::shared_ptr<const T> value) {
-  context_->value_.swap(value);
-
-  context_->callback_.withWLock([](folly::Function<void()>& callback) {
-    if (callback) {
-      callback();
-    }
-  });
-}
+void SimpleObservable<T>::setValue(std::shared_ptr<const T> value) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
 SimpleObservable<T>::Context::Context(std::shared_ptr<const T> value)
-    : value_{std::move(value)} {}
+    : value_{std::move(value)} { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
 struct SimpleObservable<T>::Wrapper {
@@ -61,27 +51,15 @@ struct SimpleObservable<T>::Wrapper {
 
   std::shared_ptr<Context> context;
 
-  std::shared_ptr<const T> get() { return context->value_.copy(); }
+  std::shared_ptr<const T> get() { __builtin_trap() /* STUB: not implemented */; }
 
-  void subscribe(folly::Function<void()> callback) {
-    context->callback_.swap(callback);
-  }
+  void subscribe(folly::Function<void()> callback) { __builtin_trap() /* STUB: not implemented */; }
 
-  void unsubscribe() {
-    Function<void()> empty;
-    context->callback_.swap(empty);
-  }
+  void unsubscribe() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename T>
-auto SimpleObservable<T>::getObserver() const {
-  return observer_.try_emplace_with([&]() {
-    SimpleObservable<T>::Wrapper wrapper;
-    wrapper.context = context_;
-    ObserverCreator<SimpleObservable<T>::Wrapper> creator(std::move(wrapper));
-    return unwrap(std::move(creator).getObserver());
-  });
-}
+auto SimpleObservable<T>::getObserver() const { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace observer
 } // namespace folly

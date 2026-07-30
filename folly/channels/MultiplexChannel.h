@@ -224,7 +224,7 @@ class MultiplexedSubscriptions {
   /**
    * Returns a view containing a list of subscribed keys.
    */
-  auto getAllSubscriptionKeys() { return subscriptions_ | ranges::views::keys; }
+  auto getAllSubscriptionKeys() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   using SubscriptionMap = folly::F14FastMap<

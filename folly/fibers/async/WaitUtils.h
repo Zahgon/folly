@@ -28,10 +28,7 @@ namespace async {
 namespace detail {
 template <typename F>
 lift_unit_t<async_invocable_inner_type_t<F>> executeOnFiberAndWait(
-    F&& func, folly::EventBase& evb, FiberManager& fm) {
-  DCHECK(!detail::onFiber());
-  return addFiberFuture(std::forward<F>(func), fm).getVia(&evb);
-}
+    F&& func, folly::EventBase& evb, FiberManager& fm) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace detail
 
 /**
@@ -45,35 +42,21 @@ lift_unit_t<async_invocable_inner_type_t<F>> executeOnFiberAndWait(
  */
 template <typename F>
 lift_unit_t<async_invocable_inner_type_t<F>> executeOnFiberAndWait(
-    F&& func, const FiberManager::Options& opts = FiberManager::Options()) {
-  folly::EventBase evb;
-  return detail::executeOnFiberAndWait(
-      std::forward<F>(func), evb, getFiberManager(evb, opts));
-}
+    F&& func, const FiberManager::Options& opts = FiberManager::Options()) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename F>
 lift_unit_t<async_invocable_inner_type_t<F>> executeOnFiberAndWait(
-    F&& func, const FiberManager::FrozenOptions& opts) {
-  folly::EventBase evb;
-  return detail::executeOnFiberAndWait(
-      std::forward<F>(func), evb, getFiberManager(evb, opts));
-}
+    F&& func, const FiberManager::FrozenOptions& opts) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename F>
 lift_unit_t<async_invocable_inner_type_t<F>> executeOnFiberAndWait(
     F&& func,
     folly::EventBase& evb,
-    const FiberManager::Options& opts = FiberManager::Options()) {
-  return detail::executeOnFiberAndWait(
-      std::forward<F>(func), evb, getFiberManager(evb, opts));
-}
+    const FiberManager::Options& opts = FiberManager::Options()) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename F>
 lift_unit_t<async_invocable_inner_type_t<F>> executeOnFiberAndWait(
-    F&& func, folly::EventBase& evb, const FiberManager::FrozenOptions& opts) {
-  return detail::executeOnFiberAndWait(
-      std::forward<F>(func), evb, getFiberManager(evb, opts));
-}
+    F&& func, folly::EventBase& evb, const FiberManager::FrozenOptions& opts) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Run an async-annotated functor `func`, to completion on a remote
@@ -87,10 +70,7 @@ lift_unit_t<async_invocable_inner_type_t<F>> executeOnFiberAndWait(
  */
 template <typename F>
 lift_unit_t<async_invocable_inner_type_t<F>> executeOnRemoteFiberAndWait(
-    F&& func, FiberManager& fm) {
-  DCHECK(!detail::onFiber());
-  return addFiberRemoteFuture(std::forward<F>(func), fm).get();
-}
+    F&& func, FiberManager& fm) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace async
 } // namespace fibers

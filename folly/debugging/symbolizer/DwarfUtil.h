@@ -115,12 +115,7 @@ struct CompilationUnits {
   CompilationUnit mainCompilationUnit;
   folly::Optional<CompilationUnit> splitCU;
 
-  CompilationUnit& defaultCompilationUnit() {
-    if (splitCU.hasValue()) {
-      return *splitCU;
-    }
-    return mainCompilationUnit;
-  }
+  CompilationUnit& defaultCompilationUnit() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // Debugging information entry to define a low-level representation of a
@@ -142,7 +137,7 @@ struct AttributeSpec {
   uint64_t form = 0;
   int64_t implicitConst = 0; // only set when form=DW_FORM_implicit_const
 
-  explicit operator bool() const { return name != 0 || form != 0; }
+  explicit operator bool() const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct Attribute {
@@ -162,13 +157,7 @@ template <class T>
 typename std::enable_if<
     std::is_standard_layout<T>::value && std::is_trivial<T>::value,
     T>::type
-read(folly::StringPiece& sp) {
-  FOLLY_SAFE_CHECK(sp.size() >= sizeof(T), "underflow");
-  T x;
-  memcpy(&x, sp.data(), sizeof(T));
-  sp.advance(sizeof(T));
-  return x;
-}
+read(folly::StringPiece& sp) { __builtin_trap() /* STUB: not implemented */; }
 
 // Read (bitwise) an unsigned number of N bytes (N in 1, 2, 3, 4).
 template <size_t N>
@@ -225,17 +214,7 @@ size_t forEachAttribute(
 
 template <class T>
 folly::Optional<T> getAttribute(
-    const CompilationUnit& cu, const Die& die, uint64_t attrName) {
-  folly::Optional<T> result;
-  forEachAttribute(cu, die, [&](const Attribute& attr) {
-    if (attr.spec.name == attrName) {
-      result = std::get<T>(attr.attrValue);
-      return false;
-    }
-    return true;
-  });
-  return result;
-}
+    const CompilationUnit& cu, const Die& die, uint64_t attrName) { __builtin_trap() /* STUB: not implemented */; }
 
 folly::StringPiece getFunctionNameFromDie(
     const CompilationUnit& srcu, const Die& die);

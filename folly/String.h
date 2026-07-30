@@ -69,17 +69,11 @@ class SplitOptions {
     static constexpr bool ignore_empty = false;
   };
 
-  constexpr bool preallocate() const { return preallocate_; }
-  constexpr SplitOptions& preallocate(bool enable) {
-    preallocate_ = enable;
-    return *this;
-  }
+  constexpr bool preallocate() const { return {}; }
+  constexpr SplitOptions& preallocate(bool enable) { return {}; }
 
-  constexpr bool ignore_empty() const { return ignore_empty_; }
-  constexpr SplitOptions& ignore_empty(bool enable) {
-    ignore_empty_ = enable;
-    return *this;
-  }
+  constexpr bool ignore_empty() const { return {}; }
+  constexpr SplitOptions& ignore_empty(bool enable) { return {}; }
 
  private:
   bool preallocate_ = Defaults::preallocate;
@@ -119,11 +113,7 @@ void cEscape(StringPiece str, String& out);
  * Similar to cEscape above, but returns the escaped string.
  */
 template <class String>
-String cEscape(StringPiece str) {
-  String out;
-  cEscape(str, out);
-  return out;
-}
+String cEscape(StringPiece str) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * @overloadbrief C-Unescape a string.
@@ -150,11 +140,7 @@ void cUnescape(StringPiece str, String& out, bool strict = true);
  * Similar to cUnescape above, but returns the escaped string.
  */
 template <class String>
-String cUnescape(StringPiece str, bool strict = true) {
-  String out;
-  cUnescape(str, out, strict);
-  return out;
-}
+String cUnescape(StringPiece str, bool strict = true) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * @overloadbrief URI-escape a string.
@@ -180,11 +166,7 @@ void uriEscape(
  * Similar to uriEscape above, but returns the escaped string.
  */
 template <class String>
-String uriEscape(StringPiece str, UriEscapeMode mode = UriEscapeMode::ALL) {
-  String out;
-  uriEscape(str, out, mode);
-  return out;
-}
+String uriEscape(StringPiece str, UriEscapeMode mode = UriEscapeMode::ALL) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * @overloadbrief URI-unescape a string.
@@ -205,16 +187,7 @@ bool tryUriUnescape(
  */
 template <class String>
 folly::Optional<String> tryUriUnescape(
-    StringPiece str, UriEscapeMode mode = UriEscapeMode::ALL) {
-  String out;
-  auto success = tryUriUnescape(str, out, mode);
-
-  if (!success) {
-    return folly::none;
-  }
-
-  return out;
-}
+    StringPiece str, UriEscapeMode mode = UriEscapeMode::ALL) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Similar to tryUriUnescape above, but without folly::Expected wrapping, and
@@ -228,11 +201,7 @@ void uriUnescape(
  * Similar to uriUnescape above, but returns the unescaped string.
  */
 template <class String>
-String uriUnescape(StringPiece str, UriEscapeMode mode = UriEscapeMode::ALL) {
-  String out;
-  uriUnescape(str, out, mode);
-  return out;
-}
+String uriUnescape(StringPiece str, UriEscapeMode mode = UriEscapeMode::ALL) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * @overloadbrief printf into a string.
@@ -296,11 +265,7 @@ void backslashify(
     folly::StringPiece input, OutputString& output, bool hex_style = false);
 
 template <class OutputString = std::string>
-OutputString backslashify(StringPiece input, bool hex_style = false) {
-  OutputString output;
-  backslashify(input, output, hex_style);
-  return output;
-}
+OutputString backslashify(StringPiece input, bool hex_style = false) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Take a string and "humanify" it -- that is, make it look better.
@@ -318,11 +283,7 @@ template <class String1, class String2>
 void humanify(const String1& input, String2& output);
 
 template <class String>
-String humanify(const String& input) {
-  String output;
-  humanify(input, output);
-  return output;
-}
+String humanify(const String& input) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Convert input to hexadecimal representation.
@@ -338,19 +299,10 @@ bool hexlify(
     const InputString& input, OutputString& output, bool append = false);
 
 template <class OutputString = std::string>
-OutputString hexlify(ByteRange input) {
-  OutputString output;
-  if (!hexlify(input, output)) {
-    // hexlify() currently always returns true, so this can't really happen
-    throw_exception<std::runtime_error>("hexlify failed");
-  }
-  return output;
-}
+OutputString hexlify(ByteRange input) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class OutputString = std::string>
-OutputString hexlify(StringPiece input) {
-  return hexlify<OutputString>(ByteRange{input});
-}
+OutputString hexlify(StringPiece input) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Get binary data from hexadecimal representation.
@@ -362,15 +314,7 @@ template <class InputString, class OutputString>
 bool unhexlify(const InputString& input, OutputString& output);
 
 template <class OutputString = std::string>
-OutputString unhexlify(StringPiece input) {
-  OutputString output;
-  if (!unhexlify(input, output)) {
-    // unhexlify() fails if the input has non-hexidecimal characters,
-    // or if it doesn't consist of a whole number of bytes
-    throw_exception<std::domain_error>("unhexlify() called with non-hex input");
-  }
-  return output;
-}
+OutputString unhexlify(StringPiece input) { __builtin_trap() /* STUB: not implemented */; }
 
 enum PrettyType {
   PRETTY_TIME,
@@ -557,9 +501,7 @@ FOLLY_ALWAYS_INLINE void split(
     const Delim& delimiter,
     const String& input,
     OutputType& out,
-    const bool ignoreEmpty = false) {
-  return detail::simdSplitByChar(delimiter, input, out, ignoreEmpty);
-}
+    const bool ignoreEmpty = false) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Delim, class String, class OutputType>
   requires(
@@ -702,32 +644,20 @@ template <class Delim, class Iterator, class String>
 void join(const Delim& delimiter, Iterator begin, Iterator end, String& output);
 
 template <class Delim, class Container, class String>
-void join(const Delim& delimiter, const Container& container, String& output) {
-  join(delimiter, container.begin(), container.end(), output);
-}
+void join(const Delim& delimiter, const Container& container, String& output) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Delim, class Value, class String>
 void join(
     const Delim& delimiter,
     const std::initializer_list<Value>& values,
-    String& output) {
-  join(delimiter, values.begin(), values.end(), output);
-}
+    String& output) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Delim, class Container>
-std::string join(const Delim& delimiter, const Container& container) {
-  std::string output;
-  join(delimiter, container.begin(), container.end(), output);
-  return output;
-}
+std::string join(const Delim& delimiter, const Container& container) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Delim, class Value>
 std::string join(
-    const Delim& delimiter, const std::initializer_list<Value>& values) {
-  std::string output;
-  join(delimiter, values.begin(), values.end(), output);
-  return output;
-}
+    const Delim& delimiter, const std::initializer_list<Value>& values) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class Delim,
@@ -736,11 +666,7 @@ template <
         std::forward_iterator_tag,
         typename std::iterator_traits<Iterator>::iterator_category>::value>::
         type* = nullptr>
-std::string join(const Delim& delimiter, Iterator begin, Iterator end) {
-  std::string output;
-  join(delimiter, begin, end, output);
-  return output;
-}
+std::string join(const Delim& delimiter, Iterator begin, Iterator end) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Remove leading whitespace.
@@ -764,9 +690,7 @@ StringPiece rtrimWhitespace(StringPiece sp);
  * Returns a subpiece with all whitespace removed from the back and front of
  * @sp. Whitespace means any of [' ', '\n', '\r', '\t'].
  */
-inline StringPiece trimWhitespace(StringPiece sp) {
-  return ltrimWhitespace(rtrimWhitespace(sp));
-}
+inline StringPiece trimWhitespace(StringPiece sp) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * DEPRECATED: Use ltrimWhitespace instead
@@ -774,9 +698,7 @@ inline StringPiece trimWhitespace(StringPiece sp) {
  * Returns a subpiece with all whitespace removed from the front of @sp.
  * Whitespace means any of [' ', '\n', '\r', '\t'].
  */
-inline StringPiece skipWhitespace(StringPiece sp) {
-  return ltrimWhitespace(sp);
-}
+inline StringPiece skipWhitespace(StringPiece sp) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Specify characters to ltrim.
@@ -785,13 +707,7 @@ inline StringPiece skipWhitespace(StringPiece sp) {
  * for removed from the front of @sp.
  */
 template <typename ToTrim>
-StringPiece ltrim(StringPiece sp, ToTrim toTrim) {
-  while (!sp.empty() && toTrim(sp.front())) {
-    sp.pop_front();
-  }
-
-  return sp;
-}
+StringPiece ltrim(StringPiece sp, ToTrim toTrim) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Specify characters to rtrim.
@@ -800,13 +716,7 @@ StringPiece ltrim(StringPiece sp, ToTrim toTrim) {
  * for removed from the back of @sp.
  */
 template <typename ToTrim>
-StringPiece rtrim(StringPiece sp, ToTrim toTrim) {
-  while (!sp.empty() && toTrim(sp.back())) {
-    sp.pop_back();
-  }
-
-  return sp;
-}
+StringPiece rtrim(StringPiece sp, ToTrim toTrim) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Specify characters to trim.
@@ -815,9 +725,7 @@ StringPiece rtrim(StringPiece sp, ToTrim toTrim) {
  * for removed from the back and front of @sp.
  */
 template <typename ToTrim>
-StringPiece trim(StringPiece sp, ToTrim toTrim) {
-  return ltrim(rtrim(sp, std::ref(toTrim)), std::ref(toTrim));
-}
+StringPiece trim(StringPiece sp, ToTrim toTrim) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * De-indent a string.
@@ -842,14 +750,9 @@ std::string stripLeftMargin(std::string s);
  */
 void toLowerAscii(char* str, size_t length);
 
-inline void toLowerAscii(MutableStringPiece str) {
-  toLowerAscii(str.begin(), str.size());
-}
+inline void toLowerAscii(MutableStringPiece str) { __builtin_trap() /* STUB: not implemented */; }
 
-inline void toLowerAscii(std::string& str) {
-  // str[0] is legal also if the string is empty.
-  toLowerAscii(&str[0], str.size());
-}
+inline void toLowerAscii(std::string& str) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Convert ascii to uppercase, in-place.
@@ -861,65 +764,30 @@ inline void toLowerAscii(std::string& str) {
  */
 void toUpperAscii(char* str, size_t length);
 
-inline void toUpperAscii(MutableStringPiece str) {
-  toUpperAscii(str.begin(), str.size());
-}
+inline void toUpperAscii(MutableStringPiece str) { __builtin_trap() /* STUB: not implemented */; }
 
-inline void toUpperAscii(std::string& str) {
-  // str[0] is legal also if the string is empty.
-  toUpperAscii(&str[0], str.size());
-}
+inline void toUpperAscii(std::string& str) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Returns if string contains std::isspace or std::iscntrl characters.
  **/
-inline bool hasSpaceOrCntrlSymbols(folly::StringPiece s) {
-  return detail::simdHasSpaceOrCntrlSymbols(s);
-}
+inline bool hasSpaceOrCntrlSymbols(folly::StringPiece s) { __builtin_trap() /* STUB: not implemented */; }
 
 struct format_string_for_each_named_arg_fn {
   struct options {
     bool numeric_args_as_named = false;
 
-    options& set_numeric_args_as_named(bool value) noexcept {
-      numeric_args_as_named = value;
-      return *this;
-    }
+    options& set_numeric_args_as_named(bool value) noexcept { __builtin_trap() /* STUB: not implemented */; }
   };
 
   template <typename C, typename CT, typename Fn>
   constexpr void operator()(std::basic_string_view<C, CT> str, Fn fn) const
-      noexcept(noexcept(fn(str))) {
-    return operator()(options{}, str, std::ref(fn));
-  }
+      noexcept(noexcept(fn(str))) { }
 
   template <typename C, typename CT, typename Fn>
   constexpr void operator()(
       options const& opts, std::basic_string_view<C, CT> str, Fn fn) const
-      noexcept(noexcept(fn(str))) {
-    using view = std::basic_string_view<C, CT>;
-    while (true) {
-      auto const pos = str.find('{');
-      auto const beg = pos == view::npos ? str.size() : pos + 1;
-      if (beg == str.size()) {
-        return; // completed
-      }
-      if (str[beg] == '{') {
-        str = str.substr(beg + 1);
-        continue; // escaped
-      }
-      auto const end = std::min(str.find('}', pos), str.find(':', pos));
-      if (end == view::npos) {
-        return; // malformed
-      }
-      auto const arg = str.substr(beg, end - beg);
-      auto const c = arg.empty() ? 0 : arg[0];
-      if (c && (opts.numeric_args_as_named || !(c >= '0' && c <= '9'))) {
-        fn(arg);
-      }
-      str = str.substr(end);
-    }
-  }
+      noexcept(noexcept(fn(str))) { }
 };
 
 inline constexpr format_string_for_each_named_arg_fn

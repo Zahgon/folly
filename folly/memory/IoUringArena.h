@@ -58,25 +58,17 @@ class CxxIoUringAllocator {
   CxxIoUringAllocator() = default;
 
   template <typename U>
-  explicit CxxIoUringAllocator(CxxIoUringAllocator<U> const&) {}
+  explicit CxxIoUringAllocator(CxxIoUringAllocator<U> const&) { __builtin_trap() /* STUB: not implemented */; }
 
-  T* allocate(std::size_t n) {
-    return static_cast<T*>(IoUringArena::allocate(sizeof(T) * n));
-  }
+  T* allocate(std::size_t n) { __builtin_trap() /* STUB: not implemented */; }
 
-  void deallocate(T* p, std::size_t n) {
-    IoUringArena::deallocate(p, sizeof(T) * n);
-  }
+  void deallocate(T* p, std::size_t n) { __builtin_trap() /* STUB: not implemented */; }
 
   friend bool operator==(
-      CxxIoUringAllocator const&, CxxIoUringAllocator const&) noexcept {
-    return true;
-  }
+      CxxIoUringAllocator const&, CxxIoUringAllocator const&) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   friend bool operator!=(
-      CxxIoUringAllocator const&, CxxIoUringAllocator const&) noexcept {
-    return false;
-  }
+      CxxIoUringAllocator const&, CxxIoUringAllocator const&) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace folly

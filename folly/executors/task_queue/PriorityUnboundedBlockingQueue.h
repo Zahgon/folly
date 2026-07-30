@@ -33,57 +33,27 @@ class PriorityUnboundedBlockingQueue : public BlockingQueue<T> {
   explicit PriorityUnboundedBlockingQueue(
       uint8_t numPriorities,
       const typename Semaphore::Options& semaphoreOptions = {})
-      : sem_(semaphoreOptions), queue_(numPriorities) {}
+      : sem_(semaphoreOptions), queue_(numPriorities) { __builtin_trap() /* STUB: not implemented */; }
 
-  uint8_t getNumPriorities() override { return queue_.priorities(); }
+  uint8_t getNumPriorities() override { __builtin_trap() /* STUB: not implemented */; }
 
   // Add at medium priority by default
-  BlockingQueueAddResult add(T&& item) override {
-    return addWithPriority(std::move(item), folly::Executor::MID_PRI);
-  }
+  BlockingQueueAddResult add(T&& item) override { __builtin_trap() /* STUB: not implemented */; }
 
-  BlockingQueueAddResult addWithPriority(T&& item, int8_t priority) override {
-    queue_.at_priority(translatePriority(priority)).enqueue(std::move(item));
-    return sem_.post();
-  }
+  BlockingQueueAddResult addWithPriority(T&& item, int8_t priority) override { __builtin_trap() /* STUB: not implemented */; }
 
-  T take() override {
-    sem_.wait();
-    return dequeue();
-  }
+  T take() override { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::Optional<T> try_take() {
-    if (!sem_.try_wait()) {
-      return none;
-    }
-    return dequeue();
-  }
+  folly::Optional<T> try_take() { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::Optional<T> try_take_for(std::chrono::milliseconds time) override {
-    if (!sem_.try_wait_for(time)) {
-      return none;
-    }
-    return dequeue();
-  }
+  folly::Optional<T> try_take_for(std::chrono::milliseconds time) override { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t size() override { return sem_.valueGuess(); }
+  size_t size() override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  size_t translatePriority(int8_t const priority) {
-    size_t const priorities = queue_.priorities();
-    assert(priorities <= 255);
-    int8_t const hi = (priorities + 1) / 2 - 1;
-    int8_t const lo = hi - (priorities - 1);
-    return hi - constexpr_clamp(priority, lo, hi);
-  }
+  size_t translatePriority(int8_t const priority) { __builtin_trap() /* STUB: not implemented */; }
 
-  T dequeue() {
-    // must follow a successful sem wait
-    if (auto obj = queue_.try_dequeue()) {
-      return std::move(*obj);
-    }
-    terminate_with<std::logic_error>("bug in task queue");
-  }
+  T dequeue() { __builtin_trap() /* STUB: not implemented */; }
 
   Semaphore sem_;
   PriorityUMPMCQueueSet<T, /* MayBlock = */ true> queue_;

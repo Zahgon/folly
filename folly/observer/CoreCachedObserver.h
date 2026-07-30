@@ -30,7 +30,7 @@ template <typename T>
 class CoreCachedObserver {
   struct CoreCachedSnapshot {
     explicit CoreCachedSnapshot(std::shared_ptr<const T> data)
-        : data_(std::move(data)) {}
+        : data_(std::move(data)) { __builtin_trap() /* STUB: not implemented */; }
 
     const T& operator*() const [[FOLLY_ATTR_CLANG_LIFETIMEBOUND]] {
       return *get();
@@ -42,8 +42,8 @@ class CoreCachedObserver {
       return data_.get();
     }
 
-    std::shared_ptr<const T> getShared() const& { return data_; }
-    std::shared_ptr<const T> getShared() && { return std::move(data_); }
+    std::shared_ptr<const T> getShared() const& { __builtin_trap() /* STUB: not implemented */; }
+    std::shared_ptr<const T> getShared() && { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     std::shared_ptr<const T> data_;
@@ -55,27 +55,16 @@ class CoreCachedObserver {
         data_(observer_.getSnapshot().getShared()),
         callback_(observer_.addCallback([this](Snapshot<T> snapshot) {
           data_.reset(std::move(snapshot).getShared());
-        })) {}
+        })) { __builtin_trap() /* STUB: not implemented */; }
 
   // callback_ captures this, so we cannot move it, hence only the copy
   // constructor is defined (moves will fall back to copy).
   CoreCachedObserver(const CoreCachedObserver& r)
-      : CoreCachedObserver(r.observer_) {}
-  CoreCachedObserver& operator=(const CoreCachedObserver& r) {
-    if (&r != this) {
-      this->~CoreCachedObserver();
-      new (this) CoreCachedObserver(r);
-    }
-    return *this;
-  }
+      : CoreCachedObserver(r.observer_) { __builtin_trap() /* STUB: not implemented */; }
+  CoreCachedObserver& operator=(const CoreCachedObserver& r) { __builtin_trap() /* STUB: not implemented */; }
 
-  CoreCachedSnapshot getSnapshot() const {
-    if (FOLLY_UNLIKELY(observer_detail::ObserverManager::inManagerThread())) {
-      return CoreCachedSnapshot{observer_.getSnapshot().getShared()};
-    }
-    return CoreCachedSnapshot{data_.get()};
-  }
-  CoreCachedSnapshot operator*() const { return getSnapshot(); }
+  CoreCachedSnapshot getSnapshot() const { __builtin_trap() /* STUB: not implemented */; }
+  CoreCachedSnapshot operator*() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Invoke a function with the current observed value. The snapshot is held
@@ -90,12 +79,9 @@ class CoreCachedObserver {
    */
   template <typename F>
   std::decay_t<std::invoke_result_t<F, const T&>> with(F&& f) const
-      noexcept(noexcept(static_cast<F&&>(f)(std::declval<const T&>()))) {
-    auto snapshot = getSnapshot();
-    return static_cast<F&&>(f)(*snapshot);
-  }
+      noexcept(noexcept(static_cast<F&&>(f)(std::declval<const T&>()))) { __builtin_trap() /* STUB: not implemented */; }
 
-  const Observer<T>& getUnderlyingObserver() const { return observer_; }
+  const Observer<T>& getUnderlyingObserver() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   Observer<T> observer_;
@@ -107,14 +93,10 @@ class CoreCachedObserver {
  * Same as makeObserver(...), but creates CoreCachedObserver.
  */
 template <typename T>
-CoreCachedObserver<T> makeCoreCachedObserver(Observer<T> observer) {
-  return CoreCachedObserver<T>(std::move(observer));
-}
+CoreCachedObserver<T> makeCoreCachedObserver(Observer<T> observer) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename F>
-auto makeCoreCachedObserver(F&& creator) {
-  return makeCoreCachedObserver(makeObserver(std::forward<F>(creator)));
-}
+auto makeCoreCachedObserver(F&& creator) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace observer
 } // namespace folly

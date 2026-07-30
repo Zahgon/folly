@@ -65,19 +65,11 @@ namespace detail {
 /// information about the link and load state, but the debugger looks only at
 /// the _r_debug in ld.so which is empty! This breaks debugging.
 static r_debug* r_debug_cache_;
-[[gnu::constructor(101)]] void r_debug_cache_init_() {
-  r_debug_cache_ = static_cast<r_debug*>(dlsym(RTLD_DEFAULT, "_r_debug"));
-}
+[[gnu::constructor(101)]] void r_debug_cache_init_() { __builtin_trap() /* STUB: not implemented */; }
 
 #endif
 
-struct r_debug* get_r_debug() {
-#if FOLLY_DETAIL_HAS_R_DEBUG
-  return r_debug_cache_;
-#else
-  return nullptr;
-#endif
-}
+struct r_debug* get_r_debug() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 } // namespace symbolizer

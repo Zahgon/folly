@@ -32,101 +32,47 @@ namespace portability {
 namespace sockets {
 
 namespace {
-int network_socket_to_fd(NetworkSocket sock) {
-  return socket_to_fd(sock.data);
-}
+int network_socket_to_fd(NetworkSocket sock) { __builtin_trap() /* STUB: not implemented */; }
 
-NetworkSocket fd_to_network_socket(int fd) {
-  return NetworkSocket(fd_to_socket(fd));
-}
+NetworkSocket fd_to_network_socket(int fd) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace
 
-bool is_fh_socket(int fh) {
-  SOCKET h = fd_to_socket(fh);
-  constexpr long kDummyEvents = 0xABCDEF12;
-  WSANETWORKEVENTS e;
-  e.lNetworkEvents = kDummyEvents;
-  WSAEnumNetworkEvents(h, nullptr, &e);
-  return e.lNetworkEvents != kDummyEvents;
-}
+bool is_fh_socket(int fh) { __builtin_trap() /* STUB: not implemented */; }
 
-SOCKET fd_to_socket(int fd) {
-  return netops::detail::SocketFileDescriptorMap::fdToSocket(fd);
-}
+SOCKET fd_to_socket(int fd) { __builtin_trap() /* STUB: not implemented */; }
 
-int socket_to_fd(SOCKET s) {
-  return netops::detail::SocketFileDescriptorMap::socketToFd(s);
-}
+int socket_to_fd(SOCKET s) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class R, class F, class... Args>
-static R wrapSocketFunction(F f, int s, Args... args) {
-  NetworkSocket h = fd_to_network_socket(s);
-  return f(h, args...);
-}
+static R wrapSocketFunction(F f, int s, Args... args) { __builtin_trap() /* STUB: not implemented */; }
 
-int accept(int s, struct sockaddr* addr, socklen_t* addrlen) {
-  return network_socket_to_fd(
-      wrapSocketFunction<NetworkSocket>(netops::accept, s, addr, addrlen));
-}
+int accept(int s, struct sockaddr* addr, socklen_t* addrlen) { __builtin_trap() /* STUB: not implemented */; }
 
-int bind(int s, const struct sockaddr* name, socklen_t namelen) {
-  return wrapSocketFunction<int>(netops::bind, s, name, namelen);
-}
+int bind(int s, const struct sockaddr* name, socklen_t namelen) { __builtin_trap() /* STUB: not implemented */; }
 
-int connect(int s, const struct sockaddr* name, socklen_t namelen) {
-  return wrapSocketFunction<int>(netops::connect, s, name, namelen);
-}
+int connect(int s, const struct sockaddr* name, socklen_t namelen) { __builtin_trap() /* STUB: not implemented */; }
 
-int getpeername(int s, struct sockaddr* name, socklen_t* namelen) {
-  return wrapSocketFunction<int>(netops::getpeername, s, name, namelen);
-}
+int getpeername(int s, struct sockaddr* name, socklen_t* namelen) { __builtin_trap() /* STUB: not implemented */; }
 
-int getsockname(int s, struct sockaddr* name, socklen_t* namelen) {
-  return wrapSocketFunction<int>(netops::getsockname, s, name, namelen);
-}
+int getsockname(int s, struct sockaddr* name, socklen_t* namelen) { __builtin_trap() /* STUB: not implemented */; }
 
-int getsockopt(int s, int level, int optname, char* optval, socklen_t* optlen) {
-  return getsockopt(s, level, optname, (void*)optval, optlen);
-}
+int getsockopt(int s, int level, int optname, char* optval, socklen_t* optlen) { __builtin_trap() /* STUB: not implemented */; }
 
-int getsockopt(int s, int level, int optname, void* optval, socklen_t* optlen) {
-  return wrapSocketFunction<int>(
-      netops::getsockopt, s, level, optname, optval, optlen);
-}
+int getsockopt(int s, int level, int optname, void* optval, socklen_t* optlen) { __builtin_trap() /* STUB: not implemented */; }
 
-int inet_aton(const char* cp, struct in_addr* inp) {
-  return netops::inet_aton(cp, inp);
-}
+int inet_aton(const char* cp, struct in_addr* inp) { __builtin_trap() /* STUB: not implemented */; }
 
-const char* inet_ntop(int af, const void* src, char* dst, socklen_t size) {
-  return ::inet_ntop(af, (char*)src, dst, size_t(size));
-}
+const char* inet_ntop(int af, const void* src, char* dst, socklen_t size) { __builtin_trap() /* STUB: not implemented */; }
 
-int listen(int s, int backlog) {
-  return wrapSocketFunction<int>(netops::listen, s, backlog);
-}
+int listen(int s, int backlog) { __builtin_trap() /* STUB: not implemented */; }
 
-int poll(struct pollfd fds[], nfds_t nfds, int timeout) {
-  // NetOps already has the checks to ensure this is safe.
-  netops::PollDescriptor* desc =
-      reinterpret_cast<netops::PollDescriptor*>(reinterpret_cast<void*>(fds));
-  for (nfds_t i = 0; i < nfds; ++i) {
-    desc[i].fd = fd_to_network_socket((int)desc[i].fd.data);
-  }
-  return netops::poll(desc, nfds, timeout);
-}
+int poll(struct pollfd fds[], nfds_t nfds, int timeout) { __builtin_trap() /* STUB: not implemented */; }
 
-ssize_t recv(int s, void* buf, size_t len, int flags) {
-  return wrapSocketFunction<ssize_t>(netops::recv, s, buf, len, flags);
-}
+ssize_t recv(int s, void* buf, size_t len, int flags) { __builtin_trap() /* STUB: not implemented */; }
 
-ssize_t recv(int s, char* buf, int len, int flags) {
-  return recv(s, (void*)buf, (size_t)len, flags);
-}
+ssize_t recv(int s, char* buf, int len, int flags) { __builtin_trap() /* STUB: not implemented */; }
 
-ssize_t recv(int s, void* buf, int len, int flags) {
-  return recv(s, (void*)buf, (size_t)len, flags);
-}
+ssize_t recv(int s, void* buf, int len, int flags) { __builtin_trap() /* STUB: not implemented */; }
 
 ssize_t recvfrom(
     int s,
@@ -134,10 +80,7 @@ ssize_t recvfrom(
     size_t len,
     int flags,
     struct sockaddr* from,
-    socklen_t* fromlen) {
-  return wrapSocketFunction<ssize_t>(
-      netops::recvfrom, s, buf, len, flags, from, fromlen);
-}
+    socklen_t* fromlen) { __builtin_trap() /* STUB: not implemented */; }
 
 ssize_t recvfrom(
     int s,
@@ -145,9 +88,7 @@ ssize_t recvfrom(
     int len,
     int flags,
     struct sockaddr* from,
-    socklen_t* fromlen) {
-  return recvfrom(s, (void*)buf, (size_t)len, flags, from, fromlen);
-}
+    socklen_t* fromlen) { __builtin_trap() /* STUB: not implemented */; }
 
 ssize_t recvfrom(
     int s,
@@ -155,29 +96,17 @@ ssize_t recvfrom(
     int len,
     int flags,
     struct sockaddr* from,
-    socklen_t* fromlen) {
-  return recvfrom(s, (void*)buf, (size_t)len, flags, from, fromlen);
-}
+    socklen_t* fromlen) { __builtin_trap() /* STUB: not implemented */; }
 
-ssize_t recvmsg(int s, struct msghdr* message, int flags) {
-  return wrapSocketFunction<ssize_t>(netops::recvmsg, s, message, flags);
-}
+ssize_t recvmsg(int s, struct msghdr* message, int flags) { __builtin_trap() /* STUB: not implemented */; }
 
-ssize_t send(int s, const void* buf, size_t len, int flags) {
-  return wrapSocketFunction<ssize_t>(netops::send, s, buf, len, flags);
-}
+ssize_t send(int s, const void* buf, size_t len, int flags) { __builtin_trap() /* STUB: not implemented */; }
 
-ssize_t send(int s, const char* buf, int len, int flags) {
-  return send(s, (const void*)buf, (size_t)len, flags);
-}
+ssize_t send(int s, const char* buf, int len, int flags) { __builtin_trap() /* STUB: not implemented */; }
 
-ssize_t send(int s, const void* buf, int len, int flags) {
-  return send(s, (const void*)buf, (size_t)len, flags);
-}
+ssize_t send(int s, const void* buf, int len, int flags) { __builtin_trap() /* STUB: not implemented */; }
 
-ssize_t sendmsg(int s, const struct msghdr* message, int flags) {
-  return wrapSocketFunction<ssize_t>(netops::sendmsg, s, message, flags);
-}
+ssize_t sendmsg(int s, const struct msghdr* message, int flags) { __builtin_trap() /* STUB: not implemented */; }
 
 ssize_t sendto(
     int s,
@@ -185,10 +114,7 @@ ssize_t sendto(
     size_t len,
     int flags,
     const sockaddr* to,
-    socklen_t tolen) {
-  return wrapSocketFunction<ssize_t>(
-      netops::sendto, s, buf, len, flags, to, tolen);
-}
+    socklen_t tolen) { __builtin_trap() /* STUB: not implemented */; }
 
 ssize_t sendto(
     int s,
@@ -196,9 +122,7 @@ ssize_t sendto(
     int len,
     int flags,
     const sockaddr* to,
-    socklen_t tolen) {
-  return sendto(s, (const void*)buf, (size_t)len, flags, to, tolen);
-}
+    socklen_t tolen) { __builtin_trap() /* STUB: not implemented */; }
 
 ssize_t sendto(
     int s,
@@ -206,39 +130,19 @@ ssize_t sendto(
     int len,
     int flags,
     const sockaddr* to,
-    socklen_t tolen) {
-  return sendto(s, buf, (size_t)len, flags, to, tolen);
-}
+    socklen_t tolen) { __builtin_trap() /* STUB: not implemented */; }
 
 int setsockopt(
-    int s, int level, int optname, const void* optval, socklen_t optlen) {
-  return wrapSocketFunction<int>(
-      netops::setsockopt, s, level, optname, optval, optlen);
-}
+    int s, int level, int optname, const void* optval, socklen_t optlen) { __builtin_trap() /* STUB: not implemented */; }
 
 int setsockopt(
-    int s, int level, int optname, const char* optval, socklen_t optlen) {
-  return setsockopt(s, level, optname, (const void*)optval, optlen);
-}
+    int s, int level, int optname, const char* optval, socklen_t optlen) { __builtin_trap() /* STUB: not implemented */; }
 
-int shutdown(int s, int how) {
-  return wrapSocketFunction<int>(netops::shutdown, s, how);
-}
+int shutdown(int s, int how) { __builtin_trap() /* STUB: not implemented */; }
 
-int socket(int af, int type, int protocol) {
-  return network_socket_to_fd(netops::socket(af, type, protocol));
-}
+int socket(int af, int type, int protocol) { __builtin_trap() /* STUB: not implemented */; }
 
-int socketpair(int domain, int type, int protocol, int sv[2]) {
-  NetworkSocket pair[2];
-  auto r = netops::socketpair(domain, type, protocol, pair);
-  if (r == -1) {
-    return r;
-  }
-  sv[0] = network_socket_to_fd(pair[0]);
-  sv[1] = network_socket_to_fd(pair[1]);
-  return 0;
-}
+int socketpair(int domain, int type, int protocol, int sv[2]) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace sockets
 } // namespace portability
 } // namespace folly

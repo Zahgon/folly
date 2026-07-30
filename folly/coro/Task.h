@@ -76,82 +76,46 @@ class TaskPromisePrivate {
 };
 
 class TaskPromiseBase : public BasePromise<> {
-  static TaskPromisePrivate privateTag() { return TaskPromisePrivate{}; }
+  static TaskPromisePrivate privateTag() { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   class FinalAwaiter {
    public:
-    bool await_ready() noexcept { return false; }
+    bool await_ready() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     template <typename Promise>
-    coroutine_handle<> await_suspend_promise(Promise& promise) noexcept {
-      // If ScopeExitTask has been attached, then we expect that the
-      // ScopeExitTask will handle the lifetime of the async stack. See
-      // ScopeExitTaskPromise's FinalAwaiter for more details.
-      //
-      // This is a bit untidy, and hopefully something we can replace with
-      // a virtual wrapper over coroutine_handle that handles the pop for us.
-      if (promise.scopeExitRef(privateTag())) {
-        promise.scopeExitRef(privateTag())
-            .promise()
-            .setContext(
-                promise.continuationRef(privateTag()),
-                &promise.getAsyncFrame(),
-                promise.executorRef(privateTag()).get_alias(),
-                promise.result().hasException()
-                    ? promise.result().exception()
-                    : exception_wrapper{});
-        return promise.scopeExitRef(privateTag());
-      }
-
-      folly::popAsyncStackFrameCallee(promise.getAsyncFrame());
-      if (promise.result().hasException()) {
-        auto [handle, frame] =
-            promise.continuationRef(privateTag())
-                .getErrorHandle(promise.result().exception());
-        return handle.getHandle();
-      }
-      return promise.continuationRef(privateTag()).getHandle();
-    }
+    coroutine_handle<> await_suspend_promise(Promise& promise) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     template <typename Promise>
     FOLLY_CORO_AWAIT_SUSPEND_NONTRIVIAL_ATTRIBUTES coroutine_handle<>
-    await_suspend(coroutine_handle<Promise> coro) noexcept {
-      return await_suspend_promise(coro.promise());
-    }
+    await_suspend(coroutine_handle<Promise> coro) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    [[noreturn]] void await_resume() noexcept { folly::assume_unreachable(); }
+    [[noreturn]] void await_resume() noexcept { __builtin_trap() /* STUB: not implemented */; }
   };
 
   TaskPromiseBase() noexcept = default;
   ~TaskPromiseBase() = default;
 
  public:
-  static void* operator new(std::size_t size) {
-    return ::folly_coro_async_malloc(size);
-  }
+  static void* operator new(std::size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
-  static void operator delete(void* ptr, std::size_t size) {
-    ::folly_coro_async_free(ptr, size);
-  }
+  static void operator delete(void* ptr, std::size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
-  suspend_always initial_suspend() noexcept { return {}; }
+  suspend_always initial_suspend() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  FinalAwaiter final_suspend() noexcept { return {}; }
+  FinalAwaiter final_suspend() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::Executor::KeepAlive<> getExecutor() const noexcept {
-    return executor_;
-  }
+  folly::Executor::KeepAlive<> getExecutor() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // These getters exist so that `FinalAwaiter` can interact with wrapped
   // `TaskPromise`s, and not just `TaskPromiseBase` descendants.  We use a
   // private tag to let `TaskWrapper` call them without becoming a `friend`.
-  auto& scopeExitRef(TaskPromisePrivate /*unused*/) { return scopeExit_; }
+  auto& scopeExitRef(TaskPromisePrivate /*unused*/) { __builtin_trap() /* STUB: not implemented */; }
   // FIXME: `result/coro.h` checks if this overload is callable to decide when
   // something is a task-promise.  A second use-case would merit a concept.
-  auto& continuationRef(TaskPromisePrivate /*unused*/) { return continuation_; }
+  auto& continuationRef(TaskPromisePrivate /*unused*/) { __builtin_trap() /* STUB: not implemented */; }
   // Unlike `getExecutor()`, does not copy an atomic.
-  auto& executorRef(TaskPromisePrivate /*unused*/) { return executor_; }
+  auto& executorRef(TaskPromisePrivate /*unused*/) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   template <typename>
@@ -163,9 +127,7 @@ class TaskPromiseBase : public BasePromise<> {
   friend coroutine_handle<ScopeExitTaskPromiseBase> tag_invoke(
       cpo_t<co_attachScopeExit> /*unused*/,
       TaskPromiseBase& p,
-      coroutine_handle<ScopeExitTaskPromiseBase> scopeExit) noexcept {
-    return std::exchange(p.scopeExit_, scopeExit);
-  }
+      coroutine_handle<ScopeExitTaskPromiseBase> scopeExit) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // From the base: continuation_, asyncFrame_, executor_, cancelToken_,
   // hasCancelTokenOverride_
@@ -182,34 +144,22 @@ class TaskPromiseCrtpBase
 
   Task<T> get_return_object() noexcept;
 
-  void unhandled_exception() noexcept {
-    result_.emplaceException(exception_wrapper{current_exception()});
-  }
+  void unhandled_exception() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  Try<StorageType>& result() { return result_; }
+  Try<StorageType>& result() { __builtin_trap() /* STUB: not implemented */; }
 
-  auto yield_value(co_error ex) {
-    result_.emplaceException(std::move(ex.exception()));
-    return final_suspend();
-  }
+  auto yield_value(co_error ex) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename ContainerRef>
-  auto yield_value(co_result<StorageType, ContainerRef> result) {
-    std::move(result).assignTo(result_);
-    return final_suspend();
-  }
+  auto yield_value(co_result<StorageType, ContainerRef> result) { __builtin_trap() /* STUB: not implemented */; }
 
   using BasePromise<>::await_transform;
 
-  auto await_transform(co_safe_point_t /*unused*/) noexcept {
-    return do_safe_point<FinalAwaiter>(*this);
-  }
+  auto await_transform(co_safe_point_t /*unused*/) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // Unlike `getErrorHandleUncheckedImpl`, checks the type of `me`.
   static std::optional<ExtendedCoroutineHandle::ErrorHandle> getErrorHandleImpl(
-      Promise& me, exception_wrapper& ex) {
-    return getErrorHandleUncheckedImpl(me, ex);
-  }
+      Promise& me, exception_wrapper& ex) { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   TaskPromiseCrtpBase() noexcept = default;
@@ -241,19 +191,11 @@ class TaskPromise final : public TaskPromiseCrtpBase<TaskPromise<T>, T> {
   template <typename U = T>
     requires IsDeprecatedTryReturn<U>
   [[deprecated("Use `co_yield co_result(...)` instead.")]]
-  void return_value(U&& value) {
-    DCHECK(value.hasValue() || (value.hasException() && value.exception()));
-    this->result_ = static_cast<Try<StorageType>>(static_cast<U&&>(value));
-  }
+  void return_value(U&& value) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename U = T>
     requires(!IsDeprecatedTryReturn<U>)
-  void return_value(U&& value) {
-    static_assert(
-        std::is_convertible_v<U&&, StorageType>,
-        "cannot convert return value to type T");
-    this->result_.emplace(static_cast<U&&>(value));
-  }
+  void return_value(U&& value) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <>
@@ -266,15 +208,12 @@ class TaskPromise<void> final
 
   TaskPromise() noexcept = default;
 
-  void return_void() noexcept { this->result_.emplace(); }
+  void return_void() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   using TaskPromiseCrtpBase<TaskPromise<void>, void>::yield_value;
 
   template <typename ContainerRef>
-  auto yield_value(co_result<Unit, ContainerRef> result) {
-    std::move(result).assignTo(this->result_);
-    return final_suspend();
-  }
+  auto yield_value(co_result<Unit, ContainerRef> result) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 namespace adl {
@@ -318,44 +257,22 @@ class [[nodiscard]] TaskWithExecutor {
 
  public:
   /// @private
-  ~TaskWithExecutor() {
-    if (coro_) {
-      coro_.destroy();
-    }
-  }
+  ~TaskWithExecutor() { __builtin_trap() /* STUB: not implemented */; }
 
   TaskWithExecutor(TaskWithExecutor&& t) noexcept
-      : coro_(std::exchange(t.coro_, {})) {}
+      : coro_(std::exchange(t.coro_, {})) { __builtin_trap() /* STUB: not implemented */; }
 
-  TaskWithExecutor& operator=(TaskWithExecutor t) noexcept {
-    swap(t);
-    return *this;
-  }
+  TaskWithExecutor& operator=(TaskWithExecutor t) noexcept { __builtin_trap() /* STUB: not implemented */; }
   /// Returns the executor that the task is bound to
-  folly::Executor* executor() const noexcept {
-    return coro_.promise().executor_.get();
-  }
+  folly::Executor* executor() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void swap(TaskWithExecutor& t) noexcept { std::swap(coro_, t.coro_); }
+  void swap(TaskWithExecutor& t) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Start eager execution of this task.
   ///
   /// This starts execution of the Task on the bound executor.
   /// @returns folly::SemiFuture<T> that will complete with the result.
-  FOLLY_NOINLINE SemiFuture<lift_unit_t<StorageType>> start() && {
-    folly::Promise<lift_unit_t<StorageType>> p;
-
-    auto sf = p.getSemiFuture();
-
-    std::move(*this).startImpl(
-        [promise = std::move(p)](Try<StorageType>&& result) mutable {
-          promise.setTry(std::move(result));
-        },
-        folly::CancellationToken{},
-        FOLLY_ASYNC_STACK_RETURN_ADDRESS());
-
-    return sf;
-  }
+  FOLLY_NOINLINE SemiFuture<lift_unit_t<StorageType>> start() && { __builtin_trap() /* STUB: not implemented */; }
 
   /// Start eager execution of the task and call the passed callback on
   /// completion
@@ -368,12 +285,7 @@ class [[nodiscard]] TaskWithExecutor {
   /// @param cancelToken a CancelationToken object
   template <typename F>
   FOLLY_NOINLINE void start(
-      F&& tryCallback, folly::CancellationToken cancelToken = {}) && {
-    std::move(*this).startImpl(
-        static_cast<F&&>(tryCallback),
-        std::move(cancelToken),
-        FOLLY_ASYNC_STACK_RETURN_ADDRESS());
-  }
+      F&& tryCallback, folly::CancellationToken cancelToken = {}) && { __builtin_trap() /* STUB: not implemented */; }
 
   /// Start eager execution of this task on this thread.
   ///
@@ -382,167 +294,56 @@ class [[nodiscard]] TaskWithExecutor {
   /// folly::CancellationToken cancelToken = {}) for more information.
   template <typename F>
   FOLLY_NOINLINE void startInlineUnsafe(
-      F&& tryCallback, folly::CancellationToken cancelToken = {}) && {
-    std::move(*this).startInlineImpl(
-        static_cast<F&&>(tryCallback),
-        std::move(cancelToken),
-        FOLLY_ASYNC_STACK_RETURN_ADDRESS());
-  }
+      F&& tryCallback, folly::CancellationToken cancelToken = {}) && { __builtin_trap() /* STUB: not implemented */; }
 
   /// Start eager execution of this task on this thread.
   ///
   /// Assumes the current thread is already on the executor associated with the
   /// Task. Refer to TaskWithExecuter::start() for more information.
-  FOLLY_NOINLINE SemiFuture<lift_unit_t<StorageType>> startInlineUnsafe() && {
-    folly::Promise<lift_unit_t<StorageType>> p;
-
-    auto sf = p.getSemiFuture();
-
-    std::move(*this).startInlineImpl(
-        [promise = std::move(p)](Try<StorageType>&& result) mutable {
-          promise.setTry(std::move(result));
-        },
-        folly::CancellationToken{},
-        FOLLY_ASYNC_STACK_RETURN_ADDRESS());
-
-    return sf;
-  }
+  FOLLY_NOINLINE SemiFuture<lift_unit_t<StorageType>> startInlineUnsafe() && { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   template <typename F>
   void startImpl(
       F&& tryCallback,
       folly::CancellationToken cancelToken,
-      void* returnAddress) && {
-    coro_.promise().setCancellationToken(std::move(cancelToken));
-    startImpl(std::move(*this), static_cast<F&&>(tryCallback))
-        .start(returnAddress);
-  }
+      void* returnAddress) && { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename F>
   void startInlineImpl(
       F&& tryCallback,
       folly::CancellationToken cancelToken,
-      void* returnAddress) && {
-    coro_.promise().setCancellationToken(std::move(cancelToken));
-    // If the task replaces the request context and reaches a suspension point,
-    // it will not have a chance to restore the previous context before we
-    // return, so we need to ensure it is restored. This simulates starting the
-    // coroutine in an actual executor, which would wrap the task with a guard.
-    RequestContextSaverScopeGuard contextScope;
-    startInlineImpl(std::move(*this), static_cast<F&&>(tryCallback))
-        .start(returnAddress);
-  }
+      void* returnAddress) && { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename F>
-  detail::InlineTaskDetached startImpl(TaskWithExecutor task, F cb) {
-    try {
-      cb(co_await folly::coro::co_awaitTry(std::move(task)));
-    } catch (...) {
-      cb(Try<StorageType>(exception_wrapper(current_exception())));
-    }
-  }
+  detail::InlineTaskDetached startImpl(TaskWithExecutor task, F cb) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename F>
-  detail::InlineTaskDetached startInlineImpl(TaskWithExecutor task, F cb) {
-    try {
-      cb(co_await InlineTryAwaitable{std::exchange(task.coro_, {})});
-    } catch (...) {
-      cb(Try<StorageType>(exception_wrapper(current_exception())));
-    }
-  }
+  detail::InlineTaskDetached startInlineImpl(TaskWithExecutor task, F cb) { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   class Awaiter {
    public:
-    explicit Awaiter(handle_t coro) noexcept : coro_(coro) {}
+    explicit Awaiter(handle_t coro) noexcept : coro_(coro) { __builtin_trap() /* STUB: not implemented */; }
 
-    Awaiter(Awaiter&& other) noexcept : coro_(std::exchange(other.coro_, {})) {}
+    Awaiter(Awaiter&& other) noexcept : coro_(std::exchange(other.coro_, {})) { __builtin_trap() /* STUB: not implemented */; }
 
-    ~Awaiter() {
-      if (coro_) {
-        coro_.destroy();
-      }
-    }
+    ~Awaiter() { __builtin_trap() /* STUB: not implemented */; }
 
-    bool await_ready() const noexcept { return false; }
+    bool await_ready() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     template <typename Promise>
     FOLLY_NOINLINE void await_suspend(
-        coroutine_handle<Promise> continuation) noexcept {
-      DCHECK(coro_);
-      auto& promise = coro_.promise();
-      DCHECK(!promise.continuation_);
-      DCHECK(promise.executor_);
-      DCHECK(!dynamic_cast<folly::InlineExecutor*>(promise.executor_.get()))
-          << "InlineExecutor is not safe and is not supported for coro::Task. "
-          << "If you need to run a task inline in a unit-test, you should use "
-          << "coro::blockingWait instead.";
-      DCHECK(!dynamic_cast<folly::QueuedImmediateExecutor*>(
-          promise.executor_.get()))
-          << "QueuedImmediateExecutor is not safe and is not supported for coro::Task. "
-          << "If you need to run a task inline in a unit-test, you should use "
-          << "coro::blockingWait instead.";
-      if constexpr (kIsDebug) {
-        if (dynamic_cast<InlineLikeExecutor*>(promise.executor_.get())) {
-          FB_LOG_ONCE(ERROR)
-              << "InlineLikeExecutor is not safe and is not supported for coro::Task. "
-              << "If you need to run a task inline in a unit-test, you should use "
-              << "coro::blockingWait or write your test using the CO_TEST* macros instead."
-              << "If you are using folly::getCPUExecutor, switch to getGlobalCPUExecutor "
-              << "or be sure to call setCPUExecutor first.";
-        }
-        if (dynamic_cast<folly::DefaultKeepAliveExecutor::WeakRefExecutor*>(
-                promise.executor_.get())) {
-          FB_LOG_ONCE(ERROR)
-              << "You are scheduling a coro::Task on a weak executor. "
-              << "It is not supported, and can lead to memory leaks. "
-              << "Consider using CancellationToken instead.";
-        }
-      }
+        coroutine_handle<Promise> continuation) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-      auto& calleeFrame = promise.getAsyncFrame();
-      calleeFrame.setReturnAddress();
-
-      if constexpr (detail::promiseHasAsyncFrame_v<Promise>) {
-        auto& callerFrame = continuation.promise().getAsyncFrame();
-        calleeFrame.setParentFrame(callerFrame);
-        folly::deactivateAsyncStackFrame(callerFrame);
-      }
-
-      promise.continuation_ = continuation;
-      promise.executor_->add(
-          [coro = coro_, ctx = RequestContext::saveContext()]() mutable {
-            RequestContextScopeGuard contextScope{std::move(ctx)};
-            folly::resumeCoroutineWithNewAsyncStackRoot(coro);
-          });
-    }
-
-    T await_resume() {
-      DCHECK(coro_);
-      // Eagerly destroy the coroutine-frame once we have retrieved the result.
-      SCOPE_EXIT {
-        std::exchange(coro_, {}).destroy();
-      };
-      return std::move(coro_.promise().result()).value();
-    }
+    T await_resume() { __builtin_trap() /* STUB: not implemented */; }
 
     folly::Try<StorageType> await_resume_try() noexcept(
-        std::is_nothrow_move_constructible_v<StorageType>) {
-      SCOPE_EXIT {
-        std::exchange(coro_, {}).destroy();
-      };
-      return std::move(coro_.promise().result());
-    }
+        std::is_nothrow_move_constructible_v<StorageType>) { __builtin_trap() /* STUB: not implemented */; }
 
 #if FOLLY_HAS_RESULT
     result<T> await_resume_result() noexcept(
-        std::is_nothrow_move_constructible_v<StorageType>) {
-      SCOPE_EXIT {
-        std::exchange(coro_, {}).destroy();
-      };
-      return try_to_result(std::move(coro_.promise().result()));
-    }
+        std::is_nothrow_move_constructible_v<StorageType>) { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
    private:
@@ -551,95 +352,43 @@ class [[nodiscard]] TaskWithExecutor {
 
   class InlineTryAwaitable {
    public:
-    InlineTryAwaitable(handle_t coro) noexcept : coro_(coro) {}
+    InlineTryAwaitable(handle_t coro) noexcept : coro_(coro) { __builtin_trap() /* STUB: not implemented */; }
 
     InlineTryAwaitable(InlineTryAwaitable&& other) noexcept
-        : coro_(std::exchange(other.coro_, {})) {}
+        : coro_(std::exchange(other.coro_, {})) { __builtin_trap() /* STUB: not implemented */; }
 
-    ~InlineTryAwaitable() {
-      if (coro_) {
-        coro_.destroy();
-      }
-    }
+    ~InlineTryAwaitable() { __builtin_trap() /* STUB: not implemented */; }
 
-    bool await_ready() noexcept { return false; }
+    bool await_ready() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     template <typename Promise>
     FOLLY_NOINLINE coroutine_handle<> await_suspend(
-        coroutine_handle<Promise> continuation) noexcept {
-      DCHECK(coro_);
-      auto& promise = coro_.promise();
-      DCHECK(!promise.continuation_);
-      DCHECK(promise.executor_);
+        coroutine_handle<Promise> continuation) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-      promise.continuation_ = continuation;
-
-      auto& calleeFrame = promise.getAsyncFrame();
-      calleeFrame.setReturnAddress();
-
-      // This awaitable is only ever awaited from a DetachedInlineTask
-      // which is an async-stack-aware coroutine.
-      //
-      // Assume it has a .getAsyncFrame() and that this frame is currently
-      // active.
-      auto& callerFrame = continuation.promise().getAsyncFrame();
-      folly::pushAsyncStackFrameCallerCallee(callerFrame, calleeFrame);
-      return coro_;
-    }
-
-    folly::Try<StorageType> await_resume() {
-      DCHECK(coro_);
-      // Eagerly destroy the coroutine-frame once we have retrieved the result.
-      SCOPE_EXIT {
-        std::exchange(coro_, {}).destroy();
-      };
-      return std::move(coro_.promise().result());
-    }
+    folly::Try<StorageType> await_resume() { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     friend InlineTryAwaitable tag_invoke(
         cpo_t<co_withAsyncStack> /*unused*/,
-        InlineTryAwaitable&& awaitable) noexcept {
-      return std::move(awaitable);
-    }
+        InlineTryAwaitable&& awaitable) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     handle_t coro_;
   };
 
  public:
-  Awaiter operator co_await() && noexcept {
-    DCHECK(coro_);
-    return Awaiter{std::exchange(coro_, {})};
-  }
+  Awaiter operator co_await() && noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  std::pair<Task<T>, Executor::KeepAlive<>> unwrap() && {
-    auto executor = std::move(coro_.promise().executor_);
-    Task<T> task{std::exchange(coro_, {})};
-    return {std::move(task), std::move(executor)};
-  }
+  std::pair<Task<T>, Executor::KeepAlive<>> unwrap() && { __builtin_trap() /* STUB: not implemented */; }
 
   friend ViaIfAsyncAwaitable<TaskWithExecutor> co_viaIfAsync(
       Executor::KeepAlive<> executor,
-      TaskWithExecutor&& taskWithExecutor) noexcept {
-    auto [task, taskExecutor] = std::move(taskWithExecutor).unwrap();
-    return ViaIfAsyncAwaitable<TaskWithExecutor>(
-        std::move(executor),
-        co_withExecutor(std::move(taskExecutor), [](Task<T> t) -> Task<T> {
-          co_yield co_result(co_await co_awaitTry(std::move(t)));
-        }(std::move(task))));
-  }
+      TaskWithExecutor&& taskWithExecutor) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   friend TaskWithExecutor co_withCancellation(
-      folly::CancellationToken cancelToken, TaskWithExecutor&& task) noexcept {
-    DCHECK(task.coro_);
-    task.coro_.promise().setCancellationToken(std::move(cancelToken));
-    return std::move(task);
-  }
+      folly::CancellationToken cancelToken, TaskWithExecutor&& task) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   friend TaskWithExecutor tag_invoke(
-      cpo_t<co_withAsyncStack> /*unused*/, TaskWithExecutor&& task) noexcept {
-    return std::move(task);
-  }
+      cpo_t<co_withAsyncStack> /*unused*/, TaskWithExecutor&& task) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   using folly_private_task_without_executor_t = Task<T>;
   // See comment in `Task`, or use `safe_task_with_executor` instead.
@@ -649,7 +398,7 @@ class [[nodiscard]] TaskWithExecutor {
  private:
   friend class Task<T>;
 
-  explicit TaskWithExecutor(handle_t coro) noexcept : coro_(coro) {}
+  explicit TaskWithExecutor(handle_t coro) noexcept : coro_(coro) { __builtin_trap() /* STUB: not implemented */; }
 
   handle_t coro_;
 };
@@ -902,45 +651,28 @@ class FOLLY_CORO_TASK_ATTRS Task {
 /// Make a task that trivially returns a value.
 /// @param t value to be returned by the Task
 template <class T>
-Task<T> makeTask(T t) {
-  co_return t;
-}
+Task<T> makeTask(T t) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Make a Task that trivially returns with no return value.
-inline Task<void> makeTask() {
-  co_return;
-}
+inline Task<void> makeTask() { __builtin_trap() /* STUB: not implemented */; }
 /// Same as makeTask(). See Unit
-inline Task<void> makeTask(Unit /*unused*/) {
-  co_return;
-}
+inline Task<void> makeTask(Unit /*unused*/) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Make a Task that will trivially yield an Exception.
 /// @param ew an exception_wrapper object
 template <class T>
-Task<T> makeErrorTask(exception_wrapper ew) {
-  co_yield co_error(std::move(ew));
-}
+Task<T> makeErrorTask(exception_wrapper ew) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Make a Task out of a Try.
 /// @tparam T the type of the value wrapped by the Try
 /// @param t the Try to convert into a Task
 /// @returns a Task that will yield the Try's value or exception.
 template <class T>
-Task<drop_unit_t<T>> makeResultTask(Try<T> t) {
-  co_yield co_result(std::move(t));
-}
+Task<drop_unit_t<T>> makeResultTask(Try<T> t) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Promise, typename T>
 inline Task<T>
-detail::TaskPromiseCrtpBase<Promise, T>::get_return_object() noexcept {
-  // Watch out: When used with `TaskWrapper`, this relies on "practically safe"
-  // UB wherein this handle is only valid because `TaskPromise` and the true
-  // "wrapper promise" of the wrapper coro coincide in layout exactly.
-  // Documented in `TaskPromiseWrapperBase::is_promise_type_punning_safe`.
-  return Task<T>{
-      coroutine_handle<Promise>::from_promise(*static_cast<Promise*>(this))};
-}
+detail::TaskPromiseCrtpBase<Promise, T>::get_return_object() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly::coro
 

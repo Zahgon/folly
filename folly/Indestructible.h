@@ -69,7 +69,7 @@ class Indestructible final {
  public:
   template <typename S = T, typename = decltype(S())>
   constexpr Indestructible() noexcept(noexcept(T()))
-      : storage_{std::in_place} {}
+      : storage_{std::in_place} { }
 
   /**
    * Constructor accepting a single argument by forwarding reference, this
@@ -95,7 +95,7 @@ class Indestructible final {
       std::enable_if_t<!std::is_convertible<U&&, T>::value>* = nullptr>
   explicit constexpr Indestructible(U&& u) noexcept(
       noexcept(T(std::declval<U>())))
-      : storage_{std::in_place, std::forward<U>(u)} {}
+      : storage_{std::in_place, std::forward<U>(u)} { }
   template <
       typename U = T,
       std::enable_if_t<std::is_constructible<T, U&&>::value>* = nullptr,
@@ -105,12 +105,12 @@ class Indestructible final {
       std::enable_if_t<std::is_convertible<U&&, T>::value>* = nullptr>
   /* implicit */ constexpr Indestructible(U&& u) noexcept(
       noexcept(T(std::declval<U>())))
-      : storage_{std::in_place, std::forward<U>(u)} {}
+      : storage_{std::in_place, std::forward<U>(u)} { }
 
   template <typename... Args, typename = decltype(T(std::declval<Args>()...))>
   explicit constexpr Indestructible(Args&&... args) noexcept(
       noexcept(T(std::declval<Args>()...)))
-      : storage_{std::in_place, std::forward<Args>(args)...} {}
+      : storage_{std::in_place, std::forward<Args>(args)...} { }
   template <
       typename U,
       typename... Args,
@@ -119,12 +119,12 @@ class Indestructible final {
   explicit constexpr Indestructible(std::initializer_list<U> il, Args... args) noexcept(
       noexcept(T(
           std::declval<std::initializer_list<U>&>(), std::declval<Args>()...)))
-      : storage_{std::in_place, il, std::forward<Args>(args)...} {}
+      : storage_{std::in_place, il, std::forward<Args>(args)...} { }
 
   template <typename Factory>
   constexpr Indestructible(factory_constructor_t, Factory&& factory) noexcept(
       noexcept(factory()))
-      : storage_(factory_constructor, std::forward<Factory>(factory)) {}
+      : storage_(factory_constructor, std::forward<Factory>(factory)) { }
 
   Indestructible(Indestructible const&) = delete;
   Indestructible& operator=(Indestructible const&) = delete;
@@ -138,13 +138,9 @@ class Indestructible final {
   T* operator->() noexcept [[FOLLY_ATTR_CLANG_LIFETIMEBOUND]] { return get(); }
   T const* operator->() const noexcept [[FOLLY_ATTR_CLANG_LIFETIMEBOUND]] { return get(); }
 
-  /* implicit */ operator T&() noexcept [[FOLLY_ATTR_CLANG_LIFETIMEBOUND]] {
-    return *get();
-  }
+  /* implicit */ operator T&() noexcept [[FOLLY_ATTR_CLANG_LIFETIMEBOUND]] { __builtin_trap() /* STUB: not implemented */; }
   /* implicit */ operator T const&() const noexcept
-      [[FOLLY_ATTR_CLANG_LIFETIMEBOUND]] {
-    return *get();
-  }
+      [[FOLLY_ATTR_CLANG_LIFETIMEBOUND]] { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   struct Storage {
@@ -152,15 +148,11 @@ class Indestructible final {
 
     template <typename... Args, typename = decltype(T(std::declval<Args>()...))>
     explicit constexpr Storage(std::in_place_t, Args&&... args) noexcept(
-        noexcept(T(std::declval<Args>()...))) {
-      ::new (&bytes) T(std::forward<Args>(args)...);
-    }
+        noexcept(T(std::declval<Args>()...))) { }
 
     template <typename Factory>
     constexpr Storage(factory_constructor_t, Factory factory) noexcept(
-        noexcept(factory())) {
-      ::new (&bytes) T(factory());
-    }
+        noexcept(factory())) { }
   };
 
   Storage storage_{};

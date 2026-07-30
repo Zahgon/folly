@@ -20,66 +20,27 @@
 namespace folly {
 // STTimerFDTimeoutManager
 STTimerFDTimeoutManager::STTimerFDTimeoutManager(folly::EventBase* eventBase)
-    : TimerFD(eventBase), eventBase_(eventBase) {}
+    : TimerFD(eventBase), eventBase_(eventBase) { __builtin_trap() /* STUB: not implemented */; }
 
-STTimerFDTimeoutManager::~STTimerFDTimeoutManager() {
-  cancel();
-  close();
-}
+STTimerFDTimeoutManager::~STTimerFDTimeoutManager() { __builtin_trap() /* STUB: not implemented */; }
 
-void STTimerFDTimeoutManager::setActive(AsyncTimeout* obj, bool active) {
-  if (obj) {
-    auto* ev = obj->getEvent();
-    if (active) {
-      event_ref_flags(ev->getEvent()) |= EVLIST_ACTIVE;
-    } else {
-      event_ref_flags(ev->getEvent()) &= ~EVLIST_ACTIVE;
-    }
-  }
-}
+void STTimerFDTimeoutManager::setActive(AsyncTimeout* obj, bool active) { __builtin_trap() /* STUB: not implemented */; }
 
 void STTimerFDTimeoutManager::attachTimeoutManager(
-    AsyncTimeout* /*unused*/, InternalEnum /*unused*/) {}
+    AsyncTimeout* /*unused*/, InternalEnum /*unused*/) { __builtin_trap() /* STUB: not implemented */; }
 
-void STTimerFDTimeoutManager::detachTimeoutManager(AsyncTimeout* obj) {
-  cancelTimeout(obj);
-}
+void STTimerFDTimeoutManager::detachTimeoutManager(AsyncTimeout* obj) { __builtin_trap() /* STUB: not implemented */; }
 
 bool STTimerFDTimeoutManager::scheduleTimeout(
-    AsyncTimeout* obj, timeout_type timeout) {
-  timeout_type_high_res high_res_timeout(timeout);
-  return scheduleTimeoutHighRes(obj, high_res_timeout);
-}
+    AsyncTimeout* obj, timeout_type timeout) { __builtin_trap() /* STUB: not implemented */; }
 
 bool STTimerFDTimeoutManager::scheduleTimeoutHighRes(
-    AsyncTimeout* obj, timeout_type_high_res timeout) {
-  CHECK(obj_ == nullptr || obj_ == obj)
-      << "Scheduling multiple timeouts on a single timeout manager is not allowed!";
-  // no need to cancel - just reschedule
-  obj_ = obj;
-  setActive(obj, true);
-  schedule(timeout);
+    AsyncTimeout* obj, timeout_type_high_res timeout) { __builtin_trap() /* STUB: not implemented */; }
 
-  return true;
-}
+void STTimerFDTimeoutManager::cancelTimeout(AsyncTimeout* obj) { __builtin_trap() /* STUB: not implemented */; }
 
-void STTimerFDTimeoutManager::cancelTimeout(AsyncTimeout* obj) {
-  if (obj == obj_) {
-    setActive(obj, false);
-    obj_ = nullptr;
-    cancel();
-  }
-}
+void STTimerFDTimeoutManager::bumpHandlingTime() { __builtin_trap() /* STUB: not implemented */; }
 
-void STTimerFDTimeoutManager::bumpHandlingTime() {}
-
-void STTimerFDTimeoutManager::onTimeout() noexcept {
-  if (obj_) {
-    auto* obj = obj_;
-    obj_ = nullptr;
-    setActive(obj, false);
-    obj->timeoutExpired();
-  }
-}
+void STTimerFDTimeoutManager::onTimeout() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

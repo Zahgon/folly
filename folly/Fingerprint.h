@@ -50,9 +50,7 @@ namespace folly {
 
 namespace detail {
 
-constexpr size_t poly_size(size_t bits) {
-  return 1 + (bits - 1) / 64;
-}
+constexpr size_t poly_size(size_t bits) { return {}; }
 
 template <size_t Deg>
 using poly_table =
@@ -102,53 +100,23 @@ FOLLY_DECLARE_FINGERPRINT_TABLES(128);
 template <int BITS>
 class Fingerprint {
  public:
-  Fingerprint() {
-    // Use a non-zero starting value. We'll use (1 << (BITS-1))
-    fp_[0] = 1ULL << 63;
-    for (int i = 1; i < size(); i++) {
-      fp_[i] = 0;
-    }
-  }
+  Fingerprint() { __builtin_trap() /* STUB: not implemented */; }
 
-  Fingerprint& update8(uint8_t v) {
-    uint8_t out = shlor8(v);
-    xortab(detail::FingerprintTable<BITS>::table[0][out]);
-    return *this;
-  }
+  Fingerprint& update8(uint8_t v) { __builtin_trap() /* STUB: not implemented */; }
 
   // update32 and update64 are convenience functions to update the fingerprint
   // with 4 and 8 bytes at a time.  They are faster than calling update8
   // in a loop.  They process the bytes in big-endian order.
-  Fingerprint& update32(uint32_t v) {
-    uint32_t out = shlor32(v);
-    for (int i = 0; i < 4; i++) {
-      xortab(detail::FingerprintTable<BITS>::table[i][out & 0xff]);
-      out >>= 8;
-    }
-    return *this;
-  }
+  Fingerprint& update32(uint32_t v) { __builtin_trap() /* STUB: not implemented */; }
 
-  Fingerprint& update64(uint64_t v) {
-    uint64_t out = shlor64(v);
-    for (int i = 0; i < 8; i++) {
-      xortab(detail::FingerprintTable<BITS>::table[i][out & 0xff]);
-      out >>= 8;
-    }
-    return *this;
-  }
+  Fingerprint& update64(uint64_t v) { __builtin_trap() /* STUB: not implemented */; }
 
-  Fingerprint& update(StringPiece str) {
-    // TODO(tudorb): We could be smart and do update64 or update32 if aligned
-    for (auto c : str) {
-      update8(uint8_t(c));
-    }
-    return *this;
-  }
+  Fingerprint& update(StringPiece str) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return the number of uint64s needed to hold the fingerprint value.
    */
-  constexpr static int size() { return detail::poly_size(BITS); }
+  constexpr static int size() { return {}; }
 
   /**
    * Write the computed fingerprint to an array of size() uint64_t's.
@@ -158,19 +126,11 @@ class Fingerprint {
    * For Fingerprint<128>, size()==2; we write 64 bits in out[0] and
    *                                  64 bits in out[1].
    */
-  void write(uint64_t* out) const {
-    for (int i = 0; i < size(); i++) {
-      out[i] = fp_[i];
-    }
-  }
+  void write(uint64_t* out) const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   // XOR the fingerprint with a value from one of the tables.
-  void xortab(std::array<uint64_t, detail::poly_size(BITS)> const& tab) {
-    for (int i = 0; i < size(); i++) {
-      fp_[i] ^= tab[i];
-    }
-  }
+  void xortab(std::array<uint64_t, detail::poly_size(BITS)> const& tab) { __builtin_trap() /* STUB: not implemented */; }
 
   // Helper functions: shift the fingerprint value left by 8/32/64 bits,
   // return the "out" value (the bits that were shifted out), and add "v"
@@ -187,103 +147,47 @@ class Fingerprint {
 /**
  * Return the 64-bit Rabin fingerprint of a string.
  */
-inline uint64_t fingerprint64(StringPiece str) {
-  uint64_t fp;
-  Fingerprint<64>().update(str).write(&fp);
-  return fp;
-}
+inline uint64_t fingerprint64(StringPiece str) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Compute the 96-bit Rabin fingerprint of a string.
  * Return the 64 most significant bits in *msb, and the 32 least significant
  * bits in *lsb.
  */
-inline void fingerprint96(StringPiece str, uint64_t* msb, uint32_t* lsb) {
-  uint64_t fp[2];
-  Fingerprint<96>().update(str).write(fp);
-  *msb = fp[0];
-  *lsb = (uint32_t)(fp[1] >> 32);
-}
+inline void fingerprint96(StringPiece str, uint64_t* msb, uint32_t* lsb) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Compute the 128-bit Rabin fingerprint of a string.
  * Return the 64 most significant bits in *msb, and the 64 least significant
  * bits in *lsb.
  */
-inline void fingerprint128(StringPiece str, uint64_t* msb, uint64_t* lsb) {
-  uint64_t fp[2];
-  Fingerprint<128>().update(str).write(fp);
-  *msb = fp[0];
-  *lsb = fp[1];
-}
+inline void fingerprint128(StringPiece str, uint64_t* msb, uint64_t* lsb) { __builtin_trap() /* STUB: not implemented */; }
 
 template <>
-inline uint8_t Fingerprint<64>::shlor8(uint8_t v) {
-  uint8_t out = (uint8_t)(fp_[0] >> 56);
-  fp_[0] = (fp_[0] << 8) | ((uint64_t)v);
-  return out;
-}
+inline uint8_t Fingerprint<64>::shlor8(uint8_t v) { __builtin_trap() /* STUB: not implemented */; }
 
 template <>
-inline uint32_t Fingerprint<64>::shlor32(uint32_t v) {
-  uint32_t out = (uint32_t)(fp_[0] >> 32);
-  fp_[0] = (fp_[0] << 32) | ((uint64_t)v);
-  return out;
-}
+inline uint32_t Fingerprint<64>::shlor32(uint32_t v) { __builtin_trap() /* STUB: not implemented */; }
 
 template <>
-inline uint64_t Fingerprint<64>::shlor64(uint64_t v) {
-  uint64_t out = fp_[0];
-  fp_[0] = v;
-  return out;
-}
+inline uint64_t Fingerprint<64>::shlor64(uint64_t v) { __builtin_trap() /* STUB: not implemented */; }
 
 template <>
-inline uint8_t Fingerprint<96>::shlor8(uint8_t v) {
-  uint8_t out = (uint8_t)(fp_[0] >> 56);
-  fp_[0] = (fp_[0] << 8) | (fp_[1] >> 56);
-  fp_[1] = (fp_[1] << 8) | ((uint64_t)v << 32);
-  return out;
-}
+inline uint8_t Fingerprint<96>::shlor8(uint8_t v) { __builtin_trap() /* STUB: not implemented */; }
 
 template <>
-inline uint32_t Fingerprint<96>::shlor32(uint32_t v) {
-  uint32_t out = (uint32_t)(fp_[0] >> 32);
-  fp_[0] = (fp_[0] << 32) | (fp_[1] >> 32);
-  fp_[1] = ((uint64_t)v << 32);
-  return out;
-}
+inline uint32_t Fingerprint<96>::shlor32(uint32_t v) { __builtin_trap() /* STUB: not implemented */; }
 
 template <>
-inline uint64_t Fingerprint<96>::shlor64(uint64_t v) {
-  uint64_t out = fp_[0];
-  fp_[0] = fp_[1] | (v >> 32);
-  fp_[1] = v << 32;
-  return out;
-}
+inline uint64_t Fingerprint<96>::shlor64(uint64_t v) { __builtin_trap() /* STUB: not implemented */; }
 
 template <>
-inline uint8_t Fingerprint<128>::shlor8(uint8_t v) {
-  uint8_t out = (uint8_t)(fp_[0] >> 56);
-  fp_[0] = (fp_[0] << 8) | (fp_[1] >> 56);
-  fp_[1] = (fp_[1] << 8) | ((uint64_t)v);
-  return out;
-}
+inline uint8_t Fingerprint<128>::shlor8(uint8_t v) { __builtin_trap() /* STUB: not implemented */; }
 
 template <>
-inline uint32_t Fingerprint<128>::shlor32(uint32_t v) {
-  uint32_t out = (uint32_t)(fp_[0] >> 32);
-  fp_[0] = (fp_[0] << 32) | (fp_[1] >> 32);
-  fp_[1] = (fp_[1] << 32) | ((uint64_t)v);
-  return out;
-}
+inline uint32_t Fingerprint<128>::shlor32(uint32_t v) { __builtin_trap() /* STUB: not implemented */; }
 
 template <>
-inline uint64_t Fingerprint<128>::shlor64(uint64_t v) {
-  uint64_t out = fp_[0];
-  fp_[0] = fp_[1];
-  fp_[1] = v;
-  return out;
-}
+inline uint64_t Fingerprint<128>::shlor64(uint64_t v) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

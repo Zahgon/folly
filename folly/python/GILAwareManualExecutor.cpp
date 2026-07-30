@@ -23,54 +23,13 @@
 namespace folly {
 namespace python {
 
-GILAwareManualExecutor::~GILAwareManualExecutor() {
-  while (keepAliveCount_.load(std::memory_order_relaxed)) {
-    drive();
-  }
-  driveImpl();
-}
+GILAwareManualExecutor::~GILAwareManualExecutor() { __builtin_trap() /* STUB: not implemented */; }
 
-void GILAwareManualExecutor::add(Func callback) {
-  {
-    std::lock_guard lock(lock_);
-    funcs_.emplace(std::move(callback));
-  }
-  cv_.notify_one();
-}
+void GILAwareManualExecutor::add(Func callback) { __builtin_trap() /* STUB: not implemented */; }
 
-void GILAwareManualExecutor::waitBeforeDrive() {
-  std::unique_lock lock(lock_);
-  if (!funcs_.empty()) {
-    return;
-  }
+void GILAwareManualExecutor::waitBeforeDrive() { __builtin_trap() /* STUB: not implemented */; }
 
-  // Release GIL before waiting on lock
-  auto* pyThreadState = PyEval_SaveThread();
-  SCOPE_EXIT {
-    // Release lock before re-acquiring GIL,
-    // to avoid deadlock if another GIL-owning thread is calling add
-    lock.unlock();
-    PyEval_RestoreThread(pyThreadState);
-  };
-  cv_.wait(lock, [&] { return !funcs_.empty(); });
-}
-
-void GILAwareManualExecutor::driveImpl() {
-  Func func;
-  while (true) {
-    {
-      std::lock_guard lock(lock_);
-      if (funcs_.empty()) {
-        break;
-      }
-
-      func = std::move(funcs_.front());
-      funcs_.pop();
-    }
-    func();
-    func = nullptr;
-  }
-}
+void GILAwareManualExecutor::driveImpl() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace python
 } // namespace folly

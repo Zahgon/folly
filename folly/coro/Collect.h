@@ -75,10 +75,10 @@ using range_reference_t = iterator_reference_t<range_iterator_t<Range>>;
 template <typename Container>
 class MoveRange {
  public:
-  explicit MoveRange(Container& container) : container_(container) {}
+  explicit MoveRange(Container& container) : container_(container) { __builtin_trap() /* STUB: not implemented */; }
 
-  auto begin() { return std::make_move_iterator(container_.begin()); }
-  auto end() { return std::make_move_iterator(container_.end()); }
+  auto begin() { __builtin_trap() /* STUB: not implemented */; }
+  auto end() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   Container& container_;
@@ -256,15 +256,11 @@ auto collectAllTryRange(InputRange awaitables)
 // such as Task<U>, are not lvalue awaitable.
 template <typename SemiAwaitable>
 auto collectAllRange(std::vector<SemiAwaitable> awaitables)
-    -> decltype(collectAllRange(detail::MoveRange(awaitables))) {
-  co_return co_await collectAllRange(detail::MoveRange(awaitables));
-}
+    -> decltype(collectAllRange(detail::MoveRange(awaitables))) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename SemiAwaitable>
 auto collectAllTryRange(std::vector<SemiAwaitable> awaitables)
-    -> decltype(collectAllTryRange(detail::MoveRange(awaitables))) {
-  co_return co_await collectAllTryRange(detail::MoveRange(awaitables));
-}
+    -> decltype(collectAllTryRange(detail::MoveRange(awaitables))) { __builtin_trap() /* STUB: not implemented */; }
 
 namespace detail {
 template <typename InputRange, bool IsTry>
@@ -307,23 +303,12 @@ template <typename SemiAwaitable>
 auto makeUnorderedAsyncGenerator(
     AsyncScope& scope, std::vector<SemiAwaitable> awaitables)
     -> decltype(makeUnorderedAsyncGenerator(
-        scope, detail::MoveRange(awaitables))) {
-  auto gen = makeUnorderedAsyncGenerator(scope, detail::MoveRange(awaitables));
-  while (true) {
-    co_yield co_result(co_await co_awaitTry(gen.next()));
-  }
-}
+        scope, detail::MoveRange(awaitables))) { __builtin_trap() /* STUB: not implemented */; }
 template <typename SemiAwaitable>
 auto makeUnorderedTryAsyncGenerator(
     AsyncScope& scope, std::vector<SemiAwaitable> awaitables)
     -> decltype(makeUnorderedTryAsyncGenerator(
-        scope, detail::MoveRange(awaitables))) {
-  auto gen =
-      makeUnorderedTryAsyncGenerator(scope, detail::MoveRange(awaitables));
-  while (true) {
-    co_yield co_result(co_await co_awaitTry(gen.next()));
-  }
-}
+        scope, detail::MoveRange(awaitables))) { __builtin_trap() /* STUB: not implemented */; }
 
 // Can also be used with CancellableAsyncScope
 
@@ -344,23 +329,12 @@ template <typename SemiAwaitable>
 auto makeUnorderedAsyncGenerator(
     CancellableAsyncScope& scope, std::vector<SemiAwaitable> awaitables)
     -> decltype(makeUnorderedAsyncGenerator(
-        scope, detail::MoveRange(awaitables))) {
-  auto gen = makeUnorderedAsyncGenerator(scope, detail::MoveRange(awaitables));
-  while (true) {
-    co_yield co_result(co_await co_awaitTry(gen.next()));
-  }
-}
+        scope, detail::MoveRange(awaitables))) { __builtin_trap() /* STUB: not implemented */; }
 template <typename SemiAwaitable>
 auto makeUnorderedTryAsyncGenerator(
     CancellableAsyncScope& scope, std::vector<SemiAwaitable> awaitables)
     -> decltype(makeUnorderedTryAsyncGenerator(
-        scope, detail::MoveRange(awaitables))) {
-  auto gen =
-      makeUnorderedTryAsyncGenerator(scope, detail::MoveRange(awaitables));
-  while (true) {
-    co_yield co_result(co_await co_awaitTry(gen.next()));
-  }
-}
+        scope, detail::MoveRange(awaitables))) { __builtin_trap() /* STUB: not implemented */; }
 
 ///////////////////////////////////////////////////////////////////////////////
 // collectAllWindowed(RangeOf<SemiAwaitable<T>>&&, size_t maxConcurrency)
@@ -428,19 +402,13 @@ template <typename SemiAwaitable>
 auto collectAllWindowed(
     std::vector<SemiAwaitable> awaitables, std::size_t maxConcurrency)
     -> decltype(collectAllWindowed(
-        detail::MoveRange(awaitables), maxConcurrency)) {
-  co_return co_await collectAllWindowed(
-      detail::MoveRange(awaitables), maxConcurrency);
-}
+        detail::MoveRange(awaitables), maxConcurrency)) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename SemiAwaitable>
 auto collectAllTryWindowed(
     std::vector<SemiAwaitable> awaitables, std::size_t maxConcurrency)
     -> decltype(collectAllTryWindowed(
-        detail::MoveRange(awaitables), maxConcurrency)) {
-  co_return co_await collectAllTryWindowed(
-      detail::MoveRange(awaitables), maxConcurrency);
-}
+        detail::MoveRange(awaitables), maxConcurrency)) { __builtin_trap() /* STUB: not implemented */; }
 
 ///////////////////////////////////////////////////////////////////////////
 // collectAny(SemiAwaitable<Ts>...) -> SemiAwaitable<
@@ -634,21 +602,14 @@ auto collectAnyNoDiscardRange(InputRange awaitables)
 // such as Task<U>, are not lvalue awaitable.
 template <typename SemiAwaitable>
 auto collectAnyRange(std::vector<SemiAwaitable> awaitables)
-    -> decltype(collectAnyRange(detail::MoveRange(awaitables))) {
-  co_return co_await collectAnyRange(detail::MoveRange(awaitables));
-}
+    -> decltype(collectAnyRange(detail::MoveRange(awaitables))) { __builtin_trap() /* STUB: not implemented */; }
 template <typename SemiAwaitable>
 auto collectAnyWithoutExceptionRange(std::vector<SemiAwaitable> awaitables)
     -> decltype(collectAnyWithoutExceptionRange(
-        detail::MoveRange(awaitables))) {
-  co_return co_await collectAnyWithoutExceptionRange(
-      detail::MoveRange(awaitables));
-}
+        detail::MoveRange(awaitables))) { __builtin_trap() /* STUB: not implemented */; }
 template <typename SemiAwaitable>
 auto collectAnyNoDiscardRange(std::vector<SemiAwaitable> awaitables)
-    -> decltype(collectAnyNoDiscardRange(detail::MoveRange(awaitables))) {
-  co_return co_await collectAnyNoDiscardRange(detail::MoveRange(awaitables));
-}
+    -> decltype(collectAnyNoDiscardRange(detail::MoveRange(awaitables))) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace coro
 } // namespace folly

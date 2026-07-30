@@ -55,9 +55,7 @@ class SSLAcceptRunner {
    * in different contexts.
    */
   virtual void run(
-      Function<int()> acceptFunc, Function<void(int)> finallyFunc) const {
-    finallyFunc(acceptFunc());
-  }
+      Function<int()> acceptFunc, Function<void(int)> finallyFunc) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -121,7 +119,7 @@ class SSLContext {
 
   struct NextProtocolsItem {
     NextProtocolsItem(int wt, const std::list<std::string>& ptcls)
-        : weight(wt), protocols(ptcls) {}
+        : weight(wt), protocols(ptcls) { __builtin_trap() /* STUB: not implemented */; }
     int weight;
     std::list<std::string> protocols;
   };
@@ -136,7 +134,7 @@ class SSLContext {
    * Make sure that you only call this when there was no intervening operation
    * since the last OpenSSL error that may have changed the current errno value.
    */
-  static std::string getErrors() { return getErrors(errno); }
+  static std::string getErrors() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Constructor.
@@ -169,24 +167,13 @@ class SSLContext {
    * Set default TLS 1.2 and below ciphers to be used in SSL handshake process.
    */
   template <typename Iterator>
-  void setCipherList(Iterator ibegin, Iterator iend) {
-    if (ibegin != iend) {
-      std::string opensslCipherList;
-      folly::join(":", ibegin, iend, opensslCipherList);
-      setCiphersOrThrow(opensslCipherList);
-    }
-  }
+  void setCipherList(Iterator ibegin, Iterator iend) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Container>
-  void setCipherList(const Container& cipherList) {
-    setCipherList(
-        folly::access::begin(cipherList), folly::access::end(cipherList));
-  }
+  void setCipherList(const Container& cipherList) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Value>
-  void setCipherList(const std::initializer_list<Value>& cipherList) {
-    setCipherList(cipherList.begin(), cipherList.end());
-  }
+  void setCipherList(const std::initializer_list<Value>& cipherList) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Low-level method that attempts to set the provided signature
@@ -196,24 +183,13 @@ class SSLContext {
   virtual void setSigAlgsOrThrow(const std::string& sigAlgs);
 
   template <typename Iterator>
-  void setSignatureAlgorithms(Iterator ibegin, Iterator iend) {
-    if (ibegin != iend) {
-      std::string opensslSigAlgsList;
-      join(":", ibegin, iend, opensslSigAlgsList);
-      setSigAlgsOrThrow(opensslSigAlgsList);
-    }
-  }
+  void setSignatureAlgorithms(Iterator ibegin, Iterator iend) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Container>
-  void setSignatureAlgorithms(const Container& sigalgs) {
-    setSignatureAlgorithms(
-        folly::access::begin(sigalgs), folly::access::end(sigalgs));
-  }
+  void setSignatureAlgorithms(const Container& sigalgs) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Value>
-  void setSignatureAlgorithms(const std::initializer_list<Value>& sigalgs) {
-    setSignatureAlgorithms(sigalgs.begin(), sigalgs.end());
-  }
+  void setSignatureAlgorithms(const std::initializer_list<Value>& sigalgs) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Sets the list of EC curves supported by the client.
@@ -259,12 +235,7 @@ class SSLContext {
    * @return true if peer verification is required.
    *
    */
-  virtual bool needsPeerVerification() const {
-    /* TODO this is ugly and i can't think of a reason this should exist
-     * will think of what i want to do with this later
-     */
-    return getVerificationMode() != SSL_VERIFY_NONE;
-  }
+  virtual bool needsPeerVerification() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Method to fetch Verification mode for a SSLVerifyPeerEnum.
@@ -389,11 +360,7 @@ class SSLContext {
    * @param paths container of file paths to trusted certificate files
    */
   template <typename StringList>
-  void loadTrustedCertificates(const StringList& paths) {
-    for (const auto& path : paths) {
-      loadTrustedCertificates(path.c_str());
-    }
-  }
+  void loadTrustedCertificates(const StringList& paths) { __builtin_trap() /* STUB: not implemented */; }
   /**
    * Load trusted certificates from specified X509 certificate store.
    *
@@ -436,10 +403,7 @@ class SSLContext {
    * @param path   Path to a file containing PEM encoded X509 certificates.
    * @throws std::exception
    */
-  void setSupportedClientCertificateAuthorityNamesFromFile(const char* path) {
-    return setSupportedClientCertificateAuthorityNames(
-        ssl::OpenSSLUtils::subjectNamesInPEMFile(path));
-  }
+  void setSupportedClientCertificateAuthorityNamesFromFile(const char* path) { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Override default OpenSSL password collector.
@@ -453,9 +417,7 @@ class SSLContext {
    *
    * @return User defined password collector
    */
-  virtual std::shared_ptr<ssl::PasswordCollector> passwordCollector() {
-    return collector_;
-  }
+  virtual std::shared_ptr<ssl::PasswordCollector> passwordCollector() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Provide SNI support
@@ -573,16 +535,14 @@ class SSLContext {
   void unsetNextProtocols();
   void deleteNextProtocolsStrings();
 
-  bool getAlpnAllowMismatch() const { return alpnAllowMismatch_; }
+  bool getAlpnAllowMismatch() const { __builtin_trap() /* STUB: not implemented */; }
 
-  void setAlpnAllowMismatch(bool allowMismatch) {
-    alpnAllowMismatch_ = allowMismatch;
-  }
+  void setAlpnAllowMismatch(bool allowMismatch) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Gets the underlying SSL_CTX for advanced usage
    */
-  SSL_CTX* getSSLCtx() const { return ctx_; }
+  SSL_CTX* getSSLCtx() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Examine OpenSSL's error stack, and return a string description of the
@@ -592,8 +552,8 @@ class SSLContext {
    */
   static std::string getErrors(int errnoCopy);
 
-  bool checkPeerName() const { return checkPeerName_; }
-  std::string peerFixedName() const { return peerFixedName_; }
+  bool checkPeerName() const { __builtin_trap() /* STUB: not implemented */; }
+  std::string peerFixedName() const { __builtin_trap() /* STUB: not implemented */; }
 
 #if defined(SSL_MODE_HANDSHAKE_CUTTHROUGH)
   /**
@@ -608,23 +568,13 @@ class SSLContext {
    * Sets the runner used for SSL_accept. If none is given, the accept will be
    * done directly.
    */
-  void sslAcceptRunner(std::unique_ptr<SSLAcceptRunner> runner) {
-    if (nullptr == runner) {
-      LOG(ERROR) << "Ignore invalid runner";
-      return;
-    }
-    sslAcceptRunner_ = std::move(runner);
-  }
+  void sslAcceptRunner(std::unique_ptr<SSLAcceptRunner> runner) { __builtin_trap() /* STUB: not implemented */; }
 
-  const SSLAcceptRunner* sslAcceptRunner() const {
-    return sslAcceptRunner_.get();
-  }
+  const SSLAcceptRunner* sslAcceptRunner() const { __builtin_trap() /* STUB: not implemented */; }
 
   void setTicketHandler(std::unique_ptr<OpenSSLTicketHandler> handler);
 
-  OpenSSLTicketHandler* getTicketHandler() const {
-    return ticketHandler_.get();
-  }
+  OpenSSLTicketHandler* getTicketHandler() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Helper to match a hostname versus a pattern.

@@ -43,17 +43,14 @@ class Baton {
    public:
     virtual void post() = 0;
 
-    virtual ~Waiter() {}
+    virtual ~Waiter() { __builtin_trap() /* STUB: not implemented */; }
   };
 
   Baton() noexcept;
 
   ~Baton() noexcept = default;
 
-  bool ready() const noexcept {
-    auto state = waiter_.load();
-    return state == POSTED;
-  }
+  bool ready() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Registers a waiter for the baton. The waiter will be notified when
@@ -102,9 +99,7 @@ class Baton {
    * @return true if was posted, false if timeout expired
    */
   template <typename Rep, typename Period>
-  bool try_wait_for(const std::chrono::duration<Rep, Period>& timeout) {
-    return try_wait_for(timeout, [] {});
-  }
+  bool try_wait_for(const std::chrono::duration<Rep, Period>& timeout) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Puts active fiber to sleep. Returns when post is called or the timeout
@@ -130,9 +125,7 @@ class Baton {
    */
   template <typename Clock, typename Duration>
   bool try_wait_until(
-      const std::chrono::time_point<Clock, Duration>& deadline) {
-    return try_wait_until(deadline, [] {});
-  }
+      const std::chrono::time_point<Clock, Duration>& deadline) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Puts active fiber to sleep. Returns when post is called or the deadline
@@ -166,30 +159,22 @@ class Baton {
 
   /// Alias to try_wait_for. Deprecated.
   template <typename Rep, typename Period>
-  bool timed_wait(const std::chrono::duration<Rep, Period>& timeout) {
-    return try_wait_for(timeout);
-  }
+  bool timed_wait(const std::chrono::duration<Rep, Period>& timeout) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Alias to try_wait_for. Deprecated.
   template <typename Rep, typename Period, typename F>
   bool timed_wait(
-      const std::chrono::duration<Rep, Period>& timeout, F&& mainContextFunc) {
-    return try_wait_for(timeout, static_cast<F&&>(mainContextFunc));
-  }
+      const std::chrono::duration<Rep, Period>& timeout, F&& mainContextFunc) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Alias to try_wait_until. Deprecated.
   template <typename Clock, typename Duration>
-  bool timed_wait(const std::chrono::time_point<Clock, Duration>& deadline) {
-    return try_wait_until(deadline);
-  }
+  bool timed_wait(const std::chrono::time_point<Clock, Duration>& deadline) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Alias to try_wait_until. Deprecated.
   template <typename Clock, typename Duration, typename F>
   bool timed_wait(
       const std::chrono::time_point<Clock, Duration>& deadline,
-      F&& mainContextFunc) {
-    return try_wait_until(deadline, static_cast<F&&>(mainContextFunc));
-  }
+      F&& mainContextFunc) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Wakes up Fiber which was waiting on this Baton (or if no Fiber is waiting,
@@ -223,18 +208,15 @@ class Baton {
     std::function<void()> timeoutFunc_{nullptr};
     FiberManager* fiberManager_{nullptr};
 
-    void timeoutExpired() noexcept override {
-      assert(timeoutFunc_ != nullptr);
-      timeoutFunc_();
-    }
+    void timeoutExpired() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-    void callbackCanceled() noexcept override {}
+    void callbackCanceled() noexcept override { __builtin_trap() /* STUB: not implemented */; }
   };
 
  private:
   class FiberWaiter;
 
-  explicit Baton(intptr_t state) : waiter_(state) {}
+  explicit Baton(intptr_t state) : waiter_(state) { __builtin_trap() /* STUB: not implemented */; }
 
   void postHelper(intptr_t new_value);
   void postThread();
@@ -285,24 +267,17 @@ namespace detail {
 // on lvalue-awaitable handling).
 class BatonAwaitableWaiter : public Baton::Waiter {
  public:
-  explicit BatonAwaitableWaiter(Baton& baton) : baton_(baton) {}
+  explicit BatonAwaitableWaiter(Baton& baton) : baton_(baton) { __builtin_trap() /* STUB: not implemented */; }
 
-  void post() override {
-    assert(h_);
-    h_();
-  }
+  void post() override { __builtin_trap() /* STUB: not implemented */; }
 
-  bool await_ready() const noexcept { return baton_.ready(); }
+  bool await_ready() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void await_resume() {}
+  void await_resume() { __builtin_trap() /* STUB: not implemented */; }
 
   // Precondition: No waiter may already be registered, or `setWaiter` will
   // throw `logic_error`.  The class doc explains why throwing is a problem.
-  void await_suspend(coro::coroutine_handle<> h) {
-    assert(!h_);
-    h_ = std::move(h);
-    baton_.setWaiter(*this);
-  }
+  void await_suspend(coro::coroutine_handle<> h) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   coro::coroutine_handle<> h_;
@@ -311,9 +286,7 @@ class BatonAwaitableWaiter : public Baton::Waiter {
 } // namespace detail
 
 inline detail::BatonAwaitableWaiter /* implicit */ operator co_await(
-    Baton& baton) {
-  return detail::BatonAwaitableWaiter(baton);
-}
+    Baton& baton) { __builtin_trap() /* STUB: not implemented */; }
 #endif
 } // namespace fibers
 } // namespace folly

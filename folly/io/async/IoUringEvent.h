@@ -44,7 +44,7 @@ class IoUringEvent : public EventHandler, public EventBase::LoopCallback {
 
   void runLoopCallback() noexcept override;
 
-  IoUringBackend& backend() { return backend_; }
+  IoUringBackend& backend() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   bool hasWork();

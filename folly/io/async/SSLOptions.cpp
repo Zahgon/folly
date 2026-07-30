@@ -24,28 +24,10 @@ namespace folly {
 namespace ssl {
 
 namespace ssl_options_detail {
-void logDfatal(std::exception const& e) {
-  LOG(DFATAL) << exceptionStr(e);
-}
+void logDfatal(std::exception const& e) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace ssl_options_detail
 
-void SSLCommonOptions::setClientOptions(SSLContext& ctx) {
-#ifdef SSL_MODE_HANDSHAKE_CUTTHROUGH
-  ctx.enableFalseStart();
-#endif
-
-  X509VerifyParam param(X509_VERIFY_PARAM_new());
-  X509_VERIFY_PARAM_set_flags(param.get(), X509_V_FLAG_X509_STRICT);
-  try {
-    ctx.setX509VerifyParam(param);
-  } catch (std::runtime_error const& e) {
-    LOG(DFATAL) << exceptionStr(e);
-  }
-
-  setGroups<SSLCommonOptions>(ctx);
-  setCipherSuites<SSLCommonOptions>(ctx);
-  setSignatureAlgorithms<SSLCommonOptions>(ctx);
-}
+void SSLCommonOptions::setClientOptions(SSLContext& ctx) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace ssl
 } // namespace folly

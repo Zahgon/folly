@@ -30,14 +30,10 @@ namespace detail {
 #if FOLLY_SSE_PREREQ(2, 0)
 
 __m128i _mm_loadu_si128_nosan(__m128i const* const p);
-FOLLY_ERASE __m128i _mm_loadu_si128_unchecked(__m128i const* const p) {
-  return kIsSanitize ? _mm_loadu_si128_nosan(p) : _mm_loadu_si128(p);
-}
+FOLLY_ERASE __m128i _mm_loadu_si128_unchecked(__m128i const* const p) { __builtin_trap() /* STUB: not implemented */; }
 
 __m128i _mm_load_si128_nosan(__m128i const* const p);
-FOLLY_ERASE __m128i _mm_load_si128_unchecked(__m128i const* const p) {
-  return kIsSanitize ? _mm_load_si128_nosan(p) : _mm_load_si128(p);
-}
+FOLLY_ERASE __m128i _mm_load_si128_unchecked(__m128i const* const p) { __builtin_trap() /* STUB: not implemented */; }
 
 #endif
 

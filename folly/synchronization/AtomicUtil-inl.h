@@ -32,28 +32,10 @@
 namespace folly {
 
 constexpr std::memory_order memory_order_load(
-    std::memory_order const order) noexcept {
-  constexpr auto relaxed = std::memory_order_relaxed;
-  constexpr auto release = std::memory_order_release;
-  constexpr auto acquire = std::memory_order_acquire;
-  constexpr auto acq_rel = std::memory_order_acq_rel;
-  return order == acq_rel ? acquire : order == release ? relaxed : order;
-}
+    std::memory_order const order) noexcept { return {}; }
 
 constexpr std::memory_order memory_order_store(
-    std::memory_order const order) noexcept {
-  constexpr auto relaxed = std::memory_order_relaxed;
-  constexpr auto release = std::memory_order_release;
-  constexpr auto consume = std::memory_order_consume;
-  constexpr auto acquire = std::memory_order_acquire;
-  constexpr auto acq_rel = std::memory_order_acq_rel;
-  // clang-format off
-  return
-      order == acq_rel ? release :
-      order == acquire || order == consume ? relaxed :
-      order;
-  // clang-format on
-}
+    std::memory_order const order) noexcept { return {}; }
 
 template <typename T>
 class atomic_ref;
@@ -61,18 +43,7 @@ class atomic_ref;
 namespace detail {
 
 constexpr std::memory_order atomic_compare_exchange_succ(
-    bool cond, std::memory_order succ, std::memory_order fail) {
-  constexpr auto const relaxed = std::memory_order_relaxed;
-  constexpr auto const release = std::memory_order_release;
-  constexpr auto const acq_rel = std::memory_order_acq_rel;
-
-  assert(fail != release);
-  assert(fail != acq_rel);
-
-  auto const bump = succ == release ? acq_rel : succ;
-  auto const high = fail < bump ? bump : fail;
-  return !cond || fail == relaxed ? succ : high;
-}
+    bool cond, std::memory_order succ, std::memory_order fail) { return {}; }
 
 //  atomic_compare_exchange_succ
 //
@@ -105,14 +76,7 @@ constexpr std::memory_order atomic_compare_exchange_succ(
 //
 //  Handle all of these cases.
 constexpr std::memory_order atomic_compare_exchange_succ(
-    std::memory_order succ, std::memory_order fail) {
-  constexpr auto const cond = false //
-      || (kGlibcxxVer && kGlibcxxVer < 12 && kGlibcxxAssertions) //
-      || (kIsSanitizeThread && kIsClang) //
-      || (kIsSanitize && !kIsClang && kGnuc) //
-      ;
-  return atomic_compare_exchange_succ(cond, succ, fail);
-}
+    std::memory_order succ, std::memory_order fail) { return {}; }
 
 } // namespace detail
 
@@ -122,10 +86,7 @@ bool atomic_compare_exchange_weak_explicit(
     type_t<T>* expected,
     type_t<T> desired,
     std::memory_order succ,
-    std::memory_order fail) {
-  succ = detail::atomic_compare_exchange_succ(succ, fail);
-  return obj->compare_exchange_weak(*expected, desired, succ, fail);
-}
+    std::memory_order fail) { __builtin_trap() /* STUB: not implemented */; }
 
 template <template <typename> class Atom, typename T>
 bool atomic_compare_exchange_strong_explicit(
@@ -133,10 +94,7 @@ bool atomic_compare_exchange_strong_explicit(
     type_t<T>* expected,
     type_t<T> desired,
     std::memory_order succ,
-    std::memory_order fail) {
-  succ = detail::atomic_compare_exchange_succ(succ, fail);
-  return obj->compare_exchange_strong(*expected, desired, succ, fail);
-}
+    std::memory_order fail) { __builtin_trap() /* STUB: not implemented */; }
 
 namespace detail {
 
@@ -150,33 +108,21 @@ namespace detail {
 struct atomic_fetch_set_fallback_fn {
   template <typename Atomic>
   bool operator()(
-      Atomic& atomic, std::size_t bit, std::memory_order order) const {
-    using Integer = decltype(atomic.load());
-    auto mask = Integer(Integer{0b1} << bit);
-    return (atomic.fetch_or(mask, order) & mask);
-  }
+      Atomic& atomic, std::size_t bit, std::memory_order order) const { __builtin_trap() /* STUB: not implemented */; }
 };
 inline constexpr atomic_fetch_set_fallback_fn atomic_fetch_set_fallback{};
 
 struct atomic_fetch_reset_fallback_fn {
   template <typename Atomic>
   bool operator()(
-      Atomic& atomic, std::size_t bit, std::memory_order order) const {
-    using Integer = decltype(atomic.load());
-    auto mask = Integer(Integer{0b1} << bit);
-    return (atomic.fetch_and(Integer(~mask), order) & mask);
-  }
+      Atomic& atomic, std::size_t bit, std::memory_order order) const { __builtin_trap() /* STUB: not implemented */; }
 };
 inline constexpr atomic_fetch_reset_fallback_fn atomic_fetch_reset_fallback{};
 
 struct atomic_fetch_flip_fallback_fn {
   template <typename Atomic>
   bool operator()(
-      Atomic& atomic, std::size_t bit, std::memory_order order) const {
-    using Integer = decltype(atomic.load());
-    auto mask = Integer(Integer{0b1} << bit);
-    return (atomic.fetch_xor(mask, order) & mask);
-  }
+      Atomic& atomic, std::size_t bit, std::memory_order order) const { __builtin_trap() /* STUB: not implemented */; }
 };
 inline constexpr atomic_fetch_flip_fallback_fn atomic_fetch_flip_fallback{};
 
@@ -186,65 +132,23 @@ inline constexpr atomic_fetch_flip_fallback_fn atomic_fetch_flip_fallback{};
 
 template <typename Integer>
 inline bool atomic_fetch_set_native(
-    std::atomic<Integer>& atomic, std::size_t bit, std::memory_order order) {
-  static_assert(alignof(std::atomic<Integer>) == alignof(Integer));
-  static_assert(sizeof(std::atomic<Integer>) == sizeof(Integer));
-  assert(atomic.is_lock_free());
-
-  if constexpr (sizeof(Integer) == 4) {
-    return _interlockedbittestandset(
-        reinterpret_cast<volatile long*>(&atomic), static_cast<long>(bit));
-  } else if constexpr (sizeof(Integer) == 8) {
-    return _interlockedbittestandset64(
-        reinterpret_cast<volatile long long*>(&atomic),
-        static_cast<long long>(bit));
-  } else {
-    assert(sizeof(Integer) != 4 && sizeof(Integer) != 8);
-    return atomic_fetch_set_fallback(atomic, bit, order);
-  }
-}
+    std::atomic<Integer>& atomic, std::size_t bit, std::memory_order order) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Atomic>
 inline bool atomic_fetch_set_native(
-    Atomic& atomic, std::size_t bit, std::memory_order order) {
-  static_assert(!std::is_same<Atomic, std::atomic<std::uint32_t>>{});
-  static_assert(!std::is_same<Atomic, std::atomic<std::uint64_t>>{});
-  return atomic_fetch_set_fallback(atomic, bit, order);
-}
+    Atomic& atomic, std::size_t bit, std::memory_order order) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Integer>
 inline bool atomic_fetch_reset_native(
-    std::atomic<Integer>& atomic, std::size_t bit, std::memory_order order) {
-  static_assert(alignof(std::atomic<Integer>) == alignof(Integer));
-  static_assert(sizeof(std::atomic<Integer>) == sizeof(Integer));
-  assert(atomic.is_lock_free());
-
-  if constexpr (sizeof(Integer) == 4) {
-    return _interlockedbittestandreset(
-        reinterpret_cast<volatile long*>(&atomic), static_cast<long>(bit));
-  } else if constexpr (sizeof(Integer) == 8) {
-    return _interlockedbittestandreset64(
-        reinterpret_cast<volatile long long*>(&atomic),
-        static_cast<long long>(bit));
-  } else {
-    assert(sizeof(Integer) != 4 && sizeof(Integer) != 8);
-    return atomic_fetch_reset_fallback(atomic, bit, order);
-  }
-}
+    std::atomic<Integer>& atomic, std::size_t bit, std::memory_order order) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Atomic>
 inline bool atomic_fetch_reset_native(
-    Atomic& atomic, std::size_t bit, std::memory_order mo) {
-  static_assert(!std::is_same<Atomic, std::atomic<std::uint32_t>>{});
-  static_assert(!std::is_same<Atomic, std::atomic<std::uint64_t>>{});
-  return atomic_fetch_reset_fallback(atomic, bit, mo);
-}
+    Atomic& atomic, std::size_t bit, std::memory_order mo) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Atomic>
 inline bool atomic_fetch_flip_native(
-    Atomic& atomic, std::size_t bit, std::memory_order mo) {
-  return atomic_fetch_flip_fallback(atomic, bit, mo);
-}
+    Atomic& atomic, std::size_t bit, std::memory_order mo) { __builtin_trap() /* STUB: not implemented */; }
 
 #else
 
@@ -271,21 +175,7 @@ template <atomic_fetch_bit_op_native_instr_mnem Instr>
 struct atomic_fetch_bit_op_native_do_instr_fn {
   template <typename Int>
   FOLLY_ERASE bool operator()(
-      Int* ptr, Int bit, std::memory_order order) const {
-    using mnem_t = atomic_fetch_bit_op_native_instr_mnem;
-    using suff_t = atomic_fetch_bit_op_native_instr_suff;
-    bool out = false;
-    FOLLY_DETAIL_ATOMIC_BIT_OP_ONE(bts, w)
-    FOLLY_DETAIL_ATOMIC_BIT_OP_ONE(bts, l)
-    FOLLY_DETAIL_ATOMIC_BIT_OP_ONE(bts, q)
-    FOLLY_DETAIL_ATOMIC_BIT_OP_ONE(btr, w)
-    FOLLY_DETAIL_ATOMIC_BIT_OP_ONE(btr, l)
-    FOLLY_DETAIL_ATOMIC_BIT_OP_ONE(btr, q)
-    FOLLY_DETAIL_ATOMIC_BIT_OP_ONE(btc, w)
-    FOLLY_DETAIL_ATOMIC_BIT_OP_ONE(btc, l)
-    FOLLY_DETAIL_ATOMIC_BIT_OP_ONE(btc, q)
-    return out;
-  }
+      Int* ptr, Int bit, std::memory_order order) const { __builtin_trap() /* STUB: not implemented */; }
 };
 template <atomic_fetch_bit_op_native_instr_mnem Instr>
 inline constexpr atomic_fetch_bit_op_native_do_instr_fn<Instr>
@@ -309,28 +199,7 @@ FOLLY_ERASE bool atomic_fetch_bit_op_native_(
     std::size_t bit,
     std::memory_order order,
     Op op,
-    Fb fb) {
-  constexpr auto atomic_size = sizeof(Integer);
-  constexpr auto lo_size = std::size_t(2);
-  constexpr auto hi_size = std::size_t(8);
-  // some versions of TSAN do not properly instrument the inline assembly
-  if (atomic_size > hi_size || folly::kIsSanitize) {
-    return fb(atomic, bit, order);
-  }
-  auto address = reinterpret_cast<std::uintptr_t>(&atomic);
-  // there is a minimum word size - if too small, enlarge
-  constexpr auto word_size = constexpr_clamp(atomic_size, lo_size, hi_size);
-  using word_type = uint_bits_t<word_size * 8>;
-  auto adjust = std::size_t(address % lo_size);
-  // when the adjustment is not known at compile-time, the extra calculations
-  // at run time may cost more than would be saved by using the native op
-  if (!__builtin_constant_p(adjust)) {
-    return fb(atomic, bit, order);
-  }
-  address -= adjust;
-  bit += 8 * adjust;
-  return op(reinterpret_cast<word_type*>(address), word_type(bit), order);
-}
+    Fb fb) { __builtin_trap() /* STUB: not implemented */; }
 
 #if defined(__cpp_lib_atomic_ref) && __cpp_lib_atomic_ref >= 201806L
 template <typename Integer, typename Op, typename Fb>
@@ -339,113 +208,68 @@ FOLLY_ERASE bool atomic_fetch_bit_op_native_(
     std::size_t bit,
     std::memory_order order,
     Op op,
-    Fb fb) {
-  if constexpr (!std::atomic_ref<Integer>::is_always_lock_free) {
-    return fb(atomic, bit, order);
-  }
-  auto& ref = **reinterpret_cast<std::atomic<Integer>**>(&atomic);
-  return atomic_fetch_bit_op_native_(ref, bit, order, op, fb);
-}
+    Fb fb) { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
 template <typename Integer>
 inline bool atomic_fetch_set_native(
-    std::atomic<Integer>& atomic, std::size_t bit, std::memory_order order) {
-  auto op = atomic_fetch_bit_op_native_bts;
-  auto fb = atomic_fetch_set_fallback;
-  return atomic_fetch_bit_op_native_(atomic, bit, order, op, fb);
-}
+    std::atomic<Integer>& atomic, std::size_t bit, std::memory_order order) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Integer>
 inline bool atomic_fetch_set_native(
-    atomic_ref<Integer>& atomic, std::size_t bit, std::memory_order order) {
-  return atomic_fetch_set_native(atomic.atomic(), bit, order);
-}
+    atomic_ref<Integer>& atomic, std::size_t bit, std::memory_order order) { __builtin_trap() /* STUB: not implemented */; }
 
 #if defined(__cpp_lib_atomic_ref) && __cpp_lib_atomic_ref >= 201806L
 template <typename Integer>
 inline bool atomic_fetch_set_native(
     std::atomic_ref<Integer>& atomic,
     std::size_t bit,
-    std::memory_order order) {
-  auto op = atomic_fetch_bit_op_native_bts;
-  auto fb = atomic_fetch_set_fallback;
-  return atomic_fetch_bit_op_native_(atomic, bit, order, op, fb);
-}
+    std::memory_order order) { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
 template <typename Atomic>
 inline bool atomic_fetch_set_native(
-    Atomic& atomic, std::size_t bit, std::memory_order order) {
-  static_assert(!is_instantiation_of_v<std::atomic, Atomic>);
-  return atomic_fetch_set_fallback(atomic, bit, order);
-}
+    Atomic& atomic, std::size_t bit, std::memory_order order) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Integer>
 inline bool atomic_fetch_reset_native(
-    std::atomic<Integer>& atomic, std::size_t bit, std::memory_order order) {
-  auto op = atomic_fetch_bit_op_native_btr;
-  auto fb = atomic_fetch_reset_fallback;
-  return atomic_fetch_bit_op_native_(atomic, bit, order, op, fb);
-}
+    std::atomic<Integer>& atomic, std::size_t bit, std::memory_order order) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Integer>
 inline bool atomic_fetch_reset_native(
-    atomic_ref<Integer>& atomic, std::size_t bit, std::memory_order order) {
-  return atomic_fetch_reset_native(atomic.atomic(), bit, order);
-}
+    atomic_ref<Integer>& atomic, std::size_t bit, std::memory_order order) { __builtin_trap() /* STUB: not implemented */; }
 
 #if defined(__cpp_lib_atomic_ref) && __cpp_lib_atomic_ref >= 201806L
 template <typename Integer>
 inline bool atomic_fetch_reset_native(
     std::atomic_ref<Integer>& atomic,
     std::size_t bit,
-    std::memory_order order) {
-  auto op = atomic_fetch_bit_op_native_btr;
-  auto fb = atomic_fetch_reset_fallback;
-  return atomic_fetch_bit_op_native_(atomic, bit, order, op, fb);
-}
+    std::memory_order order) { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
 template <typename Atomic>
 bool atomic_fetch_reset_native(
-    Atomic& atomic, std::size_t bit, std::memory_order order) {
-  static_assert(!is_instantiation_of_v<std::atomic, Atomic>);
-  return atomic_fetch_reset_fallback(atomic, bit, order);
-}
+    Atomic& atomic, std::size_t bit, std::memory_order order) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Integer>
 inline bool atomic_fetch_flip_native(
-    std::atomic<Integer>& atomic, std::size_t bit, std::memory_order order) {
-  auto op = atomic_fetch_bit_op_native_btc;
-  auto fb = atomic_fetch_flip_fallback;
-  return atomic_fetch_bit_op_native_(atomic, bit, order, op, fb);
-}
+    std::atomic<Integer>& atomic, std::size_t bit, std::memory_order order) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Integer>
 inline bool atomic_fetch_flip_native(
-    atomic_ref<Integer>& atomic, std::size_t bit, std::memory_order order) {
-  return atomic_fetch_flip_native(atomic.atomic(), bit, order);
-}
+    atomic_ref<Integer>& atomic, std::size_t bit, std::memory_order order) { __builtin_trap() /* STUB: not implemented */; }
 
 #if defined(__cpp_lib_atomic_ref) && __cpp_lib_atomic_ref >= 201806L
 template <typename Integer>
 inline bool atomic_fetch_flip_native(
     std::atomic_ref<Integer>& atomic,
     std::size_t bit,
-    std::memory_order order) {
-  auto op = atomic_fetch_bit_op_native_btc;
-  auto fb = atomic_fetch_flip_fallback;
-  return atomic_fetch_bit_op_native_(atomic, bit, order, op, fb);
-}
+    std::memory_order order) { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
 template <typename Atomic>
 bool atomic_fetch_flip_native(
-    Atomic& atomic, std::size_t bit, std::memory_order order) {
-  static_assert(!is_instantiation_of_v<std::atomic, Atomic>);
-  return atomic_fetch_flip_fallback(atomic, bit, order);
-}
+    Atomic& atomic, std::size_t bit, std::memory_order order) { __builtin_trap() /* STUB: not implemented */; }
 
 #endif
 
@@ -463,45 +287,24 @@ inline constexpr atomic_fetch_flip_native_fn atomic_fetch_flip_native{};
 #endif
 
 template <typename Atomic>
-void atomic_fetch_bit_op_check_(Atomic& atomic, std::size_t bit) {
-  using Integer = decltype(atomic.load());
-  static_assert(std::is_unsigned<Integer>{});
-  static_assert(!std::is_const<Atomic>{});
-  assert(bit < (sizeof(Integer) * 8));
-  (void)bit;
-}
+void atomic_fetch_bit_op_check_(Atomic& atomic, std::size_t bit) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 
 template <typename Atomic>
 bool atomic_fetch_set_fn::operator()(
-    Atomic& atomic, std::size_t bit, std::memory_order mo) const {
-  detail::atomic_fetch_bit_op_check_(atomic, bit);
-  return detail::atomic_fetch_set_native(atomic, bit, mo);
-}
+    Atomic& atomic, std::size_t bit, std::memory_order mo) const { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Atomic>
 bool atomic_fetch_reset_fn::operator()(
-    Atomic& atomic, std::size_t bit, std::memory_order mo) const {
-  detail::atomic_fetch_bit_op_check_(atomic, bit);
-  return detail::atomic_fetch_reset_native(atomic, bit, mo);
-}
+    Atomic& atomic, std::size_t bit, std::memory_order mo) const { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Atomic>
 bool atomic_fetch_flip_fn::operator()(
-    Atomic& atomic, std::size_t bit, std::memory_order mo) const {
-  detail::atomic_fetch_bit_op_check_(atomic, bit);
-  return detail::atomic_fetch_flip_native(atomic, bit, mo);
-}
+    Atomic& atomic, std::size_t bit, std::memory_order mo) const { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Atomic, typename Op>
 atomic_value_type_t<Atomic> atomic_fetch_modify_fn::operator()(
-    Atomic& atomic, Op op, std::memory_order const mo) const {
-  auto curr = atomic.load(std::memory_order_relaxed);
-  auto const& cref = curr;
-  while (FOLLY_UNLIKELY(!atomic.compare_exchange_weak(curr, op(cref), mo)))
-    ;
-  return curr;
-}
+    Atomic& atomic, Op op, std::memory_order const mo) const { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

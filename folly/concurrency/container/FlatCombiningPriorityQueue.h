@@ -100,147 +100,75 @@ class FlatCombiningPriorityQueue
       PQArgs... args)
       : FC(dedicated, numRecs, maxOps),
         maxSize_(maxSize),
-        pq_(std::forward<PQArgs>(args)...) {}
+        pq_(std::forward<PQArgs>(args)...) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns true iff the priority queue is empty
-  bool empty() const {
-    bool res;
-    auto fn = [&] { res = pq_.empty(); };
-    const_cast<FCPQ*>(this)->requestFC(fn);
-    return res;
-  }
+  bool empty() const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the number of items in the priority queue
-  size_t size() const {
-    size_t res;
-    auto fn = [&] { res = pq_.size(); };
-    const_cast<FCPQ*>(this)->requestFC(fn);
-    return res;
-  }
+  size_t size() const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Non-blocking push. Succeeds if there is space in the priority
   /// queue to insert the new item. Tries once if no time point is
   /// provided or until the provided time_point is reached. If
   /// successful, inserts the provided item in the priority queue
   /// according to its priority.
-  bool try_push(const T& val) {
-    return try_push_impl(
-        val, std::chrono::time_point<std::chrono::steady_clock>::min());
-  }
+  bool try_push(const T& val) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Non-blocking pop. Succeeds if the priority queue is
   /// nonempty. Tries once if no time point is provided or until the
   /// provided time_point is reached.  If successful, copies the
   /// highest priority item and removes it from the priority queue.
-  bool try_pop(T& val) {
-    return try_pop_impl(
-        val, std::chrono::time_point<std::chrono::steady_clock>::min());
-  }
+  bool try_pop(T& val) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Non-blocking peek. Succeeds if the priority queue is
   /// nonempty. Tries once if no time point is provided or until the
   /// provided time_point is reached.  If successful, copies the
   /// highest priority item without removing it.
-  bool try_peek(T& val) {
-    return try_peek_impl(
-        val, std::chrono::time_point<std::chrono::steady_clock>::min());
-  }
+  bool try_peek(T& val) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Blocking push. Inserts the provided item in the priority
   /// queue. If it is full, this function blocks until there is space
   /// for the new item.
-  void push(const T& val) {
-    try_push_impl(
-        val, std::chrono::time_point<std::chrono::steady_clock>::max());
-  }
+  void push(const T& val) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Blocking pop. Copies the highest priority item and removes
   /// it. If the priority queue is empty, this function blocks until
   /// it is nonempty.
-  void pop(T& val) {
-    try_pop_impl(
-        val, std::chrono::time_point<std::chrono::steady_clock>::max());
-  }
+  void pop(T& val) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Blocking peek. Copies the highest priority item without
   /// removing it. If the priority queue is empty, this function
   /// blocks until it is nonempty.
-  void peek(T& val) {
-    try_peek_impl(
-        val, std::chrono::time_point<std::chrono::steady_clock>::max());
-  }
+  void peek(T& val) { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::Optional<T> try_pop() {
-    T val;
-    if (try_pop(val)) {
-      return std::move(val);
-    }
-    return folly::none;
-  }
+  folly::Optional<T> try_pop() { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::Optional<T> try_peek() {
-    T val;
-    if (try_peek(val)) {
-      return std::move(val);
-    }
-    return folly::none;
-  }
+  folly::Optional<T> try_peek() { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Rep, typename Period>
   folly::Optional<T> try_pop_for(
-      const std::chrono::duration<Rep, Period>& timeout) {
-    T val;
-    if (try_pop(val) ||
-        try_pop_impl(val, std::chrono::steady_clock::now() + timeout)) {
-      return std::move(val);
-    }
-    return folly::none;
-  }
+      const std::chrono::duration<Rep, Period>& timeout) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Rep, typename Period>
   bool try_push_for(
-      const T& val, const std::chrono::duration<Rep, Period>& timeout) {
-    return (
-        try_push(val) ||
-        try_push_impl(val, std::chrono::steady_clock::now() + timeout));
-  }
+      const T& val, const std::chrono::duration<Rep, Period>& timeout) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Rep, typename Period>
   folly::Optional<T> try_peek_for(
-      const std::chrono::duration<Rep, Period>& timeout) {
-    T val;
-    if (try_peek(val) ||
-        try_peek_impl(val, std::chrono::steady_clock::now() + timeout)) {
-      return std::move(val);
-    }
-    return folly::none;
-  }
+      const std::chrono::duration<Rep, Period>& timeout) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Clock, typename Duration>
   folly::Optional<T> try_pop_until(
-      const std::chrono::time_point<Clock, Duration>& deadline) {
-    T val;
-    if (try_pop_impl(val, deadline)) {
-      return std::move(val);
-    }
-    return folly::none;
-  }
+      const std::chrono::time_point<Clock, Duration>& deadline) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Clock, typename Duration>
   bool try_push_until(
-      const T& val, const std::chrono::time_point<Clock, Duration>& deadline) {
-    return try_push_impl(val, deadline);
-  }
+      const T& val, const std::chrono::time_point<Clock, Duration>& deadline) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Clock, typename Duration>
   folly::Optional<T> try_peek_until(
-      const std::chrono::time_point<Clock, Duration>& deadline) {
-    T val;
-    if (try_peek_impl(val, deadline)) {
-      return std::move(val);
-    }
-    return folly::none;
-  }
+      const std::chrono::time_point<Clock, Duration>& deadline) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   size_t maxSize_;
@@ -248,22 +176,11 @@ class FlatCombiningPriorityQueue
   detail::Futex<Atom> empty_{};
   detail::Futex<Atom> full_{};
 
-  bool isTrue(detail::Futex<Atom>& futex) {
-    return futex.load(std::memory_order_relaxed) != 0;
-  }
+  bool isTrue(detail::Futex<Atom>& futex) { __builtin_trap() /* STUB: not implemented */; }
 
-  void setFutex(detail::Futex<Atom>& futex, uint32_t val) {
-    futex.store(val, std::memory_order_relaxed);
-  }
+  void setFutex(detail::Futex<Atom>& futex, uint32_t val) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool futexSignal(detail::Futex<Atom>& futex) {
-    if (isTrue(futex)) {
-      setFutex(futex, 0);
-      return true;
-    } else {
-      return false;
-    }
-  }
+  bool futexSignal(detail::Futex<Atom>& futex) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Clock, typename Duration>
   bool try_push_impl(
@@ -288,53 +205,7 @@ template <
 template <typename Clock, typename Duration>
 inline bool
 FlatCombiningPriorityQueue<T, PriorityQueue, Mutex, Atom>::try_push_impl(
-    const T& val, const std::chrono::time_point<Clock, Duration>& when) {
-  while (true) {
-    bool res;
-    bool wake;
-
-    auto fn = [&] {
-      if (maxSize_ > 0 && pq_.size() == maxSize_) {
-        setFutex(full_, 1);
-        res = false;
-        return;
-      }
-      DCHECK(maxSize_ == 0 || pq_.size() < maxSize_);
-      try {
-        pq_.push(val);
-        wake = futexSignal(empty_);
-        res = true;
-        return;
-      } catch (const std::bad_alloc&) {
-        setFutex(full_, 1);
-        res = false;
-        return;
-      }
-    };
-    this->requestFC(fn);
-
-    if (res) {
-      if (wake) {
-        detail::futexWake(&empty_);
-      }
-      return true;
-    }
-    if (when == std::chrono::time_point<Clock>::min()) {
-      return false;
-    }
-    while (isTrue(full_)) {
-      if (when == std::chrono::time_point<Clock>::max()) {
-        detail::futexWait(&full_, 1);
-      } else {
-        if (Clock::now() > when) {
-          return false;
-        } else {
-          detail::futexWaitUntil(&full_, 1, when);
-        }
-      }
-    } // inner while loop
-  } // outer while loop
-}
+    const T& val, const std::chrono::time_point<Clock, Duration>& when) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     typename T,
@@ -344,42 +215,7 @@ template <
 template <typename Clock, typename Duration>
 inline bool
 FlatCombiningPriorityQueue<T, PriorityQueue, Mutex, Atom>::try_pop_impl(
-    T& val, const std::chrono::time_point<Clock, Duration>& when) {
-  while (true) {
-    bool res;
-    bool wake;
-
-    auto fn = [&] {
-      res = !pq_.empty();
-      if (res) {
-        val = pq_.top();
-        pq_.pop();
-        wake = futexSignal(full_);
-      } else {
-        setFutex(empty_, 1);
-      }
-    };
-    this->requestFC(fn);
-
-    if (res) {
-      if (wake) {
-        detail::futexWake(&full_);
-      }
-      return true;
-    }
-    while (isTrue(empty_)) {
-      if (when == std::chrono::time_point<Clock>::max()) {
-        detail::futexWait(&empty_, 1);
-      } else {
-        if (Clock::now() > when) {
-          return false;
-        } else {
-          detail::futexWaitUntil(&empty_, 1, when);
-        }
-      }
-    } // inner while loop
-  } // outer while loop
-}
+    T& val, const std::chrono::time_point<Clock, Duration>& when) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     typename T,
@@ -389,35 +225,6 @@ template <
 template <typename Clock, typename Duration>
 inline bool
 FlatCombiningPriorityQueue<T, PriorityQueue, Mutex, Atom>::try_peek_impl(
-    T& val, const std::chrono::time_point<Clock, Duration>& when) {
-  while (true) {
-    bool res;
-
-    auto fn = [&] {
-      res = !pq_.empty();
-      if (res) {
-        val = pq_.top();
-      } else {
-        setFutex(empty_, 1);
-      }
-    };
-    this->requestFC(fn);
-
-    if (res) {
-      return true;
-    }
-    while (isTrue(empty_)) {
-      if (when == std::chrono::time_point<Clock>::max()) {
-        detail::futexWait(&empty_, 1);
-      } else {
-        if (Clock::now() > when) {
-          return false;
-        } else {
-          detail::futexWaitUntil(&empty_, 1, when);
-        }
-      }
-    } // inner while loop
-  } // outer while loop
-}
+    T& val, const std::chrono::time_point<Clock, Duration>& when) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

@@ -77,11 +77,7 @@ public:
         const void *message,  // message to hash
         size_t length,        // length of message in bytes
         uint64_t seed)          // seed
-    {
-        uint64_t hash1 = seed;
-        Hash128(message, length, &hash1, &seed);
-        return hash1;
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     //
     // Hash32: hash a single message in one call, produce 32-bit output
@@ -90,11 +86,7 @@ public:
         const void *message,  // message to hash
         size_t length,        // length of message in bytes
         uint32_t seed)          // seed
-    {
-        uint64_t hash1 = seed, hash2 = seed;
-        Hash128(message, length, &hash1, &hash2);
-        return (uint32_t)hash1;
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     //
     // Init: initialize the context of a SpookyHash
@@ -127,9 +119,7 @@ public:
     // left rotate a 64-bit value by k bytes
     //
     static inline uint64_t Rot64(uint64_t x, int k)
-    {
-        return (x << k) | (x >> (64 - k));
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     //
     // This is used if the input is 96 bytes long or longer.
@@ -149,21 +139,7 @@ public:
         uint64_t &s0, uint64_t &s1, uint64_t &s2, uint64_t &s3,
         uint64_t &s4, uint64_t &s5, uint64_t &s6, uint64_t &s7,
         uint64_t &s8, uint64_t &s9, uint64_t &s10,uint64_t &s11)
-    {
-      auto read = [&](auto off) { return Read8(data, off); };
-      s0 += read(0);   s2 ^= s10; s11 ^= s0;  s0 = Rot64(s0,11);   s11 += s1;
-      s1 += read(1);   s3 ^= s11; s0 ^= s1;   s1 = Rot64(s1,32);   s0 += s2;
-      s2 += read(2);   s4 ^= s0;  s1 ^= s2;   s2 = Rot64(s2,43);   s1 += s3;
-      s3 += read(3);   s5 ^= s1;  s2 ^= s3;   s3 = Rot64(s3,31);   s2 += s4;
-      s4 += read(4);   s6 ^= s2;  s3 ^= s4;   s4 = Rot64(s4,17);   s3 += s5;
-      s5 += read(5);   s7 ^= s3;  s4 ^= s5;   s5 = Rot64(s5,28);   s4 += s6;
-      s6 += read(6);   s8 ^= s4;  s5 ^= s6;   s6 = Rot64(s6,39);   s5 += s7;
-      s7 += read(7);   s9 ^= s5;  s6 ^= s7;   s7 = Rot64(s7,57);   s6 += s8;
-      s8 += read(8);   s10 ^= s6; s7 ^= s8;   s8 = Rot64(s8,55);   s7 += s9;
-      s9 += read(9);   s11 ^= s7; s8 ^= s9;   s9 = Rot64(s9,54);   s8 += s10;
-      s10 += read(10); s0 ^= s8;  s9 ^= s10;  s10 = Rot64(s10,22); s9 += s11;
-      s11 += read(11); s1 ^= s9;  s10 ^= s11; s11 = Rot64(s11,46); s10 += s0;
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     //
     // Mix all 12 inputs together so that h0, h1 are a hash of them all.
@@ -185,34 +161,14 @@ public:
         uint64_t &h0, uint64_t &h1, uint64_t &h2, uint64_t &h3,
         uint64_t &h4, uint64_t &h5, uint64_t &h6, uint64_t &h7,
         uint64_t &h8, uint64_t &h9, uint64_t &h10,uint64_t &h11)
-    {
-        h11+= h1;    h2 ^= h11;   h1 = Rot64(h1,44);
-        h0 += h2;    h3 ^= h0;    h2 = Rot64(h2,15);
-        h1 += h3;    h4 ^= h1;    h3 = Rot64(h3,34);
-        h2 += h4;    h5 ^= h2;    h4 = Rot64(h4,21);
-        h3 += h5;    h6 ^= h3;    h5 = Rot64(h5,38);
-        h4 += h6;    h7 ^= h4;    h6 = Rot64(h6,33);
-        h5 += h7;    h8 ^= h5;    h7 = Rot64(h7,10);
-        h6 += h8;    h9 ^= h6;    h8 = Rot64(h8,13);
-        h7 += h9;    h10^= h7;    h9 = Rot64(h9,38);
-        h8 += h10;   h11^= h8;    h10= Rot64(h10,53);
-        h9 += h11;   h0 ^= h9;    h11= Rot64(h11,42);
-        h10+= h0;    h1 ^= h10;   h0 = Rot64(h0,54);
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     static inline void End(
         const uint64_t *data,
         uint64_t &h0, uint64_t &h1, uint64_t &h2, uint64_t &h3,
         uint64_t &h4, uint64_t &h5, uint64_t &h6, uint64_t &h7,
         uint64_t &h8, uint64_t &h9, uint64_t &h10,uint64_t &h11)
-    {
-        h0 += data[0];   h1 += data[1];   h2 += data[2];   h3 += data[3];
-        h4 += data[4];   h5 += data[5];   h6 += data[6];   h7 += data[7];
-        h8 += data[8];   h9 += data[9];   h10 += data[10]; h11 += data[11];
-        EndPartial(h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11);
-        EndPartial(h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11);
-        EndPartial(h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11);
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     //
     // The goal is for each bit of the input to expand into 128 bits of
@@ -231,20 +187,7 @@ public:
     //
     static inline void ShortMix(uint64_t &h0, uint64_t &h1,
                                 uint64_t &h2, uint64_t &h3)
-    {
-        h2 = Rot64(h2,50);  h2 += h3;  h0 ^= h2;
-        h3 = Rot64(h3,52);  h3 += h0;  h1 ^= h3;
-        h0 = Rot64(h0,30);  h0 += h1;  h2 ^= h0;
-        h1 = Rot64(h1,41);  h1 += h2;  h3 ^= h1;
-        h2 = Rot64(h2,54);  h2 += h3;  h0 ^= h2;
-        h3 = Rot64(h3,48);  h3 += h0;  h1 ^= h3;
-        h0 = Rot64(h0,38);  h0 += h1;  h2 ^= h0;
-        h1 = Rot64(h1,37);  h1 += h2;  h3 ^= h1;
-        h2 = Rot64(h2,62);  h2 += h3;  h0 ^= h2;
-        h3 = Rot64(h3,34);  h3 += h0;  h1 ^= h3;
-        h0 = Rot64(h0,5);   h0 += h1;  h2 ^= h0;
-        h1 = Rot64(h1,36);  h1 += h2;  h3 ^= h1;
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
     //
     // Mix all 4 inputs together so that h0, h1 are a hash of them all.
@@ -260,19 +203,7 @@ public:
     //
     static inline void ShortEnd(uint64_t &h0, uint64_t &h1,
                                 uint64_t &h2, uint64_t &h3)
-    {
-        h3 ^= h2;  h2 = Rot64(h2,15);  h3 += h2;
-        h0 ^= h3;  h3 = Rot64(h3,52);  h0 += h3;
-        h1 ^= h0;  h0 = Rot64(h0,26);  h1 += h0;
-        h2 ^= h1;  h1 = Rot64(h1,51);  h2 += h1;
-        h3 ^= h2;  h2 = Rot64(h2,28);  h3 += h2;
-        h0 ^= h3;  h3 = Rot64(h3,9);   h0 += h3;
-        h1 ^= h0;  h0 = Rot64(h0,47);  h1 += h0;
-        h2 ^= h1;  h1 = Rot64(h1,54);  h2 += h1;
-        h3 ^= h2;  h2 = Rot64(h2,32);  h3 += h2;
-        h0 ^= h3;  h3 = Rot64(h3,25);  h0 += h3;
-        h1 ^= h0;  h0 = Rot64(h0,63);  h1 += h0;
-    }
+    { __builtin_trap() /* STUB: not implemented */; }
 
 private:
 
@@ -293,16 +224,7 @@ private:
     // If the platform has unaligned access, may be called with unaligned buf
     // Otherwise, must be called only with aligned buf
     //
-    FOLLY_ALWAYS_INLINE static uint64_t Read8(const uint64_t* buf, size_t off) {
-      if constexpr (kHasUnalignedAccess) {
-        uint64_t out;
-        FOLLY_BUILTIN_MEMCPY(&out, buf + off, sizeof(out));
-        return out;
-      } else {
-        assert(0 == reinterpret_cast<uintptr_t>(buf) % sizeof(*buf));
-        return buf[off];
-      }
-    }
+    FOLLY_ALWAYS_INLINE static uint64_t Read8(const uint64_t* buf, size_t off) { __builtin_trap() /* STUB: not implemented */; }
 
     // number of uint64_t's in internal state
     static constexpr size_t sc_numVars = 12;

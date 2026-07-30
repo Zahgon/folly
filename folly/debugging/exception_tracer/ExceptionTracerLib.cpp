@@ -72,20 +72,12 @@ namespace {
 template <typename Sig>
 class CallbackHolder {
  public:
-  void registerCallback(Sig& f) { callbacks_.wlock()->push_back(f); }
-  void unregisterCallback(Sig& f) {
-    auto callbacks = callbacks_.wlock();
-    std::erase(*callbacks, f);
-  }
+  void registerCallback(Sig& f) { __builtin_trap() /* STUB: not implemented */; }
+  void unregisterCallback(Sig& f) { __builtin_trap() /* STUB: not implemented */; }
 
   // always inline to enforce kInternalFramesNumber
   template <typename... Args>
-  FOLLY_ALWAYS_INLINE void invoke(Args... args) {
-    auto callbacksLock = callbacks_.rlock();
-    for (auto& cb : *callbacksLock) {
-      cb(args...);
-    }
-  }
+  FOLLY_ALWAYS_INLINE void invoke(Args... args) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   folly::Synchronized<std::vector<Sig*>> callbacks_;
@@ -125,74 +117,25 @@ namespace __cxxabiv1 {
 extern "C" {
 
 [[noreturn]] void __wrap___cxa_throw(
-    void* thrownException, std::type_info* type, void (*destructor)(void*)) {
-  getCxaThrowCallbacks().invoke(thrownException, type, &destructor);
-  __real___cxa_throw(thrownException, type, destructor);
-  __builtin_unreachable(); // orig_cxa_throw never returns
-}
+    void* thrownException, std::type_info* type, void (*destructor)(void*)) { __builtin_trap() /* STUB: not implemented */; }
 
-[[noreturn]] void __wrap___cxa_rethrow() {
-  // __cxa_rethrow leaves the current exception on the caught stack,
-  // and __cxa_begin_catch recognizes that case.  We could do the same, but
-  // we'll implement something simpler (and slower): we pop the exception from
-  // the caught stack, and push it back onto the active stack; this way, our
-  // implementation of __cxa_begin_catch doesn't have to do anything special.
-  getCxaRethrowCallbacks().invoke();
-  __real___cxa_rethrow();
-  __builtin_unreachable(); // orig_cxa_rethrow never returns
-}
+[[noreturn]] void __wrap___cxa_rethrow() { __builtin_trap() /* STUB: not implemented */; }
 
-void* __wrap___cxa_begin_catch(void* excObj) noexcept {
-  // excObj is a pointer to the unwindHeader in __cxa_exception
-  getCxaBeginCatchCallbacks().invoke(excObj);
-  return __real___cxa_begin_catch(excObj);
-}
+void* __wrap___cxa_begin_catch(void* excObj) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void __wrap___cxa_end_catch() {
-  getCxaEndCatchCallbacks().invoke();
-  __real___cxa_end_catch();
-}
+void __wrap___cxa_end_catch() { __builtin_trap() /* STUB: not implemented */; }
 }
 
 #else
 
 __attribute__((__noreturn__)) void __cxa_throw(
-    void* thrownException, std::type_info* type, void (*destructor)(void*)) {
-  static auto orig_cxa_throw =
-      reinterpret_cast<decltype(&__cxa_throw)>(dlsym(RTLD_NEXT, "__cxa_throw"));
-  getCxaThrowCallbacks().invoke(thrownException, type, &destructor);
-  orig_cxa_throw(thrownException, type, destructor);
-  __builtin_unreachable(); // orig_cxa_throw never returns
-}
+    void* thrownException, std::type_info* type, void (*destructor)(void*)) { __builtin_trap() /* STUB: not implemented */; }
 
-__attribute__((__noreturn__)) void __cxa_rethrow() {
-  // __cxa_rethrow leaves the current exception on the caught stack,
-  // and __cxa_begin_catch recognizes that case.  We could do the same, but
-  // we'll implement something simpler (and slower): we pop the exception from
-  // the caught stack, and push it back onto the active stack; this way, our
-  // implementation of __cxa_begin_catch doesn't have to do anything special.
-  static auto orig_cxa_rethrow = reinterpret_cast<decltype(&__cxa_rethrow)>(
-      dlsym(RTLD_NEXT, "__cxa_rethrow"));
-  getCxaRethrowCallbacks().invoke();
-  orig_cxa_rethrow();
-  __builtin_unreachable(); // orig_cxa_rethrow never returns
-}
+__attribute__((__noreturn__)) void __cxa_rethrow() { __builtin_trap() /* STUB: not implemented */; }
 
-void* __cxa_begin_catch(void* excObj) noexcept {
-  // excObj is a pointer to the unwindHeader in __cxa_exception
-  static auto orig_cxa_begin_catch =
-      reinterpret_cast<decltype(&__cxa_begin_catch)>(
-          dlsym(RTLD_NEXT, "__cxa_begin_catch"));
-  getCxaBeginCatchCallbacks().invoke(excObj);
-  return orig_cxa_begin_catch(excObj);
-}
+void* __cxa_begin_catch(void* excObj) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void __cxa_end_catch() {
-  static auto orig_cxa_end_catch = reinterpret_cast<decltype(&__cxa_end_catch)>(
-      dlsym(RTLD_NEXT, "__cxa_end_catch"));
-  getCxaEndCatchCallbacks().invoke();
-  orig_cxa_end_catch();
-}
+void __cxa_end_catch() { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
 } // namespace __cxxabiv1
@@ -206,20 +149,12 @@ extern "C" {
 #ifdef __GLIBCXX__
 [[noreturn]] void
 __wrap__ZSt17rethrow_exceptionNSt15__exception_ptr13exception_ptrE(
-    std::exception_ptr ep) {
-  getRethrowExceptionCallbacks().invoke(ep);
-  __real__ZSt17rethrow_exceptionNSt15__exception_ptr13exception_ptrE(ep);
-  __builtin_unreachable(); // orig_rethrow_exception never returns
-}
+    std::exception_ptr ep) { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
 #ifdef _LIBCPP_VERSION
 [[noreturn]] void __wrap__ZSt17rethrow_exceptionSt13exception_ptr(
-    std::exception_ptr ep) {
-  getRethrowExceptionCallbacks().invoke(ep);
-  __real__ZSt17rethrow_exceptionSt13exception_ptr(ep);
-  __builtin_unreachable(); // orig_rethrow_exception never returns
-}
+    std::exception_ptr ep) { __builtin_trap() /* STUB: not implemented */; }
 #endif
 }
 
@@ -233,17 +168,7 @@ constexpr const char* kRethrowExceptionMangledName = kIsGlibcxx
 
 namespace std {
 
-__attribute__((__noreturn__)) void rethrow_exception(std::exception_ptr ep) {
-  // Mangled name for std::rethrow_exception
-  // TODO(tudorb): Dicey, as it relies on the fact that std::exception_ptr
-  // is typedef'ed to a type in namespace __exception_ptr
-  static auto orig_rethrow_exception =
-      reinterpret_cast<decltype(&rethrow_exception)>(
-          dlsym(RTLD_NEXT, folly::kRethrowExceptionMangledName));
-  getRethrowExceptionCallbacks().invoke(ep);
-  orig_rethrow_exception(std::move(ep));
-  __builtin_unreachable(); // orig_rethrow_exception never returns
-}
+__attribute__((__noreturn__)) void rethrow_exception(std::exception_ptr ep) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace std
 #endif

@@ -77,7 +77,7 @@ class AutoTimer final {
       Logger&& logger = Logger())
       : destructionMessage_(std::move(msg)),
         minTimeToLog_(minTimetoLog),
-        logger_(std::move(logger)) {}
+        logger_(std::move(logger)) { __builtin_trap() /* STUB: not implemented */; }
 
   // It doesn't really make sense to copy AutoTimer
   // Movable to make sure the helper method for creating an AutoTimer works.
@@ -86,37 +86,20 @@ class AutoTimer final {
   AutoTimer& operator=(const AutoTimer&) = delete;
   AutoTimer& operator=(AutoTimer&&) = default;
 
-  ~AutoTimer() {
-    if (destructionMessage_) {
-      log(destructionMessage_.value());
-    }
-  }
+  ~AutoTimer() { __builtin_trap() /* STUB: not implemented */; }
 
-  DoubleSeconds log(StringPiece msg = "") { return logImpl(Clock::now(), msg); }
+  DoubleSeconds log(StringPiece msg = "") { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename... Args>
-  DoubleSeconds log(Args&&... args) {
-    auto now = Clock::now();
-    return logImpl(now, to<std::string>(std::forward<Args>(args)...));
-  }
+  DoubleSeconds log(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename... Args>
-  DoubleSeconds logFormat(fmt::format_string<Args...> fmt, Args&&... args) {
-    auto now = Clock::now();
-    return logImpl(now, fmt::format(fmt, std::forward<Args>(args)...));
-  }
+  DoubleSeconds logFormat(fmt::format_string<Args...> fmt, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   // We take in the current time so that we don't measure time to call
   // to<std::string> or format() in the duration.
-  DoubleSeconds logImpl(std::chrono::time_point<Clock> now, StringPiece msg) {
-    auto duration = now - start_;
-    if (duration >= minTimeToLog_) {
-      logger_(msg, duration);
-    }
-    start_ = Clock::now(); // Don't measure logging time
-    return duration;
-  }
+  DoubleSeconds logImpl(std::chrono::time_point<Clock> now, StringPiece msg) { __builtin_trap() /* STUB: not implemented */; }
 
   Optional<std::string> destructionMessage_;
   std::chrono::time_point<Clock> start_ = Clock::now();
@@ -131,24 +114,11 @@ auto makeAutoTimer(
     std::string&& msg = "",
     const std::chrono::duration<double>& minTimeToLog =
         std::chrono::duration<double>::zero(),
-    Logger&& logger = Logger()) {
-  return AutoTimer<Logger, Clock>(
-      std::move(msg), minTimeToLog, std::move(logger));
-}
+    Logger&& logger = Logger()) { __builtin_trap() /* STUB: not implemented */; }
 
 template <GoogleLoggerStyle Style>
 struct GoogleLogger final {
   void operator()(
-      StringPiece msg, const std::chrono::duration<double>& sec) const {
-    if (msg.empty()) {
-      return;
-    }
-    if (Style == GoogleLoggerStyle::PRETTY) {
-      LOG(INFO) << msg << " in "
-                << prettyPrint(sec.count(), PrettyType::PRETTY_TIME);
-    } else {
-      LOG(INFO) << msg << " in " << sec.count() << " seconds";
-    }
-  }
+      StringPiece msg, const std::chrono::duration<double>& sec) const { __builtin_trap() /* STUB: not implemented */; }
 };
 } // namespace folly

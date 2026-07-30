@@ -277,15 +277,11 @@ struct dynamic {
   dynamic(array_range_construct_t, Iterator first, Iterator last);
   template <class Range>
   dynamic(array_range_construct_t tag, Range&& range)
-      : dynamic(tag, access::begin(range), access::end(range)) {}
+      : dynamic(tag, access::begin(range), access::end(range)) { __builtin_trap() /* STUB: not implemented */; }
   template <class Iterator>
-  static dynamic array_range(Iterator first, Iterator last) {
-    return dynamic(array_range_construct, first, last);
-  }
+  static dynamic array_range(Iterator first, Iterator last) { __builtin_trap() /* STUB: not implemented */; }
   template <class Range>
-  static dynamic array_range(Range&& range) {
-    return dynamic(array_range_construct, std::forward<Range>(range));
-  }
+  static dynamic array_range(Range&& range) { __builtin_trap() /* STUB: not implemented */; }
 
   dynamic(dynamic const&);
   dynamic(dynamic&&) noexcept;
@@ -300,9 +296,7 @@ struct dynamic {
    * different types will always return false.
    */
   friend bool operator==(dynamic const& a, dynamic const& b);
-  friend bool operator!=(dynamic const& a, dynamic const& b) {
-    return !(a == b);
-  }
+  friend bool operator!=(dynamic const& a, dynamic const& b) { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * For all types except object this returns the natural ordering on
@@ -313,13 +307,9 @@ struct dynamic {
    * different types will maintain consistent ordering within a binary run.
    */
   friend bool operator<(dynamic const& a, dynamic const& b);
-  friend bool operator>(dynamic const& a, dynamic const& b) { return b < a; }
-  friend bool operator<=(dynamic const& a, dynamic const& b) {
-    return !(b < a);
-  }
-  friend bool operator>=(dynamic const& a, dynamic const& b) {
-    return !(a < b);
-  }
+  friend bool operator>(dynamic const& a, dynamic const& b) { __builtin_trap() /* STUB: not implemented */; }
+  friend bool operator<=(dynamic const& a, dynamic const& b) { __builtin_trap() /* STUB: not implemented */; }
+  friend bool operator>=(dynamic const& a, dynamic const& b) { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * General operators.
@@ -351,45 +341,21 @@ struct dynamic {
   /// @methodset Op
   dynamic& operator--();
 
-  friend dynamic operator+(dynamic const& a, dynamic const& b) {
-    return std::move(copy(a) += b);
-  }
-  friend dynamic operator-(dynamic const& a, dynamic const& b) {
-    return std::move(copy(a) -= b);
-  }
-  friend dynamic operator*(dynamic const& a, dynamic const& b) {
-    return std::move(copy(a) *= b);
-  }
-  friend dynamic operator/(dynamic const& a, dynamic const& b) {
-    return std::move(copy(a) /= b);
-  }
-  friend dynamic operator%(dynamic const& a, dynamic const& b) {
-    return std::move(copy(a) %= b);
-  }
-  friend dynamic operator|(dynamic const& a, dynamic const& b) {
-    return std::move(copy(a) |= b);
-  }
-  friend dynamic operator&(dynamic const& a, dynamic const& b) {
-    return std::move(copy(a) &= b);
-  }
-  friend dynamic operator^(dynamic const& a, dynamic const& b) {
-    return std::move(copy(a) ^= b);
-  }
+  friend dynamic operator+(dynamic const& a, dynamic const& b) { __builtin_trap() /* STUB: not implemented */; }
+  friend dynamic operator-(dynamic const& a, dynamic const& b) { __builtin_trap() /* STUB: not implemented */; }
+  friend dynamic operator*(dynamic const& a, dynamic const& b) { __builtin_trap() /* STUB: not implemented */; }
+  friend dynamic operator/(dynamic const& a, dynamic const& b) { __builtin_trap() /* STUB: not implemented */; }
+  friend dynamic operator%(dynamic const& a, dynamic const& b) { __builtin_trap() /* STUB: not implemented */; }
+  friend dynamic operator|(dynamic const& a, dynamic const& b) { __builtin_trap() /* STUB: not implemented */; }
+  friend dynamic operator&(dynamic const& a, dynamic const& b) { __builtin_trap() /* STUB: not implemented */; }
+  friend dynamic operator^(dynamic const& a, dynamic const& b) { __builtin_trap() /* STUB: not implemented */; }
 
-  friend dynamic operator+(dynamic&& a, dynamic const& b) {
-    return std::move(a += b);
-  }
+  friend dynamic operator+(dynamic&& a, dynamic const& b) { __builtin_trap() /* STUB: not implemented */; }
 
   /// @methodset Op
-  dynamic operator++(int) {
-    auto self = *this;
-    return ++*this, self;
-  }
+  dynamic operator++(int) { __builtin_trap() /* STUB: not implemented */; }
   /// @methodset Op
-  dynamic operator--(int) {
-    auto self = *this;
-    return --*this, self;
-  }
+  dynamic operator--(int) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Assignment from other dynamics.
@@ -1192,8 +1158,8 @@ struct dynamic {
  private:
   Type type_;
   union Data {
-    explicit Data() : nul(nullptr) {}
-    ~Data() {}
+    explicit Data() : nul(nullptr) { __builtin_trap() /* STUB: not implemented */; }
+    ~Data() { __builtin_trap() /* STUB: not implemented */; }
 
     std::nullptr_t nul;
     Array array;
@@ -1386,13 +1352,9 @@ struct dynamic_view : public const_dynamic_view {
 // A helper method which returns a contextually-correct dynamic_view for the
 // given view. If passed a dynamic const&, returns a const_dynamic_view, and
 // if passed a dynamic&, returns a dynamic_view.
-inline auto make_dynamic_view(dynamic const& d) {
-  return const_dynamic_view{d};
-}
+inline auto make_dynamic_view(dynamic const& d) { __builtin_trap() /* STUB: not implemented */; }
 
-inline auto make_dynamic_view(dynamic& d) {
-  return dynamic_view{d};
-}
+inline auto make_dynamic_view(dynamic& d) { __builtin_trap() /* STUB: not implemented */; }
 
 auto make_dynamic_view(dynamic&&) = delete;
 
@@ -1406,7 +1368,7 @@ template <>
 struct hash<::folly::dynamic> {
   using folly_is_avalanching = std::true_type;
 
-  size_t operator()(::folly::dynamic const& d) const { return d.hash(); }
+  size_t operator()(::folly::dynamic const& d) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace std

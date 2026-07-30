@@ -43,14 +43,7 @@ template <
 constexpr std::ranges::iota_view<
     std::common_type_t<Integer1, Integer2>,
     std::common_type_t<Integer1, Integer2>>
-irange(Integer1 begin, Integer2 end) {
-  // If end<=begin then the range is empty; we can achieve this effect by
-  // choosing the larger of {begin, end} as the loop terminator
-  using otype = std::common_type_t<Integer1, Integer2>;
-  return std::ranges::iota_view<otype, otype>{
-      static_cast<otype>(begin),
-      std::max(static_cast<otype>(begin), static_cast<otype>(end))};
-}
+irange(Integer1 begin, Integer2 end) { return {}; }
 
 /// Creates an integer range for the half-open interval [0, end)
 ///
@@ -63,8 +56,6 @@ irange(Integer1 begin, Integer2 end) {
 /// starts at `N` and loops over the full range of valus of `N`'s data
 /// type forever.
 template <detail::IRangeNonBoolIntegral Integer>
-constexpr std::ranges::iota_view<Integer, Integer> irange(Integer end) {
-  return std::ranges::iota_view<Integer, Integer>{Integer(), end};
-}
+constexpr std::ranges::iota_view<Integer, Integer> irange(Integer end) { return {}; }
 
 } // namespace folly

@@ -44,13 +44,9 @@ class ScopedGILRelease {
              (PyGILState_GetThisThreadState() != nullptr) &&
              (PyGILState_Check() != 0))
                 ? PyEval_SaveThread()
-                : nullptr) {}
+                : nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~ScopedGILRelease() {
-    if (tState_) {
-      PyEval_RestoreThread(tState_);
-    }
-  }
+  ~ScopedGILRelease() { __builtin_trap() /* STUB: not implemented */; }
 
   ScopedGILRelease(const ScopedGILRelease&) = delete;
   ScopedGILRelease& operator=(const ScopedGILRelease&) = delete;

@@ -61,9 +61,7 @@ class STTimerFDTimeoutManager : public TimeoutManager, TimerFD {
    * Helper method to know whether we are running in the timeout manager
    * thread
    */
-  bool isInTimeoutManagerThread() final {
-    return eventBase_->isInEventBaseThread();
-  }
+  bool isInTimeoutManagerThread() final { __builtin_trap() /* STUB: not implemented */; }
 
   // from TimerFD
   void onTimeout() noexcept final;

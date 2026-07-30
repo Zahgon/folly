@@ -24,23 +24,11 @@ folly::exception_tracer::detail::ExceptionMetaMap*
 
 namespace folly::exception_tracer::detail {
 
-Synchronized<ExceptionMetaMap>& getMetaMap() {
-  static Indestructible<std::unique_ptr<Synchronized<ExceptionMetaMap>>> meta(
-      folly::factory_constructor, []() {
-        auto ret = std::make_unique<folly::Synchronized<ExceptionMetaMap>>();
-        __folly_smart_exception_store = &ret->unsafeGetUnlocked();
-        return ret;
-      });
-  return **meta;
-}
+Synchronized<ExceptionMetaMap>& getMetaMap() { __builtin_trap() /* STUB: not implemented */; }
 
 static std::atomic_bool hookEnabled{false};
 
-bool isSmartExceptionTracerHookEnabled() {
-  return hookEnabled.load(std::memory_order_relaxed);
-}
-void setSmartExceptionTracerHookEnabled(bool enabled) {
-  hookEnabled = enabled;
-}
+bool isSmartExceptionTracerHookEnabled() { __builtin_trap() /* STUB: not implemented */; }
+void setSmartExceptionTracerHookEnabled(bool enabled) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly::exception_tracer::detail

@@ -44,89 +44,14 @@ DEFINE_bool(f, false, "Show function names");
 
 using namespace folly::symbolizer;
 
-bool shouldDemangle() {
-  return FLAGS_demangle || FLAGS_C;
-}
+bool shouldDemangle() { __builtin_trap() /* STUB: not implemented */; }
 
-void addr2line(std::shared_ptr<ElfFile> elfFile, uintptr_t address) {
-  if (elfFile->getSectionContainingAddress(address) == nullptr) {
-    if (FLAGS_a) {
-      std::cout << "0x" << std::hex << address << std::dec << "\n";
-    }
-    if (FLAGS_f) {
-      std::cout << "??\n";
-    }
-    std::cout << "??:0\n";
-    return;
-  }
+void addr2line(std::shared_ptr<ElfFile> elfFile, uintptr_t address) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::array<SymbolizedFrame, 100> frames;
-  frames[0].found = true;
-  frames[0].addr = address;
-  frames[0].file = elfFile;
-  frames[0].name =
-      elfFile->getSymbolName(elfFile->getDefinitionByAddress(address));
-
-  ElfCache cache;
-  Dwarf(&cache, elfFile.get())
-      .findAddress(
-          address,
-          FLAGS_i ? LocationInfoMode::FULL_WITH_INLINE : LocationInfoMode::FULL,
-          frames[0],
-          /* extraInlineFrames */ folly::range(frames).subpiece(1));
-
-  size_t n = 0;
-  while (frames[n].found) {
-    n++;
-  }
-  if (!FLAGS_i) {
-    CHECK_LE(n, 1);
-  }
-
-  // Inlined frames [1,n) are filled in deepest call first order,
-  // but frames[0] is used for the non-inlined caller.
-  // Move frames[0] to the end so the entire array is ordered.
-  std::rotate(&frames[0], &frames[1], &frames[0] + n);
-
-  CHECK_NE(n, 0);
-  if (FLAGS_a) {
-    std::cout << "0x" << std::hex << address << std::dec << '\n';
-  }
-  for (size_t i = 0; i < n; i++) {
-    const auto& f = frames[i];
-    if (FLAGS_f) {
-      std::cout
-          << (f.name ? (shouldDemangle() ? folly::demangle(f.name) : f.name)
-                     : "??")
-          << '\n';
-    }
-    auto path = f.location.file.toString();
-    path = path.empty() ? "??" : path;
-    std::cout << path << ":" << f.location.line << '\n';
-  }
-}
-
-int main(int argc, char* argv[]) {
-  folly::Init init(&argc, &argv);
-  auto elfFile = std::make_shared<ElfFile>(FLAGS_e.c_str());
-
-  if (argc == 1) {
-    for (std::string line; std::getline(std::cin, line);) {
-      addr2line(elfFile, strtoll(line.c_str(), nullptr, 0));
-    }
-  } else {
-    for (int i = 1; i < argc; i++) {
-      addr2line(elfFile, strtoll(argv[i], nullptr, 0));
-    }
-  }
-
-  return 0;
-}
+int main(int argc, char* argv[]) { __builtin_trap() /* STUB: not implemented */; }
 
 #else // FOLLY_HAVE_DWARF && FOLLY_HAVE_ELF
 
-int main(int, char*[]) {
-  return 1;
-}
+int main(int, char*[]) { __builtin_trap() /* STUB: not implemented */; }
 
 #endif // FOLLY_HAVE_DWARF && FOLLY_HAVE_ELF

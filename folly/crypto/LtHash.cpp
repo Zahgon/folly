@@ -24,61 +24,31 @@ namespace folly {
 namespace crypto {
 namespace detail {
 
-folly::IOBuf allocateCacheAlignedIOBuf(size_t size) {
-  void* ptr = folly::aligned_malloc(size, kCacheLineSize);
-  if (ptr == nullptr) {
-    throw std::bad_alloc();
-  }
-  return folly::IOBuf(
-      folly::IOBuf::TAKE_OWNERSHIP,
-      ptr,
-      static_cast<uint64_t>(size), // capacity
-      0ULL, // initial size
-      [](void* addr, void* /* userData*/) { folly::aligned_free(addr); });
-}
+folly::IOBuf allocateCacheAlignedIOBuf(size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
-std::unique_ptr<folly::IOBuf> allocateCacheAlignedIOBufUnique(size_t size) {
-  return std::make_unique<folly::IOBuf>(allocateCacheAlignedIOBuf(size));
-}
+std::unique_ptr<folly::IOBuf> allocateCacheAlignedIOBufUnique(size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
-bool isCacheAlignedAddress(const void* addr) {
-  auto addrValue = reinterpret_cast<size_t>(addr);
-  return (addrValue & (kCacheLineSize - 1)) == 0;
-}
+bool isCacheAlignedAddress(const void* addr) { __builtin_trap() /* STUB: not implemented */; }
 
 // static
 template <>
-bool MathOperation<MathEngine::SIMPLE>::isAvailable() {
-  return true;
-}
+bool MathOperation<MathEngine::SIMPLE>::isAvailable() { __builtin_trap() /* STUB: not implemented */; }
 
 // static
 template <>
-bool MathOperation<MathEngine::SSE2>::isAvailable() {
-  static const bool kIsAvailable =
-      CpuId().sse2() && MathOperation<MathEngine::SSE2>::isImplemented();
-  return kIsAvailable;
-}
+bool MathOperation<MathEngine::SSE2>::isAvailable() { __builtin_trap() /* STUB: not implemented */; }
 
 // static
 template <>
-bool MathOperation<MathEngine::AVX2>::isAvailable() {
-  static const bool kIsAvailable =
-      CpuId().avx2() && MathOperation<MathEngine::AVX2>::isImplemented();
-  return kIsAvailable;
-}
+bool MathOperation<MathEngine::AVX2>::isAvailable() { __builtin_trap() /* STUB: not implemented */; }
 
 // static
 template <>
-bool MathOperation<MathEngine::AUTO>::isAvailable() {
-  return true;
-}
+bool MathOperation<MathEngine::AUTO>::isAvailable() { __builtin_trap() /* STUB: not implemented */; }
 
 // static
 template <>
-bool MathOperation<MathEngine::AUTO>::isImplemented() {
-  return true;
-}
+bool MathOperation<MathEngine::AUTO>::isImplemented() { __builtin_trap() /* STUB: not implemented */; }
 
 // static
 template <>
@@ -87,24 +57,7 @@ void MathOperation<MathEngine::AUTO>::add(
     size_t bitsPerElement,
     folly::ByteRange b1,
     folly::ByteRange b2,
-    folly::MutableByteRange out) {
-  // Note: implementation is a function pointer that is initialized to point
-  // at the fastest available implementation the first time this function is
-  // called.
-  static auto implementation = []() {
-    if (MathOperation<MathEngine::AVX2>::isAvailable()) {
-      LOG(INFO) << "Selected AVX2 MathEngine for add() operation";
-      return MathOperation<MathEngine::AVX2>::add;
-    } else if (MathOperation<MathEngine::SSE2>::isAvailable()) {
-      LOG(INFO) << "Selected SSE2 MathEngine for add() operation";
-      return MathOperation<MathEngine::SSE2>::add;
-    } else {
-      LOG(INFO) << "Selected SIMPLE MathEngine for add() operation";
-      return MathOperation<MathEngine::SIMPLE>::add;
-    }
-  }();
-  implementation(dataMask, bitsPerElement, b1, b2, out);
-}
+    folly::MutableByteRange out) { __builtin_trap() /* STUB: not implemented */; }
 
 // static
 template <>
@@ -113,70 +66,17 @@ void MathOperation<MathEngine::AUTO>::sub(
     size_t bitsPerElement,
     folly::ByteRange b1,
     folly::ByteRange b2,
-    folly::MutableByteRange out) {
-  // Note: implementation is a function pointer that is initialized to point
-  // at the fastest available implementation the first time this function is
-  // called.
-  static auto implementation = []() {
-    if (MathOperation<MathEngine::AVX2>::isAvailable()) {
-      LOG(INFO) << "Selected AVX2 MathEngine for sub() operation";
-      return MathOperation<MathEngine::AVX2>::sub;
-    } else if (MathOperation<MathEngine::SSE2>::isAvailable()) {
-      LOG(INFO) << "Selected SSE2 MathEngine for sub() operation";
-      return MathOperation<MathEngine::SSE2>::sub;
-    } else {
-      LOG(INFO) << "Selected SIMPLE MathEngine for sub() operation";
-      return MathOperation<MathEngine::SIMPLE>::sub;
-    }
-  }();
-  implementation(dataMask, bitsPerElement, b1, b2, out);
-}
+    folly::MutableByteRange out) { __builtin_trap() /* STUB: not implemented */; }
 
 // static
 template <>
 void MathOperation<MathEngine::AUTO>::clearPaddingBits(
-    uint64_t dataMask, folly::MutableByteRange buf) {
-  // Note: implementation is a function pointer that is initialized to point
-  // at the fastest available implementation the first time this function is
-  // called.
-  static auto implementation = []() {
-    if (MathOperation<MathEngine::AVX2>::isAvailable()) {
-      LOG(INFO) << "Selected AVX2 MathEngine for clearPaddingBits() operation";
-      return MathOperation<MathEngine::AVX2>::clearPaddingBits;
-    } else if (MathOperation<MathEngine::SSE2>::isAvailable()) {
-      LOG(INFO) << "Selected SSE2 MathEngine for clearPaddingBits() operation";
-      return MathOperation<MathEngine::SSE2>::clearPaddingBits;
-    } else {
-      LOG(INFO)
-          << "Selected SIMPLE MathEngine for clearPaddingBits() operation";
-      return MathOperation<MathEngine::SIMPLE>::clearPaddingBits;
-    }
-  }();
-  implementation(dataMask, buf);
-}
+    uint64_t dataMask, folly::MutableByteRange buf) { __builtin_trap() /* STUB: not implemented */; }
 
 // static
 template <>
 bool MathOperation<MathEngine::AUTO>::checkPaddingBits(
-    uint64_t dataMask, folly::ByteRange buf) {
-  // Note: implementation is a function pointer that is initialized to point
-  // at the fastest available implementation the first time this function is
-  // called.
-  static auto implementation = []() {
-    if (MathOperation<MathEngine::AVX2>::isAvailable()) {
-      LOG(INFO) << "Selected AVX2 MathEngine for checkPaddingBits() operation";
-      return MathOperation<MathEngine::AVX2>::checkPaddingBits;
-    } else if (MathOperation<MathEngine::SSE2>::isAvailable()) {
-      LOG(INFO) << "Selected SSE2 MathEngine for checkPaddingBits() operation";
-      return MathOperation<MathEngine::SSE2>::checkPaddingBits;
-    } else {
-      LOG(INFO)
-          << "Selected SIMPLE MathEngine for checkPaddingBits() operation";
-      return MathOperation<MathEngine::SIMPLE>::checkPaddingBits;
-    }
-  }();
-  return implementation(dataMask, buf);
-}
+    uint64_t dataMask, folly::ByteRange buf) { __builtin_trap() /* STUB: not implemented */; }
 
 template struct MathOperation<MathEngine::AUTO>;
 

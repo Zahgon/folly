@@ -38,25 +38,7 @@ class CpuId {
   // with potentially external linkage. (This issue is less likely in opt
   // mode since inlining happens more likely, and it doesn't happen for
   // statically linked binaries which don't depend on the PLT)
-  FOLLY_ALWAYS_INLINE CpuId() {
-    unsigned int reg[4];
-    x86_cpuid(reg, 0);
-    vendor_[0] = reg[1];
-    vendor_[1] = reg[3];
-    vendor_[2] = reg[2];
-    const int n = reg[0];
-    if (n >= 1) {
-      x86_cpuid(reg, 1);
-      f1c_ = reg[2];
-      f1d_ = reg[3];
-    }
-    if (n >= 7) {
-      x86_cpuid(reg, 7);
-      f7b_ = reg[1];
-      f7c_ = reg[2];
-      f7d_ = reg[3];
-    }
-  }
+  FOLLY_ALWAYS_INLINE CpuId() { __builtin_trap() /* STUB: not implemented */; }
 
 #define FOLLY_DETAIL_CPUID_X(name, r, bit) \
   FOLLY_ALWAYS_INLINE bool name() const { return ((r) & (1U << bit)) != 0; }

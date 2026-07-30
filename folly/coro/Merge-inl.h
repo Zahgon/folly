@@ -56,134 +56,64 @@ constexpr inline std::in_place_index_t<2> const callback_record_error{};
 //
 template <class T>
 class CallbackRecord {
-  static void clear(CallbackRecord* that) {
-    auto selector =
-        std::exchange(that->selector_, CallbackRecordSelector::Invalid);
-    if (selector == CallbackRecordSelector::Value) {
-      detail::deactivate(that->value_);
-    } else if (selector == CallbackRecordSelector::Error) {
-      detail::deactivate(that->error_);
-    }
-  }
+  static void clear(CallbackRecord* that) { __builtin_trap() /* STUB: not implemented */; }
   template <class OtherReference>
   static void convert_variant(
-      CallbackRecord* that, const CallbackRecord<OtherReference>& other) {
-    if (other.hasValue()) {
-      detail::activate(that->value_, other.value_.get());
-    } else if (other.hasError()) {
-      detail::activate(that->error_, other.error_.get());
-    }
-    that->selector_ = other.selector_;
-  }
+      CallbackRecord* that, const CallbackRecord<OtherReference>& other) { __builtin_trap() /* STUB: not implemented */; }
   template <class OtherReference>
   static void convert_variant(
-      CallbackRecord* that, CallbackRecord<OtherReference>&& other) {
-    if (other.hasValue()) {
-      detail::activate(that->value_, std::move(other.value_).get());
-    } else if (other.hasError()) {
-      detail::activate(that->error_, std::move(other.error_).get());
-    }
-    that->selector_ = other.selector_;
-  }
+      CallbackRecord* that, CallbackRecord<OtherReference>&& other) { __builtin_trap() /* STUB: not implemented */; }
 
  public:
-  ~CallbackRecord() { clear(this); }
+  ~CallbackRecord() { __builtin_trap() /* STUB: not implemented */; }
 
-  CallbackRecord() noexcept : selector_(CallbackRecordSelector::Invalid) {}
+  CallbackRecord() noexcept : selector_(CallbackRecordSelector::Invalid) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class V>
   CallbackRecord(const std::in_place_index_t<0>&, V&& v) noexcept(
       std::is_nothrow_constructible_v<T, V>)
-      : CallbackRecord() {
-    detail::activate(value_, std::forward<V>(v));
-    selector_ = CallbackRecordSelector::Value;
-  }
+      : CallbackRecord() { __builtin_trap() /* STUB: not implemented */; }
   explicit CallbackRecord(const std::in_place_index_t<1>&) noexcept
-      : selector_(CallbackRecordSelector::None) {}
+      : selector_(CallbackRecordSelector::None) { __builtin_trap() /* STUB: not implemented */; }
   CallbackRecord(
       const std::in_place_index_t<2>&, folly::exception_wrapper e) noexcept
-      : CallbackRecord() {
-    detail::activate(error_, std::move(e));
-    selector_ = CallbackRecordSelector::Error;
-  }
+      : CallbackRecord() { __builtin_trap() /* STUB: not implemented */; }
 
   CallbackRecord(CallbackRecord&& other) noexcept(
       std::is_nothrow_move_constructible_v<T>)
-      : CallbackRecord() {
-    convert_variant(this, std::move(other));
-  }
+      : CallbackRecord() { __builtin_trap() /* STUB: not implemented */; }
 
   CallbackRecord& operator=(CallbackRecord&& other) noexcept(
-      std::is_nothrow_move_constructible_v<T>) {
-    if (&other != this) {
-      clear(this);
-      convert_variant(this, std::move(other));
-    }
-    return *this;
-  }
+      std::is_nothrow_move_constructible_v<T>) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class U>
   CallbackRecord(CallbackRecord<U>&& other) noexcept(
       std::is_nothrow_constructible_v<T, U>)
-      : CallbackRecord() {
-    convert_variant(this, std::move(other));
-  }
+      : CallbackRecord() { __builtin_trap() /* STUB: not implemented */; }
 
-  bool hasNone() const noexcept {
-    return selector_ == CallbackRecordSelector::None;
-  }
+  bool hasNone() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bool hasError() const noexcept {
-    return selector_ == CallbackRecordSelector::Error;
-  }
+  bool hasError() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  decltype(auto) error() & {
-    DCHECK(hasError());
-    return error_.get();
-  }
+  decltype(auto) error() & { __builtin_trap() /* STUB: not implemented */; }
 
-  decltype(auto) error() && {
-    DCHECK(hasError());
-    return std::move(error_).get();
-  }
+  decltype(auto) error() && { __builtin_trap() /* STUB: not implemented */; }
 
-  decltype(auto) error() const& {
-    DCHECK(hasError());
-    return error_.get();
-  }
+  decltype(auto) error() const& { __builtin_trap() /* STUB: not implemented */; }
 
-  decltype(auto) error() const&& {
-    DCHECK(hasError());
-    return std::move(error_).get();
-  }
+  decltype(auto) error() const&& { __builtin_trap() /* STUB: not implemented */; }
 
-  bool hasValue() const noexcept {
-    return selector_ == CallbackRecordSelector::Value;
-  }
+  bool hasValue() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  decltype(auto) value() & {
-    DCHECK(hasValue());
-    return value_.get();
-  }
+  decltype(auto) value() & { __builtin_trap() /* STUB: not implemented */; }
 
-  decltype(auto) value() && {
-    DCHECK(hasValue());
-    return std::move(value_).get();
-  }
+  decltype(auto) value() && { __builtin_trap() /* STUB: not implemented */; }
 
-  decltype(auto) value() const& {
-    DCHECK(hasValue());
-    return value_.get();
-  }
+  decltype(auto) value() const& { __builtin_trap() /* STUB: not implemented */; }
 
-  decltype(auto) value() const&& {
-    DCHECK(hasValue());
-    return std::move(value_).get();
-  }
+  decltype(auto) value() const&& { __builtin_trap() /* STUB: not implemented */; }
 
-  explicit operator bool() const noexcept {
-    return selector_ != CallbackRecordSelector::Invalid;
-  }
+  explicit operator bool() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   union {
@@ -195,197 +125,18 @@ class CallbackRecord {
 
 template <typename Reference, typename Value, typename GeneratorType>
 AsyncGenerator<Reference, Value> mergeImpl(
-    folly::Executor::KeepAlive<> executor, GeneratorType sources) {
-  struct SharedState {
-    explicit SharedState(folly::Executor::KeepAlive<> executor_)
-        : executor(std::move(executor_)) {}
-
-    const folly::Executor::KeepAlive<> executor;
-    const folly::CancellationSource cancelSource;
-    coro::Mutex mutex;
-    coro::Baton recordPublished;
-    coro::Baton recordConsumed;
-    coro::Baton allTasksCompleted;
-    detail::CallbackRecord<Reference> record;
-  };
-
-  auto makeConsumerTask =
-      [](std::shared_ptr<SharedState> state,
-         GeneratorType sources_) -> Task<void> {
-    auto makeWorkerTask =
-        [](std::shared_ptr<SharedState> state_,
-           AsyncGenerator<Reference, Value> generator)
-        -> detail::DetachedBarrierTask {
-      exception_wrapper ex;
-      auto cancelToken = state_->cancelSource.getToken();
-      try {
-        while (auto item = co_await co_viaIfAsync(
-                   state_->executor.get_alias(),
-                   co_withCancellation(cancelToken, generator.next()))) {
-          // We have a new value to emit in the merged stream.
-          {
-            auto lock = co_await co_viaIfAsync(
-                state_->executor.get_alias(), state_->mutex.co_scoped_lock());
-
-            if (cancelToken.isCancellationRequested()) {
-              // Consumer has detached and doesn't want any more values.
-              // Discard this value.
-              break;
-            }
-
-            // Publish the value.
-            state_->record = detail::CallbackRecord<Reference>{
-                detail::callback_record_value, *std::move(item)};
-            state_->recordPublished.post();
-
-            // Wait until the consumer is finished with it.
-            co_await co_viaIfAsync(
-                state_->executor.get_alias(), state_->recordConsumed);
-            state_->recordConsumed.reset();
-
-            // Clear the result before releasing the lock.
-            state_->record = {};
-          }
-
-          if (cancelToken.isCancellationRequested()) {
-            break;
-          }
-        }
-      } catch (...) {
-        ex = exception_wrapper{current_exception()};
-      }
-
-      if (ex) {
-        state_->cancelSource.requestCancellation();
-
-        auto lock = co_await co_viaIfAsync(
-            state_->executor.get_alias(), state_->mutex.co_scoped_lock());
-        if (!state_->record.hasError()) {
-          state_->record = detail::CallbackRecord<Reference>{
-              detail::callback_record_error, std::move(ex)};
-          state_->recordPublished.post();
-        }
-      }
-    };
-
-    detail::Barrier barrier{1};
-
-    auto& asyncFrame = co_await detail::co_current_async_stack_frame;
-
-    // Save the initial context and restore it after starting each task
-    // as the task may have modified the context before suspending and we
-    // want to make sure the next task is started with the same initial
-    // context.
-    const auto context = RequestContext::saveContext();
-
-    exception_wrapper ex;
-    try {
-      while (auto item = co_await sources_.next()) {
-        if (state->cancelSource.isCancellationRequested()) {
-          break;
-        }
-        makeWorkerTask(state, *std::move(item)).start(&barrier, asyncFrame);
-        RequestContext::setContext(context);
-      }
-    } catch (...) {
-      ex = exception_wrapper{current_exception()};
-    }
-
-    if (ex) {
-      state->cancelSource.requestCancellation();
-
-      auto lock = co_await co_viaIfAsync(
-          state->executor.get_alias(), state->mutex.co_scoped_lock());
-      if (!state->record.hasError()) {
-        state->record = detail::CallbackRecord<Reference>{
-            detail::callback_record_error, std::move(ex)};
-        state->recordPublished.post();
-      }
-    }
-
-    // Wait for all worker tasks to finish consuming the entirety of their
-    // input streams.
-    co_await detail::UnsafeResumeInlineSemiAwaitable{barrier.arriveAndWait()};
-
-    // Guaranteed there are no more concurrent producers trying to acquire
-    // the mutex here.
-    if (!state->record.hasError()) {
-      // Stream not yet been terminated with an error.
-      // Terminate the stream with the 'end()' signal.
-      assert(!state->record.hasValue());
-      state->record =
-          detail::CallbackRecord<Reference>{detail::callback_record_none};
-      state->recordPublished.post();
-    }
-  };
-
-  auto state = std::make_shared<SharedState>(executor);
-
-  SCOPE_EXIT {
-    state->cancelSource.requestCancellation();
-    // Make sure we resume the worker thread so that it has a chance to notice
-    // that cancellation has been requested.
-    state->recordConsumed.post();
-  };
-
-  // Start a task that consumes the stream of input streams.
-  co_withExecutor(executor, makeConsumerTask(state, std::move(sources)))
-      .start(
-          [state](auto&&) { state->allTasksCompleted.post(); },
-          state->cancelSource.getToken());
-
-  // Consume values produced by the input streams.
-  while (true) {
-    if (!state->recordPublished.ready()) {
-      folly::CancellationCallback cb{
-          co_await co_current_cancellation_token,
-          [&] { state->cancelSource.requestCancellation(); }};
-      co_await state->recordPublished;
-    }
-    state->recordPublished.reset();
-
-    if (state->record.hasValue()) {
-      // next value
-      co_yield std::move(state->record).value();
-      state->recordConsumed.post();
-    } else {
-      // We're closing the output stream. In the spirit of structured
-      // concurrency, let's make sure to not leave any background tasks behind.
-      co_await state->allTasksCompleted;
-
-      if (state->record.hasError()) {
-        std::move(state->record).error().throw_exception();
-      } else {
-        // none
-        assert(state->record.hasNone());
-        break;
-      }
-    }
-  }
-}
+    folly::Executor::KeepAlive<> executor, GeneratorType sources) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace detail
 
 template <typename Reference, typename Value>
 AsyncGenerator<Reference, Value> merge(
     folly::Executor::KeepAlive<> executor,
-    AsyncGenerator<AsyncGenerator<Reference, Value>&&> sources) {
-  return detail::mergeImpl<
-      Reference,
-      Value,
-      AsyncGenerator<AsyncGenerator<Reference, Value>&&>>(
-      std::move(executor), std::move(sources));
-}
+    AsyncGenerator<AsyncGenerator<Reference, Value>&&> sources) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Reference, typename Value>
 AsyncGenerator<Reference, Value> merge(
     folly::Executor::KeepAlive<> executor,
-    AsyncGenerator<AsyncGenerator<Reference, Value>> sources) {
-  return detail::mergeImpl<
-      Reference,
-      Value,
-      AsyncGenerator<AsyncGenerator<Reference, Value>>>(
-      std::move(executor), std::move(sources));
-}
+    AsyncGenerator<AsyncGenerator<Reference, Value>> sources) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace coro
 } // namespace folly

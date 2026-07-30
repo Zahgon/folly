@@ -51,7 +51,7 @@ class TaskIterator {
  public:
   using value_type = T;
 
-  TaskIterator() : fm_(FiberManager::getFiberManager()) {}
+  TaskIterator() : fm_(FiberManager::getFiberManager()) { __builtin_trap() /* STUB: not implemented */; }
 
   // not copyable
   TaskIterator(const TaskIterator& other) = delete;

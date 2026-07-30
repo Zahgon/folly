@@ -148,29 +148,21 @@ namespace dynamicconverter_detail {
 template <typename T>
 struct Dereferencer {
   static inline void derefToCache(
-      Optional<T>* /* mem */, const dynamic::const_item_iterator& /* it */) {
-    throw_exception<TypeError>("array", dynamic::Type::OBJECT);
-  }
+      Optional<T>* /* mem */, const dynamic::const_item_iterator& /* it */) { __builtin_trap() /* STUB: not implemented */; }
 
   static inline void derefToCache(
-      Optional<T>* mem, const dynamic::const_iterator& it) {
-    mem->emplace(convertTo<T>(*it));
-  }
+      Optional<T>* mem, const dynamic::const_iterator& it) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename F, typename S>
 struct Dereferencer<std::pair<F, S>> {
   static inline void derefToCache(
-      Optional<std::pair<F, S>>* mem, const dynamic::const_item_iterator& it) {
-    mem->emplace(convertTo<F>(it->first), convertTo<S>(it->second));
-  }
+      Optional<std::pair<F, S>>* mem, const dynamic::const_item_iterator& it) { __builtin_trap() /* STUB: not implemented */; }
 
   // Intentional duplication of the code in Dereferencer
   template <typename T>
   static inline void derefToCache(
-      Optional<T>* mem, const dynamic::const_iterator& it) {
-    mem->emplace(convertTo<T>(*it));
-  }
+      Optional<T>* mem, const dynamic::const_iterator& it) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename T, typename It>
@@ -186,29 +178,19 @@ class Transformer
 
   mutable Optional<ttype> cache_;
 
-  void increment() {
-    ++this->base_reference();
-    cache_ = none;
-  }
+  void increment() { __builtin_trap() /* STUB: not implemented */; }
 
-  ttype& dereference() const {
-    if (!cache_) {
-      Dereferencer<ttype>::derefToCache(&cache_, this->base_reference());
-    }
-    return cache_.value();
-  }
+  ttype& dereference() const { __builtin_trap() /* STUB: not implemented */; }
 
  public:
-  explicit Transformer(const It& it) : Transformer::iterator_adaptor_(it) {}
+  explicit Transformer(const It& it) : Transformer::iterator_adaptor_(it) { __builtin_trap() /* STUB: not implemented */; }
 
-  ttype&& operator*() const { return std::move(dereference()); }
+  ttype&& operator*() const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // conversion factory
 template <typename T, typename It>
-inline Transformer<T, It> conversionIterator(const It& it) {
-  return Transformer<T, It>(it);
-}
+inline Transformer<T, It> conversionIterator(const It& it) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace dynamicconverter_detail
 
@@ -227,13 +209,13 @@ struct DynamicConverter;
 // dynamic
 template <>
 struct DynamicConverter<dynamic> {
-  static dynamic convert(const dynamic& d) { return d; }
+  static dynamic convert(const dynamic& d) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // boolean
 template <>
 struct DynamicConverter<bool> {
-  static bool convert(const dynamic& d) { return d.asBool(); }
+  static bool convert(const dynamic& d) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // integrals
@@ -242,7 +224,7 @@ struct DynamicConverter<
     T,
     typename std::enable_if<
         std::is_integral<T>::value && !std::is_same<T, bool>::value>::type> {
-  static T convert(const dynamic& d) { return folly::to<T>(d.asInt()); }
+  static T convert(const dynamic& d) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // enums
@@ -250,10 +232,7 @@ template <typename T>
 struct DynamicConverter<
     T,
     typename std::enable_if<std::is_enum<T>::value>::type> {
-  static T convert(const dynamic& d) {
-    using type = typename std::underlying_type<T>::type;
-    return static_cast<T>(DynamicConverter<type>::convert(d));
-  }
+  static T convert(const dynamic& d) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // floating point
@@ -261,34 +240,25 @@ template <typename T>
 struct DynamicConverter<
     T,
     typename std::enable_if<std::is_floating_point<T>::value>::type> {
-  static T convert(const dynamic& d) { return folly::to<T>(d.asDouble()); }
+  static T convert(const dynamic& d) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // fbstring
 template <>
 struct DynamicConverter<folly::fbstring> {
-  static folly::fbstring convert(const dynamic& d) { return d.asString(); }
+  static folly::fbstring convert(const dynamic& d) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // std::string
 template <>
 struct DynamicConverter<std::string> {
-  static std::string convert(const dynamic& d) { return d.asString(); }
+  static std::string convert(const dynamic& d) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // std::pair
 template <typename F, typename S>
 struct DynamicConverter<std::pair<F, S>> {
-  static std::pair<F, S> convert(const dynamic& d) {
-    if (d.isArray() && d.size() == 2) {
-      return std::make_pair(convertTo<F>(d[0]), convertTo<S>(d[1]));
-    } else if (d.isObject() && d.size() == 1) {
-      auto it = d.items().begin();
-      return std::make_pair(convertTo<F>(it->first), convertTo<S>(it->second));
-    } else {
-      throw_exception<TypeError>("array (size 2) or object (size 1)", d.type());
-    }
-  }
+  static std::pair<F, S> convert(const dynamic& d) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // optionals and other pointer-like types.
@@ -297,12 +267,7 @@ struct DynamicConverter<
     T,
     typename std::enable_if<
         dynamicconverter_detail::is_optional<T>::value>::type> {
-  static T convert(const dynamic& d) {
-    if (d.isNull()) {
-      return {};
-    }
-    return DynamicConverter<typename T::value_type>::convert(d);
-  }
+  static T convert(const dynamic& d) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // non-associative containers
@@ -312,19 +277,7 @@ struct DynamicConverter<
     typename std::enable_if<
         dynamicconverter_detail::is_container<C>::value &&
         !dynamicconverter_detail::is_associative<C>::value>::type> {
-  static C convert(const dynamic& d) {
-    if (d.isArray()) {
-      return C(
-          dynamicconverter_detail::conversionIterator<C>(d.begin()),
-          dynamicconverter_detail::conversionIterator<C>(d.end()));
-    } else if (d.isObject()) {
-      return C(
-          dynamicconverter_detail::conversionIterator<C>(d.items().begin()),
-          dynamicconverter_detail::conversionIterator<C>(d.items().end()));
-    } else {
-      throw_exception<TypeError>("object or array", d.type());
-    }
-  }
+  static C convert(const dynamic& d) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // associative containers
@@ -334,22 +287,7 @@ struct DynamicConverter<
     typename std::enable_if<
         dynamicconverter_detail::is_container<C>::value &&
         dynamicconverter_detail::is_associative<C>::value>::type> {
-  static C convert(const dynamic& d) {
-    C ret; // avoid direct initialization due to unordered_map's constructor
-           // causing memory corruption if the iterator throws an exception
-    if (d.isArray()) {
-      ret.insert(
-          dynamicconverter_detail::conversionIterator<C>(d.begin()),
-          dynamicconverter_detail::conversionIterator<C>(d.end()));
-    } else if (d.isObject()) {
-      ret.insert(
-          dynamicconverter_detail::conversionIterator<C>(d.items().begin()),
-          dynamicconverter_detail::conversionIterator<C>(d.items().end()));
-    } else {
-      throw_exception<TypeError>("object or array", d.type());
-    }
-    return ret;
-  }
+  static C convert(const dynamic& d) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -363,7 +301,7 @@ struct DynamicConverter<
 // default
 template <typename C, typename Enable = void>
 struct DynamicConstructor {
-  static dynamic construct(const C& x) { return dynamic(x); }
+  static dynamic construct(const C& x) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // identity
@@ -371,7 +309,7 @@ template <typename C>
 struct DynamicConstructor<
     C,
     typename std::enable_if<std::is_same<C, dynamic>::value>::type> {
-  static dynamic construct(const C& x) { return x; }
+  static dynamic construct(const C& x) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // enums
@@ -379,7 +317,7 @@ template <typename C>
 struct DynamicConstructor<
     C,
     typename std::enable_if<std::is_enum<C>::value>::type> {
-  static dynamic construct(const C& x) { return dynamic(to_underlying(x)); }
+  static dynamic construct(const C& x) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // maps
@@ -389,13 +327,7 @@ struct DynamicConstructor<
     typename std::enable_if<
         !std::is_same<C, dynamic>::value &&
         dynamicconverter_detail::is_map<C>::value>::type> {
-  static dynamic construct(const C& x) {
-    dynamic d = dynamic::object;
-    for (const auto& pair : x) {
-      d.insert(toDynamic(pair.first), toDynamic(pair.second));
-    }
-    return d;
-  }
+  static dynamic construct(const C& x) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // other ranges
@@ -407,24 +339,13 @@ struct DynamicConstructor<
         !dynamicconverter_detail::is_map<C>::value &&
         !std::is_constructible<StringPiece, const C&>::value &&
         dynamicconverter_detail::is_range<C>::value>::type> {
-  static dynamic construct(const C& x) {
-    dynamic d = dynamic::array;
-    for (const auto& item : x) {
-      d.push_back(toDynamic(item));
-    }
-    return d;
-  }
+  static dynamic construct(const C& x) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // pair
 template <typename A, typename B>
 struct DynamicConstructor<std::pair<A, B>, void> {
-  static dynamic construct(const std::pair<A, B>& x) {
-    dynamic d = dynamic::array;
-    d.push_back(toDynamic(x.first));
-    d.push_back(toDynamic(x.second));
-    return d;
-  }
+  static dynamic construct(const std::pair<A, B>& x) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // optionals and other pointer-like types.
@@ -433,35 +354,22 @@ struct DynamicConstructor<
     T,
     typename std::enable_if<
         dynamicconverter_detail::is_like_pointer<T>::value>::type> {
-  static dynamic construct(const T& x) { return x ? toDynamic(*x) : dynamic(); }
+  static dynamic construct(const T& x) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // vector<bool>
 template <>
 struct DynamicConstructor<std::vector<bool>, void> {
-  static dynamic construct(const std::vector<bool>& x) {
-    dynamic d = dynamic::array;
-    // Intentionally specifying the type as bool here.
-    // std::vector<bool>'s iterators return a proxy which is a prvalue
-    // and hence cannot bind to an lvalue reference such as auto&
-    for (bool item : x) {
-      d.push_back(toDynamic(item));
-    }
-    return d;
-  }
+  static dynamic construct(const std::vector<bool>& x) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 ///////////////////////////////////////////////////////////////////////////////
 // implementation
 
 template <typename T>
-T convertTo(const dynamic& d) {
-  return DynamicConverter<typename std::remove_cv<T>::type>::convert(d);
-}
+T convertTo(const dynamic& d) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-dynamic toDynamic(const T& x) {
-  return DynamicConstructor<typename std::remove_cv<T>::type>::construct(x);
-}
+dynamic toDynamic(const T& x) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

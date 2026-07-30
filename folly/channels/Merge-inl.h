@@ -60,93 +60,26 @@ class MergeProcessor : public IChannelCallback {
       Sender<TValue> sender,
       folly::Executor::KeepAlive<folly::SequencedExecutor> executor)
       : sender_(std::move(detail::senderGetBridge(sender))),
-        executor_(std::move(executor)) {}
+        executor_(std::move(executor)) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Starts merging inputs from all input receivers into the output receiver.
    *
    * @param inputReceivers: The collection of input receivers to merge.
    */
-  void start(std::vector<Receiver<TValue>> inputReceivers) {
-    executor_->add([=,
-                    this,
-                    inputReceivers = std::move(inputReceivers)]() mutable {
-      if (!sender_->senderWait(this)) {
-        sender_->senderClose();
-        processSenderCancelled();
-        return;
-      }
-      auto buffers =
-          folly::F14FastMap<ChannelBridge<TValue>*, ReceiverQueue<TValue>>();
-      receivers_.reserve(inputReceivers.size());
-      buffers.reserve(inputReceivers.size());
-      for (auto& inputReceiver : inputReceivers) {
-        auto [unbufferedInputReceiver, buffer] =
-            detail::receiverUnbuffer(std::move(inputReceiver));
-        CHECK(unbufferedInputReceiver != nullptr)
-            << "The bridge in the input receiver is null.";
-        CHECK(buffers
-                  .insert(
-                      std::make_pair(
-                          unbufferedInputReceiver.get(), std::move(buffer)))
-                  .second);
-        receivers_.insert(unbufferedInputReceiver.release());
-      }
-      for (auto* receiver : receivers_) {
-        processAllAvailableValues(
-            receiver,
-            !buffers.empty()
-                ? std::make_optional(std::move(buffers.at(receiver)))
-                : std::nullopt);
-      }
-    });
-  }
+  void start(std::vector<Receiver<TValue>> inputReceivers) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Called when one of the channels we are listening to has an update (either
    * a value from an input receiver or a cancellation from the output receiver).
    */
-  void consume(ChannelBridgeBase* bridge) override {
-    executor_->add([=, this]() {
-      if (bridge == sender_.get()) {
-        // The consumer of the output receiver has stopped consuming.
-        CHECK_NE(getSenderState(), ChannelState::CancellationProcessed);
-        sender_->senderClose();
-        processSenderCancelled();
-      } else {
-        // One or more values are now available from an input receiver.
-        auto* receiver = static_cast<ChannelBridge<TValue>*>(bridge);
-        CHECK_NE(
-            getReceiverState(receiver), ChannelState::CancellationProcessed);
-        processAllAvailableValues(receiver);
-      }
-    });
-  }
+  void consume(ChannelBridgeBase* bridge) override { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Called after we cancelled one of the channels we were listening to (either
    * the sender or an input receiver).
    */
-  void canceled(ChannelBridgeBase* bridge) override {
-    executor_->add([=, this]() {
-      if (bridge == sender_.get()) {
-        // We previously cancelled the sender due to an input receiver closure
-        // with an exception (or the closure of all input receivers without an
-        // exception). Process the cancellation for the sender.
-        CHECK_EQ(getSenderState(), ChannelState::CancellationTriggered);
-        processSenderCancelled();
-      } else {
-        // We previously cancelled this input receiver, either because the
-        // consumer of the output receiver stopped consuming or because another
-        // input receiver received an exception. Process the cancellation for
-        // this input receiver.
-        auto* receiver = static_cast<ChannelBridge<TValue>*>(bridge);
-        CHECK_EQ(
-            getReceiverState(receiver), ChannelState::CancellationTriggered);
-        processReceiverCancelled(receiver, CloseResult());
-      }
-    });
-  }
+  void canceled(ChannelBridgeBase* bridge) override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   /**
@@ -159,53 +92,14 @@ class MergeProcessor : public IChannelCallback {
    */
   void processAllAvailableValues(
       ChannelBridge<TValue>* receiver,
-      std::optional<ReceiverQueue<TValue>> buffer = std::nullopt) {
-    auto closeResult =
-        getReceiverState(receiver) == ChannelState::CancellationTriggered
-        ? CloseResult()
-        : buffer.has_value()
-        ? processValues(std::move(buffer.value()))
-        : std::nullopt;
-    while (!closeResult.has_value()) {
-      if (receiver->receiverWait(this)) {
-        // There are no more values available right now. We will stop processing
-        // until the channel fires the consume() callback (indicating that more
-        // values are available).
-        break;
-      }
-      auto values = receiver->receiverGetValues();
-      CHECK(!values.empty());
-      closeResult = processValues(std::move(values));
-    }
-    if (closeResult.has_value()) {
-      // The receiver received a value indicating channel closure.
-      receiver->receiverCancel();
-      processReceiverCancelled(receiver, std::move(closeResult.value()));
-    }
-  }
+      std::optional<ReceiverQueue<TValue>> buffer = std::nullopt) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Processes the given set of values for an input receiver. Returns a
    * CloseResult if the given channel was closed, so the caller can stop
    * attempting to process values from it.
    */
-  std::optional<CloseResult> processValues(ReceiverQueue<TValue> values) {
-    while (!values.empty()) {
-      auto inputResult = std::move(values.front());
-      values.pop();
-      if (inputResult.hasValue()) {
-        // We have received a normal value from an input receiver. Write it to
-        // the output receiver.
-        sender_->senderPush(std::move(inputResult.value()));
-      } else {
-        // The input receiver was closed.
-        return inputResult.hasException()
-            ? CloseResult(std::move(inputResult.exception()))
-            : CloseResult();
-      }
-    }
-    return std::nullopt;
-  }
+  std::optional<CloseResult> processValues(ReceiverQueue<TValue> values) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Processes the cancellation of an input receiver. If the cancellation was
@@ -214,67 +108,24 @@ class MergeProcessor : public IChannelCallback {
    * (and all other input receivers).
    */
   void processReceiverCancelled(
-      ChannelBridge<TValue>* receiver, CloseResult closeResult) {
-    CHECK_EQ(getReceiverState(receiver), ChannelState::CancellationTriggered);
-    receivers_.erase(receiver);
-    (ChannelBridgePtr<TValue>(receiver));
-    if (closeResult.exception.has_value() || !WaitForAllInputsToClose) {
-      // We need to close the sender and all other receivers.
-      if (getSenderState() == ChannelState::Active) {
-        if (closeResult.exception.has_value()) {
-          sender_->senderClose(std::move(closeResult.exception.value()));
-        } else {
-          sender_->senderClose();
-        }
-      }
-      for (auto* otherReceiver : receivers_) {
-        if (getReceiverState(otherReceiver) == ChannelState::Active) {
-          otherReceiver->receiverCancel();
-        }
-      }
-    } else if (receivers_.empty()) {
-      // We just closed the last receiver. Close the sender.
-      if (getSenderState() == ChannelState::Active) {
-        sender_->senderClose();
-      }
-    }
-    maybeDelete();
-  }
+      ChannelBridge<TValue>* receiver, CloseResult closeResult) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Processes the cancellation of the sender (indicating that the consumer of
    * the output receiver has stopped consuming). We will trigger cancellation
    * for all input receivers not already cancelled.
    */
-  void processSenderCancelled() {
-    CHECK_EQ(getSenderState(), ChannelState::CancellationTriggered);
-    sender_ = nullptr;
-    for (auto* receiver : receivers_) {
-      if (getReceiverState(receiver) == ChannelState::Active) {
-        receiver->receiverCancel();
-      }
-    }
-    maybeDelete();
-  }
+  void processSenderCancelled() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Deletes this object if we have already processed cancellation for the
    * sender and all input receivers.
    */
-  void maybeDelete() {
-    if (getSenderState() == ChannelState::CancellationProcessed &&
-        receivers_.empty()) {
-      delete this;
-    }
-  }
+  void maybeDelete() { __builtin_trap() /* STUB: not implemented */; }
 
-  ChannelState getReceiverState(ChannelBridge<TValue>* receiver) {
-    return detail::getReceiverState(receiver);
-  }
+  ChannelState getReceiverState(ChannelBridge<TValue>* receiver) { __builtin_trap() /* STUB: not implemented */; }
 
-  ChannelState getSenderState() {
-    return detail::getSenderState(sender_.get());
-  }
+  ChannelState getSenderState() { __builtin_trap() /* STUB: not implemented */; }
 
   folly::F14FastSet<ChannelBridge<TValue>*> receivers_;
   ChannelBridgePtr<TValue> sender_;
@@ -286,18 +137,6 @@ template <typename TReceiver, typename TValue>
 Receiver<TValue> merge(
     std::vector<TReceiver> inputReceivers,
     folly::Executor::KeepAlive<folly::SequencedExecutor> executor,
-    bool waitForAllInputsToClose) {
-  auto [outputReceiver, outputSender] = Channel<TValue>::create();
-  if (waitForAllInputsToClose) {
-    auto* processor = new detail::MergeProcessor<TValue, true>(
-        std::move(outputSender), std::move(executor));
-    processor->start(std::move(inputReceivers));
-  } else {
-    auto* processor = new detail::MergeProcessor<TValue, false>(
-        std::move(outputSender), std::move(executor));
-    processor->start(std::move(inputReceivers));
-  }
-  return std::move(outputReceiver);
-}
+    bool waitForAllInputsToClose) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace channels
 } // namespace folly

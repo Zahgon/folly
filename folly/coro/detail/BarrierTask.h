@@ -34,51 +34,35 @@ class BarrierTask {
  public:
   class promise_type {
     struct FinalAwaiter {
-      bool await_ready() noexcept { return false; }
+      bool await_ready() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
       coroutine_handle<> await_suspend(
-          coroutine_handle<promise_type> h) noexcept {
-        auto& promise = h.promise();
-        assert(promise.barrier_ != nullptr);
-        return promise.barrier_->arrive(promise.asyncFrame_);
-      }
+          coroutine_handle<promise_type> h) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-      void await_resume() noexcept {}
+      void await_resume() noexcept { __builtin_trap() /* STUB: not implemented */; }
     };
 
    public:
-    static void* operator new(std::size_t size) {
-      return ::folly_coro_async_malloc(size);
-    }
+    static void* operator new(std::size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
-    static void operator delete(void* ptr, std::size_t size) {
-      ::folly_coro_async_free(ptr, size);
-    }
+    static void operator delete(void* ptr, std::size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
-    BarrierTask get_return_object() noexcept {
-      return BarrierTask{coroutine_handle<promise_type>::from_promise(*this)};
-    }
+    BarrierTask get_return_object() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    suspend_always initial_suspend() noexcept { return {}; }
+    suspend_always initial_suspend() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    FinalAwaiter final_suspend() noexcept { return {}; }
+    FinalAwaiter final_suspend() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     template <typename Awaitable>
-    auto await_transform(Awaitable&& awaitable) {
-      return folly::coro::co_withAsyncStack(
-          static_cast<Awaitable&&>(awaitable));
-    }
+    auto await_transform(Awaitable&& awaitable) { __builtin_trap() /* STUB: not implemented */; }
 
-    void return_void() noexcept {}
+    void return_void() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    [[noreturn]] void unhandled_exception() noexcept { std::terminate(); }
+    [[noreturn]] void unhandled_exception() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    void setBarrier(Barrier* barrier) noexcept {
-      assert(barrier_ == nullptr);
-      barrier_ = barrier;
-    }
+    void setBarrier(Barrier* barrier) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    folly::AsyncStackFrame& getAsyncFrame() noexcept { return asyncFrame_; }
+    folly::AsyncStackFrame& getAsyncFrame() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     folly::AsyncStackFrame asyncFrame_;
@@ -88,39 +72,22 @@ class BarrierTask {
  private:
   using handle_t = coroutine_handle<promise_type>;
 
-  explicit BarrierTask(handle_t coro) noexcept : coro_(coro) {}
+  explicit BarrierTask(handle_t coro) noexcept : coro_(coro) { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   BarrierTask(BarrierTask&& other) noexcept
-      : coro_(std::exchange(other.coro_, {})) {}
+      : coro_(std::exchange(other.coro_, {})) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~BarrierTask() {
-    if (coro_) {
-      coro_.destroy();
-    }
-  }
+  ~BarrierTask() { __builtin_trap() /* STUB: not implemented */; }
 
-  BarrierTask& operator=(BarrierTask other) noexcept {
-    swap(other);
-    return *this;
-  }
+  BarrierTask& operator=(BarrierTask other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void swap(BarrierTask& b) noexcept { std::swap(coro_, b.coro_); }
+  void swap(BarrierTask& b) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_NOINLINE void start(Barrier* barrier) noexcept {
-    start(barrier, folly::getDetachedRootAsyncStackFrame());
-  }
+  FOLLY_NOINLINE void start(Barrier* barrier) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_NOINLINE void start(
-      Barrier* barrier, folly::AsyncStackFrame& parentFrame) noexcept {
-    assert(coro_);
-    auto& calleeFrame = coro_.promise().getAsyncFrame();
-    calleeFrame.setParentFrame(parentFrame);
-    calleeFrame.setReturnAddress();
-    coro_.promise().setBarrier(barrier);
-
-    folly::resumeCoroutineWithNewAsyncStackRoot(coro_);
-  }
+      Barrier* barrier, folly::AsyncStackFrame& parentFrame) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   handle_t coro_;
@@ -130,54 +97,24 @@ class DetachedBarrierTask {
  public:
   class promise_type {
    public:
-    promise_type() noexcept {
-      asyncFrame_.setParentFrame(folly::getDetachedRootAsyncStackFrame());
-    }
+    promise_type() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    DetachedBarrierTask get_return_object() noexcept {
-      return DetachedBarrierTask{
-          coroutine_handle<promise_type>::from_promise(*this)};
-    }
+    DetachedBarrierTask get_return_object() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    suspend_always initial_suspend() noexcept { return {}; }
+    suspend_always initial_suspend() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    auto final_suspend() noexcept {
-      struct awaiter {
-        bool await_ready() noexcept { return false; }
-        auto await_suspend(coroutine_handle<promise_type> h) noexcept {
-          assert(h.promise().barrier_ != nullptr);
-          auto continuation =
-              h.promise().barrier_->arrive(h.promise().getAsyncFrame());
+    auto final_suspend() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-          // Due to a bug in MSVC versions up to and including 19.39, we observe
-          // an extra call to the destructor of the task with an explicit call
-          // to coroutine_handle::destroy. Furthermore, with versions
-          // above 19.30, this causes a crash when named return value
-          // optimization is enabled.
-#if !(!defined(__clang__) && defined(_MSC_VER) && _MSC_VER <= 1939)
-          h.destroy();
-#endif
+    [[noreturn]] void unhandled_exception() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-          return continuation;
-        }
-        void await_resume() noexcept {}
-      };
-      return awaiter{};
-    }
-
-    [[noreturn]] void unhandled_exception() noexcept { std::terminate(); }
-
-    void return_void() noexcept {}
+    void return_void() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     template <typename Awaitable>
-    auto await_transform(Awaitable&& awaitable) {
-      return folly::coro::co_withAsyncStack(
-          static_cast<Awaitable&&>(awaitable));
-    }
+    auto await_transform(Awaitable&& awaitable) { __builtin_trap() /* STUB: not implemented */; }
 
-    void setBarrier(Barrier* barrier) noexcept { barrier_ = barrier; }
+    void setBarrier(Barrier* barrier) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    AsyncStackFrame& getAsyncFrame() noexcept { return asyncFrame_; }
+    AsyncStackFrame& getAsyncFrame() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     AsyncStackFrame asyncFrame_;
@@ -187,38 +124,20 @@ class DetachedBarrierTask {
  private:
   using handle_t = coroutine_handle<promise_type>;
 
-  explicit DetachedBarrierTask(handle_t coro) : coro_(coro) {}
+  explicit DetachedBarrierTask(handle_t coro) : coro_(coro) { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   DetachedBarrierTask(DetachedBarrierTask&& other) noexcept
-      : coro_(std::exchange(other.coro_, {})) {}
+      : coro_(std::exchange(other.coro_, {})) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~DetachedBarrierTask() {
-    if (coro_) {
-      coro_.destroy();
-    }
-  }
+  ~DetachedBarrierTask() { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_NOINLINE void start(Barrier* barrier) && noexcept {
-    std::move(*this).start(barrier, FOLLY_ASYNC_STACK_RETURN_ADDRESS());
-  }
+  FOLLY_NOINLINE void start(Barrier* barrier) && noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_NOINLINE void start(
-      Barrier* barrier, folly::AsyncStackFrame& parentFrame) && noexcept {
-    assert(coro_);
-    coro_.promise().getAsyncFrame().setParentFrame(parentFrame);
-    std::move(*this).start(barrier, FOLLY_ASYNC_STACK_RETURN_ADDRESS());
-  }
+      Barrier* barrier, folly::AsyncStackFrame& parentFrame) && noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void start(Barrier* barrier, void* returnAddress) && noexcept {
-    assert(coro_);
-    assert(barrier != nullptr);
-    barrier->add(1);
-    auto coro = std::exchange(coro_, {});
-    coro.promise().setBarrier(barrier);
-    coro.promise().getAsyncFrame().setReturnAddress(returnAddress);
-    folly::resumeCoroutineWithNewAsyncStackRoot(coro);
-  }
+  void start(Barrier* barrier, void* returnAddress) && noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   handle_t coro_;

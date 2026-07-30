@@ -25,13 +25,11 @@ class PasswordInFile : public ssl::PasswordCollector {
   explicit PasswordInFile(const std::string& file);
   ~PasswordInFile() override;
 
-  void getPassword(std::string& password, int /* size */) const override {
-    password = password_;
-  }
+  void getPassword(std::string& password, int /* size */) const override { __builtin_trap() /* STUB: not implemented */; }
 
-  const char* getPasswordStr() const { return password_.c_str(); }
+  const char* getPasswordStr() const { __builtin_trap() /* STUB: not implemented */; }
 
-  const std::string& describe() const override { return fileName_; }
+  const std::string& describe() const override { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   std::string fileName_;

@@ -37,26 +37,12 @@ class import_cache_nocapture {
  public:
   using sig = int();
 
-  consteval import_cache_nocapture(sig& fun) noexcept : fun_{fun} {}
+  consteval import_cache_nocapture(sig& fun) noexcept : fun_{fun} { }
 
-  bool operator()() const {
-    // protecting this with the cxxabi mutex (the mutex that
-    // guards static local variables) leads to deadlock with
-    // cpython's gil; at-least-once semantics is fine here
-    auto const val = fun_.load(std::memory_order_acquire);
-    return FOLLY_LIKELY(!val) ? true : call_slow();
-  }
+  bool operator()() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  FOLLY_NOINLINE bool call_slow() const {
-    auto const val = fun_.load(std::memory_order_acquire);
-    if (val && 0 != val()) {
-      return false;
-    } else {
-      fun_.store(nullptr, std::memory_order_release);
-      return true;
-    }
-  }
+  FOLLY_NOINLINE bool call_slow() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   mutable std::atomic<sig*> fun_; // if nullptr, already called
@@ -70,13 +56,9 @@ class import_cache {
  public:
   consteval import_cache(
       import_cache_nocapture::sig& fun, char const* const name) noexcept
-      : impl_{fun}, name_{name ? name : "<unknown>"} {}
+      : impl_{fun}, name_{name ? name : "<unknown>"} { }
 
-  void operator()() const {
-    if (!impl_()) {
-      handlePythonError(fmt::format("import {} failed: ", name_));
-    }
-  }
+  void operator()() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   import_cache_nocapture impl_;

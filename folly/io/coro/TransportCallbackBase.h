@@ -35,33 +35,13 @@ namespace coro {
 class TransportCallbackBase {
  public:
   explicit TransportCallbackBase(folly::AsyncTransport& transport)
-      : transport_{transport} {}
+      : transport_{transport} { __builtin_trap() /* STUB: not implemented */; }
 
   virtual ~TransportCallbackBase() noexcept = default;
 
-  folly::exception_wrapper& error() noexcept { return error_; }
-  void post() noexcept { baton_.post(); }
-  Task<folly::Unit> wait() {
-    auto cancelToken = co_await co_current_cancellation_token;
-    if (cancelToken.isCancellationRequested()) {
-      cancel();
-      co_yield folly::coro::co_stopped_may_throw;
-    }
-    folly::CancellationCallback cancellationCallback{
-        cancelToken, [this] {
-          this->post();
-          VLOG(5) << "Cancellation was called";
-        }};
-
-    co_await baton_;
-    VLOG(5) << "After baton await";
-
-    if (cancelToken.isCancellationRequested()) {
-      cancel();
-      co_yield folly::coro::co_stopped_may_throw;
-    }
-    co_return folly::unit;
-  }
+  folly::exception_wrapper& error() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  void post() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  Task<folly::Unit> wait() { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   // we use this to notify the other side of completion
@@ -72,14 +52,7 @@ class TransportCallbackBase {
   // to wrap AsyncTransport errors
   folly::exception_wrapper error_;
 
-  void storeException(const folly::AsyncSocketException& ex) {
-    auto sslErr = dynamic_cast<const folly::SSLException*>(&ex);
-    if (sslErr) {
-      error_ = folly::make_exception_wrapper<folly::SSLException>(*sslErr);
-    } else {
-      error_ = folly::make_exception_wrapper<folly::AsyncSocketException>(ex);
-    }
-  }
+  void storeException(const folly::AsyncSocketException& ex) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   virtual void cancel() noexcept = 0;

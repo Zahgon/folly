@@ -61,25 +61,10 @@ class SkipListNode {
       typename =
           typename std::enable_if<std::is_convertible<U, T>::value>::type>
   static SkipListNode* create(
-      NodeAlloc& alloc, int height, U&& data, bool isHead = false) {
-    DCHECK(height >= 1 && height < 64) << height;
-
-    size_t size =
-        sizeof(SkipListNode) + height * sizeof(std::atomic<SkipListNode*>);
-    auto storage = std::allocator_traits<NodeAlloc>::allocate(alloc, size);
-    // do placement new
-    return new (storage)
-        SkipListNode(uint8_t(height), std::forward<U>(data), isHead);
-  }
+      NodeAlloc& alloc, int height, U&& data, bool isHead = false) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename NodeAlloc>
-  static void destroy(NodeAlloc& alloc, SkipListNode* node) {
-    size_t size = sizeof(SkipListNode) +
-        node->height_ * sizeof(std::atomic<SkipListNode*>);
-    node->~SkipListNode();
-    std::allocator_traits<NodeAlloc>::deallocate(
-        alloc, typename std::allocator_traits<NodeAlloc>::pointer(node), size);
-  }
+  static void destroy(NodeAlloc& alloc, SkipListNode* node) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename NodeAlloc>
   struct DestroyIsNoOp
@@ -88,79 +73,40 @@ class SkipListNode {
             std::is_trivially_destructible<SkipListNode>> {};
 
   // copy the head node to a new head node assuming lock acquired
-  SkipListNode* copyHead(SkipListNode* node) {
-    DCHECK(node != nullptr && height_ > node->height_);
-    setFlags(node->getFlags());
-    for (uint8_t i = 0; i < node->height_; ++i) {
-      setSkip(i, node->skip(i));
-    }
-    return this;
-  }
+  SkipListNode* copyHead(SkipListNode* node) { __builtin_trap() /* STUB: not implemented */; }
 
-  inline SkipListNode* skip(int layer) const {
-    DCHECK_LT(layer, height_);
-    return skip_[layer].load(std::memory_order_acquire);
-  }
+  inline SkipListNode* skip(int layer) const { __builtin_trap() /* STUB: not implemented */; }
 
   // next valid node as in the linked list
-  SkipListNode* next() {
-    SkipListNode* node;
-    for (node = skip(0); (node != nullptr && node->markedForRemoval());
-         node = node->skip(0)) {
-    }
-    return node;
-  }
+  SkipListNode* next() { __builtin_trap() /* STUB: not implemented */; }
 
-  void setSkip(uint8_t h, SkipListNode* next) {
-    DCHECK_LT(h, height_);
-    skip_[h].store(next, std::memory_order_release);
-  }
+  void setSkip(uint8_t h, SkipListNode* next) { __builtin_trap() /* STUB: not implemented */; }
 
-  value_type& data() { return data_; }
-  const value_type& data() const { return data_; }
-  int maxLayer() const { return height_ - 1; }
-  int height() const { return height_; }
+  value_type& data() { __builtin_trap() /* STUB: not implemented */; }
+  const value_type& data() const { __builtin_trap() /* STUB: not implemented */; }
+  int maxLayer() const { __builtin_trap() /* STUB: not implemented */; }
+  int height() const { __builtin_trap() /* STUB: not implemented */; }
 
-  std::unique_lock<MicroSpinLock> acquireGuard() {
-    return std::unique_lock<MicroSpinLock>(spinLock_);
-  }
+  std::unique_lock<MicroSpinLock> acquireGuard() { __builtin_trap() /* STUB: not implemented */; }
 
-  bool fullyLinked() const { return getFlags() & FULLY_LINKED; }
-  bool markedForRemoval() const { return getFlags() & MARKED_FOR_REMOVAL; }
-  bool isHeadNode() const { return getFlags() & IS_HEAD_NODE; }
+  bool fullyLinked() const { __builtin_trap() /* STUB: not implemented */; }
+  bool markedForRemoval() const { __builtin_trap() /* STUB: not implemented */; }
+  bool isHeadNode() const { __builtin_trap() /* STUB: not implemented */; }
 
-  void setIsHeadNode() { setFlags(uint16_t(getFlags() | IS_HEAD_NODE)); }
-  void setFullyLinked() { setFlags(uint16_t(getFlags() | FULLY_LINKED)); }
-  void setMarkedForRemoval() {
-    setFlags(uint16_t(getFlags() | MARKED_FOR_REMOVAL));
-  }
+  void setIsHeadNode() { __builtin_trap() /* STUB: not implemented */; }
+  void setFullyLinked() { __builtin_trap() /* STUB: not implemented */; }
+  void setMarkedForRemoval() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   // Note! this can only be called from create() as a placement new.
   template <typename U>
   SkipListNode(uint8_t height, U&& data, bool isHead)
-      : height_(height), data_(std::forward<U>(data)) {
-    spinLock_.init();
-    setFlags(0);
-    if (isHead) {
-      setIsHeadNode();
-    }
-    // need to explicitly init the dynamic atomic pointer array
-    for (uint8_t i = 0; i < height_; ++i) {
-      new (&skip_[i]) std::atomic<SkipListNode*>(nullptr);
-    }
-  }
+      : height_(height), data_(std::forward<U>(data)) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~SkipListNode() {
-    for (uint8_t i = 0; i < height_; ++i) {
-      skip_[i].~atomic();
-    }
-  }
+  ~SkipListNode() { __builtin_trap() /* STUB: not implemented */; }
 
-  uint16_t getFlags() const { return flags_.load(std::memory_order_acquire); }
-  void setFlags(uint16_t flags) {
-    flags_.store(flags, std::memory_order_release);
-  }
+  uint16_t getFlags() const { __builtin_trap() /* STUB: not implemented */; }
+  void setFlags(uint16_t flags) { __builtin_trap() /* STUB: not implemented */; }
 
   // TODO(xliu): on x86_64, it's possible to squeeze these into
   // skip_[0] to maybe save 8 bytes depending on the data alignments.
@@ -180,53 +126,18 @@ class SkipListRandomHeight {
 
  public:
   // make it a singleton.
-  static SkipListRandomHeight* instance() {
-    static SkipListRandomHeight instance_;
-    return &instance_;
-  }
+  static SkipListRandomHeight* instance() { __builtin_trap() /* STUB: not implemented */; }
 
-  int getHeight(int maxHeight) const {
-    DCHECK_LE(maxHeight, kMaxHeight) << "max height too big!";
-    double p = randomProb();
-    for (int i = 0; i < maxHeight; ++i) {
-      if (p < lookupTable_[i]) {
-        return i + 1;
-      }
-    }
-    return maxHeight;
-  }
+  int getHeight(int maxHeight) const { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t getSizeLimit(int height) const {
-    DCHECK_LT(height, kMaxHeight);
-    return sizeLimitTable_[height];
-  }
+  size_t getSizeLimit(int height) const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  SkipListRandomHeight() { initLookupTable(); }
+  SkipListRandomHeight() { __builtin_trap() /* STUB: not implemented */; }
 
-  void initLookupTable() {
-    // set skip prob = 1/E
-    static const double kProbInv = exp(1);
-    static const double kProb = 1.0 / kProbInv;
-    static const size_t kMaxSizeLimit = std::numeric_limits<size_t>::max();
+  void initLookupTable() { __builtin_trap() /* STUB: not implemented */; }
 
-    double sizeLimit = 1;
-    double p = lookupTable_[0] = (1 - kProb);
-    sizeLimitTable_[0] = 1;
-    for (int i = 1; i < kMaxHeight - 1; ++i) {
-      p *= kProb;
-      sizeLimit *= kProbInv;
-      lookupTable_[i] = lookupTable_[i - 1] + p;
-      sizeLimitTable_[i] = folly::constexpr_clamp_cast<size_t>(sizeLimit);
-    }
-    lookupTable_[kMaxHeight - 1] = 1;
-    sizeLimitTable_[kMaxHeight - 1] = kMaxSizeLimit;
-  }
-
-  static double randomProb() {
-    static ThreadLocal<boost::lagged_fibonacci2281> rng_;
-    return (*rng_)();
-  }
+  static double randomProb() { __builtin_trap() /* STUB: not implemented */; }
 
   double lookupTable_[kMaxHeight];
   size_t sizeLimitTable_[kMaxHeight];
@@ -243,73 +154,22 @@ class NodeRecycler<
         !NodeType::template DestroyIsNoOp<NodeAlloc>::value>::type> {
  public:
   explicit NodeRecycler(const NodeAlloc& alloc)
-      : refs_(0), dirty_(false), alloc_(alloc) {
-    lock_.init();
-  }
+      : refs_(0), dirty_(false), alloc_(alloc) { __builtin_trap() /* STUB: not implemented */; }
 
-  explicit NodeRecycler() : refs_(0), dirty_(false) { lock_.init(); }
+  explicit NodeRecycler() : refs_(0), dirty_(false) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~NodeRecycler() {
-    CHECK_EQ(refs(), 0);
-    if (nodes_) {
-      for (auto& node : *nodes_) {
-        NodeType::destroy(alloc_, node);
-      }
-    }
-  }
+  ~NodeRecycler() { __builtin_trap() /* STUB: not implemented */; }
 
-  void add(NodeType* node) {
-    std::lock_guard g(lock_);
-    if (nodes_.get() == nullptr) {
-      nodes_ = std::make_unique<std::vector<NodeType*>>(1, node);
-    } else {
-      nodes_->push_back(node);
-    }
-    DCHECK_GT(refs(), 0);
-    dirty_.store(true, std::memory_order_relaxed);
-  }
+  void add(NodeType* node) { __builtin_trap() /* STUB: not implemented */; }
 
-  int addRef() { return refs_.fetch_add(1, std::memory_order_acq_rel); }
+  int addRef() { __builtin_trap() /* STUB: not implemented */; }
 
-  int releaseRef() {
-    // This if statement is purely an optimization. It's possible that this
-    // misses an opportunity to delete, but that's OK, we'll try again at
-    // the next opportunity. It does not harm the thread safety. For this
-    // reason, we can use relaxed loads to make the decision.
-    if (!dirty_.load(std::memory_order_relaxed) || refs() > 1) {
-      return refs_.fetch_add(-1, std::memory_order_acq_rel);
-    }
+  int releaseRef() { __builtin_trap() /* STUB: not implemented */; }
 
-    std::unique_ptr<std::vector<NodeType*>> newNodes;
-    int ret;
-    {
-      // The order at which we lock, add, swap, is very important for
-      // correctness.
-      std::lock_guard g(lock_);
-      ret = refs_.fetch_add(-1, std::memory_order_acq_rel);
-      if (ret == 1) {
-        // When releasing the last reference, it is safe to remove all the
-        // current nodes in the recycler, as we already acquired the lock here
-        // so no more new nodes can be added, even though new accessors may be
-        // added after this.
-        newNodes.swap(nodes_);
-        dirty_.store(false, std::memory_order_relaxed);
-      }
-    }
-    // TODO(xliu) should we spawn a thread to do this when there are large
-    // number of nodes in the recycler?
-    if (newNodes) {
-      for (auto& node : *newNodes) {
-        NodeType::destroy(alloc_, node);
-      }
-    }
-    return ret;
-  }
-
-  NodeAlloc& alloc() { return alloc_; }
+  NodeAlloc& alloc() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  int refs() const { return refs_.load(std::memory_order_relaxed); }
+  int refs() const { __builtin_trap() /* STUB: not implemented */; }
 
   std::unique_ptr<std::vector<NodeType*>> nodes_;
   std::atomic<int32_t> refs_; // current number of visitors to the list
@@ -327,14 +187,14 @@ class NodeRecycler<
     typename std::enable_if<
         NodeType::template DestroyIsNoOp<NodeAlloc>::value>::type> {
  public:
-  explicit NodeRecycler(const NodeAlloc& alloc) : alloc_(alloc) {}
+  explicit NodeRecycler(const NodeAlloc& alloc) : alloc_(alloc) { __builtin_trap() /* STUB: not implemented */; }
 
-  void addRef() {}
-  void releaseRef() {}
+  void addRef() { __builtin_trap() /* STUB: not implemented */; }
+  void releaseRef() { __builtin_trap() /* STUB: not implemented */; }
 
-  void add(NodeType* /* node */) {}
+  void add(NodeType* /* node */) { __builtin_trap() /* STUB: not implemented */; }
 
-  NodeAlloc& alloc() { return alloc_; }
+  NodeAlloc& alloc() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   [[FOLLY_ATTR_NO_UNIQUE_ADDRESS]] NodeAlloc alloc_;

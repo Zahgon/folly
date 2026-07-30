@@ -196,7 +196,7 @@ class rich_error_base {
   // erasure.  The returned query is then updated so the user can efficiently
   // get the value type `C`.  There's also a special `kFormatterUuid`, which
   // instead returns a callback that formats ALL the codes of this error.
-  constexpr virtual void retrieve_code(rich_error_code_query&) const {}
+  constexpr virtual void retrieve_code(rich_error_code_query&) const { }
 
   // Returns a `fmt`-formattable object that renders all the available codes in
   // this error's inheritance hierarchy, like so: "Specific=1, General=2".
@@ -213,7 +213,7 @@ class rich_error_base {
     constexpr fmt_all_codes_t(
         const rich_error_base& e [[FOLLY_ATTR_CLANG_LIFETIMEBOUND]],
         const char* pre_separator)
-        : error_ref_(e), pre_separator_(pre_separator) {}
+        : error_ref_(e), pre_separator_(pre_separator) { }
   };
   fmt_all_codes_t all_codes_for_fmt(const char* pre_separator = "") const
       [[FOLLY_ATTR_CLANG_LIFETIMEBOUND]] {
@@ -262,9 +262,7 @@ class rich_error_base {
   //
   // Every epitaph wrapper points this at the original error, so that
   // `get_exception<Ex>()` is O(1).
-  constexpr const rich_exception_ptr* underlying_error() const noexcept {
-    return underlying_ptr_;
-  }
+  constexpr const rich_exception_ptr* underlying_error() const noexcept { return {}; }
   class underlying_error_private_t {
     template <typename>
     friend class detail::epitaph_impl; // Sets `underlying_ptr_`
@@ -290,9 +288,7 @@ class rich_error_base {
   //     error object should NOT change!
   // Gate this API since this kind of aliasing bug is subtle AND dangerous.
   constexpr rich_exception_ptr* mutable_underlying_error(
-      underlying_error_private_t) noexcept {
-    return underlying_ptr_;
-  }
+      underlying_error_private_t) noexcept { return {}; }
 
  protected:
   // Only used by `epitaph_non_value`.  It can't set `underlying_ptr_` until
@@ -300,9 +296,7 @@ class rich_error_base {
   // Do NOT add more callsites without maintainer review -- the safer design
   // might be to add an immovable base class that exposes the setter.
   void set_underlying_error(
-      underlying_error_private_t, rich_exception_ptr* ptr) noexcept {
-    underlying_ptr_ = ptr;
-  }
+      underlying_error_private_t, rich_exception_ptr* ptr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /// `rich_error_base` is `fmt` formattable (below), but also has this sugar for
@@ -337,11 +331,11 @@ class rich_ptr_to_underlying_error {
   template <typename, typename>
   friend class detail::rich_exception_ptr_impl;
   constexpr rich_ptr_to_underlying_error(Ex* p, const rich_error_base* top)
-      : raw_ptr_(p), top_rich_error_(top) {}
+      : raw_ptr_(p), top_rich_error_(top) { }
 
  public:
   // `get_exception<Ex>(result)` needs this.
-  explicit constexpr rich_ptr_to_underlying_error(std::nullptr_t) {}
+  explicit constexpr rich_ptr_to_underlying_error(std::nullptr_t) { }
 
   // Immovable for now, since the primary use-case is just:
   //   if (auto ex = get_exception<Ex>(rich_eptr)) { /*...*/ }
@@ -360,14 +354,14 @@ class rich_ptr_to_underlying_error {
       delete;
   ~rich_ptr_to_underlying_error() = default;
 
-  constexpr Ex& operator*() const { return *raw_ptr_; }
-  constexpr Ex* operator->() const { return raw_ptr_; }
-  constexpr Ex* get() const { return raw_ptr_; }
+  constexpr Ex& operator*() const { return {}; }
+  constexpr Ex* operator->() const { return {}; }
+  constexpr Ex* get() const { return {}; }
 
   // Conversion to raw pointer lossy.  Make it explicit to avoid accidentally
   // shedding rich error formatting context -- propagation notes, source
   // locations, codes, etc.
-  explicit constexpr operator Ex*() const { return raw_ptr_; }
+  explicit constexpr operator Ex*() const { return {}; }
 
   // Make `if (auto ex = get_exception<...>(...))` work.  Or, use `bool{ex}`
   // for explicit conversion.  Truly quacking like a raw pointer would make
@@ -375,21 +369,15 @@ class rich_ptr_to_underlying_error {
   // common protocol that takes `bool` like `fmt` or `<<(ostream&, bool)` would
   // treat these as `bool`, unless a more specific match is provided.  In the
   // future, we could reconsider this trade-off.
-  explicit constexpr operator bool() const { return raw_ptr_; }
+  explicit constexpr operator bool() const { return {}; }
 
   friend constexpr bool operator==(
-      std::nullptr_t, const rich_ptr_to_underlying_error& p) {
-    return p.raw_ptr_ == nullptr;
-  }
+      std::nullptr_t, const rich_ptr_to_underlying_error& p) { return {}; }
   friend constexpr bool operator==(
-      const Ex* raw_p, const rich_ptr_to_underlying_error& p) {
-    return raw_p == p.raw_ptr_;
-  }
+      const Ex* raw_p, const rich_ptr_to_underlying_error& p) { return {}; }
   friend constexpr bool operator==(
       const rich_ptr_to_underlying_error& lhs,
-      const rich_ptr_to_underlying_error& rhs) {
-    return lhs.raw_ptr_ == rhs.raw_ptr_;
-  }
+      const rich_ptr_to_underlying_error& rhs) { return {}; }
 };
 
 // See docs in `rich_error_code.h`
@@ -432,9 +420,9 @@ class rich_error_code_query {
 
   // We don't want to initialize the union data guarded by `has_value_`.
   // NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init)
-  explicit constexpr rich_error_code_query(uint64_t uuid) : uuid_{uuid} {}
+  explicit constexpr rich_error_code_query(uint64_t uuid) : uuid_{uuid} { }
 
-  constexpr bool uuid_matches(uint64_t uuid) const { return uuid_ == uuid; }
+  constexpr bool uuid_matches(uint64_t uuid) const { return {}; }
 
   template <typename, typename, auto...>
   friend class rich_error_bases_and_own_codes;
@@ -447,7 +435,7 @@ class rich_error_code_query {
  public:
   // Required for usage where an outer class delegates code retrieval to an
   // inner one, and provides one in case of miss.
-  bool has_value() const { return has_value_; }
+  bool has_value() const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace folly
@@ -455,21 +443,9 @@ class rich_error_code_query {
 // `rich_error_base` AND derived classes are formattable.
 template <>
 struct fmt::formatter<folly::rich_error_base> {
-  constexpr format_parse_context::iterator parse(format_parse_context& ctx) {
-    // FIXME: We don't currently support align/fill/padding, not because it's
-    // impossible, but because `fmt` didn't make it easy -- all the code
-    // related to spec handling, and padded/filled/aligned output of strings is
-    // in `fmt::detail`.  When we do, don't use `fmt::nested_formatter` (this
-    // allocates, which adds unnecessary fragility on an error handling path).
-    // Instead, add a `rich_error_base::formatted_size()` and use that.
-    return ctx.begin();
-  }
+  constexpr format_parse_context::iterator parse(format_parse_context& ctx) { return {}; }
   format_context::iterator format(
-      const folly::rich_error_base& e, format_context& ctx) const {
-    auto it = ctx.out();
-    e.format_with_epitaphs(it);
-    return it;
-  }
+      const folly::rich_error_base& e, format_context& ctx) const { __builtin_trap() /* STUB: not implemented */; }
 };
 template <typename T>
   requires std::is_convertible_v<T*, folly::rich_error_base*>
@@ -496,90 +472,30 @@ struct fmt::formatter<folly::rich_ptr_to_underlying_error<Ex>> {
       folly::Unit> ex_formatter_;
 
  public:
-  constexpr format_parse_context::iterator parse(format_parse_context& ctx) {
-    if constexpr (kUseExFormatter) {
-      return ex_formatter_.parse(ctx);
-    } else {
-      return ctx.begin();
-    }
-  }
+  constexpr format_parse_context::iterator parse(format_parse_context& ctx) { return {}; }
 
   format_context::iterator format(
       const folly::rich_ptr_to_underlying_error<Ex>& p,
-      format_context& ctx) const {
-    using UncvEx = std::remove_cv_t<Ex>;
-    auto it = ctx.out();
-    if (p.raw_ptr_ == nullptr) {
-      fmt::format_to(it, "[nullptr folly::rich_ptr_to_underlying_error]");
-      return it;
-    }
-    if constexpr (kUseExFormatter) {
-      it = ex_formatter_.format(*p.raw_ptr_, ctx);
-      if (p.top_rich_error_) {
-        // Underlying error already formatted above, just format the wrappers
-        p.top_rich_error_->format_with_epitaphs_without_first_underlying(it);
-      }
-      return it;
-    } else {
-      // Use detailed rich-error formatting if available: either we have a
-      // epitaph wrapper, or the underlying error is rich, or both.
-      if (std::is_convertible_v<Ex*, const folly::rich_error_base*> ||
-          p.top_rich_error_) {
-        p.top_rich_error_->format_with_epitaphs(it);
-      } else {
-        // For non-formattable non-rich errors without a wrapper, match the
-        // `rich_error_base::format_to` formatting.
-        if constexpr (std::is_convertible_v<Ex*, const std::exception*>) {
-          fmt::format_to(
-              it, "{}: {}", folly::pretty_name<UncvEx>(), p.raw_ptr_->what());
-        } else {
-          fmt::format_to(it, "{}", folly::pretty_name<UncvEx>());
-        }
-      }
-      return it;
-    }
-  }
+      format_context& ctx) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 namespace folly {
 namespace detail {
-std::ostream& ostream_write_via_fmt(std::ostream& os, const auto& v) {
-  try {
-    os << fmt::format("{}", v);
-  } catch (const std::bad_alloc&) {
-    // Per `ostream_append_simple_rich_error`, ~4.5x slower than `os <<
-    // fmt::format("{}", e);` for small strings, but doesn't use heap.
-    fmt::format_to(std::ostream_iterator<char>(os), "{}", v);
-  }
-  return os;
-}
+std::ostream& ostream_write_via_fmt(std::ostream& os, const auto& v) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace detail
 
 template <typename Ex>
 std::ostream& operator<<(
-    std::ostream& os, const rich_ptr_to_underlying_error<Ex>& ep) {
-  return detail::ostream_write_via_fmt(os, ep);
-}
+    std::ostream& os, const rich_ptr_to_underlying_error<Ex>& ep) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace folly
 
 // See `rich_error_code::all_codes_for_fmt()` for usage
 template <>
 struct fmt::formatter<folly::rich_error_base::fmt_all_codes_t> {
-  constexpr format_parse_context::iterator parse(format_parse_context& ctx) {
-    return ctx.begin();
-  }
+  constexpr format_parse_context::iterator parse(format_parse_context& ctx) { return {}; }
   format_context::iterator format(
       folly::rich_error_base::fmt_all_codes_t& err, // this mutates `.saw_code_`
-      format_context& ctx) const {
-    folly::rich_error_code_query q{
-        folly::rich_error_code_query::kFormatterUuid};
-    err.error_ref_.retrieve_code(q);
-    auto out = ctx.out();
-    if (q.has_value_) {
-      err.saw_code_ = q.formatter_fn_(err.error_ref_, out, err.pre_separator_);
-    }
-    return out;
-  }
+      format_context& ctx) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 namespace folly::detail {
@@ -592,11 +508,7 @@ namespace folly::detail {
 //    static casts are special in that they discard offsets.  So, the below
 //    equality would always be true during constant evaluation.
 template <typename B, typename D>
-inline consteval auto is_offset0_base_of(D d) {
-  return std::bool_constant<
-      static_cast<const void*>(&d) ==
-      static_cast<const void*>(static_cast<const B*>(&d))>{};
-}
+inline consteval auto is_offset0_base_of(D d) { return {}; }
 
 // Has `test_has_offset0_base()` in `rich_error_test.cpp`.
 //

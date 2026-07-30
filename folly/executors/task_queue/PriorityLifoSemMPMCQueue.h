@@ -39,85 +39,27 @@ class PriorityLifoSemMPMCQueue : public BlockingQueue<T> {
       uint8_t numPriorities,
       size_t max_capacity,
       const typename Semaphore::Options& semaphoreOptions = {})
-      : sem_(semaphoreOptions) {
-    CHECK_GT(numPriorities, 0) << "Number of priorities should be positive";
-    queues_.reserve(numPriorities);
-    for (int8_t i = 0; i < numPriorities; i++) {
-      queues_.emplace_back(max_capacity);
-    }
-  }
+      : sem_(semaphoreOptions) { __builtin_trap() /* STUB: not implemented */; }
 
   PriorityLifoSemMPMCQueue(
       folly::Range<const size_t*> capacities,
       const typename Semaphore::Options& semaphoreOptions = {})
-      : sem_(semaphoreOptions) {
-    CHECK_GT(capacities.size(), 0) << "Number of priorities should be positive";
-    CHECK_LT(capacities.size(), 256) << "At most 255 priorities supported";
+      : sem_(semaphoreOptions) { __builtin_trap() /* STUB: not implemented */; }
 
-    queues_.reserve(capacities.size());
-    for (auto capacity : capacities) {
-      queues_.emplace_back(capacity);
-    }
-  }
-
-  uint8_t getNumPriorities() override { return queues_.size(); }
+  uint8_t getNumPriorities() override { __builtin_trap() /* STUB: not implemented */; }
 
   // Add at medium priority by default
-  BlockingQueueAddResult add(T&& item) override {
-    return addWithPriority(std::move(item), folly::Executor::MID_PRI);
-  }
+  BlockingQueueAddResult add(T&& item) override { __builtin_trap() /* STUB: not implemented */; }
 
-  BlockingQueueAddResult addWithPriority(T&& item, int8_t priority) override {
-    int mid = getNumPriorities() / 2;
-    size_t queue = priority < 0
-        ? std::max(0, mid + priority)
-        : std::min(getNumPriorities() - 1, mid + priority);
-    CHECK_LT(queue, queues_.size());
-    switch (kBehavior) { // static
-      case QueueBehaviorIfFull::THROW:
-        if (!queues_[queue].writeIfNotFull(std::move(item))) {
-          throw QueueFullException("LifoSemMPMCQueue full, can't add item");
-        }
-        break;
-      case QueueBehaviorIfFull::BLOCK:
-        queues_[queue].blockingWrite(std::move(item));
-        break;
-    }
-    return sem_.post();
-  }
+  BlockingQueueAddResult addWithPriority(T&& item, int8_t priority) override { __builtin_trap() /* STUB: not implemented */; }
 
-  T take() override {
-    sem_.wait();
-    T item;
-    while (true) {
-      if (nonBlockingTake(item)) {
-        return item;
-      }
-    }
-  }
+  T take() override { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::Optional<T> try_take_for(std::chrono::milliseconds time) override {
-    if (!sem_.try_wait_for(time)) {
-      return folly::none;
-    }
-    T item;
-    while (true) {
-      if (nonBlockingTake(item)) {
-        return item;
-      }
-    }
-  }
+  folly::Optional<T> try_take_for(std::chrono::milliseconds time) override { __builtin_trap() /* STUB: not implemented */; }
 
-  bool nonBlockingTake(T& item) {
-    for (auto it = queues_.rbegin(); it != queues_.rend(); it++) {
-      if (it->readIfNotEmpty(item)) {
-        return true;
-      }
-    }
-    return false;
-  }
+  bool nonBlockingTake(T& item) { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t size() override { return sem_.valueGuess(); }
+  size_t size() override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   Semaphore sem_;

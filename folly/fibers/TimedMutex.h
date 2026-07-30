@@ -40,7 +40,7 @@ namespace detail {
 template <class BatonType>
 class MutexWaiter {
  public:
-  explicit MutexWaiter(bool coroWaiter = false) : coroWaiter_(coroWaiter) {}
+  explicit MutexWaiter(bool coroWaiter = false) : coroWaiter_(coroWaiter) { __builtin_trap() /* STUB: not implemented */; }
   ~MutexWaiter();
 
   void wait();
@@ -51,7 +51,7 @@ class MutexWaiter {
   void wake();
 
 #if FOLLY_HAS_COROUTINES
-  BatonType& baton() { return baton_; }
+  BatonType& baton() { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
   folly::SafeIntrusiveListHook hook;
@@ -74,7 +74,7 @@ class MutexWaiter {
 class TimedMutex {
  public:
   struct Options {
-    constexpr Options(bool stealing = true) : stealing_(stealing) {}
+    constexpr Options(bool stealing = true) : stealing_(stealing) { }
     /**
      * Prefer thread waiter and steal from fiber waiters if possible
      */
@@ -82,13 +82,9 @@ class TimedMutex {
   };
 
   TimedMutex(Options options = Options()) noexcept
-      : options_(std::move(options)) {}
+      : options_(std::move(options)) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~TimedMutex() {
-    DCHECK(threadWaiters_.empty());
-    DCHECK(fiberWaiters_.empty());
-    DCHECK(notifiedFiber_ == nullptr);
-  }
+  ~TimedMutex() { __builtin_trap() /* STUB: not implemented */; }
 
   TimedMutex(const TimedMutex& rhs) = delete;
   TimedMutex& operator=(const TimedMutex& rhs) = delete;

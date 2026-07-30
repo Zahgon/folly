@@ -41,28 +41,19 @@ size_t annotate_object_count_leaked_uncollected_impl();
 //  Marks an allocation to be treated as a root when Leak Sanitizer scans for
 //  leaked allocations.
 [[maybe_unused]] FOLLY_ALWAYS_INLINE static void lsan_ignore_object(
-    void const* const ptr) {
-  auto fun = detail::lsan_ignore_object_v;
-  return kIsSanitizeAddress && fun ? fun(ptr) : void();
-}
+    void const* const ptr) { __builtin_trap() /* STUB: not implemented */; }
 
 //  lsan_register_root_region
 //
 //  Marks a region as a root for Leak Sanitizer scans.
 [[maybe_unused]] FOLLY_ALWAYS_INLINE static void lsan_register_root_region(
-    void const* const ptr, std::size_t const size) {
-  auto fun = detail::lsan_register_root_region_v;
-  return kIsSanitizeAddress && fun ? fun(ptr, size) : void();
-}
+    void const* const ptr, std::size_t const size) { __builtin_trap() /* STUB: not implemented */; }
 
 //  lsan_unregister_root_region
 //
 //  Marks a region as a root for Leak Sanitizer scans.
 [[maybe_unused]] FOLLY_ALWAYS_INLINE static void lsan_unregister_root_region(
-    void const* const ptr, std::size_t const size) {
-  auto fun = detail::lsan_unregister_root_region_v;
-  return kIsSanitizeAddress && fun ? fun(ptr, size) : void();
-}
+    void const* const ptr, std::size_t const size) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * When the current compilation unit is being compiled with ASAN enabled this
@@ -74,11 +65,7 @@ size_t annotate_object_count_leaked_uncollected_impl();
  * itself was compiled with ASAN enabled.
  */
 [[maybe_unused]] FOLLY_ALWAYS_INLINE static void annotate_object_leaked(
-    void const* ptr) {
-  if (kIsSanitizeAddress) {
-    detail::annotate_object_leaked_impl(ptr);
-  }
-}
+    void const* ptr) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Annotate that an object previously passed to annotate_object_leaked() has
@@ -87,22 +74,13 @@ size_t annotate_object_count_leaked_uncollected_impl();
  * compilation unit.
  */
 [[maybe_unused]] FOLLY_ALWAYS_INLINE static void annotate_object_collected(
-    void const* ptr) {
-  if (kIsSanitizeAddress) {
-    detail::annotate_object_collected_impl(ptr);
-  }
-}
+    void const* ptr) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Count how many times objects have been passed to annotate_object_leaked() but
  * not yet passed to annotate_object_collected().
  */
 [[maybe_unused]] FOLLY_ALWAYS_INLINE static size_t
-annotate_object_count_leaked_uncollected() {
-  if (kIsSanitizeAddress) {
-    return detail::annotate_object_count_leaked_uncollected_impl();
-  }
-  return 0;
-}
+annotate_object_count_leaked_uncollected() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

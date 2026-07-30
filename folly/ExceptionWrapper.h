@@ -130,7 +130,7 @@ class exception_wrapper final {
  public:
   //! Default-constructs an empty `exception_wrapper`
   //! \post `type() == nullptr`
-  exception_wrapper() noexcept {}
+  exception_wrapper() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   //! Move-constructs an `exception_wrapper`
   //! \post `*this` contains the value of `that` prior to the move
@@ -236,9 +236,7 @@ class exception_wrapper final {
 
   //! \return `true` if the wrappers point to the same exception object
   friend inline bool operator==(
-      exception_wrapper const& lhs, exception_wrapper const& rhs) noexcept {
-    return lhs.ptr_ == rhs.ptr_;
-  }
+      exception_wrapper const& lhs, exception_wrapper const& rhs) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   //! Returns the `typeid` of the wrapped exception object. If there is no
   //!     wrapped exception object, returns `nullptr`.
@@ -264,7 +262,7 @@ class exception_wrapper final {
   [[noreturn]] void throw_exception() const;
 
   //! Terminates the process with the wrapped expression.
-  [[noreturn]] void terminate_with() const noexcept { throw_exception(); }
+  [[noreturn]] void terminate_with() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   //! Throws the wrapped expression nested into another exception.
   //! \pre `bool(*this)`
@@ -346,13 +344,9 @@ class exception_wrapper final {
 
   // Implement the `folly::get_exception<Ex>(ew)` protocol
   template <typename Ex>
-  Ex const* get_exception(get_exception_tag_t) const noexcept {
-    return get_exception<Ex>();
-  }
+  Ex const* get_exception(get_exception_tag_t) const noexcept { __builtin_trap() /* STUB: not implemented */; }
   template <typename Ex>
-  Ex* get_mutable_exception(get_exception_tag_t) const noexcept {
-    return get_mutable_exception<Ex>();
-  }
+  Ex* get_mutable_exception(get_exception_tag_t) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -360,9 +354,7 @@ class exception_wrapper final {
  *     that has been constructed with arguments `std::forward<As>(as)...`.
  */
 template <class Ex, typename... As>
-exception_wrapper make_exception_wrapper(As&&... as) {
-  return exception_wrapper{std::in_place_type<Ex>, std::forward<As>(as)...};
-}
+exception_wrapper make_exception_wrapper(As&&... as) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Inserts `ew.what()` into the ostream `sout`.
@@ -370,20 +362,12 @@ exception_wrapper make_exception_wrapper(As&&... as) {
  */
 template <class Ch>
 std::basic_ostream<Ch>& operator<<(
-    std::basic_ostream<Ch>& sout, exception_wrapper const& ew) {
-  sout << ew.class_name();
-  if (auto e = ew.get_exception()) {
-    sout << ": " << e->what();
-  }
-  return sout;
-}
+    std::basic_ostream<Ch>& sout, exception_wrapper const& ew) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Swaps the value of `a` with the value of `b`.
  */
-inline void swap(exception_wrapper& a, exception_wrapper& b) noexcept {
-  a.swap(b);
-}
+inline void swap(exception_wrapper& a, exception_wrapper& b) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 // For consistency with exceptionStr() functions in ExceptionString.h
 fbstring exceptionStr(exception_wrapper const& ew);
@@ -391,26 +375,19 @@ fbstring exceptionStr(exception_wrapper const& ew);
 //! `try_and_catch` is a convenience for `try {} catch(...) {}`` that returns an
 //! `exception_wrapper` with the thrown exception, if any.
 template <typename F>
-exception_wrapper try_and_catch(F&& fn) noexcept {
-  auto x = [&] { return void(static_cast<F&&>(fn)()), std::exception_ptr{}; };
-  return exception_wrapper{catch_exception(x, current_exception)};
-}
+exception_wrapper try_and_catch(F&& fn) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * A convenience shorthand for `exception_wrapper(current_exception())`.
  */
-inline exception_wrapper current_exception_wrapper() noexcept {
-  return exception_wrapper{current_exception()};
-}
+inline exception_wrapper current_exception_wrapper() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly
 
 template <>
 struct fmt::formatter<folly::exception_wrapper> : formatter<folly::fbstring> {
   template <typename Context>
-  auto format(const folly::exception_wrapper& ew, Context& ctx) const {
-    return formatter<folly::fbstring>::format(ew.what(), ctx);
-  }
+  auto format(const folly::exception_wrapper& ew, Context& ctx) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 #include <folly/ExceptionWrapper-inl.h>

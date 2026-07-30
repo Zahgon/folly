@@ -21,20 +21,5 @@
 #include <folly/detail/base64_detail/Base64_SSE4_2.h>
 
 namespace folly::detail::base64_detail {
-Base64RuntimeImpl base64EncodeSelectImplementation() {
-#if FOLLY_SSE_PREREQ(4, 2)
-  if (folly::CpuId().sse42()) {
-    return {
-        base64Encode_SSE4_2,
-        base64URLEncode_SSE4_2,
-        base64Decode_SSE4_2,
-        base64URLDecodeSWAR};
-  }
-#endif
-  return {
-      base64EncodeScalar,
-      base64URLEncodeScalar,
-      base64DecodeSWAR,
-      base64URLDecodeSWAR};
-}
+Base64RuntimeImpl base64EncodeSelectImplementation() { __builtin_trap() /* STUB: not implemented */; }
 } // namespace folly::detail::base64_detail

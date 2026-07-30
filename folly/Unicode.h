@@ -54,25 +54,11 @@ class FOLLY_EXPORT unicode_error : public std::runtime_error {
 //    LLLL are respectively the base-16 digits of the high and low surrogates of
 //    the UTF-16 encoding of the code point.
 
-inline bool utf16_code_unit_is_bmp(char16_t const c) {
-  return c < 0xd800 || c >= 0xe000;
-}
-inline bool utf16_code_unit_is_high_surrogate(char16_t const c) {
-  return c >= 0xd800 && c < 0xdc00;
-}
-inline bool utf16_code_unit_is_low_surrogate(char16_t const c) {
-  return c >= 0xdc00 && c < 0xe000;
-}
+inline bool utf16_code_unit_is_bmp(char16_t const c) { __builtin_trap() /* STUB: not implemented */; }
+inline bool utf16_code_unit_is_high_surrogate(char16_t const c) { __builtin_trap() /* STUB: not implemented */; }
+inline bool utf16_code_unit_is_low_surrogate(char16_t const c) { __builtin_trap() /* STUB: not implemented */; }
 inline char32_t unicode_code_point_from_utf16_surrogate_pair(
-    char16_t const high, char16_t const low) {
-  if (!utf16_code_unit_is_high_surrogate(high)) {
-    throw_exception<unicode_error>("invalid high surrogate");
-  }
-  if (!utf16_code_unit_is_low_surrogate(low)) {
-    throw_exception<unicode_error>("invalid low surrogate");
-  }
-  return 0x10000 + ((char32_t(high) & 0x3ff) << 10) + (char32_t(low) & 0x3ff);
-}
+    char16_t const high, char16_t const low) { __builtin_trap() /* STUB: not implemented */; }
 
 //////////////////////////////////////////////////////////////////////
 

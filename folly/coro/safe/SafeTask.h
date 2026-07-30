@@ -291,23 +291,7 @@ class safe_task_promise final
   // requires the coroutine function to be a complete type before checking if
   // it's a stateless callable in `is_safe_task_valid`.  This is a good place
   // to do this, since this function is guaranteed to be instantiated.
-  safe_task<ArgSafety, T> get_return_object() noexcept {
-    // If your build failed here, your `safe_task<>` coro declaration is
-    // invalid.  Specific causes for this failure:
-    //   - One of the arguments, or the return value, contains "unsafe
-    //     aliasing" -- see `SafeAlias.h` for the details.  Typical
-    //     causes include raw pointers, references, reference wrappers, etc.
-    //   - A stateful callable: lambda with captures, class with members, etc.
-    static_assert(
-        detail::is_safe_task_valid<ArgSafety, T, Args...>,
-        "Bad safe_task: check for unsafe aliasing in arguments or return "
-        "type; also ensure your callable is stateless (or, in the case of "
-        "`member_task` -- explicitly specifies `safe_alias_of`).");
-    return TaskPromiseWrapper<
-        T,
-        safe_task<ArgSafety, T>,
-        detail::TaskPromise<T>>::get_return_object();
-  }
+  safe_task<ArgSafety, T> get_return_object() noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <auto>
@@ -393,9 +377,7 @@ class [[nodiscard]] safe_task_with_executor final
       "abounds with footguns like `start()` and `semi()` -- including UB, "
       "leaks, and lost errors. See `folly/coro/safe/docs/AsUnsafe.md` for "
       " safe migration patterns.")]]
-  TaskWithExecutor<T> as_unsafe() && {
-    return std::move(*this).unwrapTaskWithExecutor();
-  }
+  TaskWithExecutor<T> as_unsafe() && { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <safe_alias ArgSafety, typename T>
@@ -437,9 +419,7 @@ class FOLLY_CORO_TASK_ATTRS safe_task final
 };
 
 template <safe_alias Safety, typename T>
-auto to_now_task(safe_task<Safety, T> t) {
-  return now_task<T>{std::move(t).unwrapTask()};
-}
+auto to_now_task(safe_task<Safety, T> t) { __builtin_trap() /* STUB: not implemented */; }
 
 namespace detail {
 

@@ -47,21 +47,7 @@ Dwarf::Dwarf(ElfCacheBase* elfCache, const ElfFile* elf)
           .debugRanges = getElfSection(elf, ".debug_ranges"),
           .debugRnglists = getElfSection(elf, ".debug_rnglists"),
           .debugStr = getElfSection(elf, ".debug_str"),
-          .debugStrOffsets = getElfSection(elf, ".debug_str_offsets")} {
-  // Optional sections:
-  //  - defaultDebugSections_.debugAranges: for fast address range lookup.
-  //     If missing .debug_info can be used - but it's much slower (linear
-  //     scan).
-  //  - debugRanges_ (DWARF 4) / debugRnglists_ (DWARF 5): non-contiguous
-  //    address ranges of debugging information entries.
-  //    Used for inline function address lookup.
-  if (defaultDebugSections_.debugInfo.empty() ||
-      defaultDebugSections_.debugAbbrev.empty() ||
-      defaultDebugSections_.debugLine.empty() ||
-      defaultDebugSections_.debugStr.empty()) {
-    defaultDebugSections_.elf = nullptr;
-  }
-}
+          .debugStrOffsets = getElfSection(elf, ".debug_str_offsets")} { __builtin_trap() /* STUB: not implemented */; }
 
 namespace {
 
@@ -70,65 +56,7 @@ namespace {
  * .debug_info for compilation unit to which this address belongs.
  */
 bool findDebugInfoOffset(
-    uintptr_t address, StringPiece aranges, uint64_t& offset) {
-  DwarfSection section(aranges);
-  folly::StringPiece chunk;
-  while (section.next(chunk)) {
-    auto version = read<uint16_t>(chunk);
-    if (version != 2) {
-      FOLLY_SAFE_DFATAL("invalid aranges version: ", version);
-      return false;
-    }
-
-    offset = readOffset(chunk, section.is64Bit());
-    auto addressSize = read<uint8_t>(chunk);
-    if (addressSize != sizeof(uintptr_t)) {
-      FOLLY_SAFE_DFATAL("invalid address size: ", addressSize);
-      return false;
-    }
-    auto segmentSize = read<uint8_t>(chunk);
-    if (segmentSize != 0) {
-      FOLLY_SAFE_DFATAL("segmented architecture not supported: ", segmentSize);
-      return false;
-    }
-
-    // Padded to a multiple of 2 addresses.
-    // Strangely enough, this is the only place in the DWARF spec that requires
-    // padding.
-    {
-      size_t alignment = 2 * sizeof(uintptr_t);
-      size_t remainder = (chunk.data() - aranges.data()) % alignment;
-      if (remainder != 0) {
-        if (alignment - remainder > chunk.size()) {
-          FOLLY_SAFE_DFATAL(
-              "invalid padding: alignment: ",
-              alignment,
-              " remainder: ",
-              remainder,
-              " chunk.size(): ",
-              chunk.size());
-          return false;
-        }
-        chunk.advance(alignment - remainder);
-      }
-    }
-
-    for (;;) {
-      auto start = read<uintptr_t>(chunk);
-      auto length = read<uintptr_t>(chunk);
-
-      if (start == 0 && length == 0) {
-        break;
-      }
-
-      // Is our address in this range?
-      if (address >= start && address < start + length) {
-        return true;
-      }
-    }
-  }
-  return false;
-}
+    uintptr_t address, StringPiece aranges, uint64_t& offset) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
@@ -138,79 +66,7 @@ bool Dwarf::findAddress(
     SymbolizedFrame& frame,
     folly::Range<SymbolizedFrame*> inlineFrames,
     folly::FunctionRef<void(const folly::StringPiece name)> eachParameterName)
-    const {
-  if (mode == LocationInfoMode::DISABLED) {
-    return false;
-  }
-
-  if (!defaultDebugSections_.elf) { // No file.
-    return false;
-  }
-
-  if (!defaultDebugSections_.debugAranges.empty()) {
-    // Fast path: find the right .debug_info entry by looking up the
-    // address in .debug_aranges.
-    uint64_t offset = 0;
-    if (findDebugInfoOffset(
-            address, defaultDebugSections_.debugAranges, offset)) {
-      // Read compilation unit header from .debug_info
-      auto unit = getCompilationUnits(
-          elfCache_,
-          defaultDebugSections_,
-          offset,
-          mode == LocationInfoMode::FULL_WITH_INLINE);
-      if (unit.mainCompilationUnit.unitType != DW_UT_compile &&
-          unit.mainCompilationUnit.unitType != DW_UT_skeleton) {
-        return false;
-      }
-      DwarfImpl impl(elfCache_, unit, mode);
-      return impl.findLocation(
-          address,
-          frame,
-          inlineFrames,
-          eachParameterName,
-          false /*checkAddress*/);
-    } else if (mode == LocationInfoMode::FAST) {
-      // NOTE: Clang (when using -gdwarf-aranges) doesn't generate entries
-      // in .debug_aranges for some functions, but always generates
-      // .debug_info entries.  Scanning .debug_info is slow, so fall back to
-      // it only if such behavior is requested via LocationInfoMode.
-      return false;
-    } else {
-      FOLLY_SAFE_DCHECK(
-          mode == LocationInfoMode::FULL ||
-              mode == LocationInfoMode::FULL_WITH_INLINE,
-          "unexpected mode");
-      // Fall back to the linear scan.
-    }
-  }
-
-  // Slow path (linear scan): Iterate over all .debug_info entries
-  // and look for the address in each compilation unit.
-  uint64_t offset = 0;
-  while (offset < defaultDebugSections_.debugInfo.size()) {
-    auto unit = getCompilationUnits(
-        elfCache_,
-        defaultDebugSections_,
-        offset,
-        mode == LocationInfoMode::FULL_WITH_INLINE);
-    offset += unit.mainCompilationUnit.size;
-    if (unit.mainCompilationUnit.unitType != DW_UT_compile &&
-        unit.mainCompilationUnit.unitType != DW_UT_skeleton) {
-      continue;
-    }
-    DwarfImpl impl(elfCache_, unit, mode);
-    if (impl.findLocation(
-            address,
-            frame,
-            inlineFrames,
-            eachParameterName,
-            true /*checkAddress*/)) {
-      return true;
-    }
-  }
-  return false;
-}
+    const { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace symbolizer
 } // namespace folly

@@ -35,12 +35,7 @@ namespace folly {
 ///
 /// This is the primitive used to expand a single seed value into a larger
 /// amount of uniformly-distributed state, e.g. when seeding a wider generator.
-constexpr uint64_t splitmix64(uint64_t& state) noexcept {
-  uint64_t z = (state += UINT64_C(0x9e3779b97f4a7c15));
-  z = (z ^ (z >> 30)) * UINT64_C(0xbf58476d1ce4e5b9);
-  z = (z ^ (z >> 27)) * UINT64_C(0x94d049bb133111eb);
-  return z ^ (z >> 31);
-}
+constexpr uint64_t splitmix64(uint64_t& state) noexcept { return {}; }
 
 /// splitmix64_engine
 ///
@@ -57,29 +52,21 @@ class splitmix64_engine {
   using result_type = uint64_t;
   static constexpr result_type default_seed = 1u;
 
-  explicit splitmix64_engine(result_type value = default_seed) noexcept {
-    seed(value);
-  }
+  explicit splitmix64_engine(result_type value = default_seed) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename SeedSeq>
     requires is_seed_seq<SeedSeq>
-  explicit splitmix64_engine(SeedSeq& seq) {
-    seed(seq);
-  }
+  explicit splitmix64_engine(SeedSeq& seq) { __builtin_trap() /* STUB: not implemented */; }
 
-  result_type operator()() noexcept { return splitmix64(state_); }
+  result_type operator()() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  static constexpr result_type min() noexcept {
-    return std::numeric_limits<result_type>::min();
-  }
-  static constexpr result_type max() noexcept {
-    return std::numeric_limits<result_type>::max();
-  }
+  static constexpr result_type min() noexcept { return {}; }
+  static constexpr result_type max() noexcept { return {}; }
 
   /// seed
   ///
   /// Resets the internal state to the given value.
-  void seed(result_type value = default_seed) noexcept { state_ = value; }
+  void seed(result_type value = default_seed) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// seed
   ///
@@ -87,35 +74,23 @@ class splitmix64_engine {
   /// seq.
   template <typename SeedSeq>
     requires is_seed_seq<SeedSeq>
-  void seed(SeedSeq& seq) {
-    std::array<result_type, 1> arr;
-    seed_seq_generate(span(arr), seq);
-    state_ = arr[0];
-  }
+  void seed(SeedSeq& seq) { __builtin_trap() /* STUB: not implemented */; }
 
   /// discard
   ///
   /// Advances the state as if operator() had been called z times.
-  void discard(unsigned long long z) noexcept {
-    state_ += z * UINT64_C(0x9e3779b97f4a7c15);
-  }
+  void discard(unsigned long long z) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   friend bool operator==(
-      const splitmix64_engine& a, const splitmix64_engine& b) noexcept {
-    return a.state_ == b.state_;
-  }
+      const splitmix64_engine& a, const splitmix64_engine& b) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename CharT, typename Traits>
   friend std::basic_ostream<CharT, Traits>& operator<<(
-      std::basic_ostream<CharT, Traits>& os, const splitmix64_engine& e) {
-    return os << e.state_;
-  }
+      std::basic_ostream<CharT, Traits>& os, const splitmix64_engine& e) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename CharT, typename Traits>
   friend std::basic_istream<CharT, Traits>& operator>>(
-      std::basic_istream<CharT, Traits>& is, splitmix64_engine& e) {
-    return is >> e.state_;
-  }
+      std::basic_istream<CharT, Traits>& is, splitmix64_engine& e) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   result_type state_;

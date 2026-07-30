@@ -37,24 +37,17 @@ namespace bititerator_detail {
 template <class Ref, class Value>
 class BitReference {
  public:
-  BitReference(Ref r, size_t bit) : ref_(r), bit_(bit) {}
+  BitReference(Ref r, size_t bit) : ref_(r), bit_(bit) { __builtin_trap() /* STUB: not implemented */; }
 
-  /* implicit */ operator bool() const { return ref_ & (one_ << bit_); }
+  /* implicit */ operator bool() const { __builtin_trap() /* STUB: not implemented */; }
 
-  BitReference& operator=(bool b) {
-    if (b) {
-      set();
-    } else {
-      clear();
-    }
-    return *this;
-  }
+  BitReference& operator=(bool b) { __builtin_trap() /* STUB: not implemented */; }
 
-  void set() { ref_ |= (one_ << bit_); }
+  void set() { __builtin_trap() /* STUB: not implemented */; }
 
-  void clear() { ref_ &= ~(one_ << bit_); }
+  void clear() { __builtin_trap() /* STUB: not implemented */; }
 
-  void flip() { ref_ ^= (one_ << bit_); }
+  void flip() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   // shortcut to avoid writing static_cast everywhere

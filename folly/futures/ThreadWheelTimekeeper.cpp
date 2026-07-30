@@ -26,42 +26,10 @@ namespace folly {
 
 ThreadWheelTimekeeper::ThreadWheelTimekeeper()
     : EventBaseThreadTimekeeper(eventBase_),
-      thread_([this] { eventBase_.loopForever(); }) {
-  eventBase_.waitUntilRunning();
-  eventBase_.runInEventBaseThread([this] {
-    // 15 characters max
-    eventBase_.setName("FutureTimekeepr");
-  });
-}
+      thread_([this] { eventBase_.loopForever(); }) { __builtin_trap() /* STUB: not implemented */; }
 
-ThreadWheelTimekeeper::~ThreadWheelTimekeeper() {
-  eventBase_.runInEventBaseThreadAndWait([this] {
-    eventBase_.timer().cancelAll();
-    eventBase_.terminateLoopSoon();
-  });
-  thread_.join();
-}
+ThreadWheelTimekeeper::~ThreadWheelTimekeeper() { __builtin_trap() /* STUB: not implemented */; }
 
-SemiFuture<Unit> EventBaseThreadTimekeeper::after(HighResDuration dur) {
-  auto [cob, sf] = WTCallback<HHWheelTimer>::create(&eventBaseRef_);
-
-  // Even shared_ptr of cob is captured in lambda this is still somewhat *racy*
-  // because it will be released once timeout is scheduled. So technically there
-  // is no gurantee that EventBase thread can safely call timeout callback.
-  // However due to fact that we are having circular reference here:
-  // WTCallback->Promise->Core->WTCallbak, so three of them won't go away until
-  // we break the circular reference. The break happens either in
-  // WTCallback::timeoutExpired or WTCallback::interruptHandler. Former means
-  // timeout callback is being safely executed. Latter captures shared_ptr of
-  // WTCallback again in another lambda for canceling timeout. The moment
-  // canceling timeout is executed in EventBase thread, the actual timeout
-  // callback has either been executed, or will never be executed. So we are
-  // fine here.
-  eventBaseRef_.runInEventBaseThread([this, cob2 = std::move(cob), dur] {
-    eventBaseRef_.timer().scheduleTimeout(
-        cob2.get(), folly::chrono::ceil<Duration>(dur));
-  });
-  return std::move(sf);
-}
+SemiFuture<Unit> EventBaseThreadTimekeeper::after(HighResDuration dur) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

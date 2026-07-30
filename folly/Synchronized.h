@@ -198,10 +198,8 @@ class SynchronizedBase<Subclass, detail::SynchronizedMutexLevel::Shared> {
    *
    * @methodset Exclusive lock
    */
-  LockedPtr wlock() { return LockedPtr(static_cast<Subclass*>(this)); }
-  ConstWLockedPtr wlock() const {
-    return ConstWLockedPtr(static_cast<const Subclass*>(this));
-  }
+  LockedPtr wlock() { __builtin_trap() /* STUB: not implemented */; }
+  ConstWLockedPtr wlock() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Acquire an exclusive lock, or null.
@@ -214,12 +212,8 @@ class SynchronizedBase<Subclass, detail::SynchronizedMutexLevel::Shared> {
    *
    * @methodset Exclusive lock
    */
-  TryWLockedPtr tryWLock() {
-    return TryWLockedPtr{static_cast<Subclass*>(this)};
-  }
-  ConstTryWLockedPtr tryWLock() const {
-    return ConstTryWLockedPtr{static_cast<const Subclass*>(this)};
-  }
+  TryWLockedPtr tryWLock() { __builtin_trap() /* STUB: not implemented */; }
+  ConstTryWLockedPtr tryWLock() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Acquire a read lock.
@@ -229,10 +223,8 @@ class SynchronizedBase<Subclass, detail::SynchronizedMutexLevel::Shared> {
    *
    * @methodset Shared lock
    */
-  RLockedPtr rlock() { return RLockedPtr(static_cast<Subclass*>(this)); }
-  ConstLockedPtr rlock() const {
-    return ConstLockedPtr(static_cast<const Subclass*>(this));
-  }
+  RLockedPtr rlock() { __builtin_trap() /* STUB: not implemented */; }
+  ConstLockedPtr rlock() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Acquire a read lock, or null.
@@ -245,12 +237,8 @@ class SynchronizedBase<Subclass, detail::SynchronizedMutexLevel::Shared> {
    *
    * @methodset Shared lock
    */
-  TryRLockedPtr tryRLock() {
-    return TryRLockedPtr{static_cast<Subclass*>(this)};
-  }
-  ConstTryRLockedPtr tryRLock() const {
-    return ConstTryRLockedPtr{static_cast<const Subclass*>(this)};
-  }
+  TryRLockedPtr tryRLock() { __builtin_trap() /* STUB: not implemented */; }
+  ConstTryRLockedPtr tryRLock() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Attempts to acquire the lock, or fails if the timeout elapses first.
@@ -262,13 +250,9 @@ class SynchronizedBase<Subclass, detail::SynchronizedMutexLevel::Shared> {
    * @methodset Exclusive lock
    */
   template <class Rep, class Period>
-  LockedPtr wlock(const std::chrono::duration<Rep, Period>& timeout) {
-    return LockedPtr(static_cast<Subclass*>(this), timeout);
-  }
+  LockedPtr wlock(const std::chrono::duration<Rep, Period>& timeout) { __builtin_trap() /* STUB: not implemented */; }
   template <class Rep, class Period>
-  LockedPtr wlock(const std::chrono::duration<Rep, Period>& timeout) const {
-    return LockedPtr(static_cast<const Subclass*>(this), timeout);
-  }
+  LockedPtr wlock(const std::chrono::duration<Rep, Period>& timeout) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Attempts to acquire the lock, or fails if the timeout elapses first.
@@ -280,14 +264,10 @@ class SynchronizedBase<Subclass, detail::SynchronizedMutexLevel::Shared> {
    * @methodset Shared lock
    */
   template <class Rep, class Period>
-  RLockedPtr rlock(const std::chrono::duration<Rep, Period>& timeout) {
-    return RLockedPtr(static_cast<Subclass*>(this), timeout);
-  }
+  RLockedPtr rlock(const std::chrono::duration<Rep, Period>& timeout) { __builtin_trap() /* STUB: not implemented */; }
   template <class Rep, class Period>
   ConstRLockedPtr rlock(
-      const std::chrono::duration<Rep, Period>& timeout) const {
-    return ConstRLockedPtr(static_cast<const Subclass*>(this), timeout);
-  }
+      const std::chrono::duration<Rep, Period>& timeout) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Invoke a function while holding the lock exclusively.
@@ -306,13 +286,9 @@ class SynchronizedBase<Subclass, detail::SynchronizedMutexLevel::Shared> {
    * @methodset Exclusive lock
    */
   template <class Function>
-  auto withWLock(Function&& function) {
-    return function(*wlock());
-  }
+  auto withWLock(Function&& function) { __builtin_trap() /* STUB: not implemented */; }
   template <class Function>
-  auto withWLock(Function&& function) const {
-    return function(*wlock());
-  }
+  auto withWLock(Function&& function) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Invoke a function while holding the lock exclusively.
@@ -326,13 +302,9 @@ class SynchronizedBase<Subclass, detail::SynchronizedMutexLevel::Shared> {
    * @methodset Exclusive lock
    */
   template <class Function>
-  auto withWLockPtr(Function&& function) {
-    return function(wlock());
-  }
+  auto withWLockPtr(Function&& function) { __builtin_trap() /* STUB: not implemented */; }
   template <class Function>
-  auto withWLockPtr(Function&& function) const {
-    return function(wlock());
-  }
+  auto withWLockPtr(Function&& function) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Invoke a function while holding an the lock in shared mode.
@@ -343,9 +315,7 @@ class SynchronizedBase<Subclass, detail::SynchronizedMutexLevel::Shared> {
    * @methodset Shared lock
    */
   template <class Function>
-  auto withRLock(Function&& function) const {
-    return function(*rlock());
-  }
+  auto withRLock(Function&& function) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Invoke a function while holding the lock in shared mode.
@@ -359,14 +329,10 @@ class SynchronizedBase<Subclass, detail::SynchronizedMutexLevel::Shared> {
    * @methodset Shared lock
    */
   template <class Function>
-  auto withRLockPtr(Function&& function) {
-    return function(rlock());
-  }
+  auto withRLockPtr(Function&& function) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Function>
-  auto withRLockPtr(Function&& function) const {
-    return function(rlock());
-  }
+  auto withRLockPtr(Function&& function) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -404,12 +370,8 @@ class SynchronizedBase<Subclass, detail::SynchronizedMutexLevel::Upgrade>
    *
    * @methodset Upgrade lock
    */
-  UpgradeLockedPtr ulock() {
-    return UpgradeLockedPtr(static_cast<Subclass*>(this));
-  }
-  ConstUpgradeLockedPtr ulock() const {
-    return ConstUpgradeLockedPtr(static_cast<const Subclass*>(this));
-  }
+  UpgradeLockedPtr ulock() { __builtin_trap() /* STUB: not implemented */; }
+  ConstUpgradeLockedPtr ulock() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Acquire an upgrade lock, or null.
@@ -422,9 +384,7 @@ class SynchronizedBase<Subclass, detail::SynchronizedMutexLevel::Upgrade>
    *
    * @methodset Upgrade lock
    */
-  TryUpgradeLockedPtr tryULock() {
-    return TryUpgradeLockedPtr{static_cast<Subclass*>(this)};
-  }
+  TryUpgradeLockedPtr tryULock() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Acquire an upgrade lock and return a LockedPtr that can be used to safely
@@ -435,9 +395,7 @@ class SynchronizedBase<Subclass, detail::SynchronizedMutexLevel::Upgrade>
    * @methodset Upgrade lock
    */
   template <class Rep, class Period>
-  UpgradeLockedPtr ulock(const std::chrono::duration<Rep, Period>& timeout) {
-    return UpgradeLockedPtr(static_cast<Subclass*>(this), timeout);
-  }
+  UpgradeLockedPtr ulock(const std::chrono::duration<Rep, Period>& timeout) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Invoke a function while holding the lock.
@@ -462,13 +420,9 @@ class SynchronizedBase<Subclass, detail::SynchronizedMutexLevel::Upgrade>
    * @methodset Upgrade lock
    */
   template <class Function>
-  auto withULock(Function&& function) {
-    return function(*ulock());
-  }
+  auto withULock(Function&& function) { __builtin_trap() /* STUB: not implemented */; }
   template <class Function>
-  auto withULock(Function&& function) const {
-    return function(*ulock());
-  }
+  auto withULock(Function&& function) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Invoke a function while holding the lock exclusively.
@@ -485,13 +439,9 @@ class SynchronizedBase<Subclass, detail::SynchronizedMutexLevel::Upgrade>
    * @methodset Upgrade lock
    */
   template <class Function>
-  auto withULockPtr(Function&& function) {
-    return function(ulock());
-  }
+  auto withULockPtr(Function&& function) { __builtin_trap() /* STUB: not implemented */; }
   template <class Function>
-  auto withULockPtr(Function&& function) const {
-    return function(ulock());
-  }
+  auto withULockPtr(Function&& function) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -523,7 +473,7 @@ class SynchronizedBase<Subclass, detail::SynchronizedMutexLevel::Unique> {
    *
    * @methodset Non-shareable lock
    */
-  LockedPtr lock() { return LockedPtr(static_cast<Subclass*>(this)); }
+  LockedPtr lock() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Acquire a lock, and return a ConstLockedPtr that can be used to safely
@@ -531,9 +481,7 @@ class SynchronizedBase<Subclass, detail::SynchronizedMutexLevel::Unique> {
    *
    * @methodset Non-shareable lock
    */
-  ConstLockedPtr lock() const {
-    return ConstLockedPtr(static_cast<const Subclass*>(this));
-  }
+  ConstLockedPtr lock() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Acquire the lock, or null.
@@ -546,10 +494,8 @@ class SynchronizedBase<Subclass, detail::SynchronizedMutexLevel::Unique> {
    *
    * @methodset Non-shareable lock
    */
-  TryLockedPtr tryLock() { return TryLockedPtr{static_cast<Subclass*>(this)}; }
-  ConstTryLockedPtr tryLock() const {
-    return ConstTryLockedPtr{static_cast<const Subclass*>(this)};
-  }
+  TryLockedPtr tryLock() { __builtin_trap() /* STUB: not implemented */; }
+  ConstTryLockedPtr tryLock() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Attempts to acquire the lock, or fails if the timeout elapses first.
@@ -558,9 +504,7 @@ class SynchronizedBase<Subclass, detail::SynchronizedMutexLevel::Unique> {
    * @methodset Non-shareable lock
    */
   template <class Rep, class Period>
-  LockedPtr lock(const std::chrono::duration<Rep, Period>& timeout) {
-    return LockedPtr(static_cast<Subclass*>(this), timeout);
-  }
+  LockedPtr lock(const std::chrono::duration<Rep, Period>& timeout) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Attempts to acquire the lock, or fails if the timeout elapses first.
@@ -569,9 +513,7 @@ class SynchronizedBase<Subclass, detail::SynchronizedMutexLevel::Unique> {
    * @methodset Non-shareable lock
    */
   template <class Rep, class Period>
-  ConstLockedPtr lock(const std::chrono::duration<Rep, Period>& timeout) const {
-    return ConstLockedPtr(static_cast<const Subclass*>(this), timeout);
-  }
+  ConstLockedPtr lock(const std::chrono::duration<Rep, Period>& timeout) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Invoke a function while holding the lock.
@@ -590,13 +532,9 @@ class SynchronizedBase<Subclass, detail::SynchronizedMutexLevel::Unique> {
    * @methodset Non-shareable lock
    */
   template <class Function>
-  auto withLock(Function&& function) {
-    return function(*lock());
-  }
+  auto withLock(Function&& function) { __builtin_trap() /* STUB: not implemented */; }
   template <class Function>
-  auto withLock(Function&& function) const {
-    return function(*lock());
-  }
+  auto withLock(Function&& function) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Invoke a function while holding the lock exclusively.
@@ -610,13 +548,9 @@ class SynchronizedBase<Subclass, detail::SynchronizedMutexLevel::Unique> {
    * @methodset Non-shareable lock
    */
   template <class Function>
-  auto withLockPtr(Function&& function) {
-    return function(lock());
-  }
+  auto withLockPtr(Function&& function) { __builtin_trap() /* STUB: not implemented */; }
   template <class Function>
-  auto withLockPtr(Function&& function) const {
-    return function(lock());
-  }
+  auto withLockPtr(Function&& function) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -679,7 +613,7 @@ struct Synchronized
           std::is_copy_constructible<T>::value,
           const Synchronized&,
           NonImplementedType>::type rhs) /* may throw */
-      : Synchronized(rhs.copy()) {}
+      : Synchronized(rhs.copy()) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Move-constructs from the source data without locking either the source or
@@ -691,20 +625,20 @@ struct Synchronized
    * deprecated
    */
   Synchronized(Synchronized&& rhs) noexcept(nxMoveCtor)
-      : Synchronized(std::move(rhs.datum_)) {}
+      : Synchronized(std::move(rhs.datum_)) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Constructor taking a datum as argument copies it. There is no
    * need to lock the constructing object.
    */
-  explicit Synchronized(const T& rhs) noexcept(nxCopyCtor) : datum_(rhs) {}
+  explicit Synchronized(const T& rhs) noexcept(nxCopyCtor) : datum_(rhs) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Constructor taking a datum rvalue as argument moves it. There is no need
    * to lock the constructing object.
    */
   explicit Synchronized(T&& rhs) noexcept(nxMoveCtor)
-      : datum_(std::move(rhs)) {}
+      : datum_(std::move(rhs)) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Lets you construct non-movable types in-place. Use the constexpr
@@ -712,7 +646,7 @@ struct Synchronized
    */
   template <typename... Args>
   explicit constexpr Synchronized(std::in_place_t, Args&&... args)
-      : datum_(std::forward<Args>(args)...) {}
+      : datum_(std::forward<Args>(args)...) { }
 
   /**
    * Lets you construct the synchronized object and also pass construction
@@ -728,7 +662,7 @@ struct Synchronized
             std::move(datumArgs),
             std::move(mutexArgs),
             std::make_index_sequence<sizeof...(DatumArgs)>{},
-            std::make_index_sequence<sizeof...(MutexArgs)>{}} {}
+            std::make_index_sequence<sizeof...(MutexArgs)>{}} { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Copy assignment operator.
@@ -751,9 +685,7 @@ struct Synchronized
           std::is_copy_constructible<T>::value &&
               std::is_move_assignable<T>::value,
           const Synchronized&,
-          NonImplementedType>::type rhs) {
-    return *this = rhs.copy();
-  }
+          NonImplementedType>::type rhs) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Move assignment operator.
@@ -767,31 +699,17 @@ struct Synchronized
    *
    * deprecated
    */
-  Synchronized& operator=(Synchronized&& rhs) {
-    return *this = std::move(rhs.datum_);
-  }
+  Synchronized& operator=(Synchronized&& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Lock object, assign datum.
    */
-  Synchronized& operator=(const T& rhs) {
-    if (&datum_ != &rhs) {
-      auto guard = LockedPtr{this};
-      datum_ = rhs;
-    }
-    return *this;
-  }
+  Synchronized& operator=(const T& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Lock object, move-assign datum.
    */
-  Synchronized& operator=(T&& rhs) {
-    if (&datum_ != &rhs) {
-      auto guard = LockedPtr{this};
-      datum_ = std::move(rhs);
-    }
-    return *this;
-  }
+  Synchronized& operator=(T&& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Acquire some lock.
@@ -805,17 +723,13 @@ struct Synchronized
    * contextualLock() is primarily intended for use in other template functions
    * that do not necessarily know the lock type.
    */
-  LockedPtr contextualLock() { return LockedPtr(this); }
-  ConstLockedPtr contextualLock() const { return ConstLockedPtr(this); }
+  LockedPtr contextualLock() { __builtin_trap() /* STUB: not implemented */; }
+  ConstLockedPtr contextualLock() const { __builtin_trap() /* STUB: not implemented */; }
   template <class Rep, class Period>
-  LockedPtr contextualLock(const std::chrono::duration<Rep, Period>& timeout) {
-    return LockedPtr(this, timeout);
-  }
+  LockedPtr contextualLock(const std::chrono::duration<Rep, Period>& timeout) { __builtin_trap() /* STUB: not implemented */; }
   template <class Rep, class Period>
   ConstLockedPtr contextualLock(
-      const std::chrono::duration<Rep, Period>& timeout) const {
-    return ConstLockedPtr(this, timeout);
-  }
+      const std::chrono::duration<Rep, Period>& timeout) const { __builtin_trap() /* STUB: not implemented */; }
   /**
    * @brief Acquire a lock for reading.
    *
@@ -825,12 +739,10 @@ struct Synchronized
    * contextualRLock() when you know that you prefer a read lock (if
    * available), even if the Synchronized<T> object itself is non-const.
    */
-  ConstLockedPtr contextualRLock() const { return ConstLockedPtr(this); }
+  ConstLockedPtr contextualRLock() const { __builtin_trap() /* STUB: not implemented */; }
   template <class Rep, class Period>
   ConstLockedPtr contextualRLock(
-      const std::chrono::duration<Rep, Period>& timeout) const {
-    return ConstLockedPtr(this, timeout);
-  }
+      const std::chrono::duration<Rep, Period>& timeout) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Acquire a LockedPtr with timeout.
@@ -842,9 +754,7 @@ struct Synchronized
    * In the future it will be marked with a deprecation attribute to emit
    * build-time warnings, and then it will be removed entirely.
    */
-  LockedPtr timedAcquire(unsigned int milliseconds) {
-    return LockedPtr(this, std::chrono::milliseconds(milliseconds));
-  }
+  LockedPtr timedAcquire(unsigned int milliseconds) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Attempts to acquire for a given number of milliseconds. If
@@ -854,9 +764,7 @@ struct Synchronized
    * In the future it will be marked with a deprecation attribute to emit
    * build-time warnings, and then it will be removed entirely.
    */
-  ConstLockedPtr timedAcquire(unsigned int milliseconds) const {
-    return ConstLockedPtr(this, std::chrono::milliseconds(milliseconds));
-  }
+  ConstLockedPtr timedAcquire(unsigned int milliseconds) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Swap datum.
@@ -865,30 +773,13 @@ struct Synchronized
    * self-swap. Only data is swapped. Locks are acquired in increasing
    * address order.
    */
-  void swap(Synchronized& rhs) {
-    if (this == &rhs) {
-      return;
-    }
-    if (this > &rhs) {
-      return rhs.swap(*this);
-    }
-    auto guard1 = LockedPtr{this};
-    auto guard2 = LockedPtr{&rhs};
-
-    using std::swap;
-    swap(datum_, rhs.datum_);
-  }
+  void swap(Synchronized& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Swap with another datum. Recommended because it keeps the mutex
    * held only briefly.
    */
-  void swap(T& rhs) {
-    LockedPtr guard(this);
-
-    using std::swap;
-    swap(datum_, rhs);
-  }
+  void swap(T& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Exchange datum.
@@ -896,26 +787,17 @@ struct Synchronized
    * Assign another datum and return the original value. Recommended
    * because it keeps the mutex held only briefly.
    */
-  T exchange(T&& rhs) {
-    swap(rhs);
-    return std::move(rhs);
-  }
+  T exchange(T&& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Copies datum to a given target.
    */
-  void copyInto(T& target) const {
-    ConstLockedPtr guard(this);
-    target = datum_;
-  }
+  void copyInto(T& target) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns a fresh copy of the datum.
    */
-  T copy() const {
-    ConstLockedPtr guard(this);
-    return datum_;
-  }
+  T copy() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Access datum without locking.
@@ -929,8 +811,8 @@ struct Synchronized
    * To be used with care - this method explicitly overrides the normal safety
    * guarantees provided by the rest of the Synchronized API.
    */
-  T& unsafeGetUnlocked() { return datum_; }
-  const T& unsafeGetUnlocked() const { return datum_; }
+  T& unsafeGetUnlocked() { __builtin_trap() /* STUB: not implemented */; }
+  const T& unsafeGetUnlocked() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Access underlying mutex_ directly.
@@ -941,7 +823,7 @@ struct Synchronized
    * nothing else in between that tries to implicitly or explicitly acquire the
    * lock again.
    */
-  Mutex& unsafeGetMutex() { return mutex_; }
+  Mutex& unsafeGetMutex() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   template <class LockedType, class MutexType, class LockPolicy>
@@ -958,11 +840,11 @@ struct Synchronized
   Synchronized(
       const Synchronized& rhs,
       const ConstLockedPtr& /*guard*/) noexcept(nxCopyCtor)
-      : datum_(rhs.datum_) {}
+      : datum_(rhs.datum_) { __builtin_trap() /* STUB: not implemented */; }
 
   Synchronized(Synchronized&& rhs, const LockedPtr& /*guard*/) noexcept(
       nxMoveCtor)
-      : datum_(std::move(rhs.datum_)) {}
+      : datum_(std::move(rhs.datum_)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       typename... DatumArgs,
@@ -976,7 +858,7 @@ struct Synchronized
       std::index_sequence<IndicesOne...>,
       std::index_sequence<IndicesTwo...>)
       : datum_{std::get<IndicesOne>(std::move(datumArgs))...},
-        mutex_{std::get<IndicesTwo>(std::move(mutexArgs))...} {}
+        mutex_{std::get<IndicesTwo>(std::move(mutexArgs))...} { __builtin_trap() /* STUB: not implemented */; }
 
   // simulacrum of data members - keep data members in sync!
   // LockedPtr needs offsetof() which is specified only for standard-layout
@@ -1026,9 +908,7 @@ ImplicitSynchronized : Synchronized<T, Mutex> {
    * Prefer using lock(), wlock(), or rlock() instead.
    */
   [[deprecated("use explicit lock(), wlock(), or rlock() instead")]] LockedPtr
-  operator->() {
-    return LockedPtr(this);
-  }
+  operator->() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * deprecated
@@ -1040,9 +920,7 @@ ImplicitSynchronized : Synchronized<T, Mutex> {
    */
   [[deprecated(
       "use explicit lock(), wlock(), or rlock() instead")]] ConstLockedPtr
-  operator->() const {
-    return ConstLockedPtr(this);
-  }
+  operator->() const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <class SynchronizedType, class LockPolicy>
@@ -1086,13 +964,10 @@ class SynchronizedLocker {
       : synchronized{sync},
         lockFunc_{std::forward<LockFuncType>(lockFunc)},
         tryLockFunc_{std::forward<TryLockFuncType>(tryLockFunc)},
-        args_{std::forward<As>(as)...} {}
+        args_{std::forward<As>(as)...} { __builtin_trap() /* STUB: not implemented */; }
 
-  auto lock() const {
-    auto args = std::tuple<const Args&...>{args_};
-    return apply(lockFunc_, std::tuple_cat(std::tie(synchronized), args));
-  }
-  auto tryLock() const { return tryLockFunc_(synchronized); }
+  auto lock() const { __builtin_trap() /* STUB: not implemented */; }
+  auto tryLock() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   Synchronized& synchronized;
@@ -1110,19 +985,7 @@ auto makeSynchronizedLocker(
     Synchronized& synchronized,
     LockFunc&& lockFunc,
     TryLockFunc&& tryLockFunc,
-    Args&&... args) {
-  using LockFuncType = std::decay_t<LockFunc>;
-  using TryLockFuncType = std::decay_t<TryLockFunc>;
-  return SynchronizedLocker<
-      Synchronized,
-      LockFuncType,
-      TryLockFuncType,
-      std::decay_t<Args>...>{
-      synchronized,
-      std::forward<LockFunc>(lockFunc),
-      std::forward<TryLockFunc>(tryLockFunc),
-      std::forward<Args>(args)...};
-}
+    Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Acquire locks for multiple Synchronized<T> objects, in a deadlock-safe
@@ -1142,98 +1005,16 @@ auto makeSynchronizedLocker(
  */
 template <typename... SynchronizedLocker>
 auto lock(SynchronizedLocker... lockersIn)
-    -> std::tuple<typename SynchronizedLocker::LockedPtr...> {
-  // capture the list of lockers as a tuple
-  auto lockers = std::forward_as_tuple(lockersIn...);
-
-  // make a list of null LockedPtr instances that we will return to the caller
-  auto lockedPtrs = std::tuple<typename SynchronizedLocker::LockedPtr...>{};
-
-  // start by locking the first thing in the list
-  std::get<0>(lockedPtrs) = std::get<0>(lockers).lock();
-  auto indexLocked = 0;
-
-  while (true) {
-    auto couldLockAll = true;
-
-    for_each(lockers, [&](auto& locker, auto index) {
-      // if we should try_lock on the current locker then do so
-      if (index != indexLocked) {
-        auto lockedPtr = locker.tryLock();
-
-        // if we were unable to lock this mutex,
-        //
-        // 1. release all the locks,
-        // 2. yield control to another thread to be nice
-        // 3. block on the mutex we failed to lock, acquire the lock
-        // 4. break out and set the index of the current mutex to indicate
-        //    which mutex we have locked
-        if (!lockedPtr) {
-          // writing lockedPtrs = decltype(lockedPtrs){} does not compile on
-          // gcc, I believe this is a bug D7676798
-          lockedPtrs = std::tuple<typename SynchronizedLocker::LockedPtr...>{};
-
-          std::this_thread::yield();
-          fetch(lockedPtrs, index) = locker.lock();
-          indexLocked = index;
-          couldLockAll = false;
-
-          return loop_break;
-        }
-
-        // else store the locked mutex in the list we return
-        fetch(lockedPtrs, index) = std::move(lockedPtr);
-      }
-
-      return loop_continue;
-    });
-
-    if (couldLockAll) {
-      return lockedPtrs;
-    }
-  }
-}
+    -> std::tuple<typename SynchronizedLocker::LockedPtr...> { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Synchronized, typename... Args>
-auto wlock(Synchronized& synchronized, Args&&... args) {
-  return detail::makeSynchronizedLocker(
-      synchronized,
-      [](auto& s, auto&&... a) {
-        return s.wlock(std::forward<decltype(a)>(a)...);
-      },
-      [](auto& s) { return s.tryWLock(); },
-      std::forward<Args>(args)...);
-}
+auto wlock(Synchronized& synchronized, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 template <typename Synchronized, typename... Args>
-auto rlock(Synchronized& synchronized, Args&&... args) {
-  return detail::makeSynchronizedLocker(
-      synchronized,
-      [](auto& s, auto&&... a) {
-        return s.rlock(std::forward<decltype(a)>(a)...);
-      },
-      [](auto& s) { return s.tryRLock(); },
-      std::forward<Args>(args)...);
-}
+auto rlock(Synchronized& synchronized, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 template <typename Synchronized, typename... Args>
-auto ulock(Synchronized& synchronized, Args&&... args) {
-  return detail::makeSynchronizedLocker(
-      synchronized,
-      [](auto& s, auto&&... a) {
-        return s.ulock(std::forward<decltype(a)>(a)...);
-      },
-      [](auto& s) { return s.tryULock(); },
-      std::forward<Args>(args)...);
-}
+auto ulock(Synchronized& synchronized, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 template <typename Synchronized, typename... Args>
-auto lock(Synchronized& synchronized, Args&&... args) {
-  return detail::makeSynchronizedLocker(
-      synchronized,
-      [](auto& s, auto&&... a) {
-        return s.lock(std::forward<decltype(a)>(a)...);
-      },
-      [](auto& s) { return s.tryLock(); },
-      std::forward<Args>(args)...);
-}
+auto lock(Synchronized& synchronized, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 
@@ -1244,21 +1025,15 @@ template <class SynchronizedType, class LockPolicy>
 class ScopedUnlocker {
  public:
   explicit ScopedUnlocker(LockedPtr<SynchronizedType, LockPolicy>* p) noexcept
-      : ptr_(p), parent_(p->parent()) {
-    ptr_->releaseLock();
-  }
+      : ptr_(p), parent_(p->parent()) { __builtin_trap() /* STUB: not implemented */; }
   ScopedUnlocker(const ScopedUnlocker&) = delete;
   ScopedUnlocker& operator=(const ScopedUnlocker&) = delete;
   ScopedUnlocker(ScopedUnlocker&& other) noexcept
       : ptr_(std::exchange(other.ptr_, nullptr)),
-        parent_(std::exchange(other.parent_, nullptr)) {}
+        parent_(std::exchange(other.parent_, nullptr)) { __builtin_trap() /* STUB: not implemented */; }
   ScopedUnlocker& operator=(ScopedUnlocker&& other) = delete;
 
-  ~ScopedUnlocker() noexcept(false) {
-    if (ptr_) {
-      ptr_->reacquireLock(parent_);
-    }
-  }
+  ~ScopedUnlocker() noexcept(false) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   LockedPtr<SynchronizedType, LockPolicy>* ptr_{nullptr};
@@ -1310,7 +1085,7 @@ class LockedPtr {
    * Takes a Synchronized<T> and locks it.
    */
   explicit LockedPtr(SynchronizedType* parent)
-      : lock_{!parent ? LockType{} : doLock(parent->mutex_)} {}
+      : lock_{!parent ? LockType{} : doLock(parent->mutex_)} { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Takes a Synchronized<T> and attempts to lock it, within the specified
@@ -1324,11 +1099,7 @@ class LockedPtr {
   LockedPtr(
       SynchronizedType* parent,
       const std::chrono::duration<Rep, Period>& timeout)
-      : lock_{parent ? LockType{parent->mutex_, timeout} : LockType{}} {
-    if (isNull()) {
-      lock_ = {};
-    }
-  }
+      : lock_{parent ? LockType{parent->mutex_, timeout} : LockType{}} { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Move constructor.
@@ -1337,16 +1108,16 @@ class LockedPtr {
   template <typename Type = SynchronizedType>
     requires std::is_const_v<Type>
   /* implicit */ LockedPtr(LockedPtr<Synchronized, LockPolicy>&& rhs) noexcept
-      : lock_{std::move(rhs.lock_)} {}
+      : lock_{std::move(rhs.lock_)} { __builtin_trap() /* STUB: not implemented */; }
   template <typename LockPolicyType>
     requires kSameLevelAs<LockPolicyType>
   explicit LockedPtr(
       LockedPtr<SynchronizedType, LockPolicyType>&& other) noexcept
-      : lock_{std::move(other.lock_)} {}
+      : lock_{std::move(other.lock_)} { __builtin_trap() /* STUB: not implemented */; }
   template <typename Type = SynchronizedType, typename LockPolicyType>
     requires std::is_const_v<Type> && kSameLevelAs<LockPolicyType>
   explicit LockedPtr(LockedPtr<Synchronized, LockPolicyType>&& rhs) noexcept
-      : lock_{std::move(rhs.lock_)} {}
+      : lock_{std::move(rhs.lock_)} { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Move assignment operator.
@@ -1355,17 +1126,11 @@ class LockedPtr {
   template <typename LockPolicyType>
     requires kSameLevelAs<LockPolicyType>
   LockedPtr& operator=(
-      LockedPtr<SynchronizedType, LockPolicyType>&& other) noexcept {
-    lock_ = std::move(other.lock_);
-    return *this;
-  }
+      LockedPtr<SynchronizedType, LockPolicyType>&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
   template <typename Type = SynchronizedType, typename LockPolicyType>
     requires std::is_const_v<Type> && kSameLevelAs<LockPolicyType>
   LockedPtr& operator=(
-      LockedPtr<Synchronized, LockPolicyType>&& other) noexcept {
-    lock_ = std::move(other.lock_);
-    return *this;
-  }
+      LockedPtr<Synchronized, LockPolicyType>&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Copy constructor and assignment operator are deleted.
@@ -1381,8 +1146,8 @@ class LockedPtr {
   /**
    * Access the underlying lock object.
    */
-  LockType& as_lock() noexcept { return lock_; }
-  LockType const& as_lock() const noexcept { return lock_; }
+  LockType& as_lock() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  LockType const& as_lock() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Check if this LockedPtr is uninitialized, or points to valid locked data.
@@ -1394,30 +1159,30 @@ class LockedPtr {
    * Methods such as scopedUnlock() reset the LockedPtr to null for the
    * duration of the unlock.
    */
-  bool isNull() const { return !lock_.owns_lock(); }
+  bool isNull() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Explicit boolean conversion.
    *
    * Returns !isNull()
    */
-  explicit operator bool() const { return lock_.owns_lock(); }
+  explicit operator bool() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Access the locked data.
    *
    * This method should only be used if the LockedPtr is valid.
    */
-  CDataType* operator->() const { return std::addressof(parent()->datum_); }
+  CDataType* operator->() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Access the locked data.
    *
    * This method should only be used if the LockedPtr is valid.
    */
-  CDataType& operator*() const { return parent()->datum_; }
+  CDataType& operator*() const { __builtin_trap() /* STUB: not implemented */; }
 
-  void unlock() noexcept { lock_ = {}; }
+  void unlock() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Locks that allow concurrent access (shared, upgrade) force const
@@ -1438,14 +1203,7 @@ class LockedPtr {
    * acquisition.
    */
   template <typename = void>
-  DataType& asNonConstUnsafe() const {
-    static_assert(
-        AllowsConcurrentAccess && !std::is_const<SynchronizedType>::value,
-        "asNonConstUnsafe() is only available on non-exclusive locks"
-        " acquired in a non-const context");
-
-    return parent()->datum_;
-  }
+  DataType& asNonConstUnsafe() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Temporarily unlock the LockedPtr, and reset it to null.
@@ -1454,9 +1212,7 @@ class LockedPtr {
    * the helper is destroyed.  The LockedPtr may not be dereferenced for as
    * long as this helper object exists.
    */
-  ScopedUnlocker<SynchronizedType, LockPolicy> scopedUnlock() {
-    return ScopedUnlocker<SynchronizedType, LockPolicy>(this);
-  }
+  ScopedUnlocker<SynchronizedType, LockPolicy> scopedUnlock() { __builtin_trap() /* STUB: not implemented */; }
 
   /***************************************************************************
    * Upgrade lock methods.
@@ -1471,10 +1227,7 @@ class LockedPtr {
       decltype(void(std::declval<typename SyncType::MutexType&>()
                         .lock_upgrade()))* = nullptr>
   LockedPtr<SynchronizedType, detail::SynchronizedLockPolicyExclusive>
-  moveFromUpgradeToWrite() {
-    static_assert(std::is_same<SyncType, SynchronizedType>::value, "mismatch");
-    return transition_to_unique_lock(lock_);
-  }
+  moveFromUpgradeToWrite() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Move the locked ptr from an exclusive state to an upgrade state.  The
@@ -1485,10 +1238,7 @@ class LockedPtr {
       decltype(void(std::declval<typename SyncType::MutexType&>()
                         .lock_upgrade()))* = nullptr>
   LockedPtr<SynchronizedType, detail::SynchronizedLockPolicyUpgrade>
-  moveFromWriteToUpgrade() {
-    static_assert(std::is_same<SyncType, SynchronizedType>::value, "mismatch");
-    return transition_to_upgrade_lock(lock_);
-  }
+  moveFromWriteToUpgrade() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Move the locked ptr from an upgrade state to a shared state.  The
@@ -1499,10 +1249,7 @@ class LockedPtr {
       decltype(void(std::declval<typename SyncType::MutexType&>()
                         .lock_upgrade()))* = nullptr>
   LockedPtr<SynchronizedType, detail::SynchronizedLockPolicyShared>
-  moveFromUpgradeToRead() {
-    static_assert(std::is_same<SyncType, SynchronizedType>::value, "mismatch");
-    return transition_to_shared_lock(lock_);
-  }
+  moveFromUpgradeToRead() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Move the locked ptr from an exclusive state to a shared state.  The
@@ -1513,22 +1260,12 @@ class LockedPtr {
       decltype(void(std::declval<typename SyncType::MutexType&>()
                         .lock_shared()))* = nullptr>
   LockedPtr<SynchronizedType, detail::SynchronizedLockPolicyShared>
-  moveFromWriteToRead() {
-    static_assert(std::is_same<SyncType, SynchronizedType>::value, "mismatch");
-    return transition_to_shared_lock(lock_);
-  }
+  moveFromWriteToRead() { __builtin_trap() /* STUB: not implemented */; }
 
-  SynchronizedType* parent() const {
-    using simulacrum = typename SynchronizedType::Simulacrum;
-    static_assert(sizeof(simulacrum) == sizeof(SynchronizedType), "mismatch");
-    static_assert(alignof(simulacrum) == alignof(SynchronizedType), "mismatch");
-    auto off = offsetof(simulacrum, mutex_);
-    const auto raw = reinterpret_cast<char*>(lock_.mutex());
-    return reinterpret_cast<SynchronizedType*>(raw - (raw ? off : 0));
-  }
+  SynchronizedType* parent() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  /* implicit */ LockedPtr(LockType lock) noexcept : lock_{std::move(lock)} {}
+  /* implicit */ LockedPtr(LockType lock) noexcept : lock_{std::move(lock)} { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename LP>
   static constexpr bool is_try =
@@ -1536,24 +1273,13 @@ class LockedPtr {
 
   template <typename MT, typename LT = LockType, typename LP = LockPolicy>
     requires is_try<LP>
-  FOLLY_ERASE static LT doLock(MT& mutex) {
-    return LT{mutex, std::try_to_lock};
-  }
+  FOLLY_ERASE static LT doLock(MT& mutex) { __builtin_trap() /* STUB: not implemented */; }
   template <typename MT, typename LT = LockType, typename LP = LockPolicy>
     requires(!is_try<LP>)
-  FOLLY_ERASE static LT doLock(MT& mutex) {
-    return LT{mutex};
-  }
+  FOLLY_ERASE static LT doLock(MT& mutex) { __builtin_trap() /* STUB: not implemented */; }
 
-  void releaseLock() noexcept {
-    DCHECK(lock_.owns_lock());
-    lock_ = {};
-  }
-  void reacquireLock(SynchronizedType* parent) {
-    DCHECK(parent);
-    DCHECK(!lock_.owns_lock());
-    lock_ = doLock(parent->mutex_);
-  }
+  void releaseLock() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  void reacquireLock(SynchronizedType* parent) { __builtin_trap() /* STUB: not implemented */; }
 
   LockType lock_;
 };
@@ -1588,29 +1314,17 @@ class LockedPtr {
  * many times
  */
 template <typename D, typename M, typename... Args>
-auto wlock(Synchronized<D, M>& synchronized, Args&&... args) {
-  return detail::wlock(synchronized, std::forward<Args>(args)...);
-}
+auto wlock(Synchronized<D, M>& synchronized, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 template <typename D, typename M, typename... Args>
-auto wlock(const Synchronized<D, M>& synchronized, Args&&... args) {
-  return detail::wlock(synchronized, std::forward<Args>(args)...);
-}
+auto wlock(const Synchronized<D, M>& synchronized, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 template <typename Data, typename Mutex, typename... Args>
-auto rlock(const Synchronized<Data, Mutex>& synchronized, Args&&... args) {
-  return detail::rlock(synchronized, std::forward<Args>(args)...);
-}
+auto rlock(const Synchronized<Data, Mutex>& synchronized, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 template <typename D, typename M, typename... Args>
-auto ulock(Synchronized<D, M>& synchronized, Args&&... args) {
-  return detail::ulock(synchronized, std::forward<Args>(args)...);
-}
+auto ulock(Synchronized<D, M>& synchronized, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 template <typename D, typename M, typename... Args>
-auto lock(Synchronized<D, M>& synchronized, Args&&... args) {
-  return detail::lock(synchronized, std::forward<Args>(args)...);
-}
+auto lock(Synchronized<D, M>& synchronized, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 template <typename D, typename M, typename... Args>
-auto lock(const Synchronized<D, M>& synchronized, Args&&... args) {
-  return detail::lock(synchronized, std::forward<Args>(args)...);
-}
+auto lock(const Synchronized<D, M>& synchronized, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Acquire locks for multiple Synchronized<> objects, in a deadlock-safe
@@ -1626,11 +1340,7 @@ auto lock(const Synchronized<D, M>& synchronized, Args&&... args) {
  * LockedPtr instances in the order that they were passed to the function
  */
 template <typename Func, typename... SynchronizedLockers>
-decltype(auto) synchronized(Func&& func, SynchronizedLockers&&... lockers) {
-  return apply(
-      std::forward<Func>(func),
-      lock(std::forward<SynchronizedLockers>(lockers)...));
-}
+decltype(auto) synchronized(Func&& func, SynchronizedLockers&&... lockers) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Acquire locks on many lockables or synchronized instances in such a way
@@ -1665,22 +1375,7 @@ decltype(auto) synchronized(Func&& func, SynchronizedLockers&&... lockers) {
  * for a and a read lock for b
  */
 template <typename LockableOne, typename LockableTwo, typename... Lockables>
-void lock(LockableOne& one, LockableTwo& two, Lockables&... lockables) {
-  auto locker = [](auto& lockable) {
-    using Lockable = std::remove_reference_t<decltype(lockable)>;
-    return detail::makeSynchronizedLocker(
-        lockable,
-        [](auto& l) { return std::unique_lock<Lockable>{l}; },
-        [](auto& l) {
-          return std::unique_lock<Lockable>{l, std::try_to_lock};
-        });
-  };
-  auto locks = lock(locker(one), locker(two), locker(lockables)...);
-
-  // release ownership of the locks from the RAII lock wrapper returned by the
-  // function above
-  for_each(locks, [&](auto& lock) { lock.release(); });
-}
+void lock(LockableOne& one, LockableTwo& two, Lockables&... lockables) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Acquire locks for multiple Synchronized<T> objects, in a deadlock-safe
@@ -1697,17 +1392,7 @@ void lock(LockableOne& one, LockableTwo& two, Lockables&... lockables) {
  */
 template <class Sync1, class Sync2>
 std::tuple<detail::LockedPtrType<Sync1>, detail::LockedPtrType<Sync2>>
-acquireLocked(Sync1& l1, Sync2& l2) {
-  if (static_cast<const void*>(&l1) < static_cast<const void*>(&l2)) {
-    auto p1 = l1.contextualLock();
-    auto p2 = l2.contextualLock();
-    return std::make_tuple(std::move(p1), std::move(p2));
-  } else {
-    auto p2 = l2.contextualLock();
-    auto p1 = l1.contextualLock();
-    return std::make_tuple(std::move(p1), std::move(p2));
-  }
-}
+acquireLocked(Sync1& l1, Sync2& l2) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * A version of acquireLocked() that returns a std::pair rather than a
@@ -1715,11 +1400,7 @@ acquireLocked(Sync1& l1, Sync2& l2) {
  */
 template <class Sync1, class Sync2>
 std::pair<detail::LockedPtrType<Sync1>, detail::LockedPtrType<Sync2>>
-acquireLockedPair(Sync1& l1, Sync2& l2) {
-  auto lockedPtrs = acquireLocked(l1, l2);
-  return {
-      std::move(std::get<0>(lockedPtrs)), std::move(std::get<1>(lockedPtrs))};
-}
+acquireLockedPair(Sync1& l1, Sync2& l2) { __builtin_trap() /* STUB: not implemented */; }
 
 /************************************************************************
  * NOTE: All APIs below this line will be deprecated in upcoming diffs.
@@ -1727,9 +1408,7 @@ acquireLockedPair(Sync1& l1, Sync2& l2) {
 
 // Non-member swap primitive
 template <class T, class M>
-void swap(Synchronized<T, M>& lhs, Synchronized<T, M>& rhs) {
-  lhs.swap(rhs);
-}
+void swap(Synchronized<T, M>& lhs, Synchronized<T, M>& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Disambiguate the name var by concatenating the line number of the original
@@ -1775,9 +1454,7 @@ SYNCHRONIZED_macro_is_deprecated {};
   FOLLY_MSVC_DISABLE_WARNING(4458) /* declaration hides member */         \
   FOLLY_MSVC_DISABLE_WARNING(4459) /* declaration hides global */         \
   FOLLY_GCC_DISABLE_NEW_SHADOW_WARNINGS                                   \
-  if (bool SYNCHRONIZED_VAR(state) = false) {                             \
-    (void)::folly::detail::SYNCHRONIZED_macro_is_deprecated{};            \
-  } else                                                                  \
+  if (bool SYNCHRONIZED_VAR(state) = false) { __builtin_trap() /* STUB: not implemented */; } else                                                                  \
     for (auto SYNCHRONIZED_VAR(lockedPtr) =                               \
              (FB_VA_GLUE(FB_ARG_2_OR_1, (__VA_ARGS__))).contextualLock(); \
          !SYNCHRONIZED_VAR(state);                                        \

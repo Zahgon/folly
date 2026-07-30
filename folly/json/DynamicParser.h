@@ -229,7 +229,7 @@ class DynamicParser {
 
   // You MUST NOT destroy `d` before the parser.
   DynamicParser(OnError on_error, const folly::dynamic* d)
-      : onError_(on_error), stack_(d) {} // Always access input through stack_
+      : onError_(on_error), stack_(d) { __builtin_trap() /* STUB: not implemented */; } // Always access input through stack_
 
   /**
    * Once you finished the entire parse, returns a structured description of
@@ -237,7 +237,7 @@ class DynamicParser {
    * May NOT be called if the parse threw any kind of exception.  Returns an
    * empty object for successful OnError::THROW parsers.
    */
-  folly::dynamic releaseErrors() { return stack_.releaseErrors(); }
+  folly::dynamic releaseErrors() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Error-wraps fn(auto-converted key & value) if d[key] is set. The
@@ -268,12 +268,12 @@ class DynamicParser {
    * The key currently being parsed (integer if inside an array). Throws if
    * called outside of a parser callback.
    */
-  inline const folly::dynamic& key() const { return stack_.key(); }
+  inline const folly::dynamic& key() const { __builtin_trap() /* STUB: not implemented */; }
   /**
    * The value currently being parsed (initially, the input dynamic).
    * Throws if parsing nullptr, or parsing after releaseErrors().
    */
-  inline const folly::dynamic& value() const { return stack_.value(); }
+  inline const folly::dynamic& value() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * By default, DynamicParser's "nested" object coerces all keys to
@@ -283,10 +283,7 @@ class DynamicParser {
    * true, "nested" objects will report integer keys for errors coming from
    * inside arrays, or the original key type from inside values of objects.
    */
-  DynamicParser& setAllowNonStringKeyErrors(bool b) {
-    allowNonStringKeyErrors_ = b;
-    return *this;
-  }
+  DynamicParser& setAllowNonStringKeyErrors(bool b) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   /**
@@ -313,7 +310,7 @@ class DynamicParser {
   struct ParserStack {
     struct Pop {
       explicit Pop(ParserStack* sp)
-          : key_(sp->key_), value_(sp->value_), stackPtr_(sp) {}
+          : key_(sp->key_), value_(sp->value_), stackPtr_(sp) { __builtin_trap() /* STUB: not implemented */; }
       void operator()() noexcept; // ScopeGuard requires noexcept
      private:
       const folly::dynamic* key_;
@@ -321,8 +318,8 @@ class DynamicParser {
       ParserStack* stackPtr_;
     };
     struct PopGuard {
-      explicit PopGuard(ParserStack* sp) : pop_(std::in_place, sp) {}
-      ~PopGuard() { pop_ && ((*pop_)(), true); }
+      explicit PopGuard(ParserStack* sp) : pop_(std::in_place, sp) { __builtin_trap() /* STUB: not implemented */; }
+      ~PopGuard() { __builtin_trap() /* STUB: not implemented */; }
 
      private:
       Optional<Pop> pop_;
@@ -331,7 +328,7 @@ class DynamicParser {
     explicit ParserStack(const folly::dynamic* input)
         : value_(input),
           errors_(folly::dynamic::object()),
-          subErrors_({&errors_}) {}
+          subErrors_({&errors_}) { __builtin_trap() /* STUB: not implemented */; }
 
     // Not copiable or movable due to numerous internal pointers
     ParserStack(const ParserStack&) = delete;

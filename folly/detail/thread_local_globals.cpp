@@ -43,27 +43,13 @@ namespace {
 struct thread_is_dying_global {
   pthread_key_t key{};
 
-  thread_is_dying_global() {
-    int ret = pthread_key_create(&key, nullptr);
-    if (ret != 0) {
-      throw_exception<std::system_error>(
-          ret, std::generic_category(), "pthread_key_create failed");
-    }
-  }
+  thread_is_dying_global() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace
 
-bool thread_is_dying() {
-  auto& global = createGlobal<thread_is_dying_global, void>();
-  return !!pthread_getspecific(global.key);
-}
+bool thread_is_dying() { __builtin_trap() /* STUB: not implemented */; }
 
-void thread_is_dying_mark() {
-  auto& global = createGlobal<thread_is_dying_global, void>();
-  if (!pthread_getspecific(global.key)) {
-    pthread_setspecific(global.key, &global.key);
-  }
-}
+void thread_is_dying_mark() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly::detail

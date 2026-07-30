@@ -23,14 +23,9 @@
 
 using namespace folly::coro;
 
-Task<int> co_generateFortyTwo() {
-  co_return 42;
-}
+Task<int> co_generateFortyTwo() { __builtin_trap() /* STUB: not implemented */; }
 
-Task<int> co_answerToLife() {
-  int answer = co_await co_generateFortyTwo();
-  co_return answer;
-}
+Task<int> co_answerToLife() { __builtin_trap() /* STUB: not implemented */; }
 
 TEST(Task, demo) {
   auto executor = folly::getGlobalCPUExecutor().get();

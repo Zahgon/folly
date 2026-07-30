@@ -44,9 +44,7 @@ using std::get;
  * to be called
  */
 template <std::size_t Index, typename Type>
-auto adl_get(Type&& instance) -> decltype(get<Index>(std::declval<Type>())) {
-  return get<Index>(std::forward<Type>(instance));
-}
+auto adl_get(Type&& instance) -> decltype(get<Index>(std::declval<Type>())) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace adl
 
@@ -71,17 +69,13 @@ template <
     typename Type,
     std::enable_if_t<!IsMemberGetFound<void, Type>::value, int> = 0>
 auto get_impl(Type&& instance)
-    -> decltype(adl::adl_get<Index>(static_cast<Type&&>(instance))) {
-  return adl::adl_get<Index>(static_cast<Type&&>(instance));
-}
+    -> decltype(adl::adl_get<Index>(static_cast<Type&&>(instance))) { __builtin_trap() /* STUB: not implemented */; }
 template <
     std::size_t Index,
     typename Type,
     std::enable_if_t<IsMemberGetFound<void, Type>::value, int> = 0>
 auto get_impl(Type&& instance)
-    -> decltype(static_cast<Type&&>(instance).template get<Index>()) {
-  return static_cast<Type&&>(instance).template get<Index>();
-}
+    -> decltype(static_cast<Type&&>(instance).template get<Index>()) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Check if the sequence is a tuple
@@ -136,86 +130,30 @@ template <
     typename Func,
     typename... Args,
     std::enable_if_t<is_invocable_r_v<LoopControl, Func, Args...>, int> = 0>
-LoopControl invoke_returning_loop_control(Func&& f, Args&&... a) {
-  return static_cast<Func&&>(f)(static_cast<Args&&>(a)...);
-}
+LoopControl invoke_returning_loop_control(Func&& f, Args&&... a) { __builtin_trap() /* STUB: not implemented */; }
 template <
     typename Func,
     typename... Args,
     std::enable_if_t<!is_invocable_r_v<LoopControl, Func, Args...>, int> = 0>
-LoopControl invoke_returning_loop_control(Func&& f, Args&&... a) {
-  static_assert(
-      std::is_void<invoke_result_t<Func, Args...>>::value,
-      "return either LoopControl or void");
-  return static_cast<Func&&>(f)(static_cast<Args&&>(a)...), loop_continue;
-}
+LoopControl invoke_returning_loop_control(Func&& f, Args&&... a) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Implementations for the runtime function
  */
 template <typename Sequence, typename Func>
-void for_each_range_impl(index_constant<3>, Sequence&& range, Func& func) {
-  auto first = access::begin(range);
-  auto last = access::end(range);
-  for (auto index = std::size_t{0}; first != last; ++index) {
-    auto next = std::next(first);
-    auto control = invoke_returning_loop_control(func, *first, index, first);
-    if (loop_break == control) {
-      break;
-    }
-    first = next;
-  }
-}
+void for_each_range_impl(index_constant<3>, Sequence&& range, Func& func) { __builtin_trap() /* STUB: not implemented */; }
 template <typename Sequence, typename Func>
-void for_each_range_impl(index_constant<2>, Sequence&& range, Func& func) {
-  // make a three arg adaptor for the function passed in so that the main
-  // implementation function can be used
-  auto three_arg_adaptor =
-      [&func](auto&& ele, auto index, auto) -> decltype(auto) {
-    return func(std::forward<decltype(ele)>(ele), index);
-  };
-  for_each_range_impl(
-      index_constant<3>{}, std::forward<Sequence>(range), three_arg_adaptor);
-}
+void for_each_range_impl(index_constant<2>, Sequence&& range, Func& func) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Sequence, typename Func>
-void for_each_range_impl(index_constant<1>, Sequence&& range, Func& func) {
-  // make a three argument adaptor for the function passed in that just ignores
-  // the second and third argument
-  auto three_arg_adaptor = [&func](auto&& ele, auto, auto) -> decltype(auto) {
-    return func(std::forward<decltype(ele)>(ele));
-  };
-  for_each_range_impl(
-      index_constant<3>{}, std::forward<Sequence>(range), three_arg_adaptor);
-}
+void for_each_range_impl(index_constant<1>, Sequence&& range, Func& func) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Handlers for iteration
  */
 template <typename Sequence, typename Func, std::size_t... Indices>
 void for_each_tuple_impl(
-    std::index_sequence<Indices...>, Sequence&& seq, Func& func) {
-  using _ = int[];
-
-  // unroll the loop in an initializer list construction parameter expansion
-  // pack
-  auto control = loop_continue;
-
-  // cast to void to ignore the result; use the int[] initialization to do the
-  // loop execution, the ternary conditional will decide whether or not to
-  // evaluate the result
-  //
-  // if func does not return loop-control, expect the optimizer to see through
-  // invoke_returning_loop_control always returning loop_continue
-  void(_{(
-      ((control == loop_continue)
-           ? (control = invoke_returning_loop_control(
-                  func,
-                  get_impl<Indices>(std::forward<Sequence>(seq)),
-                  index_constant<Indices>{}))
-           : (loop_continue)),
-      0)...});
-}
+    std::index_sequence<Indices...>, Sequence&& seq, Func& func) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * The two top level compile time loop iteration functions handle the dispatch
@@ -226,25 +164,9 @@ void for_each_tuple_impl(
  * forwards implementation to the implementation classes above
  */
 template <typename Sequence, typename Func>
-void for_each_tuple_impl(index_constant<2>, Sequence&& seq, Func& func) {
-  // pass the length as an index sequence to the implementation as an
-  // optimization over manual template "tail recursion" unrolling
-  using size = std::tuple_size<typename std::decay<Sequence>::type>;
-  for_each_tuple_impl(
-      std::make_index_sequence<size::value>{},
-      std::forward<Sequence>(seq),
-      func);
-}
+void for_each_tuple_impl(index_constant<2>, Sequence&& seq, Func& func) { __builtin_trap() /* STUB: not implemented */; }
 template <typename Sequence, typename Func>
-void for_each_tuple_impl(index_constant<1>, Sequence&& seq, Func& func) {
-  // make an adaptor for the function passed in, in case it can only be passed
-  // on argument
-  auto two_arg_adaptor = [&func](auto&& ele, auto) -> decltype(auto) {
-    return func(std::forward<decltype(ele)>(ele));
-  };
-  for_each_tuple_impl(
-      index_constant<2>{}, std::forward<Sequence>(seq), two_arg_adaptor);
-}
+void for_each_tuple_impl(index_constant<1>, Sequence&& seq, Func& func) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Top level handlers for the for_each loop, with one overload for tuples and
@@ -254,63 +176,26 @@ void for_each_tuple_impl(index_constant<1>, Sequence&& seq, Func& func) {
  * range rather than as a tuple
  */
 template <typename Sequence, typename Func>
-void for_each_impl(TupleTag, Sequence&& range, Func& func) {
-  using type = decltype(get_impl<0>(std::declval<Sequence>()));
-  using tag = ForEachImplTag<Func, type, void>;
-  static_assert(!std::is_same<tag, void>::value, "unknown invocability");
-  for_each_tuple_impl(tag{}, std::forward<Sequence>(range), func);
-}
+void for_each_impl(TupleTag, Sequence&& range, Func& func) { __builtin_trap() /* STUB: not implemented */; }
 template <typename Sequence, typename Func>
-void for_each_impl(RangeTag, Sequence&& range, Func& func) {
-  using iter = decltype(access::begin(std::declval<Sequence>()));
-  using type = decltype(*std::declval<iter>());
-  using tag = ForEachImplTag<Func, type, iter>;
-  static_assert(!std::is_same<tag, void>::value, "unknown invocability");
-  for_each_range_impl(tag{}, std::forward<Sequence>(range), func);
-}
+void for_each_impl(RangeTag, Sequence&& range, Func& func) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Sequence, typename Index>
-decltype(auto) fetch_impl(IndexingTag, Sequence&& sequence, Index&& index) {
-  return std::forward<Sequence>(sequence)[std::forward<Index>(index)];
-}
+decltype(auto) fetch_impl(IndexingTag, Sequence&& sequence, Index&& index) { __builtin_trap() /* STUB: not implemented */; }
 template <typename Sequence, typename Index>
-decltype(auto) fetch_impl(BeginAddTag, Sequence&& sequence, Index index) {
-  return *(access::begin(std::forward<Sequence>(sequence)) + index);
-}
+decltype(auto) fetch_impl(BeginAddTag, Sequence&& sequence, Index index) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Sequence, typename Index>
-decltype(auto) fetch_impl(TupleTag, Sequence&& sequence, Index index) {
-  return get_impl<index>(std::forward<Sequence>(sequence));
-}
+decltype(auto) fetch_impl(TupleTag, Sequence&& sequence, Index index) { __builtin_trap() /* STUB: not implemented */; }
 template <typename Sequence, typename Index>
-decltype(auto) fetch_impl(RangeTag, Sequence&& sequence, Index&& index) {
-  using iter = decltype(access::begin(std::declval<Sequence>()));
-  using iter_traits = std::iterator_traits<remove_cvref_t<iter>>;
-  using iter_cat = typename iter_traits::iterator_category;
-  using tag = std::conditional_t<
-      std::is_same<iter_cat, std::random_access_iterator_tag>::value,
-      BeginAddTag,
-      IndexingTag>;
-  return fetch_impl(
-      tag{}, std::forward<Sequence>(sequence), std::forward<Index>(index));
-}
+decltype(auto) fetch_impl(RangeTag, Sequence&& sequence, Index&& index) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace for_each_detail
 
 template <typename Sequence, typename Func>
-constexpr Func for_each(Sequence&& sequence, Func func) {
-  namespace fed = for_each_detail;
-  using tag = fed::SequenceTag<Sequence>;
-  fed::for_each_impl(tag{}, std::forward<Sequence>(sequence), func);
-  return func;
-}
+constexpr Func for_each(Sequence&& sequence, Func func) { return {}; }
 
 template <typename Sequence, typename Index>
-constexpr decltype(auto) fetch(Sequence&& sequence, Index&& index) {
-  namespace fed = for_each_detail;
-  using tag = fed::SequenceTag<Sequence>;
-  return for_each_detail::fetch_impl(
-      tag{}, std::forward<Sequence>(sequence), std::forward<Index>(index));
-}
+constexpr decltype(auto) fetch(Sequence&& sequence, Index&& index) { }
 
 } // namespace folly

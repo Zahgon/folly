@@ -23,13 +23,7 @@
 namespace folly::detail {
 
 void retrieve_rich_error_code_from_exception_ptr(
-    const std::exception_ptr& ep, rich_error_code_query& query) {
-  if (ep) {
-    if (auto* ex = exception_ptr_get_object_hint<const rich_error_base>(ep)) {
-      return ex->retrieve_code(query);
-    }
-  }
-}
+    const std::exception_ptr& ep, rich_error_code_query& query) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly::detail
 

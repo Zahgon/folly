@@ -33,7 +33,7 @@ FOLLY_GFLAGS_DEFINE_string(logging, "", "Logging configuration");
 namespace folly {
 
 InitOptions::InitOptions() noexcept
-    : fatal_signals(symbolizer::kAllFatalSignals) {}
+    : fatal_signals(symbolizer::kAllFatalSignals) { __builtin_trap() /* STUB: not implemented */; }
 
 namespace {
 
@@ -49,73 +49,21 @@ __attribute__((noreturn))
 #else
 [[noreturn]]
 #endif
-static void wrapped_abort() {
-  abort();
-}
+static void wrapped_abort() { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
-void initImpl(int* argc, char*** argv, InitOptions options) {
-  // Install the handler now, to trap errors received during startup.
-  // The callbacks, if any, can be installed later. On Windows this
-  // installs a Vectored Exception Handler (VEH) via DbgHelp.
-  folly::symbolizer::installFatalSignalHandler(options.fatal_signals);
-
-  // Indicate ProcessPhase::Regular and register handler to
-  // indicate ProcessPhase::Exit.
-  folly::set_process_phases();
-
-  // Move from the registration phase to the "you can actually instantiate
-  // things now" phase.
-  folly::SingletonVault::singleton()->registrationComplete();
-
-#if !FOLLY_HAVE_LIBGFLAGS
-  (void)options;
-#else
-  if (options.use_gflags) {
-    folly::gflags::ParseCommandLineFlags(argc, argv, options.remove_flags);
-  }
-#endif
-
-  auto const follyLoggingEnv = std::getenv(kLoggingEnvVarName);
-  auto const follyLoggingEnvOr = follyLoggingEnv ? follyLoggingEnv : "";
-  folly::initLoggingOrDie({follyLoggingEnvOr, FLAGS_logging});
-  auto programName = argc && argv && *argc > 0 ? (*argv)[0] : "unknown";
-  google::InitGoogleLogging(programName);
-
-#if defined(FOLLY_USE_SYMBOLIZER) && FOLLY_USE_SYMBOLIZER
-  // Don't use glog's DumpStackTraceAndExit; rely on our signal handler.
-  google::InstallFailureFunction(wrapped_abort);
-
-  if (options.install_fatal_signal_callbacks) {
-    // Actually install the callbacks into the handler.
-    folly::symbolizer::installFatalSignalCallbacks();
-  }
-#endif
-  // Set the default hazard pointer domain to use a thread pool executor
-  // for asynchronous reclamation
-  folly::enable_hazptr_thread_pool_executor();
-}
+void initImpl(int* argc, char*** argv, InitOptions options) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
-Init::Init(int* argc, char*** argv, bool removeFlags) {
-  initImpl(argc, argv, InitOptions{}.removeFlags(removeFlags));
-}
+Init::Init(int* argc, char*** argv, bool removeFlags) { __builtin_trap() /* STUB: not implemented */; }
 
-Init::Init(int* argc, char*** argv, InitOptions options) {
-  initImpl(argc, argv, options);
-}
+Init::Init(int* argc, char*** argv, InitOptions options) { __builtin_trap() /* STUB: not implemented */; }
 
-Init::~Init() {
-  SingletonVault::singleton()->destroyInstancesFinal();
-}
+Init::~Init() { __builtin_trap() /* STUB: not implemented */; }
 
-void unsafe_unscoped_init(int* argc, char*** argv, bool removeFlags) {
-  initImpl(argc, argv, InitOptions{}.removeFlags(removeFlags));
-}
+void unsafe_unscoped_init(int* argc, char*** argv, bool removeFlags) { __builtin_trap() /* STUB: not implemented */; }
 
-void unsafe_unscoped_init(int* argc, char*** argv, InitOptions options) {
-  initImpl(argc, argv, options);
-}
+void unsafe_unscoped_init(int* argc, char*** argv, InitOptions options) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

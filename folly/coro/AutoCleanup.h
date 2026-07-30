@@ -27,11 +27,11 @@ namespace folly::coro {
 namespace detail {
 template <typename T>
 struct ScopeExitArg {
-  explicit ScopeExitArg(T&) {}
+  explicit ScopeExitArg(T&) { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::coro::Task<> cleanup() && { co_return; }
+  folly::coro::Task<> cleanup() && { __builtin_trap() /* STUB: not implemented */; }
 
-  void update(T&) {}
+  void update(T&) { __builtin_trap() /* STUB: not implemented */; }
 };
 } // namespace detail
 
@@ -71,31 +71,26 @@ class AutoCleanup : MoveOnly {
   using cleanup_fn = CleanupFn;
 
   explicit AutoCleanup(T&& object, CleanupFn cleanupFn = CleanupFn{}) noexcept
-      : ptr_{std::addressof(object)}, cleanupFn_{std::move(cleanupFn)} {}
+      : ptr_{std::addressof(object)}, cleanupFn_{std::move(cleanupFn)} { __builtin_trap() /* STUB: not implemented */; }
 
   AutoCleanup(const AutoCleanup&) = delete;
 
   AutoCleanup(AutoCleanup&& other) noexcept
       : ptr_{std::exchange(other.ptr_, nullptr)},
-        cleanupFn_{std::move(other.cleanupFn_)} {}
+        cleanupFn_{std::move(other.cleanupFn_)} { __builtin_trap() /* STUB: not implemented */; }
 
-  ~AutoCleanup() { DCHECK(!kIsDebug || ptr_ == nullptr || scheduled_); }
+  ~AutoCleanup() { __builtin_trap() /* STUB: not implemented */; }
 
   AutoCleanup& operator=(const AutoCleanup&) = delete;
 
   AutoCleanup& operator=(AutoCleanup&&) = delete;
 
   std::add_lvalue_reference_t<T> operator*() const
-      noexcept(noexcept(*std::declval<T*>())) {
-    return *get();
-  }
+      noexcept(noexcept(*std::declval<T*>())) { __builtin_trap() /* STUB: not implemented */; }
 
-  T* operator->() const noexcept { return get(); }
+  T* operator->() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  T* get() const noexcept {
-    DCHECK(!kIsDebug || scheduled_);
-    return ptr_;
-  }
+  T* get() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   using BoolIfDebug = conditional_t<kIsDebug, bool, std::false_type>;
@@ -116,43 +111,19 @@ struct ScopeExitArg<AutoCleanup<T, CleanupFn>> {
 
   explicit ScopeExitArg(AutoCleanup<T, CleanupFn>& autoCleanup)
       : object{std::move(*autoCleanup.ptr_)},
-        cleanupFn{autoCleanup.cleanupFn_} {}
+        cleanupFn{autoCleanup.cleanupFn_} { __builtin_trap() /* STUB: not implemented */; }
 
-  auto cleanup() && { return cleanupFn(std::move(object)); }
+  auto cleanup() && { __builtin_trap() /* STUB: not implemented */; }
 
-  void update(AutoCleanup<T, CleanupFn>& autoCleanup) {
-    autoCleanup.ptr_ = std::addressof(object);
-    if constexpr (kIsDebug) {
-      DCHECK(!autoCleanup.scheduled_);
-      autoCleanup.scheduled_ = true;
-    }
-  }
+  void update(AutoCleanup<T, CleanupFn>& autoCleanup) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename Promise, typename Action, typename... Args>
 auto attachScopeExit(
-    coroutine_handle<Promise> coro, Action&& action, Args&&... args) {
-  auto scopeExitAwaiter = co_viaIfAsync(
-      nullptr,
-      co_scope_exit(
-          static_cast<Action&&>(action), static_cast<Args&&>(args)...));
-  auto ready = scopeExitAwaiter.await_ready();
-  DCHECK(!ready);
-  auto suspend = scopeExitAwaiter.await_suspend(coro);
-  DCHECK(!suspend);
-  return scopeExitAwaiter.await_resume();
-}
+    coroutine_handle<Promise> coro, Action&& action, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Promise, typename... Args>
-void scheduleAutoCleanup(coroutine_handle<Promise> coro, Args&... args) {
-  auto result = attachScopeExit(
-      coro,
-      [](auto&&... scopeExitArgs) -> Task<> {
-        co_await collectAll(std::move(scopeExitArgs).cleanup()...);
-      },
-      detail::ScopeExitArg<Args>(args)...);
-  std::apply([&](auto&... objs) { ((objs.update(args)), ...); }, result);
-}
+void scheduleAutoCleanup(coroutine_handle<Promise> coro, Args&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 

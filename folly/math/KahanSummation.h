@@ -67,31 +67,17 @@ class kahan_accumulator {
   /// @param x  The value to add.
   /// @return   Reference to this accumulator.
   FOLLY_FLOAT_PRECISE_BEGIN
-  kahan_accumulator& operator+=(T const x) {
-    FOLLY_FLOAT_PRECISE
-    T t = sum_ + x;
-    // Make t opaque to the optimizer. Without this, the compiler could
-    // substitute t = sum_ + x into the branches below, simplifying the
-    // compensation terms to zero and reducing this to naive summation.
-    compiler_must_not_predict(t);
-    if (std::abs(sum_) >= std::abs(x)) {
-      c_ += (sum_ - t) + x;
-    } else {
-      c_ += (x - t) + sum_;
-    }
-    sum_ = t;
-    return *this;
-  }
+  kahan_accumulator& operator+=(T const x) { __builtin_trap() /* STUB: not implemented */; }
   FOLLY_FLOAT_PRECISE_END
 
   /// Subtracts a single value using compensated summation.
   ///
   /// @param x  The value to subtract.
   /// @return   Reference to this accumulator.
-  kahan_accumulator& operator-=(T const x) { return *this += -x; }
+  kahan_accumulator& operator-=(T const x) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the accumulated sum (including the compensation term).
-  constexpr T value() const { return sum_ + c_; }
+  constexpr T value() const { return {}; }
 };
 
 /// Computes the Kahan compensated sum over an iterator range.
@@ -108,37 +94,7 @@ class kahan_accumulator {
 FOLLY_FLOAT_PRECISE_BEGIN
 template <std::input_iterator I, std::sentinel_for<I> S>
   requires std::floating_point<std::iter_value_t<I>>
-[[gnu::flatten]] std::iter_value_t<I> kahan_sum(I first, S last) {
-  using T = std::iter_value_t<I>;
-  if constexpr (std::random_access_iterator<I>) {
-    constexpr int K = 4;
-    constexpr std::iter_difference_t<I> kILPThreshold = 128;
-    auto const n = last - first;
-    if (n >= kILPThreshold) {
-      kahan_accumulator<T> acc;
-      std::array<kahan_accumulator<T>, K - 1> accs;
-      auto const full = n - (n % K);
-      for (std::iter_difference_t<I> i = 0; i < full; i += K) {
-        acc += first[i];
-        accs[0] += first[i + 1];
-        accs[1] += first[i + 2];
-        accs[2] += first[i + 3];
-      }
-      for (auto i = full; i < n; ++i) {
-        acc += first[i];
-      }
-      for (int k = 0; k < K - 1; ++k) {
-        acc += accs[k].value();
-      }
-      return acc.value();
-    }
-  }
-  kahan_accumulator<T> acc;
-  for (; first != last; ++first) {
-    acc += *first;
-  }
-  return acc.value();
-}
+[[gnu::flatten]] std::iter_value_t<I> kahan_sum(I first, S last) { __builtin_trap() /* STUB: not implemented */; }
 FOLLY_FLOAT_PRECISE_END
 
 /// Computes the Kahan compensated sum over a range.
@@ -148,8 +104,6 @@ FOLLY_FLOAT_PRECISE_END
 /// @return       The compensated sum of all elements in the range.
 template <std::ranges::input_range R>
   requires std::floating_point<std::ranges::range_value_t<R>>
-std::ranges::range_value_t<R> kahan_sum(R&& range) {
-  return kahan_sum(std::ranges::begin(range), std::ranges::end(range));
-}
+std::ranges::range_value_t<R> kahan_sum(R&& range) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

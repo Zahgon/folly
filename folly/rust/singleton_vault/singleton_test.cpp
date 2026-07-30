@@ -27,7 +27,7 @@ struct EagerSingletonTag {};
 struct EagerSingleton final {
   int32_t value = 12;
 
-  EagerSingleton() noexcept { value = 14; }
+  EagerSingleton() noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 auto eagerSingleton =
@@ -38,10 +38,7 @@ struct NormalSingletonTag {};
 struct NormalSingleton final {
   int64_t value = 42;
 
-  NormalSingleton() {
-    auto bar = eagerSingleton.try_get();
-    this->value = bar->value + 42;
-  }
+  NormalSingleton() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 auto normalSingleton =
@@ -49,19 +46,10 @@ auto normalSingleton =
 
 } // namespace
 
-void initNormalSingleton() {
-  auto foo = normalSingleton.try_get();
-  foo->value += 2;
-}
+void initNormalSingleton() { __builtin_trap() /* STUB: not implemented */; }
 
-int64_t getNormalSingleton() {
-  auto foo = normalSingleton.try_get();
-  return foo->value;
-}
+int64_t getNormalSingleton() { __builtin_trap() /* STUB: not implemented */; }
 
-int32_t getEagerSingleton() {
-  auto bar = eagerSingleton.try_get();
-  return bar->value;
-}
+int32_t getEagerSingleton() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace facebook::folly::rust::test

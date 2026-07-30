@@ -85,13 +85,7 @@ struct co_invoke_fn {
           tag<co_invoke_fn>,
           tag<invoke_result_t<F, A...>, F, A...>,
           static_cast<F&&>(f),
-          static_cast<A&&>(a)...)) {
-    return tag_invoke(
-        tag<co_invoke_fn>,
-        tag<invoke_result_t<F, A...>, F, A...>,
-        static_cast<F&&>(f),
-        static_cast<A&&>(a)...);
-  }
+          static_cast<A&&>(a)...)) { return {}; }
 };
 FOLLY_DEFINE_CPO(co_invoke_fn, co_invoke)
 

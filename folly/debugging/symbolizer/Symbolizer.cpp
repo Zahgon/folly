@@ -61,34 +61,7 @@ namespace symbolizer {
 
 namespace {
 template <typename PrintFunc>
-void printAsyncStackInfo(PrintFunc print) {
-  char buf[to_ascii_size_max<16, uint64_t>];
-  auto printHex = [&print, &buf](uint64_t val) {
-    print("0x");
-    print(StringPiece(buf, to_ascii_lower<16>(buf, val)));
-  };
-
-  // Print async stack trace, if available
-  const auto* asyncStackRoot = tryGetCurrentAsyncStackRoot();
-  const auto* asyncStackFrame =
-      asyncStackRoot ? asyncStackRoot->getTopFrame() : nullptr;
-
-  print("\n");
-  print("*** Check failure async stack trace: ***\n");
-  print("*** First async stack root: ");
-  printHex((uint64_t)asyncStackRoot);
-  print(", normal stack frame pointer holding async stack root: ");
-  printHex(
-      asyncStackRoot ? (uint64_t)asyncStackRoot->getStackFramePointer() : 0);
-  print(", return address: ");
-  printHex(asyncStackRoot ? (uint64_t)asyncStackRoot->getReturnAddress() : 0);
-  print(" ***\n");
-  print("*** First async stack frame pointer: ");
-  printHex((uint64_t)asyncStackFrame);
-  print(", return address: ");
-  printHex(asyncStackFrame ? (uint64_t)asyncStackFrame->getReturnAddress() : 0);
-  print(", async stack trace: ***\n");
-}
+void printAsyncStackInfo(PrintFunc print) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
@@ -101,71 +74,16 @@ void symbolizeAndPrint(
     const std::unique_ptr<SymbolizePrinter>& printer,
     Symbolizer& symbolizer,
     FrameArray<N>& addresses,
-    bool symbolize) {
-  if (symbolize) {
-    symbolizer.symbolize(addresses);
+    bool symbolize) { __builtin_trap() /* STUB: not implemented */; }
 
-    // Skip the top 2 frames:
-    printer->println(addresses, 2);
-  } else {
-    printer->print("(safe mode, symbolizer not available)\n");
-    AddressFormatter formatter;
-    for (size_t i = 0; i < addresses.frameCount; ++i) {
-      printer->print(formatter.format(addresses.addresses[i]));
-      printer->print("\n");
-    }
-  }
-}
-
-ElfCache* defaultElfCache() {
-  static auto cache = new ElfCache();
-  return cache;
-}
+ElfCache* defaultElfCache() { __builtin_trap() /* STUB: not implemented */; }
 
 #ifdef __roar__
 bool setROARSymbolizedFrame(
     SymbolizedFrame& frame,
     uintptr_t address,
     LocationInfoMode mode,
-    folly::Range<SymbolizedFrame*> extraInlineFrames = {}) {
-  const bool withSrcLine = mode != LocationInfoMode::DISABLED;
-  const bool withInline = mode == LocationInfoMode::FULL_WITH_INLINE;
-  unsigned numFrames = 0;
-  char* jitNames = __roar_api_symbolize(
-      reinterpret_cast<void*>(address), &numFrames, withSrcLine, withInline);
-  if (numFrames == 0)
-    return false;
-  unsigned firstFrame =
-      numFrames - std::min<unsigned>(numFrames, extraInlineFrames.size() + 1);
-  unsigned i = 0;
-  for (unsigned curFrame = 0; curFrame < numFrames; ++curFrame) {
-    std::string_view name = std::string_view(jitNames);
-    jitNames += name.size() + 1;
-    std::string_view fileName = std::string_view(jitNames);
-    jitNames += fileName.size() + 1;
-    std::string_view lineNo = std::string_view(jitNames);
-    jitNames += lineNo.size() + 1;
-    if (curFrame < firstFrame) {
-      continue;
-    }
-    if (curFrame == numFrames - 1) {
-      frame.name = name.data();
-      frame.location.hasFileAndLine = withSrcLine && !fileName.empty();
-      frame.location.file = Path({}, {}, fileName);
-      frame.location.line = atoi(lineNo.data());
-      break;
-    }
-    extraInlineFrames[i].found = true;
-    extraInlineFrames[i].addr = address;
-    extraInlineFrames[i].name = name.data();
-    extraInlineFrames[i].location.hasFileAndLine =
-        withSrcLine && !fileName.empty();
-    extraInlineFrames[i].location.file = Path({}, {}, fileName);
-    extraInlineFrames[i].location.line = atoi(lineNo.data());
-    ++i;
-  }
-  return true;
-}
+    folly::Range<SymbolizedFrame*> extraInlineFrames = {}) { __builtin_trap() /* STUB: not implemented */; }
 
 #endif
 
@@ -175,21 +93,7 @@ void setSymbolizedFrame(
     const std::shared_ptr<ElfFile>& file,
     uintptr_t address,
     LocationInfoMode mode,
-    folly::Range<SymbolizedFrame*> extraInlineFrames = {}) {
-  frame.clear();
-  frame.found = true;
-  frame.addr = address;
-  frame.file = file;
-#ifdef __roar__
-  if (setROARSymbolizedFrame(frame, address, mode, extraInlineFrames)) {
-    return;
-  }
-#endif
-  frame.name = file->getSymbolName(file->getDefinitionByAddress(address));
-
-  Dwarf(elfCache, file.get())
-      .findAddress(address, mode, frame, extraInlineFrames);
-}
+    folly::Range<SymbolizedFrame*> extraInlineFrames = {}) { __builtin_trap() /* STUB: not implemented */; }
 
 // SymbolCache contains mapping between an address and its frames. The first
 // frame is the normal function call, and the following are stacked inline
@@ -206,25 +110,7 @@ using UnsyncSymbolCache = EvictingCacheMap<uintptr_t, CachedSymbolizedFrames>;
  * `elfFile`.
  */
 bool containedInExecutableSegment(
-    const ElfFile& elfFile, ElfAddr instructionAddr) {
-#ifdef __roar__
-  // In ROAR, JITed code might be loaded at an address that was not marked as
-  // executable in the original ELF file. In this case, ask ROAR if the address
-  // is code or not.
-  if (__roar_api_address_is_code(reinterpret_cast<void*>(instructionAddr))) {
-    return true;
-  }
-#endif
-  return elfFile.iterateProgramHeaders([&](const ElfPhdr& sh) {
-    bool executable = sh.p_flags & PF_X;
-    bool loadable = sh.p_type == PT_LOAD;
-    if (!(executable && loadable)) {
-      return false;
-    }
-    return sh.p_vaddr <= instructionAddr &&
-        instructionAddr < (sh.p_vaddr + sh.p_memsz);
-  });
-}
+    const ElfFile& elfFile, ElfAddr instructionAddr) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
@@ -233,9 +119,7 @@ struct Symbolizer::SymbolCache : public Synchronized<UnsyncSymbolCache> {
   using Super::Super;
 };
 
-bool Symbolizer::isAvailable() {
-  return detail::get_r_debug();
-}
+bool Symbolizer::isAvailable() { __builtin_trap() /* STUB: not implemented */; }
 
 Symbolizer::Symbolizer(
     ElfCacheBase* cache,
@@ -244,223 +128,32 @@ Symbolizer::Symbolizer(
     std::string exePath)
     : cache_(cache ? cache : defaultElfCache()),
       mode_(mode),
-      exePath_(std::move(exePath)) {
-  if (symbolCacheSize > 0) {
-    symbolCache_ =
-        std::make_unique<SymbolCache>(UnsyncSymbolCache{symbolCacheSize});
-  }
-}
+      exePath_(std::move(exePath)) { __builtin_trap() /* STUB: not implemented */; }
 
 // Needs complete type for SymbolCache
-Symbolizer::~Symbolizer() {}
+Symbolizer::~Symbolizer() { __builtin_trap() /* STUB: not implemented */; }
 
 size_t Symbolizer::symbolize(
     folly::Range<const uintptr_t*> addrs,
-    folly::Range<SymbolizedFrame*> frames) {
-  size_t addrCount = addrs.size();
-  size_t frameCount = frames.size();
-  if (addrCount > frameCount) {
-    FOLLY_SAFE_DFATAL(
-        "Not enough frames: addrCount: ",
-        addrCount,
-        " frameCount: ",
-        frameCount);
-    return 0;
-  }
-  size_t remaining = addrCount;
-
-  auto const dbg = detail::get_r_debug();
-  if (dbg == nullptr) {
-    return 0;
-  }
-  if (dbg->r_version != 1) {
-    return 0;
-  }
-
-  char selfPath[PATH_MAX + 8];
-  ssize_t selfSize;
-  if ((selfSize = readlink(exePath_.c_str(), selfPath, PATH_MAX + 1)) == -1) {
-    // Something has gone terribly wrong.
-    return 0;
-  }
-  selfPath[selfSize] = '\0';
-
-  // If we call symbolize on the same range of frames twice, results are
-  // slightly different. This is happening because we copy over the addresses
-  // again but in the second pass we don't hit the code for adjusting the
-  // address anymore. Therefore skipping copying over the addresses again if
-  // frames are already filled.
-  for (size_t i = 0; i < addrCount; i++) {
-    if (frames[i].found) {
-      continue;
-    }
-    frames[i].addr = addrs[i];
-  }
-
-  // Find out how many frames were filled in.
-  auto countFrames = [](folly::Range<SymbolizedFrame*> framesRange) {
-    return std::distance(
-        framesRange.begin(),
-        std::find_if(framesRange.begin(), framesRange.end(), [&](auto frame) {
-          return !frame.found;
-        }));
-  };
-
-  for (auto lmap = dbg->r_map; lmap != nullptr && remaining != 0;
-       lmap = lmap->l_next) {
-    // The empty string is used in place of the filename for the link_map
-    // corresponding to the running executable.  Additionally, the `l_addr' is
-    // 0 and the link_map appears to be first in the list---but none of this
-    // behavior appears to be documented, so checking for the empty string is
-    // as good as anything.
-    auto const objPath = lmap->l_name[0] != '\0' ? lmap->l_name : selfPath;
-    auto const elfFile = cache_->getFile(objPath);
-    if (!elfFile) {
-      continue;
-    }
-
-    for (size_t i = 0; i < addrCount && remaining != 0; ++i) {
-      auto& frame = frames[i];
-      if (frame.found) {
-        continue;
-      }
-
-      auto const addr = frame.addr;
-      if (symbolCache_) {
-        // Need a write lock, because EvictingCacheMap brings found item to
-        // front of eviction list.
-        auto lockedSymbolCache = symbolCache_->wlock();
-
-        auto const iter = lockedSymbolCache->find(addr);
-        if (iter != lockedSymbolCache->end()) {
-          size_t numCachedFrames = iter->second.size();
-          // 1 entry in cache is the non-inlined function call and that one
-          // already has space reserved at `frames[i]`
-          auto numInlineFrames = numCachedFrames - 1;
-          if (numInlineFrames <= frameCount - addrCount) {
-            // Move the rest of the frames to make space for inlined frames.
-            std::move_backward(
-                frames.begin() + i + 1,
-                frames.begin() + addrCount,
-                frames.begin() + addrCount + numInlineFrames);
-            // Overwrite frames[i] too (the non-inlined function call entry).
-            std::copy(
-                iter->second.begin(),
-                iter->second.begin() + numInlineFrames + 1,
-                frames.begin() + i);
-            i += numInlineFrames;
-            addrCount += numInlineFrames;
-          }
-          continue;
-        }
-      }
-
-      // Get the unrelocated, ELF-relative address by normalizing via the
-      // address at which the object is loaded.
-      auto const eaddr = static_cast<ElfAddr>(addr);
-      auto const maddr = lmap->l_addr;
-      auto const adjusted = eaddr < maddr ? ~ElfAddr(0) : eaddr - maddr;
-      size_t numInlined = 0;
-      if (containedInExecutableSegment(*elfFile, adjusted)) {
-        if (mode_ == LocationInfoMode::FULL_WITH_INLINE &&
-            frameCount > addrCount) {
-          size_t maxInline = std::min<size_t>(
-              kMaxInlineLocationInfoPerFrame, frameCount - addrCount);
-          // First use the trailing empty frames (index starting from addrCount)
-          // to get the inline call stack, then rotate these inline functions
-          // before the caller at `frame[i]`.
-          folly::Range<SymbolizedFrame*> inlineFrameRange(
-              frames.begin() + addrCount,
-              frames.begin() + addrCount + maxInline);
-          setSymbolizedFrame(
-              cache_, frame, elfFile, adjusted, mode_, inlineFrameRange);
-
-          numInlined = countFrames(inlineFrameRange);
-          // Rotate inline frames right before its caller frame.
-          std::rotate(
-              frames.begin() + i,
-              frames.begin() + addrCount,
-              frames.begin() + addrCount + numInlined);
-          addrCount += numInlined;
-        } else {
-          setSymbolizedFrame(cache_, frame, elfFile, adjusted, mode_);
-        }
-        --remaining;
-        if (symbolCache_) {
-          // Frames may already have been set here. It's fine to overwrite as
-          // the value should be the same.
-          symbolCache_->wlock()->set(
-              addr,
-              CachedSymbolizedFrames(
-                  frames.begin() + i, frames.begin() + i + numInlined + 1));
-        }
-        // Skip over the newly added inlined items.
-        i += numInlined;
-      }
-    }
-  }
-
-  return addrCount;
-}
+    folly::Range<SymbolizedFrame*> frames) { __builtin_trap() /* STUB: not implemented */; }
 
 FastStackTracePrinter::FastStackTracePrinter(
     std::unique_ptr<SymbolizePrinter> printer, size_t symbolCacheSize)
     : printer_(std::move(printer)),
-      symbolizer_(defaultElfCache(), LocationInfoMode::FULL, symbolCacheSize) {}
+      symbolizer_(defaultElfCache(), LocationInfoMode::FULL, symbolCacheSize) { __builtin_trap() /* STUB: not implemented */; }
 
 FastStackTracePrinter::~FastStackTracePrinter() = default;
 
-void FastStackTracePrinter::printStackTrace(bool symbolize) {
-  SCOPE_EXIT {
-    printer_->flush();
-  };
+void FastStackTracePrinter::printStackTrace(bool symbolize) { __builtin_trap() /* STUB: not implemented */; }
 
-  FrameArray<kMaxStackTraceDepth> addresses;
-
-  if (!getStackTraceSafe(addresses)) {
-    printer_->print("(error retrieving stack trace)\n");
-  } else {
-    symbolizeAndPrint(printer_, symbolizer_, addresses, symbolize);
-  }
-
-  addresses.frameCount = 0;
-  if (!getAsyncStackTraceSafe(addresses) || addresses.frameCount == 0) {
-    return;
-  }
-  printAsyncStackInfo([this](auto sp) { printer_->print(sp); });
-  symbolizeAndPrint(printer_, symbolizer_, addresses, symbolize);
-}
-
-void FastStackTracePrinter::flush() {
-  printer_->flush();
-}
+void FastStackTracePrinter::flush() { __builtin_trap() /* STUB: not implemented */; }
 
 TwoStepFastStackTracePrinter::TwoStepFastStackTracePrinter(
     std::unique_ptr<SymbolizePrinter> printer, size_t symbolCacheSize)
     : printer_(std::move(printer)),
-      symbolizer_(defaultElfCache(), LocationInfoMode::FULL, symbolCacheSize) {
-  getStackTraceSafe(syncAddresses_);
-  getAsyncStackTraceSafe(asyncAddresses_);
-}
+      symbolizer_(defaultElfCache(), LocationInfoMode::FULL, symbolCacheSize) { __builtin_trap() /* STUB: not implemented */; }
 
-void TwoStepFastStackTracePrinter::printStackTrace(bool symbolize) {
-  std::lock_guard lock(mutex_);
-  SCOPE_EXIT {
-    printer_->flush();
-  };
-
-  if (syncAddresses_.frameCount == 0) {
-    printer_->print("(error retrieving stack trace)\n");
-  } else {
-    symbolizeAndPrint(printer_, symbolizer_, syncAddresses_, symbolize);
-  }
-
-  if (asyncAddresses_.frameCount == 0) {
-    return;
-  }
-  printAsyncStackInfo([this](auto sp) { printer_->print(sp); });
-  symbolizeAndPrint(printer_, symbolizer_, asyncAddresses_, symbolize);
-}
+void TwoStepFastStackTracePrinter::printStackTrace(bool symbolize) { __builtin_trap() /* STUB: not implemented */; }
 #endif // FOLLY_HAVE_ELF && FOLLY_HAVE_DWARF
 
 SafeStackTracePrinter::SafeStackTracePrinter(int fd)
@@ -469,82 +162,15 @@ SafeStackTracePrinter::SafeStackTracePrinter(int fd)
           fd,
           SymbolizePrinter::COLOR_IF_TTY,
           size_t(64) << 10), // 64KiB
-      addresses_(std::make_unique<FrameArray<kMaxStackTraceDepth>>()) {}
+      addresses_(std::make_unique<FrameArray<kMaxStackTraceDepth>>()) { __builtin_trap() /* STUB: not implemented */; }
 
-void SafeStackTracePrinter::flush() {
-  printer_.flush();
-  fsyncNoInt(fd_);
-}
+void SafeStackTracePrinter::flush() { __builtin_trap() /* STUB: not implemented */; }
 
-void SafeStackTracePrinter::printSymbolizedStackTrace() {
-#if FOLLY_HAVE_ELF && FOLLY_HAVE_DWARF
-  // This function might run on an alternative stack allocated by
-  // UnsafeSelfAllocateStackTracePrinter. Capturing a stack from
-  // here is probably wrong.
+void SafeStackTracePrinter::printSymbolizedStackTrace() { __builtin_trap() /* STUB: not implemented */; }
 
-  // Do our best to populate location info, process is going to terminate,
-  // so performance isn't critical.
-  SignalSafeElfCache elfCache_;
-  Symbolizer symbolizer(&elfCache_, LocationInfoMode::FULL);
-  symbolizer.symbolize(*addresses_);
+void SafeStackTracePrinter::printUnsymbolizedStackTrace() { __builtin_trap() /* STUB: not implemented */; }
 
-  // Skip the top 2 frames captured by printStackTrace:
-  // getStackTraceSafe
-  // SafeStackTracePrinter::printStackTrace (captured stack)
-  //
-  // Leaving signalHandler on the stack for clarity, I think.
-  printer_.println(*addresses_, 2);
-#else
-  printUnsymbolizedStackTrace();
-#endif
-}
-
-void SafeStackTracePrinter::printUnsymbolizedStackTrace() {
-  print("(safe mode, symbolizer not available)\n");
-#if FOLLY_HAVE_BACKTRACE
-  // `backtrace_symbols_fd` from execinfo.h is not explicitly
-  // documented on either macOS or Linux to be async-signal-safe, but
-  // the implementation in
-  // https://opensource.apple.com/source/Libc/Libc-1353.60.8/ appears
-  // safe.
-  ::backtrace_symbols_fd(
-      reinterpret_cast<void**>(addresses_->addresses),
-      addresses_->frameCount,
-      fd_);
-#else
-  AddressFormatter formatter;
-  for (size_t i = 0; i < addresses_->frameCount; ++i) {
-    print(formatter.format(addresses_->addresses[i]));
-    print("\n");
-  }
-#endif
-}
-
-void SafeStackTracePrinter::printStackTrace(bool symbolize) {
-  SCOPE_EXIT {
-    flush();
-  };
-
-  // Skip the getStackTrace frame
-  if (!getStackTraceSafe(*addresses_)) {
-    print("(error retrieving stack trace)\n");
-  } else if (symbolize) {
-    printSymbolizedStackTrace();
-  } else {
-    printUnsymbolizedStackTrace();
-  }
-
-  addresses_->frameCount = 0;
-  if (!getAsyncStackTraceSafe(*addresses_) || addresses_->frameCount == 0) {
-    return;
-  }
-  printAsyncStackInfo([this](auto sp) { print(sp); });
-  if (symbolize) {
-    printSymbolizedStackTrace();
-  } else {
-    printUnsymbolizedStackTrace();
-  }
-}
+void SafeStackTracePrinter::printStackTrace(bool symbolize) { __builtin_trap() /* STUB: not implemented */; }
 
 #if FOLLY_HAVE_ELF && FOLLY_HAVE_DWARF
 namespace {
@@ -552,20 +178,7 @@ constexpr size_t kMaxStackTraceDepth = 100;
 
 template <size_t N, typename StackTraceFunc>
 std::string getStackTraceStrImpl(
-    StackTraceFunc func, bool showFullInfo = false, size_t skip = 0) {
-  FrameArray<N> addresses;
-
-  if (!func(addresses)) {
-    return "";
-  } else {
-    return detail::getStackTraceStr(
-        addresses.addresses,
-        addresses.frames,
-        addresses.frameCount,
-        showFullInfo,
-        skip);
-  }
-}
+    StackTraceFunc func, bool showFullInfo = false, size_t skip = 0) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace
 
 namespace detail {
@@ -574,46 +187,14 @@ std::string getStackTraceStr(
     SymbolizedFrame* frames,
     size_t frameCount,
     bool showFullInfo,
-    size_t skip) {
-  if (frameCount == 0 || skip >= frameCount) {
-    return {};
-  }
-
-  ElfCache elfCache;
-  LocationInfoMode mode =
-      showFullInfo ? LocationInfoMode::FULL : LocationInfoMode::FAST;
-  Symbolizer symbolizer(&elfCache, mode);
-  symbolizer.symbolize(addresses, frames, frameCount);
-
-  StringSymbolizePrinter printer;
-  printer.println(frames + skip, frameCount - skip);
-  return printer.str();
-}
+    size_t skip) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace detail
 
-std::string getStackTraceStr(bool showFullInfo, size_t skip) {
-  return getStackTraceStrImpl<kMaxStackTraceDepth>(
-      getStackTrace<kMaxStackTraceDepth>, showFullInfo, skip);
-}
+std::string getStackTraceStr(bool showFullInfo, size_t skip) { __builtin_trap() /* STUB: not implemented */; }
 
-std::string getAsyncStackTraceStr(size_t skip) {
-  return getStackTraceStrImpl<kMaxStackTraceDepth>(
-      getAsyncStackTraceSafe<kMaxStackTraceDepth>, skip);
-}
+std::string getAsyncStackTraceStr(size_t skip) { __builtin_trap() /* STUB: not implemented */; }
 
-std::vector<std::string> getSuspendedStackTraces() {
-  std::vector<std::string> stacks;
-  sweepSuspendedLeafFrames([&](AsyncStackFrame* topFrame) {
-    stacks.emplace_back(
-        getStackTraceStrImpl<kMaxStackTraceDepth>([topFrame](auto& frameArray) {
-          return detail::fixFrameArray(
-              frameArray,
-              getAsyncStackTraceFromInitialFrame(
-                  topFrame, frameArray.addresses, kMaxStackTraceDepth));
-        }));
-  });
-  return stacks;
-}
+std::vector<std::string> getSuspendedStackTraces() { __builtin_trap() /* STUB: not implemented */; }
 #endif // FOLLY_HAVE_ELF && FOLLY_HAVE_DWARF
 
 #if FOLLY_HAVE_SWAPCONTEXT
@@ -625,50 +206,11 @@ const size_t kMmapStackSize = 1 * 1024 * 1024;
 
 using MmapPtr = std::unique_ptr<char, void (*)(char*)>;
 
-MmapPtr getNull() {
-  return MmapPtr(nullptr, [](char*) {});
-}
+MmapPtr getNull() { __builtin_trap() /* STUB: not implemented */; }
 
 // Assign a mmap-allocated stack to oucp.
 // Return a non-empty smart pointer on success.
-MmapPtr allocateStack(ucontext_t* oucp, size_t pageSize) {
-  MmapPtr p(
-      (char*)mmap(
-          nullptr,
-          kMmapStackSize,
-          PROT_WRITE | PROT_READ,
-          MAP_ANONYMOUS | MAP_PRIVATE,
-          /* fd */ -1,
-          /* offset */ 0),
-      [](char* addr) {
-        // Usually runs inside a fatal signal handler.
-        // Error handling is skipped.
-        munmap(addr, kMmapStackSize);
-      });
-
-  if (!p) {
-    return getNull();
-  }
-
-  // Prepare read-only guard pages on both ends
-  if (pageSize * 2 >= kMmapStackSize) {
-    return getNull();
-  }
-  size_t upperBound = ((kMmapStackSize - 1) / pageSize) * pageSize;
-  if (mprotect(p.get(), pageSize, PROT_NONE) != 0) {
-    return getNull();
-  }
-  if (mprotect(p.get() + upperBound, kMmapStackSize - upperBound, PROT_NONE) !=
-      0) {
-    return getNull();
-  }
-
-  oucp->uc_stack.ss_sp = p.get() + pageSize;
-  oucp->uc_stack.ss_size = upperBound - pageSize;
-  oucp->uc_stack.ss_flags = 0;
-
-  return p;
-}
+MmapPtr allocateStack(ucontext_t* oucp, size_t pageSize) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
@@ -679,51 +221,7 @@ FOLLY_PUSH_WARNING
 FOLLY_GNU_DISABLE_WARNING("-Wdeprecated-declarations")
 #endif
 
-void UnsafeSelfAllocateStackTracePrinter::printSymbolizedStackTrace() {
-  if (pageSizeUnchecked_ <= 0) {
-    return;
-  }
-
-  ucontext_t cur;
-  memset(&cur, 0, sizeof(cur));
-  ucontext_t alt;
-  memset(&alt, 0, sizeof(alt));
-
-  if (getcontext(&alt) != 0) {
-    return;
-  }
-  alt.uc_link = &cur;
-
-  MmapPtr p = allocateStack(&alt, (size_t)pageSizeUnchecked_);
-  if (!p) {
-    return;
-  }
-
-  auto contextStart = [](UnsafeSelfAllocateStackTracePrinter* that) {
-    void const* fromStack;
-    size_t fromStackSize;
-    sanitizer_finish_switch_fiber(nullptr, &fromStack, &fromStackSize);
-    if (that) {
-      that->SafeStackTracePrinter::printSymbolizedStackTrace();
-    }
-    sanitizer_start_switch_fiber(nullptr, fromStack, fromStackSize);
-  };
-
-  makecontext(
-      &alt,
-      (void (*)())(void (*)(UnsafeSelfAllocateStackTracePrinter*))(
-          contextStart),
-      /* argc */ 1,
-      /* arg */ this);
-  void* currentFakestack;
-  sanitizer_start_switch_fiber(
-      &currentFakestack, alt.uc_stack.ss_sp, alt.uc_stack.ss_size);
-  // NOTE: swapcontext is not async-signal-safe
-  if (swapcontext(&cur, &alt) != 0) {
-    contextStart(nullptr);
-  }
-  sanitizer_finish_switch_fiber(currentFakestack, nullptr, nullptr);
-}
+void UnsafeSelfAllocateStackTracePrinter::printSymbolizedStackTrace() { __builtin_trap() /* STUB: not implemented */; }
 
 FOLLY_POP_WARNING
 

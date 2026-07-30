@@ -65,19 +65,11 @@ namespace gmock_helpers {
 //         }));
 //
 template <typename F>
-auto CoInvoke(F&& f) {
-  return ::testing::Invoke([f = static_cast<F&&>(f)](auto&&... a) {
-    return co_invoke(f, static_cast<decltype(a)>(a)...);
-  });
-}
+auto CoInvoke(F&& f) { __builtin_trap() /* STUB: not implemented */; }
 
 // Member function overload
 template <class Class, typename MethodPtr>
-auto CoInvoke(Class* obj_ptr, MethodPtr method_ptr) {
-  return ::testing::Invoke([=](auto&&... a) {
-    return co_invoke(method_ptr, obj_ptr, static_cast<decltype(a)>(a)...);
-  });
-}
+auto CoInvoke(Class* obj_ptr, MethodPtr method_ptr) { __builtin_trap() /* STUB: not implemented */; }
 
 // CoInvoke variant that does not pass arguments to callback function.
 //
@@ -95,19 +87,11 @@ auto CoInvoke(Class* obj_ptr, MethodPtr method_ptr) {
 //           co_return 42;
 //         }));
 template <typename F>
-auto CoInvokeWithoutArgs(F&& f) {
-  return ::testing::InvokeWithoutArgs([f = static_cast<F&&>(f)]() {
-    return co_invoke(f);
-  });
-}
+auto CoInvokeWithoutArgs(F&& f) { __builtin_trap() /* STUB: not implemented */; }
 
 // Member function overload
 template <class Class, typename MethodPtr>
-auto CoInvokeWithoutArgs(Class* obj_ptr, MethodPtr method_ptr) {
-  return ::testing::InvokeWithoutArgs([=]() {
-    return co_invoke(method_ptr, obj_ptr);
-  });
-}
+auto CoInvokeWithoutArgs(Class* obj_ptr, MethodPtr method_ptr) { __builtin_trap() /* STUB: not implemented */; }
 
 namespace detail {
 
@@ -121,41 +105,14 @@ class CoroExceptionMatcherImpl {
       : inner_matcher_(std::move(inner_matcher)),
         // Convert the inner matcher to a concrete Matcher type so we can
         // use its DescribeTo/DescribeNegationTo methods.
-        callable_matcher_(inner_matcher_) {}
+        callable_matcher_(inner_matcher_) { __builtin_trap() /* STUB: not implemented */; }
 
-  void DescribeTo(std::ostream* os) const { callable_matcher_.DescribeTo(os); }
+  void DescribeTo(std::ostream* os) const { __builtin_trap() /* STUB: not implemented */; }
 
-  void DescribeNegationTo(std::ostream* os) const {
-    callable_matcher_.DescribeNegationTo(os);
-  }
+  void DescribeNegationTo(std::ostream* os) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename T>
-  bool MatchAndExplain(T&& x, ::testing::MatchResultListener* listener) const {
-    // Task is move-only. GoogleTest passes values as const T&, but we need
-    // to move the Task into blockingWait. We use const_cast to enable the
-    // move. This is safe because each matcher instance is used only once.
-    using MutableT = std::remove_const_t<std::remove_reference_t<T>>;
-    auto& mutableX = const_cast<MutableT&>(x);
-
-    // Wrap the task in a shared_ptr so the callable can be const-invoked
-    // (GMock's Throws matcher requires the callable to be const-invocable).
-    auto taskHolder =
-        std::make_shared<std::optional<MutableT>>(std::move(mutableX));
-
-    std::function<void()> callable = [taskHolder]() {
-      if (!taskHolder->has_value()) {
-        throw std::logic_error("Task already consumed");
-      }
-      auto task = std::move(taskHolder->value());
-      taskHolder->reset();
-      blockingWait(std::move(task));
-    };
-
-    // Delegate to the inner matcher (Throws/ThrowsMessage).
-    // GMock's Throws matchers expect a callable, which they invoke to check
-    // for exceptions.
-    return callable_matcher_.MatchAndExplain(callable, listener);
-  }
+  bool MatchAndExplain(T&& x, ::testing::MatchResultListener* listener) const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   InnerMatcher inner_matcher_;
@@ -163,15 +120,7 @@ class CoroExceptionMatcherImpl {
 };
 
 template <typename Fn>
-auto makeCoAction(Fn&& fn) {
-  static_assert(
-      std::is_copy_constructible_v<remove_cvref_t<Fn>>,
-      "Fn should be copyable to allow calling mocked call multiple times.");
-
-  using Ret = invoke_result_t<remove_cvref_t<Fn>&&>;
-  return ::testing::InvokeWithoutArgs(
-      [fn = std::forward<Fn>(fn)]() mutable -> Ret { return co_invoke(fn); });
-}
+auto makeCoAction(Fn&& fn) { __builtin_trap() /* STUB: not implemented */; }
 
 // Helper class to capture a ByMove return value for mocked coroutine function.
 // Adds a test failure if it is moved twice like:
@@ -182,17 +131,9 @@ struct OnceForwarder {
   using V = remove_cvref_t<R>;
 
   explicit OnceForwarder(R r) noexcept(std::is_nothrow_constructible_v<V>)
-      : val_(static_cast<R>(r)) {}
+      : val_(static_cast<R>(r)) { __builtin_trap() /* STUB: not implemented */; }
 
-  R operator()() noexcept {
-    auto performedPreviously =
-        performed_.exchange(true, std::memory_order_relaxed);
-    if (performedPreviously) {
-      terminate_with<std::runtime_error>(
-          "a CoReturnByMove action must be performed only once");
-    }
-    return static_cast<R>(val_);
-  }
+  R operator()() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   V val_;
@@ -207,12 +148,10 @@ struct OnceForwarder {
 template <typename T>
 class CoReturnImpl {
  public:
-  explicit CoReturnImpl(T&& value) : value_(std::move(value)) {}
+  explicit CoReturnImpl(T&& value) : value_(std::move(value)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Result, typename ArgumentTuple>
-  Result Perform(const ArgumentTuple& /* unused */) const {
-    return [](T value) -> Result { co_return value; }(T(value_));
-  }
+  Result Perform(const ArgumentTuple& /* unused */) const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   T value_;
@@ -222,14 +161,10 @@ template <typename T>
 class CoReturnByMoveImpl {
  public:
   explicit CoReturnByMoveImpl(std::shared_ptr<OnceForwarder<T&&>> forwarder)
-      : forwarder_(std::move(forwarder)) {}
+      : forwarder_(std::move(forwarder)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Result, typename ArgumentTuple>
-  Result Perform(const ArgumentTuple& /* unused */) const {
-    return [](std::shared_ptr<OnceForwarder<T&&>> forwarder) -> Result {
-      co_return (*forwarder)();
-    }(forwarder_);
-  }
+  Result Perform(const ArgumentTuple& /* unused */) const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   std::shared_ptr<OnceForwarder<T&&>> forwarder_;
@@ -267,43 +202,18 @@ class CoReturnByMoveImpl {
 //  EXPECT_CALL(mock, co_foo(_))
 //     .WillRepeatedly(CoThrow<std::string>(std::runtime_error("error")));
 template <typename T>
-auto CoReturn(T ret) {
-  return ::testing::MakePolymorphicAction(
-      detail::CoReturnImpl<T>(std::move(ret)));
-}
+auto CoReturn(T ret) { __builtin_trap() /* STUB: not implemented */; }
 
-inline auto CoReturn() {
-  return ::testing::InvokeWithoutArgs([]() -> Task<> { co_return; });
-}
+inline auto CoReturn() { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-auto CoReturnByMove(T&& ret) {
-  static_assert(
-      !std::is_lvalue_reference_v<decltype(ret)>,
-      "the argument must be passed as non-const rvalue-ref");
-  static_assert(
-      !std::is_const_v<T>,
-      "the argument must be passed as non-const rvalue-ref");
-
-  auto ptr = std::make_shared<detail::OnceForwarder<T&&>>(std::move(ret));
-
-  return ::testing::MakePolymorphicAction(
-      detail::CoReturnByMoveImpl<T>(std::move(ptr)));
-}
+auto CoReturnByMove(T&& ret) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T, typename Ex>
-auto CoThrow(Ex&& e) {
-  return detail::makeCoAction([ex = std::forward<Ex>(e)]() -> Task<T> {
-    co_yield co_error(ex);
-  });
-}
+auto CoThrow(Ex&& e) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-auto CoStoppedMayThrow() {
-  return detail::makeCoAction([]() -> Task<T> {
-    co_yield co_stopped_may_throw;
-  });
-}
+auto CoStoppedMayThrow() { __builtin_trap() /* STUB: not implemented */; }
 
 // CoThrows()
 // CoThrows(exceptionMatcher)
@@ -337,30 +247,13 @@ auto CoStoppedMayThrow() {
 //           Property(&std::runtime_error::what, HasSubstr("message"))));
 
 template <typename Err>
-auto CoThrows() {
-  return ::testing::MakePolymorphicMatcher(
-      detail::CoroExceptionMatcherImpl<decltype(::testing::Throws<Err>())>(
-          ::testing::Throws<Err>()));
-}
+auto CoThrows() { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Err, typename ExceptionMatcher>
-auto CoThrows(const ExceptionMatcher& exception_matcher) {
-  return ::testing::MakePolymorphicMatcher(
-      detail::CoroExceptionMatcherImpl<decltype(::testing::Throws<Err>(
-          exception_matcher))>(::testing::Throws<Err>(exception_matcher)));
-}
+auto CoThrows(const ExceptionMatcher& exception_matcher) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Err, typename MessageMatcher>
-auto CoThrowsMessage(MessageMatcher&& message_matcher) {
-  static_assert(
-      std::is_base_of_v<std::exception, Err>,
-      "expected an std::exception-derived type");
-  return ::testing::MakePolymorphicMatcher(
-      detail::CoroExceptionMatcherImpl<decltype(::testing::ThrowsMessage<Err>(
-          std::forward<MessageMatcher>(message_matcher)))>(
-          ::testing::ThrowsMessage<Err>(
-              std::forward<MessageMatcher>(message_matcher))));
-}
+auto CoThrowsMessage(MessageMatcher&& message_matcher) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace gmock_helpers
 } // namespace coro

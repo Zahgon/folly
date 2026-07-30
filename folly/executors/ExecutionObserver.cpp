@@ -26,27 +26,8 @@ ExecutionObserverScopeGuard::ExecutionObserverScopeGuard(
     folly::ExecutionObserver::CallbackType callbackType)
     : observerList_(observerList),
       id_{reinterpret_cast<uintptr_t>(id)},
-      callbackType_(callbackType) {
-  FOLLY_SDT(
-      folly,
-      execution_observer_callbacks_starting,
-      id_,
-      static_cast<int>(callbackType_));
-  for (auto& observer : *observerList_) {
-    observer.starting(id_, callbackType_);
-  }
-}
+      callbackType_(callbackType) { __builtin_trap() /* STUB: not implemented */; }
 
-ExecutionObserverScopeGuard::~ExecutionObserverScopeGuard() {
-  for (auto& observer : *observerList_) {
-    observer.stopped(id_, callbackType_);
-  }
-
-  FOLLY_SDT(
-      folly,
-      execution_observer_callbacks_stopped,
-      id_,
-      static_cast<int>(callbackType_));
-}
+ExecutionObserverScopeGuard::~ExecutionObserverScopeGuard() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

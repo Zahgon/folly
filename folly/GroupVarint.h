@@ -76,16 +76,13 @@ class GroupVarint<uint32_t> : public detail::GroupVarintBase<uint32_t> {
   /**
    * Return the number of bytes used to encode these four values.
    */
-  static size_t size(uint32_t a, uint32_t b, uint32_t c, uint32_t d) {
-    return (size_t)kHeaderSize + (size_t)kGroupSize + key(a) + key(b) + key(c) +
-        key(d);
-  }
+  static size_t size(uint32_t a, uint32_t b, uint32_t c, uint32_t d) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return the number of bytes used to encode four uint32_t values stored
    * at consecutive positions in an array.
    */
-  static size_t size(const uint32_t* p) { return size(p[0], p[1], p[2], p[3]); }
+  static size_t size(const uint32_t* p) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return the number of bytes used to encode count (<= 4) values.
@@ -93,79 +90,32 @@ class GroupVarint<uint32_t> : public detail::GroupVarintBase<uint32_t> {
    * the first "count" values correctly (if the remaining size() -
    * partialSize() bytes are filled with garbage).
    */
-  static size_t partialSize(const type* p, size_t count) {
-    DCHECK_LE(count, kGroupSize);
-    size_t s = kHeaderSize + count;
-    for (; count; --count, ++p) {
-      s += key(*p);
-    }
-    return s;
-  }
+  static size_t partialSize(const type* p, size_t count) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return the number of values from *p that are valid from an encoded
    * buffer of size bytes.
    */
-  static size_t partialCount(const char* p, size_t size) {
-    uint8_t v = uint8_t(*p);
-    size_t s = kHeaderSize;
-    s += 1 + b0key(v);
-    if (s > size) {
-      return 0;
-    }
-    s += 1 + b1key(v);
-    if (s > size) {
-      return 1;
-    }
-    s += 1 + b2key(v);
-    if (s > size) {
-      return 2;
-    }
-    s += 1 + b3key(v);
-    if (s > size) {
-      return 3;
-    }
-    return 4;
-  }
+  static size_t partialCount(const char* p, size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Given a pointer to the beginning of an GroupVarint32-encoded block,
    * return the number of bytes used by the encoding.
    */
-  static size_t encodedSize(const char* p) {
-    return (size_t)kHeaderSize + (size_t)kGroupSize + b0key(uint8_t(*p)) +
-        b1key(uint8_t(*p)) + b2key(uint8_t(*p)) + b3key(uint8_t(*p));
-  }
+  static size_t encodedSize(const char* p) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Encode four uint32_t values into the buffer pointed-to by p, and return
    * the next position in the buffer (that is, one character past the last
    * encoded byte).  p needs to have at least size()+4 bytes available.
    */
-  static char* encode(char* p, uint32_t a, uint32_t b, uint32_t c, uint32_t d) {
-    uint8_t b0key = key(a);
-    uint8_t b1key = key(b);
-    uint8_t b2key = key(c);
-    uint8_t b3key = key(d);
-    *p++ = (b3key << 6) | (b2key << 4) | (b1key << 2) | b0key;
-    storeUnaligned<uint32_t>(p, a);
-    p += b0key + 1;
-    storeUnaligned<uint32_t>(p, b);
-    p += b1key + 1;
-    storeUnaligned<uint32_t>(p, c);
-    p += b2key + 1;
-    storeUnaligned<uint32_t>(p, d);
-    p += b3key + 1;
-    return p;
-  }
+  static char* encode(char* p, uint32_t a, uint32_t b, uint32_t c, uint32_t d) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Encode four uint32_t values from the array pointed-to by src into the
    * buffer pointed-to by p, similar to encode(p,a,b,c,d) above.
    */
-  static char* encode(char* p, const uint32_t* src) {
-    return encode(p, src[0], src[1], src[2], src[3]);
-  }
+  static char* encode(char* p, const uint32_t* src) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Decode four uint32_t values from a buffer, and return the next position
@@ -174,88 +124,41 @@ class GroupVarint<uint32_t> : public detail::GroupVarintBase<uint32_t> {
    * may be read but ignored).
    */
   static const char* decode_simple(
-      const char* p, uint32_t* a, uint32_t* b, uint32_t* c, uint32_t* d) {
-    size_t k = loadUnaligned<uint8_t>(p);
-    const char* end = p + detail::groupVarintLengths[k];
-    ++p;
-    size_t k0 = b0key(k);
-    *a = loadUnaligned<uint32_t>(p) & kMask[k0];
-    p += k0 + 1;
-    size_t k1 = b1key(k);
-    *b = loadUnaligned<uint32_t>(p) & kMask[k1];
-    p += k1 + 1;
-    size_t k2 = b2key(k);
-    *c = loadUnaligned<uint32_t>(p) & kMask[k2];
-    p += k2 + 1;
-    size_t k3 = b3key(k);
-    *d = loadUnaligned<uint32_t>(p) & kMask[k3];
-    // p += k3+1;
-    return end;
-  }
+      const char* p, uint32_t* a, uint32_t* b, uint32_t* c, uint32_t* d) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Decode four uint32_t values from a buffer and store them in the array
    * pointed-to by dest, similar to decode(p,a,b,c,d) above.
    */
-  static const char* decode_simple(const char* p, uint32_t* dest) {
-    return decode_simple(p, dest, dest + 1, dest + 2, dest + 3);
-  }
+  static const char* decode_simple(const char* p, uint32_t* dest) { __builtin_trap() /* STUB: not implemented */; }
 
 #if FOLLY_SSE >= 4
   /**
    * Just like the non-SSSE3 decode below, but with the additional constraint
    * that we must be able to read at least 17 bytes from the input pointer, p.
    */
-  static const char* decode(const char* p, uint32_t* dest) {
-    uint8_t key = uint8_t(p[0]);
-    __m128i val = _mm_loadu_si128((const __m128i*)(p + 1));
-    __m128i mask =
-        _mm_load_si128((const __m128i*)detail::groupVarintSSEMasks[key].data());
-    __m128i r = _mm_shuffle_epi8(val, mask);
-    _mm_storeu_si128((__m128i*)dest, r);
-    return p + detail::groupVarintLengths[key];
-  }
+  static const char* decode(const char* p, uint32_t* dest) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Just like decode_simple, but with the additional constraint that
    * we must be able to read at least 17 bytes from the input pointer, p.
    */
   static const char* decode(
-      const char* p, uint32_t* a, uint32_t* b, uint32_t* c, uint32_t* d) {
-    uint8_t key = uint8_t(p[0]);
-    __m128i val = _mm_loadu_si128((const __m128i*)(p + 1));
-    __m128i mask =
-        _mm_load_si128((const __m128i*)detail::groupVarintSSEMasks[key].data());
-    __m128i r = _mm_shuffle_epi8(val, mask);
-
-    *a = uint32_t(_mm_extract_epi32(r, 0));
-    *b = uint32_t(_mm_extract_epi32(r, 1));
-    *c = uint32_t(_mm_extract_epi32(r, 2));
-    *d = uint32_t(_mm_extract_epi32(r, 3));
-
-    return p + detail::groupVarintLengths[key];
-  }
+      const char* p, uint32_t* a, uint32_t* b, uint32_t* c, uint32_t* d) { __builtin_trap() /* STUB: not implemented */; }
 
 #else // FOLLY_SSE >= 4
   static const char* decode(
-      const char* p, uint32_t* a, uint32_t* b, uint32_t* c, uint32_t* d) {
-    return decode_simple(p, a, b, c, d);
-  }
+      const char* p, uint32_t* a, uint32_t* b, uint32_t* c, uint32_t* d) { __builtin_trap() /* STUB: not implemented */; }
 
-  static const char* decode(const char* p, uint32_t* dest) {
-    return decode_simple(p, dest);
-  }
+  static const char* decode(const char* p, uint32_t* dest) { __builtin_trap() /* STUB: not implemented */; }
 #endif // FOLLY_SSE >= 4
 
  private:
-  static uint8_t key(uint32_t x) {
-    // __builtin_clz is undefined for the x==0 case
-    return uint8_t(3 - (__builtin_clz(x | 1) / 8));
-  }
-  static size_t b0key(size_t x) { return x & 3; }
-  static size_t b1key(size_t x) { return (x >> 2) & 3; }
-  static size_t b2key(size_t x) { return (x >> 4) & 3; }
-  static size_t b3key(size_t x) { return (x >> 6) & 3; }
+  static uint8_t key(uint32_t x) { __builtin_trap() /* STUB: not implemented */; }
+  static size_t b0key(size_t x) { __builtin_trap() /* STUB: not implemented */; }
+  static size_t b1key(size_t x) { __builtin_trap() /* STUB: not implemented */; }
+  static size_t b2key(size_t x) { __builtin_trap() /* STUB: not implemented */; }
+  static size_t b3key(size_t x) { __builtin_trap() /* STUB: not implemented */; }
 
   static const uint32_t kMask[];
 };
@@ -277,18 +180,13 @@ class GroupVarint<uint64_t> : public detail::GroupVarintBase<uint64_t> {
    * Return the number of bytes used to encode these five values.
    */
   static size_t size(
-      uint64_t a, uint64_t b, uint64_t c, uint64_t d, uint64_t e) {
-    return (size_t)kHeaderSize + (size_t)kGroupSize + key(a) + key(b) + key(c) +
-        key(d) + key(e);
-  }
+      uint64_t a, uint64_t b, uint64_t c, uint64_t d, uint64_t e) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return the number of bytes used to encode five uint64_t values stored
    * at consecutive positions in an array.
    */
-  static size_t size(const uint64_t* p) {
-    return size(p[0], p[1], p[2], p[3], p[4]);
-  }
+  static size_t size(const uint64_t* p) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return the number of bytes used to encode count (<= 4) values.
@@ -296,54 +194,19 @@ class GroupVarint<uint64_t> : public detail::GroupVarintBase<uint64_t> {
    * the first "count" values correctly (if the remaining size() -
    * partialSize() bytes are filled with garbage).
    */
-  static size_t partialSize(const type* p, size_t count) {
-    DCHECK_LE(count, kGroupSize);
-    size_t s = kHeaderSize + count;
-    for (; count; --count, ++p) {
-      s += key(*p);
-    }
-    return s;
-  }
+  static size_t partialSize(const type* p, size_t count) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return the number of values from *p that are valid from an encoded
    * buffer of size bytes.
    */
-  static size_t partialCount(const char* p, size_t size) {
-    uint16_t v = loadUnaligned<uint16_t>(p);
-    size_t s = kHeaderSize;
-    s += 1 + b0key(v);
-    if (s > size) {
-      return 0;
-    }
-    s += 1 + b1key(v);
-    if (s > size) {
-      return 1;
-    }
-    s += 1 + b2key(v);
-    if (s > size) {
-      return 2;
-    }
-    s += 1 + b3key(v);
-    if (s > size) {
-      return 3;
-    }
-    s += 1 + b4key(v);
-    if (s > size) {
-      return 4;
-    }
-    return 5;
-  }
+  static size_t partialCount(const char* p, size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Given a pointer to the beginning of an GroupVarint64-encoded block,
    * return the number of bytes used by the encoding.
    */
-  static size_t encodedSize(const char* p) {
-    uint16_t n = loadUnaligned<uint16_t>(p);
-    return (size_t)kHeaderSize + (size_t)kGroupSize + b0key(n) + b1key(n) +
-        b2key(n) + b3key(n) + b4key(n);
-  }
+  static size_t encodedSize(const char* p) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Encode five uint64_t values into the buffer pointed-to by p, and return
@@ -351,38 +214,13 @@ class GroupVarint<uint64_t> : public detail::GroupVarintBase<uint64_t> {
    * encoded byte).  p needs to have at least size()+8 bytes available.
    */
   static char* encode(
-      char* p, uint64_t a, uint64_t b, uint64_t c, uint64_t d, uint64_t e) {
-    uint16_t b0key = key(a);
-    uint16_t b1key = key(b);
-    uint16_t b2key = key(c);
-    uint16_t b3key = key(d);
-    uint16_t b4key = key(e);
-    storeUnaligned<uint16_t>(
-        p,
-        uint16_t(
-            (b4key << 12) | (b3key << 9) | (b2key << 6) | (b1key << 3) |
-            b0key));
-    p += 2;
-    storeUnaligned<uint64_t>(p, a);
-    p += b0key + 1;
-    storeUnaligned<uint64_t>(p, b);
-    p += b1key + 1;
-    storeUnaligned<uint64_t>(p, c);
-    p += b2key + 1;
-    storeUnaligned<uint64_t>(p, d);
-    p += b3key + 1;
-    storeUnaligned<uint64_t>(p, e);
-    p += b4key + 1;
-    return p;
-  }
+      char* p, uint64_t a, uint64_t b, uint64_t c, uint64_t d, uint64_t e) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Encode five uint64_t values from the array pointed-to by src into the
    * buffer pointed-to by p, similar to encode(p,a,b,c,d,e) above.
    */
-  static char* encode(char* p, const uint64_t* src) {
-    return encode(p, src[0], src[1], src[2], src[3], src[4]);
-  }
+  static char* encode(char* p, const uint64_t* src) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Decode five uint64_t values from a buffer, and return the next position
@@ -396,48 +234,24 @@ class GroupVarint<uint64_t> : public detail::GroupVarintBase<uint64_t> {
       uint64_t* b,
       uint64_t* c,
       uint64_t* d,
-      uint64_t* e) {
-    uint16_t k = loadUnaligned<uint16_t>(p);
-    p += 2;
-    uint8_t k0 = b0key(k);
-    *a = loadUnaligned<uint64_t>(p) & kMask[k0];
-    p += k0 + 1;
-    uint8_t k1 = b1key(k);
-    *b = loadUnaligned<uint64_t>(p) & kMask[k1];
-    p += k1 + 1;
-    uint8_t k2 = b2key(k);
-    *c = loadUnaligned<uint64_t>(p) & kMask[k2];
-    p += k2 + 1;
-    uint8_t k3 = b3key(k);
-    *d = loadUnaligned<uint64_t>(p) & kMask[k3];
-    p += k3 + 1;
-    uint8_t k4 = b4key(k);
-    *e = loadUnaligned<uint64_t>(p) & kMask[k4];
-    p += k4 + 1;
-    return p;
-  }
+      uint64_t* e) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Decode five uint64_t values from a buffer and store them in the array
    * pointed-to by dest, similar to decode(p,a,b,c,d,e) above.
    */
-  static const char* decode(const char* p, uint64_t* dest) {
-    return decode(p, dest, dest + 1, dest + 2, dest + 3, dest + 4);
-  }
+  static const char* decode(const char* p, uint64_t* dest) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   enum { kHeaderBytes = 2 };
 
-  static uint8_t key(uint64_t x) {
-    // __builtin_clzll is undefined for the x==0 case
-    return uint8_t(7 - (__builtin_clzll(x | 1) / 8));
-  }
+  static uint8_t key(uint64_t x) { __builtin_trap() /* STUB: not implemented */; }
 
-  static uint8_t b0key(uint16_t x) { return x & 7u; }
-  static uint8_t b1key(uint16_t x) { return (x >> 3) & 7u; }
-  static uint8_t b2key(uint16_t x) { return (x >> 6) & 7u; }
-  static uint8_t b3key(uint16_t x) { return (x >> 9) & 7u; }
-  static uint8_t b4key(uint16_t x) { return (x >> 12) & 7u; }
+  static uint8_t b0key(uint16_t x) { __builtin_trap() /* STUB: not implemented */; }
+  static uint8_t b1key(uint16_t x) { __builtin_trap() /* STUB: not implemented */; }
+  static uint8_t b2key(uint16_t x) { __builtin_trap() /* STUB: not implemented */; }
+  static uint8_t b3key(uint16_t x) { __builtin_trap() /* STUB: not implemented */; }
+  static uint8_t b4key(uint16_t x) { __builtin_trap() /* STUB: not implemented */; }
 
   static const uint64_t kMask[];
 };
@@ -459,52 +273,33 @@ class GroupVarintEncoder {
   using Base = GroupVarint<T>;
   using type = T;
 
-  explicit GroupVarintEncoder(Output out) : out_(out), count_(0) {}
+  explicit GroupVarintEncoder(Output out) : out_(out), count_(0) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~GroupVarintEncoder() { finish(); }
+  ~GroupVarintEncoder() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Add a value to the encoder.
    */
-  void add(type val) {
-    buf_[count_++] = val;
-    if (count_ == Base::kGroupSize) {
-      char* p = Base::encode(tmp_, buf_);
-      out_(StringPiece(tmp_, p));
-      count_ = 0;
-    }
-  }
+  void add(type val) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Finish encoding, flushing any buffered values if necessary.
    * After finish(), the encoder is immediately ready to encode more data
    * to the same output.
    */
-  void finish() {
-    if (count_) {
-      // This is not strictly necessary, but it makes testing easy;
-      // uninitialized bytes are guaranteed to be recorded as taking one byte
-      // (not more).
-      for (size_t i = count_; i < Base::kGroupSize; i++) {
-        buf_[i] = 0;
-      }
-      Base::encode(tmp_, buf_);
-      out_(StringPiece(tmp_, Base::partialSize(buf_, count_)));
-      count_ = 0;
-    }
-  }
+  void finish() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return the appender that was used.
    */
-  Output& output() { return out_; }
-  const Output& output() const { return out_; }
+  Output& output() { __builtin_trap() /* STUB: not implemented */; }
+  const Output& output() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Reset the encoder, disregarding any state (except what was already
    * flushed to the output, of course).
    */
-  void clear() { count_ = 0; }
+  void clear() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   Output out_;
@@ -533,82 +328,16 @@ class GroupVarintDecoder {
         limit_(end_),
         pos_(0),
         count_(0),
-        remaining_(maxCount) {}
+        remaining_(maxCount) { __builtin_trap() /* STUB: not implemented */; }
 
-  void reset(StringPiece data, size_t maxCount = (size_t)-1) {
-    rrest_ = data.end();
-    p_ = data.data();
-    end_ = data.end();
-    limit_ = end_;
-    pos_ = 0;
-    count_ = 0;
-    remaining_ = maxCount;
-  }
+  void reset(StringPiece data, size_t maxCount = (size_t)-1) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Read and return the next value.
    */
-  bool next(type* val) {
-    if (pos_ == count_) {
-      // refill
-      size_t rem = size_t(end_ - p_);
-      if (rem == 0 || remaining_ == 0) {
-        return false;
-      }
-      // next() attempts to read one full group at a time, and so we must have
-      // at least enough bytes readable after its end to handle the case if the
-      // last group is full.
-      //
-      // The best way to ensure this is to ensure that data has at least
-      // Base::kMaxSize - 1 bytes readable *after* the end, otherwise we'll copy
-      // into a temporary buffer.
-      if (limit_ - p_ < Base::kMaxSize) {
-        memcpy(tmp_, p_, rem);
-        p_ = tmp_;
-        end_ = p_ + rem;
-        limit_ = tmp_ + sizeof(tmp_);
-      }
-      pos_ = 0;
-      const char* n = Base::decode(p_, buf_);
-      if (n <= end_) {
-        // Full group could be decoded
-        if (remaining_ >= Base::kGroupSize) {
-          remaining_ -= Base::kGroupSize;
-          count_ = Base::kGroupSize;
-          p_ = n;
-        } else {
-          count_ = remaining_;
-          remaining_ = 0;
-          p_ += Base::partialSize(buf_, count_);
-        }
-      } else {
-        // Can't decode a full group
-        count_ = Base::partialCount(p_, size_t(end_ - p_));
-        if (remaining_ >= count_) {
-          remaining_ -= count_;
-          p_ = end_;
-        } else {
-          count_ = remaining_;
-          remaining_ = 0;
-          p_ += Base::partialSize(buf_, count_);
-        }
-        if (count_ == 0) {
-          return false;
-        }
-      }
-    }
-    *val = buf_[pos_++];
-    return true;
-  }
+  bool next(type* val) { __builtin_trap() /* STUB: not implemented */; }
 
-  StringPiece rest() const {
-    // This is only valid after next() returned false
-    CHECK(pos_ == count_ && (p_ == end_ || remaining_ == 0));
-    // p_ may point to the internal buffer (tmp_), but we want
-    // to return subpiece of the original data
-    size_t size = size_t(end_ - p_);
-    return StringPiece(rrest_ - size, rrest_);
-  }
+  StringPiece rest() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   const char* rrest_;

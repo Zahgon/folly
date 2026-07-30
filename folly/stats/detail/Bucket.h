@@ -35,16 +35,7 @@ namespace detail {
 //
 // If the ReturnType is integral, the result might be clamped to avoid overflow.
 template <typename ReturnType>
-ReturnType avgHelper(long double sum, uint64_t count) {
-  if (count == 0) {
-    return ReturnType(0);
-  }
-  const long double countf = count;
-  if constexpr (std::is_integral<ReturnType>::value) {
-    return constexpr_clamp_cast<ReturnType>(sum / countf);
-  }
-  return static_cast<ReturnType>(sum / countf);
-}
+ReturnType avgHelper(long double sum, uint64_t count) { __builtin_trap() /* STUB: not implemented */; }
 
 // In all other cases divide using double precision.
 // This should be relatively fast, and accurate enough for most use cases.
@@ -54,17 +45,7 @@ template <typename ReturnType, typename ValueType>
 typename std::enable_if<
     !std::is_same<typename std::remove_cv<ValueType>::type, long double>::value,
     ReturnType>::type
-avgHelper(ValueType sum, uint64_t count) {
-  if (count == 0) {
-    return ReturnType(0);
-  }
-  const double sumf = double(sum);
-  const double countf = double(count);
-  if constexpr (std::is_integral<ReturnType>::value) {
-    return constexpr_clamp_cast<ReturnType>(sumf / countf);
-  }
-  return static_cast<ReturnType>(sumf / countf);
-}
+avgHelper(ValueType sum, uint64_t count) { __builtin_trap() /* STUB: not implemented */; }
 
 // Helpers to add bucket counts and values without
 // ever causing undefined behavior
@@ -73,32 +54,24 @@ avgHelper(ValueType sum, uint64_t count) {
 template <
     typename ValueType,
     typename std::enable_if<!std::is_integral<ValueType>::value, int>::type = 0>
-void addHelper(ValueType& a, const ValueType& b) {
-  a += b;
-}
+void addHelper(ValueType& a, const ValueType& b) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     typename ValueType,
     typename std::enable_if<!std::is_integral<ValueType>::value, int>::type = 0>
-void subtractHelper(ValueType& a, const ValueType& b) {
-  a -= b;
-}
+void subtractHelper(ValueType& a, const ValueType& b) { __builtin_trap() /* STUB: not implemented */; }
 
 // For integral values we use folly/ConstexprMath.h to make
 // the math safe and predictable
 template <
     typename ValueType,
     typename std::enable_if<std::is_integral<ValueType>::value, int>::type = 0>
-void addHelper(ValueType& a, const ValueType& b) {
-  a = constexpr_add_overflow_clamped(a, b);
-}
+void addHelper(ValueType& a, const ValueType& b) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     typename ValueType,
     typename std::enable_if<std::is_integral<ValueType>::value, int>::type = 0>
-void subtractHelper(ValueType& a, const ValueType& b) {
-  a = constexpr_sub_overflow_clamped(a, b);
-}
+void subtractHelper(ValueType& a, const ValueType& b) { __builtin_trap() /* STUB: not implemented */; }
 
 /*
  * Helper function to compute the rate per Interval,
@@ -109,68 +82,25 @@ template <
     typename Duration = std::chrono::seconds,
     typename Interval = Duration>
   requires std::constructible_from<Duration, Interval>
-ReturnType rateHelper(ReturnType count, Duration elapsed) {
-  if (elapsed == Duration(0)) {
-    return 0;
-  }
-
-  // elapsed is non-zero, and we increase elapsed to at least Interval{1}
-  // for rate calculation to smooth out rate calculation at the beginning for
-  // a timeseries' lifecycle, when elapsed is very short compared to the overall
-  // timeseries duration.
-  elapsed = std::max(elapsed, Duration(Interval{1}));
-
-  // Use std::chrono::duration_cast to convert between the native
-  // duration and the desired interval.  However, convert the rates,
-  // rather than just converting the elapsed duration.  Converting the
-  // elapsed time first may collapse it down to 0 if the elapsed interval
-  // is less than the desired interval, which will incorrectly result in
-  // an infinite rate.
-  using NativeRate = std::chrono::duration<
-      double,
-      std::ratio<Duration::period::den, Duration::period::num>>;
-  using DesiredRate = std::chrono::duration<
-      double,
-      std::ratio<Interval::period::den, Interval::period::num>>;
-
-  // We use Rep=double to avoid rouding down too much here.
-  NativeRate native((double)count / elapsed.count());
-  DesiredRate desired = std::chrono::duration_cast<DesiredRate>(native);
-  return static_cast<ReturnType>(desired.count());
-}
+ReturnType rateHelper(ReturnType count, Duration elapsed) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
 struct Bucket {
  public:
   using ValueType = T;
 
-  Bucket() : sum(ValueType()), count(0) {}
+  Bucket() : sum(ValueType()), count(0) { __builtin_trap() /* STUB: not implemented */; }
 
-  void clear() {
-    sum = ValueType();
-    count = 0;
-  }
+  void clear() { __builtin_trap() /* STUB: not implemented */; }
 
-  void add(const ValueType& s, uint64_t c) {
-    addHelper(sum, s);
-    addHelper(count, c);
-  }
+  void add(const ValueType& s, uint64_t c) { __builtin_trap() /* STUB: not implemented */; }
 
-  Bucket& operator+=(const Bucket& o) {
-    add(o.sum, o.count);
-    return *this;
-  }
+  Bucket& operator+=(const Bucket& o) { __builtin_trap() /* STUB: not implemented */; }
 
-  Bucket& operator-=(const Bucket& o) {
-    subtractHelper(sum, o.sum);
-    subtractHelper(count, o.count);
-    return *this;
-  }
+  Bucket& operator-=(const Bucket& o) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename ReturnType>
-  ReturnType avg() const {
-    return avgHelper<ReturnType>(sum, count);
-  }
+  ReturnType avg() const { __builtin_trap() /* STUB: not implemented */; }
 
   ValueType sum;
   uint64_t count;

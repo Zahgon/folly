@@ -36,26 +36,26 @@ namespace detail {
 template <size_t>
 class ForwardPointers {
  protected:
-  explicit ForwardPointers(const unsigned char* ptr) : forwardPointers_(ptr) {}
+  explicit ForwardPointers(const unsigned char* ptr) : forwardPointers_(ptr) { __builtin_trap() /* STUB: not implemented */; }
   const unsigned char* const forwardPointers_;
 };
 template <>
 class ForwardPointers<0> {
  protected:
-  explicit ForwardPointers(const unsigned char*) {}
+  explicit ForwardPointers(const unsigned char*) { __builtin_trap() /* STUB: not implemented */; }
   constexpr static const unsigned char* const forwardPointers_{};
 };
 
 template <size_t>
 class SkipPointers {
  protected:
-  explicit SkipPointers(const unsigned char* ptr) : skipPointers_(ptr) {}
+  explicit SkipPointers(const unsigned char* ptr) : skipPointers_(ptr) { __builtin_trap() /* STUB: not implemented */; }
   const unsigned char* const skipPointers_;
 };
 template <>
 class SkipPointers<0> {
  protected:
-  explicit SkipPointers(const unsigned char*) {}
+  explicit SkipPointers(const unsigned char*) { __builtin_trap() /* STUB: not implemented */; }
   constexpr static const unsigned char* const skipPointers_{};
 };
 } // namespace detail

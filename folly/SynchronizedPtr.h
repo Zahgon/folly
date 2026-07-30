@@ -34,13 +34,13 @@ namespace folly {
 template <typename LockHolder, typename Element>
 struct SynchronizedPtrLockedElement {
   explicit SynchronizedPtrLockedElement(LockHolder&& holder)
-      : holder_(std::move(holder)) {}
+      : holder_(std::move(holder)) { __builtin_trap() /* STUB: not implemented */; }
 
-  Element& operator*() const { return **holder_; }
+  Element& operator*() const { __builtin_trap() /* STUB: not implemented */; }
 
-  Element* operator->() const { return &**holder_; }
+  Element* operator->() const { __builtin_trap() /* STUB: not implemented */; }
 
-  explicit operator bool() const { return static_cast<bool>(*holder_); }
+  explicit operator bool() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   LockHolder holder_;
@@ -65,7 +65,7 @@ class SynchronizedPtr {
 
   template <typename... Args>
   explicit SynchronizedPtr(Args... args)
-      : inner_(std::forward<Args>(args)...) {}
+      : inner_(std::forward<Args>(args)...) { __builtin_trap() /* STUB: not implemented */; }
 
   SynchronizedPtr() = default;
   SynchronizedPtr(SynchronizedPtr const&) = default;
@@ -76,31 +76,23 @@ class SynchronizedPtr {
   // Methods to provide appropriately locked and const-qualified access to the
   // element.
 
-  read_locked_element rlock() const {
-    return read_locked_element(inner_.rlock());
-  }
+  read_locked_element rlock() const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Function>
-  auto withRLock(Function&& function) const {
-    return function(*rlock());
-  }
+  auto withRLock(Function&& function) const { __builtin_trap() /* STUB: not implemented */; }
 
-  write_locked_element wlock() { return write_locked_element(inner_.wlock()); }
+  write_locked_element wlock() { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Function>
-  auto withWLock(Function&& function) {
-    return function(*wlock());
-  }
+  auto withWLock(Function&& function) { __builtin_trap() /* STUB: not implemented */; }
 
   // Methods to provide write-locked access to the pointer. We deliberately make
   // it difficult to get a read-locked pointer because that provides read-locked
   // non-const access to the element, and the purpose of this class is to
   // discourage that.
-  write_locked_pointer wlockPointer() { return inner_.wlock(); }
+  write_locked_pointer wlockPointer() { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Function>
-  auto withWLockPointer(Function&& function) {
-    return function(*wlockPointer());
-  }
+  auto withWLockPointer(Function&& function) { __builtin_trap() /* STUB: not implemented */; }
 };
 } // namespace folly

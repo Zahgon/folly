@@ -27,30 +27,14 @@ class JsonEqMatcher : public ::testing::MatcherInterface<T> {
  public:
   explicit JsonEqMatcher(std::string expected, std::string prefixBeforeJson)
       : expected_(std::move(expected)),
-        prefixBeforeJson_(std::move(prefixBeforeJson)) {}
+        prefixBeforeJson_(std::move(prefixBeforeJson)) { __builtin_trap() /* STUB: not implemented */; }
 
   virtual bool MatchAndExplain(
-      T actual, ::testing::MatchResultListener* /*listener*/) const override {
-    StringPiece sp{actual};
-    if (!sp.startsWith(prefixBeforeJson_)) {
-      return false;
-    }
-    return compareJson(sp.subpiece(prefixBeforeJson_.size()), expected_);
-  }
+      T actual, ::testing::MatchResultListener* /*listener*/) const override { __builtin_trap() /* STUB: not implemented */; }
 
-  virtual void DescribeTo(::std::ostream* os) const override {
-    *os << "JSON is equivalent to " << expected_;
-    if (prefixBeforeJson_.size() > 0) {
-      *os << " after removing prefix '" << prefixBeforeJson_ << "'";
-    }
-  }
+  virtual void DescribeTo(::std::ostream* os) const override { __builtin_trap() /* STUB: not implemented */; }
 
-  virtual void DescribeNegationTo(::std::ostream* os) const override {
-    *os << "JSON is not equivalent to " << expected_;
-    if (prefixBeforeJson_.size() > 0) {
-      *os << " after removing prefix '" << prefixBeforeJson_ << "'";
-    }
-  }
+  virtual void DescribeNegationTo(::std::ostream* os) const override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   std::string expected_;
@@ -65,9 +49,6 @@ class JsonEqMatcher : public ::testing::MatcherInterface<T> {
  */
 template <typename T>
 ::testing::Matcher<T> JsonEq(
-    std::string expected, std::string prefixBeforeJson = "") {
-  return ::testing::MakeMatcher(new detail::JsonEqMatcher<T>(
-      std::move(expected), std::move(prefixBeforeJson)));
-}
+    std::string expected, std::string prefixBeforeJson = "") { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

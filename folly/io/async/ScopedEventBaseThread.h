@@ -77,23 +77,21 @@ class ScopedEventBaseThread : public IOExecutor, public SequencedExecutor {
    * Returns the event base of the thread.
    * @methodset Observers
    */
-  EventBase* getEventBase() const { return &eb_; }
+  EventBase* getEventBase() const { __builtin_trap() /* STUB: not implemented */; }
 
-  EventBase* getEventBase() override { return &eb_; }
+  EventBase* getEventBase() override { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns the ID of the thread.
    * @methodset Observers
    */
-  std::thread::id getThreadId() const { return th_.get_id(); }
+  std::thread::id getThreadId() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns the underlying implementation-defined thread handle.
    * @methodset Observers
    */
-  std::thread::native_handle_type getNativeHandle() {
-    return th_.native_handle();
-  }
+  std::thread::native_handle_type getNativeHandle() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Runs the passed-in function on the event base of the thread.
@@ -101,16 +99,12 @@ class ScopedEventBaseThread : public IOExecutor, public SequencedExecutor {
    * @param func Function to be run on event base of the thread.
    * @methodset Operations
    */
-  void add(Func func) override { getEventBase()->add(std::move(func)); }
+  void add(Func func) override { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
-  bool keepAliveAcquire() noexcept override {
-    return getEventBase()->keepAliveAcquire();
-  }
+  bool keepAliveAcquire() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  void keepAliveRelease() noexcept override {
-    getEventBase()->keepAliveRelease();
-  }
+  void keepAliveRelease() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   ScopedEventBaseThread(ScopedEventBaseThread&& other) = delete;

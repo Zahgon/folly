@@ -36,22 +36,16 @@ class IdentifyCallable {
  public:
   enum class Kind { Function, MemberFunction };
   template <typename Fn>
-  constexpr static Kind getKind() {
-    return test<Fn>(nullptr);
-  }
+  constexpr static Kind getKind() { return {}; }
 
  private:
   template <typename Fn>
   using IsMemFn = std::is_member_pointer<decltype(&Fn::operator())>;
   template <typename Fn>
   constexpr static typename std::enable_if<IsMemFn<Fn>::value, Kind>::type test(
-      IsMemFn<Fn>*) {
-    return IdentifyCallable::Kind::MemberFunction;
-  }
+      IsMemFn<Fn>*) { return {}; }
   template <typename>
-  constexpr static Kind test(...) {
-    return IdentifyCallable::Kind::Function;
-  }
+  constexpr static Kind test(...) { return {}; }
 };
 
 template <IdentifyCallable::Kind, typename Fn>
@@ -87,42 +81,30 @@ using EnableForArgTypes =
 // No arguments
 template <typename Fn>
 EnableForArgTypes<Fn> invokeForKeyValue(
-    Fn f, const folly::dynamic&, const folly::dynamic&) {
-  f();
-}
+    Fn f, const folly::dynamic&, const folly::dynamic&) { __builtin_trap() /* STUB: not implemented */; }
 
 // 1 argument -- pass only the value
 //
 // folly::dynamic (no conversion)
 template <typename Fn>
 EnableForArgTypes<Fn, folly::dynamic> invokeForKeyValue(
-    Fn fn, const folly::dynamic&, const folly::dynamic& v) {
-  fn(v);
-}
+    Fn fn, const folly::dynamic&, const folly::dynamic& v) { __builtin_trap() /* STUB: not implemented */; }
 // int64_t
 template <typename Fn>
 EnableForArgTypes<Fn, int64_t> invokeForKeyValue(
-    Fn fn, const folly::dynamic&, const folly::dynamic& v) {
-  fn(v.asInt());
-}
+    Fn fn, const folly::dynamic&, const folly::dynamic& v) { __builtin_trap() /* STUB: not implemented */; }
 // bool
 template <typename Fn>
 EnableForArgTypes<Fn, bool> invokeForKeyValue(
-    Fn fn, const folly::dynamic&, const folly::dynamic& v) {
-  fn(v.asBool());
-}
+    Fn fn, const folly::dynamic&, const folly::dynamic& v) { __builtin_trap() /* STUB: not implemented */; }
 // double
 template <typename Fn>
 EnableForArgTypes<Fn, double> invokeForKeyValue(
-    Fn fn, const folly::dynamic&, const folly::dynamic& v) {
-  fn(v.asDouble());
-}
+    Fn fn, const folly::dynamic&, const folly::dynamic& v) { __builtin_trap() /* STUB: not implemented */; }
 // std::string
 template <typename Fn>
 EnableForArgTypes<Fn, std::string> invokeForKeyValue(
-    Fn fn, const folly::dynamic&, const folly::dynamic& v) {
-  fn(v.asString());
-}
+    Fn fn, const folly::dynamic&, const folly::dynamic& v) { __builtin_trap() /* STUB: not implemented */; }
 
 //
 // 2 arguments -- pass both the key and the value.
@@ -133,185 +115,96 @@ EnableForArgTypes<Fn, std::string> invokeForKeyValue(
 // folly::dynamic, folly::dynamic (no conversion of value, either)
 template <typename Fn>
 EnableForArgTypes<Fn, folly::dynamic, folly::dynamic> invokeForKeyValue(
-    Fn fn, const folly::dynamic& k, const folly::dynamic& v) {
-  fn(k, v);
-}
+    Fn fn, const folly::dynamic& k, const folly::dynamic& v) { __builtin_trap() /* STUB: not implemented */; }
 // folly::dynamic, int64_t
 template <typename Fn>
 EnableForArgTypes<Fn, folly::dynamic, int64_t> invokeForKeyValue(
-    Fn fn, const folly::dynamic& k, const folly::dynamic& v) {
-  fn(k, v.asInt());
-}
+    Fn fn, const folly::dynamic& k, const folly::dynamic& v) { __builtin_trap() /* STUB: not implemented */; }
 // folly::dynamic, bool
 template <typename Fn>
 EnableForArgTypes<Fn, folly::dynamic, bool> invokeForKeyValue(
-    Fn fn, const folly::dynamic& k, const folly::dynamic& v) {
-  fn(k, v.asBool());
-}
+    Fn fn, const folly::dynamic& k, const folly::dynamic& v) { __builtin_trap() /* STUB: not implemented */; }
 // folly::dynamic, double
 template <typename Fn>
 EnableForArgTypes<Fn, folly::dynamic, double> invokeForKeyValue(
-    Fn fn, const folly::dynamic& k, const folly::dynamic& v) {
-  fn(k, v.asDouble());
-}
+    Fn fn, const folly::dynamic& k, const folly::dynamic& v) { __builtin_trap() /* STUB: not implemented */; }
 // folly::dynamic, std::string
 template <typename Fn>
 EnableForArgTypes<Fn, folly::dynamic, std::string> invokeForKeyValue(
-    Fn fn, const folly::dynamic& k, const folly::dynamic& v) {
-  fn(k, v.asString());
-}
+    Fn fn, const folly::dynamic& k, const folly::dynamic& v) { __builtin_trap() /* STUB: not implemented */; }
 
 // Convert the key to std::string.
 //
 // std::string, folly::dynamic (no conversion of value)
 template <typename Fn>
 EnableForArgTypes<Fn, std::string, folly::dynamic> invokeForKeyValue(
-    Fn fn, const folly::dynamic& k, const folly::dynamic& v) {
-  fn(k.asString(), v);
-}
+    Fn fn, const folly::dynamic& k, const folly::dynamic& v) { __builtin_trap() /* STUB: not implemented */; }
 // std::string, int64_t
 template <typename Fn>
 EnableForArgTypes<Fn, std::string, int64_t> invokeForKeyValue(
-    Fn fn, const folly::dynamic& k, const folly::dynamic& v) {
-  fn(k.asString(), v.asInt());
-}
+    Fn fn, const folly::dynamic& k, const folly::dynamic& v) { __builtin_trap() /* STUB: not implemented */; }
 // std::string, bool
 template <typename Fn>
 EnableForArgTypes<Fn, std::string, bool> invokeForKeyValue(
-    Fn fn, const folly::dynamic& k, const folly::dynamic& v) {
-  fn(k.asString(), v.asBool());
-}
+    Fn fn, const folly::dynamic& k, const folly::dynamic& v) { __builtin_trap() /* STUB: not implemented */; }
 // std::string, double
 template <typename Fn>
 EnableForArgTypes<Fn, std::string, double> invokeForKeyValue(
-    Fn fn, const folly::dynamic& k, const folly::dynamic& v) {
-  fn(k.asString(), v.asDouble());
-}
+    Fn fn, const folly::dynamic& k, const folly::dynamic& v) { __builtin_trap() /* STUB: not implemented */; }
 // std::string, std::string
 template <typename Fn>
 EnableForArgTypes<Fn, std::string, std::string> invokeForKeyValue(
-    Fn fn, const folly::dynamic& k, const folly::dynamic& v) {
-  fn(k.asString(), v.asString());
-}
+    Fn fn, const folly::dynamic& k, const folly::dynamic& v) { __builtin_trap() /* STUB: not implemented */; }
 
 // Convert the key to int64_t (good for arrays).
 //
 // int64_t, folly::dynamic (no conversion of value)
 template <typename Fn>
 EnableForArgTypes<Fn, int64_t, folly::dynamic> invokeForKeyValue(
-    Fn fn, const folly::dynamic& k, const folly::dynamic& v) {
-  fn(k.asInt(), v);
-}
+    Fn fn, const folly::dynamic& k, const folly::dynamic& v) { __builtin_trap() /* STUB: not implemented */; }
 // int64_t, int64_t
 template <typename Fn>
 EnableForArgTypes<Fn, int64_t, int64_t> invokeForKeyValue(
-    Fn fn, const folly::dynamic& k, const folly::dynamic& v) {
-  fn(k.asInt(), v.asInt());
-}
+    Fn fn, const folly::dynamic& k, const folly::dynamic& v) { __builtin_trap() /* STUB: not implemented */; }
 // int64_t, bool
 template <typename Fn>
 EnableForArgTypes<Fn, int64_t, bool> invokeForKeyValue(
-    Fn fn, const folly::dynamic& k, const folly::dynamic& v) {
-  fn(k.asInt(), v.asBool());
-}
+    Fn fn, const folly::dynamic& k, const folly::dynamic& v) { __builtin_trap() /* STUB: not implemented */; }
 // int64_t, double
 template <typename Fn>
 EnableForArgTypes<Fn, int64_t, double> invokeForKeyValue(
-    Fn fn, const folly::dynamic& k, const folly::dynamic& v) {
-  fn(k.asInt(), v.asDouble());
-}
+    Fn fn, const folly::dynamic& k, const folly::dynamic& v) { __builtin_trap() /* STUB: not implemented */; }
 // int64_t, std::string
 template <typename Fn>
 EnableForArgTypes<Fn, int64_t, std::string> invokeForKeyValue(
-    Fn fn, const folly::dynamic& k, const folly::dynamic& v) {
-  fn(k.asInt(), v.asString());
-}
+    Fn fn, const folly::dynamic& k, const folly::dynamic& v) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace detail
 
 template <typename Fn>
-void DynamicParser::optional(const folly::dynamic& key, Fn fn) {
-  wrapError(&key, [&]() {
-    if (auto vp = value().get_ptr(key)) {
-      parse(key, *vp, fn);
-    }
-  });
-}
+void DynamicParser::optional(const folly::dynamic& key, Fn fn) { __builtin_trap() /* STUB: not implemented */; }
 
 //
 // Implementation of DynamicParser template & inline methods.
 //
 
 template <typename Fn>
-void DynamicParser::required(const folly::dynamic& key, Fn fn) {
-  wrapError(&key, [&]() {
-    auto vp = value().get_ptr(key);
-    if (!vp) {
-      throw std::runtime_error(
-          folly::to<std::string>(
-              "Couldn't find key ",
-              detail::toPseudoJson(key),
-              " in dynamic object"));
-    }
-    parse(key, *vp, fn);
-  });
-}
+void DynamicParser::required(const folly::dynamic& key, Fn fn) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Fn>
-void DynamicParser::objectItems(Fn fn) {
-  wrapError(nullptr, [&]() {
-    for (const auto& kv : value().items()) { // .items() can throw
-      parse(kv.first, kv.second, fn);
-    }
-  });
-}
+void DynamicParser::objectItems(Fn fn) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Fn>
-void DynamicParser::arrayItems(Fn fn) {
-  wrapError(nullptr, [&]() {
-    size_t i = 0;
-    for (const auto& v : value()) { // Iteration can throw
-      parse(i, v, fn); // i => dynamic cannot throw
-      ++i;
-    }
-  });
-}
+void DynamicParser::arrayItems(Fn fn) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Fn>
-void DynamicParser::wrapError(const folly::dynamic* lookup_k, Fn fn) {
-  try {
-    fn();
-  } catch (DynamicParserLogicError&) {
-    // When the parser is misused, we throw all the way up to the user,
-    // instead of reporting it as if the input is invalid.
-    throw;
-  } catch (DynamicParserParseError&) {
-    // We are just bubbling up a parse error for OnError::THROW.
-    throw;
-  } catch (const std::exception& ex) {
-    reportError(lookup_k, ex);
-  }
-}
+void DynamicParser::wrapError(const folly::dynamic* lookup_k, Fn fn) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Fn>
 void DynamicParser::parse(
-    const folly::dynamic& k, const folly::dynamic& v, Fn fn) {
-  auto guard = stack_.push(k, v); // User code can nest parser calls.
-  wrapError(nullptr, [&]() { detail::invokeForKeyValue(fn, k, v); });
-}
+    const folly::dynamic& k, const folly::dynamic& v, Fn fn) { __builtin_trap() /* STUB: not implemented */; }
 
-inline const folly::dynamic& DynamicParser::ParserStack::key() const {
-  if (!key_) {
-    throw DynamicParserLogicError("Only call key() inside parsing callbacks.");
-  }
-  return *key_;
-}
+inline const folly::dynamic& DynamicParser::ParserStack::key() const { __builtin_trap() /* STUB: not implemented */; }
 
-inline const folly::dynamic& DynamicParser::ParserStack::value() const {
-  if (!value_) {
-    throw DynamicParserLogicError(
-        "Parsing nullptr, or parsing after releaseErrors()");
-  }
-  return *value_;
-}
+inline const folly::dynamic& DynamicParser::ParserStack::value() const { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

@@ -105,13 +105,13 @@ class MPMCPipeline {
 
   class TicketBaseDebug {
    public:
-    TicketBaseDebug() noexcept : owner_(nullptr), value_(0xdeadbeeffaceb00c) {}
+    TicketBaseDebug() noexcept : owner_(nullptr), value_(0xdeadbeeffaceb00c) { __builtin_trap() /* STUB: not implemented */; }
     TicketBaseDebug(TicketBaseDebug&& other) noexcept
         : owner_(std::exchange(other.owner_, nullptr)),
-          value_(std::exchange(other.value_, 0xdeadbeeffaceb00c)) {}
+          value_(std::exchange(other.value_, 0xdeadbeeffaceb00c)) { __builtin_trap() /* STUB: not implemented */; }
     explicit TicketBaseDebug(MPMCPipeline* owner, uint64_t value) noexcept
-        : owner_(owner), value_(value) {}
-    void check_owner(MPMCPipeline* owner) const { CHECK(owner == owner_); }
+        : owner_(owner), value_(value) { __builtin_trap() /* STUB: not implemented */; }
+    void check_owner(MPMCPipeline* owner) const { __builtin_trap() /* STUB: not implemented */; }
 
     MPMCPipeline* owner_;
     uint64_t value_;
@@ -122,8 +122,8 @@ class MPMCPipeline {
     TicketBaseNDebug() = default;
     TicketBaseNDebug(TicketBaseNDebug&&) = default;
     explicit TicketBaseNDebug(MPMCPipeline*, uint64_t value) noexcept
-        : value_(value) {}
-    void check_owner(MPMCPipeline*) const {}
+        : value_(value) { __builtin_trap() /* STUB: not implemented */; }
+    void check_owner(MPMCPipeline*) const { __builtin_trap() /* STUB: not implemented */; }
 
     uint64_t value_;
   };
@@ -139,23 +139,15 @@ class MPMCPipeline {
   template <size_t Stage>
   class Ticket : TicketBase {
    public:
-    ~Ticket() noexcept {
-      CHECK_EQ(remainingUses_, 0) << "All tickets must be completely used!";
-    }
+    ~Ticket() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    Ticket() noexcept : remainingUses_(0) {}
+    Ticket() noexcept : remainingUses_(0) { __builtin_trap() /* STUB: not implemented */; }
 
     Ticket(Ticket&& other) noexcept
         : TicketBase(static_cast<TicketBase&&>(other)),
-          remainingUses_(std::exchange(other.remainingUses_, 0)) {}
+          remainingUses_(std::exchange(other.remainingUses_, 0)) { __builtin_trap() /* STUB: not implemented */; }
 
-    Ticket& operator=(Ticket&& other) noexcept {
-      if (this != &other) {
-        this->~Ticket();
-        new (this) Ticket(std::move(other));
-      }
-      return *this;
-    }
+    Ticket& operator=(Ticket&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     friend class MPMCPipeline;
@@ -163,13 +155,9 @@ class MPMCPipeline {
 
     Ticket(MPMCPipeline* owner, size_t amplification, uint64_t value) noexcept
         : TicketBase(owner, value * amplification),
-          remainingUses_(amplification) {}
+          remainingUses_(amplification) { __builtin_trap() /* STUB: not implemented */; }
 
-    uint64_t use(MPMCPipeline* owner) {
-      CHECK_GT(remainingUses_--, 0);
-      TicketBase::check_owner(owner);
-      return TicketBase::value_++;
-    }
+    uint64_t use(MPMCPipeline* owner) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   /**
@@ -182,36 +170,27 @@ class MPMCPipeline {
    * Construct a pipeline with N+1 queue sizes.
    */
   template <class... Sizes>
-  explicit MPMCPipeline(Sizes... sizes) : stages_(sizes...) {}
+  explicit MPMCPipeline(Sizes... sizes) : stages_(sizes...) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Push an element into (the first stage of) the pipeline. Blocking.
    */
   template <class... Args>
-  void blockingWrite(Args&&... args) {
-    std::get<0>(stages_).blockingWrite(std::forward<Args>(args)...);
-  }
+  void blockingWrite(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Try to push an element into (the first stage of) the pipeline.
    * Non-blocking.
    */
   template <class... Args>
-  bool write(Args&&... args) {
-    return std::get<0>(stages_).write(std::forward<Args>(args)...);
-  }
+  bool write(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Read an element for stage Stage and obtain a ticket. Blocking.
    */
   template <size_t Stage>
   Ticket<Stage> blockingReadStage(
-      typename std::tuple_element<Stage, StageTuple>::type::value_type& elem) {
-    return Ticket<Stage>(
-        this,
-        std::tuple_element<Stage, StageInfos>::type::kAmplification,
-        std::get<Stage>(stages_).blockingRead(elem));
-  }
+      typename std::tuple_element<Stage, StageTuple>::type::value_type& elem) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Try to read an element for stage Stage and obtain a ticket.
@@ -220,36 +199,21 @@ class MPMCPipeline {
   template <size_t Stage>
   bool readStage(
       Ticket<Stage>& ticket,
-      typename std::tuple_element<Stage, StageTuple>::type::value_type& elem) {
-    uint64_t tval;
-    if (!std::get<Stage>(stages_).readAndGetTicket(tval, elem)) {
-      return false;
-    }
-    ticket = Ticket<Stage>(
-        this,
-        std::tuple_element<Stage, StageInfos>::type::kAmplification,
-        tval);
-    return true;
-  }
+      typename std::tuple_element<Stage, StageTuple>::type::value_type& elem) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Complete an element in stage Stage (pushing it for stage Stage+1).
    * Blocking.
    */
   template <size_t Stage, class... Args>
-  void blockingWriteStage(Ticket<Stage>& ticket, Args&&... args) {
-    std::get<Stage + 1>(stages_).blockingWriteWithTicket(
-        ticket.use(this), std::forward<Args>(args)...);
-  }
+  void blockingWriteStage(Ticket<Stage>& ticket, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Pop an element from (the final stage of) the pipeline. Blocking.
    */
   void blockingRead(
       typename std::tuple_element<sizeof...(Stages), StageTuple>::type::
-          value_type& elem) {
-    std::get<sizeof...(Stages)>(stages_).blockingRead(elem);
-  }
+          value_type& elem) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Try to pop an element from (the final stage of) the pipeline.
@@ -257,9 +221,7 @@ class MPMCPipeline {
    */
   bool read(
       typename std::tuple_element<sizeof...(Stages), StageTuple>::type::
-          value_type& elem) {
-    return std::get<sizeof...(Stages)>(stages_).read(elem);
-  }
+          value_type& elem) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Estimate queue size, measured as values from the last stage.
@@ -268,11 +230,7 @@ class MPMCPipeline {
    * Elements "in flight" (currently processed as part of a stage, so not
    * in any queue) are also counted.
    */
-  ssize_t sizeGuess() const noexcept {
-    return ssize_t(
-        std::get<0>(stages_).writeCount() * kAmplification -
-        std::get<sizeof...(Stages)>(stages_).readCount());
-  }
+  ssize_t sizeGuess() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   StageTuple stages_;

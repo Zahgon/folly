@@ -86,13 +86,11 @@ class ready_awaitable {
  public:
   explicit ready_awaitable(T value) //
       noexcept(noexcept(T(FOLLY_DECLVAL(T&&))))
-      : value_(static_cast<T&&>(value)) {}
+      : value_(static_cast<T&&>(value)) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool await_ready() noexcept { return true; }
-  void await_suspend(coroutine_handle<>) noexcept {}
-  T await_resume() noexcept(noexcept(T(FOLLY_DECLVAL(T&&)))) {
-    return static_cast<T&&>(value_);
-  }
+  bool await_ready() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  void await_suspend(coroutine_handle<>) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  T await_resume() noexcept(noexcept(T(FOLLY_DECLVAL(T&&)))) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   T value_;
@@ -106,9 +104,9 @@ class ready_awaitable<void> {
  public:
   ready_awaitable() noexcept = default;
 
-  bool await_ready() noexcept { return true; }
-  void await_suspend(coroutine_handle<>) noexcept {}
-  void await_resume() noexcept {}
+  bool await_ready() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  void await_suspend(coroutine_handle<>) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  void await_resume() noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 namespace detail {
@@ -123,17 +121,7 @@ namespace detail {
 struct await_suspend_return_coroutine_fn {
   template <typename A, typename P>
   coroutine_handle<> operator()(A& a, coroutine_handle<P> coro) const
-      noexcept(noexcept(a.await_suspend(coro))) {
-    using result = decltype(a.await_suspend(coro));
-    if constexpr (std::is_same<void, result>::value) {
-      a.await_suspend(coro);
-      return noop_coroutine();
-    } else if constexpr (std::is_same<bool, result>::value) {
-      return a.await_suspend(coro) ? noop_coroutine() : coro;
-    } else {
-      return a.await_suspend(coro);
-    }
-  }
+      noexcept(noexcept(a.await_suspend(coro))) { __builtin_trap() /* STUB: not implemented */; }
 };
 inline constexpr await_suspend_return_coroutine_fn
     await_suspend_return_coroutine{};
@@ -152,9 +140,7 @@ class variant_awaitable : private std::variant<A...> {
   using base = std::variant<A...>;
 
   template <typename Visitor>
-  auto visit(Visitor v) {
-    return std::visit(v, static_cast<base&>(*this));
-  }
+  auto visit(Visitor v) { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   // imports the base-class constructors wholesale for implementation simplicity
@@ -299,12 +285,7 @@ struct detect_promise_return_object_eager_conversion_ {
 //  constant.
 //
 //  TODO: Remove this detection once the behavior is specified.
-inline bool detect_promise_return_object_eager_conversion() {
-  using coro = detail::detect_promise_return_object_eager_conversion_;
-  constexpr auto t = kMscVer && kMscVer < 1925;
-  constexpr auto f = (kGnuc && !kIsClang) || (kMscVer >= 1925);
-  return t ? true : f ? false : coro::go().eager;
-}
+inline bool detect_promise_return_object_eager_conversion() { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename>
 class ExtendedCoroutinePromiseCrtp;
@@ -367,7 +348,7 @@ class ExtendedCoroutineHandle {
 
     using Fn = std::optional<ErrorHandle>(PromiseBase*, exception_wrapper& ex);
 
-    explicit PromiseBase(Fn* fn) : getErrorHandlePtr_(fn) {}
+    explicit PromiseBase(Fn* fn) : getErrorHandlePtr_(fn) { __builtin_trap() /* STUB: not implemented */; }
     ~PromiseBase() = default;
 
     // A manual vtable with 1 function. Benefits over virtual inheritance:
@@ -382,46 +363,33 @@ class ExtendedCoroutineHandle {
   template <typename Promise>
   /*implicit*/ ExtendedCoroutineHandle(
       coroutine_handle<Promise> handle) noexcept
-      : basic_(handle), extended_(fromBasic(handle)) {}
+      : basic_(handle), extended_(fromBasic(handle)) { __builtin_trap() /* STUB: not implemented */; }
 
   /*implicit*/ ExtendedCoroutineHandle(coroutine_handle<> handle) noexcept
-      : basic_(handle) {}
+      : basic_(handle) { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       typename Promise,
       std::enable_if_t<use_extended_handle<Promise>::value, int> = 0>
   /*implicit*/ ExtendedCoroutineHandle(Promise* promise) noexcept
       : basic_(coroutine_handle<Promise>::from_promise(*promise)),
-        extended_(Promise::getPromiseBase(PrivateTag{}, promise)) {}
+        extended_(Promise::getPromiseBase(PrivateTag{}, promise)) { __builtin_trap() /* STUB: not implemented */; }
 
   ExtendedCoroutineHandle() noexcept = default;
 
-  void resume() { basic_.resume(); }
+  void resume() { __builtin_trap() /* STUB: not implemented */; }
 
-  void destroy() { basic_.destroy(); }
+  void destroy() { __builtin_trap() /* STUB: not implemented */; }
 
-  coroutine_handle<> getHandle() const noexcept { return basic_; }
+  coroutine_handle<> getHandle() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  ErrorHandle getErrorHandle(exception_wrapper& ex) {
-    if (extended_) {
-      if (auto res = extended_->getErrorHandlePtr_(extended_, ex)) {
-        return *res;
-      }
-    }
-    return {basic_, nullptr};
-  }
+  ErrorHandle getErrorHandle(exception_wrapper& ex) { __builtin_trap() /* STUB: not implemented */; }
 
-  explicit operator bool() const noexcept { return !!basic_; }
+  explicit operator bool() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   template <typename Promise>
-  static auto fromBasic(coroutine_handle<Promise> handle) noexcept {
-    if constexpr (use_extended_handle<Promise>::value) {
-      return Promise::getPromiseBase(PrivateTag{}, &handle.promise());
-    } else {
-      return nullptr;
-    }
-  }
+  static auto fromBasic(coroutine_handle<Promise> handle) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   coroutine_handle<> basic_;
   PromiseBase* extended_{nullptr};
@@ -454,16 +422,14 @@ class ExtendedCoroutinePromiseCrtp
   using use_extended_handle_concept = ExtendedCoroutineHandle::PrivateTag;
 
   static ExtendedCoroutineHandle::PromiseBase* getPromiseBase(
-      ExtendedCoroutineHandle::PrivateTag, ExtendedCoroutinePromiseCrtp* me) {
-    return me;
-  }
+      ExtendedCoroutineHandle::PrivateTag, ExtendedCoroutinePromiseCrtp* me) { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   using PromiseBase = typename ExtendedCoroutineHandle::PromiseBase;
   ExtendedCoroutinePromiseCrtp()
       : PromiseBase(+[](PromiseBase* p, exception_wrapper& ex) {
           return Promise::getErrorHandleImpl(*static_cast<Promise*>(p), ex);
-        }) {}
+        }) { __builtin_trap() /* STUB: not implemented */; }
   ~ExtendedCoroutinePromiseCrtp() = default;
 };
 

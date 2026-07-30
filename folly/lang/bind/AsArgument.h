@@ -44,56 +44,6 @@ namespace folly::bind::ext { // Details for library authors, not API consumers
 template <auto BI, typename StorageRef>
 // Written as a constraint to prevent object slicing
   requires std::same_as<decltype(BI), bind_info_t>
-constexpr decltype(auto) bind_as_argument(StorageRef&& sr) {
-  if constexpr ( // Default to pass-by-const-ref
-      BI.category == category_t::ref || BI.category == category_t::unset) {
-    if constexpr (
-        BI.constness == constness_t::constant ||
-        BI.constness == constness_t::unset) {
-      // This is like `std::as_const`, but with support for rvalues.
-      // We want rvalue support so that code like this can compile:
-      //   safe_closure(bind::args{a}, [](auto&){})();
-      return static_cast<detail::add_const_inside_ref_t<StorageRef&&>>(sr);
-    } else {
-      static_assert(BI.constness == constness_t::mut);
-      // In principle, this could be relaxed, but we'd need to see a use-case
-      // where binding `bind::mut` by `const` reference is justified.
-      static_assert(
-          !std::is_const_v<std::remove_reference_t<StorageRef>>,
-          "It is likely a bug to use `bind::mut` when the stored argument "
-          "(e.g. the `safe_closure`) is `const`. Hint: If you're invoking a "
-          "lambda capture, recall that copy-captures are `const` by default.");
-      return static_cast<StorageRef&&>(sr);
-    }
-  } else { // Explicit pass-by-value: `bind::move{}` or `bind::copy{}`
-    // There's no explicit modifier for this yet, nor is it clear why you'd
-    // want one in an argument-passing setting.
-    static_assert(BI.category != category_t::value);
-    // Can relax this assert if a use-case dictates sensible semantics.
-    static_assert(
-        BI.constness == constness_t::unset,
-        "It's unclear what `bind::const` / `bind::mut` means when passing "
-        "arguments by-value with `bind::move` or `bind::copy`.");
-    if constexpr (BI.category == category_t::copy) {
-      // Safe to relax, but it's likely a sign of a confused user.
-      static_assert(
-          std::is_reference_v<StorageRef>,
-          "Copying from rvalue storage. Did you mean `bind::move`?");
-      return ::folly::copy(std::forward<StorageRef>(sr));
-    } else {
-      // Fail on `category_t::value`.  It has no explicit modifier yet, nor is
-      // it clear why you'd want one in an argument-passing setting.
-      static_assert(BI.category == category_t::move);
-      // Required so that use-after-move linters consider the storage to be in
-      // a moved-out state.  I.e. "move" is destructive.
-      static_assert(
-          !std::is_reference_v<StorageRef>,
-          "To use `bind::move`, pass the arg storage (e.g. the `safe_closure`) "
-          "by rvalue. Hint: if your `safe_closure` is a lambda capture, recall "
-          "that copy-captures are `const` by default.");
-      return static_cast<StorageRef&&>(sr);
-    }
-  }
-}
+constexpr decltype(auto) bind_as_argument(StorageRef&& sr) { }
 
 } // namespace folly::bind::ext

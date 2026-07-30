@@ -64,13 +64,13 @@ class HistogramBuckets {
       const BucketType& defaultBucket);
 
   /* Returns the bucket size of each bucket in the histogram. */
-  ValueType getBucketSize() const { return bucketSize_; }
+  ValueType getBucketSize() const { __builtin_trap() /* STUB: not implemented */; }
 
   /* Returns the min value at which bucketing begins. */
-  ValueType getMin() const { return min_; }
+  ValueType getMin() const { __builtin_trap() /* STUB: not implemented */; }
 
   /* Returns the max value at which bucketing ends. */
-  ValueType getMax() const { return max_; }
+  ValueType getMax() const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Returns the number of buckets.
@@ -79,20 +79,16 @@ class HistogramBuckets {
    * plus 2 extra buckets, one for handling values less than min, and one for
    * values greater than max.
    */
-  size_t getNumBuckets() const { return buckets_.size(); }
+  size_t getNumBuckets() const { __builtin_trap() /* STUB: not implemented */; }
 
   /* Returns the bucket index into which the given value would fall. */
   size_t getBucketIdx(ValueType value) const;
 
   /* Returns the bucket for the specified value */
-  BucketType& getByValue(ValueType value) {
-    return buckets_[getBucketIdx(value)];
-  }
+  BucketType& getByValue(ValueType value) { __builtin_trap() /* STUB: not implemented */; }
 
   /* Returns the bucket for the specified value */
-  const BucketType& getByValue(ValueType value) const {
-    return buckets_[getBucketIdx(value)];
-  }
+  const BucketType& getByValue(ValueType value) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Returns the bucket at the specified index.
@@ -100,10 +96,10 @@ class HistogramBuckets {
    * Note that index 0 is the bucket for all values less than the specified
    * minimum.  Index 1 is the first bucket in the specified bucket range.
    */
-  BucketType& getByIndex(size_t idx) { return buckets_[idx]; }
+  BucketType& getByIndex(size_t idx) { __builtin_trap() /* STUB: not implemented */; }
 
   /* Returns the bucket at the specified index. */
-  const BucketType& getByIndex(size_t idx) const { return buckets_[idx]; }
+  const BucketType& getByIndex(size_t idx) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Returns the minimum threshold for the bucket at the given index.
@@ -112,16 +108,7 @@ class HistogramBuckets {
    * [bucketMin, bucketMin + bucketSize), or [bucketMin, max), if the overall
    * max is smaller than bucketMin + bucketSize.
    */
-  ValueType getBucketMin(size_t idx) const {
-    if (idx == 0) {
-      return std::numeric_limits<ValueType>::min();
-    }
-    if (idx == buckets_.size() - 1) {
-      return max_;
-    }
-
-    return ValueType(min_ + ((idx - 1) * bucketSize_));
-  }
+  ValueType getBucketMin(size_t idx) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Returns the maximum threshold for the bucket at the given index.
@@ -130,13 +117,7 @@ class HistogramBuckets {
    * [bucketMin, bucketMin + bucketSize), or [bucketMin, max), if the overall
    * max is smaller than bucketMin + bucketSize.
    */
-  ValueType getBucketMax(size_t idx) const {
-    if (idx == buckets_.size() - 1) {
-      return std::numeric_limits<ValueType>::max();
-    }
-
-    return ValueType(min_ + (idx * bucketSize_));
-  }
+  ValueType getBucketMax(size_t idx) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Computes the total number of values stored across all buckets.
@@ -196,16 +177,10 @@ class HistogramBuckets {
    * bucket is for all values greater than max.  The buckets tracking values in
    * the [min, max) actually start at the second bucket.
    */
-  typename std::vector<BucketType>::const_iterator begin() const {
-    return buckets_.begin();
-  }
-  typename std::vector<BucketType>::iterator begin() {
-    return buckets_.begin();
-  }
-  typename std::vector<BucketType>::const_iterator end() const {
-    return buckets_.end();
-  }
-  typename std::vector<BucketType>::iterator end() { return buckets_.end(); }
+  typename std::vector<BucketType>::const_iterator begin() const { __builtin_trap() /* STUB: not implemented */; }
+  typename std::vector<BucketType>::iterator begin() { __builtin_trap() /* STUB: not implemented */; }
+  typename std::vector<BucketType>::const_iterator end() const { __builtin_trap() /* STUB: not implemented */; }
+  typename std::vector<BucketType>::iterator end() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   static constexpr bool kIsExact = std::numeric_limits<ValueType>::is_exact;
@@ -234,29 +209,13 @@ class Histogram {
   using Bucket = detail::Bucket<T>;
 
   Histogram(ValueType bucketSize, ValueType min, ValueType max)
-      : buckets_(bucketSize, min, max, Bucket()) {}
+      : buckets_(bucketSize, min, max, Bucket()) { __builtin_trap() /* STUB: not implemented */; }
 
   /* Add a data point to the histogram */
-  void addValue(ValueType value) {
-    Bucket& bucket = buckets_.getByValue(value);
-    // NOTE: Overflow is handled elsewhere and tests check this
-    // behavior (see HistogramTest.cpp TestOverflow* tests).
-    // TODO: It would be nice to handle overflow here and redesign this class.
-    auto const addend = to_unsigned(value);
-    bucket.sum = static_cast<ValueType>(to_unsigned(bucket.sum) + addend);
-    bucket.count += 1;
-  }
+  void addValue(ValueType value) { __builtin_trap() /* STUB: not implemented */; }
 
   /* Add multiple same data points to the histogram */
-  void addRepeatedValue(ValueType value, uint64_t nSamples) {
-    Bucket& bucket = buckets_.getByValue(value);
-    // NOTE: Overflow is handled elsewhere and tests check this
-    // behavior (see HistogramTest.cpp TestOverflow* tests).
-    // TODO: It would be nice to handle overflow here and redesign this class.
-    auto const addend = to_unsigned(value) * nSamples;
-    bucket.sum = static_cast<ValueType>(to_unsigned(bucket.sum) + addend);
-    bucket.count += nSamples;
-  }
+  void addRepeatedValue(ValueType value, uint64_t nSamples) { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Remove a data point to the histogram
@@ -265,98 +224,34 @@ class Histogram {
    * had previously been added to the histogram; it merely subtracts the
    * requested value from the appropriate bucket's sum.
    */
-  void removeValue(ValueType value) {
-    Bucket& bucket = buckets_.getByValue(value);
-    // NOTE: Overflow is handled elsewhere and tests check this
-    // behavior (see HistogramTest.cpp TestOverflow* tests).
-    // TODO: It would be nice to handle overflow here and redesign this class.
-    if (bucket.count > 0) {
-      auto const subtrahend = to_unsigned(value);
-      bucket.sum = static_cast<ValueType>(to_unsigned(bucket.sum) - subtrahend);
-      bucket.count -= 1;
-    } else {
-      bucket.sum = ValueType();
-      bucket.count = 0;
-    }
-  }
+  void removeValue(ValueType value) { __builtin_trap() /* STUB: not implemented */; }
 
   /* Remove multiple same data points from the histogram */
-  void removeRepeatedValue(ValueType value, uint64_t nSamples) {
-    Bucket& bucket = buckets_.getByValue(value);
-    // TODO: It would be nice to handle overflow here.
-    if (bucket.count >= nSamples) {
-      bucket.sum -= value * nSamples;
-      bucket.count -= nSamples;
-    } else {
-      bucket.sum = ValueType();
-      bucket.count = 0;
-    }
-  }
+  void removeRepeatedValue(ValueType value, uint64_t nSamples) { __builtin_trap() /* STUB: not implemented */; }
 
   /* Remove all data points from the histogram */
-  void clear() {
-    for (size_t i = 0; i < buckets_.getNumBuckets(); i++) {
-      buckets_.getByIndex(i).clear();
-    }
-  }
+  void clear() { __builtin_trap() /* STUB: not implemented */; }
 
   /* Subtract another histogram data from the histogram */
-  void subtract(const Histogram& hist) {
-    // the two histogram bucket definitions must match to support
-    // subtract.
-    if (getBucketSize() != hist.getBucketSize() || getMin() != hist.getMin() ||
-        getMax() != hist.getMax() || getNumBuckets() != hist.getNumBuckets()) {
-      throw_exception<std::invalid_argument>(
-          "Cannot subtract input histogram.");
-    }
-
-    for (size_t i = 0; i < buckets_.getNumBuckets(); i++) {
-      buckets_.getByIndex(i) -= hist.buckets_.getByIndex(i);
-    }
-  }
+  void subtract(const Histogram& hist) { __builtin_trap() /* STUB: not implemented */; }
 
   /* Merge two histogram data together */
-  void merge(const Histogram& hist) {
-    // the two histogram bucket definitions must match to support
-    // a merge.
-    if (getBucketSize() != hist.getBucketSize() || getMin() != hist.getMin() ||
-        getMax() != hist.getMax() || getNumBuckets() != hist.getNumBuckets()) {
-      throw_exception<std::invalid_argument>(
-          "Cannot merge from input histogram.");
-    }
-
-    for (size_t i = 0; i < buckets_.getNumBuckets(); i++) {
-      buckets_.getByIndex(i) += hist.buckets_.getByIndex(i);
-    }
-  }
+  void merge(const Histogram& hist) { __builtin_trap() /* STUB: not implemented */; }
 
   /* Copy bucket values from another histogram */
-  void copy(const Histogram& hist) {
-    // the two histogram bucket definition must match
-    if (getBucketSize() != hist.getBucketSize() || getMin() != hist.getMin() ||
-        getMax() != hist.getMax() || getNumBuckets() != hist.getNumBuckets()) {
-      throw_exception<std::invalid_argument>(
-          "Cannot copy from input histogram.");
-    }
-
-    for (size_t i = 0; i < buckets_.getNumBuckets(); i++) {
-      buckets_.getByIndex(i) = hist.buckets_.getByIndex(i);
-    }
-  }
+  void copy(const Histogram& hist) { __builtin_trap() /* STUB: not implemented */; }
 
   /* Returns the bucket size of each bucket in the histogram. */
-  ValueType getBucketSize() const { return buckets_.getBucketSize(); }
+  ValueType getBucketSize() const { __builtin_trap() /* STUB: not implemented */; }
   /* Returns the min value at which bucketing begins. */
-  ValueType getMin() const { return buckets_.getMin(); }
+  ValueType getMin() const { __builtin_trap() /* STUB: not implemented */; }
   /* Returns the max value at which bucketing ends. */
-  ValueType getMax() const { return buckets_.getMax(); }
+  ValueType getMax() const { __builtin_trap() /* STUB: not implemented */; }
   /* Returns the number of buckets */
-  size_t getNumBuckets() const { return buckets_.getNumBuckets(); }
+  size_t getNumBuckets() const { __builtin_trap() /* STUB: not implemented */; }
 
   /* Returns the specified bucket (for reading only!) */
-  const Bucket& getBucketByIndex(size_t idx) const {
-    return buckets_.getByIndex(idx);
-  }
+  const Bucket& getBucketByIndex(size_t idx) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Returns the minimum threshold for the bucket at the given index.
@@ -365,9 +260,7 @@ class Histogram {
    * [bucketMin, bucketMin + bucketSize), or [bucketMin, max), if the overall
    * max is smaller than bucketMin + bucketSize.
    */
-  ValueType getBucketMin(size_t idx) const {
-    return buckets_.getBucketMin(idx);
-  }
+  ValueType getBucketMin(size_t idx) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Returns the maximum threshold for the bucket at the given index.
@@ -376,19 +269,14 @@ class Histogram {
    * [bucketMin, bucketMin + bucketSize), or [bucketMin, max), if the overall
    * max is smaller than bucketMin + bucketSize.
    */
-  ValueType getBucketMax(size_t idx) const {
-    return buckets_.getBucketMax(idx);
-  }
+  ValueType getBucketMax(size_t idx) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Computes the total number of values stored across all buckets.
    *
    * Runs in O(numBuckets)
    */
-  uint64_t computeTotalCount() const {
-    CountFromBucket countFn;
-    return buckets_.computeTotalCount(countFn);
-  }
+  uint64_t computeTotalCount() const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Get the bucket that the specified percentile falls into
@@ -397,12 +285,7 @@ class Histogram {
    * returned in the lowPct and highPct arguments, if they are not nullptr.
    */
   size_t getPercentileBucketIdx(
-      double pct, double* lowPct = nullptr, double* highPct = nullptr) const {
-    // We unfortunately can't use lambdas here yet;
-    // Some users of this code are still built with gcc-4.4.
-    CountFromBucket countFn;
-    return buckets_.getPercentileBucketIdx(pct, countFn, lowPct, highPct);
-  }
+      double pct, double* lowPct = nullptr, double* highPct = nullptr) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Estimate the value at the specified percentile.
@@ -412,11 +295,7 @@ class Histogram {
    * @return Returns an estimate for N, where N is the number where exactly pct
    *         percentage of the data points in the histogram are less than N.
    */
-  ValueType getPercentileEstimate(double pct) const {
-    CountFromBucket countFn;
-    AvgFromBucket avgFn;
-    return buckets_.getPercentileEstimate(pct, countFn, avgFn);
-  }
+  ValueType getPercentileEstimate(double pct) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Get a human-readable string describing the histogram contents
@@ -430,35 +309,15 @@ class Histogram {
   void toTSV(std::ostream& out, bool skipEmptyBuckets = true) const;
 
   struct CountFromBucket {
-    uint64_t operator()(const Bucket& bucket) const { return bucket.count; }
+    uint64_t operator()(const Bucket& bucket) const { __builtin_trap() /* STUB: not implemented */; }
   };
   struct AvgFromBucket {
-    ValueType operator()(const Bucket& bucket) const {
-      if (bucket.count == 0) {
-        return ValueType(0);
-      }
-      // Cast bucket.count to a signed integer type.  This ensures that we
-      // perform division properly here: If bucket.sum is a signed integer
-      // type but we divide by an unsigned number, unsigned division will be
-      // performed and bucket.sum will be converted to unsigned first.
-      // If bucket.sum is unsigned, the code will still do unsigned division
-      // correctly.
-      //
-      // The only downside is if bucket.count is large enough to be negative
-      // when treated as signed.  That should be extremely unlikely, though.
-      return bucket.sum / static_cast<int64_t>(bucket.count);
-    }
+    ValueType operator()(const Bucket& bucket) const { __builtin_trap() /* STUB: not implemented */; }
   };
 
  private:
   template <typename S>
-  static constexpr auto to_unsigned(S s) {
-    if constexpr (std::is_integral_v<S>) {
-      return static_cast<std::make_unsigned_t<S>>(s);
-    } else {
-      return s;
-    }
-  }
+  static constexpr auto to_unsigned(S s) { return {}; }
 
   detail::HistogramBuckets<ValueType, Bucket> buckets_;
 };

@@ -73,74 +73,27 @@ class Arena {
         totalAllocatedSize_(0),
         bytesUsed_(0),
         sizeLimit_(sizeLimit),
-        maxAlign_(maxAlign) {
-    if (!valid_align_value(maxAlign_)) {
-      throw_exception<std::invalid_argument>(
-          folly::to<std::string>("Invalid maxAlign: ", maxAlign_));
-    }
-  }
+        maxAlign_(maxAlign) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~Arena() {
-    freeBlocks();
-    freeLargeBlocks();
-  }
+  ~Arena() { __builtin_trap() /* STUB: not implemented */; }
 
-  void* allocate(size_t size) {
-    size = roundUp(size);
-    bytesUsed_ += size;
+  void* allocate(size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
-    assert(ptr_ <= end_);
-    if (FOLLY_LIKELY((size_t)(end_ - ptr_) >= size)) {
-      // Fast path: there's enough room in the current block
-      char* r = ptr_;
-      ptr_ += size;
-      assert(isAligned(r));
-      return r;
-    }
-
-    if (canReuseExistingBlock(size)) {
-      currentBlock_++;
-      char* r = align(currentBlock_->start());
-      ptr_ = r + size;
-      end_ = currentBlock_->start() + blockGoodAllocSize() - sizeof(Block);
-      assert(ptr_ <= end_);
-      assert(isAligned(r));
-      return r;
-    }
-
-    // Not enough room in the current block
-    void* r = allocateSlow(size);
-    assert(isAligned(r));
-    return r;
-  }
-
-  void deallocate(void* /* p */, size_t = 0) {
-    // Deallocate? Never!
-  }
+  void deallocate(void* /* p */, size_t = 0) { __builtin_trap() /* STUB: not implemented */; }
 
   // Transfer ownership of all memory allocated from "other" to "this".
   void merge(Arena&& other);
 
-  void clear() {
-    bytesUsed_ = 0;
-    freeLargeBlocks(); // We don't reuse large blocks
-    if (blocks_.empty()) {
-      return;
-    }
-    currentBlock_ = blocks_.begin();
-    ptr_ = align(currentBlock_->start());
-    end_ = currentBlock_->start() + blockGoodAllocSize() - sizeof(Block);
-    assert(ptr_ <= end_);
-  }
+  void clear() { __builtin_trap() /* STUB: not implemented */; }
 
   // Gets the total memory used by the arena
-  size_t totalSize() const { return totalAllocatedSize_ + sizeof(Arena); }
+  size_t totalSize() const { __builtin_trap() /* STUB: not implemented */; }
 
   // Gets the total number of "used" bytes, i.e. bytes that the arena users
   // allocated via the calls to `allocate`. Doesn't include fragmentation, e.g.
   // if block size is 4KB and you allocate 2 objects of 3KB in size,
   // `bytesUsed()` will be 6KB, while `totalSize()` will be 8KB+.
-  size_t bytesUsed() const { return bytesUsed_; }
+  size_t bytesUsed() const { __builtin_trap() /* STUB: not implemented */; }
 
   // not copyable or movable
   Arena(const Arena&) = delete;
@@ -156,55 +109,29 @@ class Arena {
   struct alignas(max_align_v) Block {
     BlockLink link;
 
-    char* start() { return reinterpret_cast<char*>(this + 1); }
+    char* start() { __builtin_trap() /* STUB: not implemented */; }
 
     Block() = default;
     ~Block() = default;
   };
 
-  constexpr size_t blockGoodAllocSize() {
-    return ArenaAllocatorTraits<Alloc>::goodSize(
-        alloc(), roundUp(sizeof(Block)) + minBlockSize());
-  }
+  constexpr size_t blockGoodAllocSize() { return {}; }
 
   struct alignas(max_align_v) LargeBlock {
     BlockLink link;
     const size_t allocSize;
 
-    char* start() { return reinterpret_cast<char*>(this + 1); }
+    char* start() { __builtin_trap() /* STUB: not implemented */; }
 
-    LargeBlock(size_t s) : allocSize(s) {}
+    LargeBlock(size_t s) : allocSize(s) { __builtin_trap() /* STUB: not implemented */; }
     ~LargeBlock() = default;
   };
 
-  bool canReuseExistingBlock(size_t size) {
-    if (size > minBlockSize()) {
-      // We don't reuse large blocks
-      return false;
-    }
-    if (blocks_.empty() || currentBlock_ == blocks_.last()) {
-      // No regular blocks to reuse
-      return false;
-    }
-    return true;
-  }
+  bool canReuseExistingBlock(size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
-  void freeBlocks() {
-    blocks_.clear_and_dispose([this](Block* b) {
-      b->~Block();
-      AllocTraits::deallocate(
-          alloc(), reinterpret_cast<char*>(b), blockGoodAllocSize());
-    });
-  }
+  void freeBlocks() { __builtin_trap() /* STUB: not implemented */; }
 
-  void freeLargeBlocks() {
-    largeBlocks_.clear_and_dispose([this](LargeBlock* b) {
-      auto size = b->allocSize;
-      totalAllocatedSize_ -= size;
-      b->~LargeBlock();
-      AllocTraits::deallocate(alloc(), reinterpret_cast<char*>(b), size);
-    });
-  }
+  void freeLargeBlocks() { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   static constexpr size_t kDefaultMinBlockSize = 4096 - sizeof(Block);
@@ -213,24 +140,13 @@ class Arena {
   static constexpr size_t kBlockOverhead = sizeof(Block);
 
  private:
-  bool isAligned(uintptr_t address) const {
-    return (address & (maxAlign_ - 1)) == 0;
-  }
-  bool isAligned(void* p) const {
-    return isAligned(reinterpret_cast<uintptr_t>(p));
-  }
+  bool isAligned(uintptr_t address) const { __builtin_trap() /* STUB: not implemented */; }
+  bool isAligned(void* p) const { __builtin_trap() /* STUB: not implemented */; }
 
   // Round up size so it's properly aligned
-  size_t roundUp(size_t size) const {
-    auto maxAl = maxAlign_ - 1;
-    size_t realSize;
-    if (!checked_add<size_t>(&realSize, size, maxAl)) {
-      throw_exception<std::bad_alloc>();
-    }
-    return realSize & ~maxAl;
-  }
+  size_t roundUp(size_t size) const { __builtin_trap() /* STUB: not implemented */; }
 
-  char* align(char* ptr) { return align_ceil(ptr, maxAlign_); }
+  char* align(char* ptr) { __builtin_trap() /* STUB: not implemented */; }
 
   // cache_last<true> makes the list keep a pointer to the last element, so we
   // have push_back() and constant time splice_after()
@@ -252,14 +168,14 @@ class Arena {
   // in case Alloc is empty (as it is in the case of SysAllocator).
   struct AllocAndSize : public Alloc {
     explicit AllocAndSize(const Alloc& a, size_t s)
-        : Alloc(a), minBlockSize(s) {}
+        : Alloc(a), minBlockSize(s) { __builtin_trap() /* STUB: not implemented */; }
 
     size_t minBlockSize;
   };
 
-  size_t minBlockSize() const { return allocAndSize_.minBlockSize; }
-  Alloc& alloc() { return allocAndSize_; }
-  const Alloc& alloc() const { return allocAndSize_; }
+  size_t minBlockSize() const { __builtin_trap() /* STUB: not implemented */; }
+  Alloc& alloc() { __builtin_trap() /* STUB: not implemented */; }
+  const Alloc& alloc() const { __builtin_trap() /* STUB: not implemented */; }
 
   AllocAndSize allocAndSize_;
   BlockList blocks_;
@@ -281,14 +197,12 @@ struct AllocatorHasTrivialDeallocate<Arena<Alloc>> : std::true_type {};
  */
 template <class Alloc>
 struct ArenaAllocatorTraits {
-  static size_t goodSize(const Alloc& /* alloc */, size_t size) { return size; }
+  static size_t goodSize(const Alloc& /* alloc */, size_t size) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <>
 struct ArenaAllocatorTraits<SysAllocator<char>> {
-  static size_t goodSize(const SysAllocator<char>& /* alloc */, size_t size) {
-    return goodMallocSize(size);
-  }
+  static size_t goodSize(const SysAllocator<char>& /* alloc */, size_t size) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -300,7 +214,7 @@ class SysArena : public Arena<SysAllocator<char>> {
       size_t minBlockSize = kDefaultMinBlockSize,
       size_t sizeLimit = kNoSizeLimit,
       size_t maxAlign = kDefaultMaxAlign)
-      : Arena<SysAllocator<char>>({}, minBlockSize, sizeLimit, maxAlign) {}
+      : Arena<SysAllocator<char>>({}, minBlockSize, sizeLimit, maxAlign) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <>

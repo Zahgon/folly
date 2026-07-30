@@ -61,18 +61,12 @@ using return_type = std::
 ///
 /// @param t  The values to be put in the array.
 template <typename D = void, typename... TList>
-constexpr array_detail::return_type<D, TList...> make_array(TList&&... t) {
-  using value_type =
-      typename array_detail::return_type_helper<D, TList...>::type;
-  return {{static_cast<value_type>(std::forward<TList>(t))...}};
-}
+constexpr array_detail::return_type<D, TList...> make_array(TList&&... t) { return {}; }
 
 namespace array_detail {
 template <typename MakeItem, std::size_t... Index>
 FOLLY_ERASE constexpr auto make_array_with_(
-    MakeItem const& make, std::index_sequence<Index...>) {
-  return std::array<decltype(make(0)), sizeof...(Index)>{{make(Index)...}};
-}
+    MakeItem const& make, std::index_sequence<Index...>) { return {}; }
 } // namespace array_detail
 
 /// Generates a std::array<..., Size> with elements m(i) for i in [0, Size).
@@ -80,8 +74,6 @@ FOLLY_ERASE constexpr auto make_array_with_(
 /// @tparam Size  The size of the array
 /// @param make  The generator that makes the array elements. ret[i] = make(i)
 template <std::size_t Size, typename MakeItem>
-constexpr auto make_array_with(MakeItem const& make) {
-  return array_detail::make_array_with_(make, std::make_index_sequence<Size>{});
-}
+constexpr auto make_array_with(MakeItem const& make) { return {}; }
 
 } // namespace folly

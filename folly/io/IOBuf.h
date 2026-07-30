@@ -441,7 +441,7 @@ class IOBuf {
       FreeFunction freeFn = nullptr,
       void* userData = nullptr,
       bool freeOnError = true)
-      : IOBuf(op, buf, capacity, 0, capacity, freeFn, userData, freeOnError) {}
+      : IOBuf(op, buf, capacity, 0, capacity, freeFn, userData, freeOnError) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @copydoc IOBuf(TakeOwnershipOp, void*, std::size_t, FreeFunction, void*,
@@ -454,17 +454,7 @@ class IOBuf {
       std::size_t capacity,
       FreeFunction freeFn = nullptr,
       void* userData = nullptr,
-      bool freeOnError = true) {
-    return takeOwnershipImpl(
-        buf,
-        capacity,
-        0,
-        capacity,
-        freeFn,
-        userData,
-        freeOnError,
-        TakeOwnershipOption::DEFAULT);
-  }
+      bool freeOnError = true) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @copydoc IOBuf(TakeOwnershipOp, void*, std::size_t, FreeFunction, void*,
@@ -478,17 +468,7 @@ class IOBuf {
       std::size_t length,
       FreeFunction freeFn = nullptr,
       void* userData = nullptr,
-      bool freeOnError = true) {
-    return takeOwnershipImpl(
-        buf,
-        capacity,
-        0,
-        length,
-        freeFn,
-        userData,
-        freeOnError,
-        TakeOwnershipOption::DEFAULT);
-  }
+      bool freeOnError = true) { __builtin_trap() /* STUB: not implemented */; }
 
   /// @copydoc IOBuf(TakeOwnershipOp, void*, std::size_t, FreeFunction, void*,
   /// bool)
@@ -500,7 +480,7 @@ class IOBuf {
       FreeFunction freeFn = nullptr,
       void* userData = nullptr,
       bool freeOnError = true)
-      : IOBuf(op, buf, capacity, 0, length, freeFn, userData, freeOnError) {}
+      : IOBuf(op, buf, capacity, 0, length, freeFn, userData, freeOnError) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @copydoc IOBuf(TakeOwnershipOp, void*, std::size_t, FreeFunction, void*,
@@ -515,17 +495,7 @@ class IOBuf {
       std::size_t length,
       FreeFunction freeFn = nullptr,
       void* userData = nullptr,
-      bool freeOnError = true) {
-    return takeOwnershipImpl(
-        buf,
-        capacity,
-        offset,
-        length,
-        freeFn,
-        userData,
-        freeOnError,
-        TakeOwnershipOption::DEFAULT);
-  }
+      bool freeOnError = true) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @copydoc IOBuf(TakeOwnershipOp, void*, std::size_t, FreeFunction, void*,
@@ -539,17 +509,7 @@ class IOBuf {
       std::size_t capacity,
       std::size_t offset,
       std::size_t length,
-      bool freeOnError = true) {
-    return takeOwnershipImpl(
-        buf,
-        capacity,
-        offset,
-        length,
-        nullptr,
-        reinterpret_cast<void*>(capacity),
-        freeOnError,
-        TakeOwnershipOption::STORE_SIZE);
-  }
+      bool freeOnError = true) { __builtin_trap() /* STUB: not implemented */; }
 
   /// @copydoc IOBuf(TakeOwnershipOp, void*, std::size_t, FreeFunction, void*,
   /// bool)
@@ -646,9 +606,7 @@ class IOBuf {
       const void* buf, std::size_t capacity);
 
   /// @copydoc wrapBuffer(const void*, std::size_t)
-  static std::unique_ptr<IOBuf> wrapBuffer(ByteRange br) {
-    return wrapBuffer(br.data(), br.size());
-  }
+  static std::unique_ptr<IOBuf> wrapBuffer(ByteRange br) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @copydoc IOBuf(WrapBufferOp, ByteRange)
@@ -663,9 +621,7 @@ class IOBuf {
       const void* buf, std::size_t capacity) noexcept;
 
   /// @copydoc wrapBufferAsValue(const void*, std::size_t)
-  static IOBuf wrapBufferAsValue(ByteRange br) noexcept {
-    return wrapBufferAsValue(br.data(), br.size());
-  }
+  static IOBuf wrapBufferAsValue(ByteRange br) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Create an IOBuf and copy data into the buffer.
@@ -706,9 +662,7 @@ class IOBuf {
    * @methodset Makers
    */
   static std::unique_ptr<IOBuf> copyBuffer(
-      ByteRange br, std::size_t headroom = 0, std::size_t minTailroom = 0) {
-    return copyBuffer(br.data(), br.size(), headroom, minTailroom);
-  }
+      ByteRange br, std::size_t headroom = 0, std::size_t minTailroom = 0) { __builtin_trap() /* STUB: not implemented */; }
 
   /// @copydoc copyBuffer(ByteRange, std::size_t, std::size_t)
   static std::unique_ptr<IOBuf> copyBuffer(
@@ -731,7 +685,7 @@ class IOBuf {
       StringPiece buf,
       std::size_t headroom = 0,
       std::size_t minTailroom = 0)
-      : IOBuf(op, buf.data(), buf.size(), headroom, minTailroom) {}
+      : IOBuf(op, buf.data(), buf.size(), headroom, minTailroom) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @copydoc IOBuf(CopyBufferOp, ByteRange, std::size_t, std::size_t)
@@ -754,9 +708,7 @@ class IOBuf {
    *
    * @methodset Memory
    */
-  static void destroy(std::unique_ptr<IOBuf>&& data) {
-    auto destroyer = std::move(data);
-  }
+  static void destroy(std::unique_ptr<IOBuf>&& data) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Destroy this IOBuf.
@@ -788,7 +740,7 @@ class IOBuf {
    *
    * @methodset Access
    */
-  const uint8_t* data() const noexcept { return data_; }
+  const uint8_t* data() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get a writable pointer to the start of the data.
@@ -798,14 +750,14 @@ class IOBuf {
    *
    * @methodset Access
    */
-  uint8_t* writableData() noexcept { return data_; }
+  uint8_t* writableData() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the pointer to the end of the data.
    *
    * @methodset Access
    */
-  const uint8_t* tail() const noexcept { return data_ + length_; }
+  const uint8_t* tail() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get a writable pointer to the end of the data.
@@ -815,7 +767,7 @@ class IOBuf {
    *
    * @methodset Access
    */
-  uint8_t* writableTail() noexcept { return data_ + length_; }
+  uint8_t* writableTail() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the size of the data for this individual IOBuf in the chain.
@@ -824,7 +776,7 @@ class IOBuf {
    *
    * @methodset Buffer Capacity
    */
-  std::size_t length() const noexcept { return length_; }
+  std::size_t length() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the amount of head room.
@@ -833,9 +785,7 @@ class IOBuf {
    *
    * @methodset Buffer Capacity
    */
-  std::size_t headroom() const noexcept {
-    return std::size_t(data_ - buffer());
-  }
+  std::size_t headroom() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the amount of tail room.
@@ -844,9 +794,7 @@ class IOBuf {
    *
    * @methodset Buffer Capacity
    */
-  std::size_t tailroom() const noexcept {
-    return std::size_t(bufferEnd() - tail());
-  }
+  std::size_t tailroom() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the pointer to the start of the buffer.
@@ -857,7 +805,7 @@ class IOBuf {
    *
    * @methodset Access
    */
-  const uint8_t* buffer() const noexcept { return buf_; }
+  const uint8_t* buffer() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get a writable pointer to the start of the buffer.
@@ -867,7 +815,7 @@ class IOBuf {
    *
    * @methodset Access
    */
-  uint8_t* writableBuffer() noexcept { return buf_; }
+  uint8_t* writableBuffer() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the pointer to the end of the buffer.
@@ -878,7 +826,7 @@ class IOBuf {
    *
    * @methodset Access
    */
-  const uint8_t* bufferEnd() const noexcept { return buf_ + capacity_; }
+  const uint8_t* bufferEnd() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the total size of the buffer.
@@ -888,25 +836,25 @@ class IOBuf {
    *
    * @methodset Buffer Capacity
    */
-  std::size_t capacity() const noexcept { return capacity_; }
+  std::size_t capacity() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get a pointer to the next IOBuf in this chain.
    *
    * @methodset Chaining
    */
-  IOBuf* next() noexcept { return next_; }
+  IOBuf* next() noexcept { __builtin_trap() /* STUB: not implemented */; }
   /// @copydoc next()
-  const IOBuf* next() const noexcept { return next_; }
+  const IOBuf* next() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get a pointer to the previous IOBuf in this chain.
    *
    * @methodset Chaining
    */
-  IOBuf* prev() noexcept { return prev_; }
+  IOBuf* prev() noexcept { __builtin_trap() /* STUB: not implemented */; }
   /// @copydoc prev
-  const IOBuf* prev() const noexcept { return prev_; }
+  const IOBuf* prev() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Shift the data forwards in the buffer.
@@ -928,15 +876,7 @@ class IOBuf {
    *
    * @methodset Shifting
    */
-  void advance(std::size_t amount) noexcept {
-    // In debug builds, assert if there is a problem.
-    assert(amount <= tailroom());
-
-    if (length_ > 0) {
-      memmove(data_ + amount, data_, length_);
-    }
-    data_ += amount;
-  }
+  void advance(std::size_t amount) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Shift the data backwards in the buffer.
@@ -957,15 +897,7 @@ class IOBuf {
    *
    * @methodset Shifting
    */
-  void retreat(std::size_t amount) noexcept {
-    // In debug builds, assert if there is a problem.
-    assert(amount <= headroom());
-
-    if (length_ > 0) {
-      memmove(data_ - amount, data_, length_);
-    }
-    data_ -= amount;
-  }
+  void retreat(std::size_t amount) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Adjust the data pointer to include more valid data at the beginning.
@@ -982,11 +914,7 @@ class IOBuf {
    *
    * @methodset Shifting
    */
-  void prepend(std::size_t amount) noexcept {
-    DCHECK_LE(amount, headroom());
-    data_ -= amount;
-    length_ += amount;
-  }
+  void prepend(std::size_t amount) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Adjust the tail pointer to include more valid data at the end.
@@ -1003,10 +931,7 @@ class IOBuf {
    *
    * @methodset Shifting
    */
-  void append(std::size_t amount) noexcept {
-    DCHECK_LE(amount, tailroom());
-    length_ += amount;
-  }
+  void append(std::size_t amount) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Adjust the data pointer to include less valid data.
@@ -1022,11 +947,7 @@ class IOBuf {
    *
    * @methodset Shifting
    */
-  void trimStart(std::size_t amount) noexcept {
-    DCHECK_LE(amount, length_);
-    data_ += amount;
-    length_ -= amount;
-  }
+  void trimStart(std::size_t amount) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Adjust the tail pointer backwards to include less valid data.
@@ -1042,10 +963,7 @@ class IOBuf {
    *
    * @methodset Shifting
    */
-  void trimEnd(std::size_t amount) noexcept {
-    DCHECK_LE(amount, length_);
-    length_ -= amount;
-  }
+  void trimEnd(std::size_t amount) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Adjust the buffer end pointer to reduce the buffer capacity.
@@ -1058,10 +976,7 @@ class IOBuf {
    *
    * @methodset Shifting
    */
-  void trimWritableTail(std::size_t amount) noexcept {
-    DCHECK_LE(amount, tailroom());
-    capacity_ -= amount;
-  }
+  void trimWritableTail(std::size_t amount) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Clear the buffer.
@@ -1069,10 +984,7 @@ class IOBuf {
    * @post  data() == buffer()
    * @post  length() == 0
    */
-  void clear() noexcept {
-    data_ = writableBuffer();
-    length_ = 0;
-  }
+  void clear() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Ensure that the buffer has enough free space.
@@ -1092,20 +1004,7 @@ class IOBuf {
    *
    * @methodset Buffer Capacity
    */
-  void reserve(std::size_t minHeadroom, std::size_t minTailroom) {
-    // Maybe we don't need to do anything.
-    if (headroom() >= minHeadroom && tailroom() >= minTailroom) {
-      return;
-    }
-    // If the buffer is empty but we have enough total room (head + tail),
-    // move the data_ pointer around.
-    if (length() == 0 && headroom() + tailroom() >= minHeadroom + minTailroom) {
-      data_ = writableBuffer() + minHeadroom;
-      return;
-    }
-    // Bah, we have to do actual work.
-    reserveSlow(minHeadroom, minTailroom);
-  }
+  void reserve(std::size_t minHeadroom, std::size_t minTailroom) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Is this IOBuf part of a chain.
@@ -1118,10 +1017,7 @@ class IOBuf {
    *
    * @methodset Chaining
    */
-  bool isChained() const noexcept {
-    assert((next_ == this) == (prev_ == this));
-    return next_ != this;
-  }
+  bool isChained() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the number of IOBufs in this chain.
@@ -1177,10 +1073,7 @@ class IOBuf {
    *
    * @methodset Chaining
    */
-  void insertAfterThisOne(std::unique_ptr<IOBuf>&& iobuf) {
-    // Just use appendToChain() on the next element in our chain
-    next_->appendToChain(std::move(iobuf));
-  }
+  void insertAfterThisOne(std::unique_ptr<IOBuf>&& iobuf) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Deprecated name for appendToChain()
@@ -1194,9 +1087,7 @@ class IOBuf {
    *
    * @methodset Chaining
    */
-  void prependChain(std::unique_ptr<IOBuf>&& iobuf) {
-    appendToChain(std::move(iobuf));
-  }
+  void prependChain(std::unique_ptr<IOBuf>&& iobuf) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Deprecated name for insertAfterThisOne()
@@ -1206,9 +1097,7 @@ class IOBuf {
    *
    * @methodset Chaining
    */
-  void appendChain(std::unique_ptr<IOBuf>&& iobuf) {
-    insertAfterThisOne(std::move(iobuf));
-  }
+  void appendChain(std::unique_ptr<IOBuf>&& iobuf) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Remove this IOBuf from its current chain.
@@ -1227,13 +1116,7 @@ class IOBuf {
    *
    * @methodset Chaining
    */
-  std::unique_ptr<IOBuf> unlink() {
-    next_->prev_ = prev_;
-    prev_->next_ = next_;
-    prev_ = this;
-    next_ = this;
-    return std::unique_ptr<IOBuf>(this);
-  }
+  std::unique_ptr<IOBuf> unlink() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Remove the rest of the chain from this IOBuf.
@@ -1249,14 +1132,7 @@ class IOBuf {
    *           this IOBuf was the only chain element
    * @methodset Chaining
    */
-  std::unique_ptr<IOBuf> pop() {
-    IOBuf* next = next_;
-    next_->prev_ = prev_;
-    prev_->next_ = next_;
-    prev_ = this;
-    next_ = this;
-    return std::unique_ptr<IOBuf>((next == this) ? nullptr : next);
-  }
+  std::unique_ptr<IOBuf> pop() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Remove a subchain from this chain.
@@ -1283,18 +1159,7 @@ class IOBuf {
    *
    * @methodset Chaining
    */
-  std::unique_ptr<IOBuf> separateChain(IOBuf* head, IOBuf* tail) {
-    assert(head != this);
-    assert(tail != this);
-
-    head->prev_->next_ = tail->next_;
-    tail->next_->prev_ = head->prev_;
-
-    head->prev_ = tail;
-    tail->next_ = head;
-
-    return std::unique_ptr<IOBuf>(head);
-  }
+  std::unique_ptr<IOBuf> separateChain(IOBuf* head, IOBuf* tail) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Check if any chain buffers are shared.
@@ -1311,18 +1176,7 @@ class IOBuf {
    *
    * @methodset Buffer Management
    */
-  bool isShared() const noexcept {
-    const IOBuf* current = this;
-    while (true) {
-      if (current->isSharedOne()) {
-        return true;
-      }
-      current = current->next_;
-      if (current == this) {
-        return false;
-      }
-    }
-  }
+  bool isShared() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get userData.
@@ -1334,9 +1188,7 @@ class IOBuf {
    *
    * @methodset Buffer Management
    */
-  void* getUserData() const noexcept {
-    return sharedInfo_ ? sharedInfo_->userData : nullptr;
-  }
+  void* getUserData() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the FreeFunction.
@@ -1348,9 +1200,7 @@ class IOBuf {
    *
    * @methodset Buffer Management
    */
-  FreeFunction getFreeFn() const noexcept {
-    return sharedInfo_ ? sharedInfo_->freeFn : nullptr;
-  }
+  FreeFunction getFreeFn() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Add an Observer to the refcount block (SharedInfo).
@@ -1362,27 +1212,7 @@ class IOBuf {
    * @methodset Misc
    */
   template <typename Observer>
-  bool appendSharedInfoObserver(Observer&& observer) {
-    SharedInfo* info = sharedInfo_;
-    if (!info) {
-      return false;
-    }
-
-    auto* entry =
-        new SharedInfoObserverEntry<Observer>(std::forward<Observer>(observer));
-    std::lock_guard guard(info->observerListLock);
-    if (!info->observerListHead) {
-      info->observerListHead = entry;
-    } else {
-      // prepend
-      entry->next = info->observerListHead;
-      entry->prev = info->observerListHead->prev;
-      info->observerListHead->prev->next = entry;
-      info->observerListHead->prev = entry;
-    }
-
-    return true;
-  }
+  bool appendSharedInfoObserver(Observer&& observer) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Check if all IOBufs in this chain use the standard refcounting mechanism.
@@ -1394,18 +1224,7 @@ class IOBuf {
    *
    * @methodset Buffer Management
    */
-  bool isManaged() const noexcept {
-    const IOBuf* current = this;
-    while (true) {
-      if (!current->isManagedOne()) {
-        return false;
-      }
-      current = current->next_;
-      if (current == this) {
-        return true;
-      }
-    }
-  }
+  bool isManaged() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Check if this IOBuf uses the standard refcounting mechanism.
@@ -1419,7 +1238,7 @@ class IOBuf {
    *
    * @methodset Buffer Management
    */
-  bool isManagedOne() const noexcept { return sharedInfo_ != nullptr; }
+  bool isManagedOne() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Inconsistently get the reference count.
@@ -1454,18 +1273,7 @@ class IOBuf {
    *
    * @methodset Buffer Management
    */
-  bool isSharedOne() const noexcept {
-    // If this is a user-owned buffer, it is always considered shared
-    if (FOLLY_UNLIKELY(!sharedInfo_)) {
-      return true;
-    }
-
-    if (FOLLY_UNLIKELY(sharedInfo_->externallyShared)) {
-      return true;
-    }
-
-    return sharedInfo_->refcount.load(std::memory_order_acquire) > 1;
-  }
+  bool isSharedOne() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Ensure that this IOBuf chain has unique, unshared buffers.
@@ -1497,13 +1305,7 @@ class IOBuf {
    *
    * @methodset Buffer Management
    */
-  void unshare() {
-    if (isChained()) {
-      unshareChained();
-    } else {
-      unshareOne();
-    }
-  }
+  void unshare() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Ensure that this IOBuf has a unique, unshared buffer.
@@ -1516,11 +1318,7 @@ class IOBuf {
    *
    * @methodset Buffer Management
    */
-  void unshareOne() {
-    if (isSharedOne()) {
-      unshareOneSlow();
-    }
-  }
+  void unshareOne() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Mark the underlying buffers in this chain as shared.
@@ -1546,11 +1344,7 @@ class IOBuf {
    *
    * @methodset Buffer Management
    */
-  void markExternallySharedOne() {
-    if (sharedInfo_) {
-      sharedInfo_->externallyShared = true;
-    }
-  }
+  void markExternallySharedOne() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Ensure that the buffers are owned by the IOBuf chain.
@@ -1565,13 +1359,7 @@ class IOBuf {
    *
    * @methodset Buffer Management
    */
-  void makeManaged() {
-    if (isChained()) {
-      makeManagedChained();
-    } else {
-      makeManagedOne();
-    }
-  }
+  void makeManaged() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Ensure that the buffer is owned by the IOBuf.
@@ -1586,12 +1374,7 @@ class IOBuf {
    *
    * @methodset Buffer Management
    */
-  void makeManagedOne() {
-    if (!isManagedOne()) {
-      // We can call the internal function directly; unmanaged implies shared.
-      unshareOneSlow();
-    }
-  }
+  void makeManagedOne() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Coalesce this IOBuf chain into a single buffer.
@@ -1614,15 +1397,7 @@ class IOBuf {
    *
    * @methodset Chaining
    */
-  ByteRange coalesce() {
-    if (isChained()) {
-      const std::size_t newHeadroom = headroom();
-      const std::size_t newTailroom = prev()->tailroom();
-      coalesceAndReallocate(
-          newHeadroom, computeChainDataLength(), this, newTailroom);
-    }
-    return ByteRange(data_, length_);
-  }
+  ByteRange coalesce() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @copydoc coalesce()
@@ -1633,13 +1408,7 @@ class IOBuf {
    *                     instead of mimicking the original tailroom
    */
   ByteRange coalesceWithHeadroomTailroom(
-      std::size_t newHeadroom, std::size_t newTailroom) {
-    if (isChained()) {
-      coalesceAndReallocate(
-          newHeadroom, computeChainDataLength(), this, newTailroom);
-    }
-    return ByteRange(data_, length_);
-  }
+      std::size_t newHeadroom, std::size_t newTailroom) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Ensure that this chain has at least contiguousLength bytes available as a
@@ -1661,12 +1430,7 @@ class IOBuf {
    *
    * @methodset Chaining
    */
-  void gather(std::size_t contiguousLength) {
-    if (!isChained() || length_ >= contiguousLength) {
-      return;
-    }
-    coalesceSlow(contiguousLength);
-  }
+  void gather(std::size_t contiguousLength) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Copy an IOBuf chain.
@@ -1680,7 +1444,7 @@ class IOBuf {
    *
    * @methodset Makers
    */
-  std::unique_ptr<IOBuf> clone() const { return cloneImpl(nullptr); }
+  std::unique_ptr<IOBuf> clone() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @copydoc clone()
@@ -1696,7 +1460,7 @@ class IOBuf {
    *
    * @methodset Makers
    */
-  std::unique_ptr<IOBuf> cloneOne() const { return cloneOneImpl(nullptr); }
+  std::unique_ptr<IOBuf> cloneOne() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @copydoc cloneOne()
@@ -1760,7 +1524,7 @@ class IOBuf {
    *
    * @param[out] other  An IOBuf to assign the clone to
    */
-  void cloneInto(IOBuf& other) const { other = cloneAsValue(); }
+  void cloneInto(IOBuf& other) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @copydoc cloneOne()
@@ -1770,7 +1534,7 @@ class IOBuf {
    *
    * @param[out] other  An IOBuf to assign the clone to
    */
-  void cloneOneInto(IOBuf& other) const { other = cloneOneAsValue(); }
+  void cloneOneInto(IOBuf& other) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns a new IOBuf whose buffer is this buffer's tail. The latter is
@@ -1813,16 +1577,14 @@ class IOBuf {
    * on a dependent name in a template function without having to use
    * the "template" keyword.
    */
-  std::string toString() const { return to<std::string>(); }
+  std::string toString() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Create an IOBuf from a std::string. Avoids copying the contents of the
    * string, at the cost of an extra allocation.
    */
   static std::unique_ptr<IOBuf> fromString(std::unique_ptr<std::string>);
-  static std::unique_ptr<IOBuf> fromString(std::string s) {
-    return fromString(std::make_unique<std::string>(std::move(s)));
-  }
+  static std::unique_ptr<IOBuf> fromString(std::string s) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get an iovector suitable for e.g. writev()
@@ -1948,24 +1710,9 @@ class IOBuf {
       std::size_t length,
       FreeFunction freeFn = nullptr,
       void* userData = nullptr,
-      bool freeOnError = true) {
-    return takeOwnershipImpl(
-        buf,
-        capacity,
-        offset,
-        length,
-        freeFn,
-        userData,
-        freeOnError,
-        TakeOwnershipOption::DEFAULT,
-        mr);
-  }
-  std::unique_ptr<IOBuf> clone(std::pmr::memory_resource* mr) const {
-    return cloneImpl(mr);
-  }
-  std::unique_ptr<IOBuf> cloneOne(std::pmr::memory_resource* mr) const {
-    return cloneOneImpl(mr);
-  }
+      bool freeOnError = true) { __builtin_trap() /* STUB: not implemented */; }
+  std::unique_ptr<IOBuf> clone(std::pmr::memory_resource* mr) const { __builtin_trap() /* STUB: not implemented */; }
+  std::unique_ptr<IOBuf> cloneOne(std::pmr::memory_resource* mr) const { __builtin_trap() /* STUB: not implemented */; }
 
 #endif /* FOLLY_HAS_MEMORY_RESOURCE */
 
@@ -2106,15 +1853,11 @@ class IOBuf {
 
     explicit SharedInfoObserverEntry(Observer&& obs) noexcept(
         noexcept(Observer(std::forward<Observer>(obs))))
-        : observer(std::forward<Observer>(obs)) {}
+        : observer(std::forward<Observer>(obs)) { __builtin_trap() /* STUB: not implemented */; }
 
-    void afterFreeExtBuffer() const noexcept final {
-      observer.afterFreeExtBuffer();
-    }
+    void afterFreeExtBuffer() const noexcept final { __builtin_trap() /* STUB: not implemented */; }
 
-    void afterReleaseExtBuffer() const noexcept final {
-      observer.afterReleaseExtBuffer();
-    }
+    void afterReleaseExtBuffer() const noexcept final { __builtin_trap() /* STUB: not implemented */; }
   };
 
   struct SharedInfo {
@@ -2183,9 +1926,7 @@ class IOBuf {
   // end (no truncation)
   void coalesceAndReallocate(
       size_t newHeadroom, size_t newLength, IOBuf* end, size_t newTailroom);
-  void coalesceAndReallocate(size_t newLength, IOBuf* end) {
-    coalesceAndReallocate(headroom(), newLength, end, end->prev_->tailroom());
-  }
+  void coalesceAndReallocate(size_t newLength, IOBuf* end) { __builtin_trap() /* STUB: not implemented */; }
   void decrementRefcount() noexcept;
   void reserveSlow(std::size_t minHeadroom, std::size_t minTailroom);
   void freeExtBuffer() noexcept;
@@ -2232,7 +1973,7 @@ class IOBuf {
   SharedInfo* sharedInfo_{nullptr};
 
   struct DeleterBase {
-    virtual ~DeleterBase() {}
+    virtual ~DeleterBase() { __builtin_trap() /* STUB: not implemented */; }
     virtual void dispose(void* p) noexcept = 0;
   };
 
@@ -2241,19 +1982,14 @@ class IOBuf {
     using Pointer = typename UniquePtr::pointer;
     using Deleter = typename UniquePtr::deleter_type;
 
-    explicit UniquePtrDeleter(Deleter deleter) : deleter_(std::move(deleter)) {}
-    void dispose(void* p) noexcept override {
-      deleter_(static_cast<Pointer>(p));
-      delete this;
-    }
+    explicit UniquePtrDeleter(Deleter deleter) : deleter_(std::move(deleter)) { __builtin_trap() /* STUB: not implemented */; }
+    void dispose(void* p) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     Deleter deleter_;
   };
 
-  static void freeUniquePtrBuffer(void* ptr, void* userData) noexcept {
-    static_cast<DeleterBase*>(userData)->dispose(ptr);
-  }
+  static void freeUniquePtrBuffer(void* ptr, void* userData) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -2261,34 +1997,18 @@ class IOBuf {
  */
 struct IOBufHash {
   size_t operator()(const IOBuf& buf) const noexcept;
-  size_t operator()(const std::unique_ptr<IOBuf>& buf) const noexcept {
-    return operator()(buf.get());
-  }
-  size_t operator()(const IOBuf* buf) const noexcept {
-    return buf ? (*this)(*buf) : 0;
-  }
+  size_t operator()(const std::unique_ptr<IOBuf>& buf) const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  size_t operator()(const IOBuf* buf) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
  * Ordering for IOBuf objects. Compares data in the entire chain.
  */
 struct IOBufCompare {
-  ordering operator()(const IOBuf& a, const IOBuf& b) const {
-    return &a == &b ? ordering::eq : impl(a, b);
-  }
+  ordering operator()(const IOBuf& a, const IOBuf& b) const { __builtin_trap() /* STUB: not implemented */; }
   ordering operator()(
-      const std::unique_ptr<IOBuf>& a, const std::unique_ptr<IOBuf>& b) const {
-    return operator()(a.get(), b.get());
-  }
-  ordering operator()(const IOBuf* a, const IOBuf* b) const {
-    // clang-format off
-    return
-        !a && !b ? ordering::eq :
-        !a && b ? ordering::lt :
-        a && !b ? ordering::gt :
-        operator()(*a, *b);
-    // clang-format on
-  }
+      const std::unique_ptr<IOBuf>& a, const std::unique_ptr<IOBuf>& b) const { __builtin_trap() /* STUB: not implemented */; }
+  ordering operator()(const IOBuf* a, const IOBuf* b) const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   ordering impl(IOBuf const& a, IOBuf const& b) const noexcept;
@@ -2328,43 +2048,19 @@ template <class UniquePtr>
 typename std::enable_if<
     detail::IsUniquePtrToSL<UniquePtr>::value,
     std::unique_ptr<IOBuf>>::type
-IOBuf::takeOwnership(UniquePtr&& buf, size_t count) {
-  size_t size = count * sizeof(typename UniquePtr::element_type);
-  auto deleter = new UniquePtrDeleter<UniquePtr>(buf.get_deleter());
-  return takeOwnership(
-      buf.release(), size, &IOBuf::freeUniquePtrBuffer, deleter);
-}
+IOBuf::takeOwnership(UniquePtr&& buf, size_t count) { __builtin_trap() /* STUB: not implemented */; }
 
 inline std::unique_ptr<IOBuf> IOBuf::copyBuffer(
     const void* data,
     std::size_t size,
     std::size_t headroom,
-    std::size_t minTailroom) {
-  std::size_t capacity;
-  if (!folly::checked_add(&capacity, size, headroom, minTailroom)) {
-    throw_exception(std::length_error(""));
-  }
-  std::unique_ptr<IOBuf> buf = create(capacity);
-  buf->advance(headroom);
-  if (size != 0) {
-    memcpy(buf->writableData(), data, size);
-  }
-  buf->append(size);
-  return buf;
-}
+    std::size_t minTailroom) { __builtin_trap() /* STUB: not implemented */; }
 
 inline std::unique_ptr<IOBuf> IOBuf::copyBuffer(
-    StringPiece buf, std::size_t headroom, std::size_t minTailroom) {
-  return copyBuffer(buf.data(), buf.size(), headroom, minTailroom);
-}
+    StringPiece buf, std::size_t headroom, std::size_t minTailroom) { __builtin_trap() /* STUB: not implemented */; }
 
 inline std::unique_ptr<IOBuf> IOBuf::maybeCopyBuffer(
-    StringPiece buf, std::size_t headroom, std::size_t minTailroom) {
-  if (buf.empty()) {
-    return nullptr;
-  }
-  return copyBuffer(buf.data(), buf.size(), headroom, minTailroom);
-}
+    StringPiece buf, std::size_t headroom, std::size_t minTailroom) { __builtin_trap() /* STUB: not implemented */; }
 
 class IOBuf::Iterator
     : public detail::IteratorFacade<
@@ -2377,82 +2073,38 @@ class IOBuf::Iterator
   // the ambiguity (at the cost of one extra comparison in the "increment"
   // code path), we define end iterators as having pos_ == end_ == nullptr
   // and we only allow forward iteration.
-  explicit Iterator(const IOBuf* pos, const IOBuf* end) : pos_(pos), end_(end) {
-    // Sadly, we must return by const reference, not by value.
-    if (pos_) {
-      setVal();
-    }
-  }
+  explicit Iterator(const IOBuf* pos, const IOBuf* end) : pos_(pos), end_(end) { __builtin_trap() /* STUB: not implemented */; }
 
-  Iterator() {}
+  Iterator() { __builtin_trap() /* STUB: not implemented */; }
 
-  Iterator(Iterator const& rhs) : Iterator(rhs.pos_, rhs.end_) {}
+  Iterator(Iterator const& rhs) : Iterator(rhs.pos_, rhs.end_) { __builtin_trap() /* STUB: not implemented */; }
 
-  Iterator& operator=(Iterator const& rhs) {
-    pos_ = rhs.pos_;
-    end_ = rhs.end_;
-    if (pos_) {
-      setVal();
-    }
-    return *this;
-  }
+  Iterator& operator=(Iterator const& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
-  const ByteRange& dereference() const { return val_; }
+  const ByteRange& dereference() const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool equal(const Iterator& other) const {
-    // We must compare end_ in addition to pos_, because forward traversal
-    // requires that if two iterators are equal (a == b) and dereferenceable,
-    // then ++a == ++b.
-    return pos_ == other.pos_ && end_ == other.end_;
-  }
+  bool equal(const Iterator& other) const { __builtin_trap() /* STUB: not implemented */; }
 
-  void increment() {
-    pos_ = pos_->next();
-    adjustForEnd();
-  }
+  void increment() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  void setVal() { val_ = ByteRange(pos_->data(), pos_->tail()); }
+  void setVal() { __builtin_trap() /* STUB: not implemented */; }
 
-  void adjustForEnd() {
-    if (pos_ == end_) {
-      pos_ = end_ = nullptr;
-      val_ = ByteRange();
-    } else {
-      setVal();
-    }
-  }
+  void adjustForEnd() { __builtin_trap() /* STUB: not implemented */; }
 
   const IOBuf* pos_{nullptr};
   const IOBuf* end_{nullptr};
   ByteRange val_;
 };
 
-inline IOBuf::Iterator IOBuf::begin() const {
-  return cbegin();
-}
-inline IOBuf::Iterator IOBuf::end() const {
-  return cend();
-}
+inline IOBuf::Iterator IOBuf::begin() const { __builtin_trap() /* STUB: not implemented */; }
+inline IOBuf::Iterator IOBuf::end() const { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Container>
-void IOBuf::appendTo(Container& container) const {
-  static_assert(
-      (std::is_same<typename Container::value_type, char>::value ||
-       std::is_same<typename Container::value_type, unsigned char>::value),
-      "Unsupported value type");
-  container.reserve(container.size() + computeChainDataLength());
-  for (auto data : *this) {
-    container.insert(container.end(), data.begin(), data.end());
-  }
-}
+void IOBuf::appendTo(Container& container) const { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Container>
-Container IOBuf::to() const {
-  Container result;
-  appendTo(result);
-  return result;
-}
+Container IOBuf::to() const { __builtin_trap() /* STUB: not implemented */; }
 
 using IOBufFactory = Function<std::unique_ptr<IOBuf>(size_t capacity)>;
 

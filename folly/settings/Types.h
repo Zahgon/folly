@@ -99,7 +99,7 @@ struct SettingMetadata {
 struct SettingValueAndMetadata {
   SettingValueAndMetadata(
       std::string_view valueStr, const SettingMetadata& metadata)
-      : value(valueStr), meta(metadata) {}
+      : value(valueStr), meta(metadata) { __builtin_trap() /* STUB: not implemented */; }
 
   std::string_view value;
   const SettingMetadata& meta;
@@ -112,14 +112,7 @@ struct SettingValueAndMetadata {
  */
 template <typename T>
 Expected<Unit, ExpectedErrorType<decltype(tryTo<T>(StringPiece{}))>> convertTo(
-    const SettingValueAndMetadata& src, T& out) {
-  auto result = tryTo<T>(StringPiece(src.value));
-  if (result.hasError()) {
-    return makeUnexpected(std::move(result).error());
-  }
-  out = std::move(result).value();
-  return unit;
-}
+    const SettingValueAndMetadata& src, T& out) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Conversion functions for converting a SettingValueAndMetadata to a setting
@@ -131,21 +124,8 @@ Expected<
     T,
     ExpectedErrorType<decltype(convertTo(
         std::declval<const SettingValueAndMetadata&>(), std::declval<T&>()))>>
-tryTo(const SettingValueAndMetadata& src) {
-  T result;
-  auto convResult = convertTo(src, result);
-  if (convResult.hasError()) {
-    return makeUnexpected(std::move(convResult).error());
-  }
-  return result;
-}
+tryTo(const SettingValueAndMetadata& src) { __builtin_trap() /* STUB: not implemented */; }
 template <typename T>
-T to(const SettingValueAndMetadata& src) {
-  using ErrorCode = ExpectedErrorType<decltype(tryTo<T>(
-      std::declval<const SettingValueAndMetadata&>()))>;
-  return tryTo<T>(src).thenOrThrow(identity, [&](const ErrorCode& e) {
-    throw_exception(makeConversionError(e, src.value));
-  });
-}
+T to(const SettingValueAndMetadata& src) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace settings
 } // namespace folly

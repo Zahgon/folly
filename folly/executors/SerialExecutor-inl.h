@@ -24,21 +24,17 @@ namespace folly::detail {
 template <template <typename> typename Queue>
 class SerialExecutorImpl<Queue>::Worker {
  public:
-  explicit Worker(KeepAlive<SerialExecutorImpl> ka) : ka_(std::move(ka)) {}
+  explicit Worker(KeepAlive<SerialExecutorImpl> ka) : ka_(std::move(ka)) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~Worker() {
-    if (ka_) {
-      ka_->drain(); // We own the queue but we did not run.
-    }
-  }
+  ~Worker() { __builtin_trap() /* STUB: not implemented */; }
 
-  Worker(Worker&& other) : ka_(std::exchange(other.ka_, {})) {}
+  Worker(Worker&& other) : ka_(std::exchange(other.ka_, {})) { __builtin_trap() /* STUB: not implemented */; }
 
   Worker(const Worker&) = delete;
   Worker& operator=(const Worker&) = delete;
   Worker& operator=(Worker&&) = delete;
 
-  void operator()() { std::exchange(ka_, {})->worker(); }
+  void operator()() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   KeepAlive<SerialExecutorImpl> ka_;
@@ -46,128 +42,44 @@ class SerialExecutorImpl<Queue>::Worker {
 
 template <template <typename> typename Queue>
 SerialExecutorImpl<Queue>::SerialExecutorImpl(KeepAlive<Executor> parent)
-    : parent_(std::move(parent)) {}
+    : parent_(std::move(parent)) { __builtin_trap() /* STUB: not implemented */; }
 
 template <template <typename> typename Queue>
-SerialExecutorImpl<Queue>::~SerialExecutorImpl() {
-  DCHECK(!keepAliveCounter_);
-}
+SerialExecutorImpl<Queue>::~SerialExecutorImpl() { __builtin_trap() /* STUB: not implemented */; }
 
 template <template <typename> typename Queue>
 Executor::KeepAlive<SerialExecutorImpl<Queue>>
-SerialExecutorImpl<Queue>::create(KeepAlive<Executor> parent) {
-  return makeKeepAlive<SerialExecutorImpl<Queue>>(
-      new SerialExecutorImpl<Queue>(std::move(parent)));
-}
+SerialExecutorImpl<Queue>::create(KeepAlive<Executor> parent) { __builtin_trap() /* STUB: not implemented */; }
 
 template <template <typename> typename Queue>
 typename SerialExecutorImpl<Queue>::UniquePtr
-SerialExecutorImpl<Queue>::createUnique(std::shared_ptr<Executor> parent) {
-  auto executor =
-      new SerialExecutorImpl<Queue>(getKeepAliveToken(parent.get()));
-  return {executor, Deleter{std::move(parent)}};
-}
+SerialExecutorImpl<Queue>::createUnique(std::shared_ptr<Executor> parent) { __builtin_trap() /* STUB: not implemented */; }
 
 template <template <typename> typename Queue>
-bool SerialExecutorImpl<Queue>::keepAliveAcquire() noexcept {
-  auto keepAliveCounter =
-      keepAliveCounter_.fetch_add(1, std::memory_order_relaxed);
-  DCHECK(keepAliveCounter > 0);
-  return true;
-}
+bool SerialExecutorImpl<Queue>::keepAliveAcquire() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <template <typename> typename Queue>
-void SerialExecutorImpl<Queue>::keepAliveRelease() noexcept {
-  auto keepAliveCounter =
-      keepAliveCounter_.fetch_sub(1, std::memory_order_acq_rel);
-  DCHECK(keepAliveCounter > 0);
-  if (keepAliveCounter == 1) {
-    delete this;
-  }
-}
+void SerialExecutorImpl<Queue>::keepAliveRelease() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <template <typename> typename Queue>
-void SerialExecutorImpl<Queue>::add(Func func) {
-  if (scheduleTask(std::move(func))) {
-    parent_->add(Worker{getKeepAliveToken(this)});
-  }
-}
+void SerialExecutorImpl<Queue>::add(Func func) { __builtin_trap() /* STUB: not implemented */; }
 
 template <template <typename> typename Queue>
-void SerialExecutorImpl<Queue>::addWithPriority(Func func, int8_t priority) {
-  if (scheduleTask(std::move(func))) {
-    parent_->addWithPriority(Worker{getKeepAliveToken(this)}, priority);
-  }
-}
+void SerialExecutorImpl<Queue>::addWithPriority(Func func, int8_t priority) { __builtin_trap() /* STUB: not implemented */; }
 
 template <template <typename> typename Queue>
-bool SerialExecutorImpl<Queue>::scheduleTask(Func&& func) {
-  queue_.enqueue(Task{std::move(func), RequestContext::saveContext()});
-  // If this thread is the first to mark the queue as non-empty, schedule the
-  // worker.
-  return scheduled_.fetch_add(1, std::memory_order_acq_rel) == 0;
-}
+bool SerialExecutorImpl<Queue>::scheduleTask(Func&& func) { __builtin_trap() /* STUB: not implemented */; }
 
 template <template <typename> typename Queue>
-void SerialExecutorImpl<Queue>::worker() {
-  std::size_t queueSize = scheduled_.load(std::memory_order_acquire);
-  DCHECK_NE(queueSize, 0);
-
-  std::size_t processed = 0;
-  RequestContextSaverScopeGuard ctxGuard;
-  while (true) {
-    Task task;
-    // This dequeue happens under the request context of the previous task, so
-    // that we can avoid switching context if the next task shares the same
-    // context. dequeue() is cheap, non-blocking, and doesn't run application
-    // logic, so it is fine to sneak it in the previous context.
-    queue_.dequeue(task);
-    RequestContext::setContext(std::move(task.ctx));
-    invokeCatchingExns("SerialExecutor: func", std::exchange(task.func, {}));
-
-    if (++processed == queueSize) {
-      // NOTE: scheduled_ must be decremented after the task has been processed,
-      // or add() may concurrently start another worker.
-      queueSize = scheduled_.fetch_sub(queueSize, std::memory_order_acq_rel) -
-          queueSize;
-      if (queueSize == 0) {
-        // Queue is now empty
-        return;
-      }
-      processed = 0;
-    }
-  }
-}
+void SerialExecutorImpl<Queue>::worker() { __builtin_trap() /* STUB: not implemented */; }
 
 template <template <typename> typename Queue>
-void SerialExecutorImpl<Queue>::drain() {
-  auto queueSize = scheduled_.load(std::memory_order_acquire);
-  if (queueSize == 0) {
-    return;
-  }
-
-  RequestContextSaverScopeGuard ctxGuard;
-  while (queueSize != 0) {
-    Task task;
-    queue_.dequeue(task);
-    RequestContext::setContext(std::move(task.ctx));
-    task.func = {};
-    queueSize = scheduled_.fetch_sub(1, std::memory_order_acq_rel) - 1;
-  }
-}
+void SerialExecutorImpl<Queue>::drain() { __builtin_trap() /* STUB: not implemented */; }
 
 class NoopMutex {
  public:
   template <class F>
-  auto lock_combine(F&& f) {
-#ifndef NDEBUG
-    CHECK(!locked_.exchange(true, std::memory_order_acq_rel));
-    auto&& g = folly::makeGuard([this] {
-      locked_.store(false, std::memory_order_release);
-    });
-#endif
-    return f();
-  }
+  auto lock_combine(F&& f) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
 #ifndef NDEBUG
@@ -189,55 +101,11 @@ class SerialExecutorMPSCQueue {
   static_assert(std::is_nothrow_move_constructible_v<Task>);
 
  public:
-  ~SerialExecutorMPSCQueue() {
-    // Queue must be consumed completely at destruction.
-    CHECK_EQ(head_, tail_);
-    CHECK_EQ(head_->readIdx.load(), head_->writeIdx.load());
-    CHECK(head_->next == nullptr);
-    deleteSegment(head_);
-    deleteSegment(segmentCache_.load(std::memory_order_acquire));
-  }
+  ~SerialExecutorMPSCQueue() { __builtin_trap() /* STUB: not implemented */; }
 
-  void enqueue(Task&& task) {
-    mutex_.lock_combine([&] {
-      // dequeue() will not delete a segment or try to read head_->next until
-      // the next write has completed, so this is safe.
-      if (tail_->writeIdx.load() == kSegmentSize) {
-        auto* segment =
-            segmentCache_.exchange(nullptr, std::memory_order_acquire);
-        if (segment == nullptr) {
-          segment = new Segment;
-        } else {
-          std::destroy_at(segment);
-          new (segment) Segment;
-        }
-        tail_->next = segment;
-        tail_ = segment;
-      }
-      auto idx = tail_->writeIdx.load();
-      new (&tail_->tasks[idx]) Task(std::move(task));
-      tail_->writeIdx.store(idx + 1);
-    });
-  }
+  void enqueue(Task&& task) { __builtin_trap() /* STUB: not implemented */; }
 
-  void dequeue(Task& task) {
-    auto idx = head_->readIdx.load();
-    DCHECK_LE(idx, kSegmentSize);
-    if (idx == kSegmentSize) {
-      DCHECK(head_->next != nullptr);
-      auto* oldSegment = std::exchange(head_, head_->next);
-      // If there is already a segment in cache, replace it with the latest one,
-      // as it is more likely to still be warm in cache for the producer.
-      deleteSegment(
-          segmentCache_.exchange(oldSegment, std::memory_order_release));
-      DCHECK_EQ(head_->readIdx.load(), 0);
-      idx = 0;
-    }
-    DCHECK_LT(idx, head_->writeIdx.load());
-    task = std::move(*reinterpret_cast<Task*>(&head_->tasks[idx]));
-    std::destroy_at(&head_->tasks[idx]);
-    head_->readIdx.store(idx + 1);
-  }
+  void dequeue(Task& task) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   static constexpr size_t kSegmentSize = 16;
@@ -255,12 +123,7 @@ class SerialExecutorMPSCQueue {
   };
   static_assert(std::is_trivially_destructible_v<Segment>);
 
-  void deleteSegment(Segment* segment) {
-    if (segment == &inlineSegment_) {
-      return;
-    }
-    delete segment;
-  }
+  void deleteSegment(Segment* segment) { __builtin_trap() /* STUB: not implemented */; }
 
   [[FOLLY_ATTR_NO_UNIQUE_ADDRESS]] Mutex mutex_;
   Segment* tail_ = &inlineSegment_;

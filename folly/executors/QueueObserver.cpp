@@ -20,15 +20,13 @@ namespace {
 
 std::unique_ptr<folly::QueueObserverFactory>
 make_queue_observer_factory_fallback(
-    const std::string&, size_t, folly::WorkerProvider*) noexcept {
-  return std::unique_ptr<folly::QueueObserverFactory>();
-}
+    const std::string&, size_t, folly::WorkerProvider*) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 class WorkerKeepAlive : public folly::WorkerProvider::KeepAlive {
  public:
   explicit WorkerKeepAlive(std::shared_lock<folly::SharedMutex> idsLock)
-      : threadsExitLock_(std::move(idsLock)) {}
-  ~WorkerKeepAlive() override {}
+      : threadsExitLock_(std::move(idsLock)) { __builtin_trap() /* STUB: not implemented */; }
+  ~WorkerKeepAlive() override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   std::shared_lock<folly::SharedMutex> threadsExitLock_;
@@ -39,32 +37,16 @@ class WorkerKeepAlive : public folly::WorkerProvider::KeepAlive {
 namespace folly {
 
 ThreadIdWorkerProvider::IdsWithKeepAlive
-ThreadIdWorkerProvider::collectThreadIds() {
-  auto keepAlive =
-      std::make_unique<WorkerKeepAlive>(std::shared_lock{threadsExitMutex_});
-  auto locked = osThreadIds_.rlock();
-  return {std::move(keepAlive), {locked->begin(), locked->end()}};
-}
+ThreadIdWorkerProvider::collectThreadIds() { __builtin_trap() /* STUB: not implemented */; }
 
-void ThreadIdWorkerProvider::addTid(pid_t tid) {
-  osThreadIds_.wlock()->insert(tid);
-}
+void ThreadIdWorkerProvider::addTid(pid_t tid) { __builtin_trap() /* STUB: not implemented */; }
 
-void ThreadIdWorkerProvider::removeTid(pid_t tid) {
-  osThreadIds_.wlock()->erase(tid);
-  // block until all WorkerKeepAlives have been destroyed
-  std::unique_lock w{threadsExitMutex_};
-}
+void ThreadIdWorkerProvider::removeTid(pid_t tid) { __builtin_trap() /* STUB: not implemented */; }
 
-WorkerProvider::KeepAlive::~KeepAlive() {}
+WorkerProvider::KeepAlive::~KeepAlive() { __builtin_trap() /* STUB: not implemented */; }
 
 /* static */ std::unique_ptr<QueueObserverFactory> QueueObserverFactory::make(
     const std::string& context,
     size_t numPriorities,
-    WorkerProvider* workerProvider) {
-  auto f = make_queue_observer_factory
-      ? make_queue_observer_factory
-      : make_queue_observer_factory_fallback;
-  return f(context, numPriorities, workerProvider);
-}
+    WorkerProvider* workerProvider) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace folly

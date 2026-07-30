@@ -28,7 +28,7 @@ namespace fibers {
  */
 class BatchSemaphore : public SemaphoreBase {
  public:
-  explicit BatchSemaphore(size_t tokenCount) : SemaphoreBase{tokenCount} {}
+  explicit BatchSemaphore(size_t tokenCount) : SemaphoreBase{tokenCount} { __builtin_trap() /* STUB: not implemented */; }
 
   BatchSemaphore(const BatchSemaphore&) = delete;
   BatchSemaphore(BatchSemaphore&&) = delete;

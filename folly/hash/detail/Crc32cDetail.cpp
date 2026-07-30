@@ -147,41 +147,14 @@ uint64_t CombineCRC(
     uint64_t crc0,
     uint64_t crc1,
     uint64_t crc2,
-    const uint64_t* next2) {
-  const auto multiplier =
-      *(reinterpret_cast<const __m128i*>(clmul_constants) + block_size - 1);
-  const auto crc0_xmm = _mm_set_epi64x(0, crc0);
-  const auto res0 = _mm_clmulepi64_si128(crc0_xmm, multiplier, 0x00);
-  const auto crc1_xmm = _mm_set_epi64x(0, crc1);
-  const auto res1 = _mm_clmulepi64_si128(crc1_xmm, multiplier, 0x10);
-  const auto res = _mm_xor_si128(res0, res1);
-  crc0 = _mm_cvtsi128_si64(res);
-  crc0 = crc0 ^ *((uint64_t*)next2 - 1);
-  crc2 = _mm_crc32_u64(crc2, crc0);
-  return crc2;
-}
+    const uint64_t* next2) { __builtin_trap() /* STUB: not implemented */; }
 
 // Generates a block that will crc up to 7 bytes of unaligned data.
 // Always inline to avoid overhead on small crc sizes.
 FOLLY_ALWAYS_INLINE void align_to_8(
     size_t align,
     uint64_t& crc0, // crc so far, updated on return
-    const unsigned char*& next) { // next data pointer, updated on return
-  uint32_t crc32bit = static_cast<uint32_t>(crc0);
-  if (align & 0x04) {
-    crc32bit = _mm_crc32_u32(crc32bit, *(uint32_t*)next);
-    next += sizeof(uint32_t);
-  }
-  if (align & 0x02) {
-    crc32bit = _mm_crc32_u16(crc32bit, *(uint16_t*)next);
-    next += sizeof(uint16_t);
-  }
-  if (align & 0x01) {
-    crc32bit = _mm_crc32_u8(crc32bit, *(next));
-    next++;
-  }
-  crc0 = crc32bit;
-}
+    const unsigned char*& next) { __builtin_trap() /* STUB: not implemented */; }
 
 // The main loop for large crc sizes. Generates three crc32c
 // streams, of varying block sizes, using a duff's device.
@@ -189,102 +162,13 @@ void triplet_loop(
     size_t block_size,
     uint64_t& crc0, // crc so far, updated on return
     const unsigned char*& next, // next data pointer, updated on return
-    size_t n) { // block count
-  uint64_t crc1 = 0, crc2 = 0;
-  // points to the first byte of the next block
-  const uint64_t* next0 = (uint64_t*)next + block_size;
-  const uint64_t* next1 = next0 + block_size;
-  const uint64_t* next2 = next1 + block_size;
-
-  // Use Duff's device, a for() loop inside a switch()
-  // statement. This needs to execute at least once, round len
-  // down to nearest triplet multiple
-  switch (block_size) {
-    case 128:
-      do {
-        // jumps here for a full block of len 128
-        CRCtriplet(crc, next, -128);
-
-        // Generates case statements from 127 to 2 of form:
-        // case 127:
-        //    CRCtriplet(crc, next, -127);
-        //
-        // MSVC has a max preprocessor expansion depth of 255, which is
-        // exceeded if this is a single statement.
-        BOOST_PP_REPEAT_FROM_TO(0, 64, CASEREPEAT_TRIPLET, 126);
-        BOOST_PP_REPEAT_FROM_TO(0, 62, CASEREPEAT_TRIPLET, 62);
-
-        // For the last byte, the three crc32c streams must be combined
-        // using carry-less multiplication.
-        case 1:
-          CRCduplet(crc, next, -1); // the final triplet is actually only 2
-          crc0 = CombineCRC(block_size, crc0, crc1, crc2, next2);
-          if (--n > 0) {
-            crc1 = crc2 = 0;
-            block_size = 128;
-            // points to the first byte of the next block
-            next0 = next2 + 128;
-            next1 = next0 + 128; // from here on all blocks are 128 long
-            next2 = next1 + 128;
-          }
-          [[fallthrough]];
-        case 0:;
-      } while (n > 0);
-  }
-
-  next = (const unsigned char*)next2;
-}
+    size_t n) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace crc32_detail
 
 /* Compute CRC-32C using the Intel hardware instruction. */
 FOLLY_TARGET_ATTRIBUTE("sse4.2")
-uint32_t crc32c_hw(const uint8_t* buf, size_t len, uint32_t crc) {
-  const unsigned char* next = (const unsigned char*)buf;
-  size_t count;
-  uint64_t crc0;
-  crc0 = crc;
-
-  if (len >= 8) {
-    // if len > 216 then align and use triplets
-    if (len > 216) {
-      size_t align = (8 - (uintptr_t)next) & 7;
-      crc32_detail::align_to_8(align, crc0, next);
-      len -= align;
-
-      count = len / 24; // number of triplets
-      len %= 24; // bytes remaining
-      size_t n = count >> 7; // #blocks = first block + full blocks
-      size_t block_size = count & 127;
-      if (block_size == 0) {
-        block_size = 128;
-      } else {
-        n++;
-      }
-
-      // This is a separate function call mainly to stop
-      // clang from spilling registers.
-      crc32_detail::triplet_loop(block_size, crc0, next, n);
-    }
-
-    size_t count2 = len >> 3;
-    len = len & 7;
-    next += (count2 * 8);
-
-    // Generates a duff device for the last 128 bytes of aligned data.
-    switch (count2) {
-      // Generates case statements of the form:
-      // case 27:
-      //   CRCsinglet(crc0, next, -27 * 8);
-      BOOST_PP_REPEAT_FROM_TO(0, 27, CASEREPEAT_SINGLET, 27);
-      case 0:;
-    }
-  }
-
-  // compute the crc for up to seven trailing bytes
-  crc32_detail::align_to_8(len, crc0, next);
-  return (uint32_t)crc0;
-}
+uint32_t crc32c_hw(const uint8_t* buf, size_t len, uint32_t crc) { __builtin_trap() /* STUB: not implemented */; }
 
 #elif FOLLY_ARM_FEATURE_CRC32
 
@@ -293,9 +177,7 @@ uint32_t crc32c_hw(const uint8_t* buf, size_t len, uint32_t crc) {
 #else
 
 uint32_t crc32c_hw(
-    const uint8_t* /* buf */, size_t /* len */, uint32_t /* crc */) {
-  throw std::runtime_error("crc32_hw is not implemented on this platform");
-}
+    const uint8_t* /* buf */, size_t /* len */, uint32_t /* crc */) { __builtin_trap() /* STUB: not implemented */; }
 
 #endif // !defined(FOLLY_ARM_FEATURE_CRC32)
 

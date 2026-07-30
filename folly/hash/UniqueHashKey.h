@@ -37,10 +37,7 @@ struct unique_hash_key_item {
   uint8_t const* buf{};
   size_t len{}; // hi bit set means include len in hash
 
-  std::pair<size_t, bool> unpack_len() const {
-    constexpr auto mask = len_include_mask;
-    return {len & ~mask, len & mask};
-  }
+  std::pair<size_t, bool> unpack_len() const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail
@@ -153,26 +150,11 @@ class unique_hash_key {
   static item_type init_item(
       Int const& arg,
       [[maybe_unused]] size_t idx,
-      [[maybe_unused]] size_t size) {
-    auto const buf = reinterpret_cast<uint8_t const*>(&arg);
-    return {buf, sizeof(arg)};
-  }
-  static item_type init_item(std::string_view arg, size_t idx, size_t size) {
-    constexpr auto mask = item_type::len_include_mask;
-    auto const buf = reinterpret_cast<uint8_t const*>(arg.data());
-    auto const hi = mask * size_t(idx + 1 < size);
-    return {buf, arg.size() | hi};
-  }
+      [[maybe_unused]] size_t size) { __builtin_trap() /* STUB: not implemented */; }
+  static item_type init_item(std::string_view arg, size_t idx, size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Algo, typename... Arg>
-  static data_type init(Algo const algo, Arg const&... arg) noexcept {
-    constexpr auto len = sizeof...(Arg);
-    size_t idxr = 0;
-    size_t idxl = 0;
-    std::array<item_type, len> items{};
-    ((items[idxl++] = init_item(arg, idxr++, len)), ...);
-    return algo(items);
-  }
+  static data_type init(Algo const algo, Arg const&... arg) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename T, size_t E, typename V = std::remove_cv_t<T>>
   static constexpr bool is_span_compatible_v = //
@@ -190,26 +172,16 @@ class unique_hash_key {
       typename... Arg,
       std::enable_if_t<is_algo_v<Algo>, int> = 0>
   explicit unique_hash_key(Algo const algo, Arg const&... arg) noexcept
-      : data_{init(algo, arg...)} {
-    static_assert(sizeof(self) == Size);
-    static_assert(alignof(self) == alignof(size_t));
-  }
+      : data_{init(algo, arg...)} { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       typename T,
       std::size_t E,
       std::enable_if_t<is_span_compatible_v<T, E>, int> = 0>
-  explicit operator span<T const, E>() const noexcept {
-    constexpr auto count = E == dynamic_extent ? data_size / sizeof(T) : E;
-    return span<T const, E>{reinterpret_cast<T const*>(data_.data()), count};
-  }
+  explicit operator span<T const, E>() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  friend auto operator==(self const& a, self const& b) noexcept {
-    return a.data_ == b.data_;
-  }
-  friend auto operator!=(self const& a, self const& b) noexcept {
-    return a.data_ != b.data_;
-  }
+  friend auto operator==(self const& a, self const& b) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  friend auto operator!=(self const& a, self const& b) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /// unique_hash_key_with
@@ -234,12 +206,12 @@ class unique_hash_key_with
   template <typename... Arg, size_t... Idx>
   explicit unique_hash_key_with(
       std::tuple<Arg...> const& arg, std::index_sequence<Idx...>)
-      : base(Algo, std::get<Idx>(arg)...) {}
+      : base(Algo, std::get<Idx>(arg)...) { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   template <typename... Arg>
   explicit unique_hash_key_with(std::tuple<Arg...> const& arg)
-      : self(arg, std::index_sequence_for<Arg...>{}) {}
+      : self(arg, std::index_sequence_for<Arg...>{}) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /// unique_hash_key_strong_sha256
@@ -291,9 +263,7 @@ template <size_t Size>
 struct hash<::folly::unique_hash_key<Size>> {
   using folly_is_avalanching = std::true_type;
 
-  size_t operator()(::folly::unique_hash_key<Size> const& key) const noexcept {
-    return ::std::span<size_t const>{key}[0];
-  }
+  size_t operator()(::folly::unique_hash_key<Size> const& key) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <auto Algo>

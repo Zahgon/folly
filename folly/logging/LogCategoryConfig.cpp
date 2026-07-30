@@ -19,21 +19,14 @@
 namespace folly {
 
 LogCategoryConfig::LogCategoryConfig(LogLevel l, bool inherit)
-    : level{l}, inheritParentLevel{inherit} {}
+    : level{l}, inheritParentLevel{inherit} { __builtin_trap() /* STUB: not implemented */; }
 
 LogCategoryConfig::LogCategoryConfig(
     LogLevel l, bool inherit, std::vector<std::string> h)
-    : level{l}, inheritParentLevel{inherit}, handlers{h} {}
+    : level{l}, inheritParentLevel{inherit}, handlers{h} { __builtin_trap() /* STUB: not implemented */; }
 
-bool LogCategoryConfig::operator==(const LogCategoryConfig& other) const {
-  return level == other.level &&
-      inheritParentLevel == other.inheritParentLevel &&
-      propagateLevelMessagesToParent == other.propagateLevelMessagesToParent &&
-      handlers == other.handlers;
-}
+bool LogCategoryConfig::operator==(const LogCategoryConfig& other) const { __builtin_trap() /* STUB: not implemented */; }
 
-bool LogCategoryConfig::operator!=(const LogCategoryConfig& other) const {
-  return !(*this == other);
-}
+bool LogCategoryConfig::operator!=(const LogCategoryConfig& other) const { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

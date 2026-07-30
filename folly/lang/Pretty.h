@@ -30,19 +30,10 @@ template <std::size_t S>
 using pretty_carray = c_array<char, S>;
 
 static constexpr char* pretty_carray_copy(
-    char* dest, const char* src, std::size_t n) {
-  for (std::size_t i = 0; i < n; ++i) {
-    dest[i] = src[i];
-  }
-  return dest + n;
-}
+    char* dest, const char* src, std::size_t n) { return {}; }
 
 template <std::size_t S>
-static constexpr pretty_carray<S> pretty_carray_from(char const (&in)[S]) {
-  pretty_carray<S> out{};
-  pretty_carray_copy(out.data, in, S);
-  return out;
-}
+static constexpr pretty_carray<S> pretty_carray_from(char const (&in)[S]) { return {}; }
 
 struct pretty_info {
   std::size_t b;
@@ -50,31 +41,15 @@ struct pretty_info {
 };
 
 template <typename To, std::size_t S>
-static constexpr To pretty_info_to(pretty_info info, char const (&name)[S]) {
-  return To(name + info.b, info.e - info.b);
-}
+static constexpr To pretty_info_to(pretty_info info, char const (&name)[S]) { return {}; }
 
 template <std::size_t S>
 static constexpr std::size_t pretty_lfind(
-    char const (&haystack)[S], char const needle) {
-  for (std::size_t i = 0; i < S - 1; ++i) {
-    if (haystack[i] == needle) {
-      return i;
-    }
-  }
-  return ~std::size_t(0);
-}
+    char const (&haystack)[S], char const needle) { return {}; }
 
 template <std::size_t S>
 static constexpr std::size_t pretty_rfind(
-    char const (&haystack)[S], char const needle) {
-  for (std::size_t i = S; i != 0; --i) {
-    if (haystack[i - 1] == needle) {
-      return i - 1;
-    }
-  }
-  return ~std::size_t(0);
-}
+    char const (&haystack)[S], char const needle) { return {}; }
 
 struct pretty_tag_msc {};
 struct pretty_tag_gcc {};
@@ -85,61 +60,31 @@ using pretty_default_tag = std::conditional_t< //
     pretty_tag_gcc>;
 
 template <typename T>
-static constexpr auto pretty_raw(pretty_tag_msc) {
-#if defined(_MSC_VER) && !defined(__clang__)
-  return pretty_carray_from(__FUNCSIG__);
-#endif
-}
+static constexpr auto pretty_raw(pretty_tag_msc) { return {}; }
 
 template <typename T>
-static constexpr auto pretty_raw(pretty_tag_gcc) {
-#if defined(__GNUC__) || defined(__clang__)
-  return pretty_carray_from(__PRETTY_FUNCTION__);
-#endif
-}
+static constexpr auto pretty_raw(pretty_tag_gcc) { return {}; }
 
 template <std::size_t S>
 static constexpr pretty_info pretty_parse(
-    pretty_tag_msc, char const (&name)[S]) {
-  //  void __cdecl folly::detail::pretty_raw<{...}>(
-  //      folly::detail::pretty_tag_msc)
-  auto const la = pretty_lfind(name, '<');
-  auto const rp = pretty_rfind(name, '>');
-  return pretty_info{la + 1, rp};
-}
+    pretty_tag_msc, char const (&name)[S]) { return {}; }
 
 template <std::size_t S>
 static constexpr pretty_info pretty_parse(
-    pretty_tag_gcc, char const (&name)[S]) {
-  //  void folly::detail::pretty_raw(
-  //      folly::detail::pretty_tag_gcc) [T = {...}]
-  auto const eq = pretty_lfind(name, '=');
-  auto const br = pretty_rfind(name, ']');
-  return pretty_info{eq + 2, br};
-}
+    pretty_tag_gcc, char const (&name)[S]) { return {}; }
 
 template <typename T, typename Tag>
 struct pretty_name_zarray {
-  static constexpr auto raw_() {
-    constexpr auto const raw_ = pretty_raw<T>(Tag{});
-    return raw_;
-  }
+  static constexpr auto raw_() { return {}; }
   static constexpr auto raw = raw_(); // indirection b/c of gcc-5.3 ice, gh#1105
   static constexpr auto info = pretty_parse(Tag{}, raw.data);
   static constexpr auto size = info.e - info.b;
-  static constexpr auto zarray_() {
-    pretty_carray<size + 1> data{};
-    pretty_carray_copy(data.data, raw.data + info.b, size);
-    data.data[size] = 0;
-    return data;
-  }
+  static constexpr auto zarray_() { return {}; }
   static constexpr pretty_carray<size + 1> zarray = zarray_();
 };
 
 template <typename T>
-constexpr const auto& pretty_name_carray() {
-  return detail::pretty_name_zarray<T, detail::pretty_default_tag>::zarray;
-}
+constexpr const auto& pretty_name_carray() { return {}; }
 
 } // namespace detail
 
@@ -152,8 +97,6 @@ constexpr const auto& pretty_name_carray() {
 //  or as it would be symbolized, and may not include tokens which would be
 //  present in the type name as it would be symbolized.
 template <typename T>
-constexpr char const* pretty_name() {
-  return detail::pretty_name_carray<T>().data;
-}
+constexpr char const* pretty_name() { return {}; }
 
 } // namespace folly

@@ -44,9 +44,7 @@ struct await_fn {
   template <typename T>
   auto operator()(Async<T>&& async) const
       noexcept(is_nothrow_tag_invocable<await_fn, Async<T>&&>::value)
-          -> tag_invoke_result_t<await_fn, Async<T>&&> {
-    return tag_invoke(*this, static_cast<Async<T>&&>(async));
-  }
+          -> tag_invoke_result_t<await_fn, Async<T>&&> { __builtin_trap() /* STUB: not implemented */; }
 };
 /**
  * Function to retrieve the result from the Async wrapper
@@ -91,22 +89,19 @@ class [[nodiscard]] Async {
 
   // General use constructor
   template <typename... Us>
-  /* implicit */ Async(Us&&... val) : val_(std::forward<Us>(val)...) {}
+  /* implicit */ Async(Us&&... val) : val_(std::forward<Us>(val)...) { __builtin_trap() /* STUB: not implemented */; }
 
   // Move constructor to allow eager-return of async without using await
   template <typename U>
   /* implicit */ Async(Async<U>&& async) noexcept
-      : val_(static_cast<U&&>(async.val_)) {}
+      : val_(static_cast<U&&>(async.val_)) { __builtin_trap() /* STUB: not implemented */; }
 
   Async(const Async&) = delete;
   Async(Async&& other) = default;
   Async& operator=(const Async&) = delete;
   Async& operator=(Async&&) = delete;
 
-  friend T&& tag_invoke(await_fn, Async&& async) noexcept {
-    DCHECK(detail::onFiber());
-    return static_cast<T&&>(async.val_);
-  }
+  friend T&& tag_invoke(await_fn, Async&& async) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   T val_;
@@ -120,18 +115,16 @@ class [[nodiscard]] Async<void> {
  public:
   using inner_type = void;
 
-  /* implicit */ Async() {}
-  /* implicit */ Async(Unit) {}
-  /* implicit */ Async(Async<Unit>&&) {}
+  /* implicit */ Async() { __builtin_trap() /* STUB: not implemented */; }
+  /* implicit */ Async(Unit) { __builtin_trap() /* STUB: not implemented */; }
+  /* implicit */ Async(Async<Unit>&&) { __builtin_trap() /* STUB: not implemented */; }
 
   Async(const Async&) = delete;
   Async(Async&& other) = default;
   Async& operator=(const Async&) = delete;
   Async operator=(Async&&) = delete;
 
-  friend void tag_invoke(await_fn, Async&&) noexcept {
-    DCHECK(detail::onFiber());
-  }
+  friend void tag_invoke(await_fn, Async&&) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -147,13 +140,9 @@ explicit Async(T) -> Async<T>;
  * `init_await` instead of `await` (again, enforce via static analysis)
  */
 template <typename T>
-T&& init_await(Async<T>&& async) {
-  return await_async(std::move(async));
-}
+T&& init_await(Async<T>&& async) { __builtin_trap() /* STUB: not implemented */; }
 
-inline void init_await(Async<void>&& async) {
-  await_async(std::move(async));
-}
+inline void init_await(Async<void>&& async) { __builtin_trap() /* STUB: not implemented */; }
 
 // is_async
 template <typename T>

@@ -57,7 +57,7 @@ namespace folly {
 
 class DestructorCheck {
  public:
-  virtual ~DestructorCheck() { rootGuard_.setAllDestroyed(); }
+  virtual ~DestructorCheck() { __builtin_trap() /* STUB: not implemented */; }
 
   class Safety;
 
@@ -65,11 +65,7 @@ class DestructorCheck {
     // These methods are mostly private because an outside caller could violate
     // the integrity of the linked list.
    private:
-    void setAllDestroyed() {
-      for (auto guard = next_; guard; guard = guard->next_) {
-        guard->setDestroyed();
-      }
-    }
+    void setAllDestroyed() { __builtin_trap() /* STUB: not implemented */; }
 
     // This is used to maintain the double-linked list. An intrusive list does
     // not require any heap allocations, like a standard container would. This
@@ -87,35 +83,19 @@ class DestructorCheck {
   // See above example for usage
   class Safety : public ForwardLink {
    public:
-    explicit Safety(DestructorCheck& destructorCheck) {
-      // Insert this node at the head of the list.
-      prev_ = &destructorCheck.rootGuard_;
-      next_ = prev_->next_;
-      if (next_ != nullptr) {
-        next_->prev_ = this;
-      }
-      prev_->next_ = this;
-    }
+    explicit Safety(DestructorCheck& destructorCheck) { __builtin_trap() /* STUB: not implemented */; }
 
-    ~Safety() {
-      if (!destroyed()) {
-        // Remove this node from the list.
-        prev_->next_ = next_;
-        if (next_ != nullptr) {
-          next_->prev_ = prev_;
-        }
-      }
-    }
+    ~Safety() { __builtin_trap() /* STUB: not implemented */; }
 
     Safety(const Safety&) = delete;
     Safety(Safety&& goner) = delete;
     Safety& operator=(const Safety&) = delete;
     Safety& operator=(Safety&&) = delete;
 
-    bool destroyed() const { return prev_ == nullptr; }
+    bool destroyed() const { __builtin_trap() /* STUB: not implemented */; }
 
    private:
-    void setDestroyed() { prev_ = nullptr; }
+    void setDestroyed() { __builtin_trap() /* STUB: not implemented */; }
 
     // This field is used to maintain the double-linked list. If the root has
     // been destroyed then the field is set to the nullptr sentinel value.

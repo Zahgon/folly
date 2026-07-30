@@ -19,90 +19,39 @@
 namespace folly {
 
 template <class T>
-size_t SharedPromise<T>::size() const {
-  std::lock_guard g(mutex_);
-  return size_.value;
-}
+size_t SharedPromise<T>::size() const { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-SemiFuture<T> SharedPromise<T>::getSemiFuture() const {
-  std::lock_guard g(mutex_);
-  size_.value++;
-  if (hasResult()) {
-    return makeFuture<T>(Try<T>(try_.value));
-  }
-  auto& promise = promises_.emplace_back();
-  if (interruptHandler_) {
-    promise.setInterruptHandler(interruptHandler_);
-  }
-  return promise.getSemiFuture();
-}
+SemiFuture<T> SharedPromise<T>::getSemiFuture() const { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-Future<T> SharedPromise<T>::getFuture() const {
-  return getSemiFuture().via(&InlineExecutor::instance());
-}
+Future<T> SharedPromise<T>::getFuture() const { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
 template <class E>
 typename std::enable_if<std::is_base_of<std::exception, E>::value>::type
-SharedPromise<T>::setException(E const& e) {
-  setTry(Try<T>(e));
-}
+SharedPromise<T>::setException(E const& e) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-void SharedPromise<T>::setException(exception_wrapper ew) {
-  setTry(Try<T>(std::move(ew)));
-}
+void SharedPromise<T>::setException(exception_wrapper ew) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
 void SharedPromise<T>::setInterruptHandler(
-    std::function<void(exception_wrapper const&)> fn) {
-  std::lock_guard g(mutex_);
-  if (hasResult()) {
-    return;
-  }
-  interruptHandler_ = fn;
-  for (auto& p : promises_) {
-    p.setInterruptHandler(fn);
-  }
-}
+    std::function<void(exception_wrapper const&)> fn) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
 template <class M>
-void SharedPromise<T>::setValue(M&& v) {
-  setTry(Try<T>(static_cast<M&&>(v)));
-}
+void SharedPromise<T>::setValue(M&& v) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
 template <class F>
-void SharedPromise<T>::setWith(F&& func) {
-  setTry(makeTryWith(static_cast<F&&>(func)));
-}
+void SharedPromise<T>::setWith(F&& func) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-void SharedPromise<T>::setTry(Try<T>&& t) {
-  std::vector<Promise<T>> promises;
-
-  {
-    std::lock_guard g(mutex_);
-    if (hasResult()) {
-      throw_exception<PromiseAlreadySatisfied>();
-    }
-    try_.value = std::move(t);
-    promises.swap(promises_);
-  }
-
-  for (auto& p : promises) {
-    p.setTry(Try<T>(try_.value));
-  }
-}
+void SharedPromise<T>::setTry(Try<T>&& t) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-bool SharedPromise<T>::isFulfilled() const {
-  std::lock_guard g(mutex_);
-  return hasResult();
-}
+bool SharedPromise<T>::isFulfilled() const { __builtin_trap() /* STUB: not implemented */; }
 
 #if FOLLY_USE_EXTERN_FUTURE_UNIT
 // limited to the instances unconditionally forced by the futures library

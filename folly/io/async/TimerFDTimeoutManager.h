@@ -34,46 +34,26 @@ class TimerFDTimeoutManager : public TimerFD {
             boost::intrusive::link_mode<boost::intrusive::auto_unlink>> {
    public:
     Callback() = default;
-    explicit Callback(TimerFDTimeoutManager* mgr) : mgr_(mgr) {}
+    explicit Callback(TimerFDTimeoutManager* mgr) : mgr_(mgr) { __builtin_trap() /* STUB: not implemented */; }
     virtual ~Callback() = default;
 
     virtual void timeoutExpired() noexcept = 0;
-    virtual void callbackCanceled() noexcept { timeoutExpired(); }
+    virtual void callbackCanceled() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    const std::chrono::microseconds& getExpirationTime() const {
-      return expirationTime_;
-    }
+    const std::chrono::microseconds& getExpirationTime() const { __builtin_trap() /* STUB: not implemented */; }
 
     void setExpirationTime(
         TimerFDTimeoutManager* mgr,
-        const std::chrono::microseconds& expirationTime) {
-      mgr_ = mgr;
-      expirationTime_ = expirationTime;
-    }
+        const std::chrono::microseconds& expirationTime) { __builtin_trap() /* STUB: not implemented */; }
 
-    std::chrono::microseconds getTimeRemaining() const {
-      return getTimeRemaining(std::chrono::steady_clock::now());
-    }
+    std::chrono::microseconds getTimeRemaining() const { __builtin_trap() /* STUB: not implemented */; }
 
     std::chrono::microseconds getTimeRemaining(
-        std::chrono::steady_clock::time_point now) const {
-      auto nowMs = std::chrono::duration_cast<std::chrono::microseconds>(
-          now.time_since_epoch());
-      if (expirationTime_ > nowMs) {
-        return std::chrono::duration_cast<std::chrono::microseconds>(
-            expirationTime_ - nowMs);
-      }
+        std::chrono::steady_clock::time_point now) const { __builtin_trap() /* STUB: not implemented */; }
 
-      return std::chrono::microseconds(0);
-    }
+    void scheduleTimeout(std::chrono::microseconds timeout) { __builtin_trap() /* STUB: not implemented */; }
 
-    void scheduleTimeout(std::chrono::microseconds timeout) {
-      if (mgr_) {
-        mgr_->scheduleTimeout(this, timeout);
-      }
-    }
-
-    bool cancelTimeout() { return mgr_->cancelTimeout(this); }
+    bool cancelTimeout() { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     TimerFDTimeoutManager* mgr_{nullptr};
@@ -91,26 +71,7 @@ class TimerFDTimeoutManager : public TimerFD {
   bool cancelTimeout(Callback* callback);
 
   template <class F>
-  void scheduleTimeoutFn(F fn, std::chrono::microseconds timeout) {
-    struct Wrapper : Callback {
-      explicit Wrapper(F f) : fn_(std::move(f)) {}
-      void timeoutExpired() noexcept override {
-        try {
-          fn_();
-        } catch (std::exception const& e) {
-          LOG(ERROR) << "HHWheelTimerBase timeout callback threw an exception: "
-                     << e.what();
-        } catch (...) {
-          LOG(ERROR)
-              << "HHWheelTimerBase timeout callback threw a non-exception.";
-        }
-        delete this;
-      }
-      F fn_;
-    };
-    Wrapper* w = new Wrapper(std::move(fn));
-    scheduleTimeout(w, timeout);
-  }
+  void scheduleTimeoutFn(F fn, std::chrono::microseconds timeout) { __builtin_trap() /* STUB: not implemented */; }
 
   size_t count() const;
 
@@ -118,9 +79,7 @@ class TimerFDTimeoutManager : public TimerFD {
   void processExpiredTimers();
   void scheduleNextTimer();
 
-  std::chrono::steady_clock::time_point getCurTime() {
-    return std::chrono::steady_clock::now();
-  }
+  std::chrono::steady_clock::time_point getCurTime() { __builtin_trap() /* STUB: not implemented */; }
 
   // we can attempt to schedule new entries while in processExpiredTimers
   // we want to reschedule the timers once we're done with the processing

@@ -46,23 +46,14 @@ namespace folly {
 /// Throw an exception if exceptions are enabled, or terminate if compiled with
 /// -fno-exceptions.
 template <typename Ex>
-[[noreturn, FOLLY_ATTR_GNU_COLD]] FOLLY_NOINLINE void throw_exception(Ex&& ex) {
-#if FOLLY_HAS_EXCEPTIONS
-  throw static_cast<Ex&&>(ex);
-#else
-  (void)ex;
-  std::terminate();
-#endif
-}
+[[noreturn, FOLLY_ATTR_GNU_COLD]] FOLLY_NOINLINE void throw_exception(Ex&& ex) { __builtin_trap() /* STUB: not implemented */; }
 
 /// terminate_with
 ///
 /// Terminates as if by forwarding to throw_exception but in a noexcept context.
 template <typename Ex>
 [[noreturn, FOLLY_ATTR_GNU_COLD]] FOLLY_NOINLINE void terminate_with(
-    Ex&& ex) noexcept {
-  throw_exception(static_cast<Ex&&>(ex));
-}
+    Ex&& ex) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 namespace detail {
 
@@ -100,14 +91,10 @@ using throw_exception_arg_fmt_t = conditional_t<
 
 template <typename Ex, typename... Args>
 [[noreturn, FOLLY_ATTR_GNU_COLD]] FOLLY_NOINLINE void throw_exception_(
-    Args... args) {
-  throw_exception(Ex(static_cast<Args>(args)...));
-}
+    Args... args) { __builtin_trap() /* STUB: not implemented */; }
 template <typename Ex, typename... Args>
 [[noreturn, FOLLY_ATTR_GNU_COLD]] FOLLY_NOINLINE void terminate_with_(
-    Args... args) noexcept {
-  throw_exception(Ex(static_cast<Args>(args)...));
-}
+    Args... args) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 
@@ -126,19 +113,13 @@ template <typename Ex, typename... Args>
 /// behaviors for refs to arrays, one for the general case and one for where the
 /// inner type is char const. Having two behaviors can be surprising, so avoid.
 template <typename Ex, typename... Args>
-[[noreturn]] FOLLY_ERASE void throw_exception(Args&&... args) {
-  detail::throw_exception_<Ex, detail::throw_exception_arg_t<Args&&>...>(
-      static_cast<Args&&>(args)...);
-}
+[[noreturn]] FOLLY_ERASE void throw_exception(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 /// terminate_with
 ///
 /// Terminates as if by forwarding to throw_exception within a noexcept context.
 template <typename Ex, typename... Args>
-[[noreturn]] FOLLY_ERASE void terminate_with(Args&&... args) {
-  detail::terminate_with_<Ex, detail::throw_exception_arg_t<Args&&>...>(
-      static_cast<Args&&>(args)...);
-}
+[[noreturn]] FOLLY_ERASE void terminate_with(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 #if __has_include(<fmt/format.h>)
 
@@ -146,25 +127,11 @@ namespace detail {
 
 template <typename Ex, typename... Args, typename Str>
 [[noreturn, FOLLY_ATTR_GNU_COLD]] FOLLY_NOINLINE void
-throw_exception_fmt_format_(Str str, Args... args) {
-  auto what = [&] { return fmt::format(str, static_cast<Args&&>(args)...); };
-  if constexpr (std::is_constructible_v<Ex, std::string&&>) {
-    throw_exception<Ex>(what());
-  } else {
-    throw_exception<Ex>(what().c_str());
-  }
-}
+throw_exception_fmt_format_(Str str, Args... args) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Ex, typename... Args, typename Str>
 [[noreturn, FOLLY_ATTR_GNU_COLD]] FOLLY_NOINLINE void
-terminate_with_fmt_format_(Str str, Args... args) noexcept {
-  auto what = [&] { return fmt::format(str, static_cast<Args&&>(args)...); };
-  if constexpr (std::is_constructible_v<Ex, std::string&&>) {
-    terminate_with<Ex>(what());
-  } else {
-    terminate_with<Ex>(what().c_str());
-  }
-}
+terminate_with_fmt_format_(Str str, Args... args) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 #if FMT_VERSION >= 80000
 
@@ -183,21 +150,11 @@ using fmt_format_string = fmt::string_view;
 
 template <typename Ex, typename... Args>
 [[noreturn]] FOLLY_ERASE void throw_exception_fmt_format(
-    detail::fmt_format_string<Args...> str, Args&&... args) {
-  detail::throw_exception_fmt_format_< //
-      Ex,
-      detail::throw_exception_arg_t<Args&&>...>(
-      str, static_cast<Args&&>(args)...);
-}
+    detail::fmt_format_string<Args...> str, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Ex, typename... Args>
 [[noreturn]] FOLLY_ERASE void terminate_with_fmt_format(
-    detail::fmt_format_string<Args...> str, Args&&... args) {
-  detail::terminate_with_fmt_format_< //
-      Ex,
-      detail::throw_exception_arg_t<Args&&>...>(
-      str, static_cast<Args&&>(args)...);
-}
+    detail::fmt_format_string<Args...> str, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 #endif
 
@@ -229,9 +186,7 @@ template <
     std::enable_if_t<!std::is_function<FD>::value, int> = 0,
     typename R = decltype(FOLLY_DECLVAL(F&&)(FOLLY_DECLVAL(A&&)...))>
 [[FOLLY_ATTR_GNU_COLD]] FOLLY_NOINLINE R invoke_cold(F&& f, A&&... a) //
-    noexcept(noexcept(static_cast<F&&>(f)(static_cast<A&&>(a)...))) {
-  return static_cast<F&&>(f)(static_cast<A&&>(a)...);
-}
+    noexcept(noexcept(static_cast<F&&>(f)(static_cast<A&&>(a)...))) { __builtin_trap() /* STUB: not implemented */; }
 template <
     typename F,
     typename... A,
@@ -239,9 +194,7 @@ template <
     std::enable_if_t<std::is_function<FD>::value, int> = 0,
     typename R = decltype(FOLLY_DECLVAL(F&&)(FOLLY_DECLVAL(A&&)...))>
 FOLLY_ERASE R invoke_cold(F&& f, A&&... a) //
-    noexcept(noexcept(f(static_cast<A&&>(a)...))) {
-  return f(static_cast<A&&>(a)...);
-}
+    noexcept(noexcept(f(static_cast<A&&>(a)...))) { __builtin_trap() /* STUB: not implemented */; }
 
 /// invoke_noreturn_cold
 ///
@@ -270,10 +223,7 @@ FOLLY_ERASE R invoke_cold(F&& f, A&&... a) //
 template <typename F, typename... A>
 [[noreturn, FOLLY_ATTR_GNU_COLD]] FOLLY_NOINLINE void
 invoke_noreturn_cold(F&& f, A&&... a) noexcept(
-    /* formatting */ noexcept(static_cast<F&&>(f)(static_cast<A&&>(a)...))) {
-  static_cast<F&&>(f)(static_cast<A&&>(a)...);
-  std::terminate();
-}
+    /* formatting */ noexcept(static_cast<F&&>(f)(static_cast<A&&>(a)...))) { __builtin_trap() /* STUB: not implemented */; }
 
 /// catch_exception
 ///
@@ -312,18 +262,7 @@ template <
         decltype(FOLLY_DECLVAL(Try&&)()),
         decltype(FOLLY_DECLVAL(Catch&&)(
             FOLLY_DECLVAL(E&), FOLLY_DECLVAL(CatchA&&)...))>>
-FOLLY_ERASE_TRYCATCH R catch_exception(Try&& t, Catch&& c, CatchA&&... a) {
-#if FOLLY_HAS_EXCEPTIONS
-  try {
-    return static_cast<Try&&>(t)();
-  } catch (E e) {
-    return invoke_cold(static_cast<Catch&&>(c), e, static_cast<CatchA&&>(a)...);
-  }
-#else
-  [](auto&&...) {}(c, a...); // ignore
-  return static_cast<Try&&>(t)();
-#endif
-}
+FOLLY_ERASE_TRYCATCH R catch_exception(Try&& t, Catch&& c, CatchA&&... a) { __builtin_trap() /* STUB: not implemented */; }
 
 /// catch_exception
 ///
@@ -356,31 +295,14 @@ template <
         decltype(FOLLY_DECLVAL(Catch&&)(FOLLY_DECLVAL(CatchA&&)...))>>
 FOLLY_ERASE_TRYCATCH R
 catch_exception(Try&& t, Catch&& c, CatchA&&... a) noexcept(
-    noexcept(static_cast<Catch&&>(c)(static_cast<CatchA&&>(a)...))) {
-#if FOLLY_HAS_EXCEPTIONS
-  try {
-    return static_cast<Try&&>(t)();
-  } catch (...) {
-    return invoke_cold(static_cast<Catch&&>(c), static_cast<CatchA&&>(a)...);
-  }
-#else
-  [](auto&&...) {}(c, a...); // ignore
-  return static_cast<Try&&>(t)();
-#endif
-}
+    noexcept(static_cast<Catch&&>(c)(static_cast<CatchA&&>(a)...))) { __builtin_trap() /* STUB: not implemented */; }
 
 /// rethrow_current_exception
 ///
 /// Equivalent to:
 ///
 ///   throw;
-[[noreturn]] FOLLY_ERASE void rethrow_current_exception() {
-#if FOLLY_HAS_EXCEPTIONS
-  throw;
-#else
-  std::terminate();
-#endif
-}
+[[noreturn]] FOLLY_ERASE void rethrow_current_exception() { __builtin_trap() /* STUB: not implemented */; }
 
 namespace detail {
 
@@ -394,21 +316,7 @@ unsigned int* uncaught_exceptions_ptr() noexcept;
 ///
 /// mimic: std::uncaught_exceptions, c++17
 [[FOLLY_ATTR_GNU_PURE]] FOLLY_EXPORT FOLLY_ALWAYS_INLINE int
-uncaught_exceptions() noexcept {
-#if defined(__APPLE__)
-  return std::uncaught_exceptions();
-#elif defined(_CPPLIB_VER)
-  return std::uncaught_exceptions();
-#elif defined(__EMSCRIPTEN__)
-  return std::uncaught_exceptions();
-#elif defined(__has_feature) && !FOLLY_HAS_FEATURE(cxx_thread_local)
-  return std::uncaught_exceptions();
-#else
-  thread_local unsigned int* ct;
-  return to_signed(
-      FOLLY_LIKELY(!!ct) ? *ct : *(ct = detail::uncaught_exceptions_ptr()));
-#endif
-}
+uncaught_exceptions() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /// current_exception
 ///
@@ -434,24 +342,12 @@ extern std::atomic<int> exception_ptr_access_rt_cache_;
 [[FOLLY_ATTR_GNU_COLD]] bool exception_ptr_access_rt_v_() noexcept;
 [[FOLLY_ATTR_GNU_COLD]] bool exception_ptr_access_rt_() noexcept;
 
-inline bool exception_ptr_access_rt() noexcept {
-  auto const& cache = exception_ptr_access_rt_cache_;
-  auto const value = cache.load(std::memory_order_relaxed);
-  return FOLLY_LIKELY(value) ? value > 0 : exception_ptr_access_rt_();
-}
+inline bool exception_ptr_access_rt() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline std::nullptr_t exception_ptr_nullptr() {
-  return nullptr;
-}
+inline std::nullptr_t exception_ptr_nullptr() { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T, typename Catch>
-auto exception_ptr_catching(std::exception_ptr const& ptr, Catch catch_) {
-  auto const try_ = [&] {
-    return ptr ? (std::rethrow_exception(ptr), nullptr) : nullptr;
-  };
-  return catch_exception(
-      [&] { return catch_exception<T>(try_, catch_); }, exception_ptr_nullptr);
-}
+auto exception_ptr_catching(std::exception_ptr const& ptr, Catch catch_) { __builtin_trap() /* STUB: not implemented */; }
 
 std::type_info const* exception_ptr_exception_typeid(
     std::exception const&) noexcept;
@@ -475,21 +371,13 @@ void* exception_ptr_get_object_(
 //  objects fails. This is likely to do with mismatch between the application
 //  ABI and the system-provided libstdc++/libc++/cxxabi ABI. May falsely return
 //  true on other platforms.
-[[FOLLY_ATTR_GNU_PURE]] inline bool exception_ptr_access() noexcept {
-  return detail::exception_ptr_access_ct || detail::exception_ptr_access_rt();
-}
+[[FOLLY_ATTR_GNU_PURE]] inline bool exception_ptr_access() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 //  exception_ptr_get_type
 //
 //  Returns the true runtime type info of the exception as stored.
 inline std::type_info const* exception_ptr_get_type(
-    std::exception_ptr const& ptr) noexcept {
-  if (!exception_ptr_access()) {
-    return detail::exception_ptr_catching<std::exception&>(
-        ptr, detail::exception_ptr_exception_typeid);
-  }
-  return detail::exception_ptr_get_type_(ptr);
-}
+    std::exception_ptr const& ptr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 //  exception_ptr_get_object
 //
@@ -503,35 +391,20 @@ inline std::type_info const* exception_ptr_get_type(
 //  not as caught.
 inline void* exception_ptr_get_object(
     std::exception_ptr const& ptr,
-    std::type_info const* const target) noexcept {
-  FOLLY_SAFE_CHECK(exception_ptr_access(), "unsupported");
-  return detail::exception_ptr_get_object_(ptr, target);
-}
+    std::type_info const* const target) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 //  exception_ptr_get_object
 //
 //  Returns the true address of the exception as stored without upcasting.
 inline void* exception_ptr_get_object( //
-    std::exception_ptr const& ptr) noexcept {
-  return exception_ptr_get_object(ptr, nullptr);
-}
+    std::exception_ptr const& ptr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 //  exception_ptr_get_object
 //
 //  Returns the address of the stored exception as if it were upcast to the
 //  given type, if it could be upcast to that type.
 template <typename T>
-T* exception_ptr_get_object(std::exception_ptr const& ptr) noexcept {
-  static_assert(!std::is_reference<T>::value, "is a reference");
-  if (!exception_ptr_access()) {
-    return detail::exception_ptr_catching<T&>(
-        ptr, +[](T& ex) { return std::addressof(ex); });
-  }
-  auto const target = type_info_of<T>();
-  auto const object =
-      !to_bool(target) ? nullptr : exception_ptr_get_object(ptr, target);
-  return static_cast<T*>(object);
-}
+T* exception_ptr_get_object(std::exception_ptr const& ptr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 //  exception_ptr_use_count
 //
@@ -564,24 +437,7 @@ bool exception_ptr_unique(std::exception_ptr const& ptr) noexcept;
 /// or false.
 template <typename T, typename... S>
 T* exception_ptr_try_get_object_exact_fast(
-    std::exception_ptr const& ptr, tag_t<S...> /*unused*/) noexcept {
-  static_assert((std::is_convertible_v<S*, T*> && ...));
-  if (!kHasRtti || !ptr || !exception_ptr_access()) {
-    return nullptr;
-  }
-  auto const type = exception_ptr_get_type(ptr);
-  if (!type) {
-    return nullptr;
-  }
-  auto const object = exception_ptr_get_object(ptr);
-  auto const fun = [&](auto const phantom, std::type_info const* const target) {
-    assume(!!object);
-    return type == target ? static_cast<decltype(phantom)>(object) : nullptr;
-  };
-  T* out = nullptr;
-  ((out = fun(static_cast<S*>(nullptr), FOLLY_TYPE_INFO_OF(S))) || ...);
-  return out;
-}
+    std::exception_ptr const& ptr, tag_t<S...> /*unused*/) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 namespace detail {
 template <typename T>
@@ -600,17 +456,10 @@ using detect_folly_get_exception_hint_types =
 /// Prefer the next overload that uses `T::folly_get_exception_hint_types`.
 template <typename T, typename... S>
 T* exception_ptr_get_object_hint(
-    std::exception_ptr const& ptr, tag_t<S...> const hint) noexcept {
-  auto const val = exception_ptr_try_get_object_exact_fast<T>(ptr, hint);
-  return FOLLY_LIKELY(!!val) ? val : exception_ptr_get_object<T>(ptr);
-}
+    std::exception_ptr const& ptr, tag_t<S...> const hint) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-T* exception_ptr_get_object_hint(std::exception_ptr const& ptr) noexcept {
-  using hints =
-      detected_or_t<tag_t<T>, detail::detect_folly_get_exception_hint_types, T>;
-  return exception_ptr_get_object_hint<T>(ptr, hints{});
-}
+T* exception_ptr_get_object_hint(std::exception_ptr const& ptr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /// get_exception_tag_t
 ///
@@ -686,25 +535,11 @@ class get_exception_fn {
  public:
   template <typename Src>
   constexpr auto operator()(
-      [[FOLLY_ATTR_CLANG_LIFETIMEBOUND]] const Src& src) const noexcept {
-    if constexpr (std::is_same_v<Src, std::exception_ptr>) {
-      return exception_ptr_get_object_hint<const Ex>(src);
-    } else {
-      constexpr get_exception_tag_t passkey;
-      static_assert( // Return type & `noexcept`ness must match
-          std::is_same_v<
-              const Ex&,
-              decltype(*src.template get_exception<Ex>(passkey))> &&
-          noexcept(noexcept(*src.template get_exception<Ex>(passkey))));
-      return src.template get_exception<Ex>(passkey);
-    }
-  }
+      [[FOLLY_ATTR_CLANG_LIFETIMEBOUND]] const Src& src) const noexcept { return {}; }
   // For a mutable ptr, use `folly::get_mutable_exception<Ex>(v)` instead.
   template <typename Src>
   constexpr auto operator()(
-      [[FOLLY_ATTR_CLANG_LIFETIMEBOUND]] Src& s) const noexcept {
-    return operator()(std::as_const(s));
-  }
+      [[FOLLY_ATTR_CLANG_LIFETIMEBOUND]] Src& s) const noexcept { return {}; }
 
   // It is unsafe to use `get_exception()` to get a pointer into an rvalue.
   // If you know what you're doing, add a `static_cast`.
@@ -717,19 +552,7 @@ template <typename Ex>
 class get_mutable_exception_fn {
  public:
   template <typename Src>
-  auto operator()([[FOLLY_ATTR_CLANG_LIFETIMEBOUND]] Src& src) const noexcept {
-    if constexpr (std::is_same_v<Src, std::exception_ptr>) {
-      return exception_ptr_get_object_hint<Ex>(src);
-    } else {
-      constexpr get_exception_tag_t passkey;
-      static_assert( // Return type & `noexcept`ness must match
-          std::is_same_v<
-              Ex&,
-              decltype(*src.template get_mutable_exception<Ex>(passkey))> &&
-          noexcept(noexcept(*src.template get_mutable_exception<Ex>(passkey))));
-      return src.template get_mutable_exception<Ex>(passkey);
-    }
-  }
+  auto operator()([[FOLLY_ATTR_CLANG_LIFETIMEBOUND]] Src& src) const noexcept { __builtin_trap() /* STUB: not implemented */; }
   // You want `folly::get_exception<Ex>(v)` instead.
   template <typename Src>
   void operator()(const Src&) const noexcept = delete;
@@ -766,11 +589,7 @@ struct get_rich_error_code_traits<
         !std::is_same_v<T, std::exception_ptr> &&
         !std::is_base_of_v<rich_error_base, T>>> {
   static constexpr void retrieve_code(
-      const T& container, rich_error_code_query& query) {
-    if (auto ex = folly::get_exception<folly::rich_error_base>(container)) {
-      ex->retrieve_code(query);
-    }
-  }
+      const T& container, rich_error_code_query& query) { }
 };
 
 // The libc++ and cpplib implementations do not have a move constructor or a
@@ -778,15 +597,7 @@ struct get_rich_error_code_traits<
 // The libstdc++ implementation has a move constructor and a move-assignment
 // operator but having this does no harm.
 inline std::exception_ptr extract_exception_ptr(
-    std::exception_ptr&& ptr) noexcept {
-  constexpr auto sz = sizeof(std::exception_ptr);
-  // assume relocatability on all platforms
-  // assume nrvo for performance
-  std::exception_ptr ret;
-  std::memcpy(static_cast<void*>(&ret), &ptr, sz);
-  std::memset(static_cast<void*>(&ptr), 0, sz);
-  return ret;
-}
+    std::exception_ptr&& ptr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 struct make_exception_ptr_with_arg_ {
   using dtor_ret_t = std::conditional_t<kIsArchWasm, void*, void>;
@@ -797,15 +608,10 @@ struct make_exception_ptr_with_arg_ {
   dtor_ret_t (*dtor)(void*) = nullptr;
 
   template <typename F, typename E>
-  static void make(void* p, void* f) {
-    ::new (p) E((*static_cast<F*>(f))());
-  }
+  static void make(void* p, void* f) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename E>
-  static dtor_ret_t dtor_(void* ptr) {
-    static_cast<E*>(ptr)->~E();
-    return dtor_ret_t(ptr);
-  }
+  static dtor_ret_t dtor_(void* ptr) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename F, typename E = decltype(FOLLY_DECLVAL(F&)())>
   FOLLY_ERASE explicit constexpr make_exception_ptr_with_arg_(
@@ -870,56 +676,7 @@ struct make_exception_ptr_with_fn_ {
 /// Note that a managed exception object can have any value type whatsoever; it
 /// is not required to have value type of or inheriting std::exception. This is
 /// the same principle as for throw statements and throw_exception above.
-struct make_exception_ptr_with_fn {
- private:
-  template <typename R>
-  using make_arg_ = conditional_t<
-      std::is_array<std::remove_reference_t<R>>::value,
-      detail::throw_exception_arg_array_,
-      detail::throw_exception_arg_base_>;
-  template <typename R>
-  using make_arg_t = typename make_arg_<R>::template apply<R>;
-
-  template <typename E, typename... A>
-  auto make(A&&... a) const noexcept {
-    return [&] { return E(static_cast<A&&>(a)...); };
-  }
-
- public:
-  template <typename F, decltype(FOLLY_DECLVAL(F&)())* = nullptr>
-  std::exception_ptr operator()(F f) const noexcept {
-    if ((kIsGlibcxx || kIsLibcpp) && !kIsApple && !kIsWindows //
-        && kHasRtti && exception_ptr_access()) {
-      static const detail::make_exception_ptr_with_arg_ arg{tag<F>};
-      return detail::make_exception_ptr_with_(arg, &f);
-    }
-    if (kHasExceptions) {
-      return catch_exception(
-          detail::make_exception_ptr_with_fn_<F>{f}, current_exception);
-    }
-    return std::exception_ptr();
-  }
-  template <typename E, typename... A>
-  FOLLY_ERASE std::exception_ptr operator()(
-      std::in_place_type_t<E> /*unused*/, A&&... a) const noexcept {
-    return operator()(make<E, make_arg_t<A&&>...>(static_cast<A&&>(a)...));
-  }
-  template <typename E>
-  FOLLY_ERASE std::exception_ptr operator()(
-      std::in_place_t /*unused*/, E&& e) const noexcept {
-    constexpr auto tag = std::in_place_type<remove_cvref_t<E>>;
-    check_(FOLLY_TYPE_INFO_OF(std::decay_t<E>), FOLLY_TYPE_INFO_OF(e));
-    return operator()(tag, static_cast<E&&>(e));
-  }
-
- private:
-  FOLLY_ALWAYS_INLINE void check_(
-      std::type_info const* s, std::type_info const* d) const noexcept {
-    FOLLY_SAFE_DCHECK(
-        !s || !d || *s == *d,
-        "mismatched static and dynamic types indicates object slicing");
-  }
-};
+struct make_exception_ptr_with_fn { __builtin_trap() /* STUB: not implemented */; };
 inline constexpr make_exception_ptr_with_fn make_exception_ptr_with{};
 
 //  exception_shared_string
@@ -941,9 +698,7 @@ class exception_shared_string {
 
   static void test_params_(char const*, std::size_t);
   template <typename F>
-  static void ffun_(void* f, char* b, std::size_t l) {
-    (*static_cast<F*>(f))(b, l);
-  }
+  static void ffun_(void* f, char* b, std::size_t l) { __builtin_trap() /* STUB: not implemented */; }
 
   struct state; // alignment is alignof(void*)
 
@@ -957,52 +712,21 @@ class exception_shared_string {
     //  The top bit of a userspace pointer is zero on all supported platforms.
     const char* p_;
 
-    void assert_top_bit_is_zero(const char* p) {
-      // Debug-only on 64-bit platforms because all known ones leave the top
-      // bit free.  Userspace pointers MAY use the top bit on unsupported
-      // 32-bit platforms -- abort in opt builds, instead of corrupting memory.
-      //
-      // Limitations of constexpr force a gap in assertion coverage -- if a
-      // literal const char* sets the top bit (seems very unlikely!), and it is
-      // only used in a constexpr exception_shared_string, then invalid memory
-      // access would be triggered by what(), and the copy constructor.
-      if constexpr (sizeof(void*) != 8 || kIsDebug) {
-        FOLLY_SAFE_CHECK(!(uintptr_t(p) & non_literal_mask));
-      }
-    }
+    void assert_top_bit_is_zero(const char* p) { __builtin_trap() /* STUB: not implemented */; }
 
 #if FOLLY_CPLUSPLUS >= 202002 && !defined(__NVCC__)
-    constexpr tagged_what_t(vtag_t<true> /*literal*/, const char* p) : p_{p} {
-      if (!std::is_constant_evaluated()) {
-        assert_top_bit_is_zero(p);
-      }
-    }
+    constexpr tagged_what_t(vtag_t<true> /*literal*/, const char* p) : p_{p} { }
 #endif
     // NEVER make this `constexpr`; `what()` explains why.
     tagged_what_t(vtag_t<false> /*allocated*/, const char* p)
         : p_{reinterpret_cast<const char*>(
-              non_literal_mask | reinterpret_cast<uintptr_t>(p))} {
-      assert_top_bit_is_zero(p);
-    }
+              non_literal_mask | reinterpret_cast<uintptr_t>(p))} { __builtin_trap() /* STUB: not implemented */; }
 
-    bool is_literal() const noexcept {
-      return !(non_literal_mask & reinterpret_cast<uintptr_t>(p_));
-    }
+    bool is_literal() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 #if FOLLY_CPLUSPLUS >= 202002
-    constexpr const char* what() const noexcept {
-      if (std::is_constant_evaluated()) {
-        // Only the literal ctor is `constexpr`, so we can assume no
-        // bit-twiddling is needed.  Consteval code cannot do Pointer bithacks.
-        return p_;
-      }
-      return reinterpret_cast<const char*>(
-          ~non_literal_mask & reinterpret_cast<uintptr_t>(p_));
-    }
+    constexpr const char* what() const noexcept { return {}; }
 #else
-    const char* what() const noexcept {
-      return reinterpret_cast<const char*>(
-          ~non_literal_mask & reinterpret_cast<uintptr_t>(p_));
-    }
+    const char* what() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 #endif
   };
   static_assert(sizeof(tagged_what_t) == sizeof(void*));
@@ -1018,7 +742,7 @@ class exception_shared_string {
  public:
 #if FOLLY_CPLUSPLUS >= 202002 && !defined(__NVCC__)
   constexpr explicit exception_shared_string(literal_c_str p) noexcept
-      : tagged_what_{vtag<true>, p.ptr} {}
+      : tagged_what_{vtag<true>, p.ptr} { }
 #endif
 
   exception_shared_string(char const*, std::size_t);
@@ -1055,21 +779,15 @@ class exception_shared_string {
 #endif
 
 #if FOLLY_CPLUSPLUS >= 202002 && defined(__cpp_lib_is_constant_evaluated)
-  constexpr ~exception_shared_string() {
-    if (!std::is_constant_evaluated()) {
-      ruin_state();
-    }
-  }
+  constexpr ~exception_shared_string() { return {}; }
 #else
-  ~exception_shared_string() { ruin_state(); }
+  ~exception_shared_string() { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
 #if FOLLY_CPLUSPLUS >= 202002
   constexpr
 #endif
-      char const* what() const noexcept {
-    return tagged_what_.what();
-  }
+      char const* what() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace folly

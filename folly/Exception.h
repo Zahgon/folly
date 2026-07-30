@@ -43,98 +43,54 @@ namespace folly {
 // On Windows `system_category` means codes that can be returned by Win32 API
 // `GetLastError` and codes from the `errno`-domain must be reported as
 // `generic_category`.
-inline const std::error_category& errorCategoryForErrnoDomain() noexcept {
-  if (kIsWindows) {
-    return std::generic_category();
-  }
-  return std::system_category();
-}
+inline const std::error_category& errorCategoryForErrnoDomain() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline std::system_error makeSystemErrorExplicit(int err, const char* msg) {
-  return std::system_error(err, errorCategoryForErrnoDomain(), msg);
-}
+inline std::system_error makeSystemErrorExplicit(int err, const char* msg) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class... Args>
-std::system_error makeSystemErrorExplicit(int err, Args&&... args) {
-  return makeSystemErrorExplicit(
-      err, to<fbstring>(std::forward<Args>(args)...).c_str());
-}
+std::system_error makeSystemErrorExplicit(int err, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
-inline std::system_error makeSystemError(const char* msg) {
-  return makeSystemErrorExplicit(errno, msg);
-}
+inline std::system_error makeSystemError(const char* msg) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class... Args>
-std::system_error makeSystemError(Args&&... args) {
-  return makeSystemErrorExplicit(errno, std::forward<Args>(args)...);
-}
+std::system_error makeSystemError(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 // Helper to throw std::system_error
-[[noreturn]] inline void throwSystemErrorExplicit(int err, const char* msg) {
-  throw_exception(makeSystemErrorExplicit(err, msg));
-}
+[[noreturn]] inline void throwSystemErrorExplicit(int err, const char* msg) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class... Args>
-[[noreturn]] void throwSystemErrorExplicit(int err, Args&&... args) {
-  throw_exception(makeSystemErrorExplicit(err, std::forward<Args>(args)...));
-}
+[[noreturn]] void throwSystemErrorExplicit(int err, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 // Helper to throw std::system_error from errno and components of a string
 template <class... Args>
-[[noreturn]] void throwSystemError(Args&&... args) {
-  throwSystemErrorExplicit(errno, std::forward<Args>(args)...);
-}
+[[noreturn]] void throwSystemError(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 // Check a Posix return code (0 on success, error number on error), throw
 // on error.
 template <class... Args>
-void checkPosixError(int err, Args&&... args) {
-  if (FOLLY_UNLIKELY(err != 0)) {
-    throwSystemErrorExplicit(err, std::forward<Args>(args)...);
-  }
-}
+void checkPosixError(int err, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 // Check a Linux kernel-style return code (>= 0 on success, negative error
 // number on error), throw on error.
 template <class... Args>
-void checkKernelError(ssize_t ret, Args&&... args) {
-  if (FOLLY_UNLIKELY(ret < 0)) {
-    throwSystemErrorExplicit(int(-ret), std::forward<Args>(args)...);
-  }
-}
+void checkKernelError(ssize_t ret, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 // Check a traditional Unix return code (-1 and sets errno on error), throw
 // on error.
 template <class... Args>
-void checkUnixError(ssize_t ret, Args&&... args) {
-  if (FOLLY_UNLIKELY(ret == -1)) {
-    throwSystemError(std::forward<Args>(args)...);
-  }
-}
+void checkUnixError(ssize_t ret, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class... Args>
-void checkUnixErrorExplicit(ssize_t ret, int savedErrno, Args&&... args) {
-  if (FOLLY_UNLIKELY(ret == -1)) {
-    throwSystemErrorExplicit(savedErrno, std::forward<Args>(args)...);
-  }
-}
+void checkUnixErrorExplicit(ssize_t ret, int savedErrno, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 // Check the return code from a fopen-style function (returns a non-nullptr
 // FILE* on success, nullptr on error, sets errno).  Works with fopen, fdopen,
 // freopen, tmpfile, etc.
 template <class... Args>
-void checkFopenError(FILE* fp, Args&&... args) {
-  if (FOLLY_UNLIKELY(!fp)) {
-    throwSystemError(std::forward<Args>(args)...);
-  }
-}
+void checkFopenError(FILE* fp, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class... Args>
-void checkFopenErrorExplicit(FILE* fp, int savedErrno, Args&&... args) {
-  if (FOLLY_UNLIKELY(!fp)) {
-    throwSystemErrorExplicit(savedErrno, std::forward<Args>(args)...);
-  }
-}
+void checkFopenErrorExplicit(FILE* fp, int savedErrno, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * If cond is not true, raise an exception of type E.  E must have a ctor that

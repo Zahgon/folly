@@ -40,9 +40,7 @@ struct tape_reference_traits {
   using iterator = typename Container::const_iterator;
   using reference = Range<iterator>;
 
-  static constexpr reference make(iterator f, iterator l) {
-    return reference{f, l};
-  }
+  static constexpr reference make(iterator f, iterator l) { return {}; }
 };
 
 template <typename Container>
@@ -51,18 +49,9 @@ struct tape_reference_traits<Container, true> {
   using value_type = typename std::iterator_traits<iterator>::value_type;
   using reference = Range<const value_type*>;
 
-  static constexpr auto* get_address(iterator it) {
-    // std::to_address is only available since C++20
-    if constexpr (std::is_pointer_v<iterator>) {
-      return it;
-    } else {
-      return it.operator->();
-    }
-  }
+  static constexpr auto* get_address(iterator it) { return {}; }
 
-  static constexpr reference make(iterator f, iterator l) {
-    return reference{get_address(f), get_address(l)};
-  }
+  static constexpr reference make(iterator f, iterator l) { return {}; }
 };
 
 template <typename R>
@@ -81,54 +70,10 @@ using maybe_range_value_t =
 
 // This is a big function to inline but it's used insie a big function too
 template <typename I, typename S>
-auto compute_total_tape_len_if_possible(I f, S l) {
-  using success = std::pair<std::size_t, std::size_t>;
-  using failure = fake_type;
-  if constexpr (!iterator_category_matches_v<I, std::forward_iterator_tag>) {
-    return failure{};
-  }
-  // We have to special case StringPiece to special case `const char*` and
-  // `char[]`
-  else if constexpr (
-      std::is_convertible_v<iterator_value_type_t<I>, folly::StringPiece>) {
-    std::size_t records_size = 0U;
-    std::size_t flat_size = 0U;
-
-    for (I i = f; i != l; ++i) {
-      ++records_size;
-      flat_size += folly::StringPiece(*i).size();
-    }
-    return success{records_size, flat_size};
-  } else if constexpr (!range_has_known_distance_v<iterator_value_type_t<I>>) {
-    return failure{};
-  } else {
-    std::size_t records_size = 0U;
-    std::size_t flat_size = 0U;
-
-    for (I i = f; i != l; ++i) {
-      ++records_size;
-      flat_size +=
-          static_cast<std::size_t>(std::distance(std::begin(*i), std::end(*i)));
-    }
-    return success{records_size, flat_size};
-  }
-}
+auto compute_total_tape_len_if_possible(I f, S l) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Container, typename I, typename S>
-void append_range_unsafe(Container& c, I f, S l) {
-  if constexpr (
-      !iterator_category_matches_v<I, std::random_access_iterator_tag> ||
-      !std::is_trivially_copy_constructible_v<iterator_value_type_t<I>> ||
-      !(is_instantiation_of_v<std::vector, Container> ||
-        is_instantiation_of_v<std::basic_string, Container>)) {
-    c.insert(c.end(), f, l);
-  } else {
-    folly::compiler_may_unsafely_assume(l >= f);
-    auto old_size = c.size();
-    detail::unsafeVectorSetLargerSize(c, c.size() + (l - f));
-    std::copy(f, l, c.begin() + old_size);
-  }
-}
+void append_range_unsafe(Container& c, I f, S l) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 } // namespace folly

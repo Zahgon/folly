@@ -49,31 +49,19 @@ struct ConstVisitorResult {
 template <typename... Types>
 struct ApplyVisitor {
   template <typename V, typename T, typename R>
-  static R one(V& visitor, void* ptr) {
-    return visitor(static_cast<T*>(ptr));
-  }
+  static R one(V& visitor, void* ptr) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename V, typename R = _t<VisitorResult<V&, Types...>>>
-  R operator()(size_t runtimeIndex, V& visitor, void* ptr) const {
-    using F = R(V&, void*);
-    constexpr F* f[] = {nullptr, &one<V, Types, R>...};
-    return f[runtimeIndex](visitor, ptr);
-  }
+  R operator()(size_t runtimeIndex, V& visitor, void* ptr) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename... Types>
 struct ApplyConstVisitor {
   template <typename V, typename T, typename R>
-  static R one(V& visitor, void* ptr) {
-    return visitor(static_cast<const T*>(ptr));
-  }
+  static R one(V& visitor, void* ptr) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename V, typename R = _t<ConstVisitorResult<V&, Types...>>>
-  R operator()(size_t runtimeIndex, V& visitor, void* ptr) const {
-    using F = R(V&, void*);
-    constexpr F* f[] = {nullptr, &one<V, Types, R>...};
-    return f[runtimeIndex](visitor, ptr);
-  }
+  R operator()(size_t runtimeIndex, V& visitor, void* ptr) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace dptr_detail

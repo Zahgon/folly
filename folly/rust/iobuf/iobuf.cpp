@@ -21,18 +21,12 @@ namespace rust {
 
 using folly::IOBuf;
 
-std::unique_ptr<IOBuf> iobuf_create(size_t cap) noexcept {
-  return std::make_unique<IOBuf>(IOBuf::CREATE, cap);
-}
+std::unique_ptr<IOBuf> iobuf_create(size_t cap) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-std::unique_ptr<IOBuf> iobuf_create_combined(size_t cap) noexcept {
-  return IOBuf::createCombined(cap);
-}
+std::unique_ptr<IOBuf> iobuf_create_combined(size_t cap) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 std::unique_ptr<IOBuf> iobuf_create_chain(
-    size_t total_cap, size_t buf_lim) noexcept {
-  return IOBuf::createChain(total_cap, buf_lim);
-}
+    size_t total_cap, size_t buf_lim) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 IOBuf* iobuf_take_ownership(
     void* buf,
@@ -40,30 +34,15 @@ IOBuf* iobuf_take_ownership(
     size_t length,
     IOBuf::FreeFunction freeFn,
     void* userData,
-    bool freeOnError) noexcept {
-  return new IOBuf(
-      IOBuf::TAKE_OWNERSHIP,
-      buf,
-      capacity,
-      length,
-      freeFn,
-      userData,
-      freeOnError);
-}
+    bool freeOnError) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 // Wrapper to pass a std::unique_ptr<>&& r-value reference, which CXX can't do
 // yet. https://github.com/dtolnay/cxx/issues/561
-void iobuf_prepend_chain(IOBuf& iobuf, std::unique_ptr<IOBuf> other) noexcept {
-  iobuf.prependChain(std::move(other));
-}
+void iobuf_prepend_chain(IOBuf& iobuf, std::unique_ptr<IOBuf> other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void iobuf_append_chain(IOBuf& iobuf, std::unique_ptr<IOBuf> other) noexcept {
-  iobuf.appendChain(std::move(other));
-}
+void iobuf_append_chain(IOBuf& iobuf, std::unique_ptr<IOBuf> other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-bool iobuf_cmp_equal(const folly::IOBuf& a, const folly::IOBuf& b) noexcept {
-  return folly::IOBufEqualTo{}(a, b);
-}
+bool iobuf_cmp_equal(const folly::IOBuf& a, const folly::IOBuf& b) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace rust
 } // namespace facebook

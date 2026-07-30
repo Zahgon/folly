@@ -117,59 +117,24 @@ class MPMCQueue
  public:
   using typename Base::value_type;
 
-  explicit MPMCQueue(size_t queueCapacity) : Base(queueCapacity) {
-    initQueue(queueCapacity);
-  }
+  explicit MPMCQueue(size_t queueCapacity) : Base(queueCapacity) { __builtin_trap() /* STUB: not implemented */; }
 
   MPMCQueue(size_t queueCapacity, const SlotAllocator& alloc)
-      : Base(queueCapacity), SlotAllocator(alloc) {
-    initQueue(queueCapacity);
-  }
+      : Base(queueCapacity), SlotAllocator(alloc) { __builtin_trap() /* STUB: not implemented */; }
 
   MPMCQueue() noexcept = default;
   MPMCQueue(MPMCQueue&&) noexcept = default;
   /// IMPORTANT: The move operator is here to make it easier to perform
   /// the initialization phase, it is not safe to use when there are any
   /// concurrent accesses (this is not checked).
-  MPMCQueue const& operator=(MPMCQueue&& rhs) {
-    if (this != &rhs) {
-      this->~MPMCQueue();
-      new (this) MPMCQueue(std::move(rhs));
-    }
-    return *this;
-  }
-  ~MPMCQueue() {
-    if (kUsingStdAllocator) {
-      delete[] this->slots_;
-      this->slots_ = nullptr;
-    } else {
-      if (this->slots_) {
-        size_t count = this->capacity_ + 2 * this->kSlotPadding;
-        for (size_t i = 0; i < count; ++i) {
-          SlotAllocatorTraits::destroy(*this, this->slots_ + i);
-        }
-        SlotAllocatorTraits::deallocate(*this, this->slots_, count);
-        this->slots_ = nullptr;
-      }
-    }
-  }
+  MPMCQueue const& operator=(MPMCQueue&& rhs) { __builtin_trap() /* STUB: not implemented */; }
+  ~MPMCQueue() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   static constexpr bool kUsingStdAllocator =
       is_instantiation_of_v<std::allocator, Allocator>;
 
-  void initQueue(size_t queueCapacity) {
-    this->stride_ = this->computeStride(queueCapacity);
-    size_t count = queueCapacity + 2 * this->kSlotPadding;
-    if (kUsingStdAllocator) {
-      this->slots_ = new Slot[count];
-    } else {
-      this->slots_ = SlotAllocatorTraits::allocate(*this, count);
-      for (size_t i = 0; i < count; ++i) {
-        SlotAllocatorTraits::construct(*this, this->slots_ + i);
-      }
-    }
-  }
+  void initQueue(size_t queueCapacity) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /// *** The dynamic version of MPMCQueue is deprecated. ***
@@ -247,152 +212,29 @@ class MPMCQueue<T, Atom, true, Allocator>
   };
 
  public:
-  explicit MPMCQueue(size_t queueCapacity) : Base(queueCapacity) {
-    size_t cap = std::min<size_t>(kDefaultMinDynamicCapacity, queueCapacity);
-    initQueue(cap, kDefaultExpansionMultiplier);
-  }
+  explicit MPMCQueue(size_t queueCapacity) : Base(queueCapacity) { __builtin_trap() /* STUB: not implemented */; }
 
   explicit MPMCQueue(
       size_t queueCapacity, size_t minCapacity, size_t expansionMultiplier)
-      : Base(queueCapacity) {
-    minCapacity = std::max<size_t>(1, minCapacity);
-    size_t cap = std::min<size_t>(minCapacity, queueCapacity);
-    expansionMultiplier = std::max<size_t>(2, expansionMultiplier);
-    initQueue(cap, expansionMultiplier);
-  }
+      : Base(queueCapacity) { __builtin_trap() /* STUB: not implemented */; }
 
-  MPMCQueue() noexcept {
-    dmult_ = 0;
-    closed_ = nullptr;
-  }
+  MPMCQueue() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  MPMCQueue(MPMCQueue<T, Atom, true>&& rhs) noexcept {
-    this->capacity_ = rhs.capacity_;
-    new (&this->dslots_)
-        Atom<Slot*>(rhs.dslots_.load(std::memory_order_relaxed));
-    new (&this->dstride_)
-        Atom<int>(rhs.dstride_.load(std::memory_order_relaxed));
-    this->dstate_.store(
-        rhs.dstate_.load(std::memory_order_relaxed), std::memory_order_relaxed);
-    this->dcapacity_.store(
-        rhs.dcapacity_.load(std::memory_order_relaxed),
-        std::memory_order_relaxed);
-    this->pushTicket_.store(
-        rhs.pushTicket_.load(std::memory_order_relaxed),
-        std::memory_order_relaxed);
-    this->popTicket_.store(
-        rhs.popTicket_.load(std::memory_order_relaxed),
-        std::memory_order_relaxed);
-    this->pushSpinCutoff_.store(
-        rhs.pushSpinCutoff_.load(std::memory_order_relaxed),
-        std::memory_order_relaxed);
-    this->popSpinCutoff_.store(
-        rhs.popSpinCutoff_.load(std::memory_order_relaxed),
-        std::memory_order_relaxed);
-    dmult_ = rhs.dmult_;
-    closed_ = rhs.closed_;
-
-    rhs.capacity_ = 0;
-    rhs.dslots_.store(nullptr, std::memory_order_relaxed);
-    rhs.dstride_.store(0, std::memory_order_relaxed);
-    rhs.dstate_.store(0, std::memory_order_relaxed);
-    rhs.dcapacity_.store(0, std::memory_order_relaxed);
-    rhs.pushTicket_.store(0, std::memory_order_relaxed);
-    rhs.popTicket_.store(0, std::memory_order_relaxed);
-    rhs.pushSpinCutoff_.store(0, std::memory_order_relaxed);
-    rhs.popSpinCutoff_.store(0, std::memory_order_relaxed);
-    rhs.dmult_ = 0;
-    rhs.closed_ = nullptr;
-  }
+  MPMCQueue(MPMCQueue<T, Atom, true>&& rhs) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// IMPORTANT: The move operator is here to make it easier to perform
   /// the initialization phase, it is not safe to use when there are any
   /// concurrent accesses (this is not checked).
-  MPMCQueue<T, Atom, true> const& operator=(MPMCQueue<T, Atom, true>&& rhs) {
-    if (this != &rhs) {
-      this->~MPMCQueue();
-      new (this) MPMCQueue(std::move(rhs));
-    }
-    return *this;
-  }
+  MPMCQueue<T, Atom, true> const& operator=(MPMCQueue<T, Atom, true>&& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~MPMCQueue() {
-    if (closed_ != nullptr) {
-      for (int i = getNumClosed(this->dstate_.load()) - 1; i >= 0; --i) {
-        delete[] closed_[i].slots_;
-      }
-      delete[] closed_;
-    }
-    using AtomInt = Atom<int>;
-    this->dstride_.~AtomInt();
-    using AtomSlot = Atom<Slot*>;
-    // Sort of a hack to get ~MPMCQueueBase to free dslots_
-    auto slots = this->dslots_.load();
-    this->dslots_.~AtomSlot();
-    this->slots_ = slots;
-  }
+  ~MPMCQueue() { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t allocatedCapacity() const noexcept {
-    return this->dcapacity_.load(std::memory_order_relaxed);
-  }
+  size_t allocatedCapacity() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename... Args>
-  void blockingWrite(Args&&... args) noexcept {
-    uint64_t ticket = this->pushTicket_++;
-    Slot* slots;
-    size_t cap;
-    int stride;
-    uint64_t state;
-    uint64_t offset;
-    do {
-      if (!trySeqlockReadSection(state, slots, cap, stride)) {
-        asm_volatile_pause();
-        continue;
-      }
-      if (maybeUpdateFromClosed(state, ticket, offset, slots, cap, stride)) {
-        // There was an expansion after this ticket was issued.
-        break;
-      }
-      if (slots[this->idx((ticket - offset), cap, stride)].mayEnqueue(
-              this->turn(ticket - offset, cap))) {
-        // A slot is ready. No need to expand.
-        break;
-      } else if (
-          this->popTicket_.load(std::memory_order_relaxed) + cap > ticket) {
-        // May block, but a pop is in progress. No need to expand.
-        // Get seqlock read section info again in case an expansion
-        // occurred with an equal or higher ticket.
-        continue;
-      } else {
-        // May block. See if we can expand.
-        if (tryExpand(state, cap)) {
-          // This or another thread started an expansion. Get updated info.
-          continue;
-        } else {
-          // Can't expand.
-          break;
-        }
-      }
-    } while (true);
-    this->enqueueWithTicketBase(
-        ticket - offset, slots, cap, stride, std::forward<Args>(args)...);
-  }
+  void blockingWrite(Args&&... args) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void blockingReadWithTicket(uint64_t& ticket, T& elem) noexcept {
-    ticket = this->popTicket_++;
-    Slot* slots;
-    size_t cap;
-    int stride;
-    uint64_t state;
-    uint64_t offset;
-    while (!trySeqlockReadSection(state, slots, cap, stride)) {
-      asm_volatile_pause();
-    }
-    // If there was an expansion after the corresponding push ticket
-    // was issued, adjust accordingly
-    maybeUpdateFromClosed(state, ticket, offset, slots, cap, stride);
-    this->dequeueWithTicketBase(ticket - offset, slots, cap, stride, elem);
-  }
+  void blockingReadWithTicket(uint64_t& ticket, T& elem) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   enum {
@@ -406,247 +248,37 @@ class MPMCQueue<T, Atom, true, Allocator>
   //  Info about closed slots arrays for use by lagging operations
   ClosedArray* closed_;
 
-  void initQueue(const size_t cap, const size_t mult) {
-    new (&this->dstride_) Atom<int>(this->computeStride(cap));
-    Slot* slots = new Slot[cap + 2 * this->kSlotPadding];
-    new (&this->dslots_) Atom<Slot*>(slots);
-    this->dstate_.store(0);
-    this->dcapacity_.store(cap);
-    dmult_ = mult;
-    size_t maxClosed = 0;
-    for (size_t expanded = cap; expanded < this->capacity_; expanded *= mult) {
-      ++maxClosed;
-    }
-    closed_ = (maxClosed > 0) ? new ClosedArray[maxClosed] : nullptr;
-  }
+  void initQueue(const size_t cap, const size_t mult) { __builtin_trap() /* STUB: not implemented */; }
 
   bool tryObtainReadyPushTicket(
-      uint64_t& ticket, Slot*& slots, size_t& cap, int& stride) noexcept {
-    uint64_t state;
-    do {
-      ticket = this->pushTicket_.load(std::memory_order_acquire); // A
-      if (!trySeqlockReadSection(state, slots, cap, stride)) {
-        asm_volatile_pause();
-        continue;
-      }
-
-      // If there was an expansion with offset greater than this ticket,
-      // adjust accordingly
-      uint64_t offset;
-      maybeUpdateFromClosed(state, ticket, offset, slots, cap, stride);
-
-      if (slots[this->idx((ticket - offset), cap, stride)].mayEnqueue(
-              this->turn(ticket - offset, cap))) {
-        // A slot is ready.
-        if (this->pushTicket_.compare_exchange_strong(ticket, ticket + 1)) {
-          // Adjust ticket
-          ticket -= offset;
-          return true;
-        } else {
-          continue;
-        }
-      } else {
-        if (ticket != this->pushTicket_.load(std::memory_order_relaxed)) { // B
-          // Try again. Ticket changed.
-          continue;
-        }
-        // Likely to block.
-        // Try to expand unless the ticket is for a closed array
-        if (offset == getOffset(state)) {
-          if (tryExpand(state, cap)) {
-            // This or another thread started an expansion. Get up-to-date info.
-            continue;
-          }
-        }
-        return false;
-      }
-    } while (true);
-  }
+      uint64_t& ticket, Slot*& slots, size_t& cap, int& stride) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   bool tryObtainPromisedPushTicket(
-      uint64_t& ticket, Slot*& slots, size_t& cap, int& stride) noexcept {
-    uint64_t state;
-    do {
-      ticket = this->pushTicket_.load(std::memory_order_acquire);
-      auto numPops = this->popTicket_.load(std::memory_order_acquire);
-      if (!trySeqlockReadSection(state, slots, cap, stride)) {
-        asm_volatile_pause();
-        continue;
-      }
-
-      const auto curCap = cap;
-      // If there was an expansion with offset greater than this ticket,
-      // adjust accordingly
-      uint64_t offset;
-      maybeUpdateFromClosed(state, ticket, offset, slots, cap, stride);
-
-      int64_t n = ticket - numPops;
-
-      if (n >= static_cast<ssize_t>(cap)) {
-        if ((cap == curCap) && tryExpand(state, cap)) {
-          // This or another thread started an expansion. Start over.
-          continue;
-        }
-        // Can't expand.
-        ticket -= offset;
-        return false;
-      }
-
-      if (this->pushTicket_.compare_exchange_strong(ticket, ticket + 1)) {
-        // Adjust ticket
-        ticket -= offset;
-        return true;
-      }
-    } while (true);
-  }
+      uint64_t& ticket, Slot*& slots, size_t& cap, int& stride) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   bool tryObtainReadyPopTicket(
-      uint64_t& ticket, Slot*& slots, size_t& cap, int& stride) noexcept {
-    uint64_t state;
-    do {
-      ticket = this->popTicket_.load(std::memory_order_relaxed);
-      if (!trySeqlockReadSection(state, slots, cap, stride)) {
-        asm_volatile_pause();
-        continue;
-      }
-
-      // If there was an expansion after the corresponding push ticket
-      // was issued, adjust accordingly
-      uint64_t offset;
-      maybeUpdateFromClosed(state, ticket, offset, slots, cap, stride);
-
-      if (slots[this->idx((ticket - offset), cap, stride)].mayDequeue(
-              this->turn(ticket - offset, cap))) {
-        if (this->popTicket_.compare_exchange_strong(ticket, ticket + 1)) {
-          // Adjust ticket
-          ticket -= offset;
-          return true;
-        }
-      } else {
-        return false;
-      }
-    } while (true);
-  }
+      uint64_t& ticket, Slot*& slots, size_t& cap, int& stride) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   bool tryObtainPromisedPopTicket(
-      uint64_t& ticket, Slot*& slots, size_t& cap, int& stride) noexcept {
-    uint64_t state;
-    do {
-      ticket = this->popTicket_.load(std::memory_order_acquire);
-      auto numPushes = this->pushTicket_.load(std::memory_order_acquire);
-      if (!trySeqlockReadSection(state, slots, cap, stride)) {
-        asm_volatile_pause();
-        continue;
-      }
-
-      uint64_t offset;
-      // If there was an expansion after the corresponding push
-      // ticket was issued, adjust accordingly
-      maybeUpdateFromClosed(state, ticket, offset, slots, cap, stride);
-
-      if (ticket >= numPushes) {
-        ticket -= offset;
-        return false;
-      }
-      if (this->popTicket_.compare_exchange_strong(ticket, ticket + 1)) {
-        ticket -= offset;
-        return true;
-      }
-    } while (true);
-  }
+      uint64_t& ticket, Slot*& slots, size_t& cap, int& stride) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Enqueues an element with a specific ticket number
   template <typename... Args>
-  void enqueueWithTicket(const uint64_t ticket, Args&&... args) noexcept {
-    Slot* slots;
-    size_t cap;
-    int stride;
-    uint64_t state;
-    uint64_t offset;
+  void enqueueWithTicket(const uint64_t ticket, Args&&... args) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    while (!trySeqlockReadSection(state, slots, cap, stride)) {
-    }
+  uint64_t getOffset(const uint64_t state) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    // If there was an expansion after this ticket was issued, adjust
-    // accordingly
-    maybeUpdateFromClosed(state, ticket, offset, slots, cap, stride);
-
-    this->enqueueWithTicketBase(
-        ticket - offset, slots, cap, stride, std::forward<Args>(args)...);
-  }
-
-  uint64_t getOffset(const uint64_t state) const noexcept {
-    return state >> kSeqlockBits;
-  }
-
-  int getNumClosed(const uint64_t state) const noexcept {
-    return (state & ((1 << kSeqlockBits) - 1)) >> 1;
-  }
+  int getNumClosed(const uint64_t state) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Try to expand the queue. Returns true if this expansion was
   /// successful or a concurrent expansion is in progress. Returns
   /// false if the queue has reached its maximum capacity or
   /// allocation has failed.
-  bool tryExpand(const uint64_t state, const size_t cap) noexcept {
-    if (cap == this->capacity_) {
-      return false;
-    }
-    // Acquire seqlock
-    uint64_t oldval = state;
-    assert((state & 1) == 0);
-    if (this->dstate_.compare_exchange_strong(oldval, state + 1)) {
-      assert(cap == this->dcapacity_.load());
-      uint64_t ticket =
-          1 + std::max(this->pushTicket_.load(), this->popTicket_.load());
-      size_t newCapacity = std::min(dmult_ * cap, this->capacity_);
-      Slot* newSlots =
-          new (std::nothrow) Slot[newCapacity + 2 * this->kSlotPadding];
-      if (newSlots == nullptr) {
-        // Expansion failed. Restore the seqlock
-        this->dstate_.store(state);
-        return false;
-      }
-      // Successful expansion
-      // calculate the current ticket offset
-      uint64_t offset = getOffset(state);
-      // calculate index in closed array
-      int index = getNumClosed(state);
-      assert((index << 1) < (1 << kSeqlockBits));
-      // fill the info for the closed slots array
-      closed_[index].offset_ = offset;
-      closed_[index].slots_ = this->dslots_.load();
-      closed_[index].capacity_ = cap;
-      closed_[index].stride_ = this->dstride_.load();
-      // update the new slots array info
-      this->dslots_.store(newSlots);
-      this->dcapacity_.store(newCapacity);
-      this->dstride_.store(this->computeStride(newCapacity));
-      // Release the seqlock and record the new ticket offset
-      this->dstate_.store((ticket << kSeqlockBits) + (2 * (index + 1)));
-      return true;
-    } else { // failed to acquire seqlock
-      // Someone acquired the seqlock. Go back to the caller and get
-      // up-to-date info.
-      return true;
-    }
-  }
+  bool tryExpand(const uint64_t state, const size_t cap) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Seqlock read-only section
   bool trySeqlockReadSection(
-      uint64_t& state, Slot*& slots, size_t& cap, int& stride) noexcept {
-    state = this->dstate_.load(std::memory_order_acquire);
-    if (state & 1) {
-      // Locked.
-      return false;
-    }
-    // Start read-only section.
-    slots = this->dslots_.load(std::memory_order_relaxed);
-    cap = this->dcapacity_.load(std::memory_order_relaxed);
-    stride = this->dstride_.load(std::memory_order_relaxed);
-    // End of read-only section. Validate seqlock.
-    std::atomic_thread_fence(std::memory_order_acquire);
-    return (state == this->dstate_.load(std::memory_order_relaxed));
-  }
+      uint64_t& state, Slot*& slots, size_t& cap, int& stride) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// If there was an expansion after ticket was issued, update local variables
   /// of the lagging operation using the most recent closed array with
@@ -657,24 +289,7 @@ class MPMCQueue<T, Atom, true, Allocator>
       uint64_t& offset,
       Slot*& slots,
       size_t& cap,
-      int& stride) noexcept {
-    offset = getOffset(state);
-    if (ticket >= offset) {
-      return false;
-    }
-    for (int i = getNumClosed(state) - 1; i >= 0; --i) {
-      offset = closed_[i].offset_;
-      if (offset <= ticket) {
-        slots = closed_[i].slots_;
-        cap = closed_[i].capacity_;
-        stride = closed_[i].stride_;
-        return true;
-      }
-    }
-    // A closed array with offset <= ticket should have been found
-    assert(false);
-    return false;
-  }
+      int& stride) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 namespace detail {
@@ -714,25 +329,7 @@ class MPMCQueueBase<Derived<T, Atom, Dynamic, Allocator>> {
         pushTicket_(0),
         popTicket_(0),
         pushSpinCutoff_(0),
-        popSpinCutoff_(0) {
-    if (queueCapacity == 0) {
-#if FOLLY_HAS_EXCEPTIONS
-      throw std::invalid_argument(
-          "MPMCQueue with explicit capacity 0 is impossible"
-          // Stride computation in derived classes would sigfpe if capacity is 0
-      );
-#endif
-    }
-    FOLLY_SAFE_CHECK(queueCapacity > 0);
-
-    // ideally this would be a static assert, but g++ doesn't allow it
-    assert(
-        alignof(MPMCQueue<T, Atom>) >= hardware_destructive_interference_size);
-    assert(
-        static_cast<uint8_t*>(static_cast<void*>(&popTicket_)) -
-            static_cast<uint8_t*>(static_cast<void*>(&pushTicket_)) >=
-        static_cast<ptrdiff_t>(hardware_destructive_interference_size));
-  }
+        popSpinCutoff_(0) { __builtin_trap() /* STUB: not implemented */; }
 
   /// A default-constructed queue is useful because a usable (non-zero
   /// capacity) queue can be moved onto it or swapped with it
@@ -745,7 +342,7 @@ class MPMCQueueBase<Derived<T, Atom, Dynamic, Allocator>> {
         pushTicket_(0),
         popTicket_(0),
         pushSpinCutoff_(0),
-        popSpinCutoff_(0) {}
+        popSpinCutoff_(0) { __builtin_trap() /* STUB: not implemented */; }
 
   /// IMPORTANT: The move constructor is here to make it easier to perform
   /// the initialization phase, it is not safe to use when there are any
@@ -759,21 +356,7 @@ class MPMCQueueBase<Derived<T, Atom, Dynamic, Allocator>> {
         pushTicket_(rhs.pushTicket_.load(std::memory_order_relaxed)),
         popTicket_(rhs.popTicket_.load(std::memory_order_relaxed)),
         pushSpinCutoff_(rhs.pushSpinCutoff_.load(std::memory_order_relaxed)),
-        popSpinCutoff_(rhs.popSpinCutoff_.load(std::memory_order_relaxed)) {
-    // relaxed ops are okay for the previous reads, since rhs queue can't
-    // be in concurrent use
-
-    // zero out rhs
-    rhs.capacity_ = 0;
-    rhs.slots_ = nullptr;
-    rhs.stride_ = 0;
-    rhs.dstate_.store(0, std::memory_order_relaxed);
-    rhs.dcapacity_.store(0, std::memory_order_relaxed);
-    rhs.pushTicket_.store(0, std::memory_order_relaxed);
-    rhs.popTicket_.store(0, std::memory_order_relaxed);
-    rhs.pushSpinCutoff_.store(0, std::memory_order_relaxed);
-    rhs.popSpinCutoff_.store(0, std::memory_order_relaxed);
-  }
+        popSpinCutoff_(rhs.popSpinCutoff_.load(std::memory_order_relaxed)) { __builtin_trap() /* STUB: not implemented */; }
 
   MPMCQueueBase& operator=(MPMCQueueBase&& rhs) = delete;
   MPMCQueueBase(const MPMCQueueBase&) = delete;
@@ -781,7 +364,7 @@ class MPMCQueueBase<Derived<T, Atom, Dynamic, Allocator>> {
 
   /// MPMCQueue can only be safely destroyed when there are no
   /// pending enqueuers or dequeuers (this is not checked).
-  ~MPMCQueueBase() { delete[] slots_; }
+  ~MPMCQueueBase() { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the number of writes (including threads that are blocked waiting
   /// to write) minus the number of reads (including threads that are blocked
@@ -792,40 +375,13 @@ class MPMCQueueBase<Derived<T, Atom, Dynamic, Allocator>> {
   /// The returned value can be negative if there are no writers and the queue
   /// is empty, but there is one reader that is blocked waiting to read (in
   /// which case, the returned size will be -1).
-  ssize_t size() const noexcept {
-    // since both pushes and pops increase monotonically, we can get a
-    // consistent snapshot either by bracketing a read of popTicket_ with
-    // two reads of pushTicket_ that return the same value, or the other
-    // way around.  We maximize our chances by alternately attempting
-    // both bracketings.
-    uint64_t pushes = pushTicket_.load(std::memory_order_acquire); // A
-    uint64_t pops = popTicket_.load(std::memory_order_acquire); // B
-    while (true) {
-      uint64_t nextPushes = pushTicket_.load(std::memory_order_acquire); // C
-      if (pushes == nextPushes) {
-        // pushTicket_ didn't change from A (or the previous C) to C,
-        // so we can linearize at B (or D)
-        return ssize_t(pushes - pops);
-      }
-      pushes = nextPushes;
-      uint64_t nextPops = popTicket_.load(std::memory_order_acquire); // D
-      if (pops == nextPops) {
-        // popTicket_ didn't chance from B (or the previous D), so we
-        // can linearize at C
-        return ssize_t(pushes - pops);
-      }
-      pops = nextPops;
-    }
-  }
+  ssize_t size() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns true if there are no items available for dequeue
-  bool isEmpty() const noexcept { return size() <= 0; }
+  bool isEmpty() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns true if there is currently no empty space to enqueue
-  bool isFull() const noexcept {
-    // careful with signed -> unsigned promotion, since size can be negative
-    return size() >= static_cast<ssize_t>(capacity_);
-  }
+  bool isFull() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns is a guess at size() for contexts that don't need a precise
   /// value, such as stats. More specifically, it returns the number of writes
@@ -833,27 +389,23 @@ class MPMCQueueBase<Derived<T, Atom, Dynamic, Allocator>> {
   /// writers could have came before the number of reads was sampled,
   /// and this method doesn't protect against such case.
   /// The returned value can be negative.
-  ssize_t sizeGuess() const noexcept { return writeCount() - readCount(); }
+  ssize_t sizeGuess() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Doesn't change
-  size_t capacity() const noexcept { return capacity_; }
+  size_t capacity() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Doesn't change for non-dynamic
-  size_t allocatedCapacity() const noexcept { return capacity_; }
+  size_t allocatedCapacity() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the total number of calls to blockingWrite or successful
   /// calls to write, including those blockingWrite calls that are
   /// currently blocking
-  uint64_t writeCount() const noexcept {
-    return pushTicket_.load(std::memory_order_acquire);
-  }
+  uint64_t writeCount() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the total number of calls to blockingRead or successful
   /// calls to read, including those blockingRead calls that are currently
   /// blocking
-  uint64_t readCount() const noexcept {
-    return popTicket_.load(std::memory_order_acquire);
-  }
+  uint64_t readCount() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Enqueues a T constructed from args, blocking until space is
   /// available.  Note that this method signature allows enqueue via
@@ -861,10 +413,7 @@ class MPMCQueueBase<Derived<T, Atom, Dynamic, Allocator>> {
   /// via emplacement if args is an initializer list that can be passed
   /// to a T constructor.
   template <typename... Args>
-  void blockingWrite(Args&&... args) noexcept {
-    enqueueWithTicketBase(
-        pushTicket_++, slots_, capacity_, stride_, std::forward<Args>(args)...);
-  }
+  void blockingWrite(Args&&... args) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// If an item can be enqueued with no blocking, does so and returns
   /// true, otherwise returns false.  This method is similar to
@@ -880,41 +429,11 @@ class MPMCQueueBase<Derived<T, Atom, Dynamic, Allocator>> {
   /// or operator.  std::move doesn't actually move anything.  It could
   /// more accurately be called std::rvalue_cast or std::move_permission.
   template <typename... Args>
-  bool write(Args&&... args) noexcept {
-    uint64_t ticket;
-    Slot* slots;
-    size_t cap;
-    int stride;
-    if (static_cast<DerivedType*>(this)->tryObtainReadyPushTicket(
-
-            ticket, slots, cap, stride)) {
-      // we have pre-validated that the ticket won't block
-      enqueueWithTicketBase(
-          ticket, slots, cap, stride, std::forward<Args>(args)...);
-      return true;
-    } else {
-      return false;
-    }
-  }
+  bool write(Args&&... args) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Clock, typename... Args>
   bool tryWriteUntil(
-      const std::chrono::time_point<Clock>& when, Args&&... args) noexcept {
-    uint64_t ticket;
-    Slot* slots;
-    size_t cap;
-    int stride;
-    if (tryObtainPromisedPushTicketUntil(ticket, slots, cap, stride, when)) {
-      // we have pre-validated that the ticket won't block, or rather that
-      // it won't block longer than it takes another thread to dequeue an
-      // element from the slot it identifies.
-      enqueueWithTicketBase(
-          ticket, slots, cap, stride, std::forward<Args>(args)...);
-      return true;
-    } else {
-      return false;
-    }
-  }
+      const std::chrono::time_point<Clock>& when, Args&&... args) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// If the queue is not full, enqueues and returns true, otherwise
   /// returns false.  Unlike write this method can be blocked by another
@@ -930,36 +449,14 @@ class MPMCQueueBase<Derived<T, Atom, Dynamic, Allocator>> {
   /// your own wakeup, because it guarantees that after every successful
   /// write a readIfNotEmpty will succeed.
   template <typename... Args>
-  bool writeIfNotFull(Args&&... args) noexcept {
-    uint64_t ticket;
-    Slot* slots;
-    size_t cap;
-    int stride;
-    if (static_cast<DerivedType*>(this)->tryObtainPromisedPushTicket(
-            ticket, slots, cap, stride)) {
-      // some other thread is already dequeuing the slot into which we
-      // are going to enqueue, but we might have to wait for them to finish
-      enqueueWithTicketBase(
-          ticket, slots, cap, stride, std::forward<Args>(args)...);
-      return true;
-    } else {
-      return false;
-    }
-  }
+  bool writeIfNotFull(Args&&... args) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Moves a dequeued element onto elem, blocking until an element
   /// is available
-  void blockingRead(T& elem) noexcept {
-    uint64_t ticket;
-    static_cast<DerivedType*>(this)->blockingReadWithTicket(ticket, elem);
-  }
+  void blockingRead(T& elem) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Same as blockingRead() but also records the ticket nunmer
-  void blockingReadWithTicket(uint64_t& ticket, T& elem) noexcept {
-    assert(capacity_ != 0);
-    ticket = popTicket_++;
-    dequeueWithTicketBase(ticket, slots_, capacity_, stride_, elem);
-  }
+  void blockingReadWithTicket(uint64_t& ticket, T& elem) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// If an item can be dequeued with no blocking, does so and returns true,
   /// otherwise returns false.
@@ -970,64 +467,21 @@ class MPMCQueueBase<Derived<T, Atom, Dynamic, Allocator>> {
   /// (for example a semaphore) to determine when an element is ready to
   /// dequeue, readIfNotEmpty() should be used instead, which will wait for the
   /// write in progress.
-  bool read(T& elem) noexcept {
-    uint64_t ticket;
-    return readAndGetTicket(ticket, elem);
-  }
+  bool read(T& elem) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Same as read() but also records the ticket nunmer
-  bool readAndGetTicket(uint64_t& ticket, T& elem) noexcept {
-    Slot* slots;
-    size_t cap;
-    int stride;
-    if (static_cast<DerivedType*>(this)->tryObtainReadyPopTicket(
-
-            ticket, slots, cap, stride)) {
-      // the ticket has been pre-validated to not block
-      dequeueWithTicketBase(ticket, slots, cap, stride, elem);
-      return true;
-    } else {
-      return false;
-    }
-  }
+  bool readAndGetTicket(uint64_t& ticket, T& elem) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Clock, typename... Args>
   bool tryReadUntil(
-      const std::chrono::time_point<Clock>& when, T& elem) noexcept {
-    uint64_t ticket;
-    Slot* slots;
-    size_t cap;
-    int stride;
-    if (tryObtainPromisedPopTicketUntil(ticket, slots, cap, stride, when)) {
-      // we have pre-validated that the ticket won't block, or rather that
-      // it won't block longer than it takes another thread to enqueue an
-      // element on the slot it identifies.
-      dequeueWithTicketBase(ticket, slots, cap, stride, elem);
-      return true;
-    } else {
-      return false;
-    }
-  }
+      const std::chrono::time_point<Clock>& when, T& elem) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// If the queue is not empty, dequeues and returns true, otherwise
   /// returns false.  If the matching write is still in progress then this
   /// method may block waiting for it.  If you don't rely on being able
   /// to dequeue (such as by counting completed write) then you should
   /// prefer read.
-  bool readIfNotEmpty(T& elem) noexcept {
-    uint64_t ticket;
-    Slot* slots;
-    size_t cap;
-    int stride;
-    if (static_cast<DerivedType*>(this)->tryObtainPromisedPopTicket(
-            ticket, slots, cap, stride)) {
-      // the matching enqueue already has a ticket, but might not be done
-      dequeueWithTicketBase(ticket, slots, cap, stride, elem);
-      return true;
-    } else {
-      return false;
-    }
-  }
+  bool readIfNotEmpty(T& elem) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   enum {
@@ -1113,70 +567,21 @@ class MPMCQueueBase<Derived<T, Atom, Dynamic, Allocator>> {
   /// The simple way to avoid false sharing would be to pad each
   /// SingleElementQueue, but since we have capacity_ of them that could
   /// waste a lot of space.
-  static int computeStride(size_t capacity) noexcept {
-    static const int smallPrimes[] = {2, 3, 5, 7, 11, 13, 17, 19, 23};
-
-    int bestStride = 1;
-    size_t bestSep = 1;
-    for (int stride : smallPrimes) {
-      if ((stride % capacity) == 0 || (capacity % stride) == 0) {
-        continue;
-      }
-      size_t sep = stride % capacity;
-      sep = std::min(sep, capacity - sep);
-      if (sep > bestSep) {
-        bestStride = stride;
-        bestSep = sep;
-      }
-    }
-    return bestStride;
-  }
+  static int computeStride(size_t capacity) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the index into slots_ that should be used when enqueuing or
   /// dequeuing with the specified ticket
-  size_t idx(uint64_t ticket, size_t cap, int stride) noexcept {
-    return ((ticket * stride) % cap) + kSlotPadding;
-  }
+  size_t idx(uint64_t ticket, size_t cap, int stride) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Maps an enqueue or dequeue ticket to the turn should be used at the
   /// corresponding SingleElementQueue
-  uint32_t turn(uint64_t ticket, size_t cap) noexcept {
-    assert(cap != 0);
-    return uint32_t(ticket / cap);
-  }
+  uint32_t turn(uint64_t ticket, size_t cap) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Tries to obtain a push ticket for which SingleElementQueue::enqueue
   /// won't block.  Returns true on immediate success, false on immediate
   /// failure.
   bool tryObtainReadyPushTicket(
-      uint64_t& ticket, Slot*& slots, size_t& cap, int& stride) noexcept {
-    ticket = pushTicket_.load(std::memory_order_acquire); // A
-    slots = slots_;
-    cap = capacity_;
-    stride = stride_;
-    while (true) {
-      if (!slots[idx(ticket, cap, stride)].mayEnqueue(turn(ticket, cap))) {
-        // if we call enqueue(ticket, ...) on the SingleElementQueue
-        // right now it would block, but this might no longer be the next
-        // ticket.  We can increase the chance of tryEnqueue success under
-        // contention (without blocking) by rechecking the ticket dispenser
-        auto prev = ticket;
-        ticket = pushTicket_.load(std::memory_order_acquire); // B
-        if (prev == ticket) {
-          // mayEnqueue was bracketed by two reads (A or prev B or prev
-          // failing CAS to B), so we are definitely unable to enqueue
-          return false;
-        }
-      } else {
-        // we will bracket the mayEnqueue check with a read (A or prev B
-        // or prev failing CAS) and the following CAS.  If the CAS fails
-        // it will effect a load of pushTicket_
-        if (pushTicket_.compare_exchange_strong(ticket, ticket + 1)) {
-          return true;
-        }
-      }
-    }
-  }
+      uint64_t& ticket, Slot*& slots, size_t& cap, int& stride) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Tries until when to obtain a push ticket for which
   /// SingleElementQueue::enqueue  won't block.  Returns true on success, false
@@ -1188,26 +593,7 @@ class MPMCQueueBase<Derived<T, Atom, Dynamic, Allocator>> {
       Slot*& slots,
       size_t& cap,
       int& stride,
-      const std::chrono::time_point<Clock>& when) noexcept {
-    bool deadlineReached = false;
-    while (!deadlineReached) {
-      if (static_cast<DerivedType*>(this)->tryObtainPromisedPushTicket(
-              ticket, slots, cap, stride)) {
-        return true;
-      }
-      // ticket is a blocking ticket until the preceding ticket has been
-      // processed: wait until this ticket's turn arrives. We have not reserved
-      // this ticket so we will have to re-attempt to get a non-blocking ticket
-      // if we wake up before we time-out.
-      deadlineReached =
-          !slots[idx(ticket, cap, stride)].tryWaitForEnqueueTurnUntil(
-              turn(ticket, cap),
-              pushSpinCutoff_,
-              (ticket % kAdaptationFreq) == 0,
-              when);
-    }
-    return false;
-  }
+      const std::chrono::time_point<Clock>& when) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Tries to obtain a push ticket which can be satisfied if all
   /// in-progress pops complete.  This function does not block, but
@@ -1215,51 +601,13 @@ class MPMCQueueBase<Derived<T, Atom, Dynamic, Allocator>> {
   /// other thread's pop is still in progress (ticket has been granted but
   /// pop has not yet completed).
   bool tryObtainPromisedPushTicket(
-      uint64_t& ticket, Slot*& slots, size_t& cap, int& stride) noexcept {
-    auto numPushes = pushTicket_.load(std::memory_order_acquire); // A
-    slots = slots_;
-    cap = capacity_;
-    stride = stride_;
-    while (true) {
-      ticket = numPushes;
-      const auto numPops = popTicket_.load(std::memory_order_acquire); // B
-      // n will be negative if pops are pending
-      const int64_t n = int64_t(numPushes - numPops);
-      if (n >= static_cast<ssize_t>(capacity_)) {
-        // Full, linearize at B.  We don't need to recheck the read we
-        // performed at A, because if numPushes was stale at B then the
-        // real numPushes value is even worse
-        return false;
-      }
-      if (pushTicket_.compare_exchange_strong(numPushes, numPushes + 1)) {
-        return true;
-      }
-    }
-  }
+      uint64_t& ticket, Slot*& slots, size_t& cap, int& stride) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Tries to obtain a pop ticket for which SingleElementQueue::dequeue
   /// won't block.  Returns true on immediate success, false on immediate
   /// failure.
   bool tryObtainReadyPopTicket(
-      uint64_t& ticket, Slot*& slots, size_t& cap, int& stride) noexcept {
-    ticket = popTicket_.load(std::memory_order_acquire);
-    slots = slots_;
-    cap = capacity_;
-    stride = stride_;
-    while (true) {
-      if (!slots[idx(ticket, cap, stride)].mayDequeue(turn(ticket, cap))) {
-        auto prev = ticket;
-        ticket = popTicket_.load(std::memory_order_acquire);
-        if (prev == ticket) {
-          return false;
-        }
-      } else {
-        if (popTicket_.compare_exchange_strong(ticket, ticket + 1)) {
-          return true;
-        }
-      }
-    }
-  }
+      uint64_t& ticket, Slot*& slots, size_t& cap, int& stride) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Tries until when to obtain a pop ticket for which
   /// SingleElementQueue::dequeue won't block.  Returns true on success, false
@@ -1271,26 +619,7 @@ class MPMCQueueBase<Derived<T, Atom, Dynamic, Allocator>> {
       Slot*& slots,
       size_t& cap,
       int& stride,
-      const std::chrono::time_point<Clock>& when) noexcept {
-    bool deadlineReached = false;
-    while (!deadlineReached) {
-      if (static_cast<DerivedType*>(this)->tryObtainPromisedPopTicket(
-              ticket, slots, cap, stride)) {
-        return true;
-      }
-      // ticket is a blocking ticket until the preceding ticket has been
-      // processed: wait until this ticket's turn arrives. We have not reserved
-      // this ticket so we will have to re-attempt to get a non-blocking ticket
-      // if we wake up before we time-out.
-      deadlineReached =
-          !slots[idx(ticket, cap, stride)].tryWaitForDequeueTurnUntil(
-              turn(ticket, cap),
-              pushSpinCutoff_,
-              (ticket % kAdaptationFreq) == 0,
-              when);
-    }
-    return false;
-  }
+      const std::chrono::time_point<Clock>& when) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Similar to tryObtainReadyPopTicket, but returns a pop ticket whose
   /// corresponding push ticket has already been handed out, rather than
@@ -1303,25 +632,7 @@ class MPMCQueueBase<Derived<T, Atom, Dynamic, Allocator>> {
   /// have to block waiting for them to finish executing code inside the
   /// MPMCQueue itself.
   bool tryObtainPromisedPopTicket(
-      uint64_t& ticket, Slot*& slots, size_t& cap, int& stride) noexcept {
-    auto numPops = popTicket_.load(std::memory_order_acquire); // A
-    slots = slots_;
-    cap = capacity_;
-    stride = stride_;
-    while (true) {
-      ticket = numPops;
-      const auto numPushes = pushTicket_.load(std::memory_order_acquire); // B
-      if (numPops >= numPushes) {
-        // Empty, or empty with pending pops.  Linearize at B.  We don't
-        // need to recheck the read we performed at A, because if numPops
-        // is stale then the fresh value is larger and the >= is still true
-        return false;
-      }
-      if (popTicket_.compare_exchange_strong(numPops, numPops + 1)) {
-        return true;
-      }
-    }
-  }
+      uint64_t& ticket, Slot*& slots, size_t& cap, int& stride) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // Given a ticket, constructs an enqueued item using args
   template <typename... Args>
@@ -1330,31 +641,15 @@ class MPMCQueueBase<Derived<T, Atom, Dynamic, Allocator>> {
       Slot* slots,
       size_t cap,
       int stride,
-      Args&&... args) noexcept {
-    slots[idx(ticket, cap, stride)].enqueue(
-        turn(ticket, cap),
-        pushSpinCutoff_,
-        (ticket % kAdaptationFreq) == 0,
-        std::forward<Args>(args)...);
-  }
+      Args&&... args) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // To support tracking ticket numbers in MPMCPipelineStageImpl
   template <typename... Args>
-  void enqueueWithTicket(uint64_t ticket, Args&&... args) noexcept {
-    enqueueWithTicketBase(
-        ticket, slots_, capacity_, stride_, std::forward<Args>(args)...);
-  }
+  void enqueueWithTicket(uint64_t ticket, Args&&... args) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // Given a ticket, dequeues the corresponding element
   void dequeueWithTicketBase(
-      uint64_t ticket, Slot* slots, size_t cap, int stride, T& elem) noexcept {
-    assert(cap != 0);
-    slots[idx(ticket, cap, stride)].dequeue(
-        turn(ticket, cap),
-        popSpinCutoff_,
-        (ticket % kAdaptationFreq) == 0,
-        elem);
-  }
+      uint64_t ticket, Slot* slots, size_t cap, int stride, T& elem) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /// SingleElementQueue implements a blocking queue that holds at most one
@@ -1363,12 +658,7 @@ class MPMCQueueBase<Derived<T, Atom, Dynamic, Allocator>> {
 /// used by SingleElementQueue are doubled inside the TurnSequencer
 template <typename T, template <typename> class Atom>
 struct SingleElementQueue {
-  ~SingleElementQueue() noexcept {
-    if ((sequencer_.uncompletedTurnLSB() & 1) == 1) {
-      // we are pending a dequeue, so we have a constructed item
-      destroyContents();
-    }
-  }
+  ~SingleElementQueue() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// enqueue using in-place noexcept construction
   template <typename... Args>
@@ -1376,20 +666,13 @@ struct SingleElementQueue {
       const uint32_t turn,
       Atom<uint32_t>& spinCutoff,
       const bool updateSpinCutoff,
-      Args&&... args) noexcept {
-    static_assert(std::is_nothrow_constructible_v<T, Args...>);
-    sequencer_.waitForTurn(turn * 2, spinCutoff, updateSpinCutoff);
-    new (&contents_) T(std::forward<Args>(args)...); // noexcept, per above
-    sequencer_.completeTurn(turn * 2);
-  }
+      Args&&... args) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   void enqueue(
       const uint32_t turn,
       Atom<uint32_t>& spinCutoff,
       const bool updateSpinCutoff,
-      T&& goner) noexcept {
-    enqueueImpl(turn, spinCutoff, updateSpinCutoff, std::move(goner));
-  }
+      T&& goner) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Waits until either:
   /// 1: the dequeue turn preceding the given enqueue turn has arrived
@@ -1400,23 +683,15 @@ struct SingleElementQueue {
       const uint32_t turn,
       Atom<uint32_t>& spinCutoff,
       const bool updateSpinCutoff,
-      const std::chrono::time_point<Clock>& when) noexcept {
-    return sequencer_.tryWaitForTurn(
-               turn * 2, spinCutoff, updateSpinCutoff, &when) !=
-        TurnSequencer<Atom>::TryWaitResult::TIMEDOUT;
-  }
+      const std::chrono::time_point<Clock>& when) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bool mayEnqueue(const uint32_t turn) const noexcept {
-    return sequencer_.isTurn(turn * 2);
-  }
+  bool mayEnqueue(const uint32_t turn) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   void dequeue(
       uint32_t turn,
       Atom<uint32_t>& spinCutoff,
       const bool updateSpinCutoff,
-      T& elem) noexcept {
-    dequeueImpl(turn, spinCutoff, updateSpinCutoff, elem);
-  }
+      T& elem) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Waits until either:
   /// 1: the enqueue turn preceding the given dequeue turn has arrived
@@ -1427,15 +702,9 @@ struct SingleElementQueue {
       const uint32_t turn,
       Atom<uint32_t>& spinCutoff,
       const bool updateSpinCutoff,
-      const std::chrono::time_point<Clock>& when) noexcept {
-    return sequencer_.tryWaitForTurn(
-               turn * 2 + 1, spinCutoff, updateSpinCutoff, &when) !=
-        TurnSequencer<Atom>::TryWaitResult::TIMEDOUT;
-  }
+      const std::chrono::time_point<Clock>& when) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bool mayDequeue(const uint32_t turn) const noexcept {
-    return sequencer_.isTurn(turn * 2 + 1);
-  }
+  bool mayDequeue(const uint32_t turn) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   /// Storage for a T constructed with placement new
@@ -1444,37 +713,23 @@ struct SingleElementQueue {
   /// Even turns are pushes, odd turns are pops
   TurnSequencer<Atom> sequencer_;
 
-  T* ptr() noexcept { return static_cast<T*>(static_cast<void*>(&contents_)); }
+  T* ptr() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void destroyContents() noexcept {
-    ptr()->~T(); // assume noexcept
-    if (kIsDebug) {
-      memset(&contents_, 'Q', sizeof(T));
-    }
-  }
+  void destroyContents() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// enqueue using nothrow move construction.
   void enqueueImpl(
       const uint32_t turn,
       Atom<uint32_t>& spinCutoff,
       const bool updateSpinCutoff,
-      T&& goner) noexcept {
-    sequencer_.waitForTurn(turn * 2, spinCutoff, updateSpinCutoff);
-    new (&contents_) T(std::move(goner));
-    sequencer_.completeTurn(turn * 2);
-  }
+      T&& goner) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// dequeue by nothrow move assignment.
   void dequeueImpl(
       uint32_t turn,
       Atom<uint32_t>& spinCutoff,
       const bool updateSpinCutoff,
-      T& elem) noexcept {
-    sequencer_.waitForTurn(turn * 2 + 1, spinCutoff, updateSpinCutoff);
-    elem = std::move(*ptr());
-    destroyContents();
-    sequencer_.completeTurn(turn * 2 + 1);
-  }
+      T& elem) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail

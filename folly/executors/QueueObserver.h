@@ -40,7 +40,7 @@ class RequestContext;
  */
 class WorkerProvider {
  public:
-  virtual ~WorkerProvider() {}
+  virtual ~WorkerProvider() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Abstract type returned by the collectThreadIds() method.
@@ -90,7 +90,7 @@ class ThreadIdWorkerProvider : public WorkerProvider {
 
 class QueueObserver {
  public:
-  virtual ~QueueObserver() {}
+  virtual ~QueueObserver() { __builtin_trap() /* STUB: not implemented */; }
 
   virtual intptr_t onEnqueued(const RequestContext*) = 0;
   virtual void onDequeued(intptr_t) = 0;
@@ -98,7 +98,7 @@ class QueueObserver {
 
 class QueueObserverFactory {
  public:
-  virtual ~QueueObserverFactory() {}
+  virtual ~QueueObserverFactory() { __builtin_trap() /* STUB: not implemented */; }
   virtual std::unique_ptr<QueueObserver> create(int8_t pri) = 0;
 
   static std::unique_ptr<QueueObserverFactory> make(

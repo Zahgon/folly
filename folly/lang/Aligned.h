@@ -41,33 +41,27 @@ class aligned {
   template <typename S = T>
     requires std::is_copy_constructible<S>::value
   aligned(T const& value) noexcept(std::is_nothrow_copy_constructible<T>::value)
-      : value_(value) {}
+      : value_(value) { __builtin_trap() /* STUB: not implemented */; }
   template <typename S = T>
     requires std::is_move_constructible<S>::value
   aligned(T&& value) noexcept(std::is_nothrow_move_constructible<T>::value)
-      : value_(static_cast<T&&>(value)) {}
+      : value_(static_cast<T&&>(value)) { __builtin_trap() /* STUB: not implemented */; }
   template <typename... A>
     requires std::is_constructible<T, A...>::value
   explicit aligned(std::in_place_t, A&&... a) noexcept(
       std::is_nothrow_constructible<T, A...>::value)
-      : value_(static_cast<A&&>(a)...) {}
+      : value_(static_cast<A&&>(a)...) { __builtin_trap() /* STUB: not implemented */; }
 
   aligned& operator=(aligned const&) = default;
   aligned& operator=(aligned&&) = default;
   template <typename S = T>
     requires std::is_copy_assignable<S>::value
   aligned& operator=(T const& value) noexcept(
-      std::is_nothrow_copy_assignable<T>::value) {
-    value_ = value;
-    return *this;
-  }
+      std::is_nothrow_copy_assignable<T>::value) { __builtin_trap() /* STUB: not implemented */; }
   template <typename S = T>
     requires std::is_move_assignable<S>::value
   aligned& operator=(T&& value) noexcept(
-      std::is_nothrow_move_assignable<T>::value) {
-    value_ = std::move(value);
-    return *this;
-  }
+      std::is_nothrow_move_assignable<T>::value) { __builtin_trap() /* STUB: not implemented */; }
 
   T* get() noexcept [[FOLLY_ATTR_CLANG_LIFETIMEBOUND]] { return &value_; }
   T const* get() const noexcept [[FOLLY_ATTR_CLANG_LIFETIMEBOUND]] { return &value_; }

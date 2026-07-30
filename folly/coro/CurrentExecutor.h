@@ -32,7 +32,7 @@ namespace coro {
 namespace detail {
 struct co_current_executor_ {
   enum class secret_ { token_ };
-  explicit constexpr co_current_executor_(secret_) {}
+  explicit constexpr co_current_executor_(secret_) { }
 };
 } // namespace detail
 
@@ -60,11 +60,11 @@ class co_reschedule_on_current_executor_ {
   class AwaiterBase {
    public:
     explicit AwaiterBase(folly::Executor::KeepAlive<> executor) noexcept
-        : executor_(std::move(executor)) {}
+        : executor_(std::move(executor)) { __builtin_trap() /* STUB: not implemented */; }
 
-    bool await_ready() noexcept { return false; }
+    bool await_ready() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    void await_resume() noexcept {}
+    void await_resume() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
    protected:
     folly::Executor::KeepAlive<> executor_;
@@ -76,26 +76,11 @@ class co_reschedule_on_current_executor_ {
     using AwaiterBase::AwaiterBase;
 
     template <typename Promise>
-    void await_suspend(coroutine_handle<Promise> coro) noexcept {
-      await_suspend_impl(coro, coro.promise().getAsyncFrame());
-    }
+    void await_suspend(coroutine_handle<Promise> coro) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     FOLLY_CORO_AWAIT_SUSPEND_NONTRIVIAL_ATTRIBUTES void await_suspend_impl(
-        coroutine_handle<> coro, AsyncStackFrame& frame) {
-      auto& stackRoot = *frame.getStackRoot();
-      folly::deactivateAsyncStackFrame(frame);
-      try {
-        executor_->add(
-            [coro, &frame, ctx = RequestContext::saveContext()]() mutable {
-              RequestContextScopeGuard contextScope{std::move(ctx)};
-              folly::resumeCoroutineWithNewAsyncStackRoot(coro, frame);
-            });
-      } catch (...) {
-        folly::activateAsyncStackFrame(stackRoot, frame);
-        throw;
-      }
-    }
+        coroutine_handle<> coro, AsyncStackFrame& frame) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   class Awaiter : public AwaiterBase {
@@ -103,24 +88,15 @@ class co_reschedule_on_current_executor_ {
     using AwaiterBase::AwaiterBase;
 
     FOLLY_CORO_AWAIT_SUSPEND_NONTRIVIAL_ATTRIBUTES void await_suspend(
-        coroutine_handle<> coro) {
-      executor_->add([coro, ctx = RequestContext::saveContext()]() mutable {
-        RequestContextScopeGuard contextScope{std::move(ctx)};
-        coro.resume();
-      });
-    }
+        coroutine_handle<> coro) { __builtin_trap() /* STUB: not implemented */; }
 
     friend StackAwareAwaiter tag_invoke(
-        cpo_t<co_withAsyncStack>, Awaiter awaiter) {
-      return StackAwareAwaiter{std::move(awaiter.executor_)};
-    }
+        cpo_t<co_withAsyncStack>, Awaiter awaiter) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   friend Awaiter co_viaIfAsync(
       folly::Executor::KeepAlive<> executor,
-      co_reschedule_on_current_executor_) {
-    return Awaiter{std::move(executor)};
-  }
+      co_reschedule_on_current_executor_) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail
@@ -151,7 +127,7 @@ inline constexpr co_reschedule_on_current_executor_t
 namespace detail {
 struct co_current_cancellation_token_ {
   enum class secret_ { token_ };
-  explicit constexpr co_current_cancellation_token_(secret_) {}
+  explicit constexpr co_current_cancellation_token_(secret_) { }
 };
 } // namespace detail
 

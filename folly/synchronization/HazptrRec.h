@@ -41,50 +41,17 @@ class alignas(hardware_destructive_interference_size) hazptr_rec {
   template <uint8_t M, template <typename> class A>
   friend hazptr_array<M, A> make_hazard_pointer_array();
 
-  explicit hazptr_rec(hazptr_domain<Atom>* domain) noexcept : domain_{domain} {}
+  explicit hazptr_rec(hazptr_domain<Atom>* domain) noexcept : domain_{domain} { __builtin_trap() /* STUB: not implemented */; }
 
-  const void* hazptr(std::memory_order order) const noexcept {
-    return hazptr_.load(order);
-  }
+  const void* hazptr(std::memory_order order) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE void reset_hazptr(const void* p = nullptr) noexcept {
-    //  A call to this function with a null value always ends a reader critical
-    //  section. A call with a not-null value always begins a reader critical
-    //  section and, if the call occurs in a previous reader critical section,
-    //  also ends it.
-    //
-    //  In the reclamation path, the domain:
-    //  - Extracts the list of retired pointers.
-    //  - Walks the recs and collects the set of protected pointers.
-    //  - Calculates the list of retired unprotected pointers.
-    //  - Reclaims the retired unprotected pointers.
-    //
-    //  When beginning a reader critical section, the pointer is not-null and no
-    //  memory order is needed. The store-release does not synchronize-with any
-    //  load-acquire.
-    //
-    //  When ending a reader critical section, the pointer may be either null or
-    //  not-null and a memory order is needed. The store-release synchronizes-
-    //  with the load-acquire on this same rec in subsequent reclamation path
-    //  rec walks. When that load-acquire reads-from this store-release, the
-    //  object which was previously protected by this rec and is now unprotected
-    //  by this store-release becomes eligible for reclamation, by not being
-    //  removed from the list of retired pointers. From this synchronization,
-    //  all modifications to that object during the critical section in the
-    //  reader thread happen-before reclamation in the reclaimer thread.
-    if constexpr (detail::hazptr_prefer_fence_light) {
-      asymmetric_thread_fence_traits<Atom>::light(std::memory_order_release);
-      hazptr_.store(p, std::memory_order_relaxed);
-    } else {
-      hazptr_.store(p, std::memory_order_release);
-    }
-  }
+  FOLLY_ALWAYS_INLINE void reset_hazptr(const void* p = nullptr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  hazptr_rec<Atom>* next_avail() { return nextAvail_; }
+  hazptr_rec<Atom>* next_avail() { __builtin_trap() /* STUB: not implemented */; }
 
-  void set_next_avail(hazptr_rec<Atom>* rec) { nextAvail_ = rec; }
+  void set_next_avail(hazptr_rec<Atom>* rec) { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_ALWAYS_INLINE hazptr_domain<Atom>* domain() { return domain_; }
+  FOLLY_ALWAYS_INLINE hazptr_domain<Atom>* domain() { __builtin_trap() /* STUB: not implemented */; }
 }; // hazptr_rec
 
 } // namespace folly

@@ -18,8 +18,6 @@
 
 namespace folly::fs {
 
-path lexically_normal_fn::operator()(path const& p) const {
-  return p.lexically_normal();
-}
+path lexically_normal_fn::operator()(path const& p) const { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly::fs

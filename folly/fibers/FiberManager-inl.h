@@ -24,47 +24,14 @@ namespace fibers {
 
 template <typename F>
 auto FiberManager::addTaskFuture(F&& func)
-    -> folly::Future<folly::lift_unit_t<invoke_result_t<F>>> {
-  using T = invoke_result_t<F>;
-  using FutureT = folly::lift_unit_t<T>;
-
-  folly::Promise<FutureT> p;
-  auto f = p.getFuture();
-  addTaskFinally(
-      [func = std::forward<F>(func)]() mutable { return func(); },
-      [p = std::move(p)](folly::Try<T>&& t) mutable {
-        p.setTry(std::move(t));
-      });
-  return f;
-}
+    -> folly::Future<folly::lift_unit_t<invoke_result_t<F>>> { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename F>
 auto FiberManager::addTaskEagerFuture(F&& func)
-    -> folly::Future<folly::lift_unit_t<invoke_result_t<F>>> {
-  using T = invoke_result_t<F>;
-  using FutureT = typename folly::lift_unit<T>::type;
-
-  folly::Promise<FutureT> p;
-  auto f = p.getFuture();
-  addTaskFinallyEager(
-      [func = std::forward<F>(func)]() mutable { return func(); },
-      [p = std::move(p)](folly::Try<T>&& t) mutable {
-        p.setTry(std::move(t));
-      });
-  return f;
-}
+    -> folly::Future<folly::lift_unit_t<invoke_result_t<F>>> { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename F>
 auto FiberManager::addTaskRemoteFuture(F&& func)
-    -> folly::Future<folly::lift_unit_t<invoke_result_t<F>>> {
-  folly::Promise<folly::lift_unit_t<invoke_result_t<F>>> p;
-  auto f = p.getFuture();
-  addTaskRemote(
-      [p = std::move(p), func = std::forward<F>(func), this]() mutable {
-        auto t = folly::makeTryWithNoUnwrap(std::forward<F>(func));
-        runInMainContext([&]() { p.setTry(std::move(t)); });
-      });
-  return f;
-}
+    -> folly::Future<folly::lift_unit_t<invoke_result_t<F>>> { __builtin_trap() /* STUB: not implemented */; }
 } // namespace fibers
 } // namespace folly

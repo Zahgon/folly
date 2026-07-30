@@ -64,19 +64,9 @@ class AtomicStruct {
 
   Atom<Raw> data;
 
-  static Raw encode(T v) noexcept {
-    // we expect the compiler to optimize away the memcpy, but without
-    // it we would violate strict aliasing rules
-    Raw d = 0;
-    memcpy(&d, static_cast<void*>(&v), sizeof(T));
-    return d;
-  }
+  static Raw encode(T v) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  static T decode(Raw d) noexcept {
-    T v;
-    memcpy(static_cast<void*>(&v), &d, sizeof(T));
-    return v;
-  }
+  static T decode(Raw d) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   AtomicStruct() = default;
@@ -84,61 +74,35 @@ class AtomicStruct {
   AtomicStruct(AtomicStruct<T> const&) = delete;
   AtomicStruct<T>& operator=(AtomicStruct<T> const&) = delete;
 
-  constexpr /* implicit */ AtomicStruct(T v) noexcept : data(encode(v)) {}
+  constexpr /* implicit */ AtomicStruct(T v) noexcept : data(encode(v)) { return {}; }
 
-  bool is_lock_free() const noexcept { return data.is_lock_free(); }
+  bool is_lock_free() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   bool compare_exchange_strong(
-      T& v0, T v1, std::memory_order mo = std::memory_order_seq_cst) noexcept {
-    return compare_exchange_strong(
-        v0, v1, mo, detail::default_failure_memory_order(mo));
-  }
+      T& v0, T v1, std::memory_order mo = std::memory_order_seq_cst) noexcept { __builtin_trap() /* STUB: not implemented */; }
   bool compare_exchange_strong(
       T& v0,
       T v1,
       std::memory_order success,
-      std::memory_order failure) noexcept {
-    Raw d0 = encode(v0);
-    bool rv = data.compare_exchange_strong(d0, encode(v1), success, failure);
-    if (!rv) {
-      v0 = decode(d0);
-    }
-    return rv;
-  }
+      std::memory_order failure) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   bool compare_exchange_weak(
-      T& v0, T v1, std::memory_order mo = std::memory_order_seq_cst) noexcept {
-    return compare_exchange_weak(
-        v0, v1, mo, detail::default_failure_memory_order(mo));
-  }
+      T& v0, T v1, std::memory_order mo = std::memory_order_seq_cst) noexcept { __builtin_trap() /* STUB: not implemented */; }
   bool compare_exchange_weak(
       T& v0,
       T v1,
       std::memory_order success,
-      std::memory_order failure) noexcept {
-    Raw d0 = encode(v0);
-    bool rv = data.compare_exchange_weak(d0, encode(v1), success, failure);
-    if (!rv) {
-      v0 = decode(d0);
-    }
-    return rv;
-  }
+      std::memory_order failure) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  T exchange(T v, std::memory_order mo = std::memory_order_seq_cst) noexcept {
-    return decode(data.exchange(encode(v), mo));
-  }
+  T exchange(T v, std::memory_order mo = std::memory_order_seq_cst) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  /* implicit */ operator T() const noexcept { return decode(data); }
+  /* implicit */ operator T() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  T load(std::memory_order mo = std::memory_order_seq_cst) const noexcept {
-    return decode(data.load(mo));
-  }
+  T load(std::memory_order mo = std::memory_order_seq_cst) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  T operator=(T v) noexcept { return decode(data = encode(v)); }
+  T operator=(T v) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void store(T v, std::memory_order mo = std::memory_order_seq_cst) noexcept {
-    data.store(encode(v), mo);
-  }
+  void store(T v, std::memory_order mo = std::memory_order_seq_cst) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // std::atomic also provides volatile versions of all of the access
   // methods.  These are callable on volatile objects, and also can

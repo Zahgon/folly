@@ -26,45 +26,19 @@
 
 namespace folly {
 
-uint64_t getCurrentThreadID() {
-#if defined(__APPLE__)
-  return uint64_t(pthread_mach_thread_np(pthread_self()));
-#elif defined(_WIN32)
-  return uint64_t(GetCurrentThreadId());
-#else
-  return uint64_t(pthread_self());
-#endif
-}
+uint64_t getCurrentThreadID() { __builtin_trap() /* STUB: not implemented */; }
 
 namespace detail {
 
-uint64_t getOSThreadIDSlow() {
-#if defined(__APPLE__)
-  uint64_t tid;
-  pthread_threadid_np(nullptr, &tid);
-  return tid;
-#elif defined(_WIN32)
-  return uint64_t(GetCurrentThreadId());
-#elif defined(__FreeBSD__)
-  long tid;
-  thr_self(&tid);
-  return uint64_t(tid);
-#elif defined(__EMSCRIPTEN__)
-  return 0;
-#else
-  return uint64_t(syscall(FOLLY_SYS_gettid));
-#endif
-}
+uint64_t getOSThreadIDSlow() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 
 namespace {
 
 struct CacheState {
-  CacheState() {
-    AtFork::registerHandler(this, [] { return true; }, [] {}, [] { ++epoch; });
-  }
-  ~CacheState() { AtFork::unregisterHandler(this); }
+  CacheState() { __builtin_trap() /* STUB: not implemented */; }
+  ~CacheState() { __builtin_trap() /* STUB: not implemented */; }
 
   // Used to invalidate all caches in the child process on fork. Start at 1 so
   // that 0 is always invalid.
@@ -77,13 +51,6 @@ CacheState gCacheState;
 
 } // namespace
 
-uint64_t getOSThreadID() {
-  thread_local std::pair<uint64_t, uint64_t> cache{0, 0};
-  auto epoch = CacheState::epoch.load();
-  if (FOLLY_UNLIKELY(epoch != cache.first)) {
-    cache = {epoch, detail::getOSThreadIDSlow()};
-  }
-  return cache.second;
-}
+uint64_t getOSThreadID() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

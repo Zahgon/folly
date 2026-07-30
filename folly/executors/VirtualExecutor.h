@@ -30,48 +30,28 @@ namespace folly {
  * backed by it are released.
  */
 class VirtualExecutor : public DefaultKeepAliveExecutor {
-  auto wrapFunc(Func f) {
-    class FuncAndKeepAlive {
-     public:
-      FuncAndKeepAlive(Func&& f, VirtualExecutor* executor)
-          : keepAlive_(getKeepAliveToken(executor)), f_(std::move(f)) {}
-
-      void operator()() { f_(); }
-
-     private:
-      Executor::KeepAlive<VirtualExecutor> keepAlive_;
-      Func f_;
-    };
-
-    return FuncAndKeepAlive(std::move(f), this);
-  }
+  auto wrapFunc(Func f) { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   explicit VirtualExecutor(KeepAlive<> executor)
-      : executor_(std::move(executor)) {
-    assert(!isKeepAliveDummy(executor_));
-  }
+      : executor_(std::move(executor)) { __builtin_trap() /* STUB: not implemented */; }
 
   explicit VirtualExecutor(Executor* executor)
-      : VirtualExecutor(getKeepAliveToken(executor)) {}
+      : VirtualExecutor(getKeepAliveToken(executor)) { __builtin_trap() /* STUB: not implemented */; }
 
   explicit VirtualExecutor(Executor& executor)
-      : VirtualExecutor(getKeepAliveToken(executor)) {}
+      : VirtualExecutor(getKeepAliveToken(executor)) { __builtin_trap() /* STUB: not implemented */; }
 
   VirtualExecutor(const VirtualExecutor&) = delete;
   VirtualExecutor& operator=(const VirtualExecutor&) = delete;
 
-  uint8_t getNumPriorities() const override {
-    return executor_->getNumPriorities();
-  }
+  uint8_t getNumPriorities() const override { __builtin_trap() /* STUB: not implemented */; }
 
-  void add(Func f) override { executor_->add(wrapFunc(std::move(f))); }
+  void add(Func f) override { __builtin_trap() /* STUB: not implemented */; }
 
-  void addWithPriority(Func f, int8_t priority) override {
-    executor_->addWithPriority(wrapFunc(std::move(f)), priority);
-  }
+  void addWithPriority(Func f, int8_t priority) override { __builtin_trap() /* STUB: not implemented */; }
 
-  ~VirtualExecutor() override { joinKeepAlive(); }
+  ~VirtualExecutor() override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   const KeepAlive<> executor_;

@@ -36,35 +36,19 @@ class ChannelCallbackProcessor : public IChannelCallback {
  */
 class ChannelCallbackHandle {
  public:
-  ChannelCallbackHandle() : processor_(nullptr) {}
+  ChannelCallbackHandle() : processor_(nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
   explicit ChannelCallbackHandle(detail::ChannelCallbackProcessor* processor)
-      : processor_(processor) {}
+      : processor_(processor) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~ChannelCallbackHandle() {
-    if (processor_) {
-      processor_->onHandleDestroyed();
-    }
-  }
+  ~ChannelCallbackHandle() { __builtin_trap() /* STUB: not implemented */; }
 
   ChannelCallbackHandle(ChannelCallbackHandle&& other) noexcept
-      : processor_(std::exchange(other.processor_, nullptr)) {}
+      : processor_(std::exchange(other.processor_, nullptr)) { __builtin_trap() /* STUB: not implemented */; }
 
-  ChannelCallbackHandle& operator=(ChannelCallbackHandle&& other) {
-    if (&other == this) {
-      return *this;
-    }
-    reset();
-    processor_ = std::exchange(other.processor_, nullptr);
-    return *this;
-  }
+  ChannelCallbackHandle& operator=(ChannelCallbackHandle&& other) { __builtin_trap() /* STUB: not implemented */; }
 
-  void reset() {
-    if (processor_) {
-      processor_->onHandleDestroyed();
-      processor_ = nullptr;
-    }
-  }
+  void reset() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   detail::ChannelCallbackProcessor* processor_;
@@ -79,25 +63,15 @@ namespace detail {
  */
 struct ChannelCallbackHandleHolder {
   explicit ChannelCallbackHandleHolder(ChannelCallbackHandle _handle)
-      : handle(std::move(_handle)) {}
+      : handle(std::move(_handle)) { __builtin_trap() /* STUB: not implemented */; }
 
   ChannelCallbackHandleHolder(ChannelCallbackHandleHolder&& other) noexcept
-      : handle(std::move(other.handle)) {
-    hook.swap_nodes(other.hook);
-  }
+      : handle(std::move(other.handle)) { __builtin_trap() /* STUB: not implemented */; }
 
   ChannelCallbackHandleHolder& operator=(
-      ChannelCallbackHandleHolder&& other) noexcept {
-    if (&other == this) {
-      return *this;
-    }
-    handle = std::move(other.handle);
-    hook.unlink();
-    hook.swap_nodes(other.hook);
-    return *this;
-  }
+      ChannelCallbackHandleHolder&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void requestCancellation() { handle.reset(); }
+  void requestCancellation() { __builtin_trap() /* STUB: not implemented */; }
 
   ChannelCallbackHandle handle;
   folly::IntrusiveListHook hook;
@@ -120,37 +94,22 @@ class ChannelCallbackProcessorImplWithList;
  */
 class ChannelCallbackHandleList {
  public:
-  ChannelCallbackHandleList() {}
+  ChannelCallbackHandleList() { __builtin_trap() /* STUB: not implemented */; }
 
-  ChannelCallbackHandleList(ChannelCallbackHandleList&& other) noexcept {
-    holders_.swap(other.holders_);
-  }
+  ChannelCallbackHandleList(ChannelCallbackHandleList&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   ChannelCallbackHandleList& operator=(
-      ChannelCallbackHandleList&& other) noexcept {
-    if (&other == this) {
-      return *this;
-    }
-    holders_.swap(other.holders_);
-    return *this;
-  }
+      ChannelCallbackHandleList&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  ~ChannelCallbackHandleList() { clear(); }
+  ~ChannelCallbackHandleList() { __builtin_trap() /* STUB: not implemented */; }
 
-  void clear() {
-    for (auto& holder : holders_) {
-      holder.requestCancellation();
-    }
-    holders_.clear();
-  }
+  void clear() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   template <typename TValue, typename OnNextFunc>
   friend class detail::ChannelCallbackProcessorImplWithList;
 
-  void add(detail::ChannelCallbackHandleHolder& holder) {
-    holders_.push_back(holder);
-  }
+  void add(detail::ChannelCallbackHandleHolder& holder) { __builtin_trap() /* STUB: not implemented */; }
 
   using ChannelCallbackHandleListImpl = folly::IntrusiveList<
       detail::ChannelCallbackHandleHolder,

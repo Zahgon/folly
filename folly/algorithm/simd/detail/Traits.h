@@ -28,26 +28,7 @@
 namespace folly::simd::detail {
 
 template <typename T>
-auto findSimdFriendlyEquivalent() {
-  static_assert(std::is_same_v<T, remove_cvref_t<T>>);
-  if constexpr (std::is_enum_v<T>) {
-    return findSimdFriendlyEquivalent<std::underlying_type_t<T>>();
-  } else if constexpr (std::is_pointer_v<T>) {
-    // We use signed numbers for pointers because x86 support for signed
-    // numbers is better and we can get away with it, in terms of correctness.
-    return int_bits_t<sizeof(T) * 8>{};
-  } else if constexpr (std::is_floating_point_v<T>) {
-    if constexpr (sizeof(T) == 4) {
-      return float{};
-    } else {
-      return double{};
-    }
-  } else if constexpr (std::is_signed_v<T>) {
-    return int_bits_t<sizeof(T) * 8>{};
-  } else if constexpr (std::is_unsigned_v<T>) {
-    return uint_bits_t<sizeof(T) * 8>{};
-  }
-}
+auto findSimdFriendlyEquivalent() { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
 constexpr bool has_simd_friendly_equivalent_scalar = !std::is_void_v<
@@ -74,53 +55,30 @@ using span_for = decltype(std::span(std::declval<const R&>()));
 struct AsSimdFriendlyFn {
   template <typename T, std::size_t extent>
   FOLLY_ERASE auto operator()(std::span<T, extent> s) const
-      -> std::span<simd_friendly_equivalent_scalar_t<T>, extent> {
-    return reinterpret_span_cast<simd_friendly_equivalent_scalar_t<T>>(s);
-  }
+      -> std::span<simd_friendly_equivalent_scalar_t<T>, extent> { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename R>
   FOLLY_ERASE auto operator()(R&& r) const
-      -> decltype(operator()(span_for<R>(r))) {
-    return operator()(std::span(r));
-  }
+      -> decltype(operator()(span_for<R>(r))) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename T>
   FOLLY_ERASE constexpr auto operator()(T x) const
-      -> simd_friendly_equivalent_scalar_t<T> {
-    using res_t = simd_friendly_equivalent_scalar_t<T>;
-    if constexpr (!std::is_pointer_v<T>) {
-      return static_cast<res_t>(x);
-    } else {
-      return reinterpret_cast<res_t>(x);
-    }
-  }
+      -> simd_friendly_equivalent_scalar_t<T> { return {}; }
 };
 inline constexpr AsSimdFriendlyFn asSimdFriendly;
 
 struct AsSimdFriendlyUintFn {
   template <typename T, std::size_t extent>
   FOLLY_ERASE auto operator()(std::span<T, extent> s) const
-      -> std::span<unsigned_simd_friendly_equivalent_scalar_t<T>, extent> {
-    return reinterpret_span_cast<unsigned_simd_friendly_equivalent_scalar_t<T>>(
-        s);
-  }
+      -> std::span<unsigned_simd_friendly_equivalent_scalar_t<T>, extent> { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename R>
   FOLLY_ERASE auto operator()(R&& r) const
-      -> decltype(operator()(span_for<R>(r))) {
-    return operator()(std::span(r));
-  }
+      -> decltype(operator()(span_for<R>(r))) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename T>
   FOLLY_ERASE constexpr auto operator()(T x) const
-      -> unsigned_simd_friendly_equivalent_scalar_t<T> {
-    using res_t = unsigned_simd_friendly_equivalent_scalar_t<T>;
-    if constexpr (!std::is_pointer_v<T>) {
-      return static_cast<res_t>(x);
-    } else {
-      return reinterpret_cast<res_t>(x);
-    }
-  }
+      -> unsigned_simd_friendly_equivalent_scalar_t<T> { return {}; }
 };
 inline constexpr AsSimdFriendlyUintFn asSimdFriendlyUint;
 

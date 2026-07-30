@@ -43,9 +43,7 @@ struct UnrollUtils {
    */
   template <typename T, std::size_t N, typename Op>
   [[nodiscard]] FOLLY_ALWAYS_INLINE static constexpr auto arrayMap(
-      const std::array<T, N>& x, Op op) {
-    return arrayMapImpl(x, op, std::make_index_sequence<N>());
-  }
+      const std::array<T, N>& x, Op op) { return {}; }
 
   /**
    * arrayReduce(x, op)
@@ -57,9 +55,7 @@ struct UnrollUtils {
    */
   template <typename T, std::size_t N, typename Op>
   [[nodiscard]] FOLLY_ALWAYS_INLINE static constexpr T arrayReduce(
-      const std::array<T, N>& x, Op op) {
-    return arrayReduceImpl<0, N>(x, op);
-  }
+      const std::array<T, N>& x, Op op) { return {}; }
 
   /**
    * unrollUntil<N>(op)
@@ -70,25 +66,12 @@ struct UnrollUtils {
    * Returns whether true if it was interrupted (you can know if the op broke)
    */
   template <std::size_t N, typename Op>
-  FOLLY_ALWAYS_INLINE static constexpr bool unrollUntil(Op op) {
-    return unrollUntilImpl(op, std::make_index_sequence<N>{});
-  }
+  FOLLY_ALWAYS_INLINE static constexpr bool unrollUntil(Op op) { return {}; }
 
  private:
   template <typename T, std::size_t N, typename Op, std::size_t... i>
   FOLLY_ALWAYS_INLINE static constexpr auto arrayMapImpl(
-      const std::array<T, N>& x, Op op, std::index_sequence<i...> /*unused*/) {
-    using U = decltype(op(std::declval<const T&>()));
-
-    FOLLY_PUSH_WARNING
-    // This is a very common gcc issue,
-    // https://gcc.gnu.org/bugzilla/show_bug.cgi?id=97222 apparently discarding
-    // it here is fine and done through out.
-    FOLLY_GCC_DISABLE_WARNING("-Wignored-attributes")
-    std::array<U, N> res{{op(x[i])...}};
-    FOLLY_POP_WARNING
-    return res;
-  }
+      const std::array<T, N>& x, Op op, std::index_sequence<i...> /*unused*/) { return {}; }
 
   template <
       std::size_t f,
@@ -97,9 +80,7 @@ struct UnrollUtils {
       std::size_t N,
       typename Op>
   FOLLY_ALWAYS_INLINE static constexpr std::enable_if_t<l - f == 1, T>
-  arrayReduceImpl(std::array<T, N> const& x, Op /*unused*/) {
-    return x[f];
-  }
+  arrayReduceImpl(std::array<T, N> const& x, Op /*unused*/) { return {}; }
 
   template <
       std::size_t f,
@@ -108,18 +89,11 @@ struct UnrollUtils {
       std::size_t N,
       typename Op>
   FOLLY_ALWAYS_INLINE static constexpr std::enable_if_t<l - f != 1, T>
-  arrayReduceImpl(std::array<T, N> const& x, Op op) {
-    constexpr std::size_t n = l - f;
-    T leftSum = arrayReduceImpl<f, f + n / 2>(x, op);
-    T rightSum = arrayReduceImpl<f + n / 2, l>(x, op);
-    return op(leftSum, rightSum);
-  }
+  arrayReduceImpl(std::array<T, N> const& x, Op op) { return {}; }
 
   template <typename Op, std::size_t... i>
   FOLLY_ALWAYS_INLINE static constexpr bool unrollUntilImpl(
-      Op op, std::index_sequence<i...> /*unused*/) {
-    return (... || op(index_constant<i>{}));
-  }
+      Op op, std::index_sequence<i...> /*unused*/) { return {}; }
 };
 
 } // namespace folly::simd::detail

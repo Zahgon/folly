@@ -22,10 +22,7 @@
 namespace folly {
 namespace detail {
 
-bool simdHasSpaceOrCntrlSymbols(folly::StringPiece s) {
-  return SimpleSimdStringUtilsImpl<
-      simd::detail::SimdPlatform<std::uint8_t>>::hasSpaceOrCntrlSymbols(s);
-}
+bool simdHasSpaceOrCntrlSymbols(folly::StringPiece s) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 } // namespace folly

@@ -83,11 +83,11 @@ namespace folly {
  */
 class EventCount {
  public:
-  EventCount() noexcept : val_(0) {}
+  EventCount() noexcept : val_(0) { __builtin_trap() /* STUB: not implemented */; }
 
   class Key {
     friend class EventCount;
-    explicit Key(uint32_t e) noexcept : epoch_(e) {}
+    explicit Key(uint32_t e) noexcept : epoch_(e) { __builtin_trap() /* STUB: not implemented */; }
     uint32_t epoch_;
   };
 
@@ -131,70 +131,19 @@ class EventCount {
   static constexpr uint64_t kWaiterMask = kAddEpoch - 1;
 };
 
-inline void EventCount::notify() noexcept {
-  doNotify(1);
-}
+inline void EventCount::notify() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline void EventCount::notifyAll() noexcept {
-  doNotify(INT_MAX);
-}
+inline void EventCount::notifyAll() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline void EventCount::doNotify(int n) noexcept {
-  uint64_t prev = val_.fetch_add(kAddEpoch, std::memory_order_acq_rel);
-  if (FOLLY_UNLIKELY(prev & kWaiterMask)) {
-    detail::futexWake(
-        reinterpret_cast<detail::Futex<std::atomic>*>(&val_) + kEpochOffset, n);
-  }
-}
+inline void EventCount::doNotify(int n) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline EventCount::Key EventCount::prepareWait() noexcept {
-  uint64_t prev = val_.fetch_add(kAddWaiter, std::memory_order_acq_rel);
-  return Key(prev >> kEpochShift);
-}
+inline EventCount::Key EventCount::prepareWait() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline void EventCount::cancelWait() noexcept {
-  // memory_order_relaxed would suffice for correctness, but the faster
-  // #waiters gets to 0, the less likely it is that we'll do spurious wakeups
-  // (and thus system calls).
-  uint64_t prev = val_.fetch_add(kSubWaiter, std::memory_order_seq_cst);
-  DCHECK_NE((prev & kWaiterMask), 0);
-}
+inline void EventCount::cancelWait() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline void EventCount::wait(Key key) noexcept {
-  while ((val_.load(std::memory_order_acquire) >> kEpochShift) == key.epoch_) {
-    detail::futexWait(
-        reinterpret_cast<detail::Futex<std::atomic>*>(&val_) + kEpochOffset,
-        key.epoch_);
-  }
-  // memory_order_relaxed would suffice for correctness, but the faster
-  // #waiters gets to 0, the less likely it is that we'll do spurious wakeups
-  // (and thus system calls)
-  uint64_t prev = val_.fetch_add(kSubWaiter, std::memory_order_seq_cst);
-  DCHECK_NE((prev & kWaiterMask), 0);
-}
+inline void EventCount::wait(Key key) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Condition>
-void EventCount::await(Condition condition) {
-  if (condition()) {
-    return; // fast path
-  }
-
-  // condition() is the only thing that may throw, everything else is
-  // noexcept, so we can hoist the try/catch block outside of the loop
-  try {
-    for (;;) {
-      auto key = prepareWait();
-      if (condition()) {
-        cancelWait();
-        break;
-      } else {
-        wait(key);
-      }
-    }
-  } catch (...) {
-    cancelWait();
-    throw;
-  }
-}
+void EventCount::await(Condition condition) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

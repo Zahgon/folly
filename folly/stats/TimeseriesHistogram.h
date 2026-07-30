@@ -88,113 +88,63 @@ class TimeseriesHistogram {
       const ContainerType& defaultContainer);
 
   /* Return the bucket size of each bucket in the histogram. */
-  ValueType getBucketSize() const { return buckets_.getBucketSize(); }
+  ValueType getBucketSize() const { __builtin_trap() /* STUB: not implemented */; }
 
   /* Return the min value at which bucketing begins. */
-  ValueType getMin() const { return buckets_.getMin(); }
+  ValueType getMin() const { __builtin_trap() /* STUB: not implemented */; }
 
   /* Return the max value at which bucketing ends. */
-  ValueType getMax() const { return buckets_.getMax(); }
+  ValueType getMax() const { __builtin_trap() /* STUB: not implemented */; }
 
   /* Return the number of levels of the Timeseries object in each bucket */
-  size_t getNumLevels() const { return buckets_.getByIndex(0).numLevels(); }
+  size_t getNumLevels() const { __builtin_trap() /* STUB: not implemented */; }
 
   /* Return the number of buckets */
-  size_t getNumBuckets() const { return buckets_.getNumBuckets(); }
+  size_t getNumBuckets() const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Return the threshold of the bucket for the given index in range
    * [0..numBuckets).  The bucket will have range [thresh, thresh + bucketSize)
    * or [thresh, max), whichever is shorter.
    */
-  ValueType getBucketMin(size_t bucketIdx) const {
-    return buckets_.getBucketMin(bucketIdx);
-  }
+  ValueType getBucketMin(size_t bucketIdx) const { __builtin_trap() /* STUB: not implemented */; }
 
   /* Return the actual timeseries in the given bucket (for reading only!) */
-  const ContainerType& getBucket(size_t bucketIdx) const {
-    return buckets_.getByIndex(bucketIdx);
-  }
+  const ContainerType& getBucket(size_t bucketIdx) const { __builtin_trap() /* STUB: not implemented */; }
 
   /* Total count of values at the given timeseries level (all buckets). */
-  uint64_t count(size_t level) const {
-    uint64_t total = 0;
-    for (size_t b = 0; b < buckets_.getNumBuckets(); ++b) {
-      total += buckets_.getByIndex(b).count(level);
-    }
-    return total;
-  }
+  uint64_t count(size_t level) const { __builtin_trap() /* STUB: not implemented */; }
 
   /* Total count of values added during the given interval (all buckets). */
-  uint64_t count(TimePoint start, TimePoint end) const {
-    uint64_t total = 0;
-    for (size_t b = 0; b < buckets_.getNumBuckets(); ++b) {
-      total += buckets_.getByIndex(b).count(start, end);
-    }
-    return total;
-  }
+  uint64_t count(TimePoint start, TimePoint end) const { __builtin_trap() /* STUB: not implemented */; }
 
   /* Total sum of values at the given timeseries level (all buckets). */
-  ValueType sum(size_t level) const {
-    ValueType total = ValueType();
-    for (size_t b = 0; b < buckets_.getNumBuckets(); ++b) {
-      total += buckets_.getByIndex(b).sum(level);
-    }
-    return total;
-  }
+  ValueType sum(size_t level) const { __builtin_trap() /* STUB: not implemented */; }
 
   /* Total sum of values added during the given interval (all buckets). */
-  ValueType sum(TimePoint start, TimePoint end) const {
-    ValueType total = ValueType();
-    for (size_t b = 0; b < buckets_.getNumBuckets(); ++b) {
-      total += buckets_.getByIndex(b).sum(start, end);
-    }
-    return total;
-  }
+  ValueType sum(TimePoint start, TimePoint end) const { __builtin_trap() /* STUB: not implemented */; }
 
   /* Average of values at the given timeseries level (all buckets). */
   template <typename ReturnType = double>
-  ReturnType avg(size_t level) const {
-    auto total = ValueType();
-    uint64_t nsamples = 0;
-    computeAvgData(&total, &nsamples, level);
-    return folly::detail::avgHelper<ReturnType>(total, nsamples);
-  }
+  ReturnType avg(size_t level) const { __builtin_trap() /* STUB: not implemented */; }
 
   /* Average of values added during the given interval (all buckets). */
   template <typename ReturnType = double>
-  ReturnType avg(TimePoint start, TimePoint end) const {
-    auto total = ValueType();
-    uint64_t nsamples = 0;
-    computeAvgData(&total, &nsamples, start, end);
-    return folly::detail::avgHelper<ReturnType>(total, nsamples);
-  }
+  ReturnType avg(TimePoint start, TimePoint end) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Rate at the given timeseries level (all buckets).
    * This is the sum of all values divided by the time interval (in seconds).
    */
   template <typename ReturnType = double>
-  ReturnType rate(size_t level) const {
-    auto total = ValueType();
-    Duration elapsed(0);
-    computeRateData(&total, &elapsed, level);
-    return folly::detail::rateHelper<ReturnType, Duration, Duration>(
-        total, elapsed);
-  }
+  ReturnType rate(size_t level) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Rate for the given interval (all buckets).
    * This is the sum of all values divided by the time interval (in seconds).
    */
   template <typename ReturnType = double>
-  ReturnType rate(TimePoint start, TimePoint end) const {
-    auto total = ValueType();
-    Duration elapsed(0);
-    computeRateData(&total, &elapsed, start, end);
-    return folly::detail::rateHelper<ReturnType, Duration, Duration>(
-        total, elapsed);
-  }
+  ReturnType rate(TimePoint start, TimePoint end) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Update every underlying timeseries object with the given timestamp. You
@@ -268,14 +218,10 @@ class TimeseriesHistogram {
       double pct, TimePoint start, TimePoint end) const;
 
   /* Get the bucket threshold for the bucket containing the given pct. */
-  ValueType getPercentileBucketMin(double pct, size_t level) const {
-    return getBucketMin(getPercentileBucketIdx(pct, level));
-  }
+  ValueType getPercentileBucketMin(double pct, size_t level) const { __builtin_trap() /* STUB: not implemented */; }
   /* Get the bucket threshold for the bucket containing the given pct. */
   ValueType getPercentileBucketMin(
-      double pct, TimePoint start, TimePoint end) const {
-    return getBucketMin(getPercentileBucketIdx(pct, start, end));
-  }
+      double pct, TimePoint start, TimePoint end) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Print out serialized data from all buckets at the given level.
@@ -297,36 +243,26 @@ class TimeseriesHistogram {
    * Prefer using the correct TimePoint-based APIs instead.  These APIs will
    * eventually be deprecated and removed.
    */
-  void update(Duration now) { update(TimePoint(now)); }
-  void addValue(Duration now, const ValueType& value) {
-    addValue(TimePoint(now), value);
-  }
-  void addValue(Duration now, const ValueType& value, uint64_t times) {
-    addValue(TimePoint(now), value, times);
-  }
-  void addValues(Duration now, const folly::Histogram<ValueType>& values) {
-    addValues(TimePoint(now), values);
-  }
+  void update(Duration now) { __builtin_trap() /* STUB: not implemented */; }
+  void addValue(Duration now, const ValueType& value) { __builtin_trap() /* STUB: not implemented */; }
+  void addValue(Duration now, const ValueType& value, uint64_t times) { __builtin_trap() /* STUB: not implemented */; }
+  void addValues(Duration now, const folly::Histogram<ValueType>& values) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   using Bucket = ContainerType;
   struct CountFromLevel {
-    explicit CountFromLevel(size_t level) : level_(level) {}
+    explicit CountFromLevel(size_t level) : level_(level) { __builtin_trap() /* STUB: not implemented */; }
 
-    uint64_t operator()(const ContainerType& bucket) const {
-      return bucket.count(level_);
-    }
+    uint64_t operator()(const ContainerType& bucket) const { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     size_t level_;
   };
   struct CountFromInterval {
     explicit CountFromInterval(TimePoint start, TimePoint end)
-        : start_(start), end_(end) {}
+        : start_(start), end_(end) { __builtin_trap() /* STUB: not implemented */; }
 
-    uint64_t operator()(const ContainerType& bucket) const {
-      return bucket.count(start_, end_);
-    }
+    uint64_t operator()(const ContainerType& bucket) const { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     TimePoint start_;
@@ -334,11 +270,9 @@ class TimeseriesHistogram {
   };
 
   struct AvgFromLevel {
-    explicit AvgFromLevel(size_t level) : level_(level) {}
+    explicit AvgFromLevel(size_t level) : level_(level) { __builtin_trap() /* STUB: not implemented */; }
 
-    ValueType operator()(const ContainerType& bucket) const {
-      return bucket.template avg<ValueType>(level_);
-    }
+    ValueType operator()(const ContainerType& bucket) const { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     size_t level_;
@@ -347,11 +281,9 @@ class TimeseriesHistogram {
   template <typename ReturnType>
   struct AvgFromInterval {
     explicit AvgFromInterval(TimePoint start, TimePoint end)
-        : start_(start), end_(end) {}
+        : start_(start), end_(end) { __builtin_trap() /* STUB: not implemented */; }
 
-    ReturnType operator()(const ContainerType& bucket) const {
-      return bucket.template avg<ReturnType>(start_, end_);
-    }
+    ReturnType operator()(const ContainerType& bucket) const { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     TimePoint start_;

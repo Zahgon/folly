@@ -24,32 +24,22 @@ namespace folly {
 
 LogHandlerConfig::LogHandlerConfig() = default;
 
-LogHandlerConfig::LogHandlerConfig(StringPiece t) : type{t.str()} {}
+LogHandlerConfig::LogHandlerConfig(StringPiece t) : type{t.str()} { __builtin_trap() /* STUB: not implemented */; }
 
 LogHandlerConfig::LogHandlerConfig(Optional<StringPiece> t)
-    : type{t.has_value() ? Optional<string>{t->str()} : Optional<string>{}} {}
+    : type{t.has_value() ? Optional<string>{t->str()} : Optional<string>{}} { __builtin_trap() /* STUB: not implemented */; }
 
 LogHandlerConfig::LogHandlerConfig(StringPiece t, Options opts)
-    : type{t.str()}, options{std::move(opts)} {}
+    : type{t.str()}, options{std::move(opts)} { __builtin_trap() /* STUB: not implemented */; }
 
 LogHandlerConfig::LogHandlerConfig(Optional<StringPiece> t, Options opts)
     : type{t.has_value() ? Optional<string>{t->str()} : Optional<string>{}},
-      options{std::move(opts)} {}
+      options{std::move(opts)} { __builtin_trap() /* STUB: not implemented */; }
 
-void LogHandlerConfig::update(const LogHandlerConfig& other) {
-  FOLLY_SAFE_DCHECK(
-      !other.type.has_value(), "LogHandlerConfig type cannot be updated");
-  for (const auto& option : other.options) {
-    options[option.first] = option.second;
-  }
-}
+void LogHandlerConfig::update(const LogHandlerConfig& other) { __builtin_trap() /* STUB: not implemented */; }
 
-bool LogHandlerConfig::operator==(const LogHandlerConfig& other) const {
-  return type == other.type && options == other.options;
-}
+bool LogHandlerConfig::operator==(const LogHandlerConfig& other) const { __builtin_trap() /* STUB: not implemented */; }
 
-bool LogHandlerConfig::operator!=(const LogHandlerConfig& other) const {
-  return !(*this == other);
-}
+bool LogHandlerConfig::operator!=(const LogHandlerConfig& other) const { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

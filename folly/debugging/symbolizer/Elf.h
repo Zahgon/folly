@@ -76,10 +76,7 @@ struct ElfFileId {
   uint64_t mtime;
 };
 
-inline bool operator==(const ElfFileId& lhs, const ElfFileId& rhs) {
-  return lhs.dev == rhs.dev && lhs.inode == rhs.inode && lhs.size == rhs.size &&
-      lhs.mtime == rhs.mtime;
-}
+inline bool operator==(const ElfFileId& lhs, const ElfFileId& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * ELF file parser.
@@ -92,14 +89,11 @@ class ElfFile {
  public:
   class Options {
    public:
-    constexpr Options() noexcept {}
+    constexpr Options() noexcept { }
 
-    constexpr bool writable() const noexcept { return writable_; }
+    constexpr bool writable() const noexcept { return {}; }
 
-    constexpr Options& writable(bool const value) noexcept {
-      writable_ = value;
-      return *this;
-    }
+    constexpr Options& writable(bool const value) noexcept { return {}; }
 
    private:
     bool writable_ = false;
@@ -124,9 +118,7 @@ class ElfFile {
     OpenResultCode code{};
     char const* msg{};
 
-    /* implicit */ constexpr operator OpenResultCode() const noexcept {
-      return code;
-    }
+    /* implicit */ constexpr operator OpenResultCode() const noexcept { return {}; }
   };
   // Open the ELF file. Does not throw on error.
   OpenResult openNoThrow(
@@ -145,13 +137,13 @@ class ElfFile {
   ElfFile& operator=(ElfFile&& other) noexcept;
 
   /** Retrieve the ELF header */
-  const ElfEhdr& elfHeader() const noexcept { return at<ElfEhdr>(0); }
+  const ElfEhdr& elfHeader() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the base address, the address where the file should be loaded if
    * no relocations happened.
    */
-  uintptr_t getBaseAddress() const noexcept { return baseAddress_; }
+  uintptr_t getBaseAddress() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** Find a section given its name */
   const ElfShdr* getSectionByName(const char* name) const noexcept;
@@ -280,61 +272,13 @@ class ElfFile {
   std::unordered_map<std::string, Symbol> getSymbolsByName(
       const C& names,
       std::initializer_list<uint32_t> types = {
-          STT_OBJECT, STT_FUNC, STT_GNU_IFUNC}) const noexcept {
-    std::unordered_map<std::string, Symbol> result(names.size());
-    if (names.empty()) {
-      return result;
-    }
-
-    for (const std::string& name : names) {
-      result[name] = {nullptr, nullptr};
-    }
-    size_t seenCount = 0;
-
-    auto findSymbol =
-        [&](const folly::symbolizer::ElfShdr& section,
-            const folly::symbolizer::ElfSym& sym) -> bool {
-      auto symbol = folly::symbolizer::ElfFile::Symbol(&section, &sym);
-      auto name = getSymbolName(symbol);
-      if (name == nullptr) {
-        return false;
-      }
-      auto itr = result.find(name);
-      if (itr != result.end() && itr->second.first == nullptr &&
-          itr->second.second == nullptr) {
-        itr->second = symbol;
-        ++seenCount;
-      }
-      return seenCount == result.size();
-    };
-
-    auto iterSection = [&](const folly::symbolizer::ElfShdr& section) -> bool {
-      iterateSymbols(section, [&](const auto& sym) -> bool {
-        auto const elfType = ELF32_ST_TYPE(sym.st_info);
-        auto const it = std::find(types.begin(), types.end(), elfType);
-        return it != types.end() && findSymbol(section, sym);
-      });
-      return false;
-    };
-    // Try the .dynsym section first if it exists, it's smaller.
-    iterateSectionsWithType(SHT_DYNSYM, iterSection) ||
-        iterateSectionsWithType(SHT_SYMTAB, iterSection);
-
-    return result;
-  }
+          STT_OBJECT, STT_FUNC, STT_GNU_IFUNC}) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the value of a symbol.
    */
   template <class T>
-  const T* getSymbolValue(const ElfSym* symbol) const noexcept {
-    const ElfShdr* section = getSectionByIndex(symbol->st_shndx);
-    if (section == nullptr) {
-      return nullptr;
-    }
-
-    return valueAt<T>(*section, symbol->st_value);
-  }
+  const T* getSymbolValue(const ElfSym* symbol) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the value of the object stored at the given address.
@@ -348,14 +292,7 @@ class ElfFile {
    *  const char* str = getAddressValue<const char>(*addrPtr);
    */
   template <class T>
-  const T* getAddressValue(const ElfAddr addr) const noexcept {
-    const ElfShdr* section = getSectionContainingAddress(addr);
-    if (section == nullptr) {
-      return nullptr;
-    }
-
-    return valueAt<T>(*section, addr);
-  }
+  const T* getAddressValue(const ElfAddr addr) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Retrieve symbol name.
@@ -365,9 +302,9 @@ class ElfFile {
   /** Find the section containing the given address */
   const ElfShdr* getSectionContainingAddress(ElfAddr addr) const noexcept;
 
-  const char* filepath() const { return filepath_; }
+  const char* filepath() const { __builtin_trap() /* STUB: not implemented */; }
 
-  const ElfFileId& getFileId() const { return fileId_; }
+  const ElfFileId& getFileId() const { __builtin_trap() /* STUB: not implemented */; }
 
   enum class FindNoteFailureCode {
     NoteNotFound = 1,
@@ -389,76 +326,37 @@ class ElfFile {
     };
 
     static constexpr std::string_view getErrorMessage(
-        FindNoteError& err) noexcept {
-      auto index = to_underlying(err.failureCode);
-      if (index < 1 || to_unsigned(index) > std::size(GetNoteErrorString)) {
-        return std::string_view{};
-      }
+        FindNoteError& err) noexcept { return {}; }
 
-      return GetNoteErrorString[index - 1];
-    }
+    bool isDataCorruptionError() { __builtin_trap() /* STUB: not implemented */; }
 
-    bool isDataCorruptionError() {
-      return failureCode == FindNoteFailureCode::NoteUndersized ||
-          failureCode == FindNoteFailureCode::NoteUnaligned;
-    }
-
-    explicit FindNoteError(FindNoteFailureCode code) : failureCode(code) {}
+    explicit FindNoteError(FindNoteFailureCode code) : failureCode(code) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   /** Structure containing a note header and it's body */
   struct Note {
     std::span<const uint8_t> note;
-    explicit Note(std::span<const uint8_t> note_) : note(note_) {}
+    explicit Note(std::span<const uint8_t> note_) : note(note_) { __builtin_trap() /* STUB: not implemented */; }
 
-    const ElfNhdr* header() const {
-      return reinterpret_cast<const ElfNhdr*>(note.data());
-    }
+    const ElfNhdr* header() const { __builtin_trap() /* STUB: not implemented */; }
 
-    std::span<const uint8_t> body() const {
-      return note.subspan(sizeof(*header()));
-    }
+    std::span<const uint8_t> body() const { __builtin_trap() /* STUB: not implemented */; }
 
-    ElfWord getType() const {
-      if (!header()) {
-        return {};
-      }
-      return header()->n_type;
-    }
+    ElfWord getType() const { __builtin_trap() /* STUB: not implemented */; }
 
-    cstring_view getName() const {
-      if (!header()) {
-        return {};
-      }
+    cstring_view getName() const { __builtin_trap() /* STUB: not implemented */; }
 
-      // Subtract 1 to remove the trailing null character.
-      return cstring_view(
-          reinterpret_cast<const char*>(body().data()), header()->n_namesz - 1);
-    }
+    std::span<const uint8_t> getDesc() const { __builtin_trap() /* STUB: not implemented */; }
 
-    std::span<const uint8_t> getDesc() const {
-      if (!header()) {
-        return span<const uint8_t>{};
-      }
+    static size_t alignedBodySize(const ElfNhdr& nhdr) { __builtin_trap() /* STUB: not implemented */; }
 
-      size_t paddedNameSize = folly::align_ceil(header()->n_namesz, 4);
-      return body().subspan(paddedNameSize);
-    }
-
-    static size_t alignedBodySize(const ElfNhdr& nhdr) {
-      return folly::align_ceil(nhdr.n_namesz, 4) +
-          folly::align_ceil(nhdr.n_descsz, 4);
-    }
-
-    static size_t alignedSize(const ElfNhdr& nhdr) {
-      return sizeof(ElfNhdr) + alignedBodySize(nhdr);
-    }
+    static size_t alignedSize(const ElfNhdr& nhdr) { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Get the aligned size of this note. If the header is null, 0 will be
      * returned.
      */
-    size_t alignedSize() const { return header() ? alignedSize(*header()) : 0; }
+    size_t alignedSize() const { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Parse a note from a given set of bytes. If the supplied bytes is less
@@ -466,18 +364,7 @@ class ElfFile {
      * be returned.
      */
     static folly::Expected<Note, FindNoteError> parse(
-        std::span<const uint8_t> noteBody) {
-      if (noteBody.size() < sizeof(ElfNhdr)) {
-        return Unexpected(FindNoteError(FindNoteFailureCode::NoteUndersized));
-      }
-
-      const ElfNhdr* nhdr = reinterpret_cast<const ElfNhdr*>(noteBody.data());
-      if (alignedSize(*nhdr) > noteBody.size()) {
-        return Unexpected(FindNoteError(FindNoteFailureCode::NoteUndersized));
-      }
-
-      return Note(noteBody.subspan(0, alignedSize(*nhdr)));
-    }
+        std::span<const uint8_t> noteBody) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   /**
@@ -562,56 +449,10 @@ class ElfFile {
   void validateStringTable(const ElfShdr& stringTable) const noexcept;
 
   template <class T>
-  const T& at(ElfOff offset) const noexcept {
-    static_assert(
-        std::is_standard_layout<T>::value && std::is_trivial<T>::value,
-        "non-pod");
-    FOLLY_SAFE_CHECK(
-        offset + sizeof(T) <= length_,
-        "Offset (",
-        static_cast<size_t>(offset),
-        " + ",
-        sizeof(T),
-        ") is not contained within our mapped file (",
-        filepath_,
-        ") of length ",
-        length_);
-    return *reinterpret_cast<T*>(file_ + offset);
-  }
+  const T& at(ElfOff offset) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <class T>
-  const T* valueAt(const ElfShdr& section, const ElfAddr addr) const noexcept {
-    // For exectuables and shared objects, st_value holds a virtual address
-    // that refers to the memory owned by sections. Since we didn't map the
-    // sections into the addresses that they're expecting (sh_addr), but
-    // instead just mmapped the entire file directly, we need to translate
-    // between addresses and offsets into the file.
-    //
-    // TODO: For other file types, st_value holds a file offset directly. Since
-    //       I don't have a use-case for that right now, just assert that
-    //       nobody wants this. We can always add it later.
-    if (!(elfHeader().e_type == ET_EXEC || elfHeader().e_type == ET_DYN ||
-          elfHeader().e_type == ET_CORE)) {
-      return nullptr;
-    }
-    if (!(addr >= section.sh_addr &&
-          (addr + sizeof(T)) <= (section.sh_addr + section.sh_size))) {
-      return nullptr;
-    }
-
-    // SHT_NOBITS: a section that occupies no space in the file but otherwise
-    // resembles SHT_PROGBITS. Although this section contains no bytes, the
-    // sh_offset member contains the conceptual file offset. Typically used
-    // for zero-initialized data sections like .bss.
-    if (section.sh_type == SHT_NOBITS) {
-      static T t = {};
-      return &t;
-    }
-
-    ElfOff offset = section.sh_offset + (addr - section.sh_addr);
-
-    return (offset + sizeof(T) <= length_) ? &at<T>(offset) : nullptr;
-  }
+  const T* valueAt(const ElfShdr& section, const ElfAddr addr) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // Helper to iterate notes in a section or segment.
   // Takes in a StringPiece of the body of the section or segment, and iterates
@@ -637,10 +478,7 @@ class ElfFile {
 namespace std {
 template <>
 struct hash<folly::symbolizer::ElfFileId> {
-  size_t operator()(const folly::symbolizer::ElfFileId fileId) const {
-    return folly::hash::hash_combine(
-        fileId.dev, fileId.inode, fileId.size, fileId.mtime);
-  }
+  size_t operator()(const folly::symbolizer::ElfFileId fileId) const { __builtin_trap() /* STUB: not implemented */; }
 };
 } // namespace std
 

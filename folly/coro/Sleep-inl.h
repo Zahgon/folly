@@ -23,22 +23,9 @@
 namespace folly {
 namespace coro {
 
-inline Task<void> sleep(HighResDuration d, Timekeeper* tk) {
-  //  using via with the current executor is observed to deadlock in some cases,
-  //  so convert to future without via and thereby bypass conversion using via
-  //  in the overload of toTaskInterruptOnCancel taking semi-future; woroks only
-  //  since sleep() returns a semi-future without any deferred work attached
-  auto f = folly::futures::sleep(d, tk).toUnsafeFuture();
-  co_await co_nothrow(toTaskInterruptOnCancel(std::move(f)));
-}
+inline Task<void> sleep(HighResDuration d, Timekeeper* tk) { __builtin_trap() /* STUB: not implemented */; }
 
-inline Task<void> sleepReturnEarlyOnCancel(HighResDuration d, Timekeeper* tk) {
-  auto result = co_await co_awaitTry(sleep(d, tk));
-  if (result.hasException<OperationCancelled>()) {
-    co_return;
-  }
-  co_yield co_result(std::move(result));
-}
+inline Task<void> sleepReturnEarlyOnCancel(HighResDuration d, Timekeeper* tk) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace coro
 } // namespace folly

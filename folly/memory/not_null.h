@@ -186,7 +186,7 @@ class not_null_base : protected guaranteed_not_null_provider {
           detail::is_not_null_move_castable>::template apply<PtrT, U>>>
   operator U() && noexcept(std::is_nothrow_constructible_v<U, PtrT&&>);
 
-  explicit inline operator bool() const noexcept { return true; }
+  explicit inline operator bool() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Swap

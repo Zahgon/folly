@@ -50,15 +50,12 @@ class InlineTask;
 
 class InlineTaskPromiseBase {
   struct FinalAwaiter {
-    bool await_ready() noexcept { return false; }
+    bool await_ready() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     template <typename Promise>
-    coroutine_handle<> await_suspend(coroutine_handle<Promise> h) noexcept {
-      InlineTaskPromiseBase& promise = h.promise();
-      return promise.continuation_;
-    }
+    coroutine_handle<> await_suspend(coroutine_handle<Promise> h) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    void await_resume() noexcept {}
+    void await_resume() noexcept { __builtin_trap() /* STUB: not implemented */; }
   };
 
  protected:
@@ -70,22 +67,15 @@ class InlineTaskPromiseBase {
   InlineTaskPromiseBase& operator=(InlineTaskPromiseBase&&) = delete;
 
  public:
-  static void* operator new(std::size_t size) {
-    return ::folly_coro_async_malloc(size);
-  }
+  static void* operator new(std::size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
-  static void operator delete(void* ptr, std::size_t size) {
-    ::folly_coro_async_free(ptr, size);
-  }
+  static void operator delete(void* ptr, std::size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
-  suspend_always initial_suspend() noexcept { return {}; }
+  suspend_always initial_suspend() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  auto final_suspend() noexcept { return FinalAwaiter{}; }
+  auto final_suspend() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void set_continuation(coroutine_handle<> continuation) noexcept {
-    assert(!continuation_);
-    continuation_ = continuation;
-  }
+  void set_continuation(coroutine_handle<> continuation) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   coroutine_handle<> continuation_;
@@ -110,15 +100,11 @@ class InlineTaskPromise : public InlineTaskPromiseBase {
       typename Value = T,
       std::enable_if_t<std::is_convertible<Value&&, T>::value, int> = 0>
   void return_value(Value&& value) noexcept(
-      std::is_nothrow_constructible<T, Value&&>::value) {
-    result_.emplace(static_cast<Value&&>(value));
-  }
+      std::is_nothrow_constructible<T, Value&&>::value) { __builtin_trap() /* STUB: not implemented */; }
 
-  void unhandled_exception() noexcept {
-    result_.emplaceException(folly::exception_wrapper{current_exception()});
-  }
+  void unhandled_exception() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  T result() { return std::move(result_).value(); }
+  T result() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   // folly::Try<T> doesn't support storing reference types so we store a
@@ -138,13 +124,11 @@ class InlineTaskPromise<void> : public InlineTaskPromiseBase {
 
   InlineTask<void> get_return_object() noexcept;
 
-  void return_void() noexcept {}
+  void return_void() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void unhandled_exception() noexcept {
-    result_.emplaceException(folly::exception_wrapper{current_exception()});
-  }
+  void unhandled_exception() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void result() { return result_.value(); }
+  void result() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   folly::Try<void> result_;
@@ -160,64 +144,38 @@ class InlineTask {
 
  public:
   InlineTask(InlineTask&& other) noexcept
-      : coro_(std::exchange(other.coro_, {})) {}
+      : coro_(std::exchange(other.coro_, {})) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~InlineTask() {
-    if (coro_) {
-      coro_.destroy();
-    }
-  }
+  ~InlineTask() { __builtin_trap() /* STUB: not implemented */; }
 
   class Awaiter {
    public:
-    ~Awaiter() {
-      if (coro_) {
-        coro_.destroy();
-      }
-    }
+    ~Awaiter() { __builtin_trap() /* STUB: not implemented */; }
 
-    bool await_ready() noexcept { return false; }
+    bool await_ready() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    handle_t await_suspend(coroutine_handle<> awaitingCoroutine) noexcept {
-      assert(coro_ && !coro_.done());
-      coro_.promise().set_continuation(awaitingCoroutine);
-      return coro_;
-    }
+    handle_t await_suspend(coroutine_handle<> awaitingCoroutine) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    T await_resume() {
-      auto destroyOnExit = folly::makeGuard([this] {
-        std::exchange(coro_, {}).destroy();
-      });
-      return coro_.promise().result();
-    }
+    T await_resume() { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     friend class InlineTask<T>;
-    explicit Awaiter(handle_t coro) noexcept : coro_(coro) {}
+    explicit Awaiter(handle_t coro) noexcept : coro_(coro) { __builtin_trap() /* STUB: not implemented */; }
     handle_t coro_;
   };
 
-  Awaiter operator co_await() && {
-    assert(coro_ && !coro_.done());
-    return Awaiter{std::exchange(coro_, {})};
-  }
+  Awaiter operator co_await() && { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   friend class InlineTaskPromise<T>;
-  explicit InlineTask(handle_t coro) noexcept : coro_(coro) {}
+  explicit InlineTask(handle_t coro) noexcept : coro_(coro) { __builtin_trap() /* STUB: not implemented */; }
   handle_t coro_;
 };
 
 template <typename T>
-inline InlineTask<T> InlineTaskPromise<T>::get_return_object() noexcept {
-  return InlineTask<T>{
-      coroutine_handle<InlineTaskPromise<T>>::from_promise(*this)};
-}
+inline InlineTask<T> InlineTaskPromise<T>::get_return_object() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline InlineTask<void> InlineTaskPromise<void>::get_return_object() noexcept {
-  return InlineTask<void>{
-      coroutine_handle<InlineTaskPromise<void>>::from_promise(*this)};
-}
+inline InlineTask<void> InlineTaskPromise<void>::get_return_object() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /// InlineTaskDetached is a coroutine-return type where the coroutine is
 /// launched in the current execution context when it is created and the
@@ -234,73 +192,49 @@ inline InlineTask<void> InlineTaskPromise<void>::get_return_object() noexcept {
 struct InlineTaskDetached {
   class promise_type {
     struct FinalAwaiter {
-      bool await_ready() noexcept { return false; }
-      void await_suspend(coroutine_handle<promise_type> h) noexcept {
-        folly::deactivateAsyncStackFrame(h.promise().getAsyncFrame());
-        h.destroy();
-      }
-      [[noreturn]] void await_resume() noexcept { folly::assume_unreachable(); }
+      bool await_ready() noexcept { __builtin_trap() /* STUB: not implemented */; }
+      void await_suspend(coroutine_handle<promise_type> h) noexcept { __builtin_trap() /* STUB: not implemented */; }
+      [[noreturn]] void await_resume() noexcept { __builtin_trap() /* STUB: not implemented */; }
     };
 
    public:
-    static void* operator new(std::size_t size) {
-      return ::folly_coro_async_malloc(size);
-    }
+    static void* operator new(std::size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
-    static void operator delete(void* ptr, std::size_t size) {
-      ::folly_coro_async_free(ptr, size);
-    }
+    static void operator delete(void* ptr, std::size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
-    promise_type() noexcept {
-      asyncFrame_.setParentFrame(folly::getDetachedRootAsyncStackFrame());
-    }
+    promise_type() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    InlineTaskDetached get_return_object() noexcept {
-      return InlineTaskDetached{
-          coroutine_handle<promise_type>::from_promise(*this)};
-    }
+    InlineTaskDetached get_return_object() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    suspend_always initial_suspend() noexcept { return {}; }
+    suspend_always initial_suspend() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    FinalAwaiter final_suspend() noexcept { return {}; }
+    FinalAwaiter final_suspend() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    void return_void() noexcept {}
+    void return_void() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    [[noreturn]] void unhandled_exception() noexcept { std::terminate(); }
+    [[noreturn]] void unhandled_exception() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     template <typename Awaitable>
-    decltype(auto) await_transform(Awaitable&& awaitable) {
-      return folly::coro::co_withAsyncStack(
-          static_cast<Awaitable&&>(awaitable));
-    }
+    decltype(auto) await_transform(Awaitable&& awaitable) { __builtin_trap() /* STUB: not implemented */; }
 
-    folly::AsyncStackFrame& getAsyncFrame() noexcept { return asyncFrame_; }
+    folly::AsyncStackFrame& getAsyncFrame() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     folly::AsyncStackFrame asyncFrame_;
   };
 
   InlineTaskDetached(InlineTaskDetached&& other) noexcept
-      : coro_(std::exchange(other.coro_, {})) {}
+      : coro_(std::exchange(other.coro_, {})) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~InlineTaskDetached() {
-    if (coro_) {
-      coro_.destroy();
-    }
-  }
+  ~InlineTaskDetached() { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_NOINLINE void start() noexcept {
-    start(FOLLY_ASYNC_STACK_RETURN_ADDRESS());
-  }
+  FOLLY_NOINLINE void start() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void start(void* returnAddress) noexcept {
-    coro_.promise().getAsyncFrame().setReturnAddress(returnAddress);
-    folly::resumeCoroutineWithNewAsyncStackRoot(std::exchange(coro_, {}));
-  }
+  void start(void* returnAddress) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   explicit InlineTaskDetached(coroutine_handle<promise_type> h) noexcept
-      : coro_(h) {}
+      : coro_(h) { __builtin_trap() /* STUB: not implemented */; }
 
   coroutine_handle<promise_type> coro_;
 };

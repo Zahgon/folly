@@ -20,88 +20,29 @@
 
 namespace folly {
 
-ManualTimekeeper::ManualTimekeeper() : now_{std::chrono::steady_clock::now()} {}
+ManualTimekeeper::ManualTimekeeper() : now_{std::chrono::steady_clock::now()} { __builtin_trap() /* STUB: not implemented */; }
 
-SemiFuture<Unit> ManualTimekeeper::after(HighResDuration dur) {
-  auto [promise, future] = folly::makePromiseContract<Unit>();
-  if (dur.count() == 0) {
-    promise.setValue(folly::unit);
-  } else {
-    auto handler = TimeoutHandler::create(std::move(promise));
-    schedule_.withWLock([&handler, key = now() + dur](auto& schedule) {
-      schedule.emplace(key, std::move(handler));
-    });
-  }
-  return std::move(future);
-}
+SemiFuture<Unit> ManualTimekeeper::after(HighResDuration dur) { __builtin_trap() /* STUB: not implemented */; }
 
-void ManualTimekeeper::fulfillReady(TimeoutSchedule& schedule) {
-  auto start = schedule.begin();
-  auto end = schedule.upper_bound(now());
-  for (auto iter = start; iter != end; iter++) {
-    iter->second->trySetTimeout();
-  }
-  schedule.erase(start, end);
-}
+void ManualTimekeeper::fulfillReady(TimeoutSchedule& schedule) { __builtin_trap() /* STUB: not implemented */; }
 
-void ManualTimekeeper::advance(Duration dur) {
-  atomic_fetch_modify(
-      now_, [=](auto val) { return val + dur; }, std::memory_order_relaxed);
+void ManualTimekeeper::advance(Duration dur) { __builtin_trap() /* STUB: not implemented */; }
 
-  schedule_.withWLock([this](auto& schedule) { fulfillReady(schedule); });
-}
+void ManualTimekeeper::advanceToNext() { __builtin_trap() /* STUB: not implemented */; }
 
-void ManualTimekeeper::advanceToNext() {
-  schedule_.withWLock([this](auto& sched) {
-    if (!sched.empty()) {
-      // NOTE: +1 to avoid rounding errors.
-      atomic_fetch_modify(
-          now_,
-          [=](auto) { return sched.begin()->first + Duration{1}; },
-          std::memory_order_relaxed);
+std::chrono::steady_clock::time_point ManualTimekeeper::now() const { __builtin_trap() /* STUB: not implemented */; }
 
-      fulfillReady(sched);
-    }
-  });
-}
-
-std::chrono::steady_clock::time_point ManualTimekeeper::now() const {
-  return now_.load(std::memory_order_relaxed);
-}
-
-std::size_t ManualTimekeeper::numScheduled() const {
-  return schedule_.withRLock([](const auto& sched) { return sched.size(); });
-}
+std::size_t ManualTimekeeper::numScheduled() const { __builtin_trap() /* STUB: not implemented */; }
 
 /* static */ std::shared_ptr<ManualTimekeeper::TimeoutHandler>
-ManualTimekeeper::TimeoutHandler::create(Promise<Unit>&& promise) {
-  auto handler = std::make_shared<TimeoutHandler>(std::move(promise));
-  handler->promise_.setInterruptHandler(
-      [handler = std::weak_ptr(handler)](exception_wrapper ew) {
-        if (auto localTimeout = handler.lock()) {
-          localTimeout->trySetException(std::move(ew));
-        }
-      });
-  return handler;
-}
+ManualTimekeeper::TimeoutHandler::create(Promise<Unit>&& promise) { __builtin_trap() /* STUB: not implemented */; }
 
 ManualTimekeeper::TimeoutHandler::TimeoutHandler(Promise<Unit>&& promise)
-    : promise_(std::move(promise)) {}
+    : promise_(std::move(promise)) { __builtin_trap() /* STUB: not implemented */; }
 
-void ManualTimekeeper::TimeoutHandler::trySetTimeout() {
-  if (canSet()) {
-    promise_.setValue(unit);
-  }
-}
-void ManualTimekeeper::TimeoutHandler::trySetException(exception_wrapper&& ex) {
-  if (canSet()) {
-    promise_.setException(std::move(ex));
-  }
-}
+void ManualTimekeeper::TimeoutHandler::trySetTimeout() { __builtin_trap() /* STUB: not implemented */; }
+void ManualTimekeeper::TimeoutHandler::trySetException(exception_wrapper&& ex) { __builtin_trap() /* STUB: not implemented */; }
 
-bool ManualTimekeeper::TimeoutHandler::canSet() {
-  bool expected = false;
-  return fulfilled_.compare_exchange_strong(expected, /* desired */ true);
-}
+bool ManualTimekeeper::TimeoutHandler::canSet() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

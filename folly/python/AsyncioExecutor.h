@@ -32,7 +32,7 @@ namespace python {
 
 class AsyncioExecutor : public DrivableExecutor {
  public:
-  ~AsyncioExecutor() override { DCHECK_EQ(keepAliveCounter_, 0); }
+  ~AsyncioExecutor() override { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   /**
@@ -40,43 +40,11 @@ class AsyncioExecutor : public DrivableExecutor {
    * takes care of draining any pending callbacks and destroying the executor
    * instance.
    */
-  void drop() noexcept {
-    keepAliveRelease();
+  void drop() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    /**
-     * If python is finalizing, calling scheduled functions MAY segfault.
-     * Any code that could have been called is now inconsequential.
-     */
-    if ((isLinked() && !Py_IsFinalizing()) || !isLinked()) {
-      while (keepAliveCounter_ > 0) {
-        drive();
-        // Note: We're busy waiting for new callbacks (not ideal at all)
-      }
-    }
+  bool keepAliveAcquire() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-    /**
-     * If there are pending keep-alives, it is not safe to delete *this*.
-     * Leak it instead: This is done to ensure that the pending keep-alive
-     * pointers are still valid i.e. we cannot destroy this object if the
-     * ref-count > 0
-     */
-    if (keepAliveCounter_ == 0) {
-      delete this;
-    }
-  }
-
-  bool keepAliveAcquire() noexcept override {
-    auto keepAliveCounter =
-        keepAliveCounter_.fetch_add(1, std::memory_order_relaxed);
-    // We should never increment from 0
-    DCHECK(keepAliveCounter > 0);
-    return true;
-  }
-
-  void keepAliveRelease() noexcept override {
-    auto keepAliveCounter = --keepAliveCounter_;
-    DCHECK(keepAliveCounter >= 0);
-  }
+  void keepAliveRelease() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   std::atomic<size_t> keepAliveCounter_{1};
@@ -87,15 +55,13 @@ template <typename Derived>
 class DroppableAsyncioExecutor : public AsyncioExecutor {
  public:
   struct Deleter {
-    void operator()(Derived* ptr) { ptr->drop(); }
+    void operator()(Derived* ptr) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   using PtrType = std::unique_ptr<Derived, Deleter>;
 
   template <typename... Args>
-  static PtrType create(Args&&... args) noexcept {
-    return PtrType(new Derived(std::forward<Args>(args)...), Deleter());
-  }
+  static PtrType create(Args&&... args) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 class NotificationQueueAsyncioExecutor
@@ -106,18 +72,18 @@ class NotificationQueueAsyncioExecutor
   using Clock = folly::chrono::coarse_steady_clock;
 
   NotificationQueueAsyncioExecutor() noexcept
-      : driveTimeSlice_(getDefaultTimeSlice()) {}
+      : driveTimeSlice_(getDefaultTimeSlice()) { __builtin_trap() /* STUB: not implemented */; }
   explicit NotificationQueueAsyncioExecutor(
       std::chrono::milliseconds driveTimeSlice) noexcept
-      : driveTimeSlice_(driveTimeSlice) {}
+      : driveTimeSlice_(driveTimeSlice) { __builtin_trap() /* STUB: not implemented */; }
 
   struct Stats {
     size_t driveCount{0};
   };
 
-  void add(Func func) override { queue_.putMessage(std::move(func)); }
+  void add(Func func) override { __builtin_trap() /* STUB: not implemented */; }
 
-  int fileno() const { return consumer_.getFd(); }
+  int fileno() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Drive does work while messages remain in the queue
@@ -131,30 +97,9 @@ class NotificationQueueAsyncioExecutor
    * This is inspired from the same logic in EventBase
    * (see setLoopCallbacksTimeslice)
    */
-  void drive() noexcept override {
-    ++stats_.driveCount;
+  void drive() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-    // Reset current context on scope exit
-    RequestContextSaverScopeGuard ctxGuard;
-    auto deadline = Clock::now() + driveTimeSlice_;
-    // Do-while so we process at least 1 task to make forward progress
-    // (even if time_slice is set to 0).
-    do {
-      // Defined in scope, to ensure it's destroyed immediatly,
-      // while in the right request context
-      Func func;
-      // Note: tryConsume calls RequestContext::setContext().
-      // Doing this under a RequestContextSaverScopeGuard instead of a
-      // per-callback RequestContextScopeGuard to avoid switching context back
-      // and forth when consecutive callbacks have the same context.
-      if (!queue_.tryConsume(func)) {
-        break;
-      }
-      invokeCatchingExns("NotificationQueueExecutor: task", std::move(func));
-    } while (Clock::now() < deadline);
-  }
-
-  const Stats& stats() const { return stats_; }
+  const Stats& stats() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   folly::NotificationQueue<Func> queue_;

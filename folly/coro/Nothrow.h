@@ -52,9 +52,7 @@ NothrowAwaitable : public CommutativeWrapperAwaitable<NothrowAwaitable, T> {
   template <
       typename T2 = T,
       std::enable_if_t<!value_only_awaitable_v<T>, int> = 0>
-  T2&& unwrap() {
-    return std::move(this->inner_);
-  }
+  T2&& unwrap() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename>
@@ -87,53 +85,19 @@ class BypassExceptionThrowing {
   friend class BasePromise;
 
   template <typename Awaitable>
-  void maybeActivate() {
-    if (is_instantiation_of_v<ValueOrErrorImpl, Awaitable>) {
-      DCHECK(
-          // normal `value_or_error`: bypass `OperationCancelled` handling.
-          bypassMode_ == BypassMode::ONLY_WHEN_OPERATION_CANCELLED ||
-          // inner awaitable is value-only, no bypass needed.
-          bypassMode_ == BypassMode::INACTIVE);
-    } else {
-      // Awaitable should've been unwrapped before getting here.
-      static_assert(
-          !is_instantiation_of_v<NothrowAwaitable, Awaitable> &&
-          !is_instantiation_of_v<ValueOrError, Awaitable>);
-      bypassMode_ = bypassMode_ == BypassMode::REQUESTED
-          ? BypassMode::ACTIVE
-          : BypassMode::INACTIVE;
-    }
-  }
+  void maybeActivate() { __builtin_trap() /* STUB: not implemented */; }
 
   // Implements `co_nothrow` -- this gets called only from the matching
   // `await_transform(NothrowAwaitable<Awaitable>)`.  The subsequent
   // `await_transform(Awaitable)` maps `REQUESTED` to `ACTIVE.
   template <typename Awaitable>
-  void requestDueToNothrow() {
-    // `co_nothrow` is incompatible with noexcept-awaitables, doc above.
-    static_assert(!value_only_awaitable_v<Awaitable>);
-    bypassMode_ = BypassMode::REQUESTED;
-  }
+  void requestDueToNothrow() { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Awaitable>
-  void requestDueToValueOrError() {
-    // If the inner awaitable is value-only (e.g., `value_or_fatal`), it
-    // already guarantees no exceptions escape.  Do NOT activate bypass mode,
-    // as that would intercept exceptions before the inner awaitable's
-    // `await_resume_result()` can apply its policy.
-    if constexpr (!value_only_awaitable_v<Awaitable>) {
-      bypassMode_ = BypassMode::ONLY_WHEN_OPERATION_CANCELLED;
-    }
-  }
+  void requestDueToValueOrError() { __builtin_trap() /* STUB: not implemented */; }
 
  public: // Otherwise we'd also need to friend `AsyncGenerator`, etc
-  bool shouldBypassFor(exception_wrapper& ex) {
-    return (bypassMode_ == BypassMode::ACTIVE) ||
-        (bypassMode_ == BypassMode::ONLY_WHEN_OPERATION_CANCELLED &&
-         // Today, this incurs RTTI cost, but once we migrate coros to use
-         // `rich_exception_ptr`, this will often be RTTI-free.
-         ex.get_exception<folly::OperationCancelled>());
-  }
+  bool shouldBypassFor(exception_wrapper& ex) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail
@@ -177,10 +141,7 @@ template <
             !folly::ext::must_use_immediately_v<Awaitable>,
         int> = 0>
 detail::NothrowAwaitable<remove_cvref_t<Awaitable>> co_nothrow(
-    [[FOLLY_ATTR_CLANG_CORO_AWAIT_ELIDABLE_ARGUMENT]] Awaitable&& awaitable) {
-  return detail::NothrowAwaitable<remove_cvref_t<Awaitable>>{
-      static_cast<Awaitable&&>(awaitable)};
-}
+    [[FOLLY_ATTR_CLANG_CORO_AWAIT_ELIDABLE_ARGUMENT]] Awaitable&& awaitable) { __builtin_trap() /* STUB: not implemented */; }
 template <
     typename Awaitable,
     std::enable_if_t<
@@ -188,10 +149,7 @@ template <
             folly::ext::must_use_immediately_v<Awaitable>,
         int> = 0>
 detail::NothrowAwaitable<remove_cvref_t<Awaitable>> co_nothrow(
-    [[FOLLY_ATTR_CLANG_CORO_AWAIT_ELIDABLE_ARGUMENT]] Awaitable awaitable) {
-  return detail::NothrowAwaitable<remove_cvref_t<Awaitable>>{
-      folly::ext::must_use_immediately_unsafe_mover(std::move(awaitable))()};
-}
+    [[FOLLY_ATTR_CLANG_CORO_AWAIT_ELIDABLE_ARGUMENT]] Awaitable awaitable) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly::coro
 

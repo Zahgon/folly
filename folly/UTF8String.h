@@ -31,21 +31,19 @@ class UTF8StringPiece {
 
   /* implicit */ UTF8StringPiece(const folly::StringPiece piece)
       : begin_{piece.begin(), piece.begin(), piece.end()},
-        end_{piece.end(), piece.begin(), piece.end()} {}
+        end_{piece.end(), piece.begin(), piece.end()} { __builtin_trap() /* STUB: not implemented */; }
   template <typename T>
     requires std::convertible_to<T, folly::StringPiece>
   /* implicit */ UTF8StringPiece(const T& t)
-      : UTF8StringPiece(folly::StringPiece(t)) {}
+      : UTF8StringPiece(folly::StringPiece(t)) { __builtin_trap() /* STUB: not implemented */; }
 
-  iterator begin() const noexcept { return begin_; }
-  iterator cbegin() const noexcept { return begin_; }
-  iterator end() const noexcept { return end_; }
-  iterator cend() const noexcept { return end_; }
+  iterator begin() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  iterator cbegin() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  iterator end() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  iterator cend() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bool empty() const noexcept { return begin_ == end_; }
-  size_type walk_size() const {
-    return static_cast<size_type>(std::distance(begin_, end_));
-  }
+  bool empty() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  size_type walk_size() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   iterator begin_;

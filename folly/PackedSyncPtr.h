@@ -75,23 +75,14 @@ class PackedSyncPtr {
    * (We are avoiding a constructor to ensure gcc allows us to put
    * this class in packed structures.)
    */
-  void init(T* initialPtr = nullptr, uint16_t initialExtra = 0) {
-    auto intPtr = reinterpret_cast<uintptr_t>(initialPtr);
-    CHECK(!(intPtr >> 48));
-    data_.init(intPtr << 16);
-    setExtra(initialExtra);
-  }
+  void init(T* initialPtr = nullptr, uint16_t initialExtra = 0) { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Sets a new pointer.  You must hold the lock when calling this
    * function, or else be able to guarantee no other threads could be
    * using this PackedSyncPtr<>.
    */
-  void set(T* t) {
-    auto intPtr = reinterpret_cast<uintptr_t>(t);
-    CHECK(!(intPtr >> 48));
-    data_.setData((intPtr << 16) | uintptr_t(extra()));
-  }
+  void set(T* t) { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Get the pointer.
@@ -100,23 +91,23 @@ class PackedSyncPtr {
    * normal types of behavior you'll get on x64 from reading a pointer
    * without locking.
    */
-  T* get() const { return reinterpret_cast<T*>(data_.getData() >> 16); }
-  T* operator->() const { return get(); }
-  reference operator*() const { return *get(); }
-  reference operator[](std::ptrdiff_t i) const { return get()[i]; }
+  T* get() const { __builtin_trap() /* STUB: not implemented */; }
+  T* operator->() const { __builtin_trap() /* STUB: not implemented */; }
+  reference operator*() const { __builtin_trap() /* STUB: not implemented */; }
+  reference operator[](std::ptrdiff_t i) const { __builtin_trap() /* STUB: not implemented */; }
 
   // Synchronization (logically const, even though this mutates our
   // locked state: you can lock a const PackedSyncPtr<T> to read it).
-  void lock() const { data_.lock(); }
-  void unlock() const { data_.unlock(); }
-  bool try_lock() const { return data_.try_lock(); }
+  void lock() const { __builtin_trap() /* STUB: not implemented */; }
+  void unlock() const { __builtin_trap() /* STUB: not implemented */; }
+  bool try_lock() const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Access extra data stored in unused bytes of the pointer.
    *
    * It is ok to call this without holding the lock.
    */
-  uint16_t extra() const { return data_.getData() & 0xffff; }
+  uint16_t extra() const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Don't try to put anything into this that has the high bit set:
@@ -124,11 +115,7 @@ class PackedSyncPtr {
    *
    * Don't call this without holding the lock.
    */
-  void setExtra(uint16_t extra) {
-    CHECK(!(extra & 0x8000));
-    auto ptr = data_.getData();
-    data_.setData(uintptr_t(extra) | (ptr & (-1ull << 16)));
-  }
+  void setExtra(uint16_t extra) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   PicoSpinLock<uintptr_t, 15> data_;
@@ -144,10 +131,7 @@ static_assert(
     "messed up");
 
 template <typename T>
-std::ostream& operator<<(std::ostream& os, const PackedSyncPtr<T>& ptr) {
-  os << "PackedSyncPtr(" << ptr.get() << ", " << ptr.extra() << ")";
-  return os;
-}
+std::ostream& operator<<(std::ostream& os, const PackedSyncPtr<T>& ptr) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly
 

@@ -108,25 +108,7 @@ inline constexpr size_t accurate_sum_threshold = []() consteval {
 /// @return       An accurately computed sum of all elements in [first, last).
 template <std::input_iterator I, std::sentinel_for<I> S>
   requires std::floating_point<std::iter_value_t<I>>
-std::iter_value_t<I> accurate_sum(I first, S last) {
-  using T = std::iter_value_t<I>;
-
-  if constexpr (detail::has_wider_type_v<T>) {
-    if constexpr (std::sized_sentinel_for<S, I>) {
-      auto const n = static_cast<size_t>(last - first);
-      if (n <= detail::accurate_sum_threshold<T>) {
-        using W = detail::wider_type_t<T>;
-        W sum{};
-        for (; first != last; ++first) {
-          sum += static_cast<W>(*first);
-        }
-        return static_cast<T>(sum);
-      }
-    }
-  }
-
-  return kahan_sum(std::move(first), std::move(last));
-}
+std::iter_value_t<I> accurate_sum(I first, S last) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Computes an accurate sum over a range.
 ///
@@ -139,8 +121,6 @@ std::iter_value_t<I> accurate_sum(I first, S last) {
 /// @return       An accurately computed sum of all elements in the range.
 template <std::ranges::input_range R>
   requires std::floating_point<std::ranges::range_value_t<R>>
-std::ranges::range_value_t<R> accurate_sum(R&& range) {
-  return accurate_sum(std::ranges::begin(range), std::ranges::end(range));
-}
+std::ranges::range_value_t<R> accurate_sum(R&& range) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

@@ -61,46 +61,22 @@ using FixedStringBase = FixedStringBase_<>;
 // checkOverflow below ill-formed in a constexpr context when the condition
 // it's testing for fails. In this way, precondition violations are reported
 // at compile-time instead of at runtime.
-[[noreturn]] inline void assertOutOfBounds() {
-  assert(false && "Array index out of bounds in BasicFixedString");
-  throw_exception<std::out_of_range>(
-      "Array index out of bounds in BasicFixedString");
-}
+[[noreturn]] inline void assertOutOfBounds() { __builtin_trap() /* STUB: not implemented */; }
 
-constexpr std::size_t checkOverflow(std::size_t i, std::size_t max) {
-  return i <= max ? i : (void(assertOutOfBounds()), max);
-}
+constexpr std::size_t checkOverflow(std::size_t i, std::size_t max) { return {}; }
 
-constexpr std::size_t checkOverflowOrNpos(std::size_t i, std::size_t max) {
-  return i == FixedStringBase::npos
-      ? max
-      : (i <= max ? i : (void(assertOutOfBounds()), max));
-}
+constexpr std::size_t checkOverflowOrNpos(std::size_t i, std::size_t max) { return {}; }
 
-constexpr std::size_t checkOverflowIfDebug(std::size_t i, std::size_t size) {
-  return kIsDebug ? checkOverflow(i, size) : i;
-}
+constexpr std::size_t checkOverflowIfDebug(std::size_t i, std::size_t size) { return {}; }
 
 // Intentionally NOT constexpr. See note above for assertOutOfBounds
-[[noreturn]] inline void assertNotNullTerminated() noexcept {
-  assert(
-      false &&
-      "Non-null terminated string used to initialize a BasicFixedString");
-  std::terminate(); // Fail hard, fail fast.
-}
+[[noreturn]] inline void assertNotNullTerminated() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 // Parsing help for human readers: the following is a constexpr noexcept
 // function that accepts a reference to an array as a parameter and returns
 // a reference to the same array.
 template <class Char, std::size_t N>
-constexpr const Char (&checkNullTerminated(const Char (&a)[N]) noexcept)[N] {
-  // Strange decltype(a)(a) used to make MSVC happy.
-  return a[N - 1u] == Char(0)
-          // In Debug mode, guard against embedded nulls:
-          && (!kIsDebug || N - 1u == folly::constexpr_strlen(a))
-      ? decltype(a)(a)
-      : (assertNotNullTerminated(), decltype(a)(a));
-}
+constexpr const Char (&checkNullTerminated(const Char (&a)[N]) noexcept)[N] { return {}; }
 
 template <class Left, class Right>
 constexpr ordering compare_(
@@ -109,33 +85,14 @@ constexpr ordering compare_(
     std::size_t left_size,
     const Right& right,
     std::size_t right_pos,
-    std::size_t right_size) noexcept {
-  return left_pos == left_size
-      ? (right_pos == right_size ? ordering::eq : ordering::lt)
-      : (right_pos == right_size
-             ? ordering::gt
-             : (left[left_pos] < right[right_pos]
-                    ? ordering::lt
-                    : (left[left_pos] > right[right_pos]
-                           ? ordering::gt
-                           : fixedstring::compare_(
-                                 left,
-                                 left_pos + 1u,
-                                 left_size,
-                                 right,
-                                 right_pos + 1u,
-                                 right_size))));
-}
+    std::size_t right_size) noexcept { return {}; }
 
 template <class Left, class Right>
 constexpr bool equal_(
     const Left& left,
     std::size_t left_size,
     const Right& right,
-    std::size_t right_size) noexcept {
-  return left_size == right_size &&
-      ordering::eq == compare_(left, 0u, left_size, right, 0u, right_size);
-}
+    std::size_t right_size) noexcept { return {}; }
 
 template <class Char, class Left, class Right>
 constexpr Char char_at_(
@@ -143,12 +100,7 @@ constexpr Char char_at_(
     std::size_t left_count,
     const Right& right,
     std::size_t right_count,
-    std::size_t i) noexcept {
-  return i < left_count ? left[i]
-      : i < (left_count + right_count)
-      ? right[i - left_count]
-      : Char(0);
-}
+    std::size_t i) noexcept { return {}; }
 
 template <class Char, class Left, class Right>
 constexpr Char char_at_(
@@ -159,38 +111,18 @@ constexpr Char char_at_(
     const Right& right,
     std::size_t right_pos,
     std::size_t right_count,
-    std::size_t i) noexcept {
-  FOLLY_PUSH_WARNING
-#if defined(__GNUC__) && !defined(__clang__) && __GNUC__ <= 14
-#pragma GCC diagnostic ignored "-Warray-bounds"
-#endif
-  return i < left_pos
-      ? left[i]
-      : (i < right_count + left_pos
-             ? right[i - left_pos + right_pos]
-             : (i < left_size - left_count + right_count
-                    ? left[i - right_count + left_count]
-                    : Char(0)));
-  FOLLY_POP_WARNING
-}
+    std::size_t i) noexcept { return {}; }
 
 template <class Left, class Right>
 constexpr bool find_at_(
     const Left& left,
     const Right& right,
     std::size_t pos,
-    std::size_t count) noexcept {
-  return 0u == count ||
-      (left[pos + count - 1u] == right[count - 1u] &&
-       find_at_(left, right, pos, count - 1u));
-}
+    std::size_t count) noexcept { return {}; }
 
 template <class Char, class Right>
 constexpr bool find_one_of_at_(
-    Char ch, const Right& right, std::size_t pos) noexcept {
-  return 0u != pos &&
-      (ch == right[pos - 1u] || find_one_of_at_(ch, right, pos - 1u));
-}
+    Char ch, const Right& right, std::size_t pos) noexcept { return {}; }
 
 template <class Left, class Right>
 constexpr std::size_t find_(
@@ -198,24 +130,14 @@ constexpr std::size_t find_(
     std::size_t left_size,
     const Right& right,
     std::size_t pos,
-    std::size_t count) noexcept {
-  return find_at_(left, right, pos, count) ? pos
-      : left_size <= pos + count
-      ? FixedStringBase::npos
-      : find_(left, left_size, right, pos + 1u, count);
-}
+    std::size_t count) noexcept { return {}; }
 
 template <class Left, class Right>
 constexpr std::size_t rfind_(
     const Left& left,
     const Right& right,
     std::size_t pos,
-    std::size_t count) noexcept {
-  return find_at_(left, right, pos, count) ? pos
-      : 0u == pos
-      ? FixedStringBase::npos
-      : rfind_(left, right, pos - 1u, count);
-}
+    std::size_t count) noexcept { return {}; }
 
 template <class Left, class Right>
 constexpr std::size_t find_first_of_(
@@ -223,12 +145,7 @@ constexpr std::size_t find_first_of_(
     std::size_t left_size,
     const Right& right,
     std::size_t pos,
-    std::size_t count) noexcept {
-  return find_one_of_at_(left[pos], right, count) ? pos
-      : left_size <= pos + 1u
-      ? FixedStringBase::npos
-      : find_first_of_(left, left_size, right, pos + 1u, count);
-}
+    std::size_t count) noexcept { return {}; }
 
 template <class Left, class Right>
 constexpr std::size_t find_first_not_of_(
@@ -236,36 +153,21 @@ constexpr std::size_t find_first_not_of_(
     std::size_t left_size,
     const Right& right,
     std::size_t pos,
-    std::size_t count) noexcept {
-  return !find_one_of_at_(left[pos], right, count) ? pos
-      : left_size <= pos + 1u
-      ? FixedStringBase::npos
-      : find_first_not_of_(left, left_size, right, pos + 1u, count);
-}
+    std::size_t count) noexcept { return {}; }
 
 template <class Left, class Right>
 constexpr std::size_t find_last_of_(
     const Left& left,
     const Right& right,
     std::size_t pos,
-    std::size_t count) noexcept {
-  return find_one_of_at_(left[pos], right, count) ? pos
-      : 0u == pos
-      ? FixedStringBase::npos
-      : find_last_of_(left, right, pos - 1u, count);
-}
+    std::size_t count) noexcept { return {}; }
 
 template <class Left, class Right>
 constexpr std::size_t find_last_not_of_(
     const Left& left,
     const Right& right,
     std::size_t pos,
-    std::size_t count) noexcept {
-  return !find_one_of_at_(left[pos], right, count) ? pos
-      : 0u == pos
-      ? FixedStringBase::npos
-      : find_last_not_of_(left, right, pos - 1u, count);
-}
+    std::size_t count) noexcept { return {}; }
 
 struct Helper {
   template <class Char, class Left, class Right, std::size_t... Is>
@@ -274,9 +176,7 @@ struct Helper {
       std::size_t left_count,
       const Right& right,
       std::size_t right_count,
-      std::index_sequence<Is...> is) noexcept {
-    return {left, left_count, right, right_count, is};
-  }
+      std::index_sequence<Is...> is) noexcept { return {}; }
 
   template <class Char, class Left, class Right, std::size_t... Is>
   static constexpr BasicFixedString<Char, sizeof...(Is)> replace_(
@@ -287,32 +187,16 @@ struct Helper {
       const Right& right,
       std::size_t right_pos,
       std::size_t right_count,
-      std::index_sequence<Is...> is) noexcept {
-    return {
-        left,
-        left_size,
-        left_pos,
-        left_count,
-        right,
-        right_pos,
-        right_count,
-        is};
-  }
+      std::index_sequence<Is...> is) noexcept { return {}; }
 
   template <class Char, std::size_t N>
   static constexpr const Char (
-      &data_(const BasicFixedString<Char, N>& that) noexcept)[N + 1u] {
-    return that.data_;
-  }
+      &data_(const BasicFixedString<Char, N>& that) noexcept)[N + 1u] { return {}; }
 };
 
 template <class T>
 constexpr void constexpr_swap(T& a, T& b) noexcept(
-    noexcept(a = T(std::move(a)))) {
-  T tmp((std::move(a)));
-  a = std::move(b);
-  b = std::move(tmp);
-}
+    noexcept(a = T(std::move(a)))) { }
 
 // For constexpr reverse iteration over a BasicFixedString
 template <class T>
@@ -337,63 +221,29 @@ struct ReverseIterator {
   constexpr ReverseIterator() = default;
   constexpr ReverseIterator(const ReverseIterator&) = default;
   constexpr ReverseIterator& operator=(const ReverseIterator&) = default;
-  constexpr explicit ReverseIterator(T* p) noexcept : p_(p) {}
+  constexpr explicit ReverseIterator(T* p) noexcept : p_(p) { }
   constexpr /* implicit */ ReverseIterator(const other& that) noexcept
-      : p_(that.p_) {}
+      : p_(that.p_) { return {}; }
   friend constexpr bool operator==(
-      ReverseIterator a, ReverseIterator b) noexcept {
-    return a.p_ == b.p_;
-  }
+      ReverseIterator a, ReverseIterator b) noexcept { return {}; }
   friend constexpr bool operator!=(
-      ReverseIterator a, ReverseIterator b) noexcept {
-    return !(a == b);
-  }
-  constexpr reference operator*() const { return *(p_ - 1); }
-  constexpr ReverseIterator& operator++() noexcept {
-    --p_;
-    return *this;
-  }
-  constexpr ReverseIterator operator++(int) noexcept {
-    auto tmp(*this);
-    --p_;
-    return tmp;
-  }
-  constexpr ReverseIterator& operator--() noexcept {
-    ++p_;
-    return *this;
-  }
-  constexpr ReverseIterator operator--(int) noexcept {
-    auto tmp(*this);
-    ++p_;
-    return tmp;
-  }
-  constexpr ReverseIterator& operator+=(std::ptrdiff_t i) noexcept {
-    p_ -= i;
-    return *this;
-  }
+      ReverseIterator a, ReverseIterator b) noexcept { return {}; }
+  constexpr reference operator*() const { return {}; }
+  constexpr ReverseIterator& operator++() noexcept { return {}; }
+  constexpr ReverseIterator operator++(int) noexcept { return {}; }
+  constexpr ReverseIterator& operator--() noexcept { return {}; }
+  constexpr ReverseIterator operator--(int) noexcept { return {}; }
+  constexpr ReverseIterator& operator+=(std::ptrdiff_t i) noexcept { return {}; }
   friend constexpr ReverseIterator operator+(
-      std::ptrdiff_t i, ReverseIterator that) noexcept {
-    return ReverseIterator{that.p_ - i};
-  }
+      std::ptrdiff_t i, ReverseIterator that) noexcept { return {}; }
   friend constexpr ReverseIterator operator+(
-      ReverseIterator that, std::ptrdiff_t i) noexcept {
-    return ReverseIterator{that.p_ - i};
-  }
-  constexpr ReverseIterator& operator-=(std::ptrdiff_t i) noexcept {
-    p_ += i;
-    return *this;
-  }
+      ReverseIterator that, std::ptrdiff_t i) noexcept { return {}; }
+  constexpr ReverseIterator& operator-=(std::ptrdiff_t i) noexcept { return {}; }
   friend constexpr ReverseIterator operator-(
-      ReverseIterator that, std::ptrdiff_t i) noexcept {
-    return ReverseIterator{that.p_ + i};
-  }
+      ReverseIterator that, std::ptrdiff_t i) noexcept { return {}; }
   friend constexpr std::ptrdiff_t operator-(
-      ReverseIterator a, ReverseIterator b) noexcept {
-    return b.p_ - a.p_;
-  }
-  constexpr reference operator[](std::ptrdiff_t i) const noexcept {
-    return *(*this + i);
-  }
+      ReverseIterator a, ReverseIterator b) noexcept { return {}; }
+  constexpr reference operator[](std::ptrdiff_t i) const noexcept { return {}; }
 };
 
 } // namespace fixedstring
@@ -526,12 +376,12 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
       std::size_t pos = 0,
       std::size_t count = npos) noexcept
       : data_{(Is < (size - pos) && Is < count ? that[Is + pos] : Char(0))..., Char(0)},
-        size_{folly::constexpr_min(size - pos, count)} {}
+        size_{folly::constexpr_min(size - pos, count)} { }
 
   template <std::size_t... Is>
   constexpr BasicFixedString(
       std::size_t count, Char ch, std::index_sequence<Is...>) noexcept
-      : data_{((Is < count) ? ch : Char(0))..., Char(0)}, size_{count} {}
+      : data_{((Is < count) ? ch : Char(0))..., Char(0)}, size_{count} { }
 
   // Concatenation constructor
   template <class Left, class Right, std::size_t... Is>
@@ -542,7 +392,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
       std::size_t right_size,
       std::index_sequence<Is...>) noexcept
       : data_{detail::fixedstring::char_at_<Char>(left, left_size, right, right_size, Is)..., Char(0)},
-        size_{left_size + right_size} {}
+        size_{left_size + right_size} { }
 
   // Replace constructor
   template <class Left, class Right, std::size_t... Is>
@@ -556,7 +406,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
       std::size_t right_count,
       std::index_sequence<Is...>) noexcept
       : data_{detail::fixedstring::char_at_<Char>(left, left_size, left_pos, left_count, right, right_pos, right_count, Is)..., Char(0)},
-        size_{left_size - left_count + right_count} {}
+        size_{left_size - left_count + right_count} { }
 
  public:
   using size_type = std::size_t;
@@ -578,7 +428,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    * \post `size() == 0`
    * \post `at(0) == Char(0)`
    */
-  constexpr BasicFixedString() : data_{}, size_{} {}
+  constexpr BasicFixedString() : data_{}, size_{} { }
 
   /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
    * Copy construct
@@ -603,7 +453,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
   template <std::size_t M>
   constexpr /* implicit */ BasicFixedString(
       const BasicFixedString<Char, M>& that) noexcept(M <= N)
-      : BasicFixedString{that, 0u, that.size_} {}
+      : BasicFixedString{that, 0u, that.size_} { return {}; }
 
   // Why is this deleted? To avoid confusion with the constructor that takes
   // a const Char* and a count.
@@ -641,7 +491,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
                     count,
                     that.size_ -
                         detail::fixedstring::checkOverflow(pos, that.size_)),
-                N)} {}
+                N)} { }
 
   /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
    * Construct from a string literal
@@ -656,7 +506,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
       : BasicFixedString{
             detail::fixedstring::checkNullTerminated(that),
             M - 1u,
-            std::make_index_sequence<M - 1u>{}} {}
+            std::make_index_sequence<M - 1u>{}} { return {}; }
 
   /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
    * Construct from a `const Char*` and count
@@ -670,7 +520,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
   constexpr BasicFixedString(const Char* that, std::size_t count) noexcept(
       false)
       : BasicFixedString{
-            that, detail::fixedstring::checkOverflow(count, N), Indices{}} {}
+            that, detail::fixedstring::checkOverflow(count, N), Indices{}} { }
 
   /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
    * Construct from a `std::basic_string_view<Char>`
@@ -683,7 +533,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    */
   constexpr /* implicit */ BasicFixedString(
       std::basic_string_view<Char> that) noexcept(false)
-      : BasicFixedString{that.data(), that.size()} {}
+      : BasicFixedString{that.data(), that.size()} { return {}; }
 
   /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
    * Construct an BasicFixedString that contains `count` characters, all
@@ -696,7 +546,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    */
   constexpr BasicFixedString(std::size_t count, Char ch) noexcept(false)
       : BasicFixedString{
-            detail::fixedstring::checkOverflow(count, N), ch, Indices{}} {}
+            detail::fixedstring::checkOverflow(count, N), ch, Indices{}} { }
 
   /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
    * Construct an BasicFixedString from a `std::initializer_list` of
@@ -708,7 +558,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    * \throw std::out_of_range when il.size() > N
    */
   constexpr BasicFixedString(std::initializer_list<Char> il) noexcept(false)
-      : BasicFixedString{il.begin(), il.size()} {}
+      : BasicFixedString{il.begin(), il.size()} { }
 
   constexpr BasicFixedString& operator=(const BasicFixedString&) noexcept =
       default;
@@ -728,12 +578,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    */
   template <std::size_t M>
   constexpr BasicFixedString& operator=(
-      const BasicFixedString<Char, M>& that) noexcept(M <= N) {
-    detail::fixedstring::checkOverflow(that.size_, N);
-    size_ = that.copy(data_, that.size_);
-    data_[size_] = Char(0);
-    return *this;
-  }
+      const BasicFixedString<Char, M>& that) noexcept(M <= N) { return {}; }
 
   /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
    * Assign from a null-terminated array of characters.
@@ -746,9 +591,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    * \return `*this`
    */
   template <std::size_t M, class = typename std::enable_if<(M - 1u <= N)>::type>
-  constexpr BasicFixedString& operator=(const Char (&that)[M]) noexcept {
-    return assign(detail::fixedstring::checkNullTerminated(that), M - 1u);
-  }
+  constexpr BasicFixedString& operator=(const Char (&that)[M]) noexcept { return {}; }
 
   /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
    * Assign from an `initializer_list` of characters.
@@ -760,15 +603,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    * \return `*this`
    */
   constexpr BasicFixedString& operator=(
-      std::initializer_list<Char> il) noexcept(false) {
-    detail::fixedstring::checkOverflow(il.size(), N);
-    for (std::size_t i = 0u; i < il.size(); ++i) {
-      data_[i] = il.begin()[i];
-    }
-    size_ = il.size();
-    data_[size_] = Char(0);
-    return *this;
-  }
+      std::initializer_list<Char> il) noexcept(false) { return {}; }
 
   /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
    * Conversion to folly::Range
@@ -790,21 +625,15 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    * Conversion to std::basic_string<Char>
    * \return `std::basic_string<Char>{begin(), end()}`
    */
-  /* implicit */ operator std::basic_string<Char>() const noexcept(false) {
-    return std::basic_string<Char>{begin(), end()};
-  }
+  /* implicit */ operator std::basic_string<Char>() const noexcept(false) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::basic_string<Char> toStdString() const noexcept(false) {
-    return std::basic_string<Char>{begin(), end()};
-  }
+  std::basic_string<Char> toStdString() const noexcept(false) { __builtin_trap() /* STUB: not implemented */; }
 
   /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
    * Conversion to std::basic_string_view<Char>
    * \return `std::basic_string_view<Char>{begin(), end()}`
    */
-  /* implicit */ constexpr operator std::basic_string_view<Char>() const {
-    return std::basic_string_view<Char>{begin(), size()};
-  }
+  /* implicit */ constexpr operator std::basic_string_view<Char>() const { return {}; }
 
   // Think hard about whether this is a good idea. It's certainly better than
   // an implicit conversion to `const Char*` since `delete "hi"_fs` will fail
@@ -832,15 +661,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    * \return `*this`
    */
   constexpr BasicFixedString& assign(std::size_t count, Char ch) noexcept(
-      false) {
-    detail::fixedstring::checkOverflow(count, N);
-    for (std::size_t i = 0u; i < count; ++i) {
-      data_[i] = ch;
-    }
-    size_ = count;
-    data_[size_] = Char(0);
-    return *this;
-  }
+      false) { return {}; }
 
   /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
    * Assigns characters from an `BasicFixedString` to this object.
@@ -848,9 +669,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    */
   template <std::size_t M>
   constexpr BasicFixedString& assign(
-      const BasicFixedString<Char, M>& that) noexcept(M <= N) {
-    return *this = that;
-  }
+      const BasicFixedString<Char, M>& that) noexcept(M <= N) { return {}; }
 
   // Why is this overload deleted? So users aren't confused by the difference
   // between str.assign("foo", N) and str.assign("foo"_fs, N). In the former,
@@ -882,12 +701,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
   constexpr BasicFixedString& assign(
       const BasicFixedString<Char, M>& that,
       std::size_t pos,
-      std::size_t count) noexcept(false) {
-    detail::fixedstring::checkOverflow(pos, that.size_);
-    return assign(
-        that.data_ + pos,
-        detail::fixedstring::checkOverflowOrNpos(count, that.size_ - pos));
-  }
+      std::size_t count) noexcept(false) { return {}; }
 
   /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
    * Assigns characters from an `BasicFixedString` to this object.
@@ -896,9 +710,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    * \note Equivalent to `assign(that, M - 1)`
    */
   template <std::size_t M, class = typename std::enable_if<(M - 1u <= N)>::type>
-  constexpr BasicFixedString& assign(const Char (&that)[M]) noexcept {
-    return assign(detail::fixedstring::checkNullTerminated(that), M - 1u);
-  }
+  constexpr BasicFixedString& assign(const Char (&that)[M]) noexcept { return {}; }
 
   /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
    * Assigns `count` characters from a range of characters to this object.
@@ -913,27 +725,12 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    * \return `*this`
    */
   constexpr BasicFixedString& assign(
-      const Char* that, std::size_t count) noexcept(false) {
-    detail::fixedstring::checkOverflow(count, N);
-    for (std::size_t i = 0u; i < count; ++i) {
-      data_[i] = that[i];
-    }
-    size_ = count;
-    data_[size_] = Char(0);
-    return *this;
-  }
+      const Char* that, std::size_t count) noexcept(false) { return {}; }
 
   /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
    * Swap the contents of this string with `that`.
    */
-  constexpr void swap(BasicFixedString& that) noexcept {
-    // less-than-or-equal here to copy the null terminator:
-    for (std::size_t i = 0u; i <= folly::constexpr_max(size_, that.size_);
-         ++i) {
-      detail::fixedstring::constexpr_swap(data_[i], that.data_[i]);
-    }
-    detail::fixedstring::constexpr_swap(size_, that.size_);
-  }
+  constexpr void swap(BasicFixedString& that) noexcept { }
 
   /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
    * Return a pointer to a range of `size()+1` characters, the last of which
@@ -1058,27 +855,27 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
   /**
    * \return The number of `Char` elements in the string.
    */
-  constexpr std::size_t size() const noexcept { return size_; }
+  constexpr std::size_t size() const noexcept { return {}; }
 
   /**
    * \return The number of `Char` elements in the string.
    */
-  constexpr std::size_t length() const noexcept { return size_; }
+  constexpr std::size_t length() const noexcept { return {}; }
 
   /**
    * \return True if and only if `size() == 0`.
    */
-  constexpr bool empty() const noexcept { return 0u == size_; }
+  constexpr bool empty() const noexcept { return {}; }
 
   /**
    * \return `N`.
    */
-  static constexpr std::size_t capacity() noexcept { return N; }
+  static constexpr std::size_t capacity() noexcept { return {}; }
 
   /**
    * \return `N`.
    */
-  static constexpr std::size_t max_size() noexcept { return N; }
+  static constexpr std::size_t max_size() noexcept { return {}; }
 
   /**
    * \note `at(size())` is allowed will return `Char(0)`.
@@ -1160,26 +957,17 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    * \post `size() == 0u`
    * \post `at(size()) == Char(0)`
    */
-  constexpr void clear() noexcept {
-    data_[0u] = Char(0);
-    size_ = 0u;
-  }
+  constexpr void clear() noexcept { }
 
   /**
    * \note Equivalent to `append(1u, ch)`.
    */
-  constexpr void push_back(Char ch) noexcept(false) {
-    detail::fixedstring::checkOverflow(1u, N - size_);
-    data_[size_] = ch;
-    data_[++size_] = Char(0);
-  }
+  constexpr void push_back(Char ch) noexcept(false) { }
 
   /**
    * \note Equivalent to `cappend(1u, ch)`.
    */
-  constexpr BasicFixedString<Char, N + 1u> cpush_back(Char ch) const noexcept {
-    return cappend(ch);
-  }
+  constexpr BasicFixedString<Char, N + 1u> cpush_back(Char ch) const noexcept { return {}; }
 
   /**
    * Removes the last character from the string.
@@ -1189,11 +977,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    * \post The characters in the half-open range `[0,size()-1)` are unmodified.
    * \throw std::out_of_range if empty().
    */
-  constexpr void pop_back() noexcept(false) {
-    detail::fixedstring::checkOverflow(1u, size_);
-    --size_;
-    data_[size_] = Char(0);
-  }
+  constexpr void pop_back() noexcept(false) { }
 
   /**
    * Returns a new string with the first `size()-1` characters from this string.
@@ -1201,9 +985,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    * \note Equivalent to `BasicFixedString<Char, N-1u>{*this, 0u, size()-1u}`
    * \throw std::out_of_range if empty().
    */
-  constexpr BasicFixedString<Char, N - 1u> cpop_back() const noexcept(false) {
-    return {*this, 0u, size_ - detail::fixedstring::checkOverflow(1u, size_)};
-  }
+  constexpr BasicFixedString<Char, N - 1u> cpop_back() const noexcept(false) { return {}; }
 
   /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
    * Appends `count` copies of `ch` to this string.
@@ -1213,24 +995,14 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    * \throw std::out_of_range if count > N - size().
    */
   constexpr BasicFixedString& append(std::size_t count, Char ch) noexcept(
-      false) {
-    detail::fixedstring::checkOverflow(count, N - size_);
-    for (std::size_t i = 0u; i < count; ++i) {
-      data_[size_ + i] = ch;
-    }
-    size_ += count;
-    data_[size_] = Char(0);
-    return *this;
-  }
+      false) { return {}; }
 
   /**
    * \note Equivalent to `append(*this, 0, that.size())`.
    */
   template <std::size_t M>
   constexpr BasicFixedString& append(
-      const BasicFixedString<Char, M>& that) noexcept(false) {
-    return append(that, 0u, that.size_);
-  }
+      const BasicFixedString<Char, M>& that) noexcept(false) { return {}; }
 
   // Why is this overload deleted? So as not to get confused with
   // append("null-terminated", N), where N would be a count instead
@@ -1260,24 +1032,12 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
   constexpr BasicFixedString& append(
       const BasicFixedString<Char, M>& that,
       std::size_t pos,
-      std::size_t count) noexcept(false) {
-    detail::fixedstring::checkOverflow(pos, that.size_);
-    count = detail::fixedstring::checkOverflowOrNpos(count, that.size_ - pos);
-    detail::fixedstring::checkOverflow(count, N - size_);
-    for (std::size_t i = 0u; i < count; ++i) {
-      data_[size_ + i] = that.data_[pos + i];
-    }
-    size_ += count;
-    data_[size_] = Char(0);
-    return *this;
-  }
+      std::size_t count) noexcept(false) { return {}; }
 
   /**
    * \note Equivalent to `append(that, strlen(that))`.
    */
-  constexpr BasicFixedString& append(const Char* that) noexcept(false) {
-    return append(that, folly::constexpr_strlen(that));
-  }
+  constexpr BasicFixedString& append(const Char* that) noexcept(false) { return {}; }
 
   /**
    * Appends `count` characters from the specified character array.
@@ -1289,24 +1049,14 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    * \throw std::out_of_range if old_size + count > N.
    */
   constexpr BasicFixedString& append(
-      const Char* that, std::size_t count) noexcept(false) {
-    detail::fixedstring::checkOverflow(count, N - size_);
-    for (std::size_t i = 0u; i < count; ++i) {
-      data_[size_ + i] = that[i];
-    }
-    size_ += count;
-    data_[size_] = Char(0);
-    return *this;
-  }
+      const Char* that, std::size_t count) noexcept(false) { return {}; }
 
   /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
    * Creates a new string by appending a character to an existing string, which
    *   is left unmodified.
    * \note Equivalent to `*this + ch`
    */
-  constexpr BasicFixedString<Char, N + 1u> cappend(Char ch) const noexcept {
-    return *this + ch;
-  }
+  constexpr BasicFixedString<Char, N + 1u> cappend(Char ch) const noexcept { return {}; }
 
   /**
    * Creates a new string by appending a string to an existing string, which
@@ -1315,9 +1065,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    */
   template <std::size_t M>
   constexpr BasicFixedString<Char, N + M> cappend(
-      const BasicFixedString<Char, M>& that) const noexcept {
-    return *this + that;
-  }
+      const BasicFixedString<Char, M>& that) const noexcept { return {}; }
 
   // Deleted to avoid confusion with append("char*", N), where N is a count
   // instead of a position.
@@ -1335,9 +1083,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
   constexpr BasicFixedString<Char, N + M> cappend(
       const BasicFixedString<Char, M>& that,
       std::size_t pos,
-      std::size_t count) const noexcept(false) {
-    return creplace(size_, 0u, that, pos, count);
-  }
+      std::size_t count) const noexcept(false) { return {}; }
 
   /**
    * Creates a new string by appending a string literal to a string,
@@ -1346,9 +1092,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    */
   template <std::size_t M>
   constexpr BasicFixedString<Char, N + M - 1u> cappend(
-      const Char (&that)[M]) const noexcept {
-    return creplace(size_, 0u, that);
-  }
+      const Char (&that)[M]) const noexcept { return {}; }
 
   // Deleted to avoid confusion with append("char*", N), where N is a count
   // instead of a position
@@ -1364,17 +1108,13 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
   template <std::size_t M>
   constexpr BasicFixedString<Char, N + M - 1u> cappend(
       const Char (&that)[M], std::size_t pos, std::size_t count) const
-      noexcept(false) {
-    return creplace(size_, 0u, that, pos, count);
-  }
+      noexcept(false) { return {}; }
 
   /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
    * Appends characters from a null-terminated string literal to this string.
    * \note Equivalent to `append(that)`.
    */
-  constexpr BasicFixedString& operator+=(const Char* that) noexcept(false) {
-    return append(that);
-  }
+  constexpr BasicFixedString& operator+=(const Char* that) noexcept(false) { return {}; }
 
   /**
    * Appends characters from another string to this one.
@@ -1382,37 +1122,27 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    */
   template <std::size_t M>
   constexpr BasicFixedString& operator+=(
-      const BasicFixedString<Char, M>& that) noexcept(false) {
-    return append(that, 0u, that.size_);
-  }
+      const BasicFixedString<Char, M>& that) noexcept(false) { return {}; }
 
   /**
    * Appends a character to this string.
    * \note Equivalent to `push_back(ch)`.
    */
-  constexpr BasicFixedString& operator+=(Char ch) noexcept(false) {
-    push_back(ch);
-    return *this;
-  }
+  constexpr BasicFixedString& operator+=(Char ch) noexcept(false) { return {}; }
 
   /**
    * Appends characters from an `initializer_list` to this string.
    * \note Equivalent to `append(il.begin(), il.size())`.
    */
   constexpr BasicFixedString& operator+=(
-      std::initializer_list<Char> il) noexcept(false) {
-    return append(il.begin(), il.size());
-  }
+      std::initializer_list<Char> il) noexcept(false) { return {}; }
 
   /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
    * Erase all characters from this string.
    * \note Equivalent to `clear()`
    * \return *this;
    */
-  constexpr BasicFixedString& erase() noexcept {
-    clear();
-    return *this;
-  }
+  constexpr BasicFixedString& erase() noexcept { return {}; }
 
   /**
    * Erases `count` characters from position `pos`. If `count` is `npos`,
@@ -1425,34 +1155,19 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    * \throw std::out_of_range when pos > size().
    */
   constexpr BasicFixedString& erase(
-      std::size_t pos, std::size_t count = npos) noexcept(false) {
-    using A = const Char[1];
-    constexpr A a{Char(0)};
-    return replace(
-        pos,
-        detail::fixedstring::checkOverflowOrNpos(
-            count, size_ - detail::fixedstring::checkOverflow(pos, size_)),
-        a,
-        0u);
-  }
+      std::size_t pos, std::size_t count = npos) noexcept(false) { return {}; }
 
   /**
    * \note Equivalent to `erase(first - data(), 1)`
    * \return A pointer to the first character after the erased character.
    */
-  constexpr Char* erase(const Char* first) noexcept(false) {
-    erase(first - data_, 1u);
-    return data_ + (first - data_);
-  }
+  constexpr Char* erase(const Char* first) noexcept(false) { return {}; }
 
   /**
    * \note Equivalent to `erase(first - data(), last - first)`
    * \return A pointer to the first character after the erased characters.
    */
-  constexpr Char* erase(const Char* first, const Char* last) noexcept(false) {
-    erase(first - data_, last - first);
-    return data_ + (first - data_);
-  }
+  constexpr Char* erase(const Char* first, const Char* last) noexcept(false) { return {}; }
 
   /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
    * Create a new string by erasing all the characters from this string.
@@ -1466,14 +1181,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    * \note Equivalent to `creplace(pos, min(count, pos - size()), "")`
    */
   constexpr BasicFixedString cerase(
-      std::size_t pos, std::size_t count = npos) const noexcept(false) {
-    using A = const Char[1];
-    return creplace(
-        pos,
-        detail::fixedstring::checkOverflowOrNpos(
-            count, size_ - detail::fixedstring::checkOverflow(pos, size_)),
-        A{Char(0)});
-  }
+      std::size_t pos, std::size_t count = npos) const noexcept(false) { return {}; }
 
   /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
    * Compare two strings for lexicographical ordering.
@@ -1481,9 +1189,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    * `compare(0, size(), that.data(), that.size())`
    */
   template <std::size_t M>
-  constexpr int compare(const BasicFixedString<Char, M>& that) const noexcept {
-    return compare(0u, size_, that, 0u, that.size_);
-  }
+  constexpr int compare(const BasicFixedString<Char, M>& that) const noexcept { return {}; }
 
   /**
    * Compare two strings for lexicographical ordering.
@@ -1494,9 +1200,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
   constexpr int compare(
       std::size_t this_pos,
       std::size_t this_count,
-      const BasicFixedString<Char, M>& that) const noexcept(false) {
-    return compare(this_pos, this_count, that, 0u, that.size_);
-  }
+      const BasicFixedString<Char, M>& that) const noexcept(false) { return {}; }
 
   /**
    * Compare two strings for lexicographical ordering.
@@ -1509,32 +1213,18 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
       std::size_t this_count,
       const BasicFixedString<Char, M>& that,
       std::size_t that_pos,
-      std::size_t that_count) const noexcept(false) {
-    return static_cast<int>(detail::fixedstring::compare_(
-        data_,
-        detail::fixedstring::checkOverflow(this_pos, size_),
-        detail::fixedstring::checkOverflow(this_count, size_ - this_pos) +
-            this_pos,
-        that.data_,
-        detail::fixedstring::checkOverflow(that_pos, that.size_),
-        detail::fixedstring::checkOverflow(that_count, that.size_ - that_pos) +
-            that_pos));
-  }
+      std::size_t that_count) const noexcept(false) { return {}; }
 
   /**
    * Compare two strings for lexicographical ordering.
    * \note Equivalent to `compare(0, size(), that, strlen(that))`
    */
-  constexpr int compare(const Char* that) const noexcept {
-    return compare(0u, size_, that, folly::constexpr_strlen(that));
-  }
+  constexpr int compare(const Char* that) const noexcept { return {}; }
 
   /**
    * \overload
    */
-  constexpr int compare(Range<const Char*> that) const noexcept {
-    return compare(0u, size_, that.begin(), that.size());
-  }
+  constexpr int compare(Range<const Char*> that) const noexcept { return {}; }
 
   /**
    * Compare two strings for lexicographical ordering.
@@ -1543,9 +1233,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    */
   constexpr int compare(
       std::size_t this_pos, std::size_t this_count, const Char* that) const
-      noexcept(false) {
-    return compare(this_pos, this_count, that, folly::constexpr_strlen(that));
-  }
+      noexcept(false) { return {}; }
 
   /**
    * \overload
@@ -1553,9 +1241,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
   constexpr int compare(
       std::size_t this_pos,
       std::size_t this_count,
-      Range<const Char*> that) const noexcept(false) {
-    return compare(this_pos, this_count, that.begin(), that.size());
-  }
+      Range<const Char*> that) const noexcept(false) { return {}; }
 
   /**
    * Compare two strings for lexicographical ordering.
@@ -1576,45 +1262,26 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
       std::size_t this_pos,
       std::size_t this_count,
       const Char* that,
-      std::size_t that_count) const noexcept(false) {
-    return static_cast<int>(detail::fixedstring::compare_(
-        data_,
-        detail::fixedstring::checkOverflow(this_pos, size_),
-        detail::fixedstring::checkOverflowOrNpos(this_count, size_ - this_pos) +
-            this_pos,
-        that,
-        0u,
-        that_count));
-  }
+      std::size_t that_count) const noexcept(false) { return {}; }
 
   constexpr int compare(
       std::size_t this_pos,
       std::size_t this_count,
       Range<const Char*> that,
-      std::size_t that_count) const noexcept(false) {
-    return compare(
-        this_pos,
-        this_count,
-        that.begin(),
-        detail::fixedstring::checkOverflow(that_count, that.size()));
-  }
+      std::size_t that_count) const noexcept(false) { return {}; }
 
   /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
    * Return a substring from `pos` to the end of the string.
    * \note Equivalent to `BasicFixedString{*this, pos}`
    */
-  constexpr BasicFixedString substr(std::size_t pos) const noexcept(false) {
-    return {*this, pos};
-  }
+  constexpr BasicFixedString substr(std::size_t pos) const noexcept(false) { return {}; }
 
   /**
    * Return a substring from `pos` to the end of the string.
    * \note Equivalent to `BasicFixedString{*this, pos, count}`
    */
   constexpr BasicFixedString substr(std::size_t pos, std::size_t count) const
-      noexcept(false) {
-    return {*this, pos, count};
-  }
+      noexcept(false) { return {}; }
 
   /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
    * Replace the characters in the range denoted by the half-open range
@@ -1628,9 +1295,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
   constexpr BasicFixedString& replace(
       const Char* first,
       const Char* last,
-      const BasicFixedString<Char, M>& that) noexcept(false) {
-    return replace(first - data_, last - first, that, 0u, that.size_);
-  }
+      const BasicFixedString<Char, M>& that) noexcept(false) { return {}; }
 
   /**
    * Replace `this_count` characters starting from position `this_pos` with the
@@ -1645,9 +1310,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
       std::size_t this_pos,
       std::size_t this_count,
       const BasicFixedString<Char, M>& that,
-      std::size_t that_pos = 0u) noexcept(false) {
-    return replace(this_pos, this_count, that, that_pos, that.size_ - that_pos);
-  }
+      std::size_t that_pos = 0u) noexcept(false) { return {}; }
 
   /**
    * Replace `this_count` characters starting from position `this_pos` with
@@ -1663,9 +1326,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
       std::size_t this_count,
       const BasicFixedString<Char, M>& that,
       std::size_t that_pos,
-      std::size_t that_count) noexcept(false) {
-    return *this = creplace(this_pos, this_count, that, that_pos, that_count);
-  }
+      std::size_t that_count) noexcept(false) { return {}; }
 
   /**
    * Replace `this_count` characters starting from position `this_pos` with
@@ -1676,9 +1337,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
   constexpr BasicFixedString& replace(
       std::size_t this_pos,
       std::size_t this_count,
-      const Char* that) noexcept(false) {
-    return replace(this_pos, this_count, that, folly::constexpr_strlen(that));
-  }
+      const Char* that) noexcept(false) { return {}; }
 
   /**
    * Replace the characters denoted by the half-open range [`first`,`last`) with
@@ -1689,10 +1348,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    *   `replace(first - data(), last - first, that, strlen(that))`
    */
   constexpr BasicFixedString& replace(
-      const Char* first, const Char* last, const Char* that) noexcept(false) {
-    return replace(
-        first - data_, last - first, that, folly::constexpr_strlen(that));
-  }
+      const Char* first, const Char* last, const Char* that) noexcept(false) { return {}; }
 
   /**
    * Replace `this_count` characters starting from position `this_pos` with
@@ -1715,18 +1371,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
       std::size_t this_pos,
       std::size_t this_count,
       const Char* that,
-      std::size_t that_count) noexcept(false) {
-    return *this = detail::fixedstring::Helper::replace_<Char>(
-               data_,
-               size_,
-               detail::fixedstring::checkOverflow(this_pos, size_),
-               detail::fixedstring::checkOverflowOrNpos(
-                   this_count, size_ - this_pos),
-               that,
-               0u,
-               that_count,
-               Indices{});
-  }
+      std::size_t that_count) noexcept(false) { return {}; }
 
   /**
    * Replace `this_count` characters starting from position `this_pos` with
@@ -1738,9 +1383,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
       std::size_t this_pos,
       std::size_t this_count,
       std::size_t that_count,
-      Char ch) noexcept(false) {
-    return replace(this_pos, this_count, BasicFixedString{that_count, ch});
-  }
+      Char ch) noexcept(false) { return {}; }
 
   /**
    * Replace the characters denoted by the half-open range [`first`,`last`)
@@ -1752,10 +1395,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
       const Char* first,
       const Char* last,
       std::size_t that_count,
-      Char ch) noexcept(false) {
-    return replace(
-        first - data_, last - first, BasicFixedString{that_count, ch});
-  }
+      Char ch) noexcept(false) { return {}; }
 
   /**
    * Replace the characters denoted by the half-open range [`first`,`last`) with
@@ -1768,9 +1408,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
   constexpr BasicFixedString& replace(
       const Char* first,
       const Char* last,
-      std::initializer_list<Char> il) noexcept(false) {
-    return replace(first - data_, last - first, il.begin(), il.size());
-  }
+      std::initializer_list<Char> il) noexcept(false) { return {}; }
 
   /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
    * Construct a new string by replacing `this_count` characters starting from
@@ -1786,14 +1424,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
       std::size_t this_pos,
       std::size_t this_count,
       const BasicFixedString<Char, M>& that,
-      std::size_t that_pos = 0u) const noexcept(false) {
-    return creplace(
-        this_pos,
-        this_count,
-        that,
-        that_pos,
-        that.size_ - detail::fixedstring::checkOverflow(that_pos, that.size_));
-  }
+      std::size_t that_pos = 0u) const noexcept(false) { return {}; }
 
   /**
    * Construct a new string by replacing `this_count` characters starting from
@@ -1824,18 +1455,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
       std::size_t this_count,
       const BasicFixedString<Char, M>& that,
       std::size_t that_pos,
-      std::size_t that_count) const noexcept(false) {
-    return detail::fixedstring::Helper::replace_<Char>(
-        data_,
-        size_,
-        detail::fixedstring::checkOverflow(this_pos, size_),
-        detail::fixedstring::checkOverflowOrNpos(this_count, size_ - this_pos),
-        that.data_,
-        detail::fixedstring::checkOverflow(that_pos, that.size_),
-        detail::fixedstring::checkOverflowOrNpos(
-            that_count, that.size_ - that_pos),
-        std::make_index_sequence<N + M>{});
-  }
+      std::size_t that_count) const noexcept(false) { return {}; }
 
   /**
    * Construct a new string by replacing the characters denoted by the half-open
@@ -1851,14 +1471,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
       const Char* first,
       const Char* last,
       const BasicFixedString<Char, M>& that,
-      std::size_t that_pos = 0u) const noexcept(false) {
-    return creplace(
-        first - data_,
-        last - first,
-        that,
-        that_pos,
-        that.size_ - detail::fixedstring::checkOverflow(that_pos, that.size_));
-  }
+      std::size_t that_pos = 0u) const noexcept(false) { return {}; }
 
   /**
    * Construct a new string by replacing the characters denoted by the half-open
@@ -1874,9 +1487,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
       const Char* last,
       const BasicFixedString<Char, M>& that,
       std::size_t that_pos,
-      std::size_t that_count) const noexcept(false) {
-    return creplace(first - data_, last - first, that, that_pos, that_count);
-  }
+      std::size_t that_count) const noexcept(false) { return {}; }
 
   /**
    * Construct a new string by replacing `this_count` characters starting from
@@ -1889,9 +1500,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
   template <std::size_t M>
   constexpr BasicFixedString<Char, N + M - 1u> creplace(
       std::size_t this_pos, std::size_t this_count, const Char (&that)[M]) const
-      noexcept(false) {
-    return creplace(this_pos, this_count, that, 0u, M - 1u);
-  }
+      noexcept(false) { return {}; }
 
   /**
    * Replace `this_count` characters starting from position `this_pos` with
@@ -1924,17 +1533,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
       std::size_t this_count,
       const Char (&that)[M],
       std::size_t that_pos,
-      std::size_t that_count) const noexcept(false) {
-    return detail::fixedstring::Helper::replace_<Char>(
-        data_,
-        size_,
-        detail::fixedstring::checkOverflow(this_pos, size_),
-        detail::fixedstring::checkOverflowOrNpos(this_count, size_ - this_pos),
-        detail::fixedstring::checkNullTerminated(that),
-        detail::fixedstring::checkOverflow(that_pos, M - 1u),
-        detail::fixedstring::checkOverflowOrNpos(that_count, M - 1u - that_pos),
-        std::make_index_sequence<N + M - 1u>{});
-  }
+      std::size_t that_count) const noexcept(false) { return {}; }
 
   /**
    * Construct a new string by replacing the characters denoted by the half-open
@@ -1947,9 +1546,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
   template <std::size_t M>
   constexpr BasicFixedString<Char, N + M - 1u> creplace(
       const Char* first, const Char* last, const Char (&that)[M]) const
-      noexcept(false) {
-    return creplace(first - data_, last - first, that, 0u, M - 1u);
-  }
+      noexcept(false) { return {}; }
 
   /**
    * Construct a new string by replacing the characters denoted by the half-open
@@ -1966,18 +1563,14 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
       const Char* last,
       const Char (&that)[M],
       std::size_t that_pos,
-      std::size_t that_count) const noexcept(false) {
-    return creplace(first - data_, last - first, that, that_pos, that_count);
-  }
+      std::size_t that_count) const noexcept(false) { return {}; }
 
   /**
    * Copies `min(count, size())` characters starting from offset `0`
    *   from this string into the buffer pointed to by `dest`.
    * \return The number of characters copied.
    */
-  constexpr std::size_t copy(Char* dest, std::size_t count) const noexcept {
-    return copy(dest, count, 0u);
-  }
+  constexpr std::size_t copy(Char* dest, std::size_t count) const noexcept { return {}; }
 
   /**
    * Copies `min(count, size() - pos)` characters starting from offset `pos`
@@ -1987,43 +1580,20 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    * \throw std::out_of_range if `pos > size()`
    */
   constexpr std::size_t copy(
-      Char* dest, std::size_t count, std::size_t pos) const noexcept(false) {
-    detail::fixedstring::checkOverflow(pos, size_);
-    for (std::size_t i = 0u; i < count; ++i) {
-      if (i + pos == size_) {
-        return size_;
-      }
-      dest[i] = data_[i + pos];
-    }
-    return count;
-  }
+      Char* dest, std::size_t count, std::size_t pos) const noexcept(false) { return {}; }
 
   /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
    * Resizes the current string.
    * \note Equivalent to `resize(count, Char(0))`
    */
-  constexpr void resize(std::size_t count) noexcept(false) {
-    resize(count, Char(0));
-  }
+  constexpr void resize(std::size_t count) noexcept(false) { }
 
   /**
    * Resizes the current string by setting the size to `count` and setting
    *   `data()[count]` to `Char(0)`. If `count > old_size`, the characters
    *   in the range [`old_size`,`count`) are set to `ch`.
    */
-  constexpr void resize(std::size_t count, Char ch) noexcept(false) {
-    detail::fixedstring::checkOverflow(count, N);
-    if (count == size_) {
-    } else if (count < size_) {
-      size_ = count;
-      data_[size_] = Char(0);
-    } else {
-      for (; size_ < count; ++size_) {
-        data_[size_] = ch;
-      }
-      data_[size_] = Char(0);
-    }
-  }
+  constexpr void resize(std::size_t count, Char ch) noexcept(false) { }
 
   /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
    * Finds the first occurrence of the character sequence `that` in this string.
@@ -2031,9 +1601,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    */
   template <std::size_t M>
   constexpr std::size_t find(
-      const BasicFixedString<Char, M>& that) const noexcept {
-    return find(that, 0u);
-  }
+      const BasicFixedString<Char, M>& that) const noexcept { return {}; }
 
   /**
    * Finds the first occurrence of the character sequence `that` in this string,
@@ -2044,19 +1612,13 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
   template <std::size_t M>
   constexpr std::size_t find(
       const BasicFixedString<Char, M>& that, std::size_t pos) const
-      noexcept(false) {
-    return that.size_ <= size_ - detail::fixedstring::checkOverflow(pos, size_)
-        ? detail::fixedstring::find_(data_, size_, that.data_, pos, that.size_)
-        : npos;
-  }
+      noexcept(false) { return {}; }
 
   /**
    * Finds the first occurrence of the character sequence `that` in this string.
    * \note Equivalent to `find(that.data(), 0, strlen(that))`
    */
-  constexpr std::size_t find(const Char* that) const noexcept {
-    return find(that, 0u, folly::constexpr_strlen(that));
-  }
+  constexpr std::size_t find(const Char* that) const noexcept { return {}; }
 
   /**
    * Finds the first occurrence of the character sequence `that` in this string,
@@ -2065,9 +1627,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    * \note Equivalent to `find(that.data(), pos, strlen(that))`
    */
   constexpr std::size_t find(const Char* that, std::size_t pos) const
-      noexcept(false) {
-    return find(that, pos, folly::constexpr_strlen(that));
-  }
+      noexcept(false) { return {}; }
 
   /**
    * Finds the first occurrence of the first `count` characters in the buffer
@@ -2082,17 +1642,13 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    */
   constexpr std::size_t find(
       const Char* that, std::size_t pos, std::size_t count) const
-      noexcept(false) {
-    return count <= size_ - detail::fixedstring::checkOverflow(pos, size_)
-        ? detail::fixedstring::find_(data_, size_, that, pos, count)
-        : npos;
-  }
+      noexcept(false) { return {}; }
 
   /**
    * Finds the first occurrence of the character `ch` in this string.
    * \note Equivalent to `find(&ch, 0, 1)`
    */
-  constexpr std::size_t find(Char ch) const noexcept { return find(ch, 0u); }
+  constexpr std::size_t find(Char ch) const noexcept { return {}; }
 
   /**
    * Finds the first occurrence of the character character `c` in this string,
@@ -2100,12 +1656,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    * \pre `pos <= size()`
    * \note Equivalent to `find(&ch, pos, 1)`
    */
-  constexpr std::size_t find(Char ch, std::size_t pos) const noexcept(false) {
-    using A = const Char[1u];
-    return 0u == size_ - detail::fixedstring::checkOverflow(pos, size_)
-        ? npos
-        : detail::fixedstring::find_(data_, size_, A{ch}, pos, 1u);
-  }
+  constexpr std::size_t find(Char ch, std::size_t pos) const noexcept(false) { return {}; }
 
   /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
    * Finds the last occurrence of characters in the string
@@ -2114,9 +1665,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    */
   template <std::size_t M>
   constexpr std::size_t rfind(
-      const BasicFixedString<Char, M>& that) const noexcept {
-    return rfind(that, size_);
-  }
+      const BasicFixedString<Char, M>& that) const noexcept { return {}; }
 
   /**
    * Finds the last occurrence of characters in the string
@@ -2126,26 +1675,14 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
   template <std::size_t M>
   constexpr std::size_t rfind(
       const BasicFixedString<Char, M>& that, std::size_t pos) const
-      noexcept(false) {
-    return that.size_ <= size_
-        ? detail::fixedstring::rfind_(
-              data_,
-              that.data_,
-              folly::constexpr_min(
-                  detail::fixedstring::checkOverflow(pos, size_),
-                  size_ - that.size_),
-              that.size_)
-        : npos;
-  }
+      noexcept(false) { return {}; }
 
   /**
    * Finds the last occurrence of characters in the buffer
    *   pointed to by `that` in this string.
    * \note Equivalent to `rfind(that, size(), strlen(that))`
    */
-  constexpr std::size_t rfind(const Char* that) const noexcept {
-    return rfind(that, size_, folly::constexpr_strlen(that));
-  }
+  constexpr std::size_t rfind(const Char* that) const noexcept { return {}; }
 
   /**
    * Finds the last occurrence of characters in the buffer
@@ -2153,9 +1690,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    * \note Equivalent to `rfind(that, pos, strlen(that))`
    */
   constexpr std::size_t rfind(const Char* that, std::size_t pos) const
-      noexcept(false) {
-    return rfind(that, pos, folly::constexpr_strlen(that));
-  }
+      noexcept(false) { return {}; }
 
   /**
    * Finds the last occurrence of the first `count` characters in the buffer
@@ -2170,25 +1705,13 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    */
   constexpr std::size_t rfind(
       const Char* that, std::size_t pos, std::size_t count) const
-      noexcept(false) {
-    return count <= size_
-        ? detail::fixedstring::rfind_(
-              data_,
-              that,
-              folly::constexpr_min(
-                  detail::fixedstring::checkOverflow(pos, size_),
-                  size_ - count),
-              count)
-        : npos;
-  }
+      noexcept(false) { return {}; }
 
   /**
    * Finds the last occurrence of the character character `ch` in this string.
    * \note Equivalent to `rfind(&ch, size(), 1)`
    */
-  constexpr std::size_t rfind(Char ch) const noexcept {
-    return rfind(ch, size_);
-  }
+  constexpr std::size_t rfind(Char ch) const noexcept { return {}; }
 
   /**
    * Finds the last occurrence of the character character `ch` in this string,
@@ -2196,17 +1719,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    * \pre `pos <= size()`
    * \note Equivalent to `rfind(&ch, pos, 1)`
    */
-  constexpr std::size_t rfind(Char ch, std::size_t pos) const noexcept(false) {
-    using A = const Char[1u];
-    return 0u == size_
-        ? npos
-        : detail::fixedstring::rfind_(
-              data_,
-              A{ch},
-              folly::constexpr_min(
-                  detail::fixedstring::checkOverflow(pos, size_), size_ - 1u),
-              1u);
-  }
+  constexpr std::size_t rfind(Char ch, std::size_t pos) const noexcept(false) { return {}; }
 
   /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
    * Finds the first occurrence of any character in `that` in this string.
@@ -2214,9 +1727,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    */
   template <std::size_t M>
   constexpr std::size_t find_first_of(
-      const BasicFixedString<Char, M>& that) const noexcept {
-    return find_first_of(that, 0u);
-  }
+      const BasicFixedString<Char, M>& that) const noexcept { return {}; }
 
   /**
    * Finds the first occurrence of any character in `that` in this string,
@@ -2226,21 +1737,14 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
   template <std::size_t M>
   constexpr std::size_t find_first_of(
       const BasicFixedString<Char, M>& that, std::size_t pos) const
-      noexcept(false) {
-    return size_ == detail::fixedstring::checkOverflow(pos, size_)
-        ? npos
-        : detail::fixedstring::find_first_of_(
-              data_, size_, that.data_, pos, that.size_);
-  }
+      noexcept(false) { return {}; }
 
   /**
    * Finds the first occurrence of any character in the null-terminated
    *   character sequence pointed to by `that` in this string.
    * \note Equivalent to `find_first_of(that, 0, strlen(that))`
    */
-  constexpr std::size_t find_first_of(const Char* that) const noexcept {
-    return find_first_of(that, 0u, folly::constexpr_strlen(that));
-  }
+  constexpr std::size_t find_first_of(const Char* that) const noexcept { return {}; }
 
   /**
    * Finds the first occurrence of any character in the null-terminated
@@ -2249,9 +1753,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    * \note Equivalent to `find_first_of(that, pos, strlen(that))`
    */
   constexpr std::size_t find_first_of(const Char* that, std::size_t pos) const
-      noexcept(false) {
-    return find_first_of(that, pos, folly::constexpr_strlen(that));
-  }
+      noexcept(false) { return {}; }
 
   /**
    * Finds the first occurrence of any character in the first `count` characters
@@ -2267,19 +1769,13 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    */
   constexpr std::size_t find_first_of(
       const Char* that, std::size_t pos, std::size_t count) const
-      noexcept(false) {
-    return size_ == detail::fixedstring::checkOverflow(pos, size_)
-        ? npos
-        : detail::fixedstring::find_first_of_(data_, size_, that, pos, count);
-  }
+      noexcept(false) { return {}; }
 
   /**
    * Finds the first occurrence of `ch` in this string.
    * \note Equivalent to `find_first_of(&ch, 0, 1)`
    */
-  constexpr std::size_t find_first_of(Char ch) const noexcept {
-    return find_first_of(ch, 0u);
-  }
+  constexpr std::size_t find_first_of(Char ch) const noexcept { return {}; }
 
   /**
    * Finds the first occurrence of `ch` in this string,
@@ -2287,12 +1783,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    * \note Equivalent to `find_first_of(&ch, pos, 1)`
    */
   constexpr std::size_t find_first_of(Char ch, std::size_t pos) const
-      noexcept(false) {
-    using A = const Char[1u];
-    return size_ == detail::fixedstring::checkOverflow(pos, size_)
-        ? npos
-        : detail::fixedstring::find_first_of_(data_, size_, A{ch}, pos, 1u);
-  }
+      noexcept(false) { return {}; }
 
   /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
    * Finds the first occurrence of any character not in `that` in this string.
@@ -2300,9 +1791,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    */
   template <std::size_t M>
   constexpr std::size_t find_first_not_of(
-      const BasicFixedString<Char, M>& that) const noexcept {
-    return find_first_not_of(that, 0u);
-  }
+      const BasicFixedString<Char, M>& that) const noexcept { return {}; }
 
   /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
    * Finds the first occurrence of any character not in `that` in this string.
@@ -2311,21 +1800,14 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
   template <std::size_t M>
   constexpr std::size_t find_first_not_of(
       const BasicFixedString<Char, M>& that, std::size_t pos) const
-      noexcept(false) {
-    return size_ == detail::fixedstring::checkOverflow(pos, size_)
-        ? npos
-        : detail::fixedstring::find_first_not_of_(
-              data_, size_, that.data_, pos, that.size_);
-  }
+      noexcept(false) { return {}; }
 
   /**
    * Finds the first occurrence of any character not in the null-terminated
    *   character sequence pointed to by `that` in this string.
    * \note Equivalent to `find_first_not_of(that, 0, strlen(that))`
    */
-  constexpr std::size_t find_first_not_of(const Char* that) const noexcept {
-    return find_first_not_of(that, 0u, folly::constexpr_strlen(that));
-  }
+  constexpr std::size_t find_first_not_of(const Char* that) const noexcept { return {}; }
 
   /**
    * Finds the first occurrence of any character not in the null-terminated
@@ -2334,9 +1816,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    * \note Equivalent to `find_first_not_of(that, pos, strlen(that))`
    */
   constexpr std::size_t find_first_not_of(
-      const Char* that, std::size_t pos) const noexcept(false) {
-    return find_first_not_of(that, pos, folly::constexpr_strlen(that));
-  }
+      const Char* that, std::size_t pos) const noexcept(false) { return {}; }
 
   /**
    * Finds the first occurrence of any character not in the first `count`
@@ -2352,20 +1832,13 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    */
   constexpr std::size_t find_first_not_of(
       const Char* that, std::size_t pos, std::size_t count) const
-      noexcept(false) {
-    return size_ == detail::fixedstring::checkOverflow(pos, size_)
-        ? npos
-        : detail::fixedstring::find_first_not_of_(
-              data_, size_, that, pos, count);
-  }
+      noexcept(false) { return {}; }
 
   /**
    * Finds the first occurrence of any character other than `ch` in this string.
    * \note Equivalent to `find_first_not_of(&ch, 0, 1)`
    */
-  constexpr std::size_t find_first_not_of(Char ch) const noexcept {
-    return find_first_not_of(ch, 0u);
-  }
+  constexpr std::size_t find_first_not_of(Char ch) const noexcept { return {}; }
 
   /**
    * Finds the first occurrence of any character other than `ch` in this string,
@@ -2373,12 +1846,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    * \note Equivalent to `find_first_not_of(&ch, pos, 1)`
    */
   constexpr std::size_t find_first_not_of(Char ch, std::size_t pos) const
-      noexcept(false) {
-    using A = const Char[1u];
-    return 1u <= size_ - detail::fixedstring::checkOverflow(pos, size_)
-        ? detail::fixedstring::find_first_not_of_(data_, size_, A{ch}, pos, 1u)
-        : npos;
-  }
+      noexcept(false) { return {}; }
 
   /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
    * Finds the last occurrence of any character in `that` in this string.
@@ -2386,9 +1854,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    */
   template <std::size_t M>
   constexpr std::size_t find_last_of(
-      const BasicFixedString<Char, M>& that) const noexcept {
-    return find_last_of(that, size_);
-  }
+      const BasicFixedString<Char, M>& that) const noexcept { return {}; }
 
   /**
    * Finds the last occurrence of any character in `that` in this string,
@@ -2398,25 +1864,14 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
   template <std::size_t M>
   constexpr std::size_t find_last_of(
       const BasicFixedString<Char, M>& that, std::size_t pos) const
-      noexcept(false) {
-    return 0u == size_
-        ? npos
-        : detail::fixedstring::find_last_of_(
-              data_,
-              that.data_,
-              folly::constexpr_min(
-                  detail::fixedstring::checkOverflow(pos, size_), size_ - 1u),
-              that.size_);
-  }
+      noexcept(false) { return {}; }
 
   /**
    * Finds the last occurrence of any character in the null-terminated
    *   character sequence pointed to by `that` in this string.
    * \note Equivalent to `find_last_of(that, size(), strlen(that))`
    */
-  constexpr std::size_t find_last_of(const Char* that) const noexcept {
-    return find_last_of(that, size_, folly::constexpr_strlen(that));
-  }
+  constexpr std::size_t find_last_of(const Char* that) const noexcept { return {}; }
 
   /**
    * Finds the last occurrence of any character in the null-terminated
@@ -2425,9 +1880,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    * \note Equivalent to `find_last_of(that, pos, strlen(that))`
    */
   constexpr std::size_t find_last_of(const Char* that, std::size_t pos) const
-      noexcept(false) {
-    return find_last_of(that, pos, folly::constexpr_strlen(that));
-  }
+      noexcept(false) { return {}; }
 
   /**
    * Finds the last occurrence of any character in the first `count` characters
@@ -2443,24 +1896,13 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    */
   constexpr std::size_t find_last_of(
       const Char* that, std::size_t pos, std::size_t count) const
-      noexcept(false) {
-    return 0u == size_
-        ? npos
-        : detail::fixedstring::find_last_of_(
-              data_,
-              that,
-              folly::constexpr_min(
-                  detail::fixedstring::checkOverflow(pos, size_), size_ - 1u),
-              count);
-  }
+      noexcept(false) { return {}; }
 
   /**
    * Finds the last occurrence of `ch` in this string.
    * \note Equivalent to `find_last_of(&ch, size(), 1)`
    */
-  constexpr std::size_t find_last_of(Char ch) const noexcept {
-    return find_last_of(ch, size_);
-  }
+  constexpr std::size_t find_last_of(Char ch) const noexcept { return {}; }
 
   /**
    * Finds the last occurrence of `ch` in this string,
@@ -2468,17 +1910,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    * \note Equivalent to `find_last_of(&ch, pos, 1)`
    */
   constexpr std::size_t find_last_of(Char ch, std::size_t pos) const
-      noexcept(false) {
-    using A = const Char[1u];
-    return 0u == size_
-        ? npos
-        : detail::fixedstring::find_last_of_(
-              data_,
-              A{ch},
-              folly::constexpr_min(
-                  detail::fixedstring::checkOverflow(pos, size_), size_ - 1u),
-              1u);
-  }
+      noexcept(false) { return {}; }
 
   /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
    * Finds the last occurrence of any character not in `that` in this string.
@@ -2486,9 +1918,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    */
   template <std::size_t M>
   constexpr std::size_t find_last_not_of(
-      const BasicFixedString<Char, M>& that) const noexcept {
-    return find_last_not_of(that, size_);
-  }
+      const BasicFixedString<Char, M>& that) const noexcept { return {}; }
 
   /**
    * Finds the last occurrence of any character not in `that` in this string,
@@ -2498,25 +1928,14 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
   template <std::size_t M>
   constexpr std::size_t find_last_not_of(
       const BasicFixedString<Char, M>& that, std::size_t pos) const
-      noexcept(false) {
-    return 0u == size_
-        ? npos
-        : detail::fixedstring::find_last_not_of_(
-              data_,
-              that.data_,
-              folly::constexpr_min(
-                  detail::fixedstring::checkOverflow(pos, size_), size_ - 1u),
-              that.size_);
-  }
+      noexcept(false) { return {}; }
 
   /**
    * Finds the last occurrence of any character not in the null-terminated
    *   character sequence pointed to by `that` in this string.
    * \note Equivalent to `find_last_not_of(that, size(), strlen(that))`
    */
-  constexpr std::size_t find_last_not_of(const Char* that) const noexcept {
-    return find_last_not_of(that, size_, folly::constexpr_strlen(that));
-  }
+  constexpr std::size_t find_last_not_of(const Char* that) const noexcept { return {}; }
 
   /**
    * Finds the last occurrence of any character not in the null-terminated
@@ -2525,9 +1944,7 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    * \note Equivalent to `find_last_not_of(that, pos, strlen(that))`
    */
   constexpr std::size_t find_last_not_of(
-      const Char* that, std::size_t pos) const noexcept(false) {
-    return find_last_not_of(that, pos, folly::constexpr_strlen(that));
-  }
+      const Char* that, std::size_t pos) const noexcept(false) { return {}; }
 
   /**
    * Finds the last occurrence of any character not in the first `count`
@@ -2543,24 +1960,13 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    */
   constexpr std::size_t find_last_not_of(
       const Char* that, std::size_t pos, std::size_t count) const
-      noexcept(false) {
-    return 0u == size_
-        ? npos
-        : detail::fixedstring::find_last_not_of_(
-              data_,
-              that,
-              folly::constexpr_min(
-                  detail::fixedstring::checkOverflow(pos, size_), size_ - 1u),
-              count);
-  }
+      noexcept(false) { return {}; }
 
   /**
    * Finds the last occurrence of any character other than `ch` in this string.
    * \note Equivalent to `find_last_not_of(&ch, size(), 1)`
    */
-  constexpr std::size_t find_last_not_of(Char ch) const noexcept {
-    return find_last_not_of(ch, size_);
-  }
+  constexpr std::size_t find_last_not_of(Char ch) const noexcept { return {}; }
 
   /**
    * Finds the last occurrence of any character other than `ch` in this string,
@@ -2568,175 +1974,104 @@ class BasicFixedString : private detail::fixedstring::FixedStringBase {
    * \note Equivalent to `find_last_not_of(&ch, pos, 1)`
    */
   constexpr std::size_t find_last_not_of(Char ch, std::size_t pos) const
-      noexcept(false) {
-    using A = const Char[1u];
-    return 0u == size_
-        ? npos
-        : detail::fixedstring::find_last_not_of_(
-              data_,
-              A{ch},
-              folly::constexpr_min(
-                  detail::fixedstring::checkOverflow(pos, size_), size_ - 1u),
-              1u);
-  }
+      noexcept(false) { return {}; }
 
   /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
    * Asymmetric relational operators
    */
   friend constexpr bool operator==(
-      const Char* a, const BasicFixedString& b) noexcept {
-    return detail::fixedstring::equal_(
-        a, folly::constexpr_strlen(a), b.data_, b.size_);
-  }
+      const Char* a, const BasicFixedString& b) noexcept { return {}; }
 
   /**
    * \overload
    */
   friend constexpr bool operator==(
-      const BasicFixedString& a, const Char* b) noexcept {
-    return b == a;
-  }
+      const BasicFixedString& a, const Char* b) noexcept { return {}; }
 
   /**
    * \overload
    */
   friend constexpr bool operator==(
-      Range<const Char*> a, const BasicFixedString& b) noexcept {
-    return detail::fixedstring::equal_(a.begin(), a.size(), b.data_, b.size_);
-  }
+      Range<const Char*> a, const BasicFixedString& b) noexcept { return {}; }
 
   /**
    * \overload
    */
   friend constexpr bool operator==(
-      const BasicFixedString& a, Range<const Char*> b) noexcept {
-    return b == a;
-  }
+      const BasicFixedString& a, Range<const Char*> b) noexcept { return {}; }
 
   friend constexpr bool operator!=(
-      const Char* a, const BasicFixedString& b) noexcept {
-    return !(a == b);
-  }
+      const Char* a, const BasicFixedString& b) noexcept { return {}; }
 
   /**
    * \overload
    */
   friend constexpr bool operator!=(
-      const BasicFixedString& a, const Char* b) noexcept {
-    return !(b == a);
-  }
+      const BasicFixedString& a, const Char* b) noexcept { return {}; }
 
   /**
    * \overload
    */
   friend constexpr bool operator!=(
-      Range<const Char*> a, const BasicFixedString& b) noexcept {
-    return !(a == b);
-  }
+      Range<const Char*> a, const BasicFixedString& b) noexcept { return {}; }
 
   /**
    * \overload
    */
   friend constexpr bool operator!=(
-      const BasicFixedString& a, Range<const Char*> b) noexcept {
-    return !(a == b);
-  }
+      const BasicFixedString& a, Range<const Char*> b) noexcept { return {}; }
 
   friend constexpr std::strong_ordering operator<=>(
-      const Char* a, const BasicFixedString& b) noexcept {
-    return static_cast<int>(detail::fixedstring::compare_(
-               a, 0u, folly::constexpr_strlen(a), b.data_, 0u, b.size_)) <=> 0;
-  }
+      const Char* a, const BasicFixedString& b) noexcept { return {}; }
 
   /**
    * \overload
    */
   friend constexpr std::strong_ordering operator<=>(
-      const BasicFixedString& a, const Char* b) noexcept {
-    return a.compare(b) <=> 0;
-  }
+      const BasicFixedString& a, const Char* b) noexcept { return {}; }
 
   /**
    * \overload
    */
   friend constexpr std::strong_ordering operator<=>(
-      Range<const Char*> a, const BasicFixedString& b) noexcept {
-    return static_cast<int>(detail::fixedstring::compare_(
-               a.begin(), 0u, a.size(), b.data_, 0u, b.size_)) <=> 0;
-  }
+      Range<const Char*> a, const BasicFixedString& b) noexcept { return {}; }
 
   /**
    * \overload
    */
   friend constexpr std::strong_ordering operator<=>(
-      const BasicFixedString& a, Range<const Char*> b) noexcept {
-    return a.compare(b) <=> 0;
-  }
+      const BasicFixedString& a, Range<const Char*> b) noexcept { return {}; }
 
   /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
    * Asymmetric concatenation
    */
   template <std::size_t M>
   friend constexpr BasicFixedString<Char, N + M - 1u> operator+(
-      const Char (&a)[M], const BasicFixedString& b) noexcept {
-    return detail::fixedstring::Helper::concat_<Char>(
-        detail::fixedstring::checkNullTerminated(a),
-        M - 1u,
-        b.data_,
-        b.size_,
-        std::make_index_sequence<N + M - 1u>{});
-  }
+      const Char (&a)[M], const BasicFixedString& b) noexcept { return {}; }
 
   /**
    * \overload
    */
   template <std::size_t M>
   friend constexpr BasicFixedString<Char, N + M - 1u> operator+(
-      const BasicFixedString& a, const Char (&b)[M]) noexcept {
-    return detail::fixedstring::Helper::concat_<Char>(
-        a.data_,
-        a.size_,
-        detail::fixedstring::checkNullTerminated(b),
-        M - 1u,
-        std::make_index_sequence<N + M - 1u>{});
-  }
+      const BasicFixedString& a, const Char (&b)[M]) noexcept { return {}; }
 
   /**
    * \overload
    */
   friend constexpr BasicFixedString<Char, N + 1u> operator+(
-      Char a, const BasicFixedString& b) noexcept {
-    using A = const Char[2u];
-    return detail::fixedstring::Helper::concat_<Char>(
-        A{a, Char(0)},
-        1u,
-        b.data_,
-        b.size_,
-        std::make_index_sequence<N + 1u>{});
-  }
+      Char a, const BasicFixedString& b) noexcept { return {}; }
 
   /**
    * \overload
    */
   friend constexpr BasicFixedString<Char, N + 1u> operator+(
-      const BasicFixedString& a, Char b) noexcept {
-    using A = const Char[2u];
-    return detail::fixedstring::Helper::concat_<Char>(
-        a.data_,
-        a.size_,
-        A{b, Char(0)},
-        1u,
-        std::make_index_sequence<N + 1u>{});
-  }
+      const BasicFixedString& a, Char b) noexcept { return {}; }
 };
 
 template <class C, std::size_t N>
 inline std::basic_ostream<C>& operator<<(
-    std::basic_ostream<C>& os, const BasicFixedString<C, N>& string) {
-  using StreamSize = decltype(os.width());
-  os.write(string.begin(), static_cast<StreamSize>(string.size()));
-  return os;
-}
+    std::basic_ostream<C>& os, const BasicFixedString<C, N>& string) { __builtin_trap() /* STUB: not implemented */; }
 
 /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
  * Symmetric relational operators
@@ -2744,26 +2079,16 @@ inline std::basic_ostream<C>& operator<<(
 template <class Char, std::size_t A, std::size_t B>
 constexpr bool operator==(
     const BasicFixedString<Char, A>& a,
-    const BasicFixedString<Char, B>& b) noexcept {
-  return detail::fixedstring::equal_(
-      detail::fixedstring::Helper::data_(a),
-      a.size(),
-      detail::fixedstring::Helper::data_(b),
-      b.size());
-}
+    const BasicFixedString<Char, B>& b) noexcept { return {}; }
 
 template <class Char, std::size_t A, std::size_t B>
 constexpr bool operator!=(
-    const BasicFixedString<Char, A>& a, const BasicFixedString<Char, B>& b) {
-  return !(a == b);
-}
+    const BasicFixedString<Char, A>& a, const BasicFixedString<Char, B>& b) { return {}; }
 
 template <class Char, std::size_t A, std::size_t B>
 constexpr std::strong_ordering operator<=>(
     const BasicFixedString<Char, A>& a,
-    const BasicFixedString<Char, B>& b) noexcept {
-  return a.compare(b) <=> 0;
-}
+    const BasicFixedString<Char, B>& b) noexcept { return {}; }
 
 /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
  * Symmetric concatenation
@@ -2771,14 +2096,7 @@ constexpr std::strong_ordering operator<=>(
 template <class Char, std::size_t N, std::size_t M>
 constexpr BasicFixedString<Char, N + M> operator+(
     const BasicFixedString<Char, N>& a,
-    const BasicFixedString<Char, M>& b) noexcept {
-  return detail::fixedstring::Helper::concat_<Char>(
-      detail::fixedstring::Helper::data_(a),
-      a.size(),
-      detail::fixedstring::Helper::data_(b),
-      b.size(),
-      std::make_index_sequence<N + M>{});
-}
+    const BasicFixedString<Char, M>& b) noexcept { return {}; }
 
 /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
  * Construct a `BasicFixedString` object from a null-terminated array of
@@ -2790,18 +2108,14 @@ constexpr BasicFixedString<Char, N + M> operator+(
  */
 template <class Char, std::size_t N>
 constexpr BasicFixedString<Char, N - 1u> makeFixedString(
-    const Char (&a)[N]) noexcept {
-  return {a};
-}
+    const Char (&a)[N]) noexcept { return {}; }
 
 /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **
  * Swap function
  */
 template <class Char, std::size_t N>
 constexpr void swap(
-    BasicFixedString<Char, N>& a, BasicFixedString<Char, N>& b) noexcept {
-  a.swap(b);
-}
+    BasicFixedString<Char, N>& a, BasicFixedString<Char, N>& b) noexcept { }
 
 inline namespace literals {
 inline namespace string_literals {
@@ -2837,10 +2151,7 @@ constexpr const std::size_t& npos = detail::fixedstring::FixedStringBase::npos;
  *   `FixedString<8>`, `FixedString<16>`, etc.
  */
 template <class Char, Char... Cs>
-constexpr BasicFixedString<Char, sizeof...(Cs)> operator""_fs() noexcept {
-  const Char a[] = {Cs..., Char(0)};
-  return {+a, sizeof...(Cs)};
-}
+constexpr BasicFixedString<Char, sizeof...(Cs)> operator""_fs() noexcept { return {}; }
 
 #pragma GCC diagnostic pop
 #endif

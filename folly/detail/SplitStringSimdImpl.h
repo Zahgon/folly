@@ -37,30 +37,7 @@ namespace detail {
 
 template <bool ignoreEmpty, typename Container>
 FOLLY_NOINLINE void splitByCharScalar(
-    char sep, folly::StringPiece what, Container& res) {
-  const char* prev = what.data();
-  const char* f = prev;
-  const char* l = what.data() + what.size();
-
-  auto emplaceBack = [&](const char* sf, const char* sl) mutable {
-    if (ignoreEmpty && sf == sl) {
-      return;
-    }
-    res.emplace_back(sf, sl - sf);
-  };
-
-  while (f != l) {
-    const char* next = f + 1;
-    if (*f == sep) {
-      if (!ignoreEmpty || (prev != f)) {
-        emplaceBack(prev, f);
-      }
-      prev = next;
-    }
-    f = next;
-  }
-  emplaceBack(prev, f);
-}
+    char sep, folly::StringPiece what, Container& res) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Platform, bool ignoreEmpty>
 struct PlatformSimdSplitByChar {
@@ -68,40 +45,14 @@ struct PlatformSimdSplitByChar {
 
   template <typename Container>
   FOLLY_ALWAYS_INLINE static void emplaceBack(
-      Container& res, const std::uint8_t* f, const std::uint8_t* l) {
-    if (ignoreEmpty && f == l) {
-      return;
-    }
-    res.emplace_back(reinterpret_cast<const char*>(f), l - f);
-  }
+      Container& res, const std::uint8_t* f, const std::uint8_t* l) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Uint, typename BitsPerElement, typename Container>
   FOLLY_ALWAYS_INLINE static void outputStringsFoMmask(
       std::pair<Uint, BitsPerElement> mmask,
       const std::uint8_t* pos,
       const std::uint8_t*& prev,
-      Container& res) {
-    Uint mmaskBits = mmask.first;
-    while (mmaskBits) {
-      auto counted = folly::findFirstSet(mmaskBits) - 1;
-      auto firstSet = counted / BitsPerElement{};
-      if constexpr (BitsPerElement{} == 1) {
-        // For one bit it's cheaper to clear the lowest set bit
-        // over shifting.
-        mmaskBits &= (mmaskBits - 1);
-      } else {
-        mmaskBits >>= counted;
-        mmaskBits >>= BitsPerElement{};
-      }
-
-      const std::uint8_t* split = pos + firstSet;
-      emplaceBack(res, prev, split);
-      prev = split + 1;
-      if constexpr (BitsPerElement{} != 1) {
-        pos = prev;
-      }
-    }
-  }
+      Container& res) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Container>
   struct ForEachDelegate {
@@ -111,45 +62,23 @@ struct PlatformSimdSplitByChar {
 
     template <typename Ignore, typename UnrollIndex>
     FOLLY_ALWAYS_INLINE bool step(
-        const std::uint8_t* ptr, Ignore ignore, UnrollIndex) const {
-      reg_t loaded = Platform::loada(ptr, ignore);
-      auto mmask =
-          simd::movemask<std::uint8_t>(Platform::equal(loaded, sep), ignore);
-      outputStringsFoMmask(mmask, ptr, prev, res);
-      return false;
-    }
+        const std::uint8_t* ptr, Ignore ignore, UnrollIndex) const { __builtin_trap() /* STUB: not implemented */; }
   };
 
   template <typename Container>
   FOLLY_NOINLINE static void simdSplitByChar(
-      char sep, folly::StringPiece what, Container& res) {
-    const std::uint8_t* what_f =
-        reinterpret_cast<const std::uint8_t*>(what.data());
-    const std::uint8_t* what_l = what_f + what.size();
-
-    const std::uint8_t* prev = what_f;
-
-    ForEachDelegate<Container> delegate{
-        static_cast<std::uint8_t>(sep), prev, res};
-    simd::detail::simdForEachAligning</*unrolling*/ 1>(
-        Platform::kCardinal, what_f, what_l, delegate);
-    emplaceBack(res, prev, what_l);
-  }
+      char sep, folly::StringPiece what, Container& res) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Container>
   FOLLY_ALWAYS_INLINE void operator()(
-      char sep, folly::StringPiece what, Container& res) const {
-    return simdSplitByChar(sep, what, res);
-  }
+      char sep, folly::StringPiece what, Container& res) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <bool ignoreEmpty>
 struct PlatformSimdSplitByChar<void, ignoreEmpty> {
   template <typename Container>
   FOLLY_ALWAYS_INLINE void operator()(
-      char sep, folly::StringPiece what, Container& res) const {
-    return splitByCharScalar<ignoreEmpty>(sep, what, res);
-  }
+      char sep, folly::StringPiece what, Container& res) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail

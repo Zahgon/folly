@@ -85,38 +85,14 @@ namespace detail {
 
 SubprocessFdActionsList::SubprocessFdActionsList(
     span<value_type const> rep) noexcept
-    : begin_{rep.data()}, end_{rep.data() + rep.size()} {
-  [[maybe_unused]] auto lt = [](auto a, auto b) { return a.first < b.first; };
-  assert(std::is_sorted(begin_, end_, lt));
-  [[maybe_unused]] auto eq = [](auto a, auto b) { return a.first == b.first; };
-  assert(std::adjacent_find(begin_, end_, eq) == end_);
-}
+    : begin_{rep.data()}, end_{rep.data() + rep.size()} { __builtin_trap() /* STUB: not implemented */; }
 
 FOLLY_DETAIL_SUBPROCESS_RAW
-auto SubprocessFdActionsList::begin() const noexcept -> value_type const* {
-  return begin_;
-}
+auto SubprocessFdActionsList::begin() const noexcept -> value_type const* { __builtin_trap() /* STUB: not implemented */; }
 FOLLY_DETAIL_SUBPROCESS_RAW
-auto SubprocessFdActionsList::end() const noexcept -> value_type const* {
-  return end_;
-}
+auto SubprocessFdActionsList::end() const noexcept -> value_type const* { __builtin_trap() /* STUB: not implemented */; }
 FOLLY_DETAIL_SUBPROCESS_RAW
-auto SubprocessFdActionsList::find(int fd) const noexcept -> int const* {
-  auto lo = begin_;
-  auto hi = end_;
-  while (lo < hi) {
-    auto mid = lo + (hi - lo) / 2;
-    if (mid->first == fd) {
-      return &mid->second;
-    }
-    if (mid->first < fd) {
-      lo = mid + 1;
-    } else {
-      hi = mid;
-    }
-  }
-  return nullptr;
-}
+auto SubprocessFdActionsList::find(int fd) const noexcept -> int const* { __builtin_trap() /* STUB: not implemented */; }
 
 // clang-format off
 static inline constexpr auto subprocess_libc_soname =
@@ -128,9 +104,7 @@ static inline constexpr auto subprocess_libc_soname =
 
 template <typename Ret>
 static Ret subprocess_libc_load(
-    void* const handle, Ret const ptr, char const* const name) {
-  return !kIsSanitize ? ptr : reinterpret_cast<Ret>(::dlsym(handle, name));
-}
+    void* const handle, Ret const ptr, char const* const name) { __builtin_trap() /* STUB: not implemented */; }
 
 #define FOLLY_DETAIL_SUBPROCESS_LIBC_X_BASE(X) \
   X(_exit, _exit)                              \
@@ -196,272 +170,68 @@ __attribute__((constructor(101))) static void subprocess_libc_init() {
 
 } // namespace detail
 
-struct Subprocess::SpawnRawArgs {
-  struct Scratch {
-    std::vector<std::pair<int, int>> fdActions;
-    std::vector<char*> setPrintPidToBuffer;
-    std::vector<std::pair<int, Options::AttrWithMeta<rlimit>>> rlimits;
+struct Subprocess::SpawnRawArgs { __builtin_trap() /* STUB: not implemented */; };
 
-    explicit Scratch(Options const& options)
-        : fdActions{options.fdActions_.begin(), options.fdActions_.end()},
-          setPrintPidToBuffer{
-              options.setPrintPidToBuffer_.begin(),
-              options.setPrintPidToBuffer_.end()},
-          rlimits{options.rlimits_.begin(), options.rlimits_.end()} {
-      std::sort(fdActions.begin(), fdActions.end());
-    }
-  };
-
-  template <typename T>
-  struct AttrWithMeta {
-    T value{};
-    int* errout{};
-  };
-
-  static char const* getCStrForNonEmpty(std::string const& str) {
-    return str.empty() ? nullptr : str.c_str();
-  }
-
-  // from options
-  char const* childDir{};
-  AttrWithMeta<int> linuxCGroupFd{-1, nullptr};
-  AttrWithMeta<char const*> linuxCGroupPath{nullptr, nullptr};
-  bool closeOtherFds{};
-#if defined(__linux__)
-  Options::AttrWithMeta<cpu_set_t> const* cpuSet{};
-#endif
-  bool detach{};
-  detail::SubprocessFdActionsList fdActions;
-  int parentDeathSignal{};
-  bool processGroupLeader{};
-  bool usePath{};
-  Options::AttrWithMeta<uid_t> const* uid{};
-  Options::AttrWithMeta<gid_t> const* gid{};
-  Options::AttrWithMeta<uid_t> const* euid{};
-  Options::AttrWithMeta<gid_t> const* egid{};
-  char* const* setPrintPidToBufferData{};
-  size_t setPrintPidToBufferSize{};
-  std::pair<int, Options::AttrWithMeta<rlimit>> const* rlimitsData{};
-  size_t rlimitsSize{};
-
-  // assigned explicitly
-  char const* const* argv{};
-  char const* const* envv{};
-  char const* executable{};
-  ChildErrorInfo* err{};
-  int syncPipeFd{-1};
-  sigset_t oldSignals{};
-
-  explicit SpawnRawArgs(Scratch const& scratch, Options const& options)
-      : childDir{getCStrForNonEmpty(options.childDir_)},
-        linuxCGroupFd{
-            options.linuxCGroupFd_.value, options.linuxCGroupFd_.errout},
-        linuxCGroupPath{
-            getCStrForNonEmpty(options.linuxCGroupPath_.value),
-            options.linuxCGroupPath_.errout},
-        closeOtherFds{options.closeOtherFds_},
-#if defined(__linux__)
-        cpuSet{get_pointer(options.cpuSet_)},
-#endif
-        detach{options.detach_},
-        fdActions{scratch.fdActions},
-#if defined(__linux__)
-        parentDeathSignal{options.parentDeathSignal_},
-#endif
-        processGroupLeader{options.processGroupLeader_},
-        usePath{options.usePath_},
-        uid{options.uid_.get_pointer()},
-        gid{options.gid_.get_pointer()},
-        euid{options.euid_.get_pointer()},
-        egid{options.egid_.get_pointer()},
-        setPrintPidToBufferData{scratch.setPrintPidToBuffer.data()},
-        setPrintPidToBufferSize{scratch.setPrintPidToBuffer.size()},
-        rlimitsData{scratch.rlimits.data()},
-        rlimitsSize{scratch.rlimits.size()} {
-    static_assert(std::is_standard_layout_v<Subprocess::SpawnRawArgs>);
-    static_assert(std::is_trivially_destructible_v<Subprocess::SpawnRawArgs>);
-  }
-};
-
-ProcessReturnCode ProcessReturnCode::make(int status) {
-  if (!WIFEXITED(status) && !WIFSIGNALED(status)) {
-    throw std::runtime_error(
-        to<std::string>("Invalid ProcessReturnCode: ", status));
-  }
-  return ProcessReturnCode(status);
-}
+ProcessReturnCode ProcessReturnCode::make(int status) { __builtin_trap() /* STUB: not implemented */; }
 
 ProcessReturnCode::ProcessReturnCode(ProcessReturnCode&& p) noexcept
-    : rawStatus_(p.rawStatus_) {
-  p.rawStatus_ = ProcessReturnCode::RV_NOT_STARTED;
-}
+    : rawStatus_(p.rawStatus_) { __builtin_trap() /* STUB: not implemented */; }
 
 ProcessReturnCode& ProcessReturnCode::operator=(
-    ProcessReturnCode&& p) noexcept {
-  rawStatus_ = p.rawStatus_;
-  p.rawStatus_ = ProcessReturnCode::RV_NOT_STARTED;
-  return *this;
-}
+    ProcessReturnCode&& p) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-ProcessReturnCode::State ProcessReturnCode::state() const {
-  if (rawStatus_ == RV_NOT_STARTED) {
-    return NOT_STARTED;
-  }
-  if (rawStatus_ == RV_RUNNING) {
-    return RUNNING;
-  }
-  if (WIFEXITED(rawStatus_)) {
-    return EXITED;
-  }
-  if (WIFSIGNALED(rawStatus_)) {
-    return KILLED;
-  }
-  assume_unreachable();
-}
+ProcessReturnCode::State ProcessReturnCode::state() const { __builtin_trap() /* STUB: not implemented */; }
 
-void ProcessReturnCode::enforce(State expected) const {
-  State s = state();
-  if (s != expected) {
-    throw std::logic_error(
-        to<std::string>(
-            "Bad use of ProcessReturnCode; state is ",
-            s,
-            " expected ",
-            expected));
-  }
-}
+void ProcessReturnCode::enforce(State expected) const { __builtin_trap() /* STUB: not implemented */; }
 
-int ProcessReturnCode::exitStatus() const {
-  enforce(EXITED);
-  return WEXITSTATUS(rawStatus_);
-}
+int ProcessReturnCode::exitStatus() const { __builtin_trap() /* STUB: not implemented */; }
 
-int ProcessReturnCode::killSignal() const {
-  enforce(KILLED);
-  return WTERMSIG(rawStatus_);
-}
+int ProcessReturnCode::killSignal() const { __builtin_trap() /* STUB: not implemented */; }
 
-bool ProcessReturnCode::coreDumped() const {
-  enforce(KILLED);
-  return WCOREDUMP(rawStatus_);
-}
+bool ProcessReturnCode::coreDumped() const { __builtin_trap() /* STUB: not implemented */; }
 
-bool ProcessReturnCode::succeeded() const {
-  return exited() && exitStatus() == 0;
-}
+bool ProcessReturnCode::succeeded() const { __builtin_trap() /* STUB: not implemented */; }
 
-std::string ProcessReturnCode::str() const {
-  switch (state()) {
-    case NOT_STARTED:
-      return "not started";
-    case RUNNING:
-      return "running";
-    case EXITED:
-      return to<std::string>("exited with status ", exitStatus());
-    case KILLED:
-      return to<std::string>(
-          "killed by signal ",
-          killSignal(),
-          (coreDumped() ? " (core dumped)" : ""));
-  }
-  assume_unreachable();
-}
+std::string ProcessReturnCode::str() const { __builtin_trap() /* STUB: not implemented */; }
 
 CalledProcessError::CalledProcessError(ProcessReturnCode rc)
-    : SubprocessError(rc.str()), returnCode_(rc) {}
+    : SubprocessError(rc.str()), returnCode_(rc) { __builtin_trap() /* STUB: not implemented */; }
 
 static inline std::string toSubprocessSpawnErrorMessage(
-    char const* executable, int errCode, int errnoValue) {
-  auto prefix = errCode == kExecFailure
-      ? "failed to execute "
-      : "error preparing to execute ";
-  return to<std::string>(prefix, executable, ": ", errnoStr(errnoValue));
-}
+    char const* executable, int errCode, int errnoValue) { __builtin_trap() /* STUB: not implemented */; }
 
 SubprocessSpawnError::SubprocessSpawnError(
     const char* executable, int errCode, int errnoValue)
     : SubprocessError(
           toSubprocessSpawnErrorMessage(executable, errCode, errnoValue)),
-      errnoValue_(errnoValue) {}
+      errnoValue_(errnoValue) { __builtin_trap() /* STUB: not implemented */; }
 
 namespace {
 
 // Copy pointers to the given strings in a format suitable for posix_spawn
-std::unique_ptr<const char*[]> cloneStrings(const std::vector<std::string>& s) {
-  std::unique_ptr<const char*[]> d(new const char*[s.size() + 1]);
-  for (size_t i = 0; i < s.size(); i++) {
-    d[i] = s[i].c_str();
-  }
-  d[s.size()] = nullptr;
-  return d;
-}
+std::unique_ptr<const char*[]> cloneStrings(const std::vector<std::string>& s) { __builtin_trap() /* STUB: not implemented */; }
 
 // Check a wait() status, throw on non-successful
-void checkStatus(ProcessReturnCode returnCode) {
-  if (returnCode.state() != ProcessReturnCode::EXITED ||
-      returnCode.exitStatus() != 0) {
-    throw CalledProcessError(returnCode);
-  }
-}
+void checkStatus(ProcessReturnCode returnCode) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
-Subprocess::Options& Subprocess::Options::fd(int fd, int action) {
-  if (fdActions_.contains(fd)) {
-    throw std::invalid_argument("fd already added");
-  }
-  if (action == Subprocess::PIPE) {
-    if (fd == 0) {
-      action = Subprocess::PIPE_IN;
-    } else if (fd == 1 || fd == 2) {
-      action = Subprocess::PIPE_OUT;
-    } else {
-      throw std::invalid_argument(
-          to<std::string>("Only fds 0, 1, 2 are valid for action=PIPE: ", fd));
-    }
-  }
-  fdActions_[fd] = action;
-  return *this;
-}
+Subprocess::Options& Subprocess::Options::fd(int fd, int action) { __builtin_trap() /* STUB: not implemented */; }
 
 #if defined(__linux__)
 
 Subprocess::Options& Subprocess::Options::setLinuxCGroupFd(
-    int cgroupFd, std::shared_ptr<int> errout) {
-  if (linuxCGroupFd_.value >= 0 || !linuxCGroupPath_.value.empty()) {
-    throw std::runtime_error("setLinuxCGroup* called more than once");
-  }
-  linuxCGroupFd_ = {cgroupFd, std::move(errout)};
-  return *this;
-}
+    int cgroupFd, std::shared_ptr<int> errout) { __builtin_trap() /* STUB: not implemented */; }
 
 Subprocess::Options& Subprocess::Options::setLinuxCGroupPath(
-    const std::string& cgroupPath, std::shared_ptr<int> errout) {
-  if (linuxCGroupFd_.value >= 0 || !linuxCGroupPath_.value.empty()) {
-    throw std::runtime_error("setLinuxCGroup* called more than once");
-  }
-  linuxCGroupPath_ = {cgroupPath, std::move(errout)};
-  return *this;
-}
+    const std::string& cgroupPath, std::shared_ptr<int> errout) { __builtin_trap() /* STUB: not implemented */; }
 
 #endif
 
-Subprocess::Options& Subprocess::Options::addPrintPidToBuffer(span<char> buf) {
-  if (buf.size() < kPidBufferMinSize) {
-    throw std::invalid_argument("buf size too small");
-  }
-  setPrintPidToBuffer_.insert(buf.data());
-  return *this;
-}
+Subprocess::Options& Subprocess::Options::addPrintPidToBuffer(span<char> buf) { __builtin_trap() /* STUB: not implemented */; }
 
 Subprocess::Options& Subprocess::Options::addRLimit(
-    int resource, rlimit limit, std::shared_ptr<int> errout) {
-  if (rlimits_.count(resource)) {
-    throw std::runtime_error("addRLimit called with same limit more than once");
-  }
-  rlimits_[resource] = AttrWithMeta<rlimit>{limit, std::move(errout)};
-  return *this;
-}
+    int resource, rlimit limit, std::shared_ptr<int> errout) { __builtin_trap() /* STUB: not implemented */; }
 
 Subprocess::Subprocess() = default;
 
@@ -470,71 +240,17 @@ Subprocess::Subprocess(
     const Options& options,
     const char* executable,
     const std::vector<std::string>* env)
-    : destroyBehavior_(options.destroyBehavior_) {
-  if (argv.empty()) {
-    throw std::invalid_argument("argv must not be empty");
-  }
-  if (!executable) {
-    executable = argv[0].c_str();
-  }
-  spawn(cloneStrings(argv), executable, options, env);
-}
+    : destroyBehavior_(options.destroyBehavior_) { __builtin_trap() /* STUB: not implemented */; }
 
 Subprocess::Subprocess(
     const std::string& cmd,
     const Options& options,
     const std::vector<std::string>* env)
-    : destroyBehavior_(options.destroyBehavior_) {
-  if (options.usePath_) {
-    throw std::invalid_argument("usePath() not allowed when running in shell");
-  }
+    : destroyBehavior_(options.destroyBehavior_) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::vector<std::string> argv = {"/bin/sh", "-c", cmd};
-  spawn(cloneStrings(argv), argv[0].c_str(), options, env);
-}
+Subprocess Subprocess::fromExistingProcess(pid_t pid) { __builtin_trap() /* STUB: not implemented */; }
 
-Subprocess Subprocess::fromExistingProcess(pid_t pid) {
-  Subprocess sp;
-  sp.pid_ = pid;
-  sp.destroyBehavior_ = DestroyBehaviorLeak;
-  sp.returnCode_ = ProcessReturnCode::makeRunning();
-  return sp;
-}
-
-Subprocess::~Subprocess() {
-  if (returnCode_.state() == ProcessReturnCode::RUNNING) {
-    if (destroyBehavior_ == DestroyBehaviorFatal) {
-      // Explicitly crash if we are destroyed without reaping the child process.
-      //
-      // If you are running into this crash, you are destroying a Subprocess
-      // without cleaning up the child process first, which can leave behind a
-      // zombie process on the system until the current process exits.  You may
-      // want to use one of the following options instead when creating the
-      // Subprocess:
-      // - Options::detach()
-      //   If you do not want to wait on the child process to complete, and do
-      //   not care about its exit status, use detach().
-      // - Options::killChildOnDestruction()
-      //   If you want the child process to be automatically killed when the
-      //   Subprocess is destroyed, use killChildOnDestruction() or
-      //   terminateChildOnDestruction()
-      XLOG(FATAL) << "Subprocess destroyed without reaping child";
-    } else if (destroyBehavior_ == DestroyBehaviorLeak) {
-      // Do nothing if we are destroyed without reaping the child process.
-      XLOG(DBG) << "Subprocess destroyed without reaping child process";
-    } else {
-      // If we are killed without reaping the child process, explicitly
-      // terminate/kill it and wait for it to exit.
-      try {
-        TimeoutDuration timeout(destroyBehavior_);
-        terminateOrKill(timeout);
-      } catch (const std::exception& ex) {
-        XLOG(WARN) << "error terminating process in Subprocess destructor: "
-                   << ex.what();
-      }
-    }
-  }
-}
+Subprocess::~Subprocess() { __builtin_trap() /* STUB: not implemented */; }
 
 struct Subprocess::ChildErrorInfo {
   int errCode;
@@ -550,143 +266,15 @@ struct Subprocess::SharedErrorData {
 
 [[noreturn]]
 FOLLY_DETAIL_SUBPROCESS_RAW void Subprocess::childError(
-    SpawnRawArgs const& args, int errCode, int errnoValue) {
-  *args.err = {errCode, errnoValue};
-  detail::subprocess_libc::_exit(errCode);
-  __builtin_unreachable();
-}
+    SpawnRawArgs const& args, int errCode, int errnoValue) { __builtin_trap() /* STUB: not implemented */; }
 
-void Subprocess::setAllNonBlocking() {
-  for (auto& p : pipes_) {
-    int fd = p.pipe.fd();
-    int flags = ::fcntl(fd, F_GETFL);
-    checkUnixError(flags, "fcntl");
-    int r = ::fcntl(fd, F_SETFL, flags | O_NONBLOCK);
-    checkUnixError(r, "fcntl");
-  }
-}
+void Subprocess::setAllNonBlocking() { __builtin_trap() /* STUB: not implemented */; }
 
 void Subprocess::spawn(
     std::unique_ptr<const char*[]> argv,
     const char* executable,
     const Options& optionsIn,
-    const std::vector<std::string>* env) {
-  if (optionsIn.usePath_ && env) {
-    throw std::invalid_argument(
-        "usePath() not allowed when overriding environment");
-  }
-
-  // Make a copy, we'll mutate options
-  Options options(optionsIn);
-
-  // On error, close all pipes_ (ignoring errors, but that seems fine here).
-  auto pipesGuard = makeGuard([this] { pipes_.clear(); });
-
-  // Allocate shared error data for child-to-parent error communication.
-  // On Apple, vfork may be mapped to fork, so the child does not share the
-  // parent's address space. Use mmap(MAP_SHARED) there; stack elsewhere.
-  SharedErrorData localShared{};
-  SharedErrorData* shared = &localShared;
-  if constexpr (kIsApple) {
-    shared = static_cast<SharedErrorData*>(::mmap(
-        nullptr,
-        sizeof(SharedErrorData),
-        PROT_READ | PROT_WRITE,
-        MAP_SHARED | MAP_ANONYMOUS,
-        -1,
-        0));
-    checkUnixError(shared == MAP_FAILED ? -1 : 0, "mmap");
-    *shared = {};
-  }
-  SCOPE_EXIT {
-    if constexpr (kIsApple) {
-      ::munmap(shared, sizeof(SharedErrorData));
-    }
-  };
-
-  // Redirect errout pointers in Options to shadow slots in shared region.
-  // Save originals for post-sync copy-back.
-  int* origErrouts[SharedErrorData::kMaxErrouts];
-  size_t numErrouts = 0;
-  auto redirectErrout = [&](int*& errout) {
-    if (errout) {
-      origErrouts[numErrouts] = errout;
-      errout = &shared->errouts[numErrouts];
-      ++numErrouts;
-    }
-  };
-  static constexpr std::array<ErroutAccessor, SharedErrorData::kNumFixedErrouts>
-      kFixedErroutAccessors{{
-          erroutOf<&Options::uid_>,
-          erroutOf<&Options::gid_>,
-          erroutOf<&Options::euid_>,
-          erroutOf<&Options::egid_>,
-      }};
-  static_assert(
-      kFixedErroutAccessors.size() == SharedErrorData::kNumFixedErrouts);
-  for (auto accessor : kFixedErroutAccessors) {
-    if (auto* pp = accessor(options)) {
-      redirectErrout(*pp);
-    }
-  }
-  for (auto& [_, attr] : options.rlimits_) {
-    redirectErrout(attr.errout);
-  }
-
-  // On Apple, create a sync pipe so the parent blocks until the child
-  // execs (O_CLOEXEC closes pipe) or _exits.
-  int syncFds[2] = {-1, -1};
-  if constexpr (kIsApple) {
-    checkUnixError(::pipe(syncFds), "pipe");
-    checkUnixError(::fcntl(syncFds[0], F_SETFD, FD_CLOEXEC), "fcntl");
-    checkUnixError(::fcntl(syncFds[1], F_SETFD, FD_CLOEXEC), "fcntl");
-  }
-  SCOPE_EXIT {
-    if (syncFds[0] >= 0) {
-      ::close(syncFds[0]);
-    }
-  };
-
-  // Perform the actual work of setting up pipes then forking and
-  // executing the child.
-  spawnInternal(
-      std::move(argv), executable, options, env, &shared->childErr, syncFds[1]);
-
-  // On Apple, synchronize with the child before reading shared data.
-  if constexpr (kIsApple) {
-    ::close(syncFds[1]);
-    syncFds[1] = -1;
-    char buf;
-    ssize_t rc;
-    do {
-      rc = ::read(syncFds[0], &buf, 1);
-    } while (rc == -1 && errno == EINTR);
-  }
-
-  // Copy shadow errout values back to user's pointers
-  for (size_t i = 0; i < numErrouts; ++i) {
-    *origErrouts[i] = shared->errouts[i];
-  }
-
-  // After spawnInternal() returns the child is alive.  We have to be very
-  // careful about throwing after this point.  We are inside the constructor,
-  // so if we throw the Subprocess object will have never existed, and the
-  // destructor will never be called.
-  //
-  // We should only throw if we got an error via the ChildErrorInfo, and we know
-  // the child has exited and can be immediately waited for.  In all other
-  // cases, we have no way of cleaning up the child.
-  readChildErrorNum(shared->childErr, executable);
-
-  // If we spawned a detached child, wait on the intermediate child process.
-  // It always exits immediately.
-  if (options.detach_) {
-    wait();
-  }
-
-  // We have fully succeeded now, so release the guard on pipes_
-  pipesGuard.dismiss();
-}
+    const std::vector<std::string>* env) { __builtin_trap() /* STUB: not implemented */; }
 
 void Subprocess::spawnInternal(
     std::unique_ptr<const char*[]> argv,
@@ -694,113 +282,7 @@ void Subprocess::spawnInternal(
     Options& options,
     const std::vector<std::string>* env,
     ChildErrorInfo* err,
-    int syncPipeFd) {
-  // Parent work, pre-fork: create pipes
-  std::vector<int> childFds;
-  // Close all of the childFds as we leave this scope
-  SCOPE_EXIT {
-    // These are only pipes, closing them shouldn't fail
-    for (int cfd : childFds) {
-      CHECK_ERR(fileops::close(cfd));
-    }
-  };
-
-  int r;
-  for (auto& p : options.fdActions_) {
-    if (p.second == PIPE_IN || p.second == PIPE_OUT) {
-      int fds[2];
-      // We're setting both ends of the pipe as close-on-exec. The child
-      // doesn't need to reset the flag on its end, as we always dup2() the fd,
-      // and dup2() fds don't share the close-on-exec flag.
-#if FOLLY_HAVE_PIPE2
-      // If possible, set close-on-exec atomically. Otherwise, a concurrent
-      // Subprocess invocation can fork() between "pipe" and "fnctl",
-      // causing FDs to leak.
-      r = ::pipe2(fds, O_CLOEXEC);
-      checkUnixError(r, "pipe2");
-#else
-      r = fileops::pipe(fds);
-      checkUnixError(r, "pipe");
-      r = fcntl(fds[0], F_SETFD, FD_CLOEXEC);
-      checkUnixError(r, "set FD_CLOEXEC");
-      r = fcntl(fds[1], F_SETFD, FD_CLOEXEC);
-      checkUnixError(r, "set FD_CLOEXEC");
-#endif
-      pipes_.emplace_back();
-      Pipe& pipe = pipes_.back();
-      pipe.direction = p.second;
-      int cfd;
-      if (p.second == PIPE_IN) {
-        // Child gets reading end
-        pipe.pipe = folly::File(fds[1], /*ownsFd=*/true);
-        cfd = fds[0];
-      } else {
-        pipe.pipe = folly::File(fds[0], /*ownsFd=*/true);
-        cfd = fds[1];
-      }
-      p.second = cfd; // ensure it gets dup2()ed
-      pipe.childFd = p.first;
-      childFds.push_back(cfd);
-    }
-  }
-
-  // This should already be sorted, as options.fdActions_ is
-  DCHECK(std::is_sorted(pipes_.begin(), pipes_.end()));
-
-  // Note that the const casts below are legit, per
-  // http://pubs.opengroup.org/onlinepubs/009695399/functions/exec.html
-
-  // Set up environment
-  std::unique_ptr<const char*[]> envHolder;
-  if (env) {
-    envHolder = cloneStrings(*env);
-  }
-
-  // Block all signals around vfork; see http://ewontfix.com/7/.
-  //
-  // As the child may run in the same address space as the parent until
-  // the actual execve() system call, any (custom) signal handlers that
-  // the parent has might alter parent's memory if invoked in the child,
-  // with undefined results.  So we block all signals in the parent before
-  // vfork(), which will cause them to be blocked in the child as well (we
-  // rely on the fact that Linux, just like all sane implementations, only
-  // clones the calling thread).  Then, in the child, we reset all signals
-  // to their default dispositions (while still blocked), and unblock them
-  // (so the exec()ed process inherits the parent's signal mask)
-  //
-  // The parent also unblocks all signals as soon as vfork() returns.
-  sigset_t allBlocked;
-  r = sigfillset(&allBlocked);
-  checkUnixError(r, "sigfillset");
-  sigset_t oldSignals;
-
-  r = pthread_sigmask(SIG_SETMASK, &allBlocked, &oldSignals);
-  checkPosixError(r, "pthread_sigmask");
-  SCOPE_EXIT {
-    // Restore signal mask
-    r = pthread_sigmask(SIG_SETMASK, &oldSignals, nullptr);
-    CHECK_EQ(r, 0) << "pthread_sigmask: " << errnoStr(r); // shouldn't fail
-  };
-
-  SpawnRawArgs::Scratch scratch{options};
-  SpawnRawArgs args{scratch, options};
-  args.argv = argv.get();
-  args.envv = env ? envHolder.get() : environ;
-  args.executable = executable;
-  args.err = err;
-  args.syncPipeFd = syncPipeFd;
-  args.oldSignals = options.sigmask_.value_or(oldSignals);
-
-  // Child is alive.  We have to be very careful about throwing after this
-  // point.  We are inside the constructor, so if we throw the Subprocess
-  // object will have never existed, and the destructor will never be called.
-  //
-  // We should only throw if we got an error via the errFd, and we know the
-  // child has exited and can be immediately waited for.  In all other cases,
-  // we have no way of cleaning up the child.
-  pid_ = spawnInternalDoFork(args);
-  returnCode_ = ProcessReturnCode::makeRunning();
-}
+    int syncPipeFd) { __builtin_trap() /* STUB: not implemented */; }
 
 // With -Wclobbered, gcc complains about vfork potentially clobbering the
 // childDir variable, even though we only use it on the child side of the
@@ -809,82 +291,14 @@ void Subprocess::spawnInternal(
 FOLLY_PUSH_WARNING
 FOLLY_GCC_DISABLE_WARNING("-Wclobbered")
 FOLLY_DETAIL_SUBPROCESS_RAW
-pid_t Subprocess::spawnInternalDoFork(SpawnRawArgs const& args) {
-  pid_t pid = detail::subprocess_libc::vfork();
-  checkUnixError(pid, errno, "failed to fork");
-  if (pid != 0) {
-    return pid;
-  }
-
-  // From this point onward, we are in the child.
-
-  // Fork a second time if detach_ was requested.
-  // This must be done before signals are restored in prepareChild()
-  if (args.detach) {
-    pid = detail::subprocess_libc::vfork();
-    if (pid == -1) {
-      // Inform our parent process of the error so it can throw in the parent.
-      childError(args, kChildFailure, errno);
-    } else if (pid != 0) {
-      // We are the intermediate process.  Exit immediately.
-      // Our child will still inform the original parent of success/failure
-      // through errFd.  The pid of the grandchild process never gets
-      // propagated back up to the original parent.  In the future we could
-      // potentially send it back using errFd if we needed to.
-      detail::subprocess_libc::_exit(0);
-    }
-  }
-
-  int errnoValue = prepareChild(args);
-  if (errnoValue != 0) {
-    childError(args, kChildFailure, errnoValue);
-  }
-
-  errnoValue = runChild(args);
-  // If we get here, exec() failed.
-  childError(args, kExecFailure, errnoValue);
-}
+pid_t Subprocess::spawnInternalDoFork(SpawnRawArgs const& args) { __builtin_trap() /* STUB: not implemented */; }
 FOLLY_POP_WARNING
 
 FOLLY_DETAIL_SUBPROCESS_RAW
-int Subprocess::prepareChildDoOptionalError(int* errout) {
-  if (errout) {
-    *errout = errno;
-    return 0;
-  } else {
-    return errno;
-  }
-}
+int Subprocess::prepareChildDoOptionalError(int* errout) { __builtin_trap() /* STUB: not implemented */; }
 
 FOLLY_DETAIL_SUBPROCESS_RAW
-int Subprocess::prepareChildDoLinuxCGroup(SpawnRawArgs const& args) {
-  auto cgroupPath = args.linuxCGroupPath;
-  auto cgroupFd = args.linuxCGroupFd;
-  if (nullptr != cgroupPath.value) {
-    int fd = detail::subprocess_libc::open(
-        cgroupPath.value, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
-    if (-1 == fd) {
-      return prepareChildDoOptionalError(cgroupPath.errout);
-    }
-    cgroupFd = {fd, cgroupPath.errout};
-  }
-  if (-1 != cgroupFd.value) {
-    int fd = detail::subprocess_libc::openat(
-        cgroupFd.value, "cgroup.procs", O_WRONLY | O_CLOEXEC);
-    if (fd == -1) {
-      return prepareChildDoOptionalError(cgroupFd.errout);
-    }
-    int rc = 0;
-    do {
-      constexpr char const buf = '0';
-      rc = detail::subprocess_libc::write(fd, &buf, 1);
-    } while (rc == -1 && errno == EINTR);
-    if (rc == -1) {
-      return prepareChildDoOptionalError(cgroupFd.errout);
-    }
-  }
-  return 0;
-}
+int Subprocess::prepareChildDoLinuxCGroup(SpawnRawArgs const& args) { __builtin_trap() /* STUB: not implemented */; }
 
 // If requested, close all other file descriptors.  Don't close
 // any fds in options.fdActions_, and don't touch stdin, stdout, stderr.
@@ -896,62 +310,7 @@ int Subprocess::prepareChildDoLinuxCGroup(SpawnRawArgs const& args) {
 // it cannot lock a mutex, just as if it were running in a signal
 // handler.
 FOLLY_DETAIL_SUBPROCESS_RAW
-void Subprocess::closeInheritedFds(const SpawnRawArgs& args) {
-#if defined(__linux__)
-  int dirfd = detail::subprocess_libc::open("/proc/self/fd", O_RDONLY);
-  if (dirfd != -1) {
-    char buffer[32768];
-    int res;
-    while ((res = syscall(SYS_getdents64, dirfd, buffer, sizeof(buffer))) > 0) {
-      // linux_dirent64 is part of the kernel ABI for the getdents64 system
-      // call. It is currently the same as struct dirent64 in both glibc and
-      // musl, but those are library specific and could change. linux_dirent64
-      // is not defined in the standard set of Linux userspace headers
-      // (/usr/include/linux)
-      //
-      // We do not use the POSIX interfaces (opendir, readdir, etc..) for
-      // reading a directory since they may allocate memory / grab a lock, which
-      // is unsafe in this context.
-      FOLLY_PUSH_WARNING
-      FOLLY_CLANG_DISABLE_WARNING("-Wzero-length-array")
-      struct linux_dirent64 {
-        uint64_t d_ino;
-        int64_t d_off;
-        uint16_t d_reclen;
-        unsigned char d_type;
-        char d_name[0];
-      } const* entry;
-      FOLLY_POP_WARNING
-      for (int offset = 0; offset < res; offset += entry->d_reclen) {
-        entry = reinterpret_cast<struct linux_dirent64*>(buffer + offset);
-        if (entry->d_type != DT_LNK) {
-          continue;
-        }
-        char* end_p = nullptr;
-        errno = 0;
-        int fd = static_cast<int>(
-            detail::subprocess_libc::strtol(entry->d_name, &end_p, 10));
-        if (errno == ERANGE || fd < 3 || end_p == entry->d_name) {
-          continue;
-        }
-        if ((fd != dirfd) && (fd != args.syncPipeFd) &&
-            (args.fdActions.find(fd) == nullptr)) {
-          detail::subprocess_libc::close(fd);
-        }
-      }
-    }
-    detail::subprocess_libc::close(dirfd);
-    return;
-  }
-#endif
-  // If not running on Linux or if we failed to open /proc/self/fd, try to close
-  // all possible open file descriptors.
-  for (auto fd = sysconf(_SC_OPEN_MAX) - 1; fd >= 3; --fd) {
-    if (fd != args.syncPipeFd && args.fdActions.find(fd) == nullptr) {
-      detail::subprocess_libc::close(fd);
-    }
-  }
-}
+void Subprocess::closeInheritedFds(const SpawnRawArgs& args) { __builtin_trap() /* STUB: not implemented */; }
 
 FOLLY_DETAIL_SUBPROCESS_RAW
 int Subprocess::prepareChild(SpawnRawArgs const& args) {
@@ -1133,431 +492,68 @@ int Subprocess::prepareChild(SpawnRawArgs const& args) {
 }
 
 FOLLY_DETAIL_SUBPROCESS_RAW
-int Subprocess::runChild(SpawnRawArgs const& args) {
-  auto argv = const_cast<char* const*>(args.argv);
-  auto envv = const_cast<char* const*>(args.envv);
-  // Now, finally, exec.
-  if (args.usePath) {
-    ::execvp(args.executable, argv);
-  } else {
-    ::execve(args.executable, argv, envv);
-  }
-  return errno;
-}
+int Subprocess::runChild(SpawnRawArgs const& args) { __builtin_trap() /* STUB: not implemented */; }
 
-void Subprocess::readChildErrorNum(ChildErrorInfo err, const char* executable) {
-  if (err.errCode == 0) {
-    return;
-  }
+void Subprocess::readChildErrorNum(ChildErrorInfo err, const char* executable) { __builtin_trap() /* STUB: not implemented */; }
 
-  // We got error data from the child.  The child should exit immediately in
-  // this case, so wait on it to clean up.
-  wait();
+ProcessReturnCode Subprocess::poll(struct rusage* ru) { __builtin_trap() /* STUB: not implemented */; }
 
-  // Throw to signal the error
-  throw SubprocessSpawnError(executable, err.errCode, err.errnoValue);
-}
+bool Subprocess::pollChecked() { __builtin_trap() /* STUB: not implemented */; }
 
-ProcessReturnCode Subprocess::poll(struct rusage* ru) {
-  returnCode_.enforce(ProcessReturnCode::RUNNING);
-  DCHECK_GT(pid_, 0);
-  int status;
-  pid_t found = ::wait4(pid_, &status, WNOHANG, ru);
-  // The spec guarantees that EINTR does not occur with WNOHANG, so the only
-  // two remaining errors are ECHILD (other code reaped the child?), or
-  // EINVAL (cosmic rays?), both of which merit an abort:
-  PCHECK(found != -1) << "waitpid(" << pid_ << ", &status, WNOHANG)";
-  if (found != 0) {
-    // Though the child process had quit, this call does not close the pipes
-    // since its descendants may still be using them.
-    returnCode_ = ProcessReturnCode::make(status);
-    pid_ = -1;
-  }
-  return returnCode_;
-}
+ProcessReturnCode Subprocess::wait() { __builtin_trap() /* STUB: not implemented */; }
 
-bool Subprocess::pollChecked() {
-  if (poll().state() == ProcessReturnCode::RUNNING) {
-    return false;
-  }
-  checkStatus(returnCode_);
-  return true;
-}
+ProcessReturnCode Subprocess::waitAndGetRusage(struct rusage* ru) { __builtin_trap() /* STUB: not implemented */; }
 
-ProcessReturnCode Subprocess::wait() {
-  returnCode_.enforce(ProcessReturnCode::RUNNING);
-  DCHECK_GT(pid_, 0);
-  int status;
-  pid_t found;
-  do {
-    found = ::waitpid(pid_, &status, 0);
-  } while (found == -1 && errno == EINTR);
-  // The only two remaining errors are ECHILD (other code reaped the
-  // child?), or EINVAL (cosmic rays?), and both merit an abort:
-  PCHECK(found != -1) << "waitpid(" << pid_ << ", &status, 0)";
-  // Though the child process had quit, this call does not close the pipes
-  // since its descendants may still be using them.
-  DCHECK_EQ(found, pid_);
-  returnCode_ = ProcessReturnCode::make(status);
-  pid_ = -1;
-  return returnCode_;
-}
+void Subprocess::waitChecked() { __builtin_trap() /* STUB: not implemented */; }
 
-ProcessReturnCode Subprocess::waitAndGetRusage(struct rusage* ru) {
-  returnCode_.enforce(ProcessReturnCode::RUNNING);
-  DCHECK_GT(pid_, 0);
-  int status;
-  pid_t found;
-  do {
-    found = ::wait4(pid_, &status, 0, ru);
-  } while (found == -1 && errno == EINTR);
-  // The only two remaining errors are ECHILD (other code reaped the
-  // child?), or EINVAL (cosmic rays?), and both merit an abort:
-  PCHECK(found != -1) << "wait4(" << pid_ << ", &status, 0, resourceUsage)";
-  // Though the child process had quit, this call does not close the pipes
-  // since its descendants may still be using them.
-  DCHECK_EQ(found, pid_);
-  returnCode_ = ProcessReturnCode::make(status);
-  pid_ = -1;
-  return returnCode_;
-}
+ProcessReturnCode Subprocess::waitTimeout(TimeoutDuration timeout) { __builtin_trap() /* STUB: not implemented */; }
 
-void Subprocess::waitChecked() {
-  wait();
-  checkStatus(returnCode_);
-}
-
-ProcessReturnCode Subprocess::waitTimeout(TimeoutDuration timeout) {
-  returnCode_.enforce(ProcessReturnCode::RUNNING);
-  DCHECK_GT(pid_, 0) << "The subprocess has been waited already";
-
-  auto pollUntil = std::chrono::steady_clock::now() + timeout;
-  auto sleepDuration = std::chrono::milliseconds{2};
-  constexpr auto maximumSleepDuration = std::chrono::milliseconds{100};
-
-  for (;;) {
-    // Always call waitpid once after the full timeout has elapsed.
-    auto now = std::chrono::steady_clock::now();
-
-    int status;
-    pid_t found;
-    do {
-      found = ::waitpid(pid_, &status, WNOHANG);
-    } while (found == -1 && errno == EINTR);
-    PCHECK(found != -1) << "waitpid(" << pid_ << ", &status, WNOHANG)";
-    if (found) {
-      // Just on the safe side, make sure it's the actual pid we are waiting.
-      DCHECK_EQ(found, pid_);
-      returnCode_ = ProcessReturnCode::make(status);
-      // Change pid_ to -1 to detect programming error like calling
-      // this method multiple times.
-      pid_ = -1;
-      return returnCode_;
-    }
-    if (now > pollUntil) {
-      // Timed out: still running().
-      return returnCode_;
-    }
-    // The subprocess is still running, sleep for increasing periods of time.
-    std::this_thread::sleep_for(sleepDuration);
-    sleepDuration =
-        std::min(maximumSleepDuration, sleepDuration + sleepDuration);
-  }
-}
-
-void Subprocess::sendSignal(int signal) {
-  returnCode_.enforce(ProcessReturnCode::RUNNING);
-  int r = ::kill(pid_, signal);
-  checkUnixError(r, "kill");
-}
+void Subprocess::sendSignal(int signal) { __builtin_trap() /* STUB: not implemented */; }
 
 ProcessReturnCode Subprocess::waitOrTerminateOrKill(
-    TimeoutDuration waitTimeout, TimeoutDuration sigtermTimeout) {
-  returnCode_.enforce(ProcessReturnCode::RUNNING);
-  DCHECK_GT(pid_, 0) << "The subprocess has been waited already";
+    TimeoutDuration waitTimeout, TimeoutDuration sigtermTimeout) { __builtin_trap() /* STUB: not implemented */; }
 
-  this->waitTimeout(waitTimeout);
+ProcessReturnCode Subprocess::terminateOrKill(TimeoutDuration sigtermTimeout) { __builtin_trap() /* STUB: not implemented */; }
 
-  if (returnCode_.running()) {
-    return terminateOrKill(sigtermTimeout);
-  }
-  return returnCode_;
-}
-
-ProcessReturnCode Subprocess::terminateOrKill(TimeoutDuration sigtermTimeout) {
-  returnCode_.enforce(ProcessReturnCode::RUNNING);
-  DCHECK_GT(pid_, 0) << "The subprocess has been waited already";
-
-  if (sigtermTimeout > TimeoutDuration(0)) {
-    // 1. Send SIGTERM to kill the process
-    terminate();
-    // 2. check whether subprocess has terminated using non-blocking waitpid
-    waitTimeout(sigtermTimeout);
-    if (!returnCode_.running()) {
-      return returnCode_;
-    }
-  }
-
-  // 3. If we are at this point, we have waited enough time after
-  // sending SIGTERM, we have to use nuclear option SIGKILL to kill
-  // the subprocess.
-  XLOGF(INFO, "Send SIGKILL to {}", pid_);
-  kill();
-  // 4. SIGKILL should kill the process otherwise there must be
-  // something seriously wrong, just use blocking wait to wait for the
-  // subprocess to finish.
-  return wait();
-}
-
-pid_t Subprocess::pid() const {
-  return pid_;
-}
+pid_t Subprocess::pid() const { __builtin_trap() /* STUB: not implemented */; }
 
 namespace {
 
-ByteRange queueFront(const IOBufQueue& queue) {
-  auto* p = queue.front();
-  if (!p) {
-    return ByteRange{};
-  }
-  return io::Cursor(p).peekBytes();
-}
+ByteRange queueFront(const IOBufQueue& queue) { __builtin_trap() /* STUB: not implemented */; }
 
 // fd write
-bool handleWrite(int fd, IOBufQueue& queue) {
-  for (;;) {
-    auto b = queueFront(queue);
-    if (b.empty()) {
-      return true; // EOF
-    }
-
-    ssize_t n = writeNoInt(fd, b.data(), b.size());
-    if (n == -1 && errno == EAGAIN) {
-      return false;
-    }
-    checkUnixError(n, "write");
-    queue.trimStart(n);
-  }
-}
+bool handleWrite(int fd, IOBufQueue& queue) { __builtin_trap() /* STUB: not implemented */; }
 
 // fd read
-bool handleRead(int fd, IOBufQueue& queue) {
-  for (;;) {
-    auto p = queue.preallocate(100, 65000);
-    ssize_t n = readNoInt(fd, p.first, p.second);
-    if (n == -1 && errno == EAGAIN) {
-      return false;
-    }
-    checkUnixError(n, "read");
-    if (n == 0) {
-      return true;
-    }
-    queue.postallocate(n);
-  }
-}
+bool handleRead(int fd, IOBufQueue& queue) { __builtin_trap() /* STUB: not implemented */; }
 
-bool discardRead(int fd) {
-  static const size_t bufSize = 65000;
-  // Thread unsafe, but it doesn't matter.
-  static std::unique_ptr<char[]> buf(new char[bufSize]);
-
-  for (;;) {
-    ssize_t n = readNoInt(fd, buf.get(), bufSize);
-    if (n == -1 && errno == EAGAIN) {
-      return false;
-    }
-    checkUnixError(n, "read");
-    if (n == 0) {
-      return true;
-    }
-  }
-}
+bool discardRead(int fd) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
-std::pair<std::string, std::string> Subprocess::communicate(StringPiece input) {
-  IOBufQueue inputQueue;
-  inputQueue.wrapBuffer(input.data(), input.size());
-
-  auto outQueues = communicateIOBuf(std::move(inputQueue));
-  auto outBufs =
-      std::make_pair(outQueues.first.move(), outQueues.second.move());
-  std::pair<std::string, std::string> out;
-  if (outBufs.first) {
-    outBufs.first->coalesce();
-    out.first.assign(
-        reinterpret_cast<const char*>(outBufs.first->data()),
-        outBufs.first->length());
-  }
-  if (outBufs.second) {
-    outBufs.second->coalesce();
-    out.second.assign(
-        reinterpret_cast<const char*>(outBufs.second->data()),
-        outBufs.second->length());
-  }
-  return out;
-}
+std::pair<std::string, std::string> Subprocess::communicate(StringPiece input) { __builtin_trap() /* STUB: not implemented */; }
 
 std::pair<IOBufQueue, IOBufQueue> Subprocess::communicateIOBuf(
-    IOBufQueue input) {
-  // If the user supplied a non-empty input buffer, make sure
-  // that stdin is a pipe so we can write the data.
-  if (!input.empty()) {
-    // findByChildFd() will throw std::invalid_argument if no pipe for
-    // STDIN_FILENO exists
-    findByChildFd(STDIN_FILENO);
-  }
-
-  std::pair<IOBufQueue, IOBufQueue> out;
-
-  auto readCallback = [&](int pfd, int cfd) -> bool {
-    if (cfd == STDOUT_FILENO) {
-      return handleRead(pfd, out.first);
-    } else if (cfd == STDERR_FILENO) {
-      return handleRead(pfd, out.second);
-    } else {
-      // Don't close the file descriptor, the child might not like SIGPIPE,
-      // just read and throw the data away.
-      return discardRead(pfd);
-    }
-  };
-
-  auto writeCallback = [&](int pfd, int cfd) -> bool {
-    if (cfd == STDIN_FILENO) {
-      return handleWrite(pfd, input);
-    } else {
-      // If we don't want to write to this fd, just close it.
-      return true;
-    }
-  };
-
-  communicate(std::move(readCallback), std::move(writeCallback));
-
-  return out;
-}
+    IOBufQueue input) { __builtin_trap() /* STUB: not implemented */; }
 
 void Subprocess::communicate(
-    FdCallback readCallback, FdCallback writeCallback) {
-  // This serves to prevent wait() followed by communicate(), but if you
-  // legitimately need that, send a patch to delete this line.
-  returnCode_.enforce(ProcessReturnCode::RUNNING);
-  setAllNonBlocking();
+    FdCallback readCallback, FdCallback writeCallback) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::vector<pollfd> fds;
-  fds.reserve(pipes_.size());
-  std::vector<size_t> toClose; // indexes into pipes_
-  toClose.reserve(pipes_.size());
+void Subprocess::enableNotifications(int childFd, bool enabled) { __builtin_trap() /* STUB: not implemented */; }
 
-  while (!pipes_.empty()) {
-    fds.clear();
-    toClose.clear();
+bool Subprocess::notificationsEnabled(int childFd) const { __builtin_trap() /* STUB: not implemented */; }
 
-    for (auto& p : pipes_) {
-      pollfd pfd;
-      pfd.fd = p.pipe.fd();
-      // Yes, backwards, PIPE_IN / PIPE_OUT are defined from the
-      // child's point of view.
-      if (!p.enabled) {
-        // Still keeping fd in watched set so we get notified of POLLHUP /
-        // POLLERR
-        pfd.events = 0;
-      } else if (p.direction == PIPE_IN) {
-        pfd.events = POLLOUT;
-      } else {
-        pfd.events = POLLIN;
-      }
-      fds.push_back(pfd);
-    }
+size_t Subprocess::findByChildFd(int childFd) const { __builtin_trap() /* STUB: not implemented */; }
 
-    int r;
-    do {
-      r = ::poll(fds.data(), fds.size(), -1);
-    } while (r == -1 && errno == EINTR);
-    checkUnixError(r, "poll");
+void Subprocess::closeParentFd(int childFd) { __builtin_trap() /* STUB: not implemented */; }
 
-    for (size_t i = 0; i < pipes_.size(); ++i) {
-      auto& p = pipes_[i];
-      auto parentFd = p.pipe.fd();
-      DCHECK_EQ(fds[i].fd, parentFd);
-      short events = fds[i].revents;
-
-      bool closed = false;
-      if (events & POLLOUT) {
-        DCHECK(!(events & POLLIN));
-        if (writeCallback(parentFd, p.childFd)) {
-          toClose.push_back(i);
-          closed = true;
-        }
-      }
-
-      // Call read callback on POLLHUP, to give it a chance to read (and act
-      // on) end of file
-      if (events & (POLLIN | POLLHUP)) {
-        DCHECK(!(events & POLLOUT));
-        if (readCallback(parentFd, p.childFd)) {
-          toClose.push_back(i);
-          closed = true;
-        }
-      }
-
-      if ((events & (POLLHUP | POLLERR)) && !closed) {
-        toClose.push_back(i);
-      }
-    }
-
-    // Close the fds in reverse order so the indexes hold after erase()
-    for (int idx : boost::adaptors::reverse(toClose)) {
-      auto pos = pipes_.begin() + idx;
-      pos->pipe.close(); // Throws on error
-      pipes_.erase(pos);
-    }
-  }
-}
-
-void Subprocess::enableNotifications(int childFd, bool enabled) {
-  pipes_[findByChildFd(childFd)].enabled = enabled;
-}
-
-bool Subprocess::notificationsEnabled(int childFd) const {
-  return pipes_[findByChildFd(childFd)].enabled;
-}
-
-size_t Subprocess::findByChildFd(int childFd) const {
-  auto pos = std::lower_bound(
-      pipes_.begin(), pipes_.end(), childFd, [](const Pipe& pipe, int fd) {
-        return pipe.childFd < fd;
-      });
-  if (pos == pipes_.end() || pos->childFd != childFd) {
-    throw std::invalid_argument(
-        folly::to<std::string>("child fd not found ", childFd));
-  }
-  return pos - pipes_.begin();
-}
-
-void Subprocess::closeParentFd(int childFd) {
-  int idx = findByChildFd(childFd);
-  pipes_[idx].pipe.close(); // May throw
-  pipes_.erase(pipes_.begin() + idx);
-}
-
-std::vector<Subprocess::ChildPipe> Subprocess::takeOwnershipOfPipes() {
-  std::vector<Subprocess::ChildPipe> pipes;
-  for (auto& p : pipes_) {
-    pipes.emplace_back(p.childFd, std::move(p.pipe));
-  }
-  // release memory
-  std::vector<Pipe>().swap(pipes_);
-  return pipes;
-}
+std::vector<Subprocess::ChildPipe> Subprocess::takeOwnershipOfPipes() { __builtin_trap() /* STUB: not implemented */; }
 
 namespace {
 
 class Initializer {
  public:
-  Initializer() {
-    // We like EPIPE, thanks.
-    ::signal(SIGPIPE, SIG_IGN);
-  }
+  Initializer() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 Initializer initializer;

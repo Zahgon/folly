@@ -48,12 +48,10 @@ struct BitVectorCompressedListBase {
         data(other.data),
         bits(reinterpret_cast<Pointer>(other.bits)),
         skipPointers(reinterpret_cast<Pointer>(other.skipPointers)),
-        forwardPointers(reinterpret_cast<Pointer>(other.forwardPointers)) {}
+        forwardPointers(reinterpret_cast<Pointer>(other.forwardPointers)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class T = Pointer>
-  auto free() -> decltype(::free(T(nullptr))) {
-    return ::free(data.data());
-  }
+  auto free() -> decltype(::free(T(nullptr))) { __builtin_trap() /* STUB: not implemented */; }
 
   size_t size = 0;
   size_t upperBound = 0;
@@ -90,69 +88,21 @@ struct BitVectorEncoder {
 
   template <class RandomAccessIterator>
   static MutableCompressedList encode(
-      RandomAccessIterator begin, RandomAccessIterator end) {
-    if (begin == end) {
-      return MutableCompressedList();
-    }
-    BitVectorEncoder encoder(size_t(end - begin), *(end - 1));
-    for (; begin != end; ++begin) {
-      encoder.add(*begin);
-    }
-    return encoder.finish();
-  }
+      RandomAccessIterator begin, RandomAccessIterator end) { __builtin_trap() /* STUB: not implemented */; }
 
   explicit BitVectorEncoder(const MutableCompressedList& result)
       : bits_(result.bits),
         skipPointers_(result.skipPointers),
         forwardPointers_(result.forwardPointers),
-        result_(result) {
-    memset(result.data.data(), 0, result.data.size());
-  }
+        result_(result) { __builtin_trap() /* STUB: not implemented */; }
 
   BitVectorEncoder(size_t size, ValueType upperBound)
       : BitVectorEncoder(
-            Layout::fromUpperBoundAndSize(upperBound, size).allocList()) {}
+            Layout::fromUpperBoundAndSize(upperBound, size).allocList()) { __builtin_trap() /* STUB: not implemented */; }
 
-  void add(ValueType value) {
-    CHECK_LT(value, std::numeric_limits<ValueType>::max());
-    // Also works when lastValue_ == -1.
-    CHECK_GT(value + 1, lastValue_ + 1)
-        << "BitVectorCoding only supports stricly monotone lists";
+  void add(ValueType value) { __builtin_trap() /* STUB: not implemented */; }
 
-    auto block = bits_ + (value / 64) * sizeof(uint64_t);
-    size_t inner = value % 64;
-    folly::Bits<folly::Unaligned<uint64_t>>::set(
-        reinterpret_cast<folly::Unaligned<uint64_t>*>(block), inner);
-
-    if constexpr (skipQuantum != 0) {
-      size_t nextSkipPointerSize = value / skipQuantum;
-      while (skipPointersSize_ < nextSkipPointerSize) {
-        auto pos = skipPointersSize_++;
-        folly::storeUnaligned<SkipValueType>(
-            skipPointers_ + pos * sizeof(SkipValueType),
-            static_cast<SkipValueType>(size_));
-      }
-    }
-
-    if constexpr (forwardQuantum != 0) {
-      if (size_ != 0 && (size_ % forwardQuantum == 0)) {
-        const auto pos = size_ / forwardQuantum - 1;
-        folly::storeUnaligned<SkipValueType>(
-            forwardPointers_ + pos * sizeof(SkipValueType),
-            static_cast<SkipValueType>(value));
-      }
-    }
-
-    lastValue_ = value;
-    ++size_;
-  }
-
-  const MutableCompressedList& finish() const {
-    CHECK_EQ(size_, result_.size);
-    // TODO(ott): Relax this assumption.
-    CHECK_EQ(result_.upperBound, lastValue_);
-    return result_;
-  }
+  const MutableCompressedList& finish() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   uint8_t* const bits_ = nullptr;
@@ -173,59 +123,15 @@ template <
     size_t kForwardQuantum>
 struct BitVectorEncoder<Value, SkipValue, kSkipQuantum, kForwardQuantum>::
     Layout {
-  static Layout fromUpperBoundAndSize(size_t upperBound, size_t size) {
-    Layout layout;
-    layout.size = size;
-    layout.upperBound = upperBound;
+  static Layout fromUpperBoundAndSize(size_t upperBound, size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
-    size_t bitVectorSizeInBytes = (upperBound / 8) + 1;
-    layout.bits = bitVectorSizeInBytes;
-
-    if constexpr (skipQuantum != 0) {
-      size_t numSkipPointers = upperBound / skipQuantum;
-      layout.skipPointers = numSkipPointers * sizeof(SkipValueType);
-    }
-    if constexpr (forwardQuantum != 0) {
-      size_t numForwardPointers = size / forwardQuantum;
-      layout.forwardPointers = numForwardPointers * sizeof(SkipValueType);
-    }
-
-    CHECK_LT(size, std::numeric_limits<SkipValueType>::max());
-
-    return layout;
-  }
-
-  size_t bytes() const { return bits + skipPointers + forwardPointers; }
+  size_t bytes() const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Range>
   BitVectorCompressedListBase<typename Range::iterator> openList(
-      Range& buf) const {
-    BitVectorCompressedListBase<typename Range::iterator> result;
-    result.size = size;
-    result.upperBound = upperBound;
-    result.data = buf.subpiece(0, bytes());
-    auto advance = [&](size_t n) {
-      auto begin = buf.data();
-      buf.advance(n);
-      return begin;
-    };
+      Range& buf) const { __builtin_trap() /* STUB: not implemented */; }
 
-    result.bits = advance(bits);
-    result.skipPointers = advance(skipPointers);
-    result.forwardPointers = advance(forwardPointers);
-    CHECK_EQ(buf.data() - result.data.data(), bytes());
-
-    return result;
-  }
-
-  MutableCompressedList allocList() const {
-    uint8_t* buf = nullptr;
-    if (size > 0) {
-      buf = static_cast<uint8_t*>(malloc(bytes() + 7));
-    }
-    folly::MutableByteRange bufRange(buf, bytes());
-    return openList(bufRange);
-  }
+  MutableCompressedList allocList() const { __builtin_trap() /* STUB: not implemented */; }
 
   size_t size = 0;
   size_t upperBound = 0;
@@ -255,183 +161,37 @@ class BitVectorReader
         detail::SkipPointers<Encoder::skipQuantum>(list.skipPointers),
         bits_(list.bits),
         size_(list.size),
-        upperBound_(kUnchecked || list.size == 0 ? 0 : list.upperBound) {
-    reset();
-  }
+        upperBound_(kUnchecked || list.size == 0 ? 0 : list.upperBound) { __builtin_trap() /* STUB: not implemented */; }
 
-  void reset() {
-    // Pretend the bitvector is prefixed by a block of zeroes.
-    block_ = 0;
-    position_ = static_cast<SizeType>(-1);
-    outer_ = static_cast<SizeType>(-sizeof(uint64_t));
-    value_ = kInvalidValue;
-  }
+  void reset() { __builtin_trap() /* STUB: not implemented */; }
 
-  bool next() {
-    if (!kUnchecked && FOLLY_UNLIKELY(position() + 1 >= size_)) {
-      return setDone();
-    }
+  bool next() { __builtin_trap() /* STUB: not implemented */; }
 
-    while (block_ == 0) {
-      outer_ += sizeof(uint64_t);
-      block_ = folly::loadUnaligned<uint64_t>(bits_ + outer_);
-    }
-
-    ++position_;
-    auto inner = Instructions::ctz(block_);
-    block_ = Instructions::blsr(block_);
-
-    return setValue(inner);
-  }
-
-  bool skip(SizeType n) {
-    if (n == 0) {
-      return valid();
-    }
-
-    if (!kUnchecked && position() + n >= size_) {
-      return setDone();
-    }
-    // Small skip optimization.
-    if (FOLLY_LIKELY(n < kLinearScanThreshold)) {
-      for (size_t i = 0; i < n; ++i) {
-        next();
-      }
-      return true;
-    }
-
-    position_ += n;
-
-    // Use forward pointer.
-    if constexpr (Encoder::forwardQuantum > 0) {
-      if (n > Encoder::forwardQuantum) {
-        const size_t steps = position_ / Encoder::forwardQuantum;
-        const size_t dest = folly::loadUnaligned<SkipValueType>(
-            this->forwardPointers_ + (steps - 1) * sizeof(SkipValueType));
-
-        reposition(dest);
-        n = position_ + 1 - steps * Encoder::forwardQuantum;
-      }
-    }
-
-    size_t cnt;
-    // Find necessary block.
-    while ((cnt = Instructions::popcount(block_)) < n) {
-      n -= cnt;
-      outer_ += sizeof(uint64_t);
-      block_ = folly::loadUnaligned<uint64_t>(bits_ + outer_);
-    }
-
-    // Skip to the n-th one in the block.
-    DCHECK_GT(n, 0);
-    auto inner = select64<Instructions>(block_, n - 1);
-    block_ &= (uint64_t(-1) << inner) << 1;
-
-    return setValue(inner);
-  }
+  bool skip(SizeType n) { __builtin_trap() /* STUB: not implemented */; }
 
   template <bool kCanBeAtValue = true>
-  bool skipTo(ValueType v) {
-    // Also works when value_ == kInvalidValue.
-    if (v != kInvalidValue) {
-      DCHECK_GE(v + 1, value_ + 1);
-    }
+  bool skipTo(ValueType v) { __builtin_trap() /* STUB: not implemented */; }
 
-    if (!kUnchecked && v > upperBound_) {
-      return setDone();
-    } else if (kCanBeAtValue && v == value_) {
-      return true;
-    }
+  SizeType size() const { __builtin_trap() /* STUB: not implemented */; }
 
-    // Small skip optimization.
-    if (v - value_ < kLinearScanThreshold) {
-      do {
-        next();
-      } while (value() < v);
+  bool valid() const { __builtin_trap() /* STUB: not implemented */; }
 
-      return true;
-    }
+  SizeType position() const { __builtin_trap() /* STUB: not implemented */; }
+  ValueType value() const { __builtin_trap() /* STUB: not implemented */; }
 
-    if constexpr (Encoder::skipQuantum > 0) {
-      if (v - value_ > Encoder::skipQuantum) {
-        size_t q = v / Encoder::skipQuantum;
-        auto skipPointer = folly::loadUnaligned<SkipValueType>(
-            this->skipPointers_ + (q - 1) * sizeof(SkipValueType));
-        position_ = static_cast<SizeType>(skipPointer) - 1;
+  bool jump(SizeType n) { __builtin_trap() /* STUB: not implemented */; }
 
-        reposition(q * Encoder::skipQuantum);
-      }
-    }
+  bool jumpTo(ValueType v) { __builtin_trap() /* STUB: not implemented */; }
 
-    // Find the value.
-    size_t outer = v / 64 * sizeof(uint64_t);
-
-    while (outer_ != outer) {
-      position_ += Instructions::popcount(block_);
-      outer_ += sizeof(uint64_t);
-      block_ = folly::loadUnaligned<uint64_t>(bits_ + outer_);
-      DCHECK_LE(outer_, outer);
-    }
-
-    uint64_t mask = ~((uint64_t(1) << (v % 64)) - 1);
-    position_ += Instructions::popcount(block_ & ~mask) + 1;
-    block_ &= mask;
-
-    while (block_ == 0) {
-      outer_ += sizeof(uint64_t);
-      block_ = folly::loadUnaligned<uint64_t>(bits_ + outer_);
-    }
-
-    auto inner = Instructions::ctz(block_);
-    block_ = Instructions::blsr(block_);
-
-    setValue(inner);
-    return true;
-  }
-
-  SizeType size() const { return size_; }
-
-  bool valid() const {
-    return position() < size(); // Also checks that position() != -1.
-  }
-
-  SizeType position() const { return position_; }
-  ValueType value() const {
-    DCHECK(valid());
-    return value_;
-  }
-
-  bool jump(SizeType n) {
-    reset();
-    return skip(n + 1);
-  }
-
-  bool jumpTo(ValueType v) {
-    reset();
-    return skipTo(v);
-  }
-
-  bool setDone() {
-    value_ = kInvalidValue;
-    position_ = size_;
-    return false;
-  }
+  bool setDone() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   // Must hold kInvalidValue + 1 == 0.
   constexpr static ValueType kInvalidValue = -1;
 
-  bool setValue(size_t inner) {
-    value_ = static_cast<ValueType>(8 * outer_ + inner);
-    return true;
-  }
+  bool setValue(size_t inner) { __builtin_trap() /* STUB: not implemented */; }
 
-  void reposition(size_t dest) {
-    outer_ = dest / 64 * 8;
-    // We maintain the invariant that outer_ is divisible by 8.
-    block_ = folly::loadUnaligned<uint64_t>(bits_ + outer_);
-    block_ &= ~((uint64_t(1) << (dest % 64)) - 1);
-  }
+  void reposition(size_t dest) { __builtin_trap() /* STUB: not implemented */; }
 
   constexpr static size_t kLinearScanThreshold = 4;
 

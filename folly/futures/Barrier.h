@@ -79,13 +79,9 @@ class Barrier {
     BoolPromise promises[1];
   };
 
-  static BoolPromise* promises(ControlBlock* cb) {
-    return reinterpret_cast<ControlBlockAndPromise*>(cb)->promises;
-  }
+  static BoolPromise* promises(ControlBlock* cb) { __builtin_trap() /* STUB: not implemented */; }
 
-  static size_t controlBlockSize(size_t n) {
-    return offsetof(ControlBlockAndPromise, promises) + n * sizeof(BoolPromise);
-  }
+  static size_t controlBlockSize(size_t n) { __builtin_trap() /* STUB: not implemented */; }
 
   ControlBlock* allocateControlBlock();
   void freeControlBlock(ControlBlock* b);

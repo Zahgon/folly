@@ -55,154 +55,53 @@ namespace observer_detail {
  */
 class ObserverManager {
  public:
-  static size_t getVersion() { return getInstance().version_; }
+  static size_t getVersion() { __builtin_trap() /* STUB: not implemented */; }
 
-  static bool inManagerThread() { return inManagerThread_; }
+  static bool inManagerThread() { __builtin_trap() /* STUB: not implemented */; }
 
-  static void vivify() { getUpdatesManager(); }
+  static void vivify() { __builtin_trap() /* STUB: not implemented */; }
 
-  static void scheduleRefresh(Core::Ptr core, size_t minVersion) {
-    if (core->getVersion() >= minVersion) {
-      return;
-    }
+  static void scheduleRefresh(Core::Ptr core, size_t minVersion) { __builtin_trap() /* STUB: not implemented */; }
 
-    auto& instance = getInstance();
+  static void scheduleRefreshNewVersion(Function<Core::Ptr()> coreFunc) { __builtin_trap() /* STUB: not implemented */; }
 
-    std::shared_lock rh(instance.versionMutex_);
+  static void initCore(Core::Ptr core) { __builtin_trap() /* STUB: not implemented */; }
 
-    instance.scheduleCurrent(
-        [coreWeak = folly::to_weak_ptr(std::move(core)),
-         &instance,
-         rh_2 = std::move(rh)]() {
-          if (auto coreShared = coreWeak.lock()) {
-            coreShared->refresh(instance.version_);
-          }
-        });
-  }
-
-  static void scheduleRefreshNewVersion(Function<Core::Ptr()> coreFunc) {
-    getInstance().scheduleNext(std::move(coreFunc));
-  }
-
-  static void initCore(Core::Ptr core) {
-    DCHECK(core->getVersion() == 0);
-
-    auto& instance = getInstance();
-
-    folly::fibers::runInMainContext([&] {
-      auto inManagerThread = std::exchange(inManagerThread_, true);
-      SCOPE_EXIT {
-        inManagerThread_ = inManagerThread;
-      };
-
-      std::shared_lock rh(instance.versionMutex_);
-
-      core->refresh(instance.version_);
-    });
-  }
-
-  static void waitForAllUpdates() {
-    tryWaitForAllUpdatesImpl([=](auto& m) { return std::unique_lock(m); });
-  }
-  static bool tryWaitForAllUpdates() {
-    return tryWaitForAllUpdatesImpl([=](auto& m) {
-      return std::unique_lock(m, std::try_to_lock);
-    });
-  }
+  static void waitForAllUpdates() { __builtin_trap() /* STUB: not implemented */; }
+  static bool tryWaitForAllUpdates() { __builtin_trap() /* STUB: not implemented */; }
   template <typename Rep, typename Period>
   static bool tryWaitForAllUpdatesFor(
-      std::chrono::duration<Rep, Period> timeout) {
-    return tryWaitForAllUpdatesImpl([=](auto& m) {
-      return std::unique_lock(m, timeout);
-    });
-  }
+      std::chrono::duration<Rep, Period> timeout) { __builtin_trap() /* STUB: not implemented */; }
   template <typename Clock, typename Duration>
   static bool tryWaitForAllUpdatesUntil(
-      std::chrono::time_point<Clock, Duration> deadline) {
-    return tryWaitForAllUpdatesImpl([=](auto& m) {
-      return std::unique_lock(m, deadline);
-    });
-  }
+      std::chrono::time_point<Clock, Duration> deadline) { __builtin_trap() /* STUB: not implemented */; }
 
   class DependencyRecorder {
    public:
     using DependencySet = std::unordered_set<Core::Ptr>;
     struct Dependencies {
-      explicit Dependencies(const Core& core_) : core(core_) {}
+      explicit Dependencies(const Core& core_) : core(core_) { __builtin_trap() /* STUB: not implemented */; }
 
       DependencySet dependencies;
       const Core& core;
     };
 
-    explicit DependencyRecorder(const Core& core) : dependencies_(core) {
-      DCHECK(inManagerThread());
+    explicit DependencyRecorder(const Core& core) : dependencies_(core) { __builtin_trap() /* STUB: not implemented */; }
 
-      previousDepedencies_ = currentDependencies_;
-      currentDependencies_ = &dependencies_;
-    }
-
-    static bool isActive() { return currentDependencies_; }
+    static bool isActive() { __builtin_trap() /* STUB: not implemented */; }
 
     template <typename F>
-    static invoke_result_t<F> withDependencyRecordingDisabled(F f) {
-      auto* const dependencies = std::exchange(currentDependencies_, nullptr);
-      SCOPE_EXIT {
-        currentDependencies_ = dependencies;
-      };
+    static invoke_result_t<F> withDependencyRecordingDisabled(F f) { __builtin_trap() /* STUB: not implemented */; }
 
-      return f();
-    }
+    static void markDependency(Core::Ptr dependency) { __builtin_trap() /* STUB: not implemented */; }
 
-    static void markDependency(Core::Ptr dependency) {
-      DCHECK(inManagerThread());
-      DCHECK(currentDependencies_);
+    static void markRefreshDependency(const Core& core) { __builtin_trap() /* STUB: not implemented */; }
 
-      currentDependencies_->dependencies.insert(std::move(dependency));
-    }
+    static void unmarkRefreshDependency(const Core& core) { __builtin_trap() /* STUB: not implemented */; }
 
-    static void markRefreshDependency(const Core& core) {
-      if (!kIsDebug) {
-        return;
-      }
-      if (!currentDependencies_) {
-        return;
-      }
+    DependencySet release() { __builtin_trap() /* STUB: not implemented */; }
 
-      getInstance().cycleDetector_.withLock([&](CycleDetector& cycleDetector) {
-        bool hasCycle =
-            !cycleDetector.addEdge(&currentDependencies_->core, &core);
-        if (hasCycle) {
-          LOG(FATAL) << "Observer cycle detected.";
-        }
-      });
-    }
-
-    static void unmarkRefreshDependency(const Core& core) {
-      if (!kIsDebug) {
-        return;
-      }
-      if (!currentDependencies_) {
-        return;
-      }
-
-      getInstance().cycleDetector_.withLock([&](CycleDetector& cycleDetector) {
-        cycleDetector.removeEdge(&currentDependencies_->core, &core);
-      });
-    }
-
-    DependencySet release() {
-      DCHECK(currentDependencies_ == &dependencies_);
-      std::swap(currentDependencies_, previousDepedencies_);
-      previousDepedencies_ = nullptr;
-
-      return std::move(dependencies_.dependencies);
-    }
-
-    ~DependencyRecorder() {
-      if (currentDependencies_ == &dependencies_) {
-        release();
-      }
-    }
+    ~DependencyRecorder() { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     Dependencies dependencies_;
@@ -214,7 +113,7 @@ class ObserverManager {
  private:
   using TryWaitForAllUpdatesImplOp = FunctionRef<
       std::unique_lock<SharedMutexReadPriority>(SharedMutexReadPriority&)>;
-  ObserverManager() {}
+  ObserverManager() { __builtin_trap() /* STUB: not implemented */; }
 
   static bool tryWaitForAllUpdatesImpl(TryWaitForAllUpdatesImplOp op);
 

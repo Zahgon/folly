@@ -36,11 +36,9 @@ template <typename Awaitable>
 class UnsafeResumeInlineSemiAwaitable {
  public:
   explicit UnsafeResumeInlineSemiAwaitable(Awaitable&& awaitable) noexcept
-      : awaitable_(awaitable) {}
+      : awaitable_(awaitable) { __builtin_trap() /* STUB: not implemented */; }
 
-  Awaitable&& viaIfAsync(folly::Executor::KeepAlive<>) && noexcept {
-    return static_cast<Awaitable&&>(awaitable_);
-  }
+  Awaitable&& viaIfAsync(folly::Executor::KeepAlive<>) && noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   Awaitable awaitable_;

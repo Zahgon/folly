@@ -40,11 +40,5 @@ concept HasFind = requires(T& t, const K& k) {
  */
 template <class C, class K = typename C::key_type>
   requires(detail::HasContains<C, K> || detail::HasFind<C, K>)
-bool contains(const C& container, const K& key) {
-  if constexpr (detail::HasContains<C, K>) {
-    return container.contains(key);
-  } else {
-    return container.find(key) != container.end();
-  }
-}
+bool contains(const C& container, const K& key) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace folly

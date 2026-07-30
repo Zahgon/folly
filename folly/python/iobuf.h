@@ -42,12 +42,8 @@ std::unique_ptr<folly::IOBuf> iobuf_ptr_from_python_iobuf(PyObject* iobuf);
  */
 PyObject* make_python_iobuf(std::unique_ptr<folly::IOBuf> iobuf);
 
-inline bool check_iobuf_equal(const folly::IOBuf* a, const folly::IOBuf* b) {
-  return folly::IOBufEqualTo{}(a, b);
-}
+inline bool check_iobuf_equal(const folly::IOBuf* a, const folly::IOBuf* b) { __builtin_trap() /* STUB: not implemented */; }
 
-inline bool check_iobuf_less(const folly::IOBuf* a, const folly::IOBuf* b) {
-  return folly::IOBufLess{}(a, b);
-}
+inline bool check_iobuf_less(const folly::IOBuf* a, const folly::IOBuf* b) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly::python

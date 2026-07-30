@@ -41,12 +41,12 @@ namespace ext { // For extension authors -- public details
 
 template <auto Tag, std::derived_from<folly::bind::ext::bind_info_t> Base>
 struct named_bind_info_t : Base {
-  constexpr const Base& as_base() const { return *this; }
+  constexpr const Base& as_base() const { return {}; }
   using Base::Base;
   constexpr explicit named_bind_info_t(
       // Use a constraint to prevent object slicing.
       std::same_as<Base> auto b)
-      : Base(std::move(b)) {}
+      : Base(std::move(b)) { }
 };
 
 namespace detail {
@@ -58,9 +58,7 @@ struct named_bind_info {
         std::derived_from<BI, bind_info_t>
         // XXX Future: && a clause to prevent chaining assignments.
         )
-  constexpr named_bind_info_t<Tag, BI> operator()(BI bi) const {
-    return named_bind_info_t<Tag, BI>{std::move(bi)};
-  }
+  constexpr named_bind_info_t<Tag, BI> operator()(BI bi) const { return {}; }
 };
 } // namespace detail
 
@@ -83,31 +81,18 @@ template <auto Tag> // `literal_string<"x">` or `self_id_t{}`
 class identifier {
  private:
   template <typename T, literal_string Str>
-  static constexpr id_arg<Str, T> make_with_tag(vtag_t<Str>, auto&& ba) {
-    return id_arg<Str, T>{unsafe_move_args::from(std::move(ba))};
-  }
+  static constexpr id_arg<Str, T> make_with_tag(vtag_t<Str>, auto&& ba) { return {}; }
   template <typename T>
   static constexpr self_id_arg<T> make_with_tag(
-      vtag_t<self_id_t{}>, auto&& ba) {
-    return self_id_arg<T>{unsafe_move_args::from(std::move(ba))};
-  }
+      vtag_t<self_id_t{}>, auto&& ba) { return {}; }
 
  public:
   // "x"_id = some_binding_modifier{var}
-  constexpr auto operator=(std::derived_from<ext::like_args> auto ba) const {
-    []<typename... BTs>(tag_t<BTs...>) {
-      static_assert(
-          sizeof...(BTs) == 1,
-          "Cannot give the same name to multiple bound args.");
-    }(typename decltype(ba)::binding_list_t{});
-    return make_with_tag<decltype(ba)>(vtag<Tag>, std::move(ba));
-  }
+  constexpr auto operator=(std::derived_from<ext::like_args> auto ba) const { return {}; }
   // "x"_id = var
   template <typename T>
     requires(!std::derived_from<T, ext::like_args>)
-  constexpr auto operator=(T&& t) const {
-    return make_with_tag<T&&>(vtag<Tag>, args{static_cast<T&&>(t)});
-  }
+  constexpr auto operator=(T&& t) const { return {}; }
 
   static inline constexpr auto folly_bindings_identifier_tag = Tag;
 };
@@ -138,9 +123,7 @@ inline constexpr ext::identifier<Str> id{};
 inline namespace literals {
 inline namespace string_literals {
 template <literal_string Str>
-consteval auto operator""_id() noexcept {
-  return id<Str>;
-}
+consteval auto operator""_id() noexcept { return {}; }
 } // namespace string_literals
 } // namespace literals
 

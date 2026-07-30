@@ -25,9 +25,6 @@ FOLLY_GFLAGS_DEFINE_uint32(
 namespace folly::python {
 
 std::chrono::milliseconds
-NotificationQueueAsyncioExecutor::getDefaultTimeSlice() {
-  return std::chrono::milliseconds(
-      FLAGS_folly_asyncio_executor_drive_time_slice_ms);
-}
+NotificationQueueAsyncioExecutor::getDefaultTimeSlice() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly::python

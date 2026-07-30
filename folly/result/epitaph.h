@@ -44,7 +44,7 @@ struct epitaph_source_location {
 
   epitaph_source_location() = default;
   explicit epitaph_source_location(source_location loc)
-      : loc_{std::move(loc)} {} // NOLINT(performance-move-const-arg)
+      : loc_{std::move(loc)} { __builtin_trap() /* STUB: not implemented */; } // NOLINT(performance-move-const-arg)
 };
 
 // Options for stack_epitaph's inline frame storage.
@@ -63,7 +63,7 @@ struct stack_epitaph_opts {
   size_t inline_frames = 17;
   // Capture buffer for `getStackTrace()`: `max_frames` visible frames
   // plus 2 internal frames (`getStackTrace` + caller) that are skipped.
-  constexpr size_t buffer_size() const { return max_frames + 2; }
+  constexpr size_t buffer_size() const { return {}; }
 };
 
 // Inline stack frames captured via getStackTrace.  Zero-terminated.
@@ -86,20 +86,7 @@ struct epitaph_stack_location {
       heap_{};
 
   epitaph_stack_location() = default;
-  epitaph_stack_location(const uintptr_t* addrs, size_t count) {
-    auto n = std::min(count, Opt.max_frames);
-    auto inline_n = std::min(n, kInline);
-    std::copy(addrs, addrs + inline_n, frames_);
-    frames_[inline_n] = 0;
-    if constexpr (kFramesMayUseHeap) {
-      if (n > kInline) {
-        auto heap_n = n - kInline;
-        heap_ = std::shared_ptr<uintptr_t[]>(new uintptr_t[heap_n + 1]());
-        std::copy(addrs + kInline, addrs + n, heap_.get());
-        heap_[heap_n] = 0;
-      }
-    }
-  }
+  epitaph_stack_location(const uintptr_t* addrs, size_t count) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // Symbolize and format a zero-terminated stack frame array.
@@ -127,57 +114,20 @@ class epitaph_impl : public rich_error_base {
   exception_shared_string msg_;
   [[FOLLY_ATTR_NO_UNIQUE_ADDRESS]] Location location_;
 
-  void setup_underlying() {
-    // An empty `next_` suggests user error — normal `result` usage never
-    // creates empty exception pointers.
-    FOLLY_SAFE_DCHECK(next_ != rich_exception_ptr{});
-    if (auto* rex = next_.get_outer_exception<rich_error_base>()) {
-      underlying_error_private_t priv;
-      if (auto* underlying = rex->mutable_underlying_error(priv)) {
-        set_underlying_error(priv, underlying);
-        return;
-      }
-    }
-    set_underlying_error(underlying_error_private_t{}, &next_);
-  }
+  void setup_underlying() { __builtin_trap() /* STUB: not implemented */; }
 
-  void setup_underlying_on_copy(const epitaph_impl& other) {
-    FOLLY_SAFE_DCHECK(other.underlying_error());
-    if (other.underlying_error() == &other.next_) {
-      set_underlying_error(underlying_error_private_t{}, &next_);
-    } else if (auto* next_rex = next_.get_outer_exception<rich_error_base>()) {
-      // If "underlying" doesn't point at `next_`, it points at something
-      // **owned** by `next_`, which means an address can only be safely taken
-      // after we copy / move it in.
-      //
-      // It is tempting to try to micro-optimize this by making "copy" act as
-      // "move" for this class, but that would break badly if someone threw an
-      // error with epitaphs -- copies during throw are quite common.  Less
-      // crucially, we would have to assume that "errors owned by `next_`" are
-      // address-stable, though today this is indeed guaranteed.
-      //
-      // NB: This has to use `mutable_...` to let `rich_exception_ptr` provide
-      // `get_mutable_exception`, but per the doc on that `rich_error_base`
-      // API, we must be careful not to mutate the underlying REP object.
-      underlying_error_private_t priv;
-      set_underlying_error(priv, next_rex->mutable_underlying_error(priv));
-    }
-  }
+  void setup_underlying_on_copy(const epitaph_impl& other) { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   ~epitaph_impl() override = default;
   // IMPORTANT: Custom ctors are required because `underlying_ptr_` points into
   // `this` or data-owned-by-`this`, and thus must be relocated each time.
   epitaph_impl(const epitaph_impl& other)
-      : next_{other.next_}, msg_{other.msg_}, location_{other.location_} {
-    setup_underlying_on_copy(other);
-  }
+      : next_{other.next_}, msg_{other.msg_}, location_{other.location_} { __builtin_trap() /* STUB: not implemented */; }
   epitaph_impl(epitaph_impl&& other) noexcept
       : next_{std::move(other.next_)},
         msg_{std::move(other.msg_)},
-        location_{std::move(other.location_)} {
-    setup_underlying_on_copy(other);
-  }
+        location_{std::move(other.location_)} { __builtin_trap() /* STUB: not implemented */; }
   epitaph_impl& operator=(const epitaph_impl&) = delete;
   epitaph_impl& operator=(epitaph_impl&&) = delete;
 
@@ -186,9 +136,7 @@ class epitaph_impl : public rich_error_base {
       : next_{std::move(next)},
         msg_{std::move(msg).shared_string()},
         // NOLINTNEXTLINE(bugprone-use-after-move)
-        location_{msg.location()} {
-    setup_underlying();
-  }
+        location_{msg.location()} { __builtin_trap() /* STUB: not implemented */; }
 
   explicit epitaph_impl(
       rich_exception_ptr&& next,
@@ -196,37 +144,15 @@ class epitaph_impl : public rich_error_base {
       const uintptr_t* addrs,
       size_t count)
     requires(Location::has_stack)
-      : next_{std::move(next)}, msg_{std::move(msg)}, location_{addrs, count} {
-    setup_underlying();
-  }
+      : next_{std::move(next)}, msg_{std::move(msg)}, location_{addrs, count} { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::source_location source_location() const noexcept override {
-    if constexpr (Location::has_stack) {
-      return {};
-    } else {
-      return location_.loc_;
-    }
-  }
+  folly::source_location source_location() const noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  const char* partial_message() const noexcept override { return msg_.what(); }
+  const char* partial_message() const noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  const rich_exception_ptr* next_error_for_epitaph() const noexcept override {
-    return &next_;
-  }
+  const rich_exception_ptr* next_error_for_epitaph() const noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  void format_to(fmt::appender& out) const override {
-    if constexpr (Location::has_stack) {
-      const uintptr_t* heap = nullptr;
-      if constexpr (Location::kFramesMayUseHeap) {
-        if (location_.heap_) {
-          heap = location_.heap_.get();
-        }
-      }
-      format_epitaph_stack(out, msg_.what(), location_.frames_, heap);
-    } else {
-      rich_error_base::format_to(out);
-    }
-  }
+  void format_to(fmt::appender& out) const override { __builtin_trap() /* STUB: not implemented */; }
 
   using folly_get_exception_hint_types = rich_error_hints<epitaph_impl>;
 };
@@ -239,16 +165,7 @@ error_or_stopped make_stack_epitaph(
     error_or_stopped eos,
     exception_shared_string msg,
     const uintptr_t* addrs,
-    ssize_t n) {
-  auto count = static_cast<size_t>(std::max(ssize_t{0}, n));
-  // Skip `getStackTrace` (1) + its direct caller (1).
-  auto skip = std::min(size_t{2}, count);
-  return error_or_stopped{rich_error<epitaph_impl<epitaph_stack_location<Opt>>>{
-      std::move(eos).release_rich_exception_ptr(),
-      std::move(msg),
-      addrs + skip,
-      count - skip}};
-}
+    ssize_t n) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 
@@ -309,23 +226,14 @@ error_or_stopped epitaph(
     error_or_stopped eos,
     // The `format_string_and_location` doc explains the `type_identity`
     ext::format_string_and_location<std::type_identity_t<Args>...> snl = "",
-    Args const&... args) {
-  return error_or_stopped{rich_error<detail::epitaph_non_value>{
-      std::move(eos).release_rich_exception_ptr(),
-      rich_msg{std::move(snl), args...}}};
-}
+    Args const&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T, typename... Args>
 result<T> epitaph(
     result<T> r,
     // The `error_or_stopped` overload explains the `type_identity`.
     ext::format_string_and_location<std::type_identity_t<Args>...> snl = "",
-    Args const&... args) {
-  if (r.has_value()) {
-    return r;
-  }
-  return epitaph(std::move(r).error_or_stopped(), std::move(snl), args...);
-}
+    Args const&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 /// stack_epitaph
 ///
@@ -368,12 +276,7 @@ template <
 FOLLY_NOINLINE error_or_stopped stack_epitaph(
     error_or_stopped eos,
     ext::format_string_and_location<std::type_identity_t<Args>...> snl = "",
-    Args const&... args) {
-  uintptr_t addrs[Opt.buffer_size()];
-  auto n = symbolizer::getStackTrace(addrs, Opt.buffer_size());
-  return detail::make_stack_epitaph<Opt>(
-      std::move(eos), snl.as_exception_shared_string(args...), addrs, n);
-}
+    Args const&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     detail::stack_epitaph_opts Opt = detail::stack_epitaph_opts{},
@@ -382,18 +285,7 @@ template <
 FOLLY_NOINLINE result<T> stack_epitaph(
     result<T> r,
     ext::format_string_and_location<std::type_identity_t<Args>...> snl = "",
-    Args const&... args) {
-  if (r.has_value()) {
-    return r;
-  }
-  uintptr_t addrs[Opt.buffer_size()];
-  auto n = symbolizer::getStackTrace(addrs, Opt.buffer_size());
-  return detail::make_stack_epitaph<Opt>(
-      std::move(r).error_or_stopped(),
-      snl.as_exception_shared_string(args...),
-      addrs,
-      n);
-}
+    Args const&... args) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly
 

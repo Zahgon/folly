@@ -44,12 +44,12 @@ class EventBaseManager {
   explicit EventBaseManager(
       folly::EventBase::Options options,
       std::shared_ptr<EventBaseObserver> observer = nullptr)
-      : options_(std::move(options)), observer_(std::move(observer)) {}
+      : options_(std::move(options)), observer_(std::move(observer)) { __builtin_trap() /* STUB: not implemented */; }
 
   ~EventBaseManager() = default;
 
   explicit EventBaseManager(const std::shared_ptr<EventBaseObserver>& observer)
-      : observer_(observer) {}
+      : observer_(observer) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the global EventBaseManager for this program. Ideally all users
@@ -71,12 +71,7 @@ class EventBaseManager {
    *
    * Returns nullptr if no EventBase has been created for this thread yet.
    */
-  EventBase* getExistingEventBase() const {
-    if (const auto& info = *localStore_.get()) {
-      return info->eventBase;
-    }
-    return nullptr;
-  }
+  EventBase* getExistingEventBase() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set the EventBase to be used by this thread.
@@ -103,13 +98,9 @@ class EventBaseManager {
  private:
   struct EventBaseInfo {
     EventBaseInfo(EventBase* evb, bool owned)
-        : eventBase(evb), isOwned(owned) {}
+        : eventBase(evb), isOwned(owned) { __builtin_trap() /* STUB: not implemented */; }
 
-    ~EventBaseInfo() {
-      if (isOwned) {
-        delete eventBase;
-      }
-    }
+    ~EventBaseInfo() { __builtin_trap() /* STUB: not implemented */; }
 
     EventBase* eventBase;
     bool isOwned;

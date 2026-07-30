@@ -42,7 +42,7 @@ class StaticSingletonManagerSansRtti {
 
     template <typename T, typename Tag>
     /* implicit */ constexpr Arg(tag_t<T, Tag>) noexcept
-        : instance{instance_<T, Tag>} {}
+        : instance{instance_<T, Tag>} { }
   };
 
   template <typename T, typename Tag>
@@ -54,9 +54,7 @@ class StaticSingletonManagerSansRtti {
     friend class StaticSingletonManagerSansRtti;
 
     template <typename T, typename Tag>
-    /* implicit */ constexpr ArgCreate(tag_t<T, Tag> t) noexcept : Arg{t} {
-      static_assert(Noexcept == noexcept(T()), "mismatched noexcept");
-    }
+    /* implicit */ constexpr ArgCreate(tag_t<T, Tag> t) noexcept : Arg{t} { }
   };
 
   /// get_existing_cached
@@ -64,103 +62,54 @@ class StaticSingletonManagerSansRtti {
   /// Returns a pointer to the global if it has already been created and if it
   /// is also already cached in the global arg.
   template <typename T, typename Tag>
-  FOLLY_ERASE static T* get_existing_cached() {
-    return get_existing_cached<T>(global<T, Tag>());
-  }
+  FOLLY_ERASE static T* get_existing_cached() { __builtin_trap() /* STUB: not implemented */; }
 
   /// get_existing
   ///
   /// Returns a pointer to the global if it has already been created. Caches it
   /// in the global arg.
   template <typename T, typename Tag>
-  FOLLY_ERASE static T* get_existing() {
-    return get_existing<T>(global<T, Tag>());
-  }
+  FOLLY_ERASE static T* get_existing() { __builtin_trap() /* STUB: not implemented */; }
 
   /// create
   ///
   /// Returns a pointer to the global if it has already been created, or creates
   /// it. Caches it in the global arg.
   template <typename T, typename Tag>
-  FOLLY_ERASE static T& create() {
-    return create<T>(global<T, Tag>());
-  }
+  FOLLY_ERASE static T& create() { __builtin_trap() /* STUB: not implemented */; }
 
   /// get_existing_cached
   ///
   /// Returns a pointer to the global if it has already been created and if it
   /// is also already cached in the given arg.
   template <typename T, typename..., bool Noexcept = noexcept(T())>
-  FOLLY_ERASE static T* get_existing_cached(ArgCreate<Noexcept>& arg) {
-    auto const v = arg.cache.load(std::memory_order_acquire);
-    return static_cast<T*>(v);
-  }
+  FOLLY_ERASE static T* get_existing_cached(ArgCreate<Noexcept>& arg) { __builtin_trap() /* STUB: not implemented */; }
 
   /// get_existing
   ///
   /// Returns a pointer to the global if it has already been created. Caches it
   /// in the given arg.
   template <typename T, typename..., bool Noexcept = noexcept(T())>
-  FOLLY_ERASE static T* get_existing(ArgCreate<Noexcept>& arg) {
-    auto const v = arg.cache.load(std::memory_order_acquire);
-    auto const p = FOLLY_LIKELY(!!v) ? v : get_existing_(arg);
-    return static_cast<T*>(p);
-  }
+  FOLLY_ERASE static T* get_existing(ArgCreate<Noexcept>& arg) { __builtin_trap() /* STUB: not implemented */; }
 
   /// create
   ///
   /// Returns a pointer to the global if it has already been created, or creates
   /// it. Caches it in the given arg.
   template <typename T, typename..., bool Noexcept = noexcept(T())>
-  FOLLY_ERASE static T& create(ArgCreate<Noexcept>& arg) {
-    auto const v = arg.cache.load(std::memory_order_acquire);
-    auto const p = FOLLY_LIKELY(!!v) ? v : create_<noexcept(T())>(arg);
-    return *static_cast<T*>(p);
-  }
+  FOLLY_ERASE static T& create(ArgCreate<Noexcept>& arg) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   template <typename T, typename Tag, typename R = ArgCreate<noexcept(T())>>
-  FOLLY_EXPORT FOLLY_ALWAYS_INLINE static FOLLY_CXX23_CONSTEXPR R& global() {
-    static ArgCreate<noexcept(T())> arg{tag<T, Tag>};
-    return arg;
-  }
+  FOLLY_EXPORT FOLLY_ALWAYS_INLINE static FOLLY_CXX23_CONSTEXPR R& global() { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename T, typename Tag>
-  FOLLY_EXPORT static void* instance_(bool create) {
-    static_assert(std::atomic<void*>::is_always_lock_free);
-    // the two static variables must be in the same function in order for them
-    // to be exported together and therefore to be structurally in sync
-    static std::atomic<void*> guard{nullptr};
-    if (!create) {
-      return guard.load(std::memory_order_acquire);
-    } else {
-      struct Holder {
-        T instance;
-        Holder() {
-          auto const ptr = &reinterpret_cast<unsigned char&>(instance);
-          guard.store(ptr, std::memory_order_release);
-          debug<T, Tag> = ptr;
-        }
-      };
-      static Indestructible<Holder> holder{};
-      return &holder->instance;
-    }
-  }
+  FOLLY_EXPORT static void* instance_(bool create) { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_NOINLINE static void* get_existing_(Arg& arg) noexcept {
-    auto const v = arg.instance(false);
-    if (v) {
-      arg.cache.store(v, std::memory_order_release);
-    }
-    return v;
-  }
+  FOLLY_NOINLINE static void* get_existing_(Arg& arg) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <bool Noexcept>
-  FOLLY_NOINLINE static void* create_(Arg& arg) noexcept(Noexcept) {
-    auto const v = arg.instance(true);
-    arg.cache.store(v, std::memory_order_release);
-    return v;
-  }
+  FOLLY_NOINLINE static void* create_(Arg& arg) noexcept(Noexcept) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename T, typename Tag>
@@ -192,7 +141,7 @@ class StaticSingletonManagerWithRtti {
     /* implicit */ constexpr Arg(tag_t<T, Tag>) noexcept
         : key{FOLLY_TYPE_INFO_OF(Src<T, Tag>)},
           make{thunk::make<T>},
-          debug{&Self::debug<T, Tag>} {}
+          debug{&Self::debug<T, Tag>} { }
   };
 
   template <typename T, typename Tag>
@@ -204,9 +153,7 @@ class StaticSingletonManagerWithRtti {
     friend class StaticSingletonManagerWithRtti;
 
     template <typename T, typename Tag>
-    /* implicit */ constexpr ArgCreate(tag_t<T, Tag> t) noexcept : Arg{t} {
-      static_assert(Noexcept == noexcept(T()), "mismatched noexcept");
-    }
+    /* implicit */ constexpr ArgCreate(tag_t<T, Tag> t) noexcept : Arg{t} { }
   };
 
   /// get_existing_cached
@@ -214,66 +161,46 @@ class StaticSingletonManagerWithRtti {
   /// Returns a pointer to the global if it has already been created and if it
   /// is also already cached in the global arg.
   template <typename T, typename Tag>
-  FOLLY_ERASE static T* get_existing_cached() {
-    return get_existing_cached<T>(global<T, Tag>());
-  }
+  FOLLY_ERASE static T* get_existing_cached() { __builtin_trap() /* STUB: not implemented */; }
 
   /// get_existing
   ///
   /// Returns a pointer to the global if it has already been created. Caches it
   /// in the global arg.
   template <typename T, typename Tag>
-  FOLLY_ERASE static T* get_existing() {
-    return get_existing<T>(global<T, Tag>());
-  }
+  FOLLY_ERASE static T* get_existing() { __builtin_trap() /* STUB: not implemented */; }
 
   /// create
   ///
   /// Returns a pointer to the global if it has already been created, or creates
   /// it. Caches it in the global arg.
   template <typename T, typename Tag>
-  FOLLY_ERASE static T& create() {
-    return create<T>(global<T, Tag>());
-  }
+  FOLLY_ERASE static T& create() { __builtin_trap() /* STUB: not implemented */; }
 
   /// get_existing_cached
   ///
   /// Returns a pointer to the global if it has already been created and if it
   /// is also already cached in the given arg.
   template <typename T, typename..., bool Noexcept = noexcept(T())>
-  FOLLY_ERASE static T* get_existing_cached(ArgCreate<Noexcept>& arg) {
-    auto const v = arg.cache.load(std::memory_order_acquire);
-    return static_cast<T*>(v);
-  }
+  FOLLY_ERASE static T* get_existing_cached(ArgCreate<Noexcept>& arg) { __builtin_trap() /* STUB: not implemented */; }
 
   /// get_existing
   ///
   /// Returns a pointer to the global if it has already been created. Caches it
   /// in the given arg.
   template <typename T, typename..., bool Noexcept = noexcept(T())>
-  FOLLY_ERASE static T* get_existing(ArgCreate<Noexcept>& arg) {
-    auto const v = arg.cache.load(std::memory_order_acquire);
-    auto const p = FOLLY_LIKELY(!!v) ? v : get_existing_(arg);
-    return static_cast<T*>(p);
-  }
+  FOLLY_ERASE static T* get_existing(ArgCreate<Noexcept>& arg) { __builtin_trap() /* STUB: not implemented */; }
 
   /// create
   ///
   /// Returns a pointer to the global if it has already been created, or creates
   /// it. Caches it in the given arg.
   template <typename T, typename..., bool Noexcept = noexcept(T())>
-  FOLLY_ERASE static T& create(ArgCreate<Noexcept>& arg) {
-    auto const v = arg.cache.load(std::memory_order_acquire);
-    auto const p = FOLLY_LIKELY(!!v) ? v : create_<noexcept(T())>(arg);
-    return *static_cast<T*>(p);
-  }
+  FOLLY_ERASE static T& create(ArgCreate<Noexcept>& arg) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   template <typename T, typename Tag, typename R = ArgCreate<noexcept(T())>>
-  FOLLY_EXPORT FOLLY_ALWAYS_INLINE static FOLLY_CXX23_CONSTEXPR R& global() {
-    static ArgCreate<noexcept(T())> arg{tag<T, Tag>};
-    return arg;
-  }
+  FOLLY_EXPORT FOLLY_ALWAYS_INLINE static FOLLY_CXX23_CONSTEXPR R& global() { __builtin_trap() /* STUB: not implemented */; }
 
   FOLLY_NOINLINE static void* get_existing_(Arg& arg) noexcept;
 
@@ -290,9 +217,7 @@ using StaticSingletonManager = std::conditional_t<
     StaticSingletonManagerSansRtti>;
 
 template <typename T, typename Tag>
-FOLLY_ERASE T& createGlobal() {
-  return StaticSingletonManager::create<T, Tag>();
-}
+FOLLY_ERASE T& createGlobal() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 } // namespace folly

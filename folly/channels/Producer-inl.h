@@ -27,91 +27,48 @@ namespace folly {
 namespace channels {
 
 template <typename TValue>
-Producer<TValue>::KeepAlive::KeepAlive(Producer<TValue>* ptr) : ptr_(ptr) {}
+Producer<TValue>::KeepAlive::KeepAlive(Producer<TValue>* ptr) : ptr_(ptr) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename TValue>
-Producer<TValue>::KeepAlive::~KeepAlive() {
-  if (ptr_ && --ptr_->refCount_ == 0) {
-    auto deleteTask =
-        folly::coro::co_invoke([ptr = ptr_]() -> folly::coro::Task<void> {
-          delete ptr;
-          co_return;
-        });
-    co_withExecutor(ptr_->getExecutor(), std::move(deleteTask)).start();
-  }
-}
+Producer<TValue>::KeepAlive::~KeepAlive() { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename TValue>
 Producer<TValue>::KeepAlive::KeepAlive(
     Producer<TValue>::KeepAlive&& other) noexcept
-    : ptr_(std::exchange(other.ptr_, nullptr)) {}
+    : ptr_(std::exchange(other.ptr_, nullptr)) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename TValue>
 typename Producer<TValue>::KeepAlive& Producer<TValue>::KeepAlive::operator=(
-    Producer<TValue>::KeepAlive&& other) noexcept {
-  if (&other == this) {
-    return *this;
-  }
-  ptr_ = std::exchange(other.ptr_, nullptr);
-  return *this;
-}
+    Producer<TValue>::KeepAlive&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename TValue>
 Producer<TValue>::Producer(
     Sender<TValue> sender,
     folly::Executor::KeepAlive<folly::SequencedExecutor> executor)
     : sender_(std::move(detail::senderGetBridge(sender))),
-      executor_(std::move(executor)) {
-  CHECK(sender_->senderWait(this));
-}
+      executor_(std::move(executor)) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename TValue>
-void Producer<TValue>::write(TValue value) {
-  executor_->add([this, value = std::move(value)]() mutable {
-    sender_->senderPush(std::move(value));
-  });
-}
+void Producer<TValue>::write(TValue value) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename TValue>
-void Producer<TValue>::close(std::optional<exception_wrapper> ex) {
-  executor_->add([this, ex = std::move(ex)]() mutable {
-    if (ex.has_value()) {
-      sender_->senderClose(std::move(ex.value()));
-    } else {
-      sender_->senderClose();
-    }
-  });
-}
+void Producer<TValue>::close(std::optional<exception_wrapper> ex) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename TValue>
-bool Producer<TValue>::isClosed() {
-  return sender_->isSenderClosed();
-}
+bool Producer<TValue>::isClosed() { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename TValue>
 folly::Executor::KeepAlive<folly::SequencedExecutor>
-Producer<TValue>::getExecutor() {
-  return executor_;
-}
+Producer<TValue>::getExecutor() { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename TValue>
-typename Producer<TValue>::KeepAlive Producer<TValue>::getKeepAlive() {
-  refCount_.fetch_add(1, std::memory_order_relaxed);
-  return KeepAlive(this);
-}
+typename Producer<TValue>::KeepAlive Producer<TValue>::getKeepAlive() { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename TValue>
-void Producer<TValue>::consume(detail::ChannelBridgeBase*) {
-  co_withExecutor(getExecutor(), onClosed()).start([=, this](auto) {
-    // Decrement ref count
-    KeepAlive(this);
-  });
-}
+void Producer<TValue>::consume(detail::ChannelBridgeBase*) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename TValue>
-void Producer<TValue>::canceled(detail::ChannelBridgeBase* bridge) {
-  consume(bridge);
-}
+void Producer<TValue>::canceled(detail::ChannelBridgeBase* bridge) { __builtin_trap() /* STUB: not implemented */; }
 
 namespace detail {
 template <typename TProducer>
@@ -125,19 +82,13 @@ class ProducerImpl : public TProducer {
   using TProducer::TProducer;
 
  private:
-  void ensureMakeProducerUsedForCreation() override {}
+  void ensureMakeProducerUsedForCreation() override { __builtin_trap() /* STUB: not implemented */; }
 };
 } // namespace detail
 
 template <typename TProducer, typename... Args>
 Receiver<typename TProducer::ValueType> makeProducer(
     folly::Executor::KeepAlive<folly::SequencedExecutor> executor,
-    Args&&... args) {
-  using TValue = typename TProducer::ValueType;
-  auto [receiver, sender] = Channel<TValue>::create();
-  new detail::ProducerImpl<TProducer>(
-      std::move(sender), std::move(executor), std::forward<Args>(args)...);
-  return std::move(receiver);
-}
+    Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace channels
 } // namespace folly

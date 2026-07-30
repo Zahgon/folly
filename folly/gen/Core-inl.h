@@ -49,14 +49,10 @@ class IsCompatibleSignature<Candidate, ExpectedReturn(ArgTypes...)> {
       class ActualReturn =
           decltype(std::declval<F>()(std::declval<ArgTypes>()...)),
       bool good = std::is_same<ExpectedReturn, ActualReturn>::value>
-  static constexpr bool testArgs(int*) {
-    return good;
-  }
+  static constexpr bool testArgs(int*) { return {}; }
 
   template <class F>
-  static constexpr bool testArgs(...) {
-    return false;
-  }
+  static constexpr bool testArgs(...) { return {}; }
 
  public:
   static constexpr bool value = testArgs<Candidate>(nullptr);
@@ -69,9 +65,9 @@ class IsCompatibleSignature<Candidate, ExpectedReturn(ArgTypes...)> {
 template <class Self>
 struct FBounded {
   using SelfType = Self;
-  const Self& self() const { return *static_cast<const Self*>(this); }
+  const Self& self() const { __builtin_trap() /* STUB: not implemented */; }
 
-  Self& self() { return *static_cast<Self*>(this); }
+  Self& self() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -105,33 +101,25 @@ template <
     class Left,
     class Right,
     class Composed = detail::Composed<Left, Right>>
-Composed operator|(const Operator<Left>& left, const Operator<Right>& right) {
-  return Composed(left.self(), right.self());
-}
+Composed operator|(const Operator<Left>& left, const Operator<Right>& right) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class Left,
     class Right,
     class Composed = detail::Composed<Left, Right>>
-Composed operator|(const Operator<Left>& left, Operator<Right>&& right) {
-  return Composed(left.self(), std::move(right.self()));
-}
+Composed operator|(const Operator<Left>& left, Operator<Right>&& right) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class Left,
     class Right,
     class Composed = detail::Composed<Left, Right>>
-Composed operator|(Operator<Left>&& left, const Operator<Right>& right) {
-  return Composed(std::move(left.self()), right.self());
-}
+Composed operator|(Operator<Left>&& left, const Operator<Right>& right) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class Left,
     class Right,
     class Composed = detail::Composed<Left, Right>>
-Composed operator|(Operator<Left>&& left, Operator<Right>&& right) {
-  return Composed(std::move(left.self()), std::move(right.self()));
-}
+Composed operator|(Operator<Left>&& left, Operator<Right>&& right) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * GenImpl - Core abstraction of a generator, an object which produces values by
@@ -167,13 +155,7 @@ class GenImpl : public FBounded<Self> {
    * foreach() - Send all values produced by this generator to given lambda.
    */
   template <class Body>
-  void foreach(Body&& body) const {
-    this->self().apply([&](Value value) -> bool {
-      static_assert(!infinite, "Cannot call foreach on infinite GenImpl");
-      body(std::forward<Value>(value));
-      return true;
-    });
-  }
+  void foreach(Body&& body) const { __builtin_trap() /* STUB: not implemented */; }
 
   // Child classes should override if the sequence generated is *definitely*
   // infinite. 'infinite' may be false_type for some infinite sequences
@@ -196,12 +178,7 @@ template <
     class Chain = detail::Chain<LeftValue, Left, Right>>
 Chain operator+(
     const GenImpl<LeftValue, Left>& left,
-    const GenImpl<RightValue, Right>& right) {
-  static_assert(
-      std::is_same<LeftValue, RightValue>::value,
-      "Generators may ony be combined if Values are the exact same type.");
-  return Chain(left.self(), right.self());
-}
+    const GenImpl<RightValue, Right>& right) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class LeftValue,
@@ -210,12 +187,7 @@ template <
     class Right,
     class Chain = detail::Chain<LeftValue, Left, Right>>
 Chain operator+(
-    const GenImpl<LeftValue, Left>& left, GenImpl<RightValue, Right>&& right) {
-  static_assert(
-      std::is_same<LeftValue, RightValue>::value,
-      "Generators may ony be combined if Values are the exact same type.");
-  return Chain(left.self(), std::move(right.self()));
-}
+    const GenImpl<LeftValue, Left>& left, GenImpl<RightValue, Right>&& right) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class LeftValue,
@@ -224,12 +196,7 @@ template <
     class Right,
     class Chain = detail::Chain<LeftValue, Left, Right>>
 Chain operator+(
-    GenImpl<LeftValue, Left>&& left, const GenImpl<RightValue, Right>& right) {
-  static_assert(
-      std::is_same<LeftValue, RightValue>::value,
-      "Generators may ony be combined if Values are the exact same type.");
-  return Chain(std::move(left.self()), right.self());
-}
+    GenImpl<LeftValue, Left>&& left, const GenImpl<RightValue, Right>& right) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     class LeftValue,
@@ -238,12 +205,7 @@ template <
     class Right,
     class Chain = detail::Chain<LeftValue, Left, Right>>
 Chain operator+(
-    GenImpl<LeftValue, Left>&& left, GenImpl<RightValue, Right>&& right) {
-  static_assert(
-      std::is_same<LeftValue, RightValue>::value,
-      "Generators may ony be combined if Values are the exact same type.");
-  return Chain(std::move(left.self()), std::move(right.self()));
-}
+    GenImpl<LeftValue, Left>&& left, GenImpl<RightValue, Right>&& right) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * operator|() which enables foreach-like usage:
@@ -252,11 +214,7 @@ Chain operator+(
 template <class Value, class Gen, class Handler>
 typename std::enable_if<
     IsCompatibleSignature<Handler, void(Value)>::value>::type
-operator|(const GenImpl<Value, Gen>& gen, Handler&& handler) {
-  static_assert(
-      !Gen::infinite, "Cannot pull all values from an infinite sequence.");
-  gen.self().foreach(std::forward<Handler>(handler));
-}
+operator|(const GenImpl<Value, Gen>& gen, Handler&& handler) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * operator|() which enables foreach-like usage with 'break' support:
@@ -265,9 +223,7 @@ operator|(const GenImpl<Value, Gen>& gen, Handler&& handler) {
 template <class Value, class Gen, class Handler>
 typename std::
     enable_if<IsCompatibleSignature<Handler, bool(Value)>::value, bool>::type
-    operator|(const GenImpl<Value, Gen>& gen, Handler&& handler) {
-  return gen.self().apply(std::forward<Handler>(handler));
-}
+    operator|(const GenImpl<Value, Gen>& gen, Handler&& handler) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * operator|() for composing generators with operators, similar to boosts' range
@@ -276,15 +232,11 @@ typename std::
  */
 template <class Value, class Gen, class Op>
 auto operator|(const GenImpl<Value, Gen>& gen, const Operator<Op>& op)
-    -> decltype(op.self().compose(gen.self())) {
-  return op.self().compose(gen.self());
-}
+    -> decltype(op.self().compose(gen.self())) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class Value, class Gen, class Op>
 auto operator|(GenImpl<Value, Gen>&& gen, const Operator<Op>& op)
-    -> decltype(op.self().compose(std::move(gen.self()))) {
-  return op.self().compose(std::move(gen.self()));
-}
+    -> decltype(op.self().compose(std::move(gen.self()))) { __builtin_trap() /* STUB: not implemented */; }
 
 namespace detail {
 
@@ -308,7 +260,7 @@ class Composed : public Operator<Composed<First, Second>> {
   Composed() = default;
 
   Composed(First first, Second second)
-      : first_(std::move(first)), second_(std::move(second)) {}
+      : first_(std::move(first)), second_(std::move(second)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       class Source,
@@ -317,9 +269,7 @@ class Composed : public Operator<Composed<First, Second>> {
           decltype(std::declval<First>().compose(std::declval<Source>())),
       class SecondRet =
           decltype(std::declval<Second>().compose(std::declval<FirstRet>()))>
-  SecondRet compose(const GenImpl<Value, Source>& source) const {
-    return second_.compose(first_.compose(source.self()));
-  }
+  SecondRet compose(const GenImpl<Value, Source>& source) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       class Source,
@@ -328,9 +278,7 @@ class Composed : public Operator<Composed<First, Second>> {
           decltype(std::declval<First>().compose(std::declval<Source>())),
       class SecondRet =
           decltype(std::declval<Second>().compose(std::declval<FirstRet>()))>
-  SecondRet compose(GenImpl<Value, Source>&& source) const {
-    return second_.compose(first_.compose(std::move(source.self())));
-  }
+  SecondRet compose(GenImpl<Value, Source>&& source) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -348,19 +296,13 @@ class Chain : public GenImpl<Value, Chain<Value, First, Second>> {
 
  public:
   explicit Chain(First first, Second second)
-      : first_(std::move(first)), second_(std::move(second)) {}
+      : first_(std::move(first)), second_(std::move(second)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Handler>
-  bool apply(Handler&& handler) const {
-    return first_.apply(std::forward<Handler>(handler)) &&
-        second_.apply(std::forward<Handler>(handler));
-  }
+  bool apply(Handler&& handler) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Body>
-  void foreach(Body&& body) const {
-    first_.foreach(std::forward<Body>(body));
-    second_.foreach(std::forward<Body>(body));
-  }
+  void foreach(Body&& body) const { __builtin_trap() /* STUB: not implemented */; }
 
   static constexpr bool infinite = First::infinite || Second::infinite;
 };

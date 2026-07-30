@@ -32,62 +32,27 @@ class StaticSingletonManagerWithRttiImpl {
   using Self = StaticSingletonManagerWithRttiImpl;
   using Make = void*();
 
-  static Self& instance() {
-    // This Leaky Meyers Singleton must always live in the .cpp file.
-    static Indestructible<StaticSingletonManagerWithRttiImpl> instance;
-    return instance;
-  }
+  static Self& instance() { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Arg>
-  static void* get_existing(Arg& arg) {
-    auto const* const entry = instance().get_existing_entry(*arg.key);
-    auto const ptr = entry ? entry->get_existing() : nullptr;
-    if (ptr) {
-      arg.cache.store(ptr, std::memory_order_release);
-    }
-    return ptr;
-  }
+  static void* get_existing(Arg& arg) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Arg>
-  static void* create(Arg& arg) {
-    auto& entry = instance().create_entry(*arg.key);
-    auto const ptr = entry.create(*arg.make, *arg.debug);
-    arg.cache.store(ptr, std::memory_order_release);
-    return ptr;
-  }
+  static void* create(Arg& arg) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   struct Entry {
     std::atomic<void*> ptr{};
     std::mutex mutex;
 
-    void* get_existing() const { return ptr.load(std::memory_order_acquire); }
+    void* get_existing() const { __builtin_trap() /* STUB: not implemented */; }
 
-    void* create(Make& make, void*& debug) {
-      if (auto const v = ptr.load(std::memory_order_acquire)) {
-        return v;
-      }
-      std::unique_lock lock(mutex);
-      if (auto const v = ptr.load(std::memory_order_acquire)) {
-        return v;
-      }
-      auto const v = make();
-      ptr.store(v, std::memory_order_release);
-      debug = ptr;
-      return v;
-    }
+    void* create(Make& make, void*& debug) { __builtin_trap() /* STUB: not implemented */; }
   };
 
-  Entry* get_existing_entry(std::type_info const& key) {
-    std::unique_lock lock(mutex_);
-    auto const it = map_.find(key);
-    return it == map_.end() ? nullptr : &it->second;
-  }
+  Entry* get_existing_entry(std::type_info const& key) { __builtin_trap() /* STUB: not implemented */; }
 
-  Entry& create_entry(std::type_info const& key) {
-    std::unique_lock lock(mutex_);
-    return map_[key];
-  }
+  Entry& create_entry(std::type_info const& key) { __builtin_trap() /* STUB: not implemented */; }
 
   // Using reentrant_allocator to permit new/delete hooks to use this class.
   // std::map would be preferred over std::unordered_map to reduce number of
@@ -110,14 +75,10 @@ class StaticSingletonManagerWithRttiImpl {
 
 } // namespace
 
-void* StaticSingletonManagerWithRtti::get_existing_(Arg& arg) noexcept {
-  return StaticSingletonManagerWithRttiImpl::get_existing(arg);
-}
+void* StaticSingletonManagerWithRtti::get_existing_(Arg& arg) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <bool Noexcept>
-void* StaticSingletonManagerWithRtti::create_(Arg& arg) noexcept(Noexcept) {
-  return StaticSingletonManagerWithRttiImpl::create(arg);
-}
+void* StaticSingletonManagerWithRtti::create_(Arg& arg) noexcept(Noexcept) { __builtin_trap() /* STUB: not implemented */; }
 
 template void* StaticSingletonManagerWithRtti::create_<false>(Arg& arg);
 template void* StaticSingletonManagerWithRtti::create_<true>(Arg& arg) noexcept;

@@ -68,7 +68,7 @@ boost::program_options::options_description getGFlags(
 //
 // You may pass "rest" to parseNestedCommandLine again, etc.
 struct NestedCommandLineParseResult {
-  NestedCommandLineParseResult() {}
+  NestedCommandLineParseResult() { __builtin_trap() /* STUB: not implemented */; }
 
   boost::program_options::parsed_options options{nullptr};
 

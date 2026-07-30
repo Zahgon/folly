@@ -37,17 +37,9 @@ namespace core_cached_shared_ptr_detail {
 template <size_t kMaxSlots>
 class SlotsConfig {
  public:
-  FOLLY_EXPORT static void initialize() {
-    [[maybe_unused]] static const Unit _ = [] {
-      // We need at most as many slots as the number of L1 caches, so we can
-      // avoid wasting memory if more slots are requested.
-      const auto l1Caches = CacheLocality::system().numCachesByLevel.front();
-      num_ = std::min(std::max<size_t>(1, l1Caches), kMaxSlots);
-      return unit;
-    }();
-  }
+  FOLLY_EXPORT static void initialize() { __builtin_trap() /* STUB: not implemented */; }
 
-  static size_t num() { return num_.load(std::memory_order_relaxed); }
+  static size_t num() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   static std::atomic<size_t> num_;
@@ -59,30 +51,13 @@ template <size_t kMaxSlots>
 std::atomic<size_t> SlotsConfig<kMaxSlots>::num_{1};
 
 template <size_t kMaxSlots, class T>
-void makeSlots(std::shared_ptr<T> p, folly::Range<std::shared_ptr<T>*> slots) {
-  // Allocate each holder and its control block in a different CoreAllocator
-  // stripe to prevent false sharing.
-  for (size_t i = 0; i < slots.size(); ++i) {
-    CoreAllocatorGuard guard(slots.size(), i);
-    auto holder = std::allocate_shared<std::shared_ptr<T>>(
-        CoreAllocator<std::shared_ptr<T>>{});
-    auto ptr = p.get();
-    if (i != slots.size() - 1) {
-      *holder = p;
-    } else {
-      *holder = std::move(p);
-    }
-    slots[i] = std::shared_ptr<T>(std::move(holder), ptr);
-  }
-}
+void makeSlots(std::shared_ptr<T> p, folly::Range<std::shared_ptr<T>*> slots) { __builtin_trap() /* STUB: not implemented */; }
 
 // Check whether a shared_ptr is equivalent to default-constructed. Because of
 // aliasing constructors, there can be both nullptr with a managed object, and
 // non-nullptr with no managed object, so we need to check both.
 template <class T>
-bool isDefault(const std::shared_ptr<T>& p) {
-  return p == nullptr && p.use_count() == 0;
-}
+bool isDefault(const std::shared_ptr<T>& p) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace core_cached_shared_ptr_detail
 
@@ -100,23 +75,11 @@ class CoreCachedSharedPtr {
 
  public:
   CoreCachedSharedPtr() = default;
-  explicit CoreCachedSharedPtr(std::shared_ptr<T> p) { reset(std::move(p)); }
+  explicit CoreCachedSharedPtr(std::shared_ptr<T> p) { __builtin_trap() /* STUB: not implemented */; }
 
-  void reset(std::shared_ptr<T> p = nullptr) {
-    SlotsConfig::initialize();
+  void reset(std::shared_ptr<T> p = nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
-    folly::Range<std::shared_ptr<T>*> slots{slots_.data(), SlotsConfig::num()};
-    for (auto& slot : slots) {
-      slot = {};
-    }
-    if (!core_cached_shared_ptr_detail::isDefault(p)) {
-      core_cached_shared_ptr_detail::makeSlots<kMaxSlots>(std::move(p), slots);
-    }
-  }
-
-  std::shared_ptr<T> get() const {
-    return slots_[AccessSpreader<>::cachedCurrent(SlotsConfig::num())];
-  }
+  std::shared_ptr<T> get() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   template <class, size_t>
@@ -131,26 +94,15 @@ class CoreCachedWeakPtr {
 
  public:
   CoreCachedWeakPtr() = default;
-  explicit CoreCachedWeakPtr(const CoreCachedSharedPtr<T, kMaxSlots>& p) {
-    reset(p);
-  }
+  explicit CoreCachedWeakPtr(const CoreCachedSharedPtr<T, kMaxSlots>& p) { __builtin_trap() /* STUB: not implemented */; }
 
-  void reset() { *this = {}; }
-  void reset(const CoreCachedSharedPtr<T, kMaxSlots>& p) {
-    SlotsConfig::initialize();
-    for (size_t i = 0; i < SlotsConfig::num(); ++i) {
-      slots_[i] = p.slots_[i];
-    }
-  }
+  void reset() { __builtin_trap() /* STUB: not implemented */; }
+  void reset(const CoreCachedSharedPtr<T, kMaxSlots>& p) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::weak_ptr<T> get() const {
-    return slots_[AccessSpreader<>::cachedCurrent(SlotsConfig::num())];
-  }
+  std::weak_ptr<T> get() const { __builtin_trap() /* STUB: not implemented */; }
 
   // Faster than get().lock(), as it avoid one weak count cycle.
-  std::shared_ptr<T> lock() const {
-    return slots_[AccessSpreader<>::cachedCurrent(SlotsConfig::num())].lock();
-  }
+  std::shared_ptr<T> lock() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   std::array<std::weak_ptr<T>, kMaxSlots> slots_;
@@ -174,53 +126,18 @@ class AtomicCoreCachedSharedPtr {
 
  public:
   AtomicCoreCachedSharedPtr() = default;
-  explicit AtomicCoreCachedSharedPtr(std::shared_ptr<T> p) {
-    reset(std::move(p));
-  }
+  explicit AtomicCoreCachedSharedPtr(std::shared_ptr<T> p) { __builtin_trap() /* STUB: not implemented */; }
 
   AtomicCoreCachedSharedPtr(AtomicCoreCachedSharedPtr&& other) noexcept
-      : slots_(other.slots_.load(std::memory_order_relaxed)) {
-    other.slots_.store(nullptr, std::memory_order_relaxed);
-  }
+      : slots_(other.slots_.load(std::memory_order_relaxed)) { __builtin_trap() /* STUB: not implemented */; }
   AtomicCoreCachedSharedPtr& operator=(AtomicCoreCachedSharedPtr&& other) =
       delete;
 
-  ~AtomicCoreCachedSharedPtr() {
-    // Delete of AtomicCoreCachedSharedPtr must be synchronized, no
-    // need for slots->retire().
-    delete slots_.load(std::memory_order_acquire);
-  }
+  ~AtomicCoreCachedSharedPtr() { __builtin_trap() /* STUB: not implemented */; }
 
-  void reset(std::shared_ptr<T> p = nullptr) {
-    SlotsConfig::initialize();
-    std::unique_ptr<Slots> newslots;
-    if (!core_cached_shared_ptr_detail::isDefault(p)) {
-      newslots = std::make_unique<Slots>();
-      core_cached_shared_ptr_detail::makeSlots<kMaxSlots>(
-          std::move(p), {newslots->slots.data(), SlotsConfig::num()});
-    }
+  void reset(std::shared_ptr<T> p = nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
-    if (auto oldslots = slots_.exchange(newslots.release())) {
-      oldslots->retire();
-    }
-  }
-
-  std::shared_ptr<T> get() const {
-    // Avoid the hazptr cost if empty.
-    auto slots = slots_.load(std::memory_order_relaxed);
-    if (slots == nullptr) {
-      return nullptr;
-    }
-
-    folly::hazptr_local<1> hazptr;
-    while (!hazptr[0].try_protect(slots, slots_)) {
-      // Lost the update race, retry.
-    }
-    if (slots == nullptr) { // Need to check again, try_protect reloads slots.
-      return nullptr;
-    }
-    return slots->slots[AccessSpreader<>::cachedCurrent(SlotsConfig::num())];
-  }
+  std::shared_ptr<T> get() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   struct Slots : folly::hazptr_obj_base<Slots> {

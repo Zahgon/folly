@@ -24,14 +24,10 @@ namespace detail {
 #if FOLLY_SSE_PREREQ(2, 0)
 
 [[FOLLY_ATTR_GNU_FLATTEN]] FOLLY_DISABLE_SANITIZERS __m128i
-_mm_loadu_si128_nosan(__m128i const* const p) {
-  return _mm_loadu_si128(p);
-}
+_mm_loadu_si128_nosan(__m128i const* const p) { __builtin_trap() /* STUB: not implemented */; }
 
 [[FOLLY_ATTR_GNU_FLATTEN]] FOLLY_DISABLE_SANITIZERS __m128i
-_mm_load_si128_nosan(__m128i const* const p) {
-  return _mm_load_si128(p);
-}
+_mm_load_si128_nosan(__m128i const* const p) { __builtin_trap() /* STUB: not implemented */; }
 
 #endif
 

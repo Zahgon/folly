@@ -44,7 +44,7 @@ class Baton;
 class FiberManager;
 
 struct TaskOptions {
-  TaskOptions() {}
+  TaskOptions() { __builtin_trap() /* STUB: not implemented */; }
   /**
    * Should log the running time of the task? Refer to
    * getCurrentTaskRunningTime() for details.
@@ -78,11 +78,9 @@ class Fiber {
    *
    * @return This fiber's base stack pointer and stack size.
    */
-  std::pair<void*, size_t> getStack() const {
-    return {fiberStackLimit_, fiberStackSize_};
-  }
+  std::pair<void*, size_t> getStack() const { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t stackHighWatermark() const { return fiberStackHighWatermark_; }
+  size_t stackHighWatermark() const { __builtin_trap() /* STUB: not implemented */; }
 
   folly::Optional<std::chrono::nanoseconds> getRunningTime() const;
 
@@ -97,14 +95,14 @@ class Fiber {
     YIELDED, /**< The fiber yielded execution voluntarily */
   };
 
-  State getState() const { return state_; }
+  State getState() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Retrieve this fiber's stack pointer. This is only meant for debugging.
    *
    * @return This fiber's current stack pointer.
    */
-  void* getStackPointer() const { return fiberImpl_.getStackPointer(); }
+  void* getStackPointer() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   State state_{INVALID}; /**< current Fiber state */
@@ -170,19 +168,13 @@ class Fiber {
 
   class LocalData {
    public:
-    LocalData() {}
+    LocalData() { __builtin_trap() /* STUB: not implemented */; }
     ~LocalData();
     LocalData(const LocalData& other);
     LocalData& operator=(const LocalData& other);
 
     template <typename T>
-    T& get() {
-      if (data_) {
-        assert(*vtable_.type == typeid(T));
-        return *reinterpret_cast<T*>(data_);
-      }
-      return getSlow<T>();
-    }
+    T& get() { __builtin_trap() /* STUB: not implemented */; }
 
     void reset();
 
@@ -202,15 +194,7 @@ class Fiber {
       void (*dtor)(void*);
 
       template <typename T>
-      static constexpr VTable get() noexcept {
-        using t = folly::detail::thunk;
-        return {
-            &typeid(T),
-            t::make_copy<T>,
-            t::ruin<T>,
-            t::ctor_copy<T>,
-            t::dtor<T>};
-      }
+      static constexpr VTable get() noexcept { return {}; }
     };
 
     Buffer buffer_;

@@ -218,10 +218,7 @@ FOLLY_GFLAGS_DEFINE_bool(
 namespace folly {
 namespace detail {
 
-BenchmarkingState<std::chrono::high_resolution_clock>& globalBenchmarkState() {
-  static detail::BenchmarkingState<std::chrono::high_resolution_clock> state;
-  return state;
-}
+BenchmarkingState<std::chrono::high_resolution_clock>& globalBenchmarkState() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 
@@ -256,182 +253,13 @@ BENCHMARK(FB_FOLLY_GLOBAL_BENCHMARK_SUSPENDER_BASELINE) {
 #undef FB_FOLLY_GLOBAL_BENCHMARK_BASELINE
 
 static std::pair<double, UserCounters> runBenchmarkGetNSPerIteration(
-    const BenchmarkFun& fun, const double globalBaseline, int64_t sliceUsec) {
-  using std::chrono::duration_cast;
-  using std::chrono::high_resolution_clock;
-  using std::chrono::microseconds;
-  using std::chrono::nanoseconds;
-  using std::chrono::seconds;
-
-  // They key here is accuracy; too low numbers means the accuracy was
-  // coarse. We up the ante until we get to at least minNanoseconds
-  // timings.
-  static_assert(
-      std::is_same<high_resolution_clock::duration, nanoseconds>::value,
-      "High resolution clock must be nanosecond resolution.");
-  // We choose a minimum minimum (sic) of 100,000 nanoseconds, but if
-  // the clock resolution is worse than that, it will be larger. In
-  // essence we're aiming at making the quantization noise 0.01%.
-  const auto minNanoseconds =
-      std::max<nanoseconds>(nanoseconds(100000), microseconds(sliceUsec));
-
-  // We establish a total time budget as we don't want a measurement
-  // to take too long. This will curtail the number of actual trials.
-  const auto timeBudget = seconds(FLAGS_bm_max_secs);
-  auto global = high_resolution_clock::now();
-
-  std::vector<std::pair<double, UserCounters>> trialResults(
-      FLAGS_bm_max_trials);
-  size_t actualTrials = 0;
-
-  // We do measurements in several trials (epochs) and take the minimum, to
-  // account for jitter.
-  for (; actualTrials < FLAGS_bm_max_trials; ++actualTrials) {
-    const auto maxIters = uint32_t(FLAGS_bm_max_iters);
-    for (auto n = uint32_t(FLAGS_bm_min_iters); n < maxIters; n *= 2) {
-      detail::TimeIterData timeIterData = fun(static_cast<unsigned int>(n));
-      if (timeIterData.duration < minNanoseconds) {
-        continue;
-      }
-      // We got an accurate enough timing, done. But only save if
-      // smaller than the current result.
-      auto nsecs = duration_cast<nanoseconds>(timeIterData.duration);
-      trialResults[actualTrials] = std::make_pair(
-          max(0.0, double(nsecs.count()) / timeIterData.niter - globalBaseline),
-          std::move(timeIterData.userCounters));
-      // Done with the current trial, we got a meaningful timing.
-      break;
-    }
-    auto now = high_resolution_clock::now();
-    if (now - global >= timeBudget) {
-      // No more time budget available.
-      ++actualTrials;
-      break;
-    }
-  }
-
-  // Current state of the art: get the minimum. After some
-  // experimentation, it seems taking the minimum is the best.
-  auto iter = min_element(
-      trialResults.begin(),
-      trialResults.begin() + actualTrials,
-      [](const auto& a, const auto& b) { return a.first < b.first; });
-
-  // If the benchmark was basically drowned in baseline noise, it's
-  // possible it became negative.
-  return std::make_pair(max(0.0, iter->first), iter->second);
-}
+    const BenchmarkFun& fun, const double globalBaseline, int64_t sliceUsec) { __builtin_trap() /* STUB: not implemented */; }
 
 static std::pair<double, UserCounters> runBenchmarkGetNSPerIterationEstimate(
-    const BenchmarkFun& fun, const double globalBaseline) {
-  using std::chrono::duration_cast;
-  using std::chrono::high_resolution_clock;
-  using std::chrono::microseconds;
-  using std::chrono::nanoseconds;
-  using std::chrono::seconds;
-  using TrialResultType = std::pair<double, UserCounters>;
-
-  // They key here is accuracy; too low numbers means the accuracy was
-  // coarse. We up the ante until we get to at least minNanoseconds
-  // timings.
-  static_assert(
-      std::is_same<high_resolution_clock::duration, nanoseconds>::value,
-      "High resolution clock must be nanosecond resolution.");
-
-  // Estimate single iteration running time for 1 sec
-  double estPerIter = 0.0; // Estimated nanosec per iteration
-  auto estStart = high_resolution_clock::now();
-  const auto estBudget = seconds(1);
-  for (auto n = 1; n < 1000; n *= 2) {
-    detail::TimeIterData timeIterData = fun(static_cast<unsigned int>(n));
-    auto now = high_resolution_clock::now();
-    auto nsecs = duration_cast<nanoseconds>(timeIterData.duration);
-    estPerIter = double(nsecs.count() - globalBaseline) / n;
-    if (now - estStart > estBudget) {
-      break;
-    }
-  }
-  // Can't estimate running time, so make it a baseline
-  if (estPerIter <= 0.0) {
-    estPerIter = globalBaseline;
-  }
-
-  // We do measurements in several trials (epochs) to account for jitter.
-  size_t actualTrials = 0;
-  const unsigned int estimateCount = to_integral(max(1.0, 5e+7 / estPerIter));
-  std::vector<TrialResultType> trialResults(FLAGS_bm_max_trials);
-  const auto maxRunTime = seconds(max(5, FLAGS_bm_max_secs));
-  auto globalStart = high_resolution_clock::now();
-
-  // Run benchmark up to trial times with at least 0.5 sec each
-  // Or until we run out of allowed time (max(5, FLAGS_bm_max_secs))
-  for (size_t tryId = 0; tryId < FLAGS_bm_max_trials; tryId++) {
-    detail::TimeIterData timeIterData = fun(estimateCount);
-    auto nsecs = duration_cast<nanoseconds>(timeIterData.duration);
-
-    if (nsecs.count() > globalBaseline) {
-      auto nsecIter =
-          double(nsecs.count() - globalBaseline) / timeIterData.niter;
-      trialResults[actualTrials++] =
-          std::make_pair(nsecIter, std::move(timeIterData.userCounters));
-    }
-    // Check if we are out of time quota
-    auto now = high_resolution_clock::now();
-    if (now - globalStart > maxRunTime) {
-      break;
-    }
-  }
-
-  // Sort results by running time
-  std::sort(
-      trialResults.begin(),
-      trialResults.begin() + actualTrials,
-      [](const TrialResultType& a, const TrialResultType& b) {
-        return a.first < b.first;
-      });
-
-  const auto getPercentile = [](size_t count, double p) -> size_t {
-    return static_cast<size_t>(count * p);
-  };
-
-  const size_t trialP25 = getPercentile(actualTrials, 0.25);
-  const size_t trialP75 = getPercentile(actualTrials, 0.75);
-  if (trialP75 - trialP25 == 0) {
-    // Use first trial results if p75 == p25.
-    return std::make_pair(trialResults[0].first, trialResults[0].second);
-  }
-
-  double geomeanNsec = 0.0;
-  for (size_t tryId = trialP25; tryId < trialP75; tryId++) {
-    geomeanNsec += std::log(trialResults[tryId].first);
-  }
-  geomeanNsec = std::exp(geomeanNsec / (1.0 * (trialP75 - trialP25)));
-
-  return std::make_pair(
-      geomeanNsec, trialResults[trialP25 + (trialP75 - trialP25) / 2].second);
-}
+    const BenchmarkFun& fun, const double globalBaseline) { __builtin_trap() /* STUB: not implemented */; }
 
 static std::pair<double, UserCounters> runProfilingGetNSPerIteration(
-    const BenchmarkFun& fun, const double globalBaseline) {
-  using std::chrono::duration_cast;
-  using std::chrono::high_resolution_clock;
-  using std::chrono::nanoseconds;
-
-  // They key here is accuracy; too low numbers means the accuracy was
-  // coarse. We up the ante until we get to at least minNanoseconds
-  // timings.
-  static_assert(
-      std::is_same<high_resolution_clock::duration, nanoseconds>::value,
-      "High resolution clock must be nanosecond resolution.");
-
-  // This is a very simple measurement with a single epoch
-  // and should be used only for profiling purposes
-  detail::TimeIterData timeIterData = fun(FLAGS_bm_profile_iters);
-
-  auto nsecs = duration_cast<nanoseconds>(timeIterData.duration);
-  auto nsecIter = double(nsecs.count()) / timeIterData.niter - globalBaseline;
-  return std::make_pair(nsecIter, std::move(timeIterData.userCounters));
-}
+    const BenchmarkFun& fun, const double globalBaseline) { __builtin_trap() /* STUB: not implemented */; }
 
 struct ScaleInfo {
   double boundary;
@@ -475,54 +303,20 @@ static const ScaleInfo kMetricSuffixes[]{
 };
 
 static string humanReadable(
-    double n, unsigned int decimals, const ScaleInfo* scales) {
-  if (std::isinf(n) || std::isnan(n)) {
-    return folly::to<string>(n);
-  }
-
-  const double absValue = fabs(n);
-  const ScaleInfo* scale = scales;
-  while (absValue < scale[0].boundary && scale[1].suffix != nullptr) {
-    ++scale;
-  }
-
-  const double scaledValue = n / scale->boundary;
-  return stringPrintf("%.*f%s", decimals, scaledValue, scale->suffix);
-}
+    double n, unsigned int decimals, const ScaleInfo* scales) { __builtin_trap() /* STUB: not implemented */; }
 
 namespace detail {
-string readableTime(double n, unsigned int decimals) {
-  return humanReadable(n, decimals, kTimeSuffixes);
-}
+string readableTime(double n, unsigned int decimals) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace detail
 
-static string metricReadable(double n, unsigned int decimals) {
-  return humanReadable(n, decimals, kMetricSuffixes);
-}
+static string metricReadable(double n, unsigned int decimals) { __builtin_trap() /* STUB: not implemented */; }
 
 namespace {
 
 constexpr std::string_view kUnitHeaders = "relative  time/iter   iters/s";
 constexpr std::string_view kUnitHeadersPadding = "     ";
 
-std::string headerContents(std::string_view file, size_t columns) {
-  const size_t maxFileNameChars =
-      columns - kUnitHeaders.size() - kUnitHeadersPadding.size();
-  std::string fname(file);
-  if (fname.size() > maxFileNameChars) {
-    constexpr std::string_view overflowFilePrefix = "[...]";
-    fname.erase(0, fname.size() - maxFileNameChars);
-    fname.replace(0, overflowFilePrefix.size(), overflowFilePrefix);
-  }
-  return stringPrintf(
-      "%-.*s%*s%*s",
-      static_cast<int>(fname.size()),
-      fname.c_str(),
-      static_cast<int>(kUnitHeadersPadding.size()),
-      kUnitHeadersPadding.data(),
-      static_cast<int>(kUnitHeaders.size()),
-      kUnitHeaders.data());
-}
+std::string headerContents(std::string_view file, size_t columns) { __builtin_trap() /* STUB: not implemented */; }
 
 class BenchmarkResultsPrinter {
  public:
@@ -539,126 +333,20 @@ class BenchmarkResultsPrinter {
             [](size_t acc, auto&& name) { return acc + 2 + name.length(); })},
         os_(os),
         indent_(indent),
-        columns_(FLAGS_bm_result_width_chars + namesLength_ - columnsAdjust) {}
+        columns_(FLAGS_bm_result_width_chars + namesLength_ - columnsAdjust) { __builtin_trap() /* STUB: not implemented */; }
 
-  void separator(char pad) { line(string(columns_, pad)); }
+  void separator(char pad) { __builtin_trap() /* STUB: not implemented */; }
 
-  void header(std::string_view file) {
-    separator('=');
-    std::string h = headerContents(file, columns_ - namesLength_);
-    for (auto const& name : counterNames_) {
-      h += "  ";
-      h += name;
-    }
-    line(h);
-    separator('=');
-  }
+  void header(std::string_view file) { __builtin_trap() /* STUB: not implemented */; }
 
   void print(
       const vector<detail::BenchmarkResult>& data,
-      const std::vector<std::string>& annotations = {}) {
-    for (size_t i = 0; i < data.size(); ++i) {
-      auto& datum = data[i];
-      auto file = datum.file;
-      if (file != lastFile_) {
-        header(file);
-        lastFile_ = file;
-      }
-
-      string s = datum.name;
-      if (s == "-") {
-        separator('-');
-        continue;
-      }
-      if (s[0] == '"') {
-        // Strips quote characters from the beginning and end of the name.
-        line(s.substr(1, s.length() - 2));
-        continue;
-      }
-      bool useBaseline = false;
-      // '%' indicates a relative benchmark.
-      if (s[0] == '%') {
-        s.erase(0, 1);
-        useBaseline = isBaselineSet();
-      } else {
-        baselineNsPerIter_ = datum.timeInNs;
-        useBaseline = false;
-      }
-      s.resize(columns_ - namesLength_ - kUnitHeaders.size(), ' ');
-
-      const auto nsPerIter = datum.timeInNs;
-      const auto secPerIter = nsPerIter / 1E9;
-      const auto itersPerSec = (secPerIter == 0)
-          ? std::numeric_limits<double>::infinity()
-          : (1 / secPerIter);
-      std::string row;
-      if (!useBaseline) {
-        row = stringPrintf(
-            "%*s%8.8s  %9.9s  %8.8s",
-            static_cast<int>(s.size()),
-            s.c_str(),
-            "", // Padding for "relative" header.
-            detail::readableTime(secPerIter, 2).c_str(),
-            metricReadable(itersPerSec, 2).c_str());
-      } else {
-        row = stringPrintf(
-            "%*s%#7.5g%%  %9.9s  %8.8s",
-            static_cast<int>(s.size()),
-            s.c_str(),
-            baselineNsPerIter_ / nsPerIter * 100.0,
-            detail::readableTime(secPerIter, 2).c_str(),
-            metricReadable(itersPerSec, 2).c_str());
-      }
-      for (auto const& name : counterNames_) {
-        if (auto ptr = folly::get_ptr(datum.counters, name)) {
-          switch (ptr->type) {
-            // UserMetrics constructed as precision_values avoid the
-            // implicit cast from long to double when formatting the output
-            case UserMetric::Type::TIME:
-              folly::variant_match(ptr->value, [&](auto value) {
-                row += stringPrintf(
-                    "  %*s",
-                    int(name.length()),
-                    detail::readableTime(value, 2).c_str());
-              });
-              break;
-            case UserMetric::Type::METRIC:
-              folly::variant_match(ptr->value, [&](auto value) {
-                row += stringPrintf(
-                    "  %*s",
-                    int(name.length()),
-                    metricReadable(value, 2).c_str());
-              });
-              break;
-            case UserMetric::Type::CUSTOM:
-            default:
-              folly::variant_match(ptr->value, [&](auto value) {
-                row += stringPrintf(
-                    "  %*" PRId64,
-                    int(name.length()),
-                    static_cast<int64_t>(value));
-              });
-          }
-        } else {
-          row += stringPrintf("  %*s", int(name.length()), "NaN");
-        }
-      }
-      if (i < annotations.size() && !annotations[i].empty()) {
-        row += indent_;
-        row += detail::kANSIBoldYellow;
-        row += annotations[i];
-        row += detail::kANSIReset;
-      }
-      line(row);
-    }
-  }
+      const std::vector<std::string>& annotations = {}) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  bool isBaselineSet() {
-    return baselineNsPerIter_ != numeric_limits<double>::max();
-  }
+  bool isBaselineSet() { __builtin_trap() /* STUB: not implemented */; }
 
-  void line(std::string_view s) { *os_ << indent_ << s << std::endl; }
+  void line(std::string_view s) { __builtin_trap() /* STUB: not implemented */; }
 
   std::set<std::string> counterNames_;
   size_t namesLength_{0};
@@ -671,130 +359,22 @@ class BenchmarkResultsPrinter {
 } // namespace
 
 static void printBenchmarkResultsAsJson(
-    const vector<detail::BenchmarkResult>& data) {
-  dynamic d = dynamic::object;
-  for (auto& datum : data) {
-    d[datum.name] = datum.timeInNs * 1000.;
-  }
-
-  printf("%s\n", toPrettyJson(d).c_str());
-}
+    const vector<detail::BenchmarkResult>& data) { __builtin_trap() /* STUB: not implemented */; }
 
 void benchmarkResultsToDynamic(
-    const vector<detail::BenchmarkResult>& data, dynamic& out) {
-  out = dynamic::array;
-  for (auto& datum : data) {
-    if (!datum.counters.empty()) {
-      dynamic obj = dynamic::object;
-      for (auto& counter : datum.counters) {
-        dynamic counterInfo = dynamic::object;
-        folly::variant_match(counter.second.value, [&](auto value) {
-          counterInfo["value"] = value;
-        });
-        counterInfo["type"] = static_cast<int>(counter.second.type);
-        obj[counter.first] = counterInfo;
-      }
-      out.push_back(
-          dynamic::array(datum.file, datum.name, datum.timeInNs, obj));
-    } else {
-      out.push_back(dynamic::array(datum.file, datum.name, datum.timeInNs));
-    }
-  }
-}
+    const vector<detail::BenchmarkResult>& data, dynamic& out) { __builtin_trap() /* STUB: not implemented */; }
 
 void benchmarkResultsFromDynamic(
-    const dynamic& d, vector<detail::BenchmarkResult>& results) {
-  for (auto& datum : d) {
-    results.push_back(
-        {datum[0].asString(),
-         datum[1].asString(),
-         datum[2].asDouble(),
-         UserCounters{}});
-  }
-}
+    const dynamic& d, vector<detail::BenchmarkResult>& results) { __builtin_trap() /* STUB: not implemented */; }
 
 static pair<StringPiece, StringPiece> resultKey(
-    const detail::BenchmarkResult& result) {
-  return pair<StringPiece, StringPiece>(result.file, result.name);
-}
+    const detail::BenchmarkResult& result) { __builtin_trap() /* STUB: not implemented */; }
 
 void printResultComparison(
     const vector<detail::BenchmarkResult>& base,
-    const vector<detail::BenchmarkResult>& test) {
-  map<pair<StringPiece, StringPiece>, double> baselines;
+    const vector<detail::BenchmarkResult>& test) { __builtin_trap() /* STUB: not implemented */; }
 
-  for (auto& baseResult : base) {
-    baselines[resultKey(baseResult)] = baseResult.timeInNs;
-  }
-
-  // Width available
-  const size_t columns = FLAGS_bm_result_width_chars;
-
-  auto sep = [&](char pad) { puts(string(columns, pad).c_str()); };
-
-  auto header = [&](const string_view& file) {
-    sep('=');
-    printf("%s\n", headerContents(file, columns).c_str());
-    sep('=');
-  };
-
-  string lastFile;
-
-  for (auto& datum : test) {
-    folly::Optional<double> baseline =
-        folly::get_optional(baselines, resultKey(datum));
-    auto file = datum.file;
-    if (file != lastFile) {
-      // New file starting
-      header(file);
-      lastFile = file;
-    }
-
-    string s = datum.name;
-    if (s == "-") {
-      sep('-');
-      continue;
-    }
-    if (s[0] == '%') {
-      s.erase(0, 1);
-    }
-    s.resize(columns - 29, ' ');
-    auto nsPerIter = datum.timeInNs;
-    auto secPerIter = nsPerIter / 1E9;
-    auto itersPerSec = (secPerIter == 0)
-        ? std::numeric_limits<double>::infinity()
-        : (1 / secPerIter);
-    if (!baseline) {
-      // Print without baseline
-      printf(
-          "%*s           %9s  %7s\n",
-          static_cast<int>(s.size()),
-          s.c_str(),
-          detail::readableTime(secPerIter, 2).c_str(),
-          metricReadable(itersPerSec, 2).c_str());
-    } else {
-      // Print with baseline
-      auto rel = *baseline / nsPerIter * 100.0;
-      printf(
-          "%*s %7.2f%%  %9s  %7s\n",
-          static_cast<int>(s.size()),
-          s.c_str(),
-          rel,
-          detail::readableTime(secPerIter, 2).c_str(),
-          metricReadable(itersPerSec, 2).c_str());
-    }
-  }
-  sep('=');
-}
-
-void checkRunMode() {
-  if (folly::kIsDebug || folly::kIsSanitize) {
-    std::cerr
-        << detail::kANSIBoldYellow << "WARNING: " << detail::kANSIReset
-        << "Benchmark running "
-        << (folly::kIsDebug ? "in DEBUG mode" : "with SANITIZERS") << std::endl;
-  }
-}
+void checkRunMode() { __builtin_trap() /* STUB: not implemented */; }
 
 namespace {
 
@@ -805,107 +385,19 @@ struct BenchmarksToRun {
   std::vector<size_t> separatorsAfter;
 };
 
-void addSeparator(BenchmarksToRun& res) {
-  size_t separatorAfter = res.benchmarks.size();
-  if (separatorAfter == 0) {
-    return;
-  }
-  if (res.separatorsAfter.empty() ||
-      res.separatorsAfter.back() != (separatorAfter - 1)) {
-    res.separatorsAfter.push_back(res.benchmarks.size() - 1);
-  }
-}
+void addSeparator(BenchmarksToRun& res) { __builtin_trap() /* STUB: not implemented */; }
 
 BenchmarksToRun selectBenchmarksToRun(
-    const std::vector<detail::BenchmarkRegistration>& benchmarks) {
-  BenchmarksToRun res;
+    const std::vector<detail::BenchmarkRegistration>& benchmarks) { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::Optional<boost::regex> bmRegex;
-  folly::Optional<boost::regex> bmFileRegex;
-
-  res.benchmarks.reserve(benchmarks.size());
-
-  if (!FLAGS_bm_regex.empty()) {
-    bmRegex.emplace(FLAGS_bm_regex);
-  }
-
-  if (!FLAGS_bm_file_regex.empty()) {
-    bmFileRegex.emplace(FLAGS_bm_file_regex);
-  }
-
-  for (auto& bm : benchmarks) {
-    if (bm.name == "-") {
-      addSeparator(res);
-      continue;
-    }
-
-    if (bm.name == kGlobalBenchmarkBaseline) {
-      res.baseline = &bm;
-      continue;
-    }
-
-    if (bm.name == kGlobalBenchmarkSuspenderBaseline) {
-      res.suspenderBaseline = &bm;
-      continue;
-    }
-
-    bool matchedName = !bmRegex || boost::regex_search(bm.name, *bmRegex);
-    bool matchedFile =
-        !bmFileRegex || boost::regex_search(bm.file, *bmFileRegex);
-
-    if (matchedName && matchedFile) {
-      res.benchmarks.push_back(&bm);
-    }
-  }
-
-  if (bmRegex) {
-    res.separatorsAfter.clear();
-  }
-
-  CHECK(res.baseline);
-
-  return res;
-}
-
-void maybeRunWarmUpIteration(const BenchmarksToRun& toRun) {
-  bool shouldRun = FLAGS_bm_warm_up_iteration;
-
-#if FOLLY_PERF_IS_SUPPORTED
-  shouldRun = shouldRun || !FLAGS_bm_perf_args.empty();
-#endif
-
-  if (!shouldRun) {
-    return;
-  }
-
-  if (FLAGS_bm_verbose) {
-    LOG(INFO) << "Running warmup for all benchmarks...";
-  }
-  for (const auto* bm : toRun.benchmarks) {
-    bm->func(1);
-  }
-  if (FLAGS_bm_verbose) {
-    LOG(INFO) << "Warmup complete";
-  }
-}
+void maybeRunWarmUpIteration(const BenchmarksToRun& toRun) { __builtin_trap() /* STUB: not implemented */; }
 
 class ShouldDrawLineTracker {
  public:
   explicit ShouldDrawLineTracker(const std::vector<size_t>& separatorsAfter)
-      : separatorsAfter_(&separatorsAfter) {}
+      : separatorsAfter_(&separatorsAfter) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool operator()() {
-    std::size_t i = curI_++;
-    if (drawAfterI_ >= separatorsAfter_->size()) {
-      return false;
-    }
-    std::size_t nextToDrawAfter = (*separatorsAfter_)[drawAfterI_];
-    if (i == nextToDrawAfter) {
-      ++drawAfterI_;
-      return true;
-    }
-    return false;
-  }
+  bool operator()() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   const std::vector<std::size_t>* separatorsAfter_;
@@ -915,123 +407,16 @@ class ShouldDrawLineTracker {
 
 // Helper for adaptive mode
 auto runAdaptiveMode(
-    auto* printer, const BenchmarksToRun& toRun, int64_t sliceUsec) {
-  auto rrResult = detail::runBenchmarksAdaptive(
-      toRun.benchmarks,
-      toRun.baseline->func,
-      toRun.suspenderBaseline->func,
-      {.sliceUsec = sliceUsec,
-       .targetPercentile = FLAGS_bm_target_percentile,
-       .targetPrecisionPct = FLAGS_bm_target_precision_pct,
-       .minSamples = static_cast<size_t>(FLAGS_bm_min_samples),
-       .minSecs = FLAGS_bm_min_secs,
-       .maxSecs = FLAGS_bm_max_secs,
-       .verbose = FLAGS_bm_verbose,
-       .quiet = FLAGS_bm_quiet});
-
-  if (printer != nullptr) {
-    ShouldDrawLineTracker lineTracker(toRun.separatorsAfter);
-    for (const auto& r : rrResult.results) {
-      printer->print({{r.file, r.name, r.timeInNs, r.counters}});
-      if (lineTracker()) {
-        printer->separator('-');
-      }
-    }
-  }
-
-  return std::pair{std::set<std::string>{}, std::move(rrResult.results)};
-}
+    auto* printer, const BenchmarksToRun& toRun, int64_t sliceUsec) { __builtin_trap() /* STUB: not implemented */; }
 
 // Returns true when a user overrode a gflag on the command line.
-bool userSetGflag([[maybe_unused]] const char* name) {
-#if FOLLY_HAVE_LIBGFLAGS && __has_include(<gflags/gflags.h>)
-  return !gflags::GetCommandLineFlagInfoOrDie(name).is_default;
-#else
-  // No libgflags means we just have global vars, without CLI args.
-  // Falling back to false is fine since we only use this for warnings.
-  return false;
-#endif
-}
+bool userSetGflag([[maybe_unused]] const char* name) { __builtin_trap() /* STUB: not implemented */; }
 
 // Check that no mode-incompatible flags were explicitly set.
-void validateFlagCombinations() {
-  // Log a user-facing error and exit without a stack trace.
-  auto fatal = [](const std::string& msg) {
-    LOG(ERROR) << detail::kANSIBoldRed << msg << detail::kANSIReset;
-    exit(1);
-  };
-
-  if (FLAGS_bm_mode != "best-of" && FLAGS_bm_mode != "adaptive") {
-    fatal(
-        fmt::format(
-            "Unknown --bm_mode='{}'. Must be 'best-of' or 'adaptive'.",
-            FLAGS_bm_mode));
-  }
-
-  if (FLAGS_bm_mode == "adaptive") {
-    if (userSetGflag("bm_min_iters")) {
-      fatal("--bm_min_iters is only useful in --bm_mode=best-of.");
-    }
-    if (userSetGflag("bm_max_iters")) {
-      fatal("--bm_max_iters is only useful in --bm_mode=best-of.");
-    }
-    if (userSetGflag("bm_max_trials")) {
-      fatal("--bm_max_trials is only useful in --bm_mode=best-of.");
-    }
-    if (userSetGflag("bm_estimate_time")) {
-      fatal(
-          "--bm_estimate_time is incompatible with adaptive mode. "
-          "Adaptive already targets a configurable percentile "
-          "(--bm_target_percentile).");
-    }
-    if (userSetGflag("bm_profile")) {
-      fatal(
-          "--bm_profile is not supported in adaptive mode. "
-          "Use --bm_perf_args to attach perf in any mode.");
-    }
-  } else {
-    // Best-of mode
-    if (userSetGflag("bm_target_percentile")) {
-      fatal("--bm_target_percentile requires --bm_mode=adaptive.");
-    }
-    if (userSetGflag("bm_target_precision_pct")) {
-      fatal("--bm_target_precision_pct requires --bm_mode=adaptive.");
-    }
-    if (userSetGflag("bm_min_secs")) {
-      fatal("--bm_min_secs requires --bm_mode=adaptive.");
-    }
-    if (userSetGflag("bm_min_samples")) {
-      fatal("--bm_min_samples requires --bm_mode=adaptive.");
-    }
-    if (FLAGS_bm_estimate_time && !FLAGS_bm_quiet) {
-      LOG(WARNING)
-          << detail::kANSIBoldYellow
-          << "--bm_estimate_time is slow, with odd semantics (geometric mean "
-          << "of p25-p75). Consider --bm_mode=adaptive (BenchmarkAdaptive.md)."
-          << detail::kANSIReset;
-    }
-  }
-}
+void validateFlagCombinations() { __builtin_trap() /* STUB: not implemented */; }
 
 // Resolve `--bm_slice_usec` / `--bm_min_usec` (deprecated alias).
-int64_t resolveSliceUsec() {
-  bool minUsecSet = userSetGflag("bm_min_usec");
-  bool sliceUsecSet = userSetGflag("bm_slice_usec");
-  if (minUsecSet && sliceUsecSet) {
-    LOG(ERROR)
-        << detail::kANSIBoldRed
-        << "Cannot set both --bm_min_usec and --bm_slice_usec. "
-        << "Use --bm_slice_usec only (--bm_min_usec is deprecated)."
-        << detail::kANSIReset;
-    exit(1);
-  }
-  if (minUsecSet) {
-    LOG(ERROR) << detail::kANSIBoldRed << "--bm_min_usec is deprecated; "
-               << "use --bm_slice_usec instead." << detail::kANSIReset;
-    return FLAGS_bm_min_usec;
-  }
-  return FLAGS_bm_slice_usec;
-}
+int64_t resolveSliceUsec() { __builtin_trap() /* STUB: not implemented */; }
 
 std::pair<std::set<std::string>, std::vector<detail::BenchmarkResult>>
 runBenchmarksWithPrinterImpl(
@@ -1136,40 +521,19 @@ runBenchmarksWithPrinterImpl(
 }
 
 std::vector<detail::BenchmarkResult> resultsFromFile(
-    const std::string& filename) {
-  std::string content;
-  readFile(filename.c_str(), content);
-  std::vector<detail::BenchmarkResult> ret;
-  if (!content.empty()) {
-    benchmarkResultsFromDynamic(parseJson(content), ret);
-  }
-  return ret;
-}
+    const std::string& filename) { __builtin_trap() /* STUB: not implemented */; }
 
 bool writeResultsToFile(
     const std::vector<detail::BenchmarkResult>& results,
-    const std::string& filename) {
-  dynamic d;
-  benchmarkResultsToDynamic(results, d);
-  return writeFile(toPrettyJson(d), filename.c_str());
-}
+    const std::string& filename) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
 namespace detail {
 
-std::ostream& operator<<(std::ostream& os, const BenchmarkResult& x) {
-  folly::dynamic r;
-  benchmarkResultsToDynamic({x}, r);
-  return os << r[0];
-}
+std::ostream& operator<<(std::ostream& os, const BenchmarkResult& x) { __builtin_trap() /* STUB: not implemented */; }
 
-bool operator==(const BenchmarkResult& x, const BenchmarkResult& y) {
-  auto xtime = static_cast<std::uint64_t>(x.timeInNs * 1000);
-  auto ytime = static_cast<std::uint64_t>(y.timeInNs * 1000);
-  return x.name == y.name && x.file == y.file && xtime == ytime &&
-      x.counters == y.counters;
-}
+bool operator==(const BenchmarkResult& x, const BenchmarkResult& y) { __builtin_trap() /* STUB: not implemented */; }
 
 std::chrono::high_resolution_clock::duration BenchmarkSuspenderBase::timeSpent;
 std::chrono::high_resolution_clock::duration
@@ -1177,161 +541,39 @@ std::chrono::high_resolution_clock::duration
 size_t BenchmarkSuspenderBase::suspensionCount;
 
 void BenchmarkingStateBase::addBenchmarkImpl(
-    std::string file, std::string name, BenchmarkFun fun, bool useCounter) {
-  std::lock_guard guard(mutex_);
-  benchmarks_.push_back(
-      {std::move(file), std::move(name), std::move(fun), useCounter});
-}
+    std::string file, std::string name, BenchmarkFun fun, bool useCounter) { __builtin_trap() /* STUB: not implemented */; }
 
-bool BenchmarkingStateBase::useCounters() const {
-  std::lock_guard guard(mutex_);
-  return std::any_of(
-      benchmarks_.begin(), benchmarks_.end(), [](const auto& bm) {
-        return bm.useCounter;
-      });
-}
+bool BenchmarkingStateBase::useCounters() const { __builtin_trap() /* STUB: not implemented */; }
 
-std::vector<std::string> BenchmarkingStateBase::getBenchmarkList() {
-  std::vector<std::string> bmNames;
-  auto toRun = selectBenchmarksToRun(benchmarks_);
-  bmNames.reserve(toRun.benchmarks.size());
-  for (auto benchmarkRegistration : toRun.benchmarks) {
-    bmNames.push_back(benchmarkRegistration->name);
-  }
-
-  return bmNames;
-}
+std::vector<std::string> BenchmarkingStateBase::getBenchmarkList() { __builtin_trap() /* STUB: not implemented */; }
 
 // static
-folly::StringPiece BenchmarkingStateBase::getGlobalBaselineNameForTests() {
-  return kGlobalBenchmarkBaseline;
-}
+folly::StringPiece BenchmarkingStateBase::getGlobalBaselineNameForTests() { __builtin_trap() /* STUB: not implemented */; }
 
 folly::StringPiece
-BenchmarkingStateBase::getGlobalSuspenderBaselineNameForTests() {
-  return kGlobalBenchmarkSuspenderBaseline;
-}
+BenchmarkingStateBase::getGlobalSuspenderBaselineNameForTests() { __builtin_trap() /* STUB: not implemented */; }
 
 PerfScoped BenchmarkingStateBase::doSetUpPerfScoped(
-    const std::vector<std::string>& args) const {
-  return PerfScoped{args};
-}
+    const std::vector<std::string>& args) const { __builtin_trap() /* STUB: not implemented */; }
 
-PerfScoped BenchmarkingStateBase::setUpPerfScoped() const {
-  std::vector<std::string> perfArgs;
-#if FOLLY_PERF_IS_SUPPORTED
-  folly::split(' ', FLAGS_bm_perf_args, perfArgs, true);
-#endif
-  if (perfArgs.empty()) {
-    return PerfScoped{};
-  }
-  return doSetUpPerfScoped(perfArgs);
-}
+PerfScoped BenchmarkingStateBase::setUpPerfScoped() const { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Printer>
 std::pair<std::set<std::string>, std::vector<BenchmarkResult>>
-BenchmarkingStateBase::runBenchmarksWithPrinter(Printer* printer) const {
-  if (FLAGS_bm_verbose) {
-    LOG(INFO) << "Benchmark run starting...";
-  }
-  std::lock_guard guard(mutex_);
-  BenchmarksToRun toRun = selectBenchmarksToRun(benchmarks_);
-  maybeRunWarmUpIteration(toRun);
-
-  detail::PerfScoped perf = setUpPerfScoped();
-  return runBenchmarksWithPrinterImpl(printer, toRun);
-}
+BenchmarkingStateBase::runBenchmarksWithPrinter(Printer* printer) const { __builtin_trap() /* STUB: not implemented */; }
 
 std::vector<BenchmarkResult> BenchmarkingStateBase::runBenchmarksWithResults()
-    const {
-  return runBenchmarksWithPrinter(
-             static_cast<BenchmarkResultsPrinter*>(nullptr))
-      .second;
-}
+    const { __builtin_trap() /* STUB: not implemented */; }
 
-std::vector<BenchmarkResult> runBenchmarksWithResults() {
-  return globalBenchmarkState().runBenchmarksWithResults();
-}
+std::vector<BenchmarkResult> runBenchmarksWithResults() { __builtin_trap() /* STUB: not implemented */; }
 
 std::string benchmarkResultsToString(
     const std::vector<BenchmarkResult>& results,
     std::string_view indent,
-    const std::vector<std::string>& annotations) {
-  size_t maxAnnotationWidth = 0;
-  for (const auto& a : annotations) {
-    if (!a.empty()) {
-      maxAnnotationWidth =
-          std::max(maxAnnotationWidth, indent.size() + a.size());
-    }
-  }
-  std::set<std::string> counterNames;
-  for (const auto& r : results) {
-    for (const auto& [key, _] : r.counters) {
-      counterNames.insert(key);
-    }
-  }
-  std::ostringstream oss;
-  BenchmarkResultsPrinter printer(
-      std::move(counterNames), &oss, indent, maxAnnotationWidth);
-  printer.print(results, annotations);
-  printer.separator('=');
-  return oss.str();
-}
+    const std::vector<std::string>& annotations) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 
-void runBenchmarks() {
-  auto& state = detail::globalBenchmarkState();
-
-  if (FLAGS_bm_list) {
-    auto bmNames = state.getBenchmarkList();
-    for (auto testName : bmNames) {
-      std::cout << testName << std::endl;
-    }
-    return;
-  }
-
-  if (FLAGS_bm_profile) {
-    printf(
-        "WARNING: Running with constant number of iterations. Results might be jittery.\n");
-  }
-
-  if (FLAGS_bm_min_iters >= FLAGS_bm_max_iters) {
-    std::cerr << "WARNING: bm_min_iters > bm_max_iters; increasing the max"
-              << std::endl;
-    FLAGS_bm_max_iters = FLAGS_bm_min_iters + 1;
-  }
-
-  checkRunMode();
-
-  BenchmarkResultsPrinter printer;
-  bool useCounter = state.useCounters();
-
-  // PLEASE KEEP QUIET. MEASUREMENTS IN PROGRESS.
-
-  const bool shouldPrintInline =
-      FLAGS_bm_relative_to.empty() && !FLAGS_json && !useCounter;
-  auto benchmarkResults =
-      state.runBenchmarksWithPrinter(shouldPrintInline ? &printer : nullptr);
-
-  // PLEASE MAKE NOISE. MEASUREMENTS DONE.
-
-  if (FLAGS_json) {
-    printBenchmarkResultsAsJson(benchmarkResults.second);
-  } else if (!FLAGS_bm_relative_to.empty()) {
-    printResultComparison(
-        resultsFromFile(FLAGS_bm_relative_to), benchmarkResults.second);
-  } else if (!shouldPrintInline) {
-    printer = BenchmarkResultsPrinter{std::move(benchmarkResults.first)};
-    printer.print(benchmarkResults.second);
-    printer.separator('=');
-  }
-
-  if (!FLAGS_bm_json_verbose.empty()) {
-    writeResultsToFile(benchmarkResults.second, FLAGS_bm_json_verbose);
-  }
-
-  checkRunMode();
-}
+void runBenchmarks() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

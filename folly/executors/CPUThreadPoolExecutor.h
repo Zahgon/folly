@@ -69,12 +69,9 @@ class CPUThreadPoolExecutor
       allow,
     };
 
-    constexpr Options() noexcept : blocking{Blocking::allow} {}
+    constexpr Options() noexcept : blocking{Blocking::allow} { }
 
-    Options& setBlocking(Blocking b) {
-      blocking = b;
-      return *this;
-    }
+    Options& setBlocking(Blocking b) { __builtin_trap() /* STUB: not implemented */; }
 
     Blocking blocking;
   };
@@ -206,35 +203,6 @@ class CPUThreadPoolExecutor
 };
 
 template <typename EnqueueTask>
-void CPUThreadPoolExecutor::addImpl(EnqueueTask&& enqueueTask, CPUTask&& task) {
-  if (!task.func_) {
-    // Reserve empty funcs as poison by logging the error inline.
-    invokeCatchingExns("ThreadPoolExecutor: func", std::move(task.func_));
-    return;
-  }
-
-  if (auto queueObserver = getQueueObserver(task.priority())) {
-    task.queueObserverPayload_ = queueObserver->onEnqueued(task.context_.get());
-  }
-  registerTaskEnqueue(task);
-
-  // It's not safe to expect that the executor is alive after a task is added to
-  // the queue (this task could be holding the last KeepAlive and when finished
-  // - it may unblock the executor shutdown).
-  // If we need executor to be alive after adding into the queue, we have to
-  // acquire a KeepAlive.
-  bool mayNeedToAddThreads = minThreads_.load(std::memory_order_relaxed) == 0 ||
-      activeThreads_.load(std::memory_order_relaxed) <
-          maxThreads_.load(std::memory_order_relaxed);
-  folly::Executor::KeepAlive<> ka = mayNeedToAddThreads
-      ? getKeepAliveToken(this)
-      : folly::Executor::KeepAlive<>{};
-
-  auto result = enqueueTask(std::move(task));
-
-  if (mayNeedToAddThreads && !result.reusedThread) {
-    ensureActiveThreads();
-  }
-}
+void CPUThreadPoolExecutor::addImpl(EnqueueTask&& enqueueTask, CPUTask&& task) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

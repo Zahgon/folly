@@ -36,46 +36,7 @@ namespace fileutil_detail {
 // read/pread/write/pwrite.  Note that pread and pwrite are not native calls on
 // Windows and are provided by folly/portability/Unistd.cpp
 template <class F, class... Offset>
-ssize_t wrapvFull(F f, int fd, iovec* iov, int count, Offset... offset) {
-  ssize_t totalBytes = 0;
-  ssize_t r;
-  do {
-#ifndef _WIN32
-    r = f(fd, iov, std::min<int>(count, kIovMax), offset...);
-#else // _WIN32
-    // On Windows the caller will pass in just the simple
-    // read/write/pread/pwrite function, since the OS does not provide *v()
-    // versions.
-    r = f(fd, iov->iov_base, iov->iov_len, offset...);
-#endif // _WIN32
-    if (r == -1) {
-      if (errno == EINTR) {
-        continue;
-      }
-      return r;
-    }
-
-    if (r == 0) {
-      break; // EOF
-    }
-
-    totalBytes += r;
-    incr(r, offset...);
-    while (r != 0 && count != 0) {
-      if (r >= ssize_t(iov->iov_len)) {
-        r -= ssize_t(iov->iov_len);
-        ++iov;
-        --count;
-      } else {
-        iov->iov_base = static_cast<char*>(iov->iov_base) + r;
-        iov->iov_len -= r;
-        r = 0;
-      }
-    }
-  } while (count);
-
-  return totalBytes;
-}
+ssize_t wrapvFull(F f, int fd, iovec* iov, int count, Offset... offset) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace fileutil_detail
 } // namespace folly

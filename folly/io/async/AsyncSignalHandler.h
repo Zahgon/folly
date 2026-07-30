@@ -70,7 +70,7 @@ class AsyncSignalHandler {
   /**
    * Get the EventBase used by this AsyncSignalHandler.
    */
-  EventBase* getEventBase() const { return eventBase_; }
+  EventBase* getEventBase() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Register to receive callbacks about the specified signal.
@@ -130,9 +130,9 @@ template <typename Callback>
 class CallbackAsyncSignalHandler : public AsyncSignalHandler {
  public:
   CallbackAsyncSignalHandler(folly::EventBase* evb, Callback&& cb)
-      : AsyncSignalHandler{evb}, cb_{std::forward<Callback>(cb)} {}
+      : AsyncSignalHandler{evb}, cb_{std::forward<Callback>(cb)} { __builtin_trap() /* STUB: not implemented */; }
 
-  void signalReceived(int signum) noexcept override { cb_(signum); }
+  void signalReceived(int signum) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   Callback cb_;

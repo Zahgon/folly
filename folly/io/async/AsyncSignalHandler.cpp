@@ -26,76 +26,19 @@ using std::string;
 namespace folly {
 
 AsyncSignalHandler::AsyncSignalHandler(EventBase* eventBase)
-    : eventBase_(eventBase) {}
+    : eventBase_(eventBase) { __builtin_trap() /* STUB: not implemented */; }
 
-AsyncSignalHandler::~AsyncSignalHandler() {
-  // Unregister any outstanding events
-  for (auto& signalEvent : signalEvents_) {
-    // isEventRegistered() may be false if the EventBase was destroyed before us
-    if (signalEvent.second->isEventRegistered()) {
-      signalEvent.second->eb_event_del();
-    }
-  }
-}
+AsyncSignalHandler::~AsyncSignalHandler() { __builtin_trap() /* STUB: not implemented */; }
 
-void AsyncSignalHandler::attachEventBase(EventBase* eventBase) {
-  assert(eventBase_ == nullptr);
-  assert(signalEvents_.empty());
-  eventBase_ = eventBase;
-}
+void AsyncSignalHandler::attachEventBase(EventBase* eventBase) { __builtin_trap() /* STUB: not implemented */; }
 
-void AsyncSignalHandler::detachEventBase() {
-  assert(eventBase_ != nullptr);
-  assert(signalEvents_.empty());
-  eventBase_ = nullptr;
-}
+void AsyncSignalHandler::detachEventBase() { __builtin_trap() /* STUB: not implemented */; }
 
-void AsyncSignalHandler::registerSignalHandler(int signum) {
-  pair<SignalEventMap::iterator, bool> ret = signalEvents_.insert(
-      make_pair(signum, std::make_unique<EventBaseEvent>()));
-  if (!ret.second) {
-    // This signal has already been registered
-    throw std::runtime_error(
-        folly::to<string>("handler already registered for signal ", signum));
-  }
+void AsyncSignalHandler::registerSignalHandler(int signum) { __builtin_trap() /* STUB: not implemented */; }
 
-  EventBaseEvent* ev = ret.first->second.get();
-  try {
-    ev->eb_signal_set(signum, libeventCallback, this);
-    if (ev->eb_event_base_set(eventBase_) != 0) {
-      throw std::runtime_error(
-          folly::to<string>(
-              "error initializing event handler for signal ", signum));
-    }
-
-    if (ev->eb_event_add(nullptr) != 0) {
-      throw std::runtime_error(
-          folly::to<string>("error adding event handler for signal ", signum));
-    }
-  } catch (...) {
-    signalEvents_.erase(ret.first);
-    throw;
-  }
-}
-
-void AsyncSignalHandler::unregisterSignalHandler(int signum) {
-  auto it = signalEvents_.find(signum);
-  if (it == signalEvents_.end()) {
-    throw std::runtime_error(
-        folly::to<string>(
-            "unable to unregister handler for signal ",
-            signum,
-            ": signal not registered"));
-  }
-
-  it->second->eb_event_del();
-  signalEvents_.erase(it);
-}
+void AsyncSignalHandler::unregisterSignalHandler(int signum) { __builtin_trap() /* STUB: not implemented */; }
 
 void AsyncSignalHandler::libeventCallback(
-    libevent_fd_t signum, short /* events */, void* arg) {
-  auto handler = static_cast<AsyncSignalHandler*>(arg);
-  handler->signalReceived(int(signum));
-}
+    libevent_fd_t signum, short /* events */, void* arg) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

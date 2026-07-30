@@ -41,12 +41,10 @@ namespace folly {
 
 class SpinLock {
  public:
-  FOLLY_ALWAYS_INLINE SpinLock() noexcept { lock_.init(); }
-  FOLLY_ALWAYS_INLINE void lock() const noexcept { lock_.lock(); }
-  FOLLY_ALWAYS_INLINE void unlock() const noexcept { lock_.unlock(); }
-  FOLLY_ALWAYS_INLINE bool try_lock() const noexcept {
-    return lock_.try_lock();
-  }
+  FOLLY_ALWAYS_INLINE SpinLock() noexcept { __builtin_trap() /* STUB: not implemented */; }
+  FOLLY_ALWAYS_INLINE void lock() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  FOLLY_ALWAYS_INLINE void unlock() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  FOLLY_ALWAYS_INLINE bool try_lock() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   mutable folly::MicroSpinLock lock_;

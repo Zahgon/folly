@@ -77,11 +77,11 @@ class MultiLevelTimeSeries {
       size_t numBuckets, size_t numLevels, const Duration levelDurations[])
       : MultiLevelTimeSeries(
             numBuckets,
-            folly::Range<const Duration*>(levelDurations, numLevels)) {}
+            folly::Range<const Duration*>(levelDurations, numLevels)) { __builtin_trap() /* STUB: not implemented */; }
 
   explicit MultiLevelTimeSeries(
       size_t numBuckets, std::initializer_list<Duration> durations)
-      : MultiLevelTimeSeries(numBuckets, folly::range(durations)) {}
+      : MultiLevelTimeSeries(numBuckets, folly::range(durations)) { __builtin_trap() /* STUB: not implemented */; }
 
   explicit MultiLevelTimeSeries(
       size_t numBuckets, folly::Range<const Duration*> durations);
@@ -89,15 +89,12 @@ class MultiLevelTimeSeries {
   /*
    * Return the number of buckets used to track time series at each level.
    */
-  size_t numBuckets() const {
-    // The constructor ensures that levels_ has at least one item
-    return levels_[0].numBuckets();
-  }
+  size_t numBuckets() const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Return the number of levels tracked by MultiLevelTimeSeries.
    */
-  size_t numLevels() const { return levels_.size(); }
+  size_t numLevels() const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Get the BucketedTimeSeries backing the specified level.
@@ -106,10 +103,7 @@ class MultiLevelTimeSeries {
    * data. Otherwise you may be reading stale data if update() or flush() has
    * not been called recently.
    */
-  const Level& getLevel(size_t level) const {
-    DCHECK_LT(level, levels_.size());
-    return levels_[level];
-  }
+  const Level& getLevel(size_t level) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Get the highest granularity level that is still large enough to contain
@@ -119,24 +113,7 @@ class MultiLevelTimeSeries {
    * data. Otherwise you may be reading stale data if update() or flush() has
    * not been called recently.
    */
-  const Level& getLevel(TimePoint start) const {
-    for (const auto& level : levels_) {
-      if (level.isAllTime()) {
-        return level;
-      }
-      // Note that we use duration() here rather than elapsed().
-      // If duration is large enough to contain the start time then this level
-      // is good enough, even if elapsed() indicates that no data was recorded
-      // before the specified start time.
-      if (level.getLatestTime() - level.duration() <= start) {
-        return level;
-      }
-    }
-    // We should always have an all-time level, so this is never reached.
-    LOG(FATAL) << "No level of timeseries covers internval" << " from "
-               << start.time_since_epoch().count() << " to now";
-    return levels_.back();
-  }
+  const Level& getLevel(TimePoint start) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Get the BucketedTimeSeries backing the specified level.
@@ -145,19 +122,7 @@ class MultiLevelTimeSeries {
    * data. Otherwise you may be reading stale data if update() or flush() has
    * not been called recently.
    */
-  const Level& getLevelByDuration(Duration duration) const {
-    // since the number of levels is expected to be small (less than 5 in most
-    // cases), a simple linear scan would be efficient and is intentionally
-    // chosen here over other alternatives for lookup.
-    for (const auto& level : levels_) {
-      if (level.duration() == duration) {
-        return level;
-      }
-    }
-    throw std::out_of_range(
-        folly::to<std::string>(
-            "No level of duration ", duration.count(), " found"));
-  }
+  const Level& getLevelByDuration(Duration duration) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Return the sum of all the data points currently tracked at this level.
@@ -166,7 +131,7 @@ class MultiLevelTimeSeries {
    * data. Otherwise you may be reading stale data if update() or flush() has
    * not been called recently.
    */
-  ValueType sum(size_t level) const { return getLevel(level).sum(); }
+  ValueType sum(size_t level) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Return the sum of all the data points currently tracked by this
@@ -175,11 +140,7 @@ class MultiLevelTimeSeries {
    *
    * This is for providing a way for reading the timeseries without mutation.
    */
-  ValueType sumBy(size_t level, TimePoint now) const {
-    auto [total, includeCache] = totalBy(level, now);
-    return constexpr_add_overflow_clamped(
-        total.sum, includeCache ? cachedSum_ : 0);
-  }
+  ValueType sumBy(size_t level, TimePoint now) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Return the average (sum / count) of all the data points currently tracked
@@ -193,9 +154,7 @@ class MultiLevelTimeSeries {
    * not been called recently.
    */
   template <typename ReturnType = double>
-  ReturnType avg(size_t level) const {
-    return getLevel(level).template avg<ReturnType>();
-  }
+  ReturnType avg(size_t level) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Return the average (sum/count) of all the data points currently tracked by
@@ -205,14 +164,7 @@ class MultiLevelTimeSeries {
    * This is for providing a way for reading the timeseries without mutation.
    */
   template <typename ReturnType = double>
-  ReturnType avgBy(size_t level, TimePoint now) const {
-    auto [total, includeCache] = totalBy(level, now);
-    return folly::detail::avgHelper<ReturnType>(
-        constexpr_add_overflow_clamped(
-            total.sum, includeCache ? cachedSum_ : 0),
-        constexpr_add_overflow_clamped(
-            total.count, includeCache ? cachedCount_ : 0));
-  }
+  ReturnType avgBy(size_t level, TimePoint now) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Return the rate (sum divided by elaspsed time) of the all data points
@@ -223,9 +175,7 @@ class MultiLevelTimeSeries {
    * not been called recently.
    */
   template <typename ReturnType = double, typename Interval = Duration>
-  ReturnType rate(size_t level) const {
-    return getLevel(level).template rate<ReturnType, Interval>();
-  }
+  ReturnType rate(size_t level) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Return the rate (sum divided by elapsed time) of all the data points
@@ -235,11 +185,7 @@ class MultiLevelTimeSeries {
    * This is for providing a way for reading the timeseries without mutation.
    */
   template <typename ReturnType = double, typename Interval = Duration>
-  ReturnType rateBy(size_t level, TimePoint now) const {
-    const auto& timeseries = getLevel(level);
-    return timeseries.template rateHelper<ReturnType, Interval>(
-        sumBy(level, now), elapsedBy(level, now));
-  }
+  ReturnType rateBy(size_t level, TimePoint now) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Return the number of data points currently tracked at this level.
@@ -248,7 +194,7 @@ class MultiLevelTimeSeries {
    * data. Otherwise you may be reading stale data if update() or flush() has
    * not been called recently.
    */
-  uint64_t count(size_t level) const { return getLevel(level).count(); }
+  uint64_t count(size_t level) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Return the count of all the data points currently tracked by this
@@ -257,11 +203,7 @@ class MultiLevelTimeSeries {
    *
    * This is for providing a way for reading the timeseries without mutation.
    */
-  uint64_t countBy(size_t level, TimePoint now) const {
-    auto [total, includeCache] = totalBy(level, now);
-    return constexpr_add_overflow_clamped(
-        total.count, includeCache ? cachedCount_ : 0);
-  }
+  uint64_t countBy(size_t level, TimePoint now) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Return the count divided by the elapsed time tracked at this level.
@@ -271,9 +213,7 @@ class MultiLevelTimeSeries {
    * not been called recently.
    */
   template <typename ReturnType = double, typename Interval = Duration>
-  ReturnType countRate(size_t level) const {
-    return getLevel(level).template countRate<ReturnType, Interval>();
-  }
+  ReturnType countRate(size_t level) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Return the count divided by elapsed time of all the data points currently
@@ -283,11 +223,7 @@ class MultiLevelTimeSeries {
    * This is for providing a way for reading the timeseries without mutation.
    */
   template <typename ReturnType = double, typename Interval = Duration>
-  ReturnType countRateBy(size_t level, TimePoint now) const {
-    const auto& timeseries = getLevel(level);
-    return timeseries.template rateHelper<ReturnType, Interval>(
-        countBy(level, now), elapsedBy(level, now));
-  }
+  ReturnType countRateBy(size_t level, TimePoint now) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Return the sum of all the data points currently tracked at this level.
@@ -299,9 +235,7 @@ class MultiLevelTimeSeries {
    * data. Otherwise you may be reading stale data if update() or flush() has
    * not been called recently.
    */
-  ValueType sum(Duration duration) const {
-    return getLevelByDuration(duration).sum();
-  }
+  ValueType sum(Duration duration) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Return the average (sum / count) of all the data points currently tracked
@@ -315,9 +249,7 @@ class MultiLevelTimeSeries {
    * not been called recently.
    */
   template <typename ReturnType = double>
-  ReturnType avg(Duration duration) const {
-    return getLevelByDuration(duration).template avg<ReturnType>();
-  }
+  ReturnType avg(Duration duration) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Return the rate (sum divided by elaspsed time) of the all data points
@@ -331,9 +263,7 @@ class MultiLevelTimeSeries {
    * not been called recently.
    */
   template <typename ReturnType = double, typename Interval = Duration>
-  ReturnType rate(Duration duration) const {
-    return getLevelByDuration(duration).template rate<ReturnType, Interval>();
-  }
+  ReturnType rate(Duration duration) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Return the number of data points currently tracked at this level.
@@ -345,9 +275,7 @@ class MultiLevelTimeSeries {
    * data. Otherwise you may be reading stale data if update() or flush() has
    * not been called recently.
    */
-  uint64_t count(Duration duration) const {
-    return getLevelByDuration(duration).count();
-  }
+  uint64_t count(Duration duration) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Return the count divided by the elapsed time tracked at this level.
@@ -360,10 +288,7 @@ class MultiLevelTimeSeries {
    * not been called recently.
    */
   template <typename ReturnType = double, typename Interval = Duration>
-  ReturnType countRate(Duration duration) const {
-    return getLevelByDuration(duration)
-        .template countRate<ReturnType, Interval>();
-  }
+  ReturnType countRate(Duration duration) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Estimate the sum of the data points that occurred in the specified time
@@ -383,9 +308,7 @@ class MultiLevelTimeSeries {
    * data. Otherwise you may be reading stale data if update() or flush() has
    * not been called recently.
    */
-  ValueType sum(TimePoint start, TimePoint end) const {
-    return getLevel(start).sum(start, end);
-  }
+  ValueType sum(TimePoint start, TimePoint end) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Estimate the average value during the specified time period.
@@ -398,9 +321,7 @@ class MultiLevelTimeSeries {
    * not been called recently.
    */
   template <typename ReturnType = double>
-  ReturnType avg(TimePoint start, TimePoint end) const {
-    return getLevel(start).template avg<ReturnType>(start, end);
-  }
+  ReturnType avg(TimePoint start, TimePoint end) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Estimate the rate during the specified time period.
@@ -413,9 +334,7 @@ class MultiLevelTimeSeries {
    * not been called recently.
    */
   template <typename ReturnType = double, typename Interval = Duration>
-  ReturnType rate(TimePoint start, TimePoint end) const {
-    return getLevel(start).template rate<ReturnType, Interval>(start, end);
-  }
+  ReturnType rate(TimePoint start, TimePoint end) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Estimate the count during the specified time period.
@@ -427,9 +346,7 @@ class MultiLevelTimeSeries {
    * data. Otherwise you may be reading stale data if update() or flush() has
    * not been called recently.
    */
-  uint64_t count(TimePoint start, TimePoint end) const {
-    return getLevel(start).count(start, end);
-  }
+  uint64_t count(TimePoint start, TimePoint end) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * Adds the value 'val' at time 'now' to all levels.
@@ -486,67 +403,19 @@ class MultiLevelTimeSeries {
    * Prefer using the correct TimePoint-based APIs instead.  These APIs will
    * eventually be deprecated and removed.
    */
-  void update(Duration now) { update(TimePoint(now)); }
-  void addValue(Duration now, const ValueType& value) {
-    addValue(TimePoint(now), value);
-  }
-  void addValue(Duration now, const ValueType& value, uint64_t times) {
-    addValue(TimePoint(now), value, times);
-  }
+  void update(Duration now) { __builtin_trap() /* STUB: not implemented */; }
+  void addValue(Duration now, const ValueType& value) { __builtin_trap() /* STUB: not implemented */; }
+  void addValue(Duration now, const ValueType& value, uint64_t times) { __builtin_trap() /* STUB: not implemented */; }
   void addValueAggregated(
-      Duration now, const ValueType& total, uint64_t nsamples) {
-    addValueAggregated(TimePoint(now), total, nsamples);
-  }
+      Duration now, const ValueType& total, uint64_t nsamples) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   Duration computeMaxCacheDuration();
 
-  Duration elapsedBy(size_t level, TimePoint now) const {
-    const auto& timeseries = getLevel(level);
-    TimePoint firstTime = now;
-    if (cachedCount_ != 0) {
-      firstTime = std::min(firstTime, cachedTime_);
-    }
-    if (!timeseries.empty()) {
-      firstTime = std::min(firstTime, timeseries.firstTime());
-    }
-    auto latestTime = std::max({now, cachedTime_, timeseries.getLatestTime()});
-    if (timeseries.isAllTime()) {
-      return latestTime - firstTime + Duration(1);
-    } else {
-      return latestTime -
-          std::max(
-                 firstTime, timeseries.getEarliestTrackableTimeBy(latestTime)) +
-          Duration(1);
-    }
-  }
+  Duration elapsedBy(size_t level, TimePoint now) const { __builtin_trap() /* STUB: not implemented */; }
 
   std::pair<typename Level::Bucket, bool> totalBy(
-      size_t level, TimePoint now) const {
-    const auto& timeseries = getLevel(level);
-    if (cachedCount_ == 0) {
-      return {
-          timeseries.totalBy(std::max(now, timeseries.getLatestTime())), false};
-    }
-
-    // Regardless if cache value is still captured or not, we still need to
-    // rotate the buckets to the max timestamps.
-    auto latestTime = std::max({timeseries.getLatestTime(), now, cachedTime_});
-    if (timeseries.isAllTime()) {
-      return {timeseries.totalBy(latestTime), true};
-    }
-
-    // In order to decide if we should include cached value in the result or
-    // not, all we need to know is if cachedTime_ is still within the trackable
-    // window.
-    auto earliestTime = timeseries.getEarliestTrackableTimeBy(latestTime);
-    if (cachedTime_ < earliestTime) {
-      // Cached value is too old, and not tracked by the timeseries any more.
-      return {timeseries.totalBy(latestTime), false};
-    } else {
-      return {timeseries.totalBy(latestTime), true};
-    }
-  }
+      size_t level, TimePoint now) const { __builtin_trap() /* STUB: not implemented */; }
 
   std::vector<Level> levels_;
 

@@ -78,9 +78,7 @@ class SharedPromise {
 
   /// Sugar to fulfill this SharedPromise<Unit>
   template <class B = T>
-  typename std::enable_if<std::is_same<Unit, B>::value, void>::type setValue() {
-    setTry(Try<T>(T()));
-  }
+  typename std::enable_if<std::is_same<Unit, B>::value, void>::type setValue() { __builtin_trap() /* STUB: not implemented */; }
 
   /** Set the value (use perfect forwarding for both move and copy) */
   template <class M>
@@ -103,8 +101,8 @@ class SharedPromise {
   // this allows SharedPromise move-ctor/move-assign to be defaulted
   struct Mutex : std::mutex {
     Mutex() = default;
-    Mutex(Mutex&&) noexcept {}
-    Mutex& operator=(Mutex&&) noexcept { return *this; }
+    Mutex(Mutex&&) noexcept { __builtin_trap() /* STUB: not implemented */; }
+    Mutex& operator=(Mutex&&) noexcept { __builtin_trap() /* STUB: not implemented */; }
   };
 
   template <typename V>
@@ -116,16 +114,11 @@ class SharedPromise {
     V value{V()};
     Defaulted() = default;
     Defaulted(Defaulted&& that) noexcept(Noexcept::value)
-        : value(std::exchange(that.value, V())) {}
-    Defaulted& operator=(Defaulted&& that) noexcept(Noexcept::value) {
-      value = std::exchange(that.value, V());
-      return *this;
-    }
+        : value(std::exchange(that.value, V())) { __builtin_trap() /* STUB: not implemented */; }
+    Defaulted& operator=(Defaulted&& that) noexcept(Noexcept::value) { __builtin_trap() /* STUB: not implemented */; }
   };
 
-  bool hasResult() const {
-    return try_.value.hasValue() || try_.value.hasException();
-  }
+  bool hasResult() const { __builtin_trap() /* STUB: not implemented */; }
 
   mutable Mutex mutex_;
   mutable Defaulted<size_t> size_;

@@ -31,196 +31,54 @@
 namespace folly {
 
 AsyncBaseOp::AsyncBaseOp(NotificationCallback cb)
-    : cb_(std::move(cb)), state_(State::UNINITIALIZED), result_(-EINVAL) {}
+    : cb_(std::move(cb)), state_(State::UNINITIALIZED), result_(-EINVAL) { __builtin_trap() /* STUB: not implemented */; }
 
-void AsyncBaseOp::reset(NotificationCallback cb) {
-  CHECK_NE(state_, State::PENDING);
-  cb_ = std::move(cb);
-  state_ = State::UNINITIALIZED;
-  result_ = -EINVAL;
-}
+void AsyncBaseOp::reset(NotificationCallback cb) { __builtin_trap() /* STUB: not implemented */; }
 
-AsyncBaseOp::~AsyncBaseOp() {
-  CHECK_NE(state_, State::PENDING);
-}
+AsyncBaseOp::~AsyncBaseOp() { __builtin_trap() /* STUB: not implemented */; }
 
-void AsyncBaseOp::start() {
-  DCHECK_EQ(state_, State::INITIALIZED);
-  state_ = State::PENDING;
-}
+void AsyncBaseOp::start() { __builtin_trap() /* STUB: not implemented */; }
 
-void AsyncBaseOp::unstart() {
-  DCHECK_EQ(state_, State::PENDING);
-  state_ = State::INITIALIZED;
-}
+void AsyncBaseOp::unstart() { __builtin_trap() /* STUB: not implemented */; }
 
-void AsyncBaseOp::complete(ssize_t result) {
-  DCHECK_EQ(state_, State::PENDING);
-  state_ = State::COMPLETED;
-  result_ = result;
-  if (cb_) {
-    cb_(this);
-  }
-}
+void AsyncBaseOp::complete(ssize_t result) { __builtin_trap() /* STUB: not implemented */; }
 
-void AsyncBaseOp::cancel() {
-  DCHECK_EQ(state_, State::PENDING);
-  state_ = State::CANCELED;
-}
+void AsyncBaseOp::cancel() { __builtin_trap() /* STUB: not implemented */; }
 
-ssize_t AsyncBaseOp::result() const {
-  CHECK_EQ(state_, State::COMPLETED);
-  return result_;
-}
+ssize_t AsyncBaseOp::result() const { __builtin_trap() /* STUB: not implemented */; }
 
-void AsyncBaseOp::init() {
-  CHECK_EQ(state_, State::UNINITIALIZED);
-  state_ = State::INITIALIZED;
-}
+void AsyncBaseOp::init() { __builtin_trap() /* STUB: not implemented */; }
 
-std::string AsyncBaseOp::fd2name(int fd) {
-  auto link = fs::path{"/proc/self/fd"} / folly::to<std::string>(fd);
-  return fs::read_symlink(link).string();
-}
+std::string AsyncBaseOp::fd2name(int fd) { __builtin_trap() /* STUB: not implemented */; }
 
 AsyncBase::AsyncBase(size_t capacity, PollMode pollMode)
-    : capacity_(capacity), pollMode_(pollMode) {
-  CHECK_GT(capacity_, 0);
-  completed_.reserve(capacity_);
-}
+    : capacity_(capacity), pollMode_(pollMode) { __builtin_trap() /* STUB: not implemented */; }
 
-AsyncBase::~AsyncBase() {
-  CHECK_EQ(pending_, 0);
-  CHECK_EQ(pollFd_, -1);
-}
+AsyncBase::~AsyncBase() { __builtin_trap() /* STUB: not implemented */; }
 
-void AsyncBase::decrementPending(size_t n) {
-  auto p =
-      pending_.fetch_add(static_cast<size_t>(-n), std::memory_order_acq_rel);
-  DCHECK_GE(p, 1);
-}
+void AsyncBase::decrementPending(size_t n) { __builtin_trap() /* STUB: not implemented */; }
 
-void AsyncBase::submit(Op* op) {
-  CHECK_EQ(op->state(), Op::State::INITIALIZED);
-  initializeContext(); // on demand
+void AsyncBase::submit(Op* op) { __builtin_trap() /* STUB: not implemented */; }
 
-  // We can increment past capacity, but we'll clean up after ourselves.
-  auto p = pending_.fetch_add(1, std::memory_order_acq_rel);
-  if (p >= capacity_) {
-    decrementPending();
-    throw std::range_error("AsyncBase: too many pending requests");
-  }
+int AsyncBase::submit(Range<Op**> ops) { __builtin_trap() /* STUB: not implemented */; }
 
-  op->start();
-  int rc = submitOne(op);
+Range<AsyncBase::Op**> AsyncBase::wait(size_t minRequests) { __builtin_trap() /* STUB: not implemented */; }
 
-  if (rc <= 0) {
-    op->unstart();
-    decrementPending();
-    if (rc < 0) {
-      throwSystemErrorExplicit(-rc, "AsyncBase: io_submit failed");
-    }
-  }
-  submitted_ += rc;
-  DCHECK_EQ(rc, 1);
-}
+Range<AsyncBase::Op**> AsyncBase::cancel() { __builtin_trap() /* STUB: not implemented */; }
 
-int AsyncBase::submit(Range<Op**> ops) {
-  for (auto& op : ops) {
-    CHECK_EQ(op->state(), Op::State::INITIALIZED);
-    op->start();
-  }
-  initializeContext(); // on demand
+Range<AsyncBase::Op**> AsyncBase::pollCompleted() { __builtin_trap() /* STUB: not implemented */; }
 
-  // We can increment past capacity, but we'll clean up after ourselves.
-  auto p = pending_.fetch_add(ops.size(), std::memory_order_acq_rel);
-  if (p >= capacity_) {
-    decrementPending(ops.size());
-    throw std::range_error("AsyncBase: too many pending requests");
-  }
+AsyncBaseQueue::AsyncBaseQueue(AsyncBase* asyncBase) : asyncBase_(asyncBase) { __builtin_trap() /* STUB: not implemented */; }
 
-  int rc = submitRange(ops);
+AsyncBaseQueue::~AsyncBaseQueue() { __builtin_trap() /* STUB: not implemented */; }
 
-  if (rc < 0) {
-    decrementPending(ops.size());
-    throwSystemErrorExplicit(-rc, "AsyncBase: io_submit failed");
-  }
-  // Any ops that did not get submitted go back to INITIALIZED state
-  // and are removed from pending count.
-  for (size_t i = rc; i < ops.size(); i++) {
-    ops[i]->unstart();
-    decrementPending(1);
-  }
-  submitted_ += rc;
-  DCHECK_LE(rc, ops.size());
+void AsyncBaseQueue::submit(AsyncBaseOp* op) { __builtin_trap() /* STUB: not implemented */; }
 
-  return rc;
-}
+void AsyncBaseQueue::submit(OpFactory op) { __builtin_trap() /* STUB: not implemented */; }
 
-Range<AsyncBase::Op**> AsyncBase::wait(size_t minRequests) {
-  CHECK(isInit());
-  CHECK_EQ(pollFd_, -1) << "wait() only allowed on non-pollable object";
-  auto p = pending_.load(std::memory_order_acquire);
-  CHECK_LE(minRequests, p);
-  return doWait(WaitType::COMPLETE, minRequests, p, completed_);
-}
+void AsyncBaseQueue::onCompleted(AsyncBaseOp* /* op */) { __builtin_trap() /* STUB: not implemented */; }
 
-Range<AsyncBase::Op**> AsyncBase::cancel() {
-  CHECK(isInit());
-  auto p = pending_.load(std::memory_order_acquire);
-  return doWait(WaitType::CANCEL, p, p, canceled_);
-}
-
-Range<AsyncBase::Op**> AsyncBase::pollCompleted() {
-  CHECK(isInit());
-  CHECK_NE(pollFd_, -1) << "pollCompleted() only allowed on pollable object";
-
-  if (drainPollFd() <= 0) {
-    return Range<Op**>(); // nothing completed
-  }
-
-  // Don't reap more than pending_, as we've just reset the counter to 0.
-  return doWait(WaitType::COMPLETE, 0, pending_.load(), completed_);
-}
-
-AsyncBaseQueue::AsyncBaseQueue(AsyncBase* asyncBase) : asyncBase_(asyncBase) {}
-
-AsyncBaseQueue::~AsyncBaseQueue() {
-  CHECK_EQ(asyncBase_->pending(), 0);
-}
-
-void AsyncBaseQueue::submit(AsyncBaseOp* op) {
-  submit([op]() { return op; });
-}
-
-void AsyncBaseQueue::submit(OpFactory op) {
-  queue_.push_back(op);
-  maybeDequeue();
-}
-
-void AsyncBaseQueue::onCompleted(AsyncBaseOp* /* op */) {
-  maybeDequeue();
-}
-
-void AsyncBaseQueue::maybeDequeue() {
-  while (!queue_.empty() && asyncBase_->pending() < asyncBase_->capacity()) {
-    auto& opFactory = queue_.front();
-    auto op = opFactory();
-    queue_.pop_front();
-
-    // Interpose our completion callback
-    auto nextCb = op->getNotificationCallback();
-    op->setNotificationCallback(
-        [this, nextCb{std::move(nextCb)}](AsyncBaseOp* op2) mutable {
-          this->onCompleted(op2);
-          if (nextCb) {
-            nextCb(op2);
-          }
-        });
-
-    asyncBase_->submit(op);
-  }
-}
+void AsyncBaseQueue::maybeDequeue() { __builtin_trap() /* STUB: not implemented */; }
 
 // debugging helpers:
 
@@ -230,26 +88,12 @@ namespace {
   case c:    \
     return #c
 
-const char* asyncIoOpStateToString(AsyncBaseOp::State state) {
-  switch (state) {
-    X(AsyncBaseOp::State::UNINITIALIZED);
-    X(AsyncBaseOp::State::INITIALIZED);
-    X(AsyncBaseOp::State::PENDING);
-    X(AsyncBaseOp::State::COMPLETED);
-    X(AsyncBaseOp::State::CANCELED);
-  }
-  return "<INVALID AsyncBaseOp::State>";
-}
+const char* asyncIoOpStateToString(AsyncBaseOp::State state) { __builtin_trap() /* STUB: not implemented */; }
 #undef X
 } // namespace
 
-std::ostream& operator<<(std::ostream& os, const AsyncBaseOp& op) {
-  op.toStream(os);
-  return os;
-}
+std::ostream& operator<<(std::ostream& os, const AsyncBaseOp& op) { __builtin_trap() /* STUB: not implemented */; }
 
-std::ostream& operator<<(std::ostream& os, AsyncBaseOp::State state) {
-  return os << asyncIoOpStateToString(state);
-}
+std::ostream& operator<<(std::ostream& os, AsyncBaseOp::State state) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

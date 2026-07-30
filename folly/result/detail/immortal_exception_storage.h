@@ -70,7 +70,7 @@ class immortal_exception_storage {
       const rich_error_base* p,
       const std::type_info* me,
       const std::type_info* leaf)
-      : immortal_ptr_{p}, user_base_type_{me}, rich_error_leaf_type_{leaf} {}
+      : immortal_ptr_{p}, user_base_type_{me}, rich_error_leaf_type_{leaf} { }
 
  public:
   constexpr virtual ~immortal_exception_storage() = default;

@@ -35,9 +35,7 @@ struct co_cleanup_fn {
           int> = 0>
   auto operator()(T&& object) const
       noexcept(folly::is_nothrow_tag_invocable_v<co_cleanup_fn, T&&>)
-          -> folly::tag_invoke_result_t<co_cleanup_fn, T&&> {
-    return folly::tag_invoke(co_cleanup_fn{}, std::forward<T>(object));
-  }
+          -> folly::tag_invoke_result_t<co_cleanup_fn, T&&> { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename T>
   void operator()(T& object) = delete;

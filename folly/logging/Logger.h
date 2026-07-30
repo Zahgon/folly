@@ -181,7 +181,7 @@ class Logger {
   /**
    * Get the LogCategory that this Logger refers to.
    */
-  LogCategory* getCategory() const { return category_; }
+  LogCategory* getCategory() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   LogCategory* const category_{nullptr};

@@ -22,98 +22,17 @@
 
 namespace folly {
 
-bool IoUringEvent::hasWork() {
-  return backend_.isWaitingToSubmit() ||
-      io_uring_cq_ready(backend_.ioRingPtr());
-}
+bool IoUringEvent::hasWork() { __builtin_trap() /* STUB: not implemented */; }
 
 IoUringEvent::IoUringEvent(
     folly::EventBase* eventBase, IoUringBackend::Options o, bool use_event_fd)
-    : EventHandler(eventBase), eventBase_(eventBase), backend_(std::move(o)) {
-  if (use_event_fd) {
-    eventFd_ = folly::File{eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC), true};
-    int ret = io_uring_register_eventfd(backend_.ioRingPtr(), eventFd_->fd());
-    PLOG_IF(ERROR, ret) << "cannot register eventfd";
-    if (ret) {
-      throw std::runtime_error("cannot register eventfd");
-    }
-    changeHandlerFD(NetworkSocket{eventFd_->fd()});
-  } else {
-    changeHandlerFD(NetworkSocket{backend_.ioRingPtr()->ring_fd});
-  }
+    : EventHandler(eventBase), eventBase_(eventBase), backend_(std::move(o)) { __builtin_trap() /* STUB: not implemented */; }
 
-  registerHandler(EventHandler::PERSIST | EventHandler::READ);
-  edgeTriggered_ = use_event_fd && setEdgeTriggered();
+IoUringEvent::~IoUringEvent() { __builtin_trap() /* STUB: not implemented */; }
 
-  eventBase->runBeforeLoop(this);
-}
+void IoUringEvent::handlerReady(uint16_t events) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-IoUringEvent::~IoUringEvent() {
-  // flush cq:
-  while (hasWork() &&
-         !backend_.eb_event_base_loop(EVLOOP_NONBLOCK | EVLOOP_ONCE)) {
-    VLOG(9) << "IoUringEvent::cleanup  done: isWaitingToSubmit="
-            << backend_.isWaitingToSubmit()
-            << " cqes=" << io_uring_cq_ready(backend_.ioRingPtr());
-  }
-}
-
-void IoUringEvent::handlerReady(uint16_t events) noexcept {
-  VLOG(4) << "IoUringEvent::handlerReady(" << events << ")";
-
-  if (!(events & EventHandler::READ)) {
-    return;
-  }
-
-  size_t ready = io_uring_cq_ready(backend_.ioRingPtr());
-
-  if (ready >= backend_.options().maxGet) {
-    // don't even clear the eventfd
-    backend_.processCompleted();
-    lastWasResignalled_ = true;
-    if (edgeTriggered_) {
-      uint64_t val = 1;
-      int ret = fileops::write(eventFd_->fd(), &val, sizeof(val));
-      DCHECK(ret == 8);
-    }
-  } else if (eventFd_) {
-    if (!edgeTriggered_) {
-      uint64_t val;
-      std::ignore = fileops::read(eventFd_->fd(), &val, sizeof(val));
-    }
-    backend_.loopPoll();
-
-    // if we still have completions we really need to process them next loop
-    lastWasResignalled_ = io_uring_cq_ready(backend_.ioRingPtr()) > 0;
-    if (lastWasResignalled_) {
-      uint64_t val = 1;
-      int ret = fileops::write(eventFd_->fd(), &val, sizeof(val));
-      DCHECK(ret == 8);
-    }
-  } else {
-    backend_.loopPoll();
-  }
-}
-
-void IoUringEvent::runLoopCallback() noexcept {
-  VLOG(9) << "IoUringEvent::runLoopCallback";
-
-  eventBase_->runBeforeLoop(this);
-
-  // we have to run this code before we wait in case there are some submissions
-  // that have not been flushed
-
-  if (lastWasResignalled_ || io_uring_cq_ready(backend_.ioRingPtr())) {
-    // definitely will get into the main callback
-    return;
-  }
-
-  if (backend_.isWaitingToSubmit()) {
-    backend_.submitOutstanding();
-  } else {
-    VLOG(9) << "IoUringEvent::runLoopCallback nothing to run";
-  }
-}
+void IoUringEvent::runLoopCallback() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly
 #endif

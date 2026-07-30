@@ -22,22 +22,8 @@
 extern "C" {
 
 FOLLY_NOINLINE
-void* folly_coro_async_malloc(std::size_t size) {
-  auto p = folly::operator_new(size);
-
-  // Add this after the call to prevent the compiler from
-  // turning the call to operator new() into a tailcall.
-  folly::compiler_must_not_elide(p);
-
-  return p;
-}
+void* folly_coro_async_malloc(std::size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
 FOLLY_NOINLINE
-void folly_coro_async_free(void* ptr, std::size_t size) {
-  folly::operator_delete(ptr, size);
-
-  // Add this after the call to prevent the compiler from
-  // turning the call to operator delete() into a tailcall.
-  folly::compiler_must_not_elide(size);
-}
+void folly_coro_async_free(void* ptr, std::size_t size) { __builtin_trap() /* STUB: not implemented */; }
 } // extern "C"

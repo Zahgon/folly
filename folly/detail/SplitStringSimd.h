@@ -24,18 +24,7 @@ namespace detail {
 
 template <typename Container>
 void simdSplitByChar(
-    char sep, folly::StringPiece what, Container& res, bool ignoreEmpty) {
-  using Platform = simd::detail::SimdPlatform<std::uint8_t>;
-  if (ignoreEmpty) {
-    PlatformSimdSplitByChar<
-        Platform,
-        /*ignoreEmpty*/ true>{}(sep, what, res);
-  } else {
-    PlatformSimdSplitByChar<
-        Platform,
-        /*ignoreEmpty*/ false>{}(sep, what, res);
-  }
-}
+    char sep, folly::StringPiece what, Container& res, bool ignoreEmpty) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 } // namespace folly

@@ -35,18 +35,12 @@ concept IsOptionalLike = requires {
 // default-constructed static T. Avoids copies compared to a ternary
 // that constructs a temporary default.
 template <typename T>
-const T& getRefOrDefault(const T* FOLLY_NULLABLE ptr) {
-  static const T kDefault{};
-  return ptr != nullptr ? *ptr : kDefault;
-}
+const T& getRefOrDefault(const T* FOLLY_NULLABLE ptr) { __builtin_trap() /* STUB: not implemented */; }
 
 // Returns optRef.value() if present, otherwise a const reference to a
 // default-constructed static value_type. Avoids the copy that
 // value_or({}) would make.
 template <IsOptionalLike T>
-const typename T::value_type& getRefOrDefault(const T& optRef) {
-  static const typename T::value_type kDefault{};
-  return optRef.has_value() ? *optRef : kDefault;
-}
+const typename T::value_type& getRefOrDefault(const T& optRef) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

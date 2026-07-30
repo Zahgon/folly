@@ -34,24 +34,10 @@ namespace f14 {
 namespace detail {
 
 template <typename T>
-FOLLY_ALWAYS_INLINE static unsigned findFirstSetNonZero(T mask) {
-  assume(mask != 0);
-  if (sizeof(mask) == sizeof(unsigned)) {
-    return __builtin_ctz(static_cast<unsigned>(mask));
-  } else {
-    return __builtin_ctzll(mask);
-  }
-}
+FOLLY_ALWAYS_INLINE static unsigned findFirstSetNonZero(T mask) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-FOLLY_ALWAYS_INLINE static unsigned findLastSetNonZero(T mask) {
-  assume(mask != 0);
-  if (sizeof(mask) == sizeof(unsigned)) {
-    return __builtin_clz(static_cast<unsigned>(mask));
-  } else {
-    return __builtin_clzll(mask);
-  }
-}
+FOLLY_ALWAYS_INLINE static unsigned findLastSetNonZero(T mask) { __builtin_trap() /* STUB: not implemented */; }
 
 #if FOLLY_NEON
 using MaskType = uint64_t;
@@ -84,16 +70,11 @@ class SparseMaskIter {
 
  public:
   explicit SparseMaskIter(MaskType mask)
-      : interleavedMask_{static_cast<uint32_t>(((mask >> 32) << 2) | mask)} {}
+      : interleavedMask_{static_cast<uint32_t>(((mask >> 32) << 2) | mask)} { __builtin_trap() /* STUB: not implemented */; }
 
-  bool hasNext() { return interleavedMask_ != 0; }
+  bool hasNext() { __builtin_trap() /* STUB: not implemented */; }
 
-  unsigned next() {
-    FOLLY_SAFE_DCHECK(hasNext(), "");
-    unsigned i = findFirstSetNonZero(interleavedMask_);
-    interleavedMask_ &= (interleavedMask_ - 1);
-    return ((i >> 2) | (i << 2)) & 0xf;
-  }
+  unsigned next() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // Iterates a mask, optimized for the case that most bits are set
@@ -105,33 +86,11 @@ class DenseMaskIter {
   uint8_t const* tags_;
 
  public:
-  explicit DenseMaskIter(uint8_t const* tags, MaskType mask) {
-    if (mask == 0) {
-      count_ = 0;
-    } else {
-      count_ = popcount(static_cast<uint32_t>(((mask >> 32) << 2) | mask));
-      if (FOLLY_LIKELY((mask & 1) != 0)) {
-        index_ = 0;
-      } else {
-        index_ = findFirstSetNonZero(mask) / kMaskSpacing;
-      }
-      tags_ = tags;
-    }
-  }
+  explicit DenseMaskIter(uint8_t const* tags, MaskType mask) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool hasNext() { return count_ > 0; }
+  bool hasNext() { __builtin_trap() /* STUB: not implemented */; }
 
-  unsigned next() {
-    auto rv = index_;
-    --count_;
-    if (count_ > 0) {
-      do {
-        ++index_;
-      } while ((tags_[index_] & 0x80) == 0);
-    }
-    FOLLY_SAFE_DCHECK(index_ < 16, "");
-    return rv;
-  }
+  unsigned next() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 #else
@@ -142,34 +101,14 @@ class SparseMaskIter {
  public:
 
 #if FOLLY_AARCH64
-  explicit SparseMaskIter(MaskType mask) : mask_{bitReverse(mask)} {}
+  explicit SparseMaskIter(MaskType mask) : mask_{bitReverse(mask)} { __builtin_trap() /* STUB: not implemented */; }
 #else
-  explicit SparseMaskIter(MaskType mask) : mask_{mask} {}
+  explicit SparseMaskIter(MaskType mask) : mask_{mask} { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
-  bool hasNext() { return mask_ != 0; }
+  bool hasNext() { __builtin_trap() /* STUB: not implemented */; }
 
-  unsigned next() {
-    FOLLY_SAFE_DCHECK(hasNext(), "");
-    constexpr uint64_t lo63 = 0x7FFFFFFFFFFFFFFFull;
-    static_assert(lo63 == (~0ull >> 1));
-    unsigned i =
-        kIsArchAArch64 ? findLastSetNonZero(mask_) : findFirstSetNonZero(mask_);
-    mask_ &= kIsArchAArch64 ? (lo63 >> i) : (mask_ - 1);
-    if constexpr (kIsArchAArch64 && (kMaskSpacing == 4)) {
-      // The result of this function is often used as an index on an 8-byte
-      // element array. In this case, the index needs to be shifted left by 3 to
-      // access the desired memory position. The return statement of this
-      // function contains i >> 2. The compiler is simplifying the shifts by
-      // only issuing a lsl 1 while ommitting the lsr 2. However, it then ANDs
-      // the shifted value by 0xf8, to ensure correctness when i is not a
-      // multiple of 4. We do know that i will always be a multiple of 4. We add
-      // the assume clause so the compiler avoids emitting the &0xf8
-      auto loadIndex = i << 1;
-      assume(loadIndex == (loadIndex & 0xf8));
-    }
-    return i / kMaskSpacing;
-  }
+  unsigned next() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // A variant of SparseMaskIter which tests the index of the next set bit against
@@ -181,20 +120,11 @@ class BoundedMaskIter {
   MaskType mask_;
 
  public:
-  explicit BoundedMaskIter(MaskType mask) : mask_{mask} {}
+  explicit BoundedMaskIter(MaskType mask) : mask_{mask} { __builtin_trap() /* STUB: not implemented */; }
 
-  bool hasNext() {
-    // true iff mask_ has a set bit below BitCount, so next() will return
-    // an in-bounds index
-    return (mask_ & FullMask<BitCount>::value) != 0;
-  }
+  bool hasNext() { __builtin_trap() /* STUB: not implemented */; }
 
-  unsigned next() {
-    FOLLY_SAFE_DCHECK(hasNext());
-    unsigned i = findFirstSetNonZero(mask_);
-    mask_ &= mask_ - 1;
-    return i;
-  }
+  unsigned next() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // Iterates a mask, optimized for the case that most bits are set
@@ -203,23 +133,11 @@ class DenseMaskIter {
   unsigned index_{0};
 
  public:
-  explicit DenseMaskIter(uint8_t const*, MaskType mask) : mask_{mask} {}
+  explicit DenseMaskIter(uint8_t const*, MaskType mask) : mask_{mask} { __builtin_trap() /* STUB: not implemented */; }
 
-  bool hasNext() { return mask_ != 0; }
+  bool hasNext() { __builtin_trap() /* STUB: not implemented */; }
 
-  unsigned next() {
-    FOLLY_SAFE_DCHECK(hasNext(), "");
-    if (FOLLY_LIKELY((mask_ & 1) != 0)) {
-      mask_ >>= kMaskSpacing;
-      return index_++;
-    } else {
-      unsigned s = findFirstSetNonZero(mask_);
-      unsigned rv = index_ + (s / kMaskSpacing);
-      mask_ >>= (s + kMaskSpacing);
-      index_ = rv + 1;
-      return rv;
-    }
-  }
+  unsigned next() { __builtin_trap() /* STUB: not implemented */; }
 };
 #endif
 
@@ -230,23 +148,11 @@ class MaskRangeIter {
   unsigned shift_{0};
 
  public:
-  explicit MaskRangeIter(MaskType mask) {
-    // If kMaskSpacing is > 1 then there will be empty bits even for
-    // contiguous ranges.  Fill them in.
-    mask_ = mask * ((1 << kMaskSpacing) - 1);
-  }
+  explicit MaskRangeIter(MaskType mask) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool hasNext() { return mask_ != 0; }
+  bool hasNext() { __builtin_trap() /* STUB: not implemented */; }
 
-  std::pair<unsigned, unsigned> next() {
-    FOLLY_SAFE_DCHECK(hasNext(), "");
-    auto s = shift_;
-    unsigned b = findFirstSetNonZero(mask_);
-    unsigned e = findFirstSetNonZero(~(mask_ | (mask_ - 1)));
-    mask_ >>= e;
-    shift_ = s + e;
-    return std::make_pair((s + b) / kMaskSpacing, (s + e) / kMaskSpacing);
-  }
+  std::pair<unsigned, unsigned> next() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // Holds the result of an index query that has an optional result,
@@ -256,14 +162,11 @@ class LastOccupiedInMask {
   MaskType mask_;
 
  public:
-  explicit LastOccupiedInMask(MaskType mask) : mask_{mask} {}
+  explicit LastOccupiedInMask(MaskType mask) : mask_{mask} { __builtin_trap() /* STUB: not implemented */; }
 
-  bool hasIndex() const { return mask_ != 0; }
+  bool hasIndex() const { __builtin_trap() /* STUB: not implemented */; }
 
-  unsigned index() const {
-    assume(mask_ != 0);
-    return (findLastSet(mask_) - 1) / kMaskSpacing;
-  }
+  unsigned index() const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // Holds the result of an index query that has an optional result,
@@ -273,14 +176,11 @@ class FirstEmptyInMask {
   MaskType mask_;
 
  public:
-  explicit FirstEmptyInMask(MaskType mask) : mask_{mask} {}
+  explicit FirstEmptyInMask(MaskType mask) : mask_{mask} { __builtin_trap() /* STUB: not implemented */; }
 
-  bool hasIndex() const { return mask_ != 0; }
+  bool hasIndex() const { __builtin_trap() /* STUB: not implemented */; }
 
-  unsigned index() const {
-    FOLLY_SAFE_DCHECK(mask_ != 0, "");
-    return findFirstSetNonZero(mask_) / kMaskSpacing;
-  }
+  unsigned index() const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail

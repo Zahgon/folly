@@ -87,45 +87,13 @@ class AsyncSocketObserverInterface {
    public:
     explicit PrewriteRequestContainer(
         const AsyncSocketObserverInterface::PrewriteState& prewriteState)
-        : prewriteState_(prewriteState) {}
+        : prewriteState_(prewriteState) { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Add a PrewriteRequest to the container.
      */
     void addRequest(
-        const AsyncSocketObserverInterface::PrewriteRequest& request) {
-      mergedRequest_.writeFlagsToAdd |= request.writeFlagsToAdd;
-      if (request.maybeOffsetToSplitWrite.has_value()) {
-        CHECK_GE(
-            prewriteState_.endOffset, request.maybeOffsetToSplitWrite.value());
-        if (
-            // case 1: offset not set in merged request
-            !mergedRequest_.maybeOffsetToSplitWrite.has_value() ||
-            // case 2: offset in merged request > offset in current request
-            mergedRequest_.maybeOffsetToSplitWrite >
-                request.maybeOffsetToSplitWrite) {
-          mergedRequest_.maybeOffsetToSplitWrite =
-              request.maybeOffsetToSplitWrite; // update
-          mergedRequest_.writeFlagsToAddAtOffset =
-              request.writeFlagsToAddAtOffset; // reset
-        } else if (
-            // case 3: offset in merged request == offset in current request
-            request.maybeOffsetToSplitWrite ==
-            mergedRequest_.maybeOffsetToSplitWrite) {
-          mergedRequest_.writeFlagsToAddAtOffset |=
-              request.writeFlagsToAddAtOffset; // merge
-        }
-        // case 4: offset in merged request < offset in current request
-        // (do nothing)
-      }
-
-      // if maybeOffsetToSplitWrite points to end of the vector, remove the
-      // split
-      if (mergedRequest_.maybeOffsetToSplitWrite.has_value() && // explicit
-          mergedRequest_.maybeOffsetToSplitWrite == prewriteState_.endOffset) {
-        mergedRequest_.maybeOffsetToSplitWrite.reset(); // no split needed
-      }
-    }
+        const AsyncSocketObserverInterface::PrewriteRequest& request) { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Returns the merged PrewriteREquest representing action to take.
@@ -144,9 +112,7 @@ class AsyncSocketObserverInterface {
      *   and ACK flags, and the other requesting just the SCHED flag, then we
      *   will add the TX, ACK, and SCHED flags to the request.
      */
-    [[nodiscard]] const PrewriteRequest& getMergedRequest() const {
-      return mergedRequest_;
-    }
+    [[nodiscard]] const PrewriteRequest& getMergedRequest() const { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     const PrewriteState& prewriteState_;
@@ -197,29 +163,17 @@ class AsyncSocketObserverInterface {
     /**
      * For WRITE events, returns if SCHED timestamp requested.
      */
-    [[nodiscard]] bool schedTimestampRequestedOnWrite() const {
-      CHECK_EQ(Type::WRITE, type);
-      CHECK(maybeWriteFlags.has_value());
-      return isSet(*maybeWriteFlags, WriteFlags::TIMESTAMP_SCHED);
-    }
+    [[nodiscard]] bool schedTimestampRequestedOnWrite() const { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * For WRITE events, returns if TX timestamp requested.
      */
-    [[nodiscard]] bool txTimestampRequestedOnWrite() const {
-      CHECK_EQ(Type::WRITE, type);
-      CHECK(maybeWriteFlags.has_value());
-      return isSet(*maybeWriteFlags, WriteFlags::TIMESTAMP_TX);
-    }
+    [[nodiscard]] bool txTimestampRequestedOnWrite() const { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * For WRITE events, returns if ACK timestamp requested.
      */
-    [[nodiscard]] bool ackTimestampRequestedOnWrite() const {
-      CHECK_EQ(Type::WRITE, type);
-      CHECK(maybeWriteFlags.has_value());
-      return isSet(*maybeWriteFlags, WriteFlags::TIMESTAMP_ACK);
-    }
+    [[nodiscard]] bool ackTimestampRequestedOnWrite() const { __builtin_trap() /* STUB: not implemented */; }
   };
 
   /**
@@ -231,7 +185,7 @@ class AsyncSocketObserverInterface {
    *
    * @param socket   Socket being closed.
    */
-  virtual void close(AsyncSocket* /* socket */) noexcept {}
+  virtual void close(AsyncSocket* /* socket */) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * connectAttempt() will be invoked when connect() is called.
@@ -240,7 +194,7 @@ class AsyncSocketObserverInterface {
    *
    * @param socket   Socket that attempts to connect.
    */
-  virtual void connectAttempt(AsyncSocket* /* socket */) noexcept {}
+  virtual void connectAttempt(AsyncSocket* /* socket */) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * connectSuccess() will be invoked when connect() returns successfully.
@@ -249,7 +203,7 @@ class AsyncSocketObserverInterface {
    *
    * @param socket   Socket that has connected.
    */
-  virtual void connectSuccess(AsyncSocket* /* socket */) noexcept {}
+  virtual void connectSuccess(AsyncSocket* /* socket */) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * connectError() will be invoked when connect() returns an error.
@@ -261,7 +215,7 @@ class AsyncSocketObserverInterface {
    */
   virtual void connectError(
       AsyncSocket* /* socket */,
-      const AsyncSocketException& /* ex */) noexcept {}
+      const AsyncSocketException& /* ex */) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Invoked when the socket is being attached to an EventBase.
@@ -271,7 +225,7 @@ class AsyncSocketObserverInterface {
    * @param socket      Socket with EventBase change.
    * @param evb         The EventBase being attached.
    */
-  virtual void evbAttach(AsyncSocket* /* socket */, EventBase* /* evb */) {}
+  virtual void evbAttach(AsyncSocket* /* socket */, EventBase* /* evb */) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Invoked when the socket is being detached from an EventBase.
@@ -281,7 +235,7 @@ class AsyncSocketObserverInterface {
    * @param socket      Socket with EventBase change.
    * @param evb         The EventBase that is being detached.
    */
-  virtual void evbDetach(AsyncSocket* /* socket */, EventBase* /* evb */) {}
+  virtual void evbDetach(AsyncSocket* /* socket */, EventBase* /* evb */) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Invoked each time a ByteEvent is available.
@@ -295,7 +249,7 @@ class AsyncSocketObserverInterface {
    * @param event       ByteEvent (WRITE, SCHED, TX, ACK).
    */
   virtual void byteEvent(
-      AsyncSocket* /* socket */, const ByteEvent& /* event */) noexcept {}
+      AsyncSocket* /* socket */, const ByteEvent& /* event */) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Invoked if ByteEvents are enabled.
@@ -307,7 +261,7 @@ class AsyncSocketObserverInterface {
    *
    * @param socket    Socket that ByteEvents are enabled for.
    */
-  virtual void byteEventsEnabled(AsyncSocket* /* socket */) noexcept {}
+  virtual void byteEventsEnabled(AsyncSocket* /* socket */) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Invoked if ByteEvents could not be enabled, or if an error occurred that
@@ -325,7 +279,7 @@ class AsyncSocketObserverInterface {
    */
   virtual void byteEventsUnavailable(
       AsyncSocket* /* socket */,
-      const AsyncSocketException& /* ex */) noexcept {}
+      const AsyncSocketException& /* ex */) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Invoked before each write to the socket if prewrite support enabled.
@@ -351,10 +305,7 @@ class AsyncSocketObserverInterface {
   virtual void prewrite(
       AsyncSocket* /* transport */,
       const PrewriteState& /* state */,
-      PrewriteRequestContainer& /* container */) {
-    folly::terminate_with<std::runtime_error>(
-        "prewrite() called but not defined");
-  }
+      PrewriteRequestContainer& /* container */) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * fdDetach() is invoked if the socket file descriptor is detached.
@@ -365,7 +316,7 @@ class AsyncSocketObserverInterface {
    *
    * @param socket      Socket for which detachNetworkSocket was invoked.
    */
-  virtual void fdDetach(AsyncSocket* /* socket */) noexcept {}
+  virtual void fdDetach(AsyncSocket* /* socket */) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * fdAttach() is invoked when the socket file descriptor is attached.
@@ -373,7 +324,7 @@ class AsyncSocketObserverInterface {
    * @param socket      Socket for which handleNetworkSocketAttached was
    * invoked.
    */
-  virtual void fdAttach(AsyncSocket* /* socket */) noexcept {}
+  virtual void fdAttach(AsyncSocket* /* socket */) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * move() will be invoked when a new AsyncSocket is being constructed via
@@ -406,7 +357,7 @@ class AsyncSocketObserverInterface {
    * @param newSocket   New socket being constructed with fd attached.
    */
   virtual void move(
-      AsyncSocket* /* oldSocket */, AsyncSocket* /* newSocket */) noexcept {}
+      AsyncSocket* /* oldSocket */, AsyncSocket* /* newSocket */) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace folly

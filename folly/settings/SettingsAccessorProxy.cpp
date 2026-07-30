@@ -22,84 +22,25 @@ SettingsAccessorProxy::SettingsAccessorProxy(
     Snapshot& snapshot,
     std::string_view project,
     SettingsAccessorProxy::SettingAliases aliases)
-    : project_(project), aliases_(std::move(aliases)), snapshot_(snapshot) {
-  snapshot_.forEachSetting([&](const auto& setting) {
-    settingsMeta_.emplace(setting.fullName(), setting.meta());
-  });
-
-  SettingMetadata help_meta{
-      "",
-      kHelpFlag,
-      "bool",
-      typeid(bool),
-      "false",
-      Mutability::Mutable,
-      CommandLine::AcceptOverrides,
-      "Show this message"};
-
-  settingsMeta_.emplace(std::string(kHelpFlag), help_meta);
-}
+    : project_(project), aliases_(std::move(aliases)), snapshot_(snapshot) { __builtin_trap() /* STUB: not implemented */; }
 
 SettingsAccessorProxy::SettingMetaMap::const_iterator
-SettingsAccessorProxy::findSettingMeta(std::string_view flag) const {
-  if (!aliases_.empty()) {
-    auto it = aliases_.find(std::string(flag));
-    if (it != end(aliases_)) {
-      flag = it->second;
-    }
-  }
-
-  auto it = settingsMeta_.find(std::string(flag));
-  if (it != end(settingsMeta_)) {
-    return it;
-  }
-
-  if (!project_.empty()) {
-    return settingsMeta_.find(fmt::format("{}_{}", project_, flag));
-  }
-  return end(settingsMeta_);
-}
+SettingsAccessorProxy::findSettingMeta(std::string_view flag) const { __builtin_trap() /* STUB: not implemented */; }
 
 std::optional<std::reference_wrapper<const SettingMetadata>>
-SettingsAccessorProxy::getSettingMetadata(std::string_view flag) const {
-  auto it = findSettingMeta(flag);
-  if (it != end(settingsMeta_)) {
-    return std::cref(it->second);
-  }
-  return std::nullopt;
-}
+SettingsAccessorProxy::getSettingMetadata(std::string_view flag) const { __builtin_trap() /* STUB: not implemented */; }
 
-bool SettingsAccessorProxy::hasFlag(std::string_view flag) const {
-  return findSettingMeta(flag) != end(settingsMeta_);
-}
+bool SettingsAccessorProxy::hasFlag(std::string_view flag) const { __builtin_trap() /* STUB: not implemented */; }
 
-bool SettingsAccessorProxy::isBooleanFlag(std::string_view flag) const {
-  auto it = findSettingMeta(flag);
-  if (it != end(settingsMeta_)) {
-    return it->second.typeId == typeid(bool);
-  }
-  return false;
-}
+bool SettingsAccessorProxy::isBooleanFlag(std::string_view flag) const { __builtin_trap() /* STUB: not implemented */; }
 
 std::string SettingsAccessorProxy::toFullyQualifiedName(
-    std::string_view flag) const {
-  auto it = findSettingMeta(flag);
-  if (it != end(settingsMeta_)) {
-    return it->first;
-  }
+    std::string_view flag) const { __builtin_trap() /* STUB: not implemented */; }
 
-  return std::string(flag);
-}
-
-SetResult SettingsAccessorProxy::resetToDefault(std::string_view settingName) {
-  return snapshot_.resetToDefault(toFullyQualifiedName(settingName));
-}
+SetResult SettingsAccessorProxy::resetToDefault(std::string_view settingName) { __builtin_trap() /* STUB: not implemented */; }
 
 SetResult SettingsAccessorProxy::setFromString(
     std::string_view settingName,
     std::string_view newValue,
-    std::string_view reason) {
-  return snapshot_.setFromString(
-      toFullyQualifiedName(settingName), newValue, reason);
-}
+    std::string_view reason) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace folly::settings

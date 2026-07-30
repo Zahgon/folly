@@ -76,21 +76,7 @@ struct coarse_steady_clock {
   using time_point = std::chrono::time_point<coarse_steady_clock>;
   constexpr static bool is_steady = true;
 
-  static time_point now() noexcept {
-#ifndef CLOCK_MONOTONIC_COARSE
-    auto time = std::chrono::steady_clock::now().time_since_epoch();
-#else
-    timespec ts;
-    int ret = clock_gettime(CLOCK_MONOTONIC_COARSE, &ts);
-    if (kIsDebug && (ret != 0)) {
-      throw_exception<std::runtime_error>(
-          "Error using CLOCK_MONOTONIC_COARSE.");
-    }
-    auto time =
-        std::chrono::seconds(ts.tv_sec) + std::chrono::nanoseconds(ts.tv_nsec);
-#endif
-    return time_point(std::chrono::duration_cast<duration>(time));
-  }
+  static time_point now() noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct coarse_system_clock {
@@ -102,30 +88,11 @@ struct coarse_system_clock {
   using time_point = std::chrono::time_point<coarse_system_clock>;
   constexpr static bool is_steady = false;
 
-  static time_point now() noexcept {
-#ifndef CLOCK_REALTIME_COARSE
-    auto time = std::chrono::system_clock::now().time_since_epoch();
-#else
-    timespec ts;
-    int ret = clock_gettime(CLOCK_REALTIME_COARSE, &ts);
-    if (kIsDebug && (ret != 0)) {
-      throw_exception<std::runtime_error>("Error using CLOCK_REALTIME_COARSE.");
-    }
-    auto time =
-        std::chrono::seconds(ts.tv_sec) + std::chrono::nanoseconds(ts.tv_nsec);
-#endif
-    return time_point(std::chrono::duration_cast<duration>(time));
-  }
+  static time_point now() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  static std::time_t to_time_t(const time_point& t) noexcept {
-    auto d = t.time_since_epoch();
-    return std::chrono::duration_cast<std::chrono::seconds>(d).count();
-  }
+  static std::time_t to_time_t(const time_point& t) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  static time_point from_time_t(std::time_t t) noexcept {
-    return time_point(
-        std::chrono::duration_cast<duration>(std::chrono::seconds(t)));
-  }
+  static time_point from_time_t(std::time_t t) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace chrono

@@ -17,9 +17,5 @@
 #include <folly/logging/example/lib.h>
 
 namespace example {
-ExampleObject::~ExampleObject() {
-  // All XLOG() statements in this file will log to the category
-  // folly.logging.example.lib
-  XLOGF(DBG1, "ExampleObject({}) at {} destroyed", value_, fmt::ptr(this));
-}
+ExampleObject::~ExampleObject() { __builtin_trap() /* STUB: not implemented */; }
 } // namespace example

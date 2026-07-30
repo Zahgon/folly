@@ -96,7 +96,7 @@ class Mutex {
 
  public:
   /// Construct a new async mutex that is initially unlocked.
-  Mutex() noexcept : state_(unlockedState()), waiters_(nullptr) {}
+  Mutex() noexcept : state_(unlockedState()), waiters_(nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
   Mutex(const Mutex&) = delete;
   Mutex(Mutex&&) = delete;
@@ -112,14 +112,7 @@ class Mutex {
   ///
   /// If this method returns true then the caller is responsible for ensuring
   /// that unlock() is called to release the lock.
-  bool try_lock() noexcept {
-    void* oldValue = unlockedState();
-    return state_.compare_exchange_strong(
-        oldValue,
-        nullptr,
-        std::memory_order_acquire,
-        std::memory_order_relaxed);
-  }
+  bool try_lock() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Lock the mutex asynchronously, returning an RAII object that will release
   /// the lock at the end of the scope.
@@ -162,16 +155,13 @@ class Mutex {
 
   class LockAwaiter {
    public:
-    explicit LockAwaiter(Mutex& mutex) noexcept : mutex_(mutex) {}
+    explicit LockAwaiter(Mutex& mutex) noexcept : mutex_(mutex) { __builtin_trap() /* STUB: not implemented */; }
 
-    bool await_ready() noexcept { return mutex_.try_lock(); }
+    bool await_ready() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    bool await_suspend(coroutine_handle<> awaitingCoroutine) noexcept {
-      awaitingCoroutine_ = awaitingCoroutine;
-      return mutex_.lockAsyncImpl(this);
-    }
+    bool await_suspend(coroutine_handle<> awaitingCoroutine) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    void await_resume() noexcept {}
+    void await_resume() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
    protected:
     Mutex& mutex_;
@@ -187,26 +177,22 @@ class Mutex {
    public:
     using LockAwaiter::LockAwaiter;
 
-    std::unique_lock<Mutex> await_resume() noexcept {
-      return std::unique_lock<Mutex>{mutex_, std::adopt_lock};
-    }
+    std::unique_lock<Mutex> await_resume() noexcept { __builtin_trap() /* STUB: not implemented */; }
   };
 
   template <typename Awaiter>
   class LockOperation {
    public:
-    explicit LockOperation(Mutex& mutex) noexcept : mutex_(mutex) {}
+    explicit LockOperation(Mutex& mutex) noexcept : mutex_(mutex) { __builtin_trap() /* STUB: not implemented */; }
 
-    auto viaIfAsync(folly::Executor::KeepAlive<> executor) const {
-      return folly::coro::co_viaIfAsync(std::move(executor), Awaiter{mutex_});
-    }
+    auto viaIfAsync(folly::Executor::KeepAlive<> executor) const { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     Mutex& mutex_;
   };
 
   // Special value for state_ that indicates the mutex is not locked.
-  void* unlockedState() noexcept { return this; }
+  void* unlockedState() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   // Try to lock the mutex.
   //
@@ -230,13 +216,9 @@ class Mutex {
 };
 
 inline Mutex::LockOperation<Mutex::ScopedLockAwaiter>
-Mutex::co_scoped_lock() noexcept {
-  return LockOperation<ScopedLockAwaiter>{*this};
-}
+Mutex::co_scoped_lock() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline Mutex::LockOperation<Mutex::LockAwaiter> Mutex::co_lock() noexcept {
-  return LockOperation<LockAwaiter>{*this};
-}
+inline Mutex::LockOperation<Mutex::LockAwaiter> Mutex::co_lock() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace coro
 } // namespace folly

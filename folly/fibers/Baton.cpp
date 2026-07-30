@@ -27,120 +27,25 @@ namespace fibers {
 
 using folly::detail::futexWake;
 
-void Baton::setWaiter(Waiter& waiter) {
-  auto curr_waiter = waiter_.load();
-  do {
-    if (FOLLY_LIKELY(curr_waiter == NO_WAITER)) {
-      continue;
-    } else if (curr_waiter == POSTED || curr_waiter == TIMEOUT) {
-      waiter.post();
-      break;
-    } else {
-      throw std::logic_error("Some waiter is already waiting on this Baton.");
-    }
-  } while (!waiter_.compare_exchange_weak(
-      curr_waiter, reinterpret_cast<intptr_t>(&waiter)));
-}
+void Baton::setWaiter(Waiter& waiter) { __builtin_trap() /* STUB: not implemented */; }
 
-void Baton::wait() {
-  wait([]() {});
-}
+void Baton::wait() { __builtin_trap() /* STUB: not implemented */; }
 
-void Baton::wait(TimeoutHandler& timeoutHandler) {
-  auto timeoutFunc = [this] {
-    if (!try_wait()) {
-      postHelper(TIMEOUT);
-    }
-  };
-  timeoutHandler.timeoutFunc_ = std::ref(timeoutFunc);
-  timeoutHandler.fiberManager_ = FiberManager::getFiberManagerUnsafe();
-  wait();
-  timeoutHandler.cancelTimeout();
-}
+void Baton::wait(TimeoutHandler& timeoutHandler) { __builtin_trap() /* STUB: not implemented */; }
 
-void Baton::waitThread() {
-  auto waiter = waiter_.load();
+void Baton::waitThread() { __builtin_trap() /* STUB: not implemented */; }
 
-  auto waitStart = std::chrono::steady_clock::now();
+void Baton::post() { __builtin_trap() /* STUB: not implemented */; }
 
-  if (FOLLY_LIKELY(
-          waiter == NO_WAITER &&
-          waiter_.compare_exchange_strong(waiter, THREAD_WAITING))) {
-    do {
-      folly::detail::MemoryIdler::futexWait(
-          futex_.futex, uint32_t(THREAD_WAITING));
-      waiter = waiter_.load(std::memory_order_acquire);
-    } while (waiter == THREAD_WAITING);
-  }
+void Baton::postHelper(intptr_t new_value) { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::async_tracing::logBlockingOperation(
-      std::chrono::duration_cast<std::chrono::milliseconds>(
-          std::chrono::steady_clock::now() - waitStart));
+bool Baton::try_wait() { __builtin_trap() /* STUB: not implemented */; }
 
-  if (FOLLY_LIKELY(waiter == POSTED)) {
-    return;
-  }
+void Baton::postThread() { __builtin_trap() /* STUB: not implemented */; }
 
-  // Handle errors
-  if (waiter == TIMEOUT) {
-    throw std::logic_error("Thread baton can't have timeout status");
-  }
-  if (waiter == THREAD_WAITING) {
-    throw std::logic_error("Other thread is already waiting on this baton");
-  }
-  throw std::logic_error("Other waiter is already waiting on this baton");
-}
+void Baton::reset() { __builtin_trap() /* STUB: not implemented */; }
 
-void Baton::post() {
-  postHelper(POSTED);
-}
-
-void Baton::postHelper(intptr_t new_value) {
-  auto waiter = waiter_.load();
-
-  do {
-    if (waiter == THREAD_WAITING) {
-      assert(new_value == POSTED);
-
-      return postThread();
-    }
-
-    if (waiter == POSTED) {
-      return;
-    }
-  } while (!waiter_.compare_exchange_weak(waiter, new_value));
-
-  if (waiter != NO_WAITER && waiter != TIMEOUT) {
-    reinterpret_cast<Waiter*>(waiter)->post();
-  }
-}
-
-bool Baton::try_wait() {
-  return ready();
-}
-
-void Baton::postThread() {
-  auto expected = THREAD_WAITING;
-
-  auto* futex = &futex_.futex;
-  if (!waiter_.compare_exchange_strong(expected, POSTED)) {
-    return;
-  }
-  futexWake(futex, 1);
-}
-
-void Baton::reset() {
-  waiter_.store(NO_WAITER, std::memory_order_relaxed);
-}
-
-void Baton::TimeoutHandler::scheduleTimeout(std::chrono::milliseconds timeout) {
-  assert(fiberManager_ != nullptr);
-  assert(timeoutFunc_ != nullptr);
-
-  if (timeout.count() > 0) {
-    fiberManager_->loopController_->timer()->scheduleTimeout(this, timeout);
-  }
-}
+void Baton::TimeoutHandler::scheduleTimeout(std::chrono::milliseconds timeout) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace fibers
 } // namespace folly

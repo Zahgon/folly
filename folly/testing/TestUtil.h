@@ -52,18 +52,12 @@ class TemporaryFile {
   ~TemporaryFile();
 
   // Movable, but not copyable
-  TemporaryFile(TemporaryFile&& other) noexcept { assign(other); }
+  TemporaryFile(TemporaryFile&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  TemporaryFile& operator=(TemporaryFile&& other) {
-    if (this != &other) {
-      reset();
-      assign(other);
-    }
-    return *this;
-  }
+  TemporaryFile& operator=(TemporaryFile&& other) { __builtin_trap() /* STUB: not implemented */; }
 
   void close();
-  int fd() const { return fd_; }
+  int fd() const { __builtin_trap() /* STUB: not implemented */; }
   const fs::path& path() const;
   void reset();
 
@@ -73,12 +67,7 @@ class TemporaryFile {
   int fd_;
   fs::path path_;
 
-  void assign(TemporaryFile& other) {
-    scope_ = other.scope_;
-    closeOnDestruction_ = other.closeOnDestruction_;
-    fd_ = std::exchange(other.fd_, -1);
-    path_ = std::exchange(other.path_, fs::path());
-  }
+  void assign(TemporaryFile& other) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -109,7 +98,7 @@ class TemporaryDirectory {
   TemporaryDirectory(TemporaryDirectory&&) = default;
   TemporaryDirectory& operator=(TemporaryDirectory&&) = default;
 
-  const fs::path& path() const { return *path_; }
+  const fs::path& path() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   Scope scope_;
@@ -129,7 +118,7 @@ class ChangeToTempDir {
   ChangeToTempDir(ChangeToTempDir&&) = default;
   ChangeToTempDir& operator=(ChangeToTempDir&&) = default;
 
-  const fs::path& path() const { return dir_.path(); }
+  const fs::path& path() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   TemporaryDirectory dir_;
@@ -155,13 +144,7 @@ void enableInvalidParameters(SavedState state);
 // alerts for the duration of the call, otherwise we get
 // the abort-retry-ignore window.
 template <typename Func>
-auto msvcSuppressAbortOnInvalidParams(Func func) -> decltype(func()) {
-  auto savedState = detail::disableInvalidParameters();
-  SCOPE_EXIT {
-    detail::enableInvalidParameters(savedState);
-  };
-  return func();
-}
+auto msvcSuppressAbortOnInvalidParams(Func func) -> decltype(func()) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Easy PCRE regex matching. Note that pattern must match the ENTIRE target,
@@ -194,16 +177,10 @@ bool hasNoPCREPatternMatch(StringPiece pattern, StringPiece target);
  *   LOG(ERROR) << "Uh-oh";
  *   EXPECT_PCRE_MATCH(glogErrorPattern(), stderr.readIncremental());
  */
-inline std::string glogErrorPattern() {
-  return ".*(^|\n)E[0-9].*";
-}
-inline std::string glogWarningPattern() {
-  return ".*(^|\n)W[0-9].*";
-}
+inline std::string glogErrorPattern() { __builtin_trap() /* STUB: not implemented */; }
+inline std::string glogWarningPattern() { __builtin_trap() /* STUB: not implemented */; }
 // Error OR warning
-inline std::string glogErrOrWarnPattern() {
-  return ".*(^|\n)[EW][0-9].*";
-}
+inline std::string glogErrOrWarnPattern() { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Temporarily capture a file descriptor by redirecting it into a file.
@@ -214,7 +191,7 @@ inline std::string glogErrOrWarnPattern() {
 class CaptureFD {
  private:
   struct NoOpChunkCob {
-    void operator()(StringPiece /*unused*/) {}
+    void operator()(StringPiece /*unused*/) { __builtin_trap() /* STUB: not implemented */; }
   };
 
  public:

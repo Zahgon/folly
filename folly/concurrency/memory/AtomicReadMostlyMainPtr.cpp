@@ -24,11 +24,7 @@ namespace detail {
 namespace {
 struct FailingExecutor : folly::Executor {
   // We shouldn't be invoking any callbacks.
-  void add(Func func) override {
-    LOG(DFATAL)
-        << "Added an RCU callback to the AtomicReadMostlyMainPtr executor.";
-    InlineExecutor::instance().add(std::move(func));
-  }
+  void add(Func func) override { __builtin_trap() /* STUB: not implemented */; }
 };
 } // namespace
 

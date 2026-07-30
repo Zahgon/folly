@@ -91,7 +91,7 @@ class AsyncUDPSocket : public EventHandler {
      * Notifies when data is available. This is only invoked when
      * shouldNotifyOnly() returns true.
      */
-    virtual void onNotifyDataAvailable(AsyncUDPSocket&) noexcept {}
+    virtual void onNotifyDataAvailable(AsyncUDPSocket&) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Returns whether or not the read callback should only notify
@@ -101,7 +101,7 @@ class AsyncUDPSocket : public EventHandler {
      * If shouldNotifyOnly() returns false, AsyncUDPSocket will invoke
      * getReadBuffer() and onDataAvailable().
      */
-    virtual bool shouldOnlyNotify() { return false; }
+    virtual bool shouldOnlyNotify() { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Invoked when there is an error reading from the socket.
@@ -155,9 +155,7 @@ class AsyncUDPSocket : public EventHandler {
    public:
     virtual ~WriteCallback() = default;
 
-    virtual ReleaseIOBufCallback* getReleaseIOBufCallback() noexcept {
-      return nullptr;
-    }
+    virtual ReleaseIOBufCallback* getReleaseIOBufCallback() noexcept { __builtin_trap() /* STUB: not implemented */; }
   };
 
   /**
@@ -202,10 +200,10 @@ class AsyncUDPSocket : public EventHandler {
     void onCompletion(uint32_t lo, uint32_t hi) noexcept;
 
     /** True if any registered bufs are still awaiting completion. */
-    bool hasPending() const noexcept { return !bufs_.empty(); }
+    bool hasPending() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     /** Next id this bookkeeping will assign (for tests and diagnostics). */
-    uint32_t nextId() const noexcept { return nextId_; }
+    uint32_t nextId() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Record one completion cmsg covering ids [lo, hi]. The cmsg carries
@@ -215,28 +213,12 @@ class AsyncUDPSocket : public EventHandler {
      * See public counter doc on AsyncUDPSocket for the lower-bound
      * ZC-fraction interpretation.
      */
-    void recordCompletion(uint32_t lo, uint32_t hi, bool copied) noexcept {
-      // (hi - lo) computed in u32 wraps correctly when a single cmsg
-      // straddles the sk_zckey wrap boundary (e.g. lo=0xFFFFFFFE, hi=1
-      // covers 4 sends).
-      const uint64_t range = uint64_t{static_cast<uint32_t>(hi - lo)} + 1;
-      if (copied) {
-        ++completionsCopied_;
-        sendsAckedMaybeCopied_ += range;
-      } else {
-        ++completionsZc_;
-        sendsAckedZc_ += range;
-      }
-    }
+    void recordCompletion(uint32_t lo, uint32_t hi, bool copied) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    uint64_t getCompletionsZc() const noexcept { return completionsZc_; }
-    uint64_t getCompletionsCopied() const noexcept {
-      return completionsCopied_;
-    }
-    uint64_t getSendsAckedZc() const noexcept { return sendsAckedZc_; }
-    uint64_t getSendsAckedMaybeCopied() const noexcept {
-      return sendsAckedMaybeCopied_;
-    }
+    uint64_t getCompletionsZc() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+    uint64_t getCompletionsCopied() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+    uint64_t getSendsAckedZc() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+    uint64_t getSendsAckedMaybeCopied() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     uint32_t nextId_{0};
@@ -267,7 +249,7 @@ class AsyncUDPSocket : public EventHandler {
   struct WriteOptions {
     WriteOptions() = default;
     WriteOptions(int gsoVal, bool zerocopyVal)
-        : gso(gsoVal), zerocopy(zerocopyVal) {}
+        : gso(gsoVal), zerocopy(zerocopyVal) { __builtin_trap() /* STUB: not implemented */; }
     int gso{0};
     bool zerocopy{false};
     std::chrono::microseconds txTime{0};
@@ -288,16 +270,13 @@ class AsyncUDPSocket : public EventHandler {
   /**
    * Returns the address server is listening on
    */
-  virtual const folly::SocketAddress& address() const {
-    CHECK_NE(NetworkSocket(), fd_) << "Server not yet bound to an address";
-    return localAddress_;
-  }
+  virtual const folly::SocketAddress& address() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Contains options to pass to bind.
    */
   struct BindOptions {
-    BindOptions() noexcept {}
+    BindOptions() noexcept { __builtin_trap() /* STUB: not implemented */; }
     // Whether IPV6_ONLY should be set on the socket.
     bool bindV6Only{true};
     std::string ifName;
@@ -370,7 +349,7 @@ class AsyncUDPSocket : public EventHandler {
   virtual std::unique_ptr<AsyncUDPSocket> createPeerOnSameFd();
 
   virtual bool setZeroCopy(bool enable);
-  bool getZeroCopy() const { return zeroCopyEnabled_; }
+  bool getZeroCopy() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * MSG_ZEROCOPY completion counters drained from the error queue by
@@ -380,26 +359,14 @@ class AsyncUDPSocket : public EventHandler {
    * fraction is SendsAckedZc / (SendsAckedZc + SendsAckedMaybeCopied).
    * Counters keep incrementing after the kill-switch latches.
    */
-  uint64_t getZeroCopyCompletionsZc() const noexcept {
-    return zeroCopyBookkeeping_->getCompletionsZc();
-  }
-  uint64_t getZeroCopyCompletionsCopied() const noexcept {
-    return zeroCopyBookkeeping_->getCompletionsCopied();
-  }
-  uint64_t getZeroCopySendsAckedZc() const noexcept {
-    return zeroCopyBookkeeping_->getSendsAckedZc();
-  }
-  uint64_t getZeroCopySendsAckedMaybeCopied() const noexcept {
-    return zeroCopyBookkeeping_->getSendsAckedMaybeCopied();
-  }
+  uint64_t getZeroCopyCompletionsZc() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  uint64_t getZeroCopyCompletionsCopied() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  uint64_t getZeroCopySendsAckedZc() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  uint64_t getZeroCopySendsAckedMaybeCopied() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t getZeroCopyReenableThreshold() const {
-    return zeroCopyReenableThreshold_;
-  }
+  size_t getZeroCopyReenableThreshold() const { __builtin_trap() /* STUB: not implemented */; }
 
-  void setZeroCopyReenableThreshold(size_t threshold) {
-    zeroCopyReenableThreshold_ = threshold;
-  }
+  void setZeroCopyReenableThreshold(size_t threshold) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set extra control messages to send
@@ -412,10 +379,7 @@ class AsyncUDPSocket : public EventHandler {
   virtual void appendNontrivialCmsgs(
       const SocketNontrivialCmsgMap& nontrivialCmsgs);
   virtual void setAdditionalCmsgsFunc(
-      AdditionalCmsgsFunc&& additionalCmsgsFunc) {
-    additionalCmsgsFunc_ = std::move(additionalCmsgsFunc);
-    dynamicCmsgs_.clear();
-  }
+      AdditionalCmsgsFunc&& additionalCmsgsFunc) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Send the data in buffer to destination. Returns the return code from
@@ -554,34 +518,31 @@ class AsyncUDPSocket : public EventHandler {
   /**
    * Get internal FD used by this socket
    */
-  virtual NetworkSocket getNetworkSocket() const {
-    CHECK_NE(NetworkSocket(), fd_) << "Need to bind before getting FD out";
-    return fd_;
-  }
+  virtual NetworkSocket getNetworkSocket() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set IP_FREEBIND to allow binding to an address that is nonlocal or doesn't
    * exist yet.
    */
-  virtual void setFreeBind(bool freeBind) { freeBind_ = freeBind; }
+  virtual void setFreeBind(bool freeBind) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set IP_TRANSPARENT to allow enables transparent proxying on the socket
    */
-  virtual void setTransparent(bool transparent) { transparent_ = transparent; }
+  virtual void setTransparent(bool transparent) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set IPV6_RECVTCLASS/IP_RECVTOS to allow receiving of the IPv6 Traffic
    * Class/IPv4 Type of Service field.
    */
-  virtual void setRecvTos(bool recvTos) { recvTos_ = recvTos; }
+  virtual void setRecvTos(bool recvTos) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get IPV6_RECVTCLASS/IP_RECVTOS status of the socket. If true, the IPv6
    * Traffic Class/IPv4 Type of Service field should be populated in
    * OnDataAvailableParams.
    */
-  virtual bool getRecvTos() { return recvTos_; }
+  virtual bool getRecvTos() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set IPV6_RECVPKTINFO/IP_PKTINFO to receive the destination address each
@@ -590,40 +551,40 @@ class AsyncUDPSocket : public EventHandler {
    * a wildcard address that need to reply with the original destination as
    * the source IP.
    */
-  virtual void setRecvDstAddr(bool recvDstAddr) { recvDstAddr_ = recvDstAddr; }
+  virtual void setRecvDstAddr(bool recvDstAddr) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get IPV6_RECVPKTINFO/IP_PKTINFO status of the socket.
    */
-  virtual bool getRecvDstAddr() { return recvDstAddr_; }
+  virtual bool getRecvDstAddr() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set reuse port mode to call bind() on the same address multiple times
    */
-  virtual void setReusePort(bool reusePort) { reusePort_ = reusePort; }
+  virtual void setReusePort(bool reusePort) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set SO_REUSEADDR flag on the socket. Default is OFF.
    */
-  virtual void setReuseAddr(bool reuseAddr) { reuseAddr_ = reuseAddr; }
+  virtual void setReuseAddr(bool reuseAddr) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set SO_RCVBUF option on the socket, if not zero. Default is zero.
    */
-  virtual void setRcvBuf(int rcvBuf) { rcvBuf_ = rcvBuf; }
+  virtual void setRcvBuf(int rcvBuf) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set SO_SNDBUF option on the socket, if not zero. Default is zero.
    */
-  virtual void setSndBuf(int sndBuf) { sndBuf_ = sndBuf; }
+  virtual void setSndBuf(int sndBuf) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set SO_BUSY_POLL option on the socket, if not zero. Default is zero.
    * Caution! The feature is not available on Apple's systems.
    */
-  virtual void setBusyPoll(int busyPollUs) { busyPollUs_ = busyPollUs; }
+  virtual void setBusyPoll(int busyPollUs) { __builtin_trap() /* STUB: not implemented */; }
 
-  EventBase* getEventBase() const { return eventBase_; }
+  EventBase* getEventBase() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Enable or disable fragmentation on the socket.
@@ -652,9 +613,9 @@ class AsyncUDPSocket : public EventHandler {
    */
   virtual void setErrMessageCallback(ErrMessageCallback* errMessageCallback);
 
-  virtual bool isBound() const { return fd_ != NetworkSocket(); }
+  virtual bool isBound() const { __builtin_trap() /* STUB: not implemented */; }
 
-  virtual bool isReading() const { return readCallback_ != nullptr; }
+  virtual bool isReading() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Set the maximum number of reads to execute from the underlying
@@ -664,7 +625,7 @@ class AsyncUDPSocket : public EventHandler {
    * @param maxReads  Maximum number of reads per data-available event;
    *                  a value of zero means unlimited.
    */
-  void setMaxReadsPerEvent(uint16_t maxReads) { maxReadsPerEvent_ = maxReads; }
+  void setMaxReadsPerEvent(uint16_t maxReads) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the maximum number of reads this object will execute from
@@ -674,7 +635,7 @@ class AsyncUDPSocket : public EventHandler {
    * @returns Maximum number of reads per data-available event; a value
    *          of zero means unlimited.
    */
-  uint16_t getMaxReadsPerEvent() const { return maxReadsPerEvent_; }
+  uint16_t getMaxReadsPerEvent() const { __builtin_trap() /* STUB: not implemented */; }
 
   virtual void detachEventBase();
 
@@ -694,9 +655,7 @@ class AsyncUDPSocket : public EventHandler {
   //    via IOBufFreeFuncReleaseCb).
   // For zerocopy writes that do supply a WriteCallback, the per-write
   // ReleaseIOBufCallback takes precedence over this free func.
-  void setIOBufFreeFunc(IOBufFreeFunc&& ioBufFreeFunc) {
-    ioBufFreeFunc_ = std::move(ioBufFreeFunc);
-  }
+  void setIOBufFreeFunc(IOBufFreeFunc&& ioBufFreeFunc) { __builtin_trap() /* STUB: not implemented */; }
 
   // generic receive offload get/set
   // negative return value means GRO is not available
@@ -733,9 +692,7 @@ class AsyncUDPSocket : public EventHandler {
    * Override can be used by unit tests to intercept and mock netops:: calls.
    */
   virtual void setOverrideNetOpsDispatcher(
-      std::shared_ptr<netops::Dispatcher> dispatcher) {
-    netops_.setOverride(std::move(dispatcher));
-  }
+      std::shared_ptr<netops::Dispatcher> dispatcher) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns override netops::Dispatcher being used for netops:: calls.
@@ -744,9 +701,7 @@ class AsyncUDPSocket : public EventHandler {
    * Override can be used by unit tests to intercept and mock netops:: calls.
    */
   virtual std::shared_ptr<netops::Dispatcher> getOverrideNetOpsDispatcher()
-      const {
-    return netops_.getOverride();
-  }
+      const { __builtin_trap() /* STUB: not implemented */; }
 
   // Initializes underlying socket fd. This is called in bind() and connect()
   // internally if fd is not yet set at the time of the call. But if there is a
@@ -754,7 +709,7 @@ class AsyncUDPSocket : public EventHandler {
   // explicitly before bind()/connect() and socket opts application.
   void init(sa_family_t family, BindOptions bindOptions = BindOptions());
 
-  size_t drainErrMessages() noexcept { return handleErrMessages(); }
+  size_t drainErrMessages() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   struct full_sockaddr_storage {
@@ -763,17 +718,13 @@ class AsyncUDPSocket : public EventHandler {
   };
 
   virtual ssize_t sendmsg(
-      NetworkSocket socket, const struct msghdr* message, int flags) {
-    return netops_->sendmsg(socket, message, flags);
-  }
+      NetworkSocket socket, const struct msghdr* message, int flags) { __builtin_trap() /* STUB: not implemented */; }
 
   virtual int sendmmsg(
       NetworkSocket socket,
       struct mmsghdr* msgvec,
       unsigned int vlen,
-      int flags) {
-    return netops_->sendmmsg(socket, msgvec, vlen, flags);
-  }
+      int flags) { __builtin_trap() /* STUB: not implemented */; }
 
   void fillIoVec(
       const std::unique_ptr<folly::IOBuf>* bufs,
@@ -891,12 +842,8 @@ class AsyncUDPSocket : public EventHandler {
   class IOBufFreeFuncReleaseCb : public ReleaseIOBufCallback {
    public:
     explicit IOBufFreeFuncReleaseCb(AsyncUDPSocket* owner) noexcept
-        : owner_(owner) {}
-    void releaseIOBuf(std::unique_ptr<folly::IOBuf> buf) noexcept override {
-      if (owner_->ioBufFreeFunc_) {
-        owner_->ioBufFreeFunc_(std::move(buf));
-      }
-    }
+        : owner_(owner) { __builtin_trap() /* STUB: not implemented */; }
+    void releaseIOBuf(std::unique_ptr<folly::IOBuf> buf) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     AsyncUDPSocket* const owner_;

@@ -32,16 +32,12 @@ struct ObservableTraits {
   using element_type =
       typename std::remove_reference<Observable>::type::element_type;
 
-  static std::shared_ptr<const element_type> get(Observable& observable) {
-    return observable.get();
-  }
+  static std::shared_ptr<const element_type> get(Observable& observable) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename F>
-  static void subscribe(Observable& observable, F&& callback) {
-    observable.subscribe(std::forward<F>(callback));
-  }
+  static void subscribe(Observable& observable, F&& callback) { __builtin_trap() /* STUB: not implemented */; }
 
-  static void unsubscribe(Observable& observable) { observable.unsubscribe(); }
+  static void unsubscribe(Observable& observable) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename Observable, typename Traits = ObservableTraits<Observable>>

@@ -23,16 +23,8 @@ using namespace std;
 
 namespace folly {
 
-PasswordInFile::PasswordInFile(const string& file) : fileName_(file) {
-  readFile(file.c_str(), password_);
-  auto p = password_.find('\0');
-  if (p != std::string::npos) {
-    password_.erase(p);
-  }
-}
+PasswordInFile::PasswordInFile(const string& file) : fileName_(file) { __builtin_trap() /* STUB: not implemented */; }
 
-PasswordInFile::~PasswordInFile() {
-  OPENSSL_cleanse((char*)password_.data(), password_.length());
-}
+PasswordInFile::~PasswordInFile() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

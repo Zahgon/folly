@@ -97,32 +97,17 @@ Py_Weak(PyTypeObject) PyFunction_Type;
 // So windows can use these helpers
 #if PY_VERSION_HEX < 0x030b0000 // < 3.11
 #include <frameobject.h>
-inline int PyFrame_GetLasti(PyFrameObject* frame) {
-  return frame->f_lasti;
-}
+inline int PyFrame_GetLasti(PyFrameObject* frame) { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
 #if PY_VERSION_HEX < 0x030d0000 // < 3.13
-inline int Py_IsFinalizing() {
-  return _Py_IsFinalizing();
-}
+inline int Py_IsFinalizing() { __builtin_trap() /* STUB: not implemented */; }
 #endif
 #endif // PYTHONCAPI_COMPAT
 
 namespace folly::python {
 
 // Lets use these symbols if they are defined we can assume python is loaded
-inline bool isLinked() {
-#if defined(__APPLE__) || defined(__linux__)
-  return (Py_IncRef != nullptr) && (Py_DecRef != nullptr) &&
-      (Py_GetVersion != nullptr);
-#else
-#if defined(_WIN32)
-  return true;
-#else
-  return false;
-#endif
-#endif
-}
+inline bool isLinked() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly::python

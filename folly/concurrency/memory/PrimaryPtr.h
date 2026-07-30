@@ -39,7 +39,7 @@ class PrimaryPtrRef;
 namespace detail {
 struct publicallyDerivedFromEnablePrimaryFromThis_fn {
   template <class T>
-  void operator()(const EnablePrimaryFromThis<T>&) const {}
+  void operator()(const EnablePrimaryFromThis<T>&) const { __builtin_trap() /* STUB: not implemented */; }
 };
 } // namespace detail
 
@@ -65,55 +65,36 @@ class EnablePrimaryFromThis {
       class O,
       class Master,
       std::enable_if_t<is_enable_master_from_this_v<O>, int> = 0>
-  static void set(EnablePrimaryFromThis<O>* that, Master& m) {
-    that->outerPtrWeak_ = m.outerPtrWeak_;
-  }
+  static void set(EnablePrimaryFromThis<O>* that, Master& m) { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       class O,
       class Master,
       std::enable_if_t<!is_enable_master_from_this_v<O>, int> = 0>
-  static void set(O*, Master&) {}
+  static void set(O*, Master&) { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   // Gets a non-owning reference to the pointer. PrimaryPtr::join() and the
   // PrimaryPtr::cleanup() work do *NOT* wait for outstanding PrimaryPtrRef
   // objects to be released.
-  PrimaryPtrRef<T> masterRefFromThis() {
-    return PrimaryPtrRef<T>(outerPtrWeak_);
-  }
+  PrimaryPtrRef<T> masterRefFromThis() { __builtin_trap() /* STUB: not implemented */; }
 
   // Gets a non-owning const reference to the pointer. PrimaryPtr::join() and
   // the PrimaryPtr::cleanup() work do *NOT* wait for outstanding PrimaryPtrRef
   // objects to be released.
-  PrimaryPtrRef<const T> masterRefFromThis() const {
-    return PrimaryPtrRef<const T>(outerPtrWeak_);
-  }
+  PrimaryPtrRef<const T> masterRefFromThis() const { __builtin_trap() /* STUB: not implemented */; }
 
   // Attempts to lock a pointer. Returns null if pointer is not set or if
   // PrimaryPtr::join() was called or the PrimaryPtr::cleanup() task was started
   // (even if the call to PrimaryPtr::join() hasn't returned yet and the
   // PrimaryPtr::cleanup() task has not completed yet).
-  std::shared_ptr<T> masterLockFromThis() {
-    if (auto outerPtr = outerPtrWeak_.lock()) {
-      return *outerPtr;
-    }
-    return nullptr;
-  }
+  std::shared_ptr<T> masterLockFromThis() { __builtin_trap() /* STUB: not implemented */; }
 
   // Attempts to lock a pointer. Returns null if pointer is not set or if
   // PrimaryPtr::join() was called or the PrimaryPtr::cleanup() task was started
   // (even if the call to PrimaryPtr::join() hasn't returned yet and the
   // PrimaryPtr::cleanup() task has not completed yet).
-  std::shared_ptr<T const> masterLockFromThis() const {
-    if (!*this) {
-      return nullptr;
-    }
-    if (auto outerPtr = outerPtrWeak_.lock()) {
-      return *outerPtr;
-    }
-    return nullptr;
-  }
+  std::shared_ptr<T const> masterLockFromThis() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   template <class>
@@ -137,65 +118,37 @@ class PrimaryPtr {
   // cleanup() task has finished waiting for outstanding references
   //
   template <class Cleanup, std::enable_if_t<is_cleanup_v<Cleanup>, int> = 0>
-  static folly::SemiFuture<folly::Unit> getCleanup(Cleanup* cleanup) {
-    return std::move(*cleanup).cleanup();
-  }
+  static folly::SemiFuture<folly::Unit> getCleanup(Cleanup* cleanup) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class O, std::enable_if_t<!is_cleanup_v<O>, int> = 0>
-  static folly::SemiFuture<folly::Unit> getCleanup(O*) {
-    return folly::makeSemiFuture();
-  }
+  static folly::SemiFuture<folly::Unit> getCleanup(O*) { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   PrimaryPtr() = delete;
   template <class T2, class Deleter>
-  PrimaryPtr(std::unique_ptr<T2, Deleter> ptr) {
-    set(std::move(ptr));
-  }
+  PrimaryPtr(std::unique_ptr<T2, Deleter> ptr) { __builtin_trap() /* STUB: not implemented */; }
 
-  explicit PrimaryPtr(std::nullptr_t) {}
+  explicit PrimaryPtr(std::nullptr_t) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~PrimaryPtr() {
-    if (*this) {
-      LOG(FATAL) << "PrimaryPtr has to be joined explicitly.";
-    }
-  }
+  ~PrimaryPtr() { __builtin_trap() /* STUB: not implemented */; }
 
   PrimaryPtr(PrimaryPtr<T>&&) = default;
 
-  void swap(PrimaryPtr<T>& other) noexcept {
-    PrimaryPtr<T> temp = std::move(other);
-    other = std::move(*this);
-    *this = std::move(temp);
-  }
+  void swap(PrimaryPtr<T>& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  PrimaryPtr<T> exchange(PrimaryPtr<T>&& newVal) noexcept {
-    PrimaryPtr<T> oldVal = std::move(*this);
-    *this = std::move(newVal);
-    return oldVal;
-  }
+  PrimaryPtr<T> exchange(PrimaryPtr<T>&& newVal) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  explicit operator bool() const { return !!innerPtr_; }
+  explicit operator bool() const { __builtin_trap() /* STUB: not implemented */; }
 
   // Attempts to lock a pointer. Returns null if pointer is not set or if join()
   // was called or the cleanup() task was started (even if the call to join()
   // hasn't returned yet and the cleanup() task has not completed yet).
-  std::shared_ptr<T> lock() const {
-    if (auto outerPtr = outerPtrWeak_.lock()) {
-      return *outerPtr;
-    }
-    return nullptr;
-  }
+  std::shared_ptr<T> lock() const { __builtin_trap() /* STUB: not implemented */; }
 
   // Waits until all the references obtained via lock() are released. Then
   // destroys the object in the current thread.
   // Can not be called concurrently with set().
-  void join() {
-    if (!*this) {
-      return;
-    }
-    this->cleanup().get();
-  }
+  void join() { __builtin_trap() /* STUB: not implemented */; }
 
   // Returns: a SemiFuture that waits until all the references obtained via
   // lock() are released. Then destroys the object on the Executor provided to
@@ -203,81 +156,16 @@ class PrimaryPtr {
   //
   // The returned SemiFuture must run to completion before calling set()
   //
-  folly::SemiFuture<folly::Unit> cleanup() {
-    return folly::makeSemiFuture()
-        // clear outerPtrShared_ after cleanup is started
-        // to disable further calls to lock().
-        // then wait for outstanding references.
-        .deferValue([this](folly::Unit) {
-          if (!this->outerPtrShared_) {
-            LOG(FATAL)
-                << "Cleanup already run - lock() was previously disabled.";
-          }
-          this->outerPtrShared_.reset();
-          return std::move(this->unreferenced_);
-        })
-        // start cleanup tasks
-        .deferValue([this](folly::Unit) { return getCleanup(innerPtr_.get()); })
-        .defer([this](folly::Try<folly::Unit> r) {
-          if (r.hasException()) {
-            LOG(FATAL) << "Cleanup actions must be noexcept.";
-          }
-          this->innerPtr_.reset();
-        });
-  }
+  folly::SemiFuture<folly::Unit> cleanup() { __builtin_trap() /* STUB: not implemented */; }
 
   // Sets the pointer. Can not be called concurrently with lock() or join() or
   // ref() or while the SemiFuture returned from cleanup() is running.
   template <class T2, class Deleter>
-  void set(std::unique_ptr<T2, Deleter> ptr) {
-    if (*this) {
-      LOG(FATAL) << "PrimaryPtr has to be joined before being set.";
-    }
-
-    if (!ptr) {
-      return;
-    }
-
-    auto rawPtr = ptr.get();
-    innerPtr_ = std::unique_ptr<T, folly::Function<void(T*)>>{
-        ptr.release(),
-        [d = ptr.get_deleter(), rawPtr](T*) mutable { d(rawPtr); }};
-
-    auto [referencesPromise, referencesFuture] =
-        folly::makePromiseContract<folly::Unit>();
-    unreferenced_ = std::move(referencesFuture);
-
-    // The deleter object needs to be copyable in std::shared_ptr on some
-    // platform. To work around this limitation we can slightly tweak the
-    // semantics of deleter copy constructor and check we always use this
-    // object at most once.
-    class LastReference {
-     public:
-      LastReference(Promise<Unit>&& p) : p_(std::move(p)) {}
-      LastReference(LastReference&&) = default;
-      LastReference(LastReference& other) : LastReference(std::move(other)) {}
-      void operator()(T*) {
-        DCHECK(!p_.isFulfilled());
-        p_.setValue();
-      }
-
-     private:
-      Promise<Unit> p_;
-    };
-    auto innerPtrShared = std::shared_ptr<T>(
-        innerPtr_.get(), LastReference{std::move(referencesPromise)});
-
-    outerPtrWeak_ = outerPtrShared_ =
-        std::make_shared<std::shared_ptr<T>>(innerPtrShared);
-
-    // attaches optional EnablePrimaryFromThis base of innerPtr_ to this
-    // PrimaryPtr
-    EnablePrimaryFromThis<T>::set(innerPtr_.get(), *this);
-  }
+  void set(std::unique_ptr<T2, Deleter> ptr) { __builtin_trap() /* STUB: not implemented */; }
 
   // Gets a non-owning reference to the pointer. join() and the cleanup() work
   // do *NOT* wait for outstanding PrimaryPtrRef objects to be released.
-  PrimaryPtrRef<T> ref() const { return PrimaryPtrRef<T>(outerPtrWeak_); }
+  PrimaryPtrRef<T> ref() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   // Making this private for now since non-null PrimaryPtr's must be explicitly
@@ -295,14 +183,10 @@ class PrimaryPtr {
 };
 
 template <typename T>
-void swap(PrimaryPtr<T>& x, PrimaryPtr<T>& y) noexcept {
-  x.swap(y);
-}
+void swap(PrimaryPtr<T>& x, PrimaryPtr<T>& y) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename T>
-PrimaryPtr<T> exchange(PrimaryPtr<T>& x, PrimaryPtr<T>&& newVal) noexcept {
-  return x.exchange(std::move(newVal));
-}
+PrimaryPtr<T> exchange(PrimaryPtr<T>& x, PrimaryPtr<T>&& newVal) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * PrimaryPtrRef is a non-owning reference to the pointer. PrimaryPtr::join()
@@ -317,12 +201,7 @@ class PrimaryPtrRef {
   // Attempts to lock a pointer. Returns null if pointer is not set or if
   // join() was called or cleanup() work was started (even if the call to join()
   // hasn't returned yet or the cleanup() work has not completed yet).
-  std::shared_ptr<T> lock() const {
-    if (auto outerPtr = outerPtrWeak_.lock()) {
-      return *outerPtr;
-    }
-    return nullptr;
-  }
+  std::shared_ptr<T> lock() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   template <class>
@@ -330,7 +209,7 @@ class PrimaryPtrRef {
   template <class>
   friend class PrimaryPtr;
   /* implicit */ PrimaryPtrRef(std::weak_ptr<std::shared_ptr<T>> outerPtrWeak)
-      : outerPtrWeak_(std::move(outerPtrWeak)) {}
+      : outerPtrWeak_(std::move(outerPtrWeak)) { __builtin_trap() /* STUB: not implemented */; }
 
   std::weak_ptr<std::shared_ptr<T>> outerPtrWeak_;
 };

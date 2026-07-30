@@ -49,114 +49,70 @@ extern annotate_ignore_t* const annotate_ignore_sync_end_v;
 } // namespace detail
 
 FOLLY_ALWAYS_INLINE static void annotate_rwlock_create(
-    void const volatile* const addr, char const* const f, int const l) {
-  auto fun = detail::annotate_rwlock_create_v;
-  return kIsSanitizeThread && fun ? fun(f, l, addr) : void();
-}
+    void const volatile* const addr, char const* const f, int const l) { __builtin_trap() /* STUB: not implemented */; }
 
 FOLLY_ALWAYS_INLINE static void annotate_rwlock_create_static(
-    void const volatile* const addr, char const* const f, int const l) {
-  auto fun = detail::annotate_rwlock_create_static_v;
-  return kIsSanitizeThread && fun ? fun(f, l, addr) : void();
-}
+    void const volatile* const addr, char const* const f, int const l) { __builtin_trap() /* STUB: not implemented */; }
 
 FOLLY_ALWAYS_INLINE static void annotate_rwlock_destroy(
-    void const volatile* const addr, char const* const f, int const l) {
-  auto fun = detail::annotate_rwlock_destroy_v;
-  return kIsSanitizeThread && fun ? fun(f, l, addr) : void();
-}
+    void const volatile* const addr, char const* const f, int const l) { __builtin_trap() /* STUB: not implemented */; }
 
 FOLLY_ALWAYS_INLINE static void annotate_rwlock_acquired(
     void const volatile* const addr,
     annotate_rwlock_level const w,
     char const* const f,
-    int const l) {
-  auto fun = detail::annotate_rwlock_acquired_v;
-  return kIsSanitizeThread && fun ? fun(f, l, addr, long(w)) : void();
-}
+    int const l) { __builtin_trap() /* STUB: not implemented */; }
 
 FOLLY_ALWAYS_INLINE static void annotate_rwlock_try_acquired(
     void const volatile* const addr,
     annotate_rwlock_level const w,
     bool const result,
     char const* const f,
-    int const l) {
-  return result ? annotate_rwlock_acquired(addr, w, f, l) : void();
-}
+    int const l) { __builtin_trap() /* STUB: not implemented */; }
 
 FOLLY_ALWAYS_INLINE static void annotate_rwlock_released(
     void const volatile* const addr,
     annotate_rwlock_level const w,
     char const* const f,
-    int const l) {
-  auto fun = detail::annotate_rwlock_released_v;
-  return kIsSanitizeThread && fun ? fun(f, l, addr, long(w)) : void();
-}
+    int const l) { __builtin_trap() /* STUB: not implemented */; }
 
 FOLLY_ALWAYS_INLINE static void annotate_benign_race_sized(
     void const volatile* const addr,
     long const size,
     char const* const desc,
     char const* const f,
-    int const l) {
-  auto fun = detail::annotate_benign_race_sized_v;
-  return kIsSanitizeThread && fun ? fun(f, l, addr, size, desc) : void();
-}
+    int const l) { __builtin_trap() /* STUB: not implemented */; }
 
 FOLLY_ALWAYS_INLINE static void annotate_ignore_reads_begin(
-    char const* const f, int const l) {
-  auto fun = detail::annotate_ignore_reads_begin_v;
-  return kIsSanitizeThread && fun ? fun(f, l) : void();
-}
+    char const* const f, int const l) { __builtin_trap() /* STUB: not implemented */; }
 
 FOLLY_ALWAYS_INLINE static void annotate_ignore_reads_end(
-    char const* const f, int const l) {
-  auto fun = detail::annotate_ignore_reads_end_v;
-  return kIsSanitizeThread && fun ? fun(f, l) : void();
-}
+    char const* const f, int const l) { __builtin_trap() /* STUB: not implemented */; }
 
 FOLLY_ALWAYS_INLINE static void annotate_ignore_writes_begin(
-    char const* const f, int const l) {
-  auto fun = detail::annotate_ignore_writes_begin_v;
-  return kIsSanitizeThread && fun ? fun(f, l) : void();
-}
+    char const* const f, int const l) { __builtin_trap() /* STUB: not implemented */; }
 
 FOLLY_ALWAYS_INLINE static void annotate_ignore_writes_end(
-    char const* const f, int const l) {
-  auto fun = detail::annotate_ignore_writes_end_v;
-  return kIsSanitizeThread && fun ? fun(f, l) : void();
-}
+    char const* const f, int const l) { __builtin_trap() /* STUB: not implemented */; }
 
 FOLLY_ALWAYS_INLINE static void annotate_ignore_sync_begin(
-    char const* const f, int const l) {
-  auto fun = detail::annotate_ignore_sync_begin_v;
-  return kIsSanitizeThread && fun ? fun(f, l) : void();
-}
+    char const* const f, int const l) { __builtin_trap() /* STUB: not implemented */; }
 
 FOLLY_ALWAYS_INLINE static void annotate_ignore_sync_end(
-    char const* const f, int const l) {
-  auto fun = detail::annotate_ignore_sync_end_v;
-  return kIsSanitizeThread && fun ? fun(f, l) : void();
-}
+    char const* const f, int const l) { __builtin_trap() /* STUB: not implemented */; }
 
 class annotate_ignore_thread_sanitizer_guard {
  public:
   annotate_ignore_thread_sanitizer_guard(
       char const* const file, int const line) noexcept
-      : file_{file}, line_{line} {
-    annotate_ignore_reads_begin(file_, line_);
-    annotate_ignore_writes_begin(file_, line_);
-  }
+      : file_{file}, line_{line} { __builtin_trap() /* STUB: not implemented */; }
 
   annotate_ignore_thread_sanitizer_guard(
       const annotate_ignore_thread_sanitizer_guard&) = delete;
   annotate_ignore_thread_sanitizer_guard& operator=(
       const annotate_ignore_thread_sanitizer_guard&) = delete;
 
-  ~annotate_ignore_thread_sanitizer_guard() {
-    annotate_ignore_reads_end(file_, line_);
-    annotate_ignore_writes_end(file_, line_);
-  }
+  ~annotate_ignore_thread_sanitizer_guard() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   char const* const file_;

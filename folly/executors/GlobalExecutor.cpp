@@ -49,7 +49,7 @@ class GlobalTag {};
 // aka InlineExecutor
 class DefaultCPUExecutor : public InlineLikeExecutor {
  public:
-  FOLLY_NOINLINE void add(Func f) override { f(); }
+  FOLLY_NOINLINE void add(Func f) override { __builtin_trap() /* STUB: not implemented */; }
 };
 
 Singleton<std::shared_ptr<DefaultCPUExecutor>> gDefaultGlobalCPUExecutor([] {
@@ -79,50 +79,25 @@ template <class ExecutorBase>
 std::shared_ptr<ExecutorBase> getImmutable();
 
 template <>
-std::shared_ptr<Executor> getImmutable() {
-  if (auto executorPtrPtr = gImmutableGlobalCPUExecutor.try_get()) {
-    return *executorPtrPtr;
-  }
-  return nullptr;
-}
+std::shared_ptr<Executor> getImmutable() { __builtin_trap() /* STUB: not implemented */; }
 
 template <>
-std::shared_ptr<IOExecutor> getImmutable() {
-  if (auto executorPtrPtr = gImmutableGlobalIOExecutor.try_get()) {
-    return *executorPtrPtr;
-  }
-  return nullptr;
-}
+std::shared_ptr<IOExecutor> getImmutable() { __builtin_trap() /* STUB: not implemented */; }
 
 template <class ExecutorBase>
 class GlobalExecutor {
  public:
   explicit GlobalExecutor(
       Function<std::shared_ptr<ExecutorBase>()> constructDefault)
-      : getDefault_(std::move(constructDefault)) {}
+      : getDefault_(std::move(constructDefault)) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::shared_ptr<ExecutorBase> get() {
-    std::shared_lock guard(mutex_);
-    if (auto executor = executor_.lock()) {
-      return executor; // Fast path.
-    }
+  std::shared_ptr<ExecutorBase> get() { __builtin_trap() /* STUB: not implemented */; }
 
-    return getDefault_();
-  }
-
-  void set(std::weak_ptr<ExecutorBase> executor) {
-    std::unique_lock guard(mutex_);
-    executor_.swap(executor);
-  }
+  void set(std::weak_ptr<ExecutorBase> executor) { __builtin_trap() /* STUB: not implemented */; }
 
   // Replace the constructDefault function to use the immutable singleton
   // rather than the default singleton
-  void setFromImmutable() {
-    std::unique_lock guard(mutex_);
-
-    getDefault_ = [] { return getImmutable<ExecutorBase>(); };
-    executor_ = std::weak_ptr<ExecutorBase>{};
-  }
+  void setFromImmutable() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   mutable SharedMutex mutex_;
@@ -151,111 +126,39 @@ LeakySingleton<GlobalExecutor<IOExecutor>> gGlobalIOExecutor([] {
 namespace folly {
 
 namespace detail {
-std::shared_ptr<Executor> tryGetImmutableCPUPtr() {
-  return getImmutable<Executor>();
-}
+std::shared_ptr<Executor> tryGetImmutableCPUPtr() { __builtin_trap() /* STUB: not implemented */; }
 } // namespace detail
 
-Executor::KeepAlive<> getGlobalCPUExecutor() {
-  auto executorPtrPtr = gImmutableGlobalCPUExecutor.try_get();
-  if (!executorPtrPtr) {
-    throw std::runtime_error("Requested global CPU executor during shutdown.");
-  }
-  async_tracing::logGetImmutableCPUExecutor(executorPtrPtr->get());
-  return folly::getKeepAliveToken(executorPtrPtr->get());
-}
+Executor::KeepAlive<> getGlobalCPUExecutor() { __builtin_trap() /* STUB: not implemented */; }
 
-Executor::KeepAlive<> getGlobalCPUExecutorWeakRef() {
-  auto executorPtrPtr = gImmutableGlobalCPUExecutor.try_get();
-  if (!executorPtrPtr) {
-    throw std::runtime_error("Requested global CPU executor during shutdown.");
-  }
-  async_tracing::logGetImmutableCPUExecutor(executorPtrPtr->get());
-  return folly::getWeakRef(**executorPtrPtr);
-}
+Executor::KeepAlive<> getGlobalCPUExecutorWeakRef() { __builtin_trap() /* STUB: not implemented */; }
 
-GlobalCPUExecutorCounters getGlobalCPUExecutorCounters() {
-  auto executorPtrPtr = gImmutableGlobalCPUExecutor.try_get();
-  if (!executorPtrPtr) {
-    throw std::runtime_error("Requested global CPU executor during shutdown.");
-  }
-  auto& executor = **executorPtrPtr;
-  GlobalCPUExecutorCounters counters;
-  counters.numThreads = executor.numThreads();
-  counters.numActiveThreads = executor.numActiveThreads();
-  counters.numPendingTasks = executor.getTaskQueueSize();
-  return counters;
-}
+GlobalCPUExecutorCounters getGlobalCPUExecutorCounters() { __builtin_trap() /* STUB: not implemented */; }
 
-Executor::KeepAlive<IOExecutor> getGlobalIOExecutor() {
-  auto executorPtrPtr = gImmutableGlobalIOExecutor.try_get();
-  if (!executorPtrPtr) {
-    throw std::runtime_error("Requested global IO executor during shutdown.");
-  }
-  async_tracing::logGetImmutableIOExecutor(executorPtrPtr->get());
-  return folly::getKeepAliveToken(executorPtrPtr->get());
-}
+Executor::KeepAlive<IOExecutor> getGlobalIOExecutor() { __builtin_trap() /* STUB: not implemented */; }
 
-std::shared_ptr<Executor> getUnsafeMutableGlobalCPUExecutor() {
-  auto& singleton = gGlobalCPUExecutor.get();
-  auto executor = singleton.get();
-  async_tracing::logGetGlobalCPUExecutor(executor.get());
-  return executor;
-}
+std::shared_ptr<Executor> getUnsafeMutableGlobalCPUExecutor() { __builtin_trap() /* STUB: not implemented */; }
 
-std::shared_ptr<Executor> getCPUExecutor() {
-  return getUnsafeMutableGlobalCPUExecutor();
-}
+std::shared_ptr<Executor> getCPUExecutor() { __builtin_trap() /* STUB: not implemented */; }
 
-void setUnsafeMutableGlobalCPUExecutorToGlobalCPUExecutor() {
-  async_tracing::logSetGlobalCPUExecutorToImmutable();
-  gGlobalCPUExecutor.get().setFromImmutable();
-}
+void setUnsafeMutableGlobalCPUExecutorToGlobalCPUExecutor() { __builtin_trap() /* STUB: not implemented */; }
 
-void setCPUExecutorToGlobalCPUExecutor() {
-  setUnsafeMutableGlobalCPUExecutorToGlobalCPUExecutor();
-}
+void setCPUExecutorToGlobalCPUExecutor() { __builtin_trap() /* STUB: not implemented */; }
 
-void setUnsafeMutableGlobalCPUExecutor(std::weak_ptr<Executor> executor) {
-  async_tracing::logSetGlobalCPUExecutor(executor.lock().get());
-  gGlobalCPUExecutor.get().set(std::move(executor));
-}
+void setUnsafeMutableGlobalCPUExecutor(std::weak_ptr<Executor> executor) { __builtin_trap() /* STUB: not implemented */; }
 
-void setCPUExecutor(std::weak_ptr<Executor> executor) {
-  setUnsafeMutableGlobalCPUExecutor(std::move(executor));
-}
+void setCPUExecutor(std::weak_ptr<Executor> executor) { __builtin_trap() /* STUB: not implemented */; }
 
-std::shared_ptr<IOExecutor> getUnsafeMutableGlobalIOExecutor() {
-  auto& singleton = gGlobalIOExecutor.get();
-  auto executor = singleton.get();
-  async_tracing::logGetGlobalIOExecutor(executor.get());
-  return executor;
-}
+std::shared_ptr<IOExecutor> getUnsafeMutableGlobalIOExecutor() { __builtin_trap() /* STUB: not implemented */; }
 
-std::shared_ptr<IOExecutor> getIOExecutor() {
-  return getUnsafeMutableGlobalIOExecutor();
-}
+std::shared_ptr<IOExecutor> getIOExecutor() { __builtin_trap() /* STUB: not implemented */; }
 
-void setUnsafeMutableGlobalIOExecutor(std::weak_ptr<IOExecutor> executor) {
-  async_tracing::logSetGlobalIOExecutor(executor.lock().get());
-  gGlobalIOExecutor.get().set(std::move(executor));
-}
+void setUnsafeMutableGlobalIOExecutor(std::weak_ptr<IOExecutor> executor) { __builtin_trap() /* STUB: not implemented */; }
 
-void setIOExecutor(std::weak_ptr<IOExecutor> executor) {
-  setUnsafeMutableGlobalIOExecutor(std::move(executor));
-}
+void setIOExecutor(std::weak_ptr<IOExecutor> executor) { __builtin_trap() /* STUB: not implemented */; }
 
-EventBase* getUnsafeMutableGlobalEventBase() {
-  auto executor = getUnsafeMutableGlobalIOExecutor();
-  if (FOLLY_LIKELY(!!executor)) {
-    return executor->getEventBase();
-  }
+EventBase* getUnsafeMutableGlobalEventBase() { __builtin_trap() /* STUB: not implemented */; }
 
-  return nullptr;
-}
-
-EventBase* getEventBase() {
-  return getUnsafeMutableGlobalEventBase();
-}
+EventBase* getEventBase() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

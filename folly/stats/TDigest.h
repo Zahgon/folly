@@ -57,22 +57,18 @@ class TDigest {
   class Centroid {
    public:
     explicit Centroid(double mean = 0.0, double weight = 1.0)
-        : mean_(mean), weight_(weight) {
-      assert(weight > 0);
-    }
+        : mean_(mean), weight_(weight) { __builtin_trap() /* STUB: not implemented */; }
 
-    inline double mean() const { return mean_; }
+    inline double mean() const { __builtin_trap() /* STUB: not implemented */; }
 
-    inline double weight() const { return weight_; }
+    inline double weight() const { __builtin_trap() /* STUB: not implemented */; }
 
     /*
      * Adds the sum/weight to this centroid, and returns the new sum.
      */
     inline double add(double sum, double weight);
 
-    inline bool operator<(const Centroid& other) const {
-      return mean() < other.mean();
-    }
+    inline bool operator<(const Centroid& other) const { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     double mean_;
@@ -84,7 +80,7 @@ class TDigest {
     std::vector<Centroid> buf;
   };
 
-  explicit TDigest(size_t maxSize = kDefaultMaxSize) : maxSize_(maxSize) {}
+  explicit TDigest(size_t maxSize = kDefaultMaxSize) : maxSize_(maxSize) { __builtin_trap() /* STUB: not implemented */; }
 
   explicit TDigest(
       std::vector<Centroid> centroids,
@@ -133,21 +129,21 @@ class TDigest {
    */
   double estimateCdf(double x) const;
 
-  double mean() const { return count_ > 0 ? sum_ / count_ : 0; }
+  double mean() const { __builtin_trap() /* STUB: not implemented */; }
 
-  double sum() const { return sum_; }
+  double sum() const { __builtin_trap() /* STUB: not implemented */; }
 
-  double count() const { return count_; }
+  double count() const { __builtin_trap() /* STUB: not implemented */; }
 
-  double min() const { return min_; }
+  double min() const { __builtin_trap() /* STUB: not implemented */; }
 
-  double max() const { return max_; }
+  double max() const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool empty() const { return centroids_.empty(); }
+  bool empty() const { __builtin_trap() /* STUB: not implemented */; }
 
-  const std::vector<Centroid>& getCentroids() const { return centroids_; }
+  const std::vector<Centroid>& getCentroids() const { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t maxSize() const { return maxSize_; }
+  size_t maxSize() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   class CentroidMerger;

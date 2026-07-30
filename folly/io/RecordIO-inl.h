@@ -38,14 +38,9 @@ class RecordIOReader::Iterator
  private:
   Iterator(ByteRange range, uint32_t fileId, off_t pos);
 
-  reference dereference() const { return recordAndPos_; }
-  bool equal(const Iterator& other) const { return range_ == other.range_; }
-  void increment() {
-    size_t skip = recordio_helpers::headerSize() + recordAndPos_.first.size();
-    recordAndPos_.second += off_t(skip);
-    range_.advance(skip);
-    advanceToValid();
-  }
+  reference dereference() const { __builtin_trap() /* STUB: not implemented */; }
+  bool equal(const Iterator& other) const { __builtin_trap() /* STUB: not implemented */; }
+  void increment() { __builtin_trap() /* STUB: not implemented */; }
 
   void advanceToValid();
   ByteRange range_;
@@ -54,21 +49,11 @@ class RecordIOReader::Iterator
   std::pair<ByteRange, off_t> recordAndPos_;
 };
 
-inline auto RecordIOReader::cbegin() const -> Iterator {
-  return seek(0);
-}
-inline auto RecordIOReader::begin() const -> Iterator {
-  return cbegin();
-}
-inline auto RecordIOReader::cend() const -> Iterator {
-  return seek(off_t(-1));
-}
-inline auto RecordIOReader::end() const -> Iterator {
-  return cend();
-}
-inline auto RecordIOReader::seek(off_t pos) const -> Iterator {
-  return Iterator(map_.range(), fileId_, pos);
-}
+inline auto RecordIOReader::cbegin() const -> Iterator { __builtin_trap() /* STUB: not implemented */; }
+inline auto RecordIOReader::begin() const -> Iterator { __builtin_trap() /* STUB: not implemented */; }
+inline auto RecordIOReader::cend() const -> Iterator { __builtin_trap() /* STUB: not implemented */; }
+inline auto RecordIOReader::end() const -> Iterator { __builtin_trap() /* STUB: not implemented */; }
+inline auto RecordIOReader::seek(off_t pos) const -> Iterator { __builtin_trap() /* STUB: not implemented */; }
 
 namespace recordio_helpers {
 
@@ -98,13 +83,9 @@ static_assert(
 
 } // namespace recordio_detail
 
-constexpr size_t headerSize() {
-  return sizeof(recordio_detail::Header);
-}
+constexpr size_t headerSize() { return {}; }
 
-inline RecordInfo findRecord(ByteRange range, uint32_t fileId) {
-  return findRecord(range, range, fileId);
-}
+inline RecordInfo findRecord(ByteRange range, uint32_t fileId) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace recordio_helpers
 

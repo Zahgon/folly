@@ -107,40 +107,32 @@ class hazptr_obj {
      such as double retire. By default, objects are untagged and not
      associated with a cohort. */
 
-  hazptr_obj() noexcept : next_(this), cohort_tag_(0) {}
+  hazptr_obj() noexcept : next_(this), cohort_tag_(0) { __builtin_trap() /* STUB: not implemented */; }
 
-  hazptr_obj(const Obj& o) noexcept : next_(this), cohort_tag_(o.cohort_tag_) {}
+  hazptr_obj(const Obj& o) noexcept : next_(this), cohort_tag_(o.cohort_tag_) { __builtin_trap() /* STUB: not implemented */; }
 
-  hazptr_obj(Obj&& o) noexcept : next_(this), cohort_tag_(o.cohort_tag_) {}
+  hazptr_obj(Obj&& o) noexcept : next_(this), cohort_tag_(o.cohort_tag_) { __builtin_trap() /* STUB: not implemented */; }
 
   /** Copy operator */
-  Obj& operator=(const Obj&) noexcept { return *this; }
+  Obj& operator=(const Obj&) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** Move operator */
-  Obj& operator=(Obj&&) noexcept { return *this; }
+  Obj& operator=(Obj&&) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** cohort_tag */
-  uintptr_t cohort_tag() { return cohort_tag_; }
+  uintptr_t cohort_tag() { __builtin_trap() /* STUB: not implemented */; }
 
   /** cohort */
-  hazptr_obj_cohort<Atom>* cohort() {
-    uintptr_t btag = cohort_tag_;
-    btag -= btag & kTagBit;
-    return reinterpret_cast<hazptr_obj_cohort<Atom>*>(btag);
-  }
+  hazptr_obj_cohort<Atom>* cohort() { __builtin_trap() /* STUB: not implemented */; }
 
   /** tagged */
-  bool tagged() { return (cohort_tag_ & kTagBit) == kTagBit; }
+  bool tagged() { __builtin_trap() /* STUB: not implemented */; }
 
   /** set_cohort_tag: Set cohort and make object tagged. */
-  void set_cohort_tag(hazptr_obj_cohort<Atom>* cohort) {
-    cohort_tag_ = reinterpret_cast<uintptr_t>(cohort) + kTagBit;
-  }
+  void set_cohort_tag(hazptr_obj_cohort<Atom>* cohort) { __builtin_trap() /* STUB: not implemented */; }
 
   /** set_cohort_no_tag: Set cohort and make object untagged.  */
-  void set_cohort_no_tag(hazptr_obj_cohort<Atom>* cohort) {
-    cohort_tag_ = reinterpret_cast<uintptr_t>(cohort);
-  }
+  void set_cohort_no_tag(hazptr_obj_cohort<Atom>* cohort) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   friend class hazptr_domain<Atom>;
@@ -148,39 +140,21 @@ class hazptr_obj {
   friend class hazptr_obj_base;
   friend class hazptr_obj_cohort<Atom>;
 
-  Obj* next() const noexcept { return next_; }
+  Obj* next() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void set_next(Obj* obj) noexcept { next_ = obj; }
+  void set_next(Obj* obj) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  ReclaimFnPtr reclaim() noexcept { return reclaim_; }
+  ReclaimFnPtr reclaim() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  const void* raw_ptr() const { return this; }
+  const void* raw_ptr() const { __builtin_trap() /* STUB: not implemented */; }
 
-  void pre_retire_check() noexcept {
-    // Only for catching misuse bugs like double retire
-    if (next_ != this) {
-      pre_retire_check_fail();
-    }
-  }
+  void pre_retire_check() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void push_obj(hazptr_domain<Atom>& domain) {
-    auto coh = cohort();
-    if (coh) {
-      DCHECK(domain.is_default_domain());
-      coh->push_obj(this);
-    } else {
-      push_to_retired(domain);
-    }
-  }
+  void push_obj(hazptr_domain<Atom>& domain) { __builtin_trap() /* STUB: not implemented */; }
 
-  void push_to_retired(hazptr_domain<Atom>& domain) {
-    hazptr_obj_list<Atom> l(this);
-    hazptr_domain_push_retired(l, domain);
-  }
+  void push_to_retired(hazptr_domain<Atom>& domain) { __builtin_trap() /* STUB: not implemented */; }
 
-  FOLLY_NOINLINE void pre_retire_check_fail() noexcept {
-    CHECK_EQ(next_, this);
-  }
+  FOLLY_NOINLINE void pre_retire_check_fail() noexcept { __builtin_trap() /* STUB: not implemented */; }
 }; // hazptr_obj
 
 /**
@@ -197,43 +171,28 @@ class hazptr_obj_list {
   int count_;
 
  public:
-  hazptr_obj_list() noexcept : l_(nullptr, nullptr), count_(0) {}
+  hazptr_obj_list() noexcept : l_(nullptr, nullptr), count_(0) { __builtin_trap() /* STUB: not implemented */; }
 
-  explicit hazptr_obj_list(Obj* obj) noexcept : l_(obj, obj), count_(1) {
-    obj->set_next(nullptr);
-  }
+  explicit hazptr_obj_list(Obj* obj) noexcept : l_(obj, obj), count_(1) { __builtin_trap() /* STUB: not implemented */; }
 
   explicit hazptr_obj_list(Obj* head, Obj* tail, int count) noexcept
-      : l_(head, tail), count_(count) {}
+      : l_(head, tail), count_(count) { __builtin_trap() /* STUB: not implemented */; }
 
-  Obj* head() const noexcept { return l_.head(); }
+  Obj* head() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  Obj* tail() const noexcept { return l_.tail(); }
+  Obj* tail() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  int count() const noexcept { return count_; }
+  int count() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void set_count(int val) { count_ = val; }
+  void set_count(int val) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool empty() const noexcept { return head() == nullptr; }
+  bool empty() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void push(Obj* obj) {
-    l_.push(obj);
-    ++count_;
-  }
+  void push(Obj* obj) { __builtin_trap() /* STUB: not implemented */; }
 
-  void splice(hazptr_obj_list<Atom>& l) {
-    if (l.count() == 0) {
-      return;
-    }
-    l_.splice(l.l_);
-    count_ += l.count();
-    l.clear();
-  }
+  void splice(hazptr_obj_list<Atom>& l) { __builtin_trap() /* STUB: not implemented */; }
 
-  void clear() {
-    l_.clear();
-    count_ = 0;
-  }
+  void clear() { __builtin_trap() /* STUB: not implemented */; }
 }; // hazptr_obj_list
 
 /**
@@ -269,7 +228,7 @@ class hazptr_obj_cohort {
         count_(0),
         active_(true),
         pushed_to_domain_tagged_{false},
-        safe_list_top_{nullptr} {}
+        safe_list_top_{nullptr} { __builtin_trap() /* STUB: not implemented */; }
 
   /** Not copyable or moveable */
   hazptr_obj_cohort(const hazptr_obj_cohort& o) = delete;
@@ -278,132 +237,45 @@ class hazptr_obj_cohort {
   hazptr_obj_cohort& operator=(hazptr_obj_cohort&& o) = delete;
 
   /** Destructor */
-  ~hazptr_obj_cohort() {
-    if (active()) {
-      shutdown_and_reclaim();
-    }
-    DCHECK(!active());
-    DCHECK(l_.empty());
-  }
+  ~hazptr_obj_cohort() { __builtin_trap() /* STUB: not implemented */; }
 
   /** shutdown_and_reclaim */
-  void shutdown_and_reclaim() {
-    DCHECK(active());
-    clear_active();
-    if (pushed_to_domain_tagged_.load(std::memory_order_relaxed)) {
-      default_hazptr_domain<Atom>().cleanup_cohort_tag(this);
-    }
-    reclaim_safe_list();
-    if (!l_.empty()) {
-      List l = l_.pop_all();
-      clear_count();
-      Obj* obj = l.head();
-      reclaim_list(obj);
-    }
-    DCHECK(l_.empty());
-  }
+  void shutdown_and_reclaim() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   friend class hazptr_domain<Atom>;
   friend class hazptr_obj<Atom>;
 
-  bool active() { return active_.load(std::memory_order_relaxed); }
+  bool active() { __builtin_trap() /* STUB: not implemented */; }
 
-  void clear_active() { active_.store(false, std::memory_order_relaxed); }
+  void clear_active() { __builtin_trap() /* STUB: not implemented */; }
 
-  int count() const noexcept { return count_.load(std::memory_order_acquire); }
+  int count() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void clear_count() noexcept { count_.store(0, std::memory_order_release); }
+  void clear_count() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void inc_count() noexcept { count_.fetch_add(1, std::memory_order_release); }
+  void inc_count() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bool cas_count(int& expected, int newval) noexcept {
-    return count_.compare_exchange_weak(
-        expected, newval, std::memory_order_acq_rel, std::memory_order_acquire);
-  }
+  bool cas_count(int& expected, int newval) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  Obj* safe_list_top() const noexcept {
-    return safe_list_top_.load(std::memory_order_acquire);
-  }
+  Obj* safe_list_top() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bool cas_safe_list_top(Obj*& expected, Obj* newval) noexcept {
-    return safe_list_top_.compare_exchange_weak(
-        expected, newval, std::memory_order_acq_rel, std::memory_order_relaxed);
-  }
+  bool cas_safe_list_top(Obj*& expected, Obj* newval) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** push_obj */
-  void push_obj(Obj* obj) {
-    if (active()) {
-      l_.push(obj);
-      inc_count();
-      check_threshold_push();
-      if (safe_list_top()) {
-        reclaim_safe_list();
-      }
-    } else {
-      obj->set_next(nullptr);
-      reclaim_list(obj);
-    }
-  }
+  void push_obj(Obj* obj) { __builtin_trap() /* STUB: not implemented */; }
 
   /** push_safe_obj */
-  void push_safe_obj(Obj* obj) noexcept {
-    while (true) {
-      Obj* top = safe_list_top();
-      obj->set_next(top);
-      if (cas_safe_list_top(top, obj)) {
-        return;
-      }
-    }
-  }
+  void push_safe_obj(Obj* obj) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /** reclaim_list */
-  void reclaim_list(Obj* obj) {
-    while (obj) {
-      hazptr_obj_list<Atom> children;
-      while (obj) {
-        Obj* next = obj->next();
-        (*(obj->reclaim()))(obj, children);
-        obj = next;
-      }
-      if (!children.empty()) {
-        if (active()) {
-          hazptr_domain_push_retired<Atom>(children);
-        } else {
-          obj = children.head();
-        }
-      }
-    }
-  }
+  void reclaim_list(Obj* obj) { __builtin_trap() /* STUB: not implemented */; }
 
   /** check_threshold_push */
-  void check_threshold_push() {
-    auto c = count();
-    while (c >= kThreshold) {
-      if (cas_count(c, 0)) {
-        List ll = l_.pop_all();
-        if (ll.head() && ll.head()->tagged()) {
-          pushed_to_domain_tagged_.store(true, std::memory_order_relaxed);
-        }
-        if (kIsDebug) {
-          Obj* p = ll.head();
-          for (int i = 1; p; ++i, p = p->next()) {
-            DCHECK_EQ(reinterpret_cast<uintptr_t>(p) & 7, uintptr_t{0})
-                << p << " " << i;
-          }
-        }
-        hazptr_obj_list<Atom> l(ll.head(), ll.tail(), c);
-        hazptr_domain_push_retired<Atom>(l);
-        return;
-      }
-    }
-  }
+  void check_threshold_push() { __builtin_trap() /* STUB: not implemented */; }
 
   /** reclaim_safe_list */
-  void reclaim_safe_list() {
-    Obj* top = safe_list_top_.exchange(nullptr, std::memory_order_acq_rel);
-    reclaim_list(top);
-  }
+  void reclaim_safe_list() { __builtin_trap() /* STUB: not implemented */; }
 }; // hazptr_obj_cohort
 
 /**
@@ -430,48 +302,26 @@ class hazptr_obj_retired_list {
   static constexpr bool kMayNotBeLocked = RetiredList::kMayNotBeLocked;
 
  public:
-  hazptr_obj_retired_list() noexcept : count_(0) {}
+  hazptr_obj_retired_list() noexcept : count_(0) { __builtin_trap() /* STUB: not implemented */; }
 
-  void push(hazptr_obj_list<Atom>& l, bool may_be_locked) noexcept {
-    List ll(l.head(), l.tail());
-    retired_.push(ll, may_be_locked);
-    add_count(l.count());
-  }
+  void push(hazptr_obj_list<Atom>& l, bool may_be_locked) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void push_unlock(hazptr_obj_list<Atom>& l) noexcept {
-    List ll(l.head(), l.tail());
-    retired_.push_unlock(ll);
-    auto count = l.count();
-    if (count) {
-      add_count(count);
-    }
-  }
+  void push_unlock(hazptr_obj_list<Atom>& l) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  int count() const noexcept { return count_.load(std::memory_order_acquire); }
+  int count() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  bool empty() { return retired_.empty(); }
+  bool empty() { __builtin_trap() /* STUB: not implemented */; }
 
-  bool check_threshold_try_zero_count(int thresh) {
-    auto oldval = count();
-    while (oldval >= thresh) {
-      if (cas_count(oldval, 0)) {
-        return true;
-      }
-    }
-    return false;
-  }
+  bool check_threshold_try_zero_count(int thresh) { __builtin_trap() /* STUB: not implemented */; }
 
-  Obj* pop_all(bool lock) { return retired_.pop_all(lock); }
+  Obj* pop_all(bool lock) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool check_lock() { return retired_.check_lock(); }
+  bool check_lock() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  void add_count(int val) { count_.fetch_add(val, std::memory_order_release); }
+  void add_count(int val) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool cas_count(int& expected, int newval) {
-    return count_.compare_exchange_weak(
-        expected, newval, std::memory_order_acq_rel, std::memory_order_acquire);
-  }
+  bool cas_count(int& expected, int newval) { __builtin_trap() /* STUB: not implemented */; }
 }; // hazptr_obj_retired_list
 
 /**
@@ -484,17 +334,17 @@ class hazptr_deleter {
   D deleter_;
 
  public:
-  void set_deleter(D d = {}) { deleter_ = std::move(d); }
+  void set_deleter(D d = {}) { __builtin_trap() /* STUB: not implemented */; }
 
-  void delete_obj(T* p) { deleter_(p); }
+  void delete_obj(T* p) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename T>
 class hazptr_deleter<T, std::default_delete<T>> {
  public:
-  void set_deleter(std::default_delete<T> = {}) {}
+  void set_deleter(std::default_delete<T> = {}) { __builtin_trap() /* STUB: not implemented */; }
 
-  void delete_obj(T* p) { delete p; }
+  void delete_obj(T* p) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -509,27 +359,14 @@ class hazptr_obj_base : public hazptr_obj<Atom>, public hazptr_deleter<T, D> {
    * reclaiming it to the hazptr library */
   void retire(
       D deleter = {},
-      hazptr_domain<Atom>& domain = default_hazptr_domain<Atom>()) {
-    pre_retire(std::move(deleter));
-    set_reclaim();
-    this->push_obj(domain); // defined in hazptr_obj
-  }
+      hazptr_domain<Atom>& domain = default_hazptr_domain<Atom>()) { __builtin_trap() /* STUB: not implemented */; }
 
-  void retire(hazptr_domain<Atom>& domain) { retire({}, domain); }
+  void retire(hazptr_domain<Atom>& domain) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  void pre_retire(D deleter) {
-    this->pre_retire_check(); // defined in hazptr_obj
-    this->set_deleter(std::move(deleter));
-  }
+  void pre_retire(D deleter) { __builtin_trap() /* STUB: not implemented */; }
 
-  void set_reclaim() {
-    this->reclaim_ = [](hazptr_obj<Atom>* p, hazptr_obj_list<Atom>&) {
-      auto hobp = static_cast<hazptr_obj_base<T, Atom, D>*>(p);
-      auto obj = static_cast<T*>(hobp);
-      hobp->delete_obj(obj);
-    };
-  }
+  void set_reclaim() { __builtin_trap() /* STUB: not implemented */; }
 }; // hazptr_obj_base
 
 } // namespace folly

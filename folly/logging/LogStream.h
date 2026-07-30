@@ -28,18 +28,11 @@ namespace folly {
  */
 class LogStreamBuffer : public std::streambuf {
  public:
-  LogStreamBuffer() {
-    // We intentionally do not reserve any string buffer space initially,
-    // since this will not be needed for XLOG() and XLOGF() statements
-    // that do not use the streaming API.  (e.g., XLOG(INFO, "test ", 1234) )
-  }
+  LogStreamBuffer() { __builtin_trap() /* STUB: not implemented */; }
 
-  bool empty() const { return str_.empty(); }
+  bool empty() const { __builtin_trap() /* STUB: not implemented */; }
 
-  std::string extractString() {
-    str_.resize(pptr() - (&str_.front()));
-    return std::move(str_);
-  }
+  std::string extractString() { __builtin_trap() /* STUB: not implemented */; }
 
   int_type overflow(int_type ch) override;
 
@@ -66,11 +59,11 @@ class LogStream : public std::ostream {
   explicit LogStream(LogStreamProcessor* processor);
   ~LogStream() override;
 
-  bool empty() const { return buffer_.empty(); }
+  bool empty() const { __builtin_trap() /* STUB: not implemented */; }
 
-  std::string extractString() { return buffer_.extractString(); }
+  std::string extractString() { __builtin_trap() /* STUB: not implemented */; }
 
-  LogStreamProcessor* getProcessor() const { return processor_; }
+  LogStreamProcessor* getProcessor() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   LogStreamBuffer buffer_;

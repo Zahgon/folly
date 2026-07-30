@@ -27,101 +27,13 @@
 namespace folly {
 
 void rich_exception_ptr::format_to(
-    fmt::appender out, detail::format_to_skip_rich_t opts) const {
-  using B = detail::rich_exception_ptr_base;
-  using S = detail::private_rich_exception_ptr_sigil;
-  FOLLY_NON_EXHAUSTIVE_SWITCH(switch (get_bits()) {
-    case B::SIGIL_eq: {
-      auto sigil = static_cast<S>(get_uintptr());
-      FOLLY_EXHAUSTIVE_SWITCH({
-        switch (sigil) {
-          case S::RESULT_HAS_VALUE:
-            fmt::format_to(out, "[result has value]");
-            return;
-          case S::EMPTY_TRY:
-            fmt::format_to(out, "[empty Try]");
-            return;
-          default:
-            fmt::format_to(out, "[unknown sigil]");
-            return;
-        }
-      });
-    }
+    fmt::appender out, detail::format_to_skip_rich_t opts) const { __builtin_trap() /* STUB: not implemented */; }
 
-    case B::NOTHROW_OPERATION_CANCELLED_eq:
-      fmt::format_to(out, "folly::detail::StoppedNoThrow");
-      return;
-
-      /* Future:
-    case B::SMALL_VALUE_eq:
-      fmt::format_to(out, "[small value]");
-      return;
-      */
-
-    case B::IS_IMMORTAL_RICH_ERROR_OR_EMPTY_eq:
-      if (!get_immortal_storage()) {
-        fmt::format_to(out, "[empty]");
-        return;
-      }
-      break;
-
-    default:
-      break;
-  });
-
-  // Rich error (immortal or owned)
-  if (!opts.skip_) {
-    if (auto* rex = get_outer_exception<rich_error_base>()) {
-      rex->format_with_epitaphs(out);
-      return;
-    }
-  }
-
-  // Owned non-rich exception
-  auto* type = exception_ptr_get_type(get_eptr_ref_guard().ref());
-
-  // Regular exception: demangle + what()
-  const char* type_name = type->name();
-  decltype(folly::demangle(type_name)) demangled;
-  // Demangling requires* an allocation, but we really don't want formatting
-  // to throw since it may make debugging OOMs painful.
-  //
-  // *If you need async-signal-safety, then try-allocate-catch is no good.
-  // `folly::demangle` also has a fixed-buffer version, for which you could
-  // allocate a few dozen bytes on stack here.
-  try {
-    demangled = folly::demangle(type_name);
-    type_name = demangled.c_str();
-  } catch (...) {
-  }
-  if (auto* ex = get_outer_exception<std::exception>()) {
-    fmt::format_to(out, "{}: {}", type_name, ex->what());
-  } else {
-    fmt::format_to(out, "{}", type_name);
-  }
-}
-
-std::ostream& operator<<(std::ostream& os, const rich_exception_ptr& rep) {
-  return detail::ostream_write_via_fmt(os, rep);
-}
+std::ostream& operator<<(std::ostream& os, const rich_exception_ptr& rep) { __builtin_trap() /* STUB: not implemented */; }
 
 namespace detail {
 
-const std::exception_ptr& bad_result_access_singleton() {
-  // Union trick: the empty destructor ensures `value` is never destroyed.
-  // NOLINTNEXTLINE(cppcoreguidelines-special-member-functions)
-  union Storage {
-    std::exception_ptr value;
-    Storage()
-        : value{make_exception_ptr_with(
-              std::in_place_type<bad_result_access_error>)} {}
-    ~Storage() {}
-  };
-
-  // Meyer singleton is thread-safe past C++11. Leak it to avoid SDOF.
-  static Storage storage;
-  return storage.value;
-}
+const std::exception_ptr& bad_result_access_singleton() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 } // namespace folly

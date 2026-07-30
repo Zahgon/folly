@@ -21,9 +21,7 @@ namespace coro {
 
 template <typename Reference, typename Value, typename Output>
 Task<Output> accumulate(
-    AsyncGenerator<Reference, Value> generator, Output init) {
-  return accumulate(std::move(generator), std::move(init), std::plus{});
-}
+    AsyncGenerator<Reference, Value> generator, Output init) { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     typename Reference,
@@ -31,12 +29,7 @@ template <
     typename Output,
     typename BinaryOp>
 Task<Output> accumulate(
-    AsyncGenerator<Reference, Value> generator, Output init, BinaryOp op) {
-  while (auto next = co_await generator.next()) {
-    init = op(std::move(init), std::move(next).value());
-  }
-  co_return init;
-}
+    AsyncGenerator<Reference, Value> generator, Output init, BinaryOp op) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace coro
 } // namespace folly
 

@@ -59,27 +59,27 @@ class AsyncUDPServerSocket
      * Invoked when the server socket is paused. It is invoked in each
      * acceptors/listeners event base thread.
      */
-    virtual void onListenPaused() noexcept {}
+    virtual void onListenPaused() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Invoked when the server socket is resumed. It is invoked in each
      * acceptors/listeners event base thread.
      */
-    virtual void onListenResumed() noexcept {}
+    virtual void onListenResumed() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Invoked when the server socket can still read but need to inform the
      * callback object that it should not process read from new client address.
      * It is invoked in each acceptors/listeners event base thread.
      */
-    virtual void onAcceptNewPeerPaused() noexcept {}
+    virtual void onAcceptNewPeerPaused() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Invoked when need to inform the callback object that it can resume
      * process read from new client address. It is invoked in each
      * acceptors/listeners event base thread.
      */
-    virtual void onAcceptNewPeerResumed() noexcept {}
+    virtual void onAcceptNewPeerResumed() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     /**
      * Invoked when a new packet is received
@@ -107,230 +107,84 @@ class AsyncUDPServerSocket
       EventBase* evb,
       size_t sz = 1500,
       DispatchMechanism dm = DispatchMechanism::RoundRobin)
-      : evb_(evb), packetSize_(sz), dispatchMechanism_(dm), nextListener_(0) {}
+      : evb_(evb), packetSize_(sz), dispatchMechanism_(dm), nextListener_(0) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~AsyncUDPServerSocket() override {
-    if (socket_) {
-      close();
-    }
-  }
+  ~AsyncUDPServerSocket() override { __builtin_trap() /* STUB: not implemented */; }
 
   void bind(
       const folly::SocketAddress& addy,
       const SocketOptionMap& options = emptySocketOptionMap,
-      const std::string& ifName = "") {
-    CHECK(!socket_);
+      const std::string& ifName = "") { __builtin_trap() /* STUB: not implemented */; }
 
-    socket_ = std::make_shared<AsyncUDPSocket>(evb_);
-    socket_->setReusePort(reusePort_);
-    socket_->setReuseAddr(reuseAddr_);
-    socket_->setRecvTos(recvTos_);
-    socket_->applyOptions(
-        validateSocketOptions(
-            options, addy.getFamily(), SocketOptionKey::ApplyPos::PRE_BIND),
-        SocketOptionKey::ApplyPos::PRE_BIND);
-    AsyncUDPSocket::BindOptions bindOptions;
-    bindOptions.ifName = ifName;
-    socket_->bind(addy, bindOptions);
-    socket_->applyOptions(
-        validateSocketOptions(
-            options, addy.getFamily(), SocketOptionKey::ApplyPos::POST_BIND),
-        SocketOptionKey::ApplyPos::POST_BIND);
-  }
+  void setReusePort(bool reusePort) { __builtin_trap() /* STUB: not implemented */; }
 
-  void setReusePort(bool reusePort) { reusePort_ = reusePort; }
+  void setReuseAddr(bool reuseAddr) { __builtin_trap() /* STUB: not implemented */; }
 
-  void setReuseAddr(bool reuseAddr) { reuseAddr_ = reuseAddr; }
+  void setRecvTos(bool recvTos) { __builtin_trap() /* STUB: not implemented */; }
 
-  void setRecvTos(bool recvTos) { recvTos_ = recvTos; }
+  void setTosOrTrafficClass(uint8_t tosOrTclass) { __builtin_trap() /* STUB: not implemented */; }
 
-  void setTosOrTrafficClass(uint8_t tosOrTclass) {
-    CHECK(socket_);
-    socket_->setTosOrTrafficClass(tosOrTclass);
-  }
+  folly::SocketAddress address() const { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::SocketAddress address() const {
-    CHECK(socket_);
-    return socket_->address();
-  }
-
-  void getAddress(SocketAddress* a) const override { *a = address(); }
+  void getAddress(SocketAddress* a) const override { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Add a listener to the round robin list
    */
-  void addListener(EventBase* evb, Callback* callback) {
-    listeners_.emplace_back(evb, callback);
-  }
+  void addListener(EventBase* evb, Callback* callback) { __builtin_trap() /* STUB: not implemented */; }
 
-  void listen() {
-    CHECK(socket_) << "Need to bind before listening";
+  void listen() { __builtin_trap() /* STUB: not implemented */; }
 
-    for (auto& listener : listeners_) {
-      auto callback = listener.second;
+  NetworkSocket getNetworkSocket() const { __builtin_trap() /* STUB: not implemented */; }
 
-      listener.first->runInEventBaseThread([callback]() mutable {
-        callback->onListenStarted();
-      });
-    }
+  const std::shared_ptr<AsyncUDPSocket>& getSocket() const { __builtin_trap() /* STUB: not implemented */; }
 
-    socket_->resumeRead(this);
-  }
+  void close() { __builtin_trap() /* STUB: not implemented */; }
 
-  NetworkSocket getNetworkSocket() const {
-    CHECK(socket_) << "Need to bind before getting Network Socket";
-    return socket_->getNetworkSocket();
-  }
-
-  const std::shared_ptr<AsyncUDPSocket>& getSocket() const { return socket_; }
-
-  void close() {
-    CHECK(socket_) << "Need to bind before closing";
-    socket_->close();
-    socket_.reset();
-  }
-
-  EventBase* getEventBase() const override { return evb_; }
+  EventBase* getEventBase() const override { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Indicates if the current socket is accepting.
    */
-  bool isAccepting() const { return socket_->isReading(); }
+  bool isAccepting() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Pauses accepting datagrams on the underlying socket.
    */
-  void pauseAccepting() {
-    socket_->pauseRead();
-    for (auto& listener : listeners_) {
-      auto callback = listener.second;
-
-      listener.first->runInEventBaseThread([callback]() mutable {
-        callback->onListenPaused();
-      });
-    }
-  }
+  void pauseAccepting() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Inform the callback object that it should not process read from new client
    * address.
    */
-  void pauseAcceptingNewPeer() {
-    for (auto& listener : listeners_) {
-      auto callback = listener.second;
-
-      listener.first->runInEventBaseThread([callback]() mutable {
-        callback->onAcceptNewPeerPaused();
-      });
-    }
-  }
+  void pauseAcceptingNewPeer() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Starts accepting datagrams once again.
    */
-  void resumeAccepting() {
-    socket_->resumeRead(this);
-    for (auto& listener : listeners_) {
-      auto callback = listener.second;
-
-      listener.first->runInEventBaseThread([callback]() mutable {
-        callback->onListenResumed();
-      });
-    }
-  }
+  void resumeAccepting() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Inform the callback object that it can process read from new client address
    * now.
    */
-  void resumeAcceptingNewPeer() {
-    for (auto& listener : listeners_) {
-      auto callback = listener.second;
+  void resumeAcceptingNewPeer() { __builtin_trap() /* STUB: not implemented */; }
 
-      listener.first->runInEventBaseThread([callback]() mutable {
-        callback->onAcceptNewPeerResumed();
-      });
-    }
-  }
-
-  bool setTimestamping(int val) { return socket_->setTimestamping(val); }
+  bool setTimestamping(int val) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   // AsyncUDPSocket::ReadCallback
-  void getReadBuffer(void** buf, size_t* len) noexcept override {
-    std::tie(*buf, *len) = buf_.preallocate(packetSize_, packetSize_);
-  }
+  void getReadBuffer(void** buf, size_t* len) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
   void onDataAvailable(
       const folly::SocketAddress& clientAddress,
       size_t len,
       bool truncated,
-      OnDataAvailableParams params) noexcept override {
-    buf_.postallocate(len);
-    auto data = buf_.split(len);
+      OnDataAvailableParams params) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-    if (listeners_.empty()) {
-      LOG(WARNING) << "UDP server socket dropping packet, "
-                   << "no listener registered";
-      return;
-    }
+  void onReadError(const AsyncSocketException& ex) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-    uint32_t listenerId = 0;
-    uint64_t client_hash_lo = 0;
-    switch (dispatchMechanism_) {
-      case DispatchMechanism::ClientAddressHash:
-        // Hash base on clientAddress.
-        // 1. This logic is samilar to: clientAddress.hash() % listeners_.size()
-        //    But runs faster as it use multiply and shift instead of division.
-        // 2. Only use the lower 32 bit from the address hash result for faster
-        //    computation.
-        client_hash_lo = static_cast<uint32_t>(clientAddress.hash());
-        listenerId = (client_hash_lo * listeners_.size()) >> 32;
-        break;
-      case DispatchMechanism::RoundRobin: // round robin is default.
-      default:
-        if (nextListener_ >= listeners_.size()) {
-          nextListener_ = 0;
-        }
-        listenerId = nextListener_;
-        ++nextListener_;
-        break;
-    }
-
-    auto callback = listeners_[listenerId].second;
-
-    // Schedule it in the listener's eventbase
-    // XXX: Speed this up
-    auto f =
-        [socket = socket_,
-         client = clientAddress,
-         callback,
-         data_2 = std::move(data),
-         truncated,
-         params]() mutable {
-          callback->onDataAvailable(
-              socket, client, std::move(data_2), truncated, params);
-        };
-
-    listeners_[listenerId].first->runInEventBaseThread(std::move(f));
-  }
-
-  void onReadError(const AsyncSocketException& ex) noexcept override {
-    LOG(ERROR) << ex.what();
-
-    // Lets register to continue listening for packets
-    socket_->resumeRead(this);
-  }
-
-  void onReadClosed() noexcept override {
-    for (auto& listener : listeners_) {
-      auto callback = listener.second;
-
-      listener.first->runInEventBaseThread([callback]() mutable {
-        callback->onListenStopped();
-      });
-    }
-  }
+  void onReadClosed() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
   EventBase* const evb_;
   const size_t packetSize_;

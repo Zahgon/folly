@@ -20,14 +20,7 @@
 
 namespace {
 
-void appendHexdump(std::string& str, const uint8_t* data, size_t length) {
-  static constexpr const char nibbleToChar[] = "0123456789abcdef";
-  for (size_t index = 0; index < length; ++index) {
-    str.push_back(' ');
-    str.push_back(nibbleToChar[(data[index] >> 4) & 0xf]);
-    str.push_back(nibbleToChar[data[index] & 0xf]);
-  }
-}
+void appendHexdump(std::string& str, const uint8_t* data, size_t length) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace
 
@@ -39,23 +32,7 @@ void appendRawObjectInfo(
     std::string& result,
     const std::type_info* type,
     const uint8_t* data,
-    size_t length) {
-  if (type) {
-    result.push_back('[');
-    try {
-      toAppend(folly::demangle(*type), &result);
-    } catch (const std::exception&) {
-      result.append("unknown_type");
-    }
-    result.append(" of size ");
-  } else {
-    result.append("[object of size ");
-  }
-  toAppend(length, &result);
-  result.append(":");
-  appendHexdump(result, data, length);
-  result.push_back(']');
-}
+    size_t length) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 } // namespace logging

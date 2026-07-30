@@ -34,17 +34,10 @@ class SocketOptionKey {
   enum class ApplyPos { POST_BIND = 0, PRE_BIND = 1 };
 
   friend bool operator<(
-      const SocketOptionKey& lhs, const SocketOptionKey& rhs) {
-    if (lhs.level == rhs.level) {
-      return lhs.optname < rhs.optname;
-    }
-    return lhs.level < rhs.level;
-  }
+      const SocketOptionKey& lhs, const SocketOptionKey& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
   friend bool operator==(
-      const SocketOptionKey& lhs, const SocketOptionKey& rhs) {
-    return lhs.level == rhs.level && lhs.optname == rhs.optname;
-  }
+      const SocketOptionKey& lhs, const SocketOptionKey& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
   int apply(NetworkSocket fd, const SocketOptionValue& val) const;
 

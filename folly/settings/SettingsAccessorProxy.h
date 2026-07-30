@@ -118,11 +118,9 @@ class SettingsAccessorProxy : public ISettingsAccessorProxy {
    * for generating help messages.
    */
 
-  const SettingMetaMap& getSettingsMetadata() const& noexcept {
-    return settingsMeta_;
-  }
+  const SettingMetaMap& getSettingsMetadata() const& noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  SettingMetaMap getSettingsMetadata() && { return std::move(settingsMeta_); }
+  SettingMetaMap getSettingsMetadata() && { __builtin_trap() /* STUB: not implemented */; }
 
   std::optional<std::reference_wrapper<const SettingMetadata>>
   getSettingMetadata(std::string_view flag) const;
@@ -134,7 +132,7 @@ class SettingsAccessorProxy : public ISettingsAccessorProxy {
    */
   virtual SetResult resetToDefault(std::string_view flag) override;
 
-  Snapshot& snapshot() noexcept { return snapshot_; }
+  Snapshot& snapshot() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   virtual SettingMetaMap::const_iterator findSettingMeta(

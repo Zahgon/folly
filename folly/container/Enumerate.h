@@ -73,7 +73,7 @@ struct MakeConst<T*> {
 template <class Iterator>
 class Enumerator {
  public:
-  constexpr explicit Enumerator(Iterator it) : it_(std::move(it)) {}
+  constexpr explicit Enumerator(Iterator it) : it_(std::move(it)) { }
 
   class Proxy {
    public:
@@ -84,48 +84,34 @@ class Enumerator {
     using iterator_category = std::input_iterator_tag;
 
     FOLLY_ALWAYS_INLINE constexpr explicit Proxy(const Enumerator& e)
-        : index(e.idx_), element(*e.it_) {}
+        : index(e.idx_), element(*e.it_) { __builtin_trap() /* STUB: not implemented */; }
 
     // Non-const Proxy: Forward constness from Iterator.
-    FOLLY_ALWAYS_INLINE constexpr reference operator*() { return element; }
-    FOLLY_ALWAYS_INLINE constexpr pointer operator->() {
-      return std::addressof(element);
-    }
+    FOLLY_ALWAYS_INLINE constexpr reference operator*() { return {}; }
+    FOLLY_ALWAYS_INLINE constexpr pointer operator->() { return {}; }
 
     // Const Proxy: Force const references.
     FOLLY_ALWAYS_INLINE constexpr typename MakeConst<reference>::type
-    operator*() const {
-      return element;
-    }
+    operator*() const { __builtin_trap() /* STUB: not implemented */; }
     FOLLY_ALWAYS_INLINE constexpr typename MakeConst<pointer>::type operator->()
-        const {
-      return std::addressof(element);
-    }
+        const { __builtin_trap() /* STUB: not implemented */; }
 
    public:
     const size_t index;
     reference element;
   };
 
-  FOLLY_ALWAYS_INLINE constexpr Proxy operator*() const { return Proxy(*this); }
+  FOLLY_ALWAYS_INLINE constexpr Proxy operator*() const { return {}; }
 
-  FOLLY_ALWAYS_INLINE constexpr Enumerator& operator++() {
-    ++it_;
-    ++idx_;
-    return *this;
-  }
+  FOLLY_ALWAYS_INLINE constexpr Enumerator& operator++() { return {}; }
 
   template <typename OtherIterator>
   FOLLY_ALWAYS_INLINE constexpr bool operator==(
-      const Enumerator<OtherIterator>& rhs) const {
-    return it_ == rhs.it_;
-  }
+      const Enumerator<OtherIterator>& rhs) const { return {}; }
 
   template <typename OtherIterator>
   FOLLY_ALWAYS_INLINE constexpr bool operator!=(
-      const Enumerator<OtherIterator>& rhs) const {
-    return !(it_ == rhs.it_);
-  }
+      const Enumerator<OtherIterator>& rhs) const { return {}; }
 
  private:
   template <typename OtherIterator>
@@ -142,21 +128,15 @@ class RangeEnumerator {
   using EndIteratorType = decltype(std::declval<Range>().end());
 
  public:
-  constexpr explicit RangeEnumerator(Range&& r) : r_(std::forward<Range>(r)) {}
+  constexpr explicit RangeEnumerator(Range&& r) : r_(std::forward<Range>(r)) { }
 
-  constexpr Enumerator<BeginIteratorType> begin() {
-    return Enumerator<BeginIteratorType>(r_.begin());
-  }
-  constexpr Enumerator<EndIteratorType> end() {
-    return Enumerator<EndIteratorType>(r_.end());
-  }
+  constexpr Enumerator<BeginIteratorType> begin() { return {}; }
+  constexpr Enumerator<EndIteratorType> end() { return {}; }
 };
 
 } // namespace detail
 
 template <class Range>
-constexpr detail::RangeEnumerator<Range> enumerate(Range&& r) {
-  return detail::RangeEnumerator<Range>(std::forward<Range>(r));
-}
+constexpr detail::RangeEnumerator<Range> enumerate(Range&& r) { return {}; }
 
 } // namespace folly

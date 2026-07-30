@@ -20,35 +20,14 @@
 
 namespace facebook::folly::rust {
 
-void setSingletonVaultMode(VaultType mode) {
-  auto ttype = ::folly::SingletonVault::Type::Strict;
-  switch (mode) {
-    case VaultType::Strict: {
-      ttype = ::folly::SingletonVault::Type::Strict;
-      break;
-    }
-    case VaultType::Relaxed: {
-      ttype = ::folly::SingletonVault::Type::Relaxed;
-      break;
-    }
-  }
-  ::folly::SingletonVault::singleton()->setType(ttype);
-}
+void setSingletonVaultMode(VaultType mode) { __builtin_trap() /* STUB: not implemented */; }
 
-void registrationComplete() {
-  ::folly::SingletonVault::singleton()->registrationComplete();
-}
+void registrationComplete() { __builtin_trap() /* STUB: not implemented */; }
 
-void doEagerInit() {
-  ::folly::SingletonVault::singleton()->doEagerInit();
-}
+void doEagerInit() { __builtin_trap() /* STUB: not implemented */; }
 
-void destroyInstances() {
-  ::folly::SingletonVault::singleton()->destroyInstances();
-}
+void destroyInstances() { __builtin_trap() /* STUB: not implemented */; }
 
-void reenableInstances() {
-  ::folly::SingletonVault::singleton()->reenableInstances();
-}
+void reenableInstances() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace facebook::folly::rust

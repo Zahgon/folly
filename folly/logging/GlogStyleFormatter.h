@@ -54,7 +54,7 @@ namespace folly {
 class GlogStyleFormatter : public LogFormatter {
  public:
   explicit GlogStyleFormatter(bool log_thread_name = false)
-      : log_thread_name_(log_thread_name) {}
+      : log_thread_name_(log_thread_name) { __builtin_trap() /* STUB: not implemented */; }
 
   std::string formatMessage(
       const LogMessage& message, const LogCategory* handlerCategory) override;

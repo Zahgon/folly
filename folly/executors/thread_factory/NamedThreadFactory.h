@@ -30,20 +30,13 @@ namespace folly {
 class NamedThreadFactory : public ThreadFactory {
  public:
   explicit NamedThreadFactory(folly::StringPiece prefix)
-      : prefix_(prefix.str()), suffix_(0) {}
+      : prefix_(prefix.str()), suffix_(0) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::thread newThread(Func&& func) override {
-    auto name = folly::to<std::string>(prefix_, suffix_++);
-    return std::thread(
-        [func_2 = std::move(func), name_2 = std::move(name)]() mutable {
-          folly::setThreadName(name_2);
-          func_2();
-        });
-  }
+  std::thread newThread(Func&& func) override { __builtin_trap() /* STUB: not implemented */; }
 
-  void setNamePrefix(folly::StringPiece prefix) { prefix_ = prefix.str(); }
+  void setNamePrefix(folly::StringPiece prefix) { __builtin_trap() /* STUB: not implemented */; }
 
-  const std::string& getNamePrefix() const override { return prefix_; }
+  const std::string& getNamePrefix() const override { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   std::string prefix_;

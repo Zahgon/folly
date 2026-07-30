@@ -23,50 +23,5 @@
 namespace folly {
 
 uint8_t MicroLockCore::lockSlowPath(
-    uint8_t oldWord, unsigned maxSpins, unsigned maxYields) noexcept {
-  uint8_t newWord;
-  unsigned spins = 0;
-  uint8_t heldBit = 1;
-  uint8_t waitBit = heldBit << 1;
-  uint8_t needWaitBit = 0;
-
-retry:
-  if ((oldWord & heldBit) != 0) {
-    ++spins;
-    if (spins > maxSpins + maxYields) {
-      // Somebody appears to have the lock.  Block waiting for the
-      // holder to unlock the lock.  We set waitBit so that the
-      // lock holder knows to atomic_notify_one us.
-      newWord = oldWord | waitBit;
-      if (newWord != oldWord) {
-        if (!atomic_ref(lock_).compare_exchange_weak(
-                oldWord,
-                newWord,
-                std::memory_order_relaxed,
-                std::memory_order_relaxed)) {
-          goto retry;
-        }
-      }
-      atomic_wait(&atomic_ref(lock_).atomic(), newWord);
-      needWaitBit = waitBit;
-    } else if (spins > maxSpins) {
-      // sched_yield(), but more portable
-      std::this_thread::yield();
-    } else {
-      folly::asm_volatile_pause();
-    }
-    oldWord = atomic_ref(lock_).load(std::memory_order_relaxed);
-    goto retry;
-  }
-
-  newWord = oldWord | heldBit | needWaitBit;
-  if (!atomic_ref(lock_).compare_exchange_weak(
-          oldWord,
-          newWord,
-          std::memory_order_acquire,
-          std::memory_order_relaxed)) {
-    goto retry;
-  }
-  return decodeDataFromWord(newWord);
-}
+    uint8_t oldWord, unsigned maxSpins, unsigned maxYields) noexcept { __builtin_trap() /* STUB: not implemented */; }
 } // namespace folly

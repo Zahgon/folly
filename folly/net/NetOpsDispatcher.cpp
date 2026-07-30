@@ -19,59 +19,34 @@
 
 namespace folly {
 namespace netops {
-Dispatcher* Dispatcher::getDefaultInstance() {
-  static Dispatcher wrapper = {};
-  return &wrapper;
-}
+Dispatcher* Dispatcher::getDefaultInstance() { __builtin_trap() /* STUB: not implemented */; }
 
 NetworkSocket Dispatcher::accept(
-    NetworkSocket s, sockaddr* addr, socklen_t* addrlen) {
-  return folly::netops::accept(s, addr, addrlen);
-}
+    NetworkSocket s, sockaddr* addr, socklen_t* addrlen) { __builtin_trap() /* STUB: not implemented */; }
 
-int Dispatcher::bind(NetworkSocket s, const sockaddr* name, socklen_t namelen) {
-  return folly::netops::bind(s, name, namelen);
-}
+int Dispatcher::bind(NetworkSocket s, const sockaddr* name, socklen_t namelen) { __builtin_trap() /* STUB: not implemented */; }
 
-int Dispatcher::close(NetworkSocket s) {
-  return folly::netops::close(s);
-}
+int Dispatcher::close(NetworkSocket s) { __builtin_trap() /* STUB: not implemented */; }
 
 int Dispatcher::connect(
-    NetworkSocket s, const sockaddr* name, socklen_t namelen) {
-  return folly::netops::connect(s, name, namelen);
-}
+    NetworkSocket s, const sockaddr* name, socklen_t namelen) { __builtin_trap() /* STUB: not implemented */; }
 
 int Dispatcher::getpeername(
-    NetworkSocket s, sockaddr* name, socklen_t* namelen) {
-  return folly::netops::getpeername(s, name, namelen);
-}
+    NetworkSocket s, sockaddr* name, socklen_t* namelen) { __builtin_trap() /* STUB: not implemented */; }
 
 int Dispatcher::getsockname(
-    NetworkSocket s, sockaddr* name, socklen_t* namelen) {
-  return folly::netops::getsockname(s, name, namelen);
-}
+    NetworkSocket s, sockaddr* name, socklen_t* namelen) { __builtin_trap() /* STUB: not implemented */; }
 
 int Dispatcher::getsockopt(
-    NetworkSocket s, int level, int optname, void* optval, socklen_t* optlen) {
-  return folly::netops::getsockopt(s, level, optname, optval, optlen);
-}
+    NetworkSocket s, int level, int optname, void* optval, socklen_t* optlen) { __builtin_trap() /* STUB: not implemented */; }
 
-int Dispatcher::inet_aton(const char* cp, in_addr* inp) {
-  return folly::netops::inet_aton(cp, inp);
-}
+int Dispatcher::inet_aton(const char* cp, in_addr* inp) { __builtin_trap() /* STUB: not implemented */; }
 
-int Dispatcher::listen(NetworkSocket s, int backlog) {
-  return folly::netops::listen(s, backlog);
-}
+int Dispatcher::listen(NetworkSocket s, int backlog) { __builtin_trap() /* STUB: not implemented */; }
 
-int Dispatcher::poll(PollDescriptor fds[], nfds_t nfds, int timeout) {
-  return folly::netops::poll(fds, nfds, timeout);
-}
+int Dispatcher::poll(PollDescriptor fds[], nfds_t nfds, int timeout) { __builtin_trap() /* STUB: not implemented */; }
 
-ssize_t Dispatcher::recv(NetworkSocket s, void* buf, size_t len, int flags) {
-  return folly::netops::recv(s, buf, len, flags);
-}
+ssize_t Dispatcher::recv(NetworkSocket s, void* buf, size_t len, int flags) { __builtin_trap() /* STUB: not implemented */; }
 
 ssize_t Dispatcher::recvfrom(
     NetworkSocket s,
@@ -79,37 +54,25 @@ ssize_t Dispatcher::recvfrom(
     size_t len,
     int flags,
     sockaddr* from,
-    socklen_t* fromlen) {
-  return folly::netops::recvfrom(s, buf, len, flags, from, fromlen);
-}
+    socklen_t* fromlen) { __builtin_trap() /* STUB: not implemented */; }
 
-ssize_t Dispatcher::recvmsg(NetworkSocket s, msghdr* message, int flags) {
-  return folly::netops::recvmsg(s, message, flags);
-}
+ssize_t Dispatcher::recvmsg(NetworkSocket s, msghdr* message, int flags) { __builtin_trap() /* STUB: not implemented */; }
 
 int Dispatcher::recvmmsg(
     NetworkSocket s,
     mmsghdr* msgvec,
     unsigned int vlen,
     unsigned int flags,
-    timespec* timeout) {
-  return folly::netops::recvmmsg(s, msgvec, vlen, flags, timeout);
-}
+    timespec* timeout) { __builtin_trap() /* STUB: not implemented */; }
 
 ssize_t Dispatcher::send(
-    NetworkSocket s, const void* buf, size_t len, int flags) {
-  return folly::netops::send(s, buf, len, flags);
-}
+    NetworkSocket s, const void* buf, size_t len, int flags) { __builtin_trap() /* STUB: not implemented */; }
 
 ssize_t Dispatcher::sendmsg(
-    NetworkSocket socket, const msghdr* message, int flags) {
-  return folly::netops::sendmsg(socket, message, flags);
-}
+    NetworkSocket socket, const msghdr* message, int flags) { __builtin_trap() /* STUB: not implemented */; }
 
 int Dispatcher::sendmmsg(
-    NetworkSocket socket, mmsghdr* msgvec, unsigned int vlen, int flags) {
-  return folly::netops::sendmmsg(socket, msgvec, vlen, flags);
-}
+    NetworkSocket socket, mmsghdr* msgvec, unsigned int vlen, int flags) { __builtin_trap() /* STUB: not implemented */; }
 
 ssize_t Dispatcher::sendto(
     NetworkSocket s,
@@ -117,43 +80,27 @@ ssize_t Dispatcher::sendto(
     size_t len,
     int flags,
     const sockaddr* to,
-    socklen_t tolen) {
-  return folly::netops::sendto(s, buf, len, flags, to, tolen);
-}
+    socklen_t tolen) { __builtin_trap() /* STUB: not implemented */; }
 
 int Dispatcher::setsockopt(
     NetworkSocket s,
     int level,
     int optname,
     const void* optval,
-    socklen_t optlen) {
-  return folly::netops::setsockopt(s, level, optname, optval, optlen);
-}
+    socklen_t optlen) { __builtin_trap() /* STUB: not implemented */; }
 
-int Dispatcher::shutdown(NetworkSocket s, int how) {
-  return folly::netops::shutdown(s, how);
-}
+int Dispatcher::shutdown(NetworkSocket s, int how) { __builtin_trap() /* STUB: not implemented */; }
 
-NetworkSocket Dispatcher::socket(int af, int type, int protocol) {
-  return folly::netops::socket(af, type, protocol);
-}
+NetworkSocket Dispatcher::socket(int af, int type, int protocol) { __builtin_trap() /* STUB: not implemented */; }
 
 int Dispatcher::socketpair(
-    int domain, int type, int protocol, NetworkSocket sv[2]) {
-  return folly::netops::socketpair(domain, type, protocol, sv);
-}
+    int domain, int type, int protocol, NetworkSocket sv[2]) { __builtin_trap() /* STUB: not implemented */; }
 
-int Dispatcher::set_socket_non_blocking(NetworkSocket s) {
-  return folly::netops::set_socket_non_blocking(s);
-}
+int Dispatcher::set_socket_non_blocking(NetworkSocket s) { __builtin_trap() /* STUB: not implemented */; }
 
-int Dispatcher::set_socket_blocking(NetworkSocket s) {
-  return folly::netops::set_socket_blocking(s);
-}
+int Dispatcher::set_socket_blocking(NetworkSocket s) { __builtin_trap() /* STUB: not implemented */; }
 
-int Dispatcher::set_socket_close_on_exec(NetworkSocket s) {
-  return folly::netops::set_socket_close_on_exec(s);
-}
+int Dispatcher::set_socket_close_on_exec(NetworkSocket s) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace netops
 } // namespace folly

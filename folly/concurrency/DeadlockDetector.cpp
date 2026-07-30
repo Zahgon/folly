@@ -17,11 +17,5 @@
 #include <folly/concurrency/DeadlockDetector.h>
 
 namespace folly {
-/* static */ DeadlockDetectorFactory* DeadlockDetectorFactory::instance() {
-  if (get_deadlock_detector_factory_instance) {
-    return get_deadlock_detector_factory_instance();
-  }
-
-  return nullptr;
-}
+/* static */ DeadlockDetectorFactory* DeadlockDetectorFactory::instance() { __builtin_trap() /* STUB: not implemented */; }
 } // namespace folly

@@ -252,7 +252,7 @@ struct SharedMutexToken {
 
   constexpr SharedMutexToken() = default;
 
-  explicit operator bool() const { return state_ != State::Invalid; }
+  explicit operator bool() const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 struct SharedMutexPolicyDefault {
@@ -283,50 +283,27 @@ constexpr uint32_t kMaxDeferredReadersAllocated = 256 * 2;
 long getCurrentThreadInvoluntaryContextSwitchCount();
 
 // kMaxDeferredReaders
-FOLLY_EXPORT FOLLY_ALWAYS_INLINE uint32_t getMaxDeferredReaders() {
-  static relaxed_atomic<uint32_t> cache{0};
-  uint32_t const value = cache;
-  return FOLLY_LIKELY(!!value) ? value : getMaxDeferredReadersSlow(cache);
-}
+FOLLY_EXPORT FOLLY_ALWAYS_INLINE uint32_t getMaxDeferredReaders() { __builtin_trap() /* STUB: not implemented */; }
 
 class NopOwnershipTracker {
  public:
-  void beginThreadOwnership() {}
+  void beginThreadOwnership() { __builtin_trap() /* STUB: not implemented */; }
 
-  void maybeBeginThreadOwnership(bool) {}
+  void maybeBeginThreadOwnership(bool) { __builtin_trap() /* STUB: not implemented */; }
 
-  void endThreadOwnership() {}
+  void endThreadOwnership() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 class ThreadIdOwnershipTracker {
  public:
-  void beginThreadOwnership() {
-    assert(ownerTid_ == 0);
-    ownerTid_ = tid();
-  }
+  void beginThreadOwnership() { __builtin_trap() /* STUB: not implemented */; }
 
-  void maybeBeginThreadOwnership(bool own) {
-    if (own) {
-      beginThreadOwnership();
-    }
-  }
+  void maybeBeginThreadOwnership(bool own) { __builtin_trap() /* STUB: not implemented */; }
 
-  void endThreadOwnership() {
-    // if you want to check that unlock happens on the same thread as lock,
-    // assert that ownerTid_ == tid() here
-    ownerTid_ = 0;
-  }
+  void endThreadOwnership() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  static unsigned tid() {
-    /* library-local */ static thread_local unsigned cached = 0;
-    auto z = cached;
-    if (z == 0) {
-      z = static_cast<unsigned>(getOSThreadID());
-      cached = z;
-    }
-    return z;
-  }
+  static unsigned tid() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   // gettid() of thread holding the lock in U or E mode
@@ -360,7 +337,7 @@ class SharedMutexImpl
 
   typedef SharedMutexToken Token;
 
-  constexpr SharedMutexImpl() noexcept : state_(0) {}
+  constexpr SharedMutexImpl() noexcept : state_(0) { }
 
   SharedMutexImpl(const SharedMutexImpl&) = delete;
   SharedMutexImpl(SharedMutexImpl&&) = delete;
@@ -375,107 +352,34 @@ class SharedMutexImpl
   // needed, you can unlock() and then immediately destroy the lock.
   // See https://sourceware.org/bugzilla/show_bug.cgi?id=13690 for a
   // description about why this property needs to be explicitly mentioned.
-  ~SharedMutexImpl() {
-    auto state = state_.load(std::memory_order_relaxed);
-    if (FOLLY_UNLIKELY((state & kHasS) != 0)) {
-      cleanupTokenlessSharedDeferred(state);
-    }
-
-    if (folly::kIsDebug) {
-      // These asserts check that everybody has released the lock before it
-      // is destroyed.  If you arrive here while debugging that is likely
-      // the problem.  (You could also have general heap corruption.)
-
-      // if a futexWait fails to go to sleep because the value has been
-      // changed, we don't necessarily clean up the wait bits, so it is
-      // possible they will be set here in a correct system
-      assert((state & ~(kWaitingAny | kMayDefer | kAnnotationCreated)) == 0);
-      if ((state & kMayDefer) != 0) {
-        const uint32_t maxDeferredReaders =
-            shared_mutex_detail::getMaxDeferredReaders();
-        for (uint32_t slot = 0; slot < maxDeferredReaders; ++slot) {
-          auto slotValue =
-              deferredReader(slot)->load(std::memory_order_relaxed);
-          assert(!slotValueIsThis(slotValue));
-          (void)slotValue;
-        }
-      }
-    }
-    annotateDestroy();
-  }
+  ~SharedMutexImpl() { __builtin_trap() /* STUB: not implemented */; }
 
   // Checks if an exclusive lock could succeed so that lock elision could be
   // enabled. Different from the two eligible_for_lock_{upgrade|shared}_elision
   // functions, this is a conservative check since kMayDefer indicates
   // "may-existing" deferred readers.
-  bool eligible_for_lock_elision() const {
-    // We rely on the transaction for linearization.  Wait bits are
-    // irrelevant because a successful transaction will be in and out
-    // without affecting the wakeup.  kBegunE is also okay for a similar
-    // reason.
-    auto state = state_.load(std::memory_order_relaxed);
-    return (state & (kHasS | kMayDefer | kHasE | kHasU)) == 0;
-  }
+  bool eligible_for_lock_elision() const { __builtin_trap() /* STUB: not implemented */; }
 
   // Checks if an upgrade lock could succeed so that lock elision could be
   // enabled.
-  bool eligible_for_lock_upgrade_elision() const {
-    auto state = state_.load(std::memory_order_relaxed);
-    return (state & (kHasE | kHasU)) == 0;
-  }
+  bool eligible_for_lock_upgrade_elision() const { __builtin_trap() /* STUB: not implemented */; }
 
   // Checks if a shared lock could succeed so that lock elision could be
   // enabled.
-  bool eligible_for_lock_shared_elision() const {
-    // No need to honor kBegunE because a transaction doesn't block anybody
-    auto state = state_.load(std::memory_order_relaxed);
-    return (state & kHasE) == 0;
-  }
+  bool eligible_for_lock_shared_elision() const { __builtin_trap() /* STUB: not implemented */; }
 
-  void lock() {
-    WaitForever ctx;
-    (void)lockExclusiveImpl(kHasSolo, ctx);
-    OwnershipTrackerBase::beginThreadOwnership();
-    annotateAcquired(annotate_rwlock_level::wrlock);
-  }
+  void lock() { __builtin_trap() /* STUB: not implemented */; }
 
-  bool try_lock() {
-    WaitNever ctx;
-    auto result = lockExclusiveImpl(kHasSolo, ctx);
-    OwnershipTrackerBase::maybeBeginThreadOwnership(result);
-    annotateTryAcquired(result, annotate_rwlock_level::wrlock);
-    return result;
-  }
+  bool try_lock() { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Rep, class Period>
-  bool try_lock_for(const std::chrono::duration<Rep, Period>& duration) {
-    WaitForDuration<Rep, Period> ctx(duration);
-    auto result = lockExclusiveImpl(kHasSolo, ctx);
-    OwnershipTrackerBase::maybeBeginThreadOwnership(result);
-    annotateTryAcquired(result, annotate_rwlock_level::wrlock);
-    return result;
-  }
+  bool try_lock_for(const std::chrono::duration<Rep, Period>& duration) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Clock, class Duration>
   bool try_lock_until(
-      const std::chrono::time_point<Clock, Duration>& absDeadline) {
-    WaitUntilDeadline<Clock, Duration> ctx{absDeadline};
-    auto result = lockExclusiveImpl(kHasSolo, ctx);
-    OwnershipTrackerBase::maybeBeginThreadOwnership(result);
-    annotateTryAcquired(result, annotate_rwlock_level::wrlock);
-    return result;
-  }
+      const std::chrono::time_point<Clock, Duration>& absDeadline) { __builtin_trap() /* STUB: not implemented */; }
 
-  void unlock() {
-    annotateReleased(annotate_rwlock_level::wrlock);
-    OwnershipTrackerBase::endThreadOwnership();
-    // It is possible that we have a left-over kWaitingNotS if the last
-    // unlock_shared() that let our matching lock() complete finished
-    // releasing before lock()'s futexWait went to sleep.  Clean it up now
-    auto state = (state_ &= ~(kWaitingNotS | kPrevDefer | kHasE));
-    assert((state & ~(kWaitingAny | kAnnotationCreated)) == 0);
-    wakeRegisteredWaiters(state, kWaitingE | kWaitingU | kWaitingS);
-  }
+  void unlock() { __builtin_trap() /* STUB: not implemented */; }
 
   // Managing the token yourself makes unlock_shared a bit faster. If the
   // tokenful version of lock_shared() is used, then it is required to pair the
@@ -483,245 +387,64 @@ class SharedMutexImpl
   // can be invalidated with release_token(), which allows to use the tokenless
   // unlock_shared().
 
-  void lock_shared() {
-    WaitForever ctx;
-    (void)lockSharedImpl(nullptr, ctx);
-    annotateAcquired(annotate_rwlock_level::rdlock);
-  }
+  void lock_shared() { __builtin_trap() /* STUB: not implemented */; }
 
-  void lock_shared(Token& token) {
-    WaitForever ctx;
-    (void)lockSharedImpl(&token, ctx);
-    annotateAcquired(annotate_rwlock_level::rdlock);
-  }
+  void lock_shared(Token& token) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool try_lock_shared() {
-    WaitNever ctx;
-    auto result = lockSharedImpl(nullptr, ctx);
-    annotateTryAcquired(result, annotate_rwlock_level::rdlock);
-    return result;
-  }
+  bool try_lock_shared() { __builtin_trap() /* STUB: not implemented */; }
 
-  bool try_lock_shared(Token& token) {
-    WaitNever ctx;
-    auto result = lockSharedImpl(&token, ctx);
-    annotateTryAcquired(result, annotate_rwlock_level::rdlock);
-    return result;
-  }
+  bool try_lock_shared(Token& token) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Rep, class Period>
-  bool try_lock_shared_for(const std::chrono::duration<Rep, Period>& duration) {
-    WaitForDuration<Rep, Period> ctx(duration);
-    auto result = lockSharedImpl(nullptr, ctx);
-    annotateTryAcquired(result, annotate_rwlock_level::rdlock);
-    return result;
-  }
+  bool try_lock_shared_for(const std::chrono::duration<Rep, Period>& duration) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Rep, class Period>
   bool try_lock_shared_for(
-      const std::chrono::duration<Rep, Period>& duration, Token& token) {
-    WaitForDuration<Rep, Period> ctx(duration);
-    auto result = lockSharedImpl(&token, ctx);
-    annotateTryAcquired(result, annotate_rwlock_level::rdlock);
-    return result;
-  }
+      const std::chrono::duration<Rep, Period>& duration, Token& token) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Clock, class Duration>
   bool try_lock_shared_until(
-      const std::chrono::time_point<Clock, Duration>& absDeadline) {
-    WaitUntilDeadline<Clock, Duration> ctx{absDeadline};
-    auto result = lockSharedImpl(nullptr, ctx);
-    annotateTryAcquired(result, annotate_rwlock_level::rdlock);
-    return result;
-  }
+      const std::chrono::time_point<Clock, Duration>& absDeadline) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Clock, class Duration>
   bool try_lock_shared_until(
       const std::chrono::time_point<Clock, Duration>& absDeadline,
-      Token& token) {
-    WaitUntilDeadline<Clock, Duration> ctx{absDeadline};
-    auto result = lockSharedImpl(&token, ctx);
-    annotateTryAcquired(result, annotate_rwlock_level::rdlock);
-    return result;
-  }
+      Token& token) { __builtin_trap() /* STUB: not implemented */; }
 
-  void unlock_shared() {
-    annotateReleased(annotate_rwlock_level::rdlock);
+  void unlock_shared() { __builtin_trap() /* STUB: not implemented */; }
 
-    auto state = state_.load(std::memory_order_acquire);
-
-    // kPrevDefer can only be set if HasE or BegunE is set
-    assert((state & (kPrevDefer | kHasE | kBegunE)) != kPrevDefer);
-
-    // lock() strips kMayDefer immediately, but then copies it to
-    // kPrevDefer so we can tell if the pre-lock() lock_shared() might
-    // have deferred
-    if ((state & (kMayDefer | kPrevDefer)) == 0 ||
-        !tryUnlockTokenlessSharedDeferred()) {
-      // Matching lock_shared() couldn't have deferred, or the deferred
-      // lock has already been inlined by applyDeferredReaders()
-      unlockSharedInline();
-    }
-  }
-
-  void unlock_shared(Token& token) {
-    if (token.state_ == Token::State::LockedShared) {
-      unlock_shared();
-      if (folly::kIsDebug) {
-        token.state_ = Token::State::Invalid;
-      }
-      return;
-    }
-
-    annotateReleased(annotate_rwlock_level::rdlock);
-
-    assert(
-        token.state_ == Token::State::LockedInlineShared ||
-        token.state_ == Token::State::LockedDeferredShared);
-
-    if (token.state_ != Token::State::LockedDeferredShared ||
-        !tryUnlockSharedDeferred(token.slot_)) {
-      unlockSharedInline();
-    }
-    if (folly::kIsDebug) {
-      token.state_ = Token::State::Invalid;
-    }
-  }
+  void unlock_shared(Token& token) { __builtin_trap() /* STUB: not implemented */; }
 
   // Invalidates the given token so that the tokenless version of
   // unlock_shared() can be called for a lock that was obtained from a tokenful
   // lock_shared(). Note that this does not unlock the mutex at any point.
-  void release_token(Token& token) {
-    assert(token.state_ != Token::State::Invalid);
-    if (token.state_ != Token::State::LockedDeferredShared) {
-      return;
-    }
+  void release_token(Token& token) { __builtin_trap() /* STUB: not implemented */; }
 
-    auto slot = token.slot_;
-    assert(slot < shared_mutex_detail::getMaxDeferredReaders());
-    auto slotValue = tokenfulSlotValue();
-    // Lock may have been inlined, in which case this will return false. We
-    // don't need to do anything in this case.
-    deferredReader(slot)->compare_exchange_strong(
-        slotValue, tokenlessSlotValue());
+  void unlock_and_lock_shared() { __builtin_trap() /* STUB: not implemented */; }
 
-    if (folly::kIsDebug) {
-      token.state_ = Token::State::Invalid;
-    }
-  }
+  void unlock_and_lock_shared(Token& token) { __builtin_trap() /* STUB: not implemented */; }
 
-  void unlock_and_lock_shared() {
-    OwnershipTrackerBase::endThreadOwnership();
-    annotateReleased(annotate_rwlock_level::wrlock);
-    annotateAcquired(annotate_rwlock_level::rdlock);
-    // We can't use state_ -=, because we need to clear 2 bits (1 of which
-    // has an uncertain initial state) and set 1 other.  We might as well
-    // clear the relevant wake bits at the same time.  Note that since S
-    // doesn't block the beginning of a transition to E (writer priority
-    // can cut off new S, reader priority grabs BegunE and blocks deferred
-    // S) we need to wake E as well.
-    auto state = state_.load(std::memory_order_acquire);
-    do {
-      assert(
-          (state & ~(kWaitingAny | kPrevDefer | kAnnotationCreated)) == kHasE);
-    } while (!state_.compare_exchange_strong(
-        state, (state & ~(kWaitingAny | kPrevDefer | kHasE)) + kIncrHasS));
-    if ((state & (kWaitingE | kWaitingU | kWaitingS)) != 0) {
-      futexWakeAll(kWaitingE | kWaitingU | kWaitingS);
-    }
-  }
+  void lock_upgrade() { __builtin_trap() /* STUB: not implemented */; }
 
-  void unlock_and_lock_shared(Token& token) {
-    unlock_and_lock_shared();
-    token.state_ = Token::State::LockedInlineShared;
-  }
-
-  void lock_upgrade() {
-    WaitForever ctx;
-    (void)lockUpgradeImpl(ctx);
-    OwnershipTrackerBase::beginThreadOwnership();
-    // For TSAN: treat upgrade locks as equivalent to read locks
-    annotateAcquired(annotate_rwlock_level::rdlock);
-  }
-
-  bool try_lock_upgrade() {
-    WaitNever ctx;
-    auto result = lockUpgradeImpl(ctx);
-    OwnershipTrackerBase::maybeBeginThreadOwnership(result);
-    annotateTryAcquired(result, annotate_rwlock_level::rdlock);
-    return result;
-  }
+  bool try_lock_upgrade() { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Rep, class Period>
   bool try_lock_upgrade_for(
-      const std::chrono::duration<Rep, Period>& duration) {
-    WaitForDuration<Rep, Period> ctx(duration);
-    auto result = lockUpgradeImpl(ctx);
-    OwnershipTrackerBase::maybeBeginThreadOwnership(result);
-    annotateTryAcquired(result, annotate_rwlock_level::rdlock);
-    return result;
-  }
+      const std::chrono::duration<Rep, Period>& duration) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Clock, class Duration>
   bool try_lock_upgrade_until(
-      const std::chrono::time_point<Clock, Duration>& absDeadline) {
-    WaitUntilDeadline<Clock, Duration> ctx{absDeadline};
-    auto result = lockUpgradeImpl(ctx);
-    OwnershipTrackerBase::maybeBeginThreadOwnership(result);
-    annotateTryAcquired(result, annotate_rwlock_level::rdlock);
-    return result;
-  }
+      const std::chrono::time_point<Clock, Duration>& absDeadline) { __builtin_trap() /* STUB: not implemented */; }
 
-  void unlock_upgrade() {
-    annotateReleased(annotate_rwlock_level::rdlock);
-    OwnershipTrackerBase::endThreadOwnership();
-    auto state = (state_ -= kHasU);
-    assert((state & (kWaitingNotS | kHasSolo)) == 0);
-    wakeRegisteredWaiters(state, kWaitingE | kWaitingU);
-  }
+  void unlock_upgrade() { __builtin_trap() /* STUB: not implemented */; }
 
-  void unlock_upgrade_and_lock() {
-    // no waiting necessary, so waitMask is empty
-    WaitForever ctx;
-    (void)lockExclusiveImpl(0, ctx);
-    annotateReleased(annotate_rwlock_level::rdlock);
-    annotateAcquired(annotate_rwlock_level::wrlock);
-  }
+  void unlock_upgrade_and_lock() { __builtin_trap() /* STUB: not implemented */; }
 
-  void unlock_upgrade_and_lock_shared() {
-    // No need to annotate for TSAN here because we model upgrade and shared
-    // locks as the same.
-    OwnershipTrackerBase::endThreadOwnership();
-    auto state = (state_ -= kHasU - kIncrHasS);
-    assert((state & (kWaitingNotS | kHasSolo)) == 0);
-    wakeRegisteredWaiters(state, kWaitingE | kWaitingU);
-  }
+  void unlock_upgrade_and_lock_shared() { __builtin_trap() /* STUB: not implemented */; }
 
-  void unlock_upgrade_and_lock_shared(Token& token) {
-    unlock_upgrade_and_lock_shared();
-    token.state_ = Token::State::LockedInlineShared;
-  }
+  void unlock_upgrade_and_lock_shared(Token& token) { __builtin_trap() /* STUB: not implemented */; }
 
-  void unlock_and_lock_upgrade() {
-    annotateReleased(annotate_rwlock_level::wrlock);
-    annotateAcquired(annotate_rwlock_level::rdlock);
-    // We can't use state_ -=, because we need to clear 2 bits (1 of
-    // which has an uncertain initial state) and set 1 other.  We might
-    // as well clear the relevant wake bits at the same time.
-    auto state = state_.load(std::memory_order_acquire);
-    while (true) {
-      assert(
-          (state & ~(kWaitingAny | kPrevDefer | kAnnotationCreated)) == kHasE);
-      auto after =
-          (state & ~(kWaitingNotS | kWaitingS | kPrevDefer | kHasE)) + kHasU;
-      if (state_.compare_exchange_strong(state, after)) {
-        if ((state & kWaitingS) != 0) {
-          futexWakeAll(kWaitingS);
-        }
-        return;
-      }
-    }
-  }
+  void unlock_and_lock_upgrade() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   typedef typename folly::detail::Futex<Atom> Futex;
@@ -733,25 +456,20 @@ class SharedMutexImpl
   // before the wait context is invoked.
 
   struct WaitForever {
-    bool canBlock() { return true; }
-    bool canTimeOut() { return false; }
-    bool shouldTimeOut() { return false; }
+    bool canBlock() { __builtin_trap() /* STUB: not implemented */; }
+    bool canTimeOut() { __builtin_trap() /* STUB: not implemented */; }
+    bool shouldTimeOut() { __builtin_trap() /* STUB: not implemented */; }
 
-    bool doWait(Futex& futex, uint32_t expected, uint32_t waitMask) {
-      detail::futexWait(&futex, expected, waitMask);
-      return true;
-    }
+    bool doWait(Futex& futex, uint32_t expected, uint32_t waitMask) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   struct WaitNever {
-    bool canBlock() { return false; }
-    bool canTimeOut() { return true; }
-    bool shouldTimeOut() { return true; }
+    bool canBlock() { __builtin_trap() /* STUB: not implemented */; }
+    bool canTimeOut() { __builtin_trap() /* STUB: not implemented */; }
+    bool shouldTimeOut() { __builtin_trap() /* STUB: not implemented */; }
 
     bool doWait(
-        Futex& /* futex */, uint32_t /* expected */, uint32_t /* waitMask */) {
-      return false;
-    }
+        Futex& /* futex */, uint32_t /* expected */, uint32_t /* waitMask */) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   template <class Rep, class Period>
@@ -761,88 +479,38 @@ class SharedMutexImpl
     std::chrono::steady_clock::time_point deadline_;
 
     explicit WaitForDuration(const std::chrono::duration<Rep, Period>& duration)
-        : duration_(duration), deadlineComputed_(false) {}
+        : duration_(duration), deadlineComputed_(false) { __builtin_trap() /* STUB: not implemented */; }
 
-    std::chrono::steady_clock::time_point deadline() {
-      if (!deadlineComputed_) {
-        deadline_ = std::chrono::steady_clock::now() + duration_;
-        deadlineComputed_ = true;
-      }
-      return deadline_;
-    }
+    std::chrono::steady_clock::time_point deadline() { __builtin_trap() /* STUB: not implemented */; }
 
-    bool canBlock() { return duration_.count() > 0; }
-    bool canTimeOut() { return true; }
+    bool canBlock() { __builtin_trap() /* STUB: not implemented */; }
+    bool canTimeOut() { __builtin_trap() /* STUB: not implemented */; }
 
-    bool shouldTimeOut() {
-      return std::chrono::steady_clock::now() > deadline();
-    }
+    bool shouldTimeOut() { __builtin_trap() /* STUB: not implemented */; }
 
-    bool doWait(Futex& futex, uint32_t expected, uint32_t waitMask) {
-      auto result =
-          detail::futexWaitUntil(&futex, expected, deadline(), waitMask);
-      return result != folly::detail::FutexResult::TIMEDOUT;
-    }
+    bool doWait(Futex& futex, uint32_t expected, uint32_t waitMask) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   template <class Clock, class Duration>
   struct WaitUntilDeadline {
     std::chrono::time_point<Clock, Duration> absDeadline_;
 
-    bool canBlock() { return true; }
-    bool canTimeOut() { return true; }
-    bool shouldTimeOut() { return Clock::now() > absDeadline_; }
+    bool canBlock() { __builtin_trap() /* STUB: not implemented */; }
+    bool canTimeOut() { __builtin_trap() /* STUB: not implemented */; }
+    bool shouldTimeOut() { __builtin_trap() /* STUB: not implemented */; }
 
-    bool doWait(Futex& futex, uint32_t expected, uint32_t waitMask) {
-      auto result =
-          detail::futexWaitUntil(&futex, expected, absDeadline_, waitMask);
-      return result != folly::detail::FutexResult::TIMEDOUT;
-    }
+    bool doWait(Futex& futex, uint32_t expected, uint32_t waitMask) { __builtin_trap() /* STUB: not implemented */; }
   };
 
-  void annotateLazyCreate() {
-    if (AnnotateForThreadSanitizer &&
-        (state_.load() & kAnnotationCreated) == 0) {
-      auto guard = shared_mutex_detail::annotationGuard(this);
-      // check again
-      if ((state_.load() & kAnnotationCreated) == 0) {
-        state_.fetch_or(kAnnotationCreated);
-        annotate_benign_race_sized(
-            &state_, sizeof(state_), "init TSAN", __FILE__, __LINE__);
-        annotate_rwlock_create(this, __FILE__, __LINE__);
-      }
-    }
-  }
+  void annotateLazyCreate() { __builtin_trap() /* STUB: not implemented */; }
 
-  void annotateDestroy() {
-    if (AnnotateForThreadSanitizer) {
-      // call destroy only if the annotation was created
-      if (state_.load() & kAnnotationCreated) {
-        annotate_rwlock_destroy(this, __FILE__, __LINE__);
-      }
-    }
-  }
+  void annotateDestroy() { __builtin_trap() /* STUB: not implemented */; }
 
-  void annotateAcquired(annotate_rwlock_level w) {
-    if (AnnotateForThreadSanitizer) {
-      annotateLazyCreate();
-      annotate_rwlock_acquired(this, w, __FILE__, __LINE__);
-    }
-  }
+  void annotateAcquired(annotate_rwlock_level w) { __builtin_trap() /* STUB: not implemented */; }
 
-  void annotateTryAcquired(bool result, annotate_rwlock_level w) {
-    if (AnnotateForThreadSanitizer) {
-      annotateLazyCreate();
-      annotate_rwlock_try_acquired(this, w, result, __FILE__, __LINE__);
-    }
-  }
+  void annotateTryAcquired(bool result, annotate_rwlock_level w) { __builtin_trap() /* STUB: not implemented */; }
 
-  void annotateReleased(annotate_rwlock_level w) {
-    if (AnnotateForThreadSanitizer) {
-      assert((state_.load() & kAnnotationCreated) != 0);
-      annotate_rwlock_released(this, w, __FILE__, __LINE__);
-    }
-  }
+  void annotateReleased(annotate_rwlock_level w) { __builtin_trap() /* STUB: not implemented */; }
 
   // 32 bits of state
   Futex state_{};
@@ -1001,19 +669,11 @@ class SharedMutexImpl
 
   // This is the starting location for Token-less unlock_shared().
   FOLLY_EXPORT FOLLY_ALWAYS_INLINE static relaxed_atomic<uint32_t>&
-  tls_lastTokenlessSlot() {
-    static relaxed_atomic<uint32_t> non_tl{};
-    static thread_local relaxed_atomic<uint32_t> tl{};
-    return kIsMobile ? non_tl : tl;
-  }
+  tls_lastTokenlessSlot() { __builtin_trap() /* STUB: not implemented */; }
 
   // Last deferred reader slot used.
   FOLLY_EXPORT FOLLY_ALWAYS_INLINE static relaxed_atomic<uint32_t>&
-  tls_lastDeferredReaderSlot() {
-    static relaxed_atomic<uint32_t> non_tl{};
-    static thread_local relaxed_atomic<uint32_t> tl{};
-    return kIsMobile ? non_tl : tl;
-  }
+  tls_lastDeferredReaderSlot() { __builtin_trap() /* STUB: not implemented */; }
 
   // Only indexes divisible by kDeferredSeparationFactor are used.
   // If any of those elements points to a SharedMutexImpl, then it
@@ -1031,309 +691,51 @@ class SharedMutexImpl
   // Performs an exclusive lock, waiting for state_ & waitMask to be
   // zero first
   template <class WaitContext>
-  bool lockExclusiveImpl(uint32_t preconditionGoalMask, WaitContext& ctx) {
-    uint32_t state = state_.load(std::memory_order_acquire);
-    if (FOLLY_LIKELY(
-            (state & (preconditionGoalMask | kMayDefer | kHasS)) == 0 &&
-            state_.compare_exchange_strong(state, (state | kHasE) & ~kHasU))) {
-      return true;
-    } else {
-      return lockExclusiveImpl(state, preconditionGoalMask, ctx);
-    }
-  }
+  bool lockExclusiveImpl(uint32_t preconditionGoalMask, WaitContext& ctx) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class WaitContext>
   bool lockExclusiveImpl(
-      uint32_t& state, uint32_t preconditionGoalMask, WaitContext& ctx) {
-    while (true) {
-      if (FOLLY_UNLIKELY((state & preconditionGoalMask) != 0) &&
-          !waitForZeroBits(state, preconditionGoalMask, kWaitingE, ctx) &&
-          ctx.canTimeOut()) {
-        return false;
-      }
-
-      uint32_t after = (state & kMayDefer) == 0 ? 0 : kPrevDefer;
-      if (!kReaderPriority || (state & (kMayDefer | kHasS)) == 0) {
-        // Block readers immediately, either because we are in write
-        // priority mode or because we can acquire the lock in one
-        // step.  Note that if state has kHasU, then we are doing an
-        // unlock_upgrade_and_lock() and we should clear it (reader
-        // priority branch also does this).
-        after |= (state | kHasE) & ~(kHasU | kMayDefer);
-      } else {
-        after |= (state | kBegunE) & ~(kHasU | kMayDefer);
-      }
-      if (state_.compare_exchange_strong(state, after)) {
-        auto before = state;
-        state = after;
-
-        // If we set kHasE (writer priority) then no new readers can
-        // arrive.  If we set kBegunE then they can still enter, but
-        // they must be inline.  Either way we need to either spin on
-        // deferredReaders[] slots, or inline them so that we can wait on
-        // kHasS to zero itself.  deferredReaders[] is pointers, which on
-        // x86_64 are bigger than futex() can handle, so we inline the
-        // deferred locks instead of trying to futexWait on each slot.
-        // Readers are responsible for rechecking state_ after recording
-        // a deferred read to avoid atomicity problems between the state_
-        // CAS and applyDeferredReader's reads of deferredReaders[].
-        if (FOLLY_UNLIKELY((before & kMayDefer) != 0)) {
-          applyDeferredReaders(state, ctx);
-        }
-        while (true) {
-          assert((state & (kHasE | kBegunE)) != 0 && (state & kHasU) == 0);
-          if (FOLLY_UNLIKELY((state & kHasS) != 0) &&
-              !waitForZeroBits(state, kHasS, kWaitingNotS, ctx) &&
-              ctx.canTimeOut()) {
-            // Ugh.  We blocked new readers and other writers for a while,
-            // but were unable to complete.  Move on.  On the plus side
-            // we can clear kWaitingNotS because nobody else can piggyback
-            // on it.
-            state = (state_ &= ~(kPrevDefer | kHasE | kBegunE | kWaitingNotS));
-            wakeRegisteredWaiters(state, kWaitingE | kWaitingU | kWaitingS);
-            return false;
-          }
-
-          if (kReaderPriority && (state & kHasE) == 0) {
-            assert((state & kBegunE) != 0);
-            if (!state_.compare_exchange_strong(
-                    state, (state & ~kBegunE) | kHasE)) {
-              continue;
-            }
-          }
-
-          return true;
-        }
-      }
-    }
-  }
+      uint32_t& state, uint32_t preconditionGoalMask, WaitContext& ctx) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class WaitContext>
   bool waitForZeroBits(
-      uint32_t& state, uint32_t goal, uint32_t waitMask, WaitContext& ctx) {
-    for (uint64_t start = hardware_timestamp();;) {
-      state = state_.load(std::memory_order_acquire);
-      if ((state & goal) == 0) {
-        return true;
-      }
-      const uint64_t elapsed = hardware_timestamp() - start;
-      // NOTE: This is also true if hardware_timestamp() goes back in time, as
-      // elapsed underflows.
-      if (FOLLY_UNLIKELY(elapsed >= kMaxSpinCycles)) {
-        return ctx.canBlock() &&
-            yieldWaitForZeroBits(state, goal, waitMask, ctx);
-      }
-      asm_volatile_pause();
-    }
-  }
+      uint32_t& state, uint32_t goal, uint32_t waitMask, WaitContext& ctx) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class WaitContext>
   bool yieldWaitForZeroBits(
-      uint32_t& state, uint32_t goal, uint32_t waitMask, WaitContext& ctx) {
-    long thread_nivcsw = 0;
-    long before = -1;
-    for (uint32_t yieldCount = 0; yieldCount < kMaxSoftYieldCount;
-         ++yieldCount) {
-      for (int softState = 0; softState < 3; ++softState) {
-        if (softState < 2) {
-          std::this_thread::yield();
-        } else {
-          thread_nivcsw = shared_mutex_detail::
-              getCurrentThreadInvoluntaryContextSwitchCount();
-        }
-        if (((state = state_.load(std::memory_order_acquire)) & goal) == 0) {
-          return true;
-        }
-        if (ctx.shouldTimeOut()) {
-          return false;
-        }
-      }
-      if (before >= 0 && thread_nivcsw >= before + 2) {
-        // One involuntary csw might just be occasional background work,
-        // but if we get two in a row then we guess that there is someone
-        // else who can profitably use this CPU.  Fall back to futex
-        break;
-      }
-      before = thread_nivcsw;
-    }
-    return futexWaitForZeroBits(state, goal, waitMask, ctx);
-  }
+      uint32_t& state, uint32_t goal, uint32_t waitMask, WaitContext& ctx) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class WaitContext>
   bool futexWaitForZeroBits(
-      uint32_t& state, uint32_t goal, uint32_t waitMask, WaitContext& ctx) {
-    assert(
-        waitMask == kWaitingNotS || waitMask == kWaitingE ||
-        waitMask == kWaitingU || waitMask == kWaitingS);
-
-    while (true) {
-      state = state_.load(std::memory_order_acquire);
-      if ((state & goal) == 0) {
-        return true;
-      }
-
-      auto after = state;
-      if (waitMask == kWaitingE) {
-        if ((state & kWaitingESingle) != 0) {
-          after |= kWaitingEMultiple;
-        } else {
-          after |= kWaitingESingle;
-        }
-      } else {
-        after |= waitMask;
-      }
-
-      // CAS is better than atomic |= here, because it lets us avoid
-      // setting the wait flag when the goal is concurrently achieved
-      if (after != state && !state_.compare_exchange_strong(state, after)) {
-        continue;
-      }
-
-      if (!ctx.doWait(state_, after, waitMask)) {
-        // timed out
-        return false;
-      }
-    }
-  }
+      uint32_t& state, uint32_t goal, uint32_t waitMask, WaitContext& ctx) { __builtin_trap() /* STUB: not implemented */; }
 
   // Wakes up waiters registered in state_ as appropriate, clearing the
   // awaiting bits for anybody that was awoken.  Tries to perform direct
   // single wakeup of an exclusive waiter if appropriate
-  void wakeRegisteredWaiters(uint32_t& state, uint32_t wakeMask) {
-    if (FOLLY_UNLIKELY((state & wakeMask) != 0)) {
-      wakeRegisteredWaitersImpl(state, wakeMask);
-    }
-  }
+  void wakeRegisteredWaiters(uint32_t& state, uint32_t wakeMask) { __builtin_trap() /* STUB: not implemented */; }
 
   [[FOLLY_ATTR_GNU_USED]]
-  void wakeRegisteredWaitersImpl(uint32_t& state, uint32_t wakeMask) {
-    // If there are multiple lock() pending only one of them will actually
-    // get to wake up, so issuing futexWakeAll will make a thundering herd.
-    // There's nothing stopping us from issuing futexWake(1) instead,
-    // so long as the wait bits are still an accurate reflection of
-    // the waiters.  If we notice (via futexWake's return value) that
-    // nobody woke up then we can try again with the normal wake-all path.
-    // Note that we can't just clear the bits at that point; we need to
-    // clear the bits and then issue another wakeup.
-    //
-    // It is possible that we wake an E waiter but an outside S grabs the
-    // lock instead, at which point we should wake pending U and S waiters.
-    // Rather than tracking state to make the failing E regenerate the
-    // wakeup, we just disable the optimization in the case that there
-    // are waiting U or S that we are eligible to wake.
-    if ((wakeMask & kWaitingE) == kWaitingE &&
-        (state & wakeMask) == kWaitingE &&
-        detail::futexWake(&state_, 1, kWaitingE) > 0) {
-      // somebody woke up, so leave state_ as is and clear it later
-      return;
-    }
+  void wakeRegisteredWaitersImpl(uint32_t& state, uint32_t wakeMask) { __builtin_trap() /* STUB: not implemented */; }
 
-    if ((state & wakeMask) != 0) {
-      auto prev = state_.fetch_and(~wakeMask);
-      if ((prev & wakeMask) != 0) {
-        futexWakeAll(wakeMask);
-      }
-      state = prev & ~wakeMask;
-    }
-  }
+  void futexWakeAll(uint32_t wakeMask) { __builtin_trap() /* STUB: not implemented */; }
 
-  void futexWakeAll(uint32_t wakeMask) {
-    detail::futexWake(&state_, std::numeric_limits<int>::max(), wakeMask);
-  }
+  DeferredReaderSlot* deferredReader(uint32_t slot) { __builtin_trap() /* STUB: not implemented */; }
 
-  DeferredReaderSlot* deferredReader(uint32_t slot) {
-    return &deferredReaders[slot * kDeferredSeparationFactor];
-  }
+  uintptr_t tokenfulSlotValue() { __builtin_trap() /* STUB: not implemented */; }
 
-  uintptr_t tokenfulSlotValue() { return reinterpret_cast<uintptr_t>(this); }
+  uintptr_t tokenlessSlotValue() { __builtin_trap() /* STUB: not implemented */; }
 
-  uintptr_t tokenlessSlotValue() { return tokenfulSlotValue() | kTokenless; }
-
-  bool slotValueIsThis(uintptr_t slotValue) {
-    return (slotValue & ~kTokenless) == tokenfulSlotValue();
-  }
+  bool slotValueIsThis(uintptr_t slotValue) { __builtin_trap() /* STUB: not implemented */; }
 
   // Clears any deferredReaders[] that point to this, adjusting the inline
   // shared lock count to compensate.  Does some spinning and yielding
   // to avoid the work.  Always finishes the application, even if ctx
   // times out.
   template <class WaitContext>
-  void applyDeferredReaders(uint32_t& state, WaitContext& ctx) {
-    uint32_t slot = 0;
-
-    const uint32_t maxDeferredReaders =
-        shared_mutex_detail::getMaxDeferredReaders();
-    for (uint64_t start = hardware_timestamp();;) {
-      while (!slotValueIsThis(
-          deferredReader(slot)->load(std::memory_order_acquire))) {
-        if (++slot == maxDeferredReaders) {
-          return;
-        }
-      }
-      const uint64_t elapsed = hardware_timestamp() - start;
-      // NOTE: This is also true if hardware_timestamp() goes back in time, as
-      // elapsed underflows.
-      if (FOLLY_UNLIKELY(elapsed >= kMaxSpinCycles)) {
-        applyDeferredReaders(state, ctx, slot);
-        return;
-      }
-      asm_volatile_pause();
-    }
-  }
+  void applyDeferredReaders(uint32_t& state, WaitContext& ctx) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class WaitContext>
-  void applyDeferredReaders(uint32_t& state, WaitContext& ctx, uint32_t slot) {
-    long thread_nivcsw = 0;
-    long before = -1;
-    const uint32_t maxDeferredReaders =
-        shared_mutex_detail::getMaxDeferredReaders();
-    for (uint32_t yieldCount = 0; yieldCount < kMaxSoftYieldCount;
-         ++yieldCount) {
-      for (int softState = 0; softState < 3; ++softState) {
-        if (softState < 2) {
-          std::this_thread::yield();
-        } else {
-          thread_nivcsw = shared_mutex_detail::
-              getCurrentThreadInvoluntaryContextSwitchCount();
-        }
-        while (!slotValueIsThis(
-            deferredReader(slot)->load(std::memory_order_acquire))) {
-          if (++slot == maxDeferredReaders) {
-            return;
-          }
-        }
-        if (ctx.shouldTimeOut()) {
-          // finish applying immediately on timeout
-          break;
-        }
-      }
-      if (before >= 0 && thread_nivcsw >= before + 2) {
-        // heuristic says run queue is not empty
-        break;
-      }
-      before = thread_nivcsw;
-    }
-
-    uint32_t movedSlotCount = 0;
-    for (; slot < maxDeferredReaders; ++slot) {
-      auto slotPtr = deferredReader(slot);
-      auto slotValue = slotPtr->load(std::memory_order_acquire);
-      if (slotValueIsThis(slotValue) &&
-          slotPtr->compare_exchange_strong(slotValue, 0)) {
-        ++movedSlotCount;
-      }
-    }
-
-    if (movedSlotCount > 0) {
-      state = (state_ += movedSlotCount * kIncrHasS);
-    }
-    assert((state & (kHasE | kBegunE)) != 0);
-
-    // if state + kIncrHasS overflows (off the end of state) then either
-    // we have 2^(32-9) readers (almost certainly an application bug)
-    // or we had an underflow (also a bug)
-    assert(state < state + kIncrHasS);
-  }
+  void applyDeferredReaders(uint32_t& state, WaitContext& ctx, uint32_t slot) { __builtin_trap() /* STUB: not implemented */; }
 
   // It is straightforward to make a token-less lock_shared() and
   // unlock_shared() either by making the token-less version always use
@@ -1349,70 +751,23 @@ class SharedMutexImpl
   // an array of Atom<uintptr_t>.
 
   template <class WaitContext>
-  bool lockSharedImpl(Token* token, WaitContext& ctx) {
-    uint32_t state = state_.load(std::memory_order_relaxed);
-    if ((state & (kHasS | kMayDefer | kHasE)) == 0 &&
-        state_.compare_exchange_strong(state, state + kIncrHasS)) {
-      if (token != nullptr) {
-        token->state_ = Token::State::LockedInlineShared;
-      }
-      return true;
-    }
-    return lockSharedImpl(state, token, ctx);
-  }
+  bool lockSharedImpl(Token* token, WaitContext& ctx) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class WaitContext>
   bool lockSharedImpl(uint32_t& state, Token* token, WaitContext& ctx);
 
   // Updates the state in/out argument as if the locks were made inline,
   // but does not update state_
-  void cleanupTokenlessSharedDeferred(uint32_t& state) {
-    const uint32_t maxDeferredReaders =
-        shared_mutex_detail::getMaxDeferredReaders();
-    for (uint32_t i = 0; i < maxDeferredReaders; ++i) {
-      auto slotPtr = deferredReader(i);
-      auto slotValue = slotPtr->load(std::memory_order_relaxed);
-      if (slotValue == tokenlessSlotValue()) {
-        slotPtr->store(0, std::memory_order_relaxed);
-        state += kIncrHasS;
-        if ((state & kHasS) == 0) {
-          break;
-        }
-      }
-    }
-  }
+  void cleanupTokenlessSharedDeferred(uint32_t& state) { __builtin_trap() /* STUB: not implemented */; }
 
   bool tryUnlockTokenlessSharedDeferred();
 
-  bool tryUnlockSharedDeferred(uint32_t slot) {
-    assert(slot < shared_mutex_detail::getMaxDeferredReaders());
-    auto slotValue = tokenfulSlotValue();
-    return deferredReader(slot)->compare_exchange_strong(slotValue, 0);
-  }
+  bool tryUnlockSharedDeferred(uint32_t slot) { __builtin_trap() /* STUB: not implemented */; }
 
-  uint32_t unlockSharedInline() {
-    uint32_t state = (state_ -= kIncrHasS);
-    assert(
-        (state & (kHasE | kBegunE | kMayDefer)) != 0 ||
-        state < state + kIncrHasS);
-    if ((state & kHasS) == 0) {
-      // Only the second half of lock() can be blocked by a non-zero
-      // reader count, so that's the only thing we need to wake
-      wakeRegisteredWaiters(state, kWaitingNotS);
-    }
-    return state;
-  }
+  uint32_t unlockSharedInline() { __builtin_trap() /* STUB: not implemented */; }
 
   template <class WaitContext>
-  bool lockUpgradeImpl(WaitContext& ctx) {
-    uint32_t state;
-    do {
-      if (!waitForZeroBits(state, kHasSolo, kWaitingU, ctx)) {
-        return false;
-      }
-    } while (!state_.compare_exchange_strong(state, state | kHasU));
-    return true;
-  }
+  bool lockUpgradeImpl(WaitContext& ctx) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 using SharedMutexReadPriority = SharedMutexImpl<true>;
@@ -1452,23 +807,7 @@ template <
     template <typename> class Atom,
     typename Policy>
 bool SharedMutexImpl<ReaderPriority, Tag_, Atom, Policy>::
-    tryUnlockTokenlessSharedDeferred() {
-  uint32_t bestSlot = tls_lastTokenlessSlot();
-  // use do ... while to avoid calling
-  // shared_mutex_detail::getMaxDeferredReaders() unless necessary
-  uint32_t i = 0;
-  do {
-    auto slotPtr = deferredReader(bestSlot ^ i);
-    auto slotValue = slotPtr->load(std::memory_order_relaxed);
-    if (slotValue == tokenlessSlotValue() &&
-        slotPtr->compare_exchange_strong(slotValue, 0)) {
-      tls_lastTokenlessSlot() = bestSlot ^ i;
-      return true;
-    }
-    ++i;
-  } while (i < shared_mutex_detail::getMaxDeferredReaders());
-  return false;
-}
+    tryUnlockTokenlessSharedDeferred() { __builtin_trap() /* STUB: not implemented */; }
 
 template <
     bool ReaderPriority,
@@ -1477,127 +816,7 @@ template <
     typename Policy>
 template <class WaitContext>
 bool SharedMutexImpl<ReaderPriority, Tag_, Atom, Policy>::lockSharedImpl(
-    uint32_t& state, Token* token, WaitContext& ctx) {
-  const uint32_t maxDeferredReaders =
-      shared_mutex_detail::getMaxDeferredReaders();
-  while (true) {
-    if (FOLLY_UNLIKELY((state & kHasE) != 0) &&
-        !waitForZeroBits(state, kHasE, kWaitingS, ctx) && ctx.canTimeOut()) {
-      return false;
-    }
-
-    uint32_t slot = tls_lastDeferredReaderSlot();
-    uintptr_t slotValue = 1; // any non-zero value will do
-
-    bool canAlreadyDefer = (state & kMayDefer) != 0;
-    bool aboveDeferThreshold =
-        (state & kHasS) >= (kNumSharedToStartDeferring - 1) * kIncrHasS;
-    bool drainInProgress = ReaderPriority && (state & kBegunE) != 0;
-    if (canAlreadyDefer || (aboveDeferThreshold && !drainInProgress)) {
-      /* Try using the most recent slot first. */
-      slotValue = deferredReader(slot)->load(std::memory_order_relaxed);
-      if (slotValue != 0) {
-        // starting point for our empty-slot search, can change after
-        // calling waitForZeroBits
-        uint32_t bestSlot =
-            (uint32_t)folly::AccessSpreader<Atom>::current(maxDeferredReaders);
-
-        // deferred readers are already enabled, or it is time to
-        // enable them if we can find a slot
-        for (uint32_t i = 0; i < kDeferredSearchDistance; ++i) {
-          slot = bestSlot ^ i;
-          assert(slot < maxDeferredReaders);
-          slotValue = deferredReader(slot)->load(std::memory_order_relaxed);
-          if (slotValue == 0) {
-            // found empty slot
-            tls_lastDeferredReaderSlot() = slot;
-            break;
-          }
-        }
-      }
-    }
-
-    if (slotValue != 0) {
-      // not yet deferred, or no empty slots
-      if (state_.compare_exchange_strong(state, state + kIncrHasS)) {
-        // successfully recorded the read lock inline
-        if (token != nullptr) {
-          token->state_ = Token::State::LockedInlineShared;
-        }
-        return true;
-      }
-      // state is updated, try again
-      continue;
-    }
-
-    // record that deferred readers might be in use if necessary
-    if ((state & kMayDefer) == 0) {
-      if (!state_.compare_exchange_strong(state, state | kMayDefer)) {
-        // keep going if CAS failed because somebody else set the bit
-        // for us
-        if ((state & (kHasE | kMayDefer)) != kMayDefer) {
-          continue;
-        }
-      }
-      // state = state | kMayDefer;
-    }
-
-    // try to use the slot
-    bool gotSlot = deferredReader(slot)->compare_exchange_strong(
-        slotValue,
-        token == nullptr ? tokenlessSlotValue() : tokenfulSlotValue());
-
-    // If we got the slot, we need to verify that an exclusive lock
-    // didn't happen since we last checked.  If we didn't get the slot we
-    // need to recheck state_ anyway to make sure we don't waste too much
-    // work.  It is also possible that since we checked state_ someone
-    // has acquired and released the write lock, clearing kMayDefer.
-    // Both cases are covered by looking for the readers-possible bit,
-    // because it is off when the exclusive lock bit is set.
-    state = state_.load(std::memory_order_acquire);
-
-    if (!gotSlot) {
-      continue;
-    }
-
-    if (token == nullptr) {
-      tls_lastTokenlessSlot() = slot;
-    }
-
-    if ((state & kMayDefer) != 0) {
-      assert((state & kHasE) == 0);
-      // success
-      if (token != nullptr) {
-        token->state_ = Token::State::LockedDeferredShared;
-        token->slot_ = (uint16_t)slot;
-      }
-      return true;
-    }
-
-    // release the slot before retrying
-    if (token == nullptr) {
-      // We can't rely on slot.  Token-less slot values can be freed by
-      // any unlock_shared(), so we need to do the full deferredReader
-      // search during unlock.  Unlike unlock_shared(), we can't trust
-      // kPrevDefer here.  This deferred lock isn't visible to lock()
-      // (that's the whole reason we're undoing it) so there might have
-      // subsequently been an unlock() and lock() with no intervening
-      // transition to deferred mode.
-      if (!tryUnlockTokenlessSharedDeferred()) {
-        unlockSharedInline();
-      }
-    } else {
-      if (!tryUnlockSharedDeferred(slot)) {
-        unlockSharedInline();
-      }
-    }
-
-    // We got here not because the lock was unavailable, but because
-    // we lost a compare-and-swap.  Try-lock is typically allowed to
-    // have spurious failures, but there is no lock efficiency gain
-    // from exploiting that freedom here.
-  }
-}
+    uint32_t& state, Token* token, WaitContext& ctx) { __builtin_trap() /* STUB: not implemented */; }
 
 namespace shared_mutex_detail {
 
@@ -1628,116 +847,63 @@ class shared_lock<
   shared_lock() noexcept = default;
 
   [[nodiscard]] explicit shared_lock(mutex_type& mutex)
-      : mutex_(std::addressof(mutex)) {
-    lock();
-  }
+      : mutex_(std::addressof(mutex)) { __builtin_trap() /* STUB: not implemented */; }
 
   shared_lock(mutex_type& mutex, std::defer_lock_t) noexcept
-      : mutex_(std::addressof(mutex)) {}
+      : mutex_(std::addressof(mutex)) { __builtin_trap() /* STUB: not implemented */; }
 
   [[nodiscard]] shared_lock(mutex_type& mutex, std::try_to_lock_t)
-      : mutex_(std::addressof(mutex)) {
-    try_lock();
-  }
+      : mutex_(std::addressof(mutex)) { __builtin_trap() /* STUB: not implemented */; }
 
   [[nodiscard]] shared_lock(mutex_type& mutex, std::adopt_lock_t)
-      : mutex_(std::addressof(mutex)) {
-    token_.state_ = token_type::State::LockedShared;
-  }
+      : mutex_(std::addressof(mutex)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Clock, typename Duration>
   [[nodiscard]] shared_lock(
       mutex_type& mutex,
       const std::chrono::time_point<Clock, Duration>& deadline)
-      : mutex_(std::addressof(mutex)) {
-    try_lock_until(deadline);
-  }
+      : mutex_(std::addressof(mutex)) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Rep, typename Period>
   [[nodiscard]] shared_lock(
       mutex_type& mutex, const std::chrono::duration<Rep, Period>& timeout)
-      : mutex_(std::addressof(mutex)) {
-    try_lock_for(timeout);
-  }
+      : mutex_(std::addressof(mutex)) { __builtin_trap() /* STUB: not implemented */; }
 
-  ~shared_lock() {
-    if (owns_lock()) {
-      mutex_->unlock_shared(token_);
-    }
-  }
+  ~shared_lock() { __builtin_trap() /* STUB: not implemented */; }
 
   shared_lock(const shared_lock&) = delete;
 
   shared_lock& operator=(const shared_lock&) = delete;
 
-  shared_lock(shared_lock&& other) noexcept : shared_lock() { swap(other); }
+  shared_lock(shared_lock&& other) noexcept : shared_lock() { __builtin_trap() /* STUB: not implemented */; }
 
-  shared_lock& operator=(shared_lock&& other) noexcept {
-    shared_lock(std::move(other)).swap(*this);
-    return *this;
-  }
+  shared_lock& operator=(shared_lock&& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void lock() {
-    error_if_not_lockable();
-    mutex_->lock_shared(token_);
-  }
+  void lock() { __builtin_trap() /* STUB: not implemented */; }
 
-  bool try_lock() {
-    error_if_not_lockable();
-    return mutex_->try_lock_shared(token_);
-  }
+  bool try_lock() { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Rep, typename Period>
-  bool try_lock_for(const std::chrono::duration<Rep, Period>& timeout) {
-    error_if_not_lockable();
-    return mutex_->try_lock_shared_for(timeout, token_);
-  }
+  bool try_lock_for(const std::chrono::duration<Rep, Period>& timeout) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Clock, typename Duration>
   bool try_lock_until(
-      const std::chrono::time_point<Clock, Duration>& deadline) {
-    error_if_not_lockable();
-    return mutex_->try_lock_shared_until(deadline, token_);
-  }
+      const std::chrono::time_point<Clock, Duration>& deadline) { __builtin_trap() /* STUB: not implemented */; }
 
-  void unlock() {
-    if (FOLLY_UNLIKELY(!owns_lock())) {
-      ::folly::shared_mutex_detail::throwOperationNotPermitted();
-    }
-    mutex_->unlock_shared(token_);
-    token_ = {};
-  }
+  void unlock() { __builtin_trap() /* STUB: not implemented */; }
 
-  void swap(shared_lock& other) noexcept {
-    std::swap(mutex_, other.mutex_);
-    std::swap(token_, other.token_);
-  }
+  void swap(shared_lock& other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  mutex_type* release() noexcept {
-    if (owns_lock()) {
-      mutex_->release_token(token_);
-      token_ = {};
-    }
-    return std::exchange(mutex_, nullptr);
-  }
+  mutex_type* release() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  [[nodiscard]] bool owns_lock() const noexcept {
-    return static_cast<bool>(token_);
-  }
+  [[nodiscard]] bool owns_lock() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  explicit operator bool() const noexcept { return owns_lock(); }
+  explicit operator bool() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  [[nodiscard]] mutex_type* mutex() const noexcept { return mutex_; }
+  [[nodiscard]] mutex_type* mutex() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  void error_if_not_lockable() const {
-    if (FOLLY_UNLIKELY(mutex_ == nullptr)) {
-      ::folly::shared_mutex_detail::throwOperationNotPermitted();
-    }
-    if (FOLLY_UNLIKELY(owns_lock())) {
-      ::folly::shared_mutex_detail::throwDeadlockWouldOccur();
-    }
-  }
+  void error_if_not_lockable() const { __builtin_trap() /* STUB: not implemented */; }
 
   mutex_type* mutex_ = nullptr;
   token_type token_;

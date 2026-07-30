@@ -55,14 +55,7 @@ namespace folly {
 
 namespace detail {
 
-unsigned int* uncaught_exceptions_ptr() noexcept {
-  assert(kIsGlibcxx || kIsLibcpp);
-#if defined(__GLIBCXX__) || defined(_LIBCPP_VERSION)
-  return &__cxxabiv1::__cxa_get_globals()->uncaughtExceptions;
-#else
-  return nullptr;
-#endif
-}
+unsigned int* uncaught_exceptions_ptr() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 
@@ -317,86 +310,41 @@ class scope_guard_ {
   bool live_{true};
 
  public:
-  explicit scope_guard_(F func) noexcept : func_{func} {}
-  ~scope_guard_() { live_ ? func_() : void(); }
-  void dismiss() { live_ = false; }
+  explicit scope_guard_(F func) noexcept : func_{func} { __builtin_trap() /* STUB: not implemented */; }
+  ~scope_guard_() { __builtin_trap() /* STUB: not implemented */; }
+  void dismiss() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace
 
 std::atomic<int> exception_ptr_access_rt_cache_{0};
 
-bool exception_ptr_access_rt_() noexcept {
-  auto& cache = exception_ptr_access_rt_cache_;
-  auto const result = exception_ptr_access_rt_v_();
-  cache.store(result ? 1 : -1, std::memory_order_relaxed);
-  return result;
-}
+bool exception_ptr_access_rt_() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 std::type_info const* exception_ptr_exception_typeid(
-    std::exception const& ex) noexcept {
-  return type_info_of(ex);
-}
+    std::exception const& ex) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 #if defined(__GLIBCXX__)
 
-bool exception_ptr_access_rt_v_() noexcept {
-  static_assert(exception_ptr_access_ct, "mismatch");
-  return true;
-}
+bool exception_ptr_access_rt_v_() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename F>
-static decltype(auto) cxxabi_with_cxa_exception(void* object, F f) {
-  using cxa_exception = abi::__cxa_exception;
-  auto exception = object ? static_cast<cxa_exception*>(object) - 1 : nullptr;
-  return f(exception);
-}
+static decltype(auto) cxxabi_with_cxa_exception(void* object, F f) { __builtin_trap() /* STUB: not implemented */; }
 
 std::type_info const* exception_ptr_get_type_(
-    std::exception_ptr const& ptr) noexcept {
-  if (!ptr) {
-    return nullptr;
-  }
-  auto object = reinterpret_cast<void* const&>(ptr);
-  auto exception = static_cast<abi::__cxa_exception*>(object) - 1;
-  return exception->exceptionType;
-}
+    std::exception_ptr const& ptr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void* exception_ptr_get_object_(
     std::exception_ptr const& ptr,
-    std::type_info const* const target) noexcept {
-  if (!ptr) {
-    return nullptr;
-  }
-  auto object = reinterpret_cast<void* const&>(ptr);
-  auto type = exception_ptr_get_type_(ptr);
-  return !target || target->__do_catch(type, &object, 1) ? object : nullptr;
-}
+    std::type_info const* const target) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-std::size_t exception_ptr_use_count_(std::exception_ptr const& ptr) noexcept {
-  if (!ptr) {
-    return 0;
-  }
-  auto object = reinterpret_cast<void* const&>(ptr);
-  auto exception = static_cast<abi::__cxa_refcounted_exception*>(object) - 1;
-  return __atomic_load_n(&exception->referenceCount, __ATOMIC_RELAXED);
-}
+std::size_t exception_ptr_use_count_(std::exception_ptr const& ptr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 #endif // defined(__GLIBCXX__)
 
 #if defined(_LIBCPP_VERSION) && !defined(__FreeBSD__)
 
-bool exception_ptr_access_rt_v_() noexcept {
-  static_assert(exception_ptr_access_ct || kIsAppleIOS, "mismatch");
-  FOLLY_PUSH_WARNING
-  FOLLY_CLANG_DISABLE_WARNING("-Wunsupported-availability-guard")
-  return exception_ptr_access_ct //
-#if __clang__
-      || __builtin_available(iOS 12, *)
-#endif
-      ;
-  FOLLY_POP_WARNING
-}
+bool exception_ptr_access_rt_v_() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 static void* cxxabi_get_object(std::exception_ptr const& ptr) noexcept {
   return reinterpret_cast<void* const&>(ptr);
@@ -448,225 +396,67 @@ static bool cxxabi_cxa_exception_sans_reserve() noexcept {
 }
 
 template <typename F>
-static decltype(auto) cxxabi_with_cxa_exception(void* object, F f) {
-  if (cxxabi_cxa_exception_sans_reserve()) {
-    using cxa_exception = abi::__folly_cxa_exception_sans_reserve;
-    auto exception = object ? static_cast<cxa_exception*>(object) - 1 : nullptr;
-    return f(exception);
-  } else {
-    using cxa_exception = abi::__folly_cxa_exception_with_reserve;
-    auto exception = object ? static_cast<cxa_exception*>(object) - 1 : nullptr;
-    return f(exception);
-  }
-}
+static decltype(auto) cxxabi_with_cxa_exception(void* object, F f) { __builtin_trap() /* STUB: not implemented */; }
 
 std::type_info const* exception_ptr_get_type_(
-    std::exception_ptr const& ptr) noexcept {
-  if (!ptr) {
-    return nullptr;
-  }
-  auto object = cxxabi_get_object(ptr);
-  return cxxabi_with_cxa_exception(object, [](auto exception) { //
-    return exception->exceptionType;
-  });
-}
+    std::exception_ptr const& ptr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 #if defined(__clang__)
 __attribute__((no_sanitize("undefined", "cfi-vcall")))
 #endif // defined(__clang__)
 void* exception_ptr_get_object_(
     std::exception_ptr const& ptr,
-    std::type_info const* const target) noexcept {
-  if (!ptr) {
-    return nullptr;
-  }
-  auto object = cxxabi_get_object(ptr);
-  auto type = exception_ptr_get_type(ptr);
-  auto starget = static_cast<abi::__folly_shim_type_info const*>(target);
-  return !target || starget->can_catch(type, object) ? object : nullptr;
-}
+    std::type_info const* const target) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-std::size_t exception_ptr_use_count_(std::exception_ptr const& ptr) noexcept {
-  if (!ptr) {
-    return 0;
-  }
-  auto object = cxxabi_get_object(ptr);
-  return cxxabi_with_cxa_exception(object, [](auto exception) -> long {
-    return __atomic_load_n(&exception->referenceCount, __ATOMIC_RELAXED);
-  });
-}
+std::size_t exception_ptr_use_count_(std::exception_ptr const& ptr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 #endif // defined(_LIBCPP_VERSION) && !defined(__FreeBSD__)
 
 #if defined(__FreeBSD__)
 
-bool exception_ptr_access_rt_v_() noexcept {
-  static_assert(exception_ptr_access_ct, "mismatch");
-  return true;
-}
+bool exception_ptr_access_rt_v_() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename F>
-static decltype(auto) cxxabi_with_cxa_exception(void* object, F f) {
-  using cxa_exception = abi::__cxa_exception;
-  auto exception = object ? static_cast<cxa_exception*>(object) - 1 : nullptr;
-  return f(exception);
-}
+static decltype(auto) cxxabi_with_cxa_exception(void* object, F f) { __builtin_trap() /* STUB: not implemented */; }
 
 std::type_info const* exception_ptr_get_type_(
-    std::exception_ptr const& ptr) noexcept {
-  if (!ptr) {
-    return nullptr;
-  }
-  auto object = reinterpret_cast<void* const&>(ptr);
-  auto exception = static_cast<abi::__cxa_exception*>(object) - 1;
-  return exception->exceptionType;
-}
+    std::exception_ptr const& ptr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void* exception_ptr_get_object_(
     std::exception_ptr const& ptr,
-    std::type_info const* const target) noexcept {
-  if (!ptr) {
-    return nullptr;
-  }
-  auto object = reinterpret_cast<void* const&>(ptr);
-  auto type = exception_ptr_get_type(ptr);
-  auto starget = reinterpret_cast<abi::__folly_shim_type_info const*>(target);
-  return !target || starget->__do_catch(type, &object, 1) ? object : nullptr;
-}
+    std::type_info const* const target) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-std::size_t exception_ptr_use_count_(std::exception_ptr const& ptr) noexcept {
-  if (!ptr) {
-    return 0;
-  }
-  auto object = reinterpret_cast<void* const&>(ptr);
-  auto exception = static_cast<abi::__cxa_exception*>(object) - 1;
-  return __atomic_load_n(&exception->referenceCount, __ATOMIC_RELAXED);
-}
+std::size_t exception_ptr_use_count_(std::exception_ptr const& ptr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 #endif // defined(__FreeBSD__)
 
 #if defined(_WIN32)
 
 template <typename T>
-static T* win32_decode_pointer(T* ptr) {
-  return static_cast<T*>(
-      DecodePointer(const_cast<void*>(static_cast<void const*>(ptr))));
-}
+static T* win32_decode_pointer(T* ptr) { __builtin_trap() /* STUB: not implemented */; }
 
 static std::shared_ptr<EHExceptionRecord> const& win32_get_record_sptr(
-    std::exception_ptr const& ptr) noexcept {
-  return reinterpret_cast<std::shared_ptr<EHExceptionRecord> const&>(ptr);
-}
+    std::exception_ptr const& ptr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 static EHExceptionRecord* win32_get_record(
-    std::exception_ptr const& ptr) noexcept {
-  return win32_get_record_sptr(ptr).get();
-}
+    std::exception_ptr const& ptr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-static bool win32_eptr_throw_info_ptr_is_encoded() {
-  // detect and cache whether this version of the microsoft c++ standard library
-  // encodes the throw-info pointer in the std::exception_ptr internals
-  //
-  // earlier versions of std::exception_ptr did encode the throw-info pointer
-  // but the most recent versions do not, as visible on github at
-  // https://github.com/microsoft/STL
-  //
-  // prefer optimistic concurrency over pessimistic concurrency
-  static std::atomic<int> cache{0}; // 0 uninit, -1 false, 1 true
-  if (auto value = cache.load(std::memory_order_relaxed)) {
-    return value > 0;
-  }
-  // detection is done by observing actual runtime behavior, using int as the
-  // exception object type to save cost
-#if defined(__clang__)
-  auto info = std::__GetExceptionInfo(0);
-#else
-  auto info = __GetExceptionInfo(0);
-#endif
-  auto ptr = std::make_exception_ptr(0);
-  auto rec = win32_get_record(ptr);
-  int value = 0;
-  if (info == rec->params.pThrowInfo) {
-    value = -1;
-  }
-  if (info == win32_decode_pointer(rec->params.pThrowInfo)) {
-    value = +1;
-  }
-  assert(value);
-  // last writer wins for simplicity, assuming it to be impossible for multiple
-  // writers to write different values
-  cache.store(value, std::memory_order_relaxed);
-  return value > 0;
-}
+static bool win32_eptr_throw_info_ptr_is_encoded() { __builtin_trap() /* STUB: not implemented */; }
 
-static ThrowInfo* win32_throw_info(EHExceptionRecord* rec) {
-  auto encoded = win32_eptr_throw_info_ptr_is_encoded();
-  auto info = rec->params.pThrowInfo;
-  return encoded ? win32_decode_pointer(info) : info;
-}
+static ThrowInfo* win32_throw_info(EHExceptionRecord* rec) { __builtin_trap() /* STUB: not implemented */; }
 
-static std::uintptr_t win32_throw_image_base(EHExceptionRecord* rec) {
-#if _EH_RELATIVE_TYPEINFO
-  return reinterpret_cast<std::uintptr_t>(rec->params.pThrowImageBase);
-#else
-  (void)rec;
-  return 0;
-#endif
-}
+static std::uintptr_t win32_throw_image_base(EHExceptionRecord* rec) { __builtin_trap() /* STUB: not implemented */; }
 
-bool exception_ptr_access_rt_v_() noexcept {
-  static_assert(exception_ptr_access_ct, "mismatch");
-  return true;
-}
+bool exception_ptr_access_rt_v_() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 std::type_info const* exception_ptr_get_type_(
-    std::exception_ptr const& ptr) noexcept {
-  auto rec = win32_get_record(ptr);
-  if (!rec) {
-    return nullptr;
-  }
-  auto base = win32_throw_image_base(rec);
-  auto info = win32_throw_info(rec);
-  auto cta_ = base + info->pCatchableTypeArray;
-  auto cta = reinterpret_cast<CatchableTypeArray*>(cta_);
-  // assumption: the compiler emits the most-derived type first
-  auto ct_ = base + cta->arrayOfCatchableTypes[0];
-  auto ct = reinterpret_cast<CatchableType*>(ct_);
-  auto td_ = base + ct->pType;
-  auto td = reinterpret_cast<TypeDescriptor*>(td_);
-  return reinterpret_cast<std::type_info*>(td);
-}
+    std::exception_ptr const& ptr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 void* exception_ptr_get_object_(
     std::exception_ptr const& ptr,
-    std::type_info const* const target) noexcept {
-  auto rec = win32_get_record(ptr);
-  if (!rec) {
-    return nullptr;
-  }
-  auto object = rec->params.pExceptionObject;
-  if (!target) {
-    return object;
-  }
-  auto base = win32_throw_image_base(rec);
-  auto info = win32_throw_info(rec);
-  auto cta_ = base + info->pCatchableTypeArray;
-  auto cta = reinterpret_cast<CatchableTypeArray*>(cta_);
-  for (int i = 0; i < cta->nCatchableTypes; i++) {
-    auto ct_ = base + cta->arrayOfCatchableTypes[i];
-    auto ct = reinterpret_cast<CatchableType*>(ct_);
-    auto td_ = base + ct->pType;
-    auto td = reinterpret_cast<TypeDescriptor*>(td_);
-    if (*target == *reinterpret_cast<std::type_info*>(td)) {
-      return __AdjustPointer(object, ct->thisDisplacement);
-    }
-  }
-  return nullptr;
-}
+    std::type_info const* const target) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-std::size_t exception_ptr_use_count_(std::exception_ptr const& ptr) noexcept {
-  return win32_get_record_sptr(ptr).use_count();
-}
+std::size_t exception_ptr_use_count_(std::exception_ptr const& ptr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 #endif // defined(_WIN32)
 
@@ -676,155 +466,43 @@ namespace detail {
 
 #if defined(__GLIBCXX__) || defined(_LIBCPP_VERSION)
 
-[[gnu::const]] abi::__cxa_eh_globals& cxa_get_globals() noexcept {
-#if !defined(__has_feature) || !FOLLY_HAS_FEATURE(cxx_thread_local)
-  return *abi::__cxa_get_globals();
-#elif defined(__XTENSA__)
-  return *abi::__cxa_get_globals();
-#else
-  thread_local abi::__cxa_eh_globals* cache;
-  return FOLLY_LIKELY(!!cache) ? *cache : *(cache = abi::__cxa_get_globals());
-#endif
-}
+[[gnu::const]] abi::__cxa_eh_globals& cxa_get_globals() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 #endif
 
 } // namespace detail
 
-std::exception_ptr current_exception() noexcept {
-#if defined(__APPLE__)
-  return std::current_exception();
-#elif defined(_CPPLIB_VER)
-  return std::current_exception();
-#elif defined(_LIBCPP_VERSION)
-  return std::current_exception();
-#else
-  auto const& globals = detail::cxa_get_globals();
-  auto const exception =
-      static_cast<abi::__cxa_exception*>(globals.caughtExceptions);
-  if (!exception) {
-    return std::exception_ptr();
-  }
-  uint64_t exn_class{};
-  std::memcpy( // exception_class may be uint64_t or char[8]
-      &exn_class,
-      &exception->unwindHeader.exception_class,
-      sizeof(exn_class));
-  switch (exn_class) {
-    case abi::__gxx_primary_exception_class: {
-      auto const object = static_cast<void const*>(exception + 1);
-      assume(!!object);
-      return std::exception_ptr(
-          reinterpret_cast<std::exception_ptr const&>(object));
-    }
-    case abi::__gxx_dependent_exception_class: {
-      auto const object = static_cast<void const*>(exception->exceptionType);
-      assume(!!object);
-      return std::exception_ptr(
-          reinterpret_cast<std::exception_ptr const&>(object));
-    }
-    default:
-      return std::exception_ptr();
-  }
-#endif
-}
+std::exception_ptr current_exception() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-std::size_t exception_ptr_use_count(std::exception_ptr const& ptr) noexcept {
-  return detail::exception_ptr_use_count_(ptr);
-}
+std::size_t exception_ptr_use_count(std::exception_ptr const& ptr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-bool exception_ptr_unique(std::exception_ptr const& ptr) noexcept {
-  return exception_ptr_use_count(ptr) == 1;
-}
+bool exception_ptr_unique(std::exception_ptr const& ptr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 namespace detail {
 
 template <typename Try>
-std::exception_ptr catch_current_exception_(Try&& t) noexcept {
-  return catch_exception(static_cast<Try&&>(t), current_exception);
-}
+std::exception_ptr catch_current_exception_(Try&& t) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Value>
-static std::exception_ptr make_exception_ptr_from_rep_(Value value) noexcept {
-  static_assert(sizeof(std::exception_ptr) == sizeof(Value));
-  static_assert(alignof(std::exception_ptr) == alignof(Value));
-  std::exception_ptr ptr;
-  std::memcpy(static_cast<void*>(&ptr), &value, sizeof(value));
-  return ptr;
-}
+static std::exception_ptr make_exception_ptr_from_rep_(Value value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 #if defined(__GLIBCXX__)
 
 std::exception_ptr make_exception_ptr_with_(
-    make_exception_ptr_with_arg_ const& arg, void* func) noexcept {
-  auto type = const_cast<std::type_info*>(arg.type);
-  void* object = abi::__cxa_allocate_exception(arg.size);
-  (void)abi::__cxa_init_primary_exception(object, type, arg.dtor);
-  auto exception = static_cast<abi::__cxa_refcounted_exception*>(object) - 1;
-  exception->referenceCount = 1;
-  return catch_current_exception_([&] {
-    scope_guard_ rollback{std::bind(abi::__cxa_free_exception, object)};
-    arg.ctor(object, func);
-    rollback.dismiss();
-    return make_exception_ptr_from_rep_(object);
-  });
-}
+    make_exception_ptr_with_arg_ const& arg, void* func) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 #elif defined(_LIBCPP_VERSION)
 
 [[maybe_unused]] static void exception_cleanup_(
-    _Unwind_Reason_Code reason, _Unwind_Exception* uwexception) {
-  if (reason == _URC_FOREIGN_EXCEPTION_CAUGHT) {
-    auto handler = cxxabi_with_cxa_exception(uwexception + 1, [](auto exn) {
-      return exn->terminateHandler;
-    });
-    folly::catch_exception(handler, folly::variadic_noop);
-    std::abort();
-  }
-  abi::__cxa_decrement_exception_refcount(uwexception + 1);
-}
+    _Unwind_Reason_Code reason, _Unwind_Exception* uwexception) { __builtin_trap() /* STUB: not implemented */; }
 
 std::exception_ptr make_exception_ptr_with_(
-    make_exception_ptr_with_arg_ const& arg, void* func) noexcept {
-  void* object = abi::__cxa_allocate_exception(arg.size);
-  auto type = const_cast<std::type_info*>(arg.type);
-#if _LIBCPP_VERSION >= 180000 && _LIBCPP_AVAILABILITY_HAS_INIT_PRIMARY_EXCEPTION
-  (void)abi::__cxa_init_primary_exception(object, type, arg.dtor);
-  cxxabi_with_cxa_exception(object, [&](auto exception) {
-    exception->referenceCount = 1;
-  });
-#else
-  cxxabi_with_cxa_exception(object, [&](auto exception) {
-#if defined(__FreeBSD__)
-    exception->unexpectedHandler = nullptr;
-#else
-    exception->unexpectedHandler = std::get_unexpected();
-#endif
-    exception->terminateHandler = std::get_terminate();
-    exception->exceptionType = type;
-    exception->exceptionDestructor = arg.dtor;
-    exception->referenceCount = 1;
-    std::memcpy( // exception_class may be uint64_t or char[8]
-        &exception->unwindHeader.exception_class,
-        &abi::kOurExceptionClass,
-        sizeof(abi::kOurExceptionClass));
-    exception->unwindHeader.exception_cleanup = exception_cleanup_;
-  });
-#endif
-  return catch_current_exception_([&] {
-    scope_guard_ rollback{std::bind(abi::__cxa_free_exception, object)};
-    arg.ctor(object, func);
-    rollback.dismiss();
-    return make_exception_ptr_from_rep_(object);
-  });
-}
+    make_exception_ptr_with_arg_ const& arg, void* func) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 #else
 
 std::exception_ptr make_exception_ptr_with_(
-    make_exception_ptr_with_arg_ const&, void*) noexcept {
-  return std::exception_ptr();
-}
+    make_exception_ptr_with_arg_ const&, void*) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 #endif
 
@@ -836,94 +514,45 @@ struct exception_shared_string::state {
   static constexpr auto relaxed = std::memory_order_relaxed;
   std::atomic<std::size_t> refs{0u};
   std::size_t const size{0u};
-  static constexpr std::size_t object_size(std::size_t const len) noexcept {
-    // combined allocation, and size must be a multiple of alignment
-    return align_ceil(sizeof(state) + len + 1u, alignof(state));
-  }
-  static state* make(char const* const str, std::size_t const len) {
-    constexpr auto align = std::align_val_t{alignof(state)};
-    assert(len == std::strlen(str));
-    auto addr = operator_new(object_size(len), align);
-    return new (addr) state(str, len);
-  }
-  static state* make(std::size_t const len, format_sig_& ffun, void* fobj) {
-    constexpr auto align = std::align_val_t{alignof(state)};
-    auto addr = operator_new(object_size(len), align);
-    return new (addr) state(len, ffun, fobj);
-  }
-  state(char const* const str, std::size_t const len) noexcept : size{len} {
-    std::memcpy(static_cast<void*>(this + 1u), str, len + 1u);
-  }
-  state(std::size_t const len, format_sig_& ffun, void* fobj) : size{len} {
-    auto const buf = static_cast<char*>(static_cast<void*>(this + 1u));
-    ffun(fobj, buf, len);
-    buf[len] = 0;
-  }
-  char const* what() const noexcept {
-    return static_cast<char const*>(static_cast<void const*>(this + 1u));
-  }
-  static void copy(state& self) noexcept { self.refs.fetch_add(1u, relaxed); }
-  static void ruin(state& self) noexcept {
-    constexpr auto align = std::align_val_t{alignof(state)};
-    if (!self.refs.load(relaxed) || !self.refs.fetch_sub(1u, relaxed)) {
-      operator_delete(&self, object_size(self.size), align);
-    }
-  }
-  static void copy(state* self) noexcept { !self ? void() : copy(*self); }
-  static void ruin(state* self) noexcept { !self ? void() : ruin(*self); }
+  static constexpr std::size_t object_size(std::size_t const len) noexcept { return {}; }
+  static state* make(char const* const str, std::size_t const len) { __builtin_trap() /* STUB: not implemented */; }
+  static state* make(std::size_t const len, format_sig_& ffun, void* fobj) { __builtin_trap() /* STUB: not implemented */; }
+  state(char const* const str, std::size_t const len) noexcept : size{len} { __builtin_trap() /* STUB: not implemented */; }
+  state(std::size_t const len, format_sig_& ffun, void* fobj) : size{len} { __builtin_trap() /* STUB: not implemented */; }
+  char const* what() const noexcept { __builtin_trap() /* STUB: not implemented */; }
+  static void copy(state& self) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  static void ruin(state& self) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  static void copy(state* self) noexcept { __builtin_trap() /* STUB: not implemented */; }
+  static void ruin(state* self) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
-char const* exception_shared_string::from_state(state const* self) noexcept {
-  return !self ? nullptr : reinterpret_cast<char const*>(self + 1u);
-}
+char const* exception_shared_string::from_state(state const* self) noexcept { __builtin_trap() /* STUB: not implemented */; }
 auto exception_shared_string::to_state(const tagged_what_t& w) noexcept
-    -> state* {
-  if (w.is_literal()) {
-    return nullptr;
-  }
-  return reinterpret_cast<state*>(const_cast<char*>(w.what())) - 1u;
-}
+    -> state* { __builtin_trap() /* STUB: not implemented */; }
 
 exception_shared_string::exception_shared_string(
     std::size_t const len, format_sig_& ffun, void* const fobj)
-    : tagged_what_{vtag<false>, from_state(state::make(len, ffun, fobj))} {}
+    : tagged_what_{vtag<false>, from_state(state::make(len, ffun, fobj))} { __builtin_trap() /* STUB: not implemented */; }
 
 exception_shared_string::exception_shared_string(
     char const* const str, std::size_t const len)
-    : tagged_what_{vtag<false>, from_state(state::make(str, len))} {}
+    : tagged_what_{vtag<false>, from_state(state::make(str, len))} { __builtin_trap() /* STUB: not implemented */; }
 
 exception_shared_string::exception_shared_string(
     exception_shared_string const& that) noexcept
     : tagged_what_{
-          (state::copy(to_state(that.tagged_what_)), that.tagged_what_)} {}
+          (state::copy(to_state(that.tagged_what_)), that.tagged_what_)} { __builtin_trap() /* STUB: not implemented */; }
 
 exception_shared_string& exception_shared_string::operator=(
-    exception_shared_string const& that) noexcept {
-  if (this != &that) {
-    ruin_state();
-    state::copy(to_state(that.tagged_what_));
-    tagged_what_ = that.tagged_what_;
-  }
-  return *this;
-}
+    exception_shared_string const& that) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 #if FOLLY_CPLUSPLUS >= 202002 && !defined(__NVCC__)
 
 exception_shared_string& exception_shared_string::operator=(
-    exception_shared_string&& that) noexcept {
-  if (this != &that) {
-    ruin_state();
-    tagged_what_ = that.tagged_what_;
-    that.tagged_what_ =
-        tagged_what_t{vtag<true>, ""}; // safe-to-read moved-out state
-  }
-  return *this;
-}
+    exception_shared_string&& that) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 #endif
 
-void exception_shared_string::ruin_state() noexcept {
-  state::ruin(to_state(tagged_what_));
-}
+void exception_shared_string::ruin_state() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

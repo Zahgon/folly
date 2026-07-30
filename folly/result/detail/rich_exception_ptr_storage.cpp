@@ -25,17 +25,12 @@
 namespace folly::detail {
 
 #ifndef NDEBUG
-void rich_exception_ptr_base_storage::debug_assert(const char* msg, bool cond) {
-  DCHECK(cond) << msg;
-}
+void rich_exception_ptr_base_storage::debug_assert(const char* msg, bool cond) { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
 // Analog of `exception_wrapper::onNoExceptionError`
 [[noreturn]] void
-rich_exception_ptr_base_storage::terminate_on_empty_or_invalid_eptr(bits_t b) {
-  LOG(FATAL) << "Cannot use `throw_exception()` with an empty or invalid "
-             << "`folly::rich_exception_ptr` (bits " << b << ")." << std::endl;
-}
+rich_exception_ptr_base_storage::terminate_on_empty_or_invalid_eptr(bits_t b) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly::detail
 

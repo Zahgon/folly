@@ -132,13 +132,9 @@ struct LifoSemRawNode {
   /// posted due to a shutdown-induced wakeup
   Atom<uint32_t> next{0};
 
-  bool isShutdownNotice() const {
-    return next.load(std::memory_order_relaxed) == uint32_t(-1);
-  }
-  void clearShutdownNotice() { next.store(0, std::memory_order_relaxed); }
-  void setShutdownNotice() {
-    next.store(uint32_t(-1), std::memory_order_relaxed);
-  }
+  bool isShutdownNotice() const { __builtin_trap() /* STUB: not implemented */; }
+  void clearShutdownNotice() { __builtin_trap() /* STUB: not implemented */; }
+  void setShutdownNotice() { __builtin_trap() /* STUB: not implemented */; }
 
   using Pool = folly::IndexedMemPool<
       LifoSemRawNode<Atom>,
@@ -148,7 +144,7 @@ struct LifoSemRawNode {
       IndexedMemPoolTraitsLazyRecycle<LifoSemRawNode<Atom>>>;
 
   /// Storage for all of the waiter nodes for LifoSem-s that use Atom
-  static Pool& pool() { return detail::createGlobal<PoolImpl, void>(); }
+  static Pool& pool() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   struct PoolImpl : Pool {
@@ -163,7 +159,7 @@ struct LifoSemRawNode {
     /// the pool 1 million entries.
     static constexpr size_t capacity = 1 << 20;
 
-    PoolImpl() : Pool(static_cast<uint32_t>(capacity)) {}
+    PoolImpl() : Pool(static_cast<uint32_t>(capacity)) { __builtin_trap() /* STUB: not implemented */; }
   };
 };
 
@@ -182,33 +178,18 @@ struct LifoSemNode : public LifoSemRawNode<Atom> {
       "Handoff alignment constraint not satisfied");
 
   template <typename... Args>
-  void init(Args&&... args) {
-    new (&this->raw) Handoff(std::forward<Args>(args)...);
-  }
+  void init(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
-  void destroy() {
-    handoff().~Handoff();
-    if (kIsDebug) {
-      memset(&this->raw, 'F', sizeof(this->raw));
-    }
-  }
+  void destroy() { __builtin_trap() /* STUB: not implemented */; }
 
-  Handoff& handoff() {
-    return *static_cast<Handoff*>(static_cast<void*>(&this->raw));
-  }
+  Handoff& handoff() { __builtin_trap() /* STUB: not implemented */; }
 
-  const Handoff& handoff() const {
-    return *static_cast<const Handoff*>(static_cast<const void*>(&this->raw));
-  }
+  const Handoff& handoff() const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename Handoff, template <typename> class Atom>
 struct LifoSemNodeRecycler {
-  void operator()(LifoSemNode<Handoff, Atom>* elem) const {
-    elem->destroy();
-    auto idx = LifoSemRawNode<Atom>::pool().locateElem(elem);
-    LifoSemRawNode<Atom>::pool().recycleIndex(idx);
-  }
+  void operator()(LifoSemNode<Handoff, Atom>* elem) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /// LifoSemHead is a 64-bit struct that holds a 32-bit value, some state
@@ -248,104 +229,46 @@ class LifoSemHead {
 
   //////// getters
 
-  inline uint32_t idx() const {
-    assert(isNodeIdx());
-    assert(uint32_t(bits) != 0);
-    return uint32_t(bits);
-  }
-  inline uint32_t value() const {
-    assert(!isNodeIdx());
-    return uint32_t(bits);
-  }
-  inline constexpr bool isNodeIdx() const {
-    return (bits & IsNodeIdxMask) != 0;
-  }
-  inline constexpr bool isShutdown() const {
-    return (bits & IsShutdownMask) != 0;
-  }
-  inline constexpr bool isLocked() const { return (bits & IsLockedMask) != 0; }
-  inline constexpr uint32_t seq() const { return uint32_t(bits >> SeqShift); }
+  inline uint32_t idx() const { __builtin_trap() /* STUB: not implemented */; }
+  inline uint32_t value() const { __builtin_trap() /* STUB: not implemented */; }
+  inline constexpr bool isNodeIdx() const { return {}; }
+  inline constexpr bool isShutdown() const { return {}; }
+  inline constexpr bool isLocked() const { return {}; }
+  inline constexpr uint32_t seq() const { return {}; }
 
   //////// setter-like things return a new struct
 
   /// This should only be used for initial construction, not for setting
   /// the value, because it clears the sequence number
-  static inline constexpr LifoSemHead fresh(uint32_t value) {
-    return LifoSemHead{value};
-  }
+  static inline constexpr LifoSemHead fresh(uint32_t value) { return {}; }
 
   /// Returns the LifoSemHead that results from popping a waiter node,
   /// given the current waiter node's next ptr
-  inline LifoSemHead withPop(uint32_t idxNext) const {
-    assert(!isLocked());
-    assert(isNodeIdx());
-    if (idxNext == 0) {
-      // no isNodeIdx bit or data bits.  Wraparound of seq bits is okay
-      return LifoSemHead{(bits & (SeqMask | IsShutdownMask)) + SeqIncr};
-    } else {
-      // preserve sequence bits (incremented with wraparound okay) and
-      // isNodeIdx bit, replace all data bits
-      return LifoSemHead{
-          (bits & (SeqMask | IsShutdownMask | IsNodeIdxMask)) + SeqIncr +
-          idxNext};
-    }
-  }
+  inline LifoSemHead withPop(uint32_t idxNext) const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the LifoSemHead that results from pushing a new waiter node
-  inline LifoSemHead withPush(uint32_t _idx) const {
-    assert(!isLocked());
-    assert(isNodeIdx() || value() == 0);
-    assert(!isShutdown());
-    assert(_idx != 0);
-    return LifoSemHead{(bits & SeqMask) | IsNodeIdxMask | _idx};
-  }
+  inline LifoSemHead withPush(uint32_t _idx) const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the LifoSemHead with value increased by delta, with
   /// saturation if the maximum value is reached
-  inline LifoSemHead withValueIncr(uint32_t delta) const {
-    assert(!isLocked());
-    assert(!isNodeIdx());
-    auto rv = LifoSemHead{bits + SeqIncr + delta};
-    if (FOLLY_UNLIKELY(rv.isNodeIdx())) {
-      // value has overflowed into the isNodeIdx bit
-      rv = LifoSemHead{(rv.bits & ~IsNodeIdxMask) | (IsNodeIdxMask - 1)};
-    }
-    return rv;
-  }
+  inline LifoSemHead withValueIncr(uint32_t delta) const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the LifoSemHead that results from decrementing the value
-  inline LifoSemHead withValueDecr(uint32_t delta) const {
-    assert(!isLocked());
-    assert(delta > 0 && delta <= value());
-    return LifoSemHead{bits + SeqIncr - delta};
-  }
+  inline LifoSemHead withValueDecr(uint32_t delta) const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the LifoSemHead with the same state as the current node,
   /// but with the shutdown bit set
-  inline LifoSemHead withShutdown() const {
-    return LifoSemHead{bits | IsShutdownMask};
-  }
+  inline LifoSemHead withShutdown() const { __builtin_trap() /* STUB: not implemented */; }
 
   // Returns LifoSemHead with lock bit set, but rest of bits unchanged.
-  inline LifoSemHead withLock() const {
-    assert(!isLocked());
-    return LifoSemHead{bits | IsLockedMask};
-  }
+  inline LifoSemHead withLock() const { __builtin_trap() /* STUB: not implemented */; }
 
   // Returns LifoSemHead with lock bit unset, and updated seqno based
   // on idx.
-  inline LifoSemHead withoutLock(uint32_t idxNext) const {
-    assert(isLocked());
-    // We need to treat this as a pop, as we may change the list head.
-    return LifoSemHead{bits & ~IsLockedMask}.withPop(idxNext);
-  }
+  inline LifoSemHead withoutLock(uint32_t idxNext) const { __builtin_trap() /* STUB: not implemented */; }
 
-  inline constexpr bool operator==(const LifoSemHead& rhs) const {
-    return bits == rhs.bits;
-  }
-  inline constexpr bool operator!=(const LifoSemHead& rhs) const {
-    return !(*this == rhs);
-  }
+  inline constexpr bool operator==(const LifoSemHead& rhs) const { return {}; }
+  inline constexpr bool operator!=(const LifoSemHead& rhs) const { return {}; }
 };
 
 /// LifoSemBase is the engine for several different types of LIFO
@@ -362,33 +285,19 @@ struct LifoSemBase {
 
   /// Constructor
   constexpr explicit LifoSemBase(uint32_t initialValue = 0)
-      : LifoSemBase({}, initialValue) {}
+      : LifoSemBase({}, initialValue) { }
   constexpr explicit LifoSemBase(const Options&, uint32_t initialValue = 0)
-      : head_(std::in_place, LifoSemHead::fresh(initialValue)) {}
+      : head_(std::in_place, LifoSemHead::fresh(initialValue)) { }
 
   LifoSemBase(LifoSemBase const&) = delete;
   LifoSemBase& operator=(LifoSemBase const&) = delete;
 
   /// Returns true on a successful handoff, and return false without changing
   /// the value of the semaphore if there are no waiters
-  bool tryPost() {
-    auto idx = incrOrPop(1, true);
-    if (idx != 0) {
-      idxToNode(idx).handoff().post();
-      return true;
-    }
-    return false;
-  }
+  bool tryPost() { __builtin_trap() /* STUB: not implemented */; }
 
   /// Silently saturates if value is already 2^32-1
-  bool post() {
-    auto idx = incrOrPop(1);
-    if (idx != 0) {
-      idxToNode(idx).handoff().post();
-      return true;
-    }
-    return false;
-  }
+  bool post() { __builtin_trap() /* STUB: not implemented */; }
 
   /// Equivalent to n calls to post(), except may be much more efficient.
   /// At any point in time at which the semaphore's value would exceed
@@ -399,170 +308,46 @@ struct LifoSemBase {
   /// guaranteeing exact saturation (similar to the cost of maintaining
   /// linearizability near the zero value, but without as much of
   /// a benefit).
-  void post(uint32_t n) {
-    uint32_t idx;
-    while (n > 0 && (idx = incrOrPop(n)) != 0) {
-      // pop accounts for only 1
-      idxToNode(idx).handoff().post();
-      --n;
-    }
-  }
+  void post(uint32_t n) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns true iff shutdown() has been called
-  bool isShutdown() const {
-    return FOLLY_UNLIKELY(head_->load(std::memory_order_acquire).isShutdown());
-  }
+  bool isShutdown() const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Prevents blocking on this semaphore, causing all blocking wait()
   /// calls to throw ShutdownSemError.  Both currently blocked wait() and
   /// future calls to wait() for which tryWait() would return false will
   /// cause an exception.  Calls to wait() for which the matching post()
   /// has already occurred will proceed normally.
-  void shutdown() {
-    // first set the shutdown bit
-    auto h = head_->load(std::memory_order_acquire);
-    while (!h.isShutdown()) {
-      if (h.isLocked()) {
-        std::this_thread::yield();
-        h = head_->load(std::memory_order_acquire);
-        continue;
-      }
-
-      if (head_->compare_exchange_strong(h, h.withShutdown())) {
-        // success
-        h = h.withShutdown();
-        break;
-      }
-      // compare_exchange_strong rereads h, retry
-    }
-
-    // now wake up any waiters
-    while (h.isNodeIdx()) {
-      if (h.isLocked()) {
-        std::this_thread::yield();
-        h = head_->load(std::memory_order_acquire);
-        continue;
-      }
-      auto& node = idxToNode(h.idx());
-      auto repl = h.withPop(node.next.load(std::memory_order_relaxed));
-      if (head_->compare_exchange_strong(h, repl)) {
-        // successful pop, wake up the waiter and move on.  The next
-        // field is used to convey that this wakeup didn't consume a value
-        node.setShutdownNotice();
-        node.handoff().post();
-        h = repl;
-      }
-    }
-  }
+  void shutdown() { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns true iff value was decremented
-  bool tryWait() {
-    uint32_t n = 1;
-    auto rv = decrOrPush(n, 0);
-    assert(
-        (rv == WaitResult::DECR && n == 0) ||
-        (rv != WaitResult::DECR && n == 1));
-    // SHUTDOWN is okay here, since we don't actually wait
-    return rv == WaitResult::DECR;
-  }
+  bool tryWait() { __builtin_trap() /* STUB: not implemented */; }
 
   /// Equivalent to (but may be much more efficient than) n calls to
   /// tryWait().  Returns the total amount by which the semaphore's value
   /// was decreased
-  uint32_t tryWait(uint32_t n) {
-    auto const orig = n;
-    while (n > 0) {
-#ifndef NDEBUG
-      auto prev = n;
-#endif
-      auto rv = decrOrPush(n, 0);
-      assert(
-          (rv == WaitResult::DECR && n < prev) ||
-          (rv != WaitResult::DECR && n == prev));
-      if (rv != WaitResult::DECR) {
-        break;
-      }
-    }
-    return orig - n;
-  }
+  uint32_t tryWait(uint32_t n) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Blocks the current thread until there is a matching post or the
   /// semaphore is shut down.  Throws ShutdownSemError if the semaphore
   /// has been shut down and this method would otherwise be blocking.
   /// Note that wait() doesn't throw during shutdown if tryWait() would
   /// return true
-  void wait() {
-    auto const deadline = std::chrono::steady_clock::time_point::max();
-    auto res = try_wait_until(deadline);
-    FOLLY_SAFE_DCHECK(res, "infinity time has passed");
-  }
+  void wait() { __builtin_trap() /* STUB: not implemented */; }
 
-  bool try_wait() { return tryWait(); }
+  bool try_wait() { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Rep, typename Period>
-  bool try_wait_for(const std::chrono::duration<Rep, Period>& timeout) {
-    return try_wait_until(timeout + std::chrono::steady_clock::now());
-  }
+  bool try_wait_for(const std::chrono::duration<Rep, Period>& timeout) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Clock, typename Duration>
   bool try_wait_until(
-      const std::chrono::time_point<Clock, Duration>& deadline) {
-    // early check isn't required for correctness, but is an important
-    // perf win if we can avoid allocating and deallocating a node
-    if (tryWait()) {
-      return true;
-    }
-
-    // allocateNode() won't compile unless Handoff has a default
-    // constructor
-    UniquePtr node = allocateNode();
-
-    auto rv = tryWaitOrPush(*node);
-    if (FOLLY_UNLIKELY(rv == WaitResult::SHUTDOWN)) {
-      assert(isShutdown());
-      throw ShutdownSemError("wait() would block but semaphore is shut down");
-    }
-
-    if (rv == WaitResult::PUSH) {
-      if (!node->handoff().try_wait_until(deadline)) {
-        if (tryRemoveNode(*node)) {
-          return false;
-        } else {
-          // We could not remove our node. Return to waiting.
-          //
-          // This only happens if we lose a removal race with post(),
-          // so we are not likely to wait long.  This is only
-          // necessary to ensure we don't return node's memory back to
-          // IndexedMemPool before post() has had a chance to post to
-          // handoff().  In a stronger memory reclamation scheme, such
-          // as hazptr or rcu, this would not be necessary.
-          node->handoff().wait();
-        }
-      }
-      if (FOLLY_UNLIKELY(node->isShutdownNotice())) {
-        // this wait() didn't consume a value, it was triggered by shutdown
-        throw ShutdownSemError(
-            "blocking wait() interrupted by semaphore shutdown");
-      }
-
-      // node->handoff().wait() can't return until after the node has
-      // been popped and post()ed, so it is okay for the UniquePtr to
-      // recycle the node now
-    }
-    // else node wasn't pushed, so it is safe to recycle
-    return true;
-  }
+      const std::chrono::time_point<Clock, Duration>& deadline) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns a guess at the current value, designed for debugging.
   /// If there are no concurrent posters or waiters then this will
   /// be correct
-  uint32_t valueGuess() const {
-    // this is actually linearizable, but we don't promise that because
-    // we may want to add striping in the future to help under heavy
-    // contention
-    auto h = head_->load(std::memory_order_acquire);
-    return h.isNodeIdx() ? 0 : h.value();
-  }
+  uint32_t valueGuess() const { __builtin_trap() /* STUB: not implemented */; }
 
  protected:
   enum class WaitResult {
@@ -579,22 +364,7 @@ struct LifoSemBase {
 
   /// Returns a node that can be passed to decrOrLink
   template <typename... Args>
-  UniquePtr allocateNode(Args&&... args) {
-    auto idx = LifoSemRawNode<Atom>::pool().allocIndex();
-    if (idx != 0) {
-      auto& node = idxToNode(idx);
-      node.clearShutdownNotice();
-      try {
-        node.init(std::forward<Args>(args)...);
-      } catch (...) {
-        LifoSemRawNode<Atom>::pool().recycleIndex(idx);
-        throw;
-      }
-      return UniquePtr(&node);
-    } else {
-      return UniquePtr();
-    }
-  }
+  UniquePtr allocateNode(Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns DECR if the semaphore value was decremented (and waiterNode
   /// was untouched), PUSH if a reference to the wait node was pushed,
@@ -602,110 +372,24 @@ struct LifoSemBase {
   /// because isShutdown().  Ownership of the wait node remains the
   /// responsibility of the caller, who must not release it until after
   /// the node's Handoff has been posted.
-  WaitResult tryWaitOrPush(LifoSemNode<Handoff, Atom>& waiterNode) {
-    uint32_t n = 1;
-    return decrOrPush(n, nodeToIdx(waiterNode));
-  }
+  WaitResult tryWaitOrPush(LifoSemNode<Handoff, Atom>& waiterNode) { __builtin_trap() /* STUB: not implemented */; }
 
   // Locks the list head (blocking concurrent pushes and pops)
   // and attempts to remove this node.  Returns true if node was
   // found and removed, false if not found.
-  bool tryRemoveNode(const LifoSemNode<Handoff, Atom>& removenode) {
-    auto removeidx = nodeToIdx(removenode);
-    auto head = head_->load(std::memory_order_acquire);
-    // Try to lock the head.
-    while (true) {
-      if (head.isLocked()) {
-        std::this_thread::yield();
-        head = head_->load(std::memory_order_acquire);
-        continue;
-      }
-      if (!head.isNodeIdx()) {
-        return false;
-      }
-      if (head_->compare_exchange_weak(
-              head,
-              head.withLock(),
-              std::memory_order_acquire,
-              std::memory_order_relaxed)) {
-        break;
-      }
-    }
-    // Update local var to what head_ is, for better assert() checking.
-    head = head.withLock();
-    bool result = false;
-    auto idx = head.idx();
-    if (idx == removeidx) {
-      // pop from head.  Head seqno is updated.
-      head_->store(
-          head.withoutLock(removenode.next.load(std::memory_order_relaxed)),
-          std::memory_order_release);
-      return true;
-    }
-    auto node = &idxToNode(idx);
-    idx = node->next.load(std::memory_order_relaxed);
-    while (idx) {
-      if (idx == removeidx) {
-        // Pop from mid-list.
-        node->next.store(
-            removenode.next.load(std::memory_order_relaxed),
-            std::memory_order_relaxed);
-        result = true;
-        break;
-      }
-      node = &idxToNode(idx);
-      idx = node->next.load(std::memory_order_relaxed);
-    }
-    // Unlock and return result
-    head_->store(head.withoutLock(head.idx()), std::memory_order_release);
-    return result;
-  }
+  bool tryRemoveNode(const LifoSemNode<Handoff, Atom>& removenode) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   cacheline_aligned<folly::AtomicStruct<LifoSemHead, Atom>> head_;
 
-  static LifoSemNode<Handoff, Atom>& idxToNode(uint32_t idx) {
-    auto raw = &LifoSemRawNode<Atom>::pool()[idx];
-    return *static_cast<LifoSemNode<Handoff, Atom>*>(raw);
-  }
+  static LifoSemNode<Handoff, Atom>& idxToNode(uint32_t idx) { __builtin_trap() /* STUB: not implemented */; }
 
-  static uint32_t nodeToIdx(const LifoSemNode<Handoff, Atom>& node) {
-    return LifoSemRawNode<Atom>::pool().locateElem(&node);
-  }
+  static uint32_t nodeToIdx(const LifoSemNode<Handoff, Atom>& node) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Either increments by n and returns 0, or pops a node and returns it.
   /// If n + the stripe's value overflows, then the stripe's value
   /// saturates silently at 2^32-1
-  uint32_t incrOrPop(uint32_t n, const bool skip_increment = false) {
-    while (true) {
-      assert(n > 0);
-
-      auto head = head_->load(std::memory_order_acquire);
-      if (head.isLocked()) {
-        std::this_thread::yield();
-        continue;
-      }
-      if (head.isNodeIdx()) {
-        auto& node = idxToNode(head.idx());
-        if (head_->compare_exchange_strong(
-                head,
-                head.withPop(node.next.load(std::memory_order_relaxed)))) {
-          // successful pop
-          return head.idx();
-        }
-      } else {
-        if (skip_increment) {
-          return 0;
-        }
-        auto after = head.withValueIncr(n);
-        if (head_->compare_exchange_strong(head, after)) {
-          // successful incr
-          return 0;
-        }
-      }
-      // retry
-    }
-  }
+  uint32_t incrOrPop(uint32_t n, const bool skip_increment = false) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns DECR if some amount was decremented, with that amount
   /// subtracted from n.  If n is 1 and this function returns DECR then n
@@ -714,45 +398,7 @@ struct LifoSemBase {
   /// a push would have been performed with a valid node.  Returns SHUTDOWN
   /// if the caller should have blocked but isShutdown().  If idx == 0,
   /// may return PUSH even after isShutdown() or may return SHUTDOWN
-  WaitResult decrOrPush(uint32_t& n, uint32_t idx) {
-    assert(n > 0);
-
-    while (true) {
-      auto head = head_->load(std::memory_order_acquire);
-
-      if (head.isLocked()) {
-        std::this_thread::yield();
-        continue;
-      }
-
-      if (!head.isNodeIdx() && head.value() > 0) {
-        // decr
-        auto delta = std::min(n, head.value());
-        if (head_->compare_exchange_strong(head, head.withValueDecr(delta))) {
-          n -= delta;
-          return WaitResult::DECR;
-        }
-      } else {
-        // push
-        if (idx == 0) {
-          return WaitResult::PUSH;
-        }
-
-        if (FOLLY_UNLIKELY(head.isShutdown())) {
-          return WaitResult::SHUTDOWN;
-        }
-
-        auto& node = idxToNode(idx);
-        node.next.store(
-            head.isNodeIdx() ? head.idx() : 0, std::memory_order_relaxed);
-        if (head_->compare_exchange_strong(head, head.withPush(idx))) {
-          // push succeeded
-          return WaitResult::PUSH;
-        }
-      }
-    }
-    // retry
-  }
+  WaitResult decrOrPush(uint32_t& n, uint32_t idx) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail

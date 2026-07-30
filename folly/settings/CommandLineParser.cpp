@@ -40,48 +40,24 @@ namespace {
  */
 struct RecursiveStateHelper {
   using type = Function<RecursiveStateHelper()>;
-  /* implicit */ RecursiveStateHelper(type f) : func(std::move(f)) {}
-  explicit operator type() { return std::move(func); }
+  /* implicit */ RecursiveStateHelper(type f) : func(std::move(f)) { __builtin_trap() /* STUB: not implemented */; }
+  explicit operator type() { __builtin_trap() /* STUB: not implemented */; }
   type func;
 };
 
 using State = RecursiveStateHelper::type;
 
 // TODO: use std::string_view::starts_with, starting with C++20
-bool startsWith(std::string_view str, char ch) {
-  return !str.empty() && str.front() == ch;
-}
-std::string_view stripPrefix(std::string_view str, char ch) {
-  if (startsWith(str, ch)) {
-    return str.substr(1);
-  }
-  return str;
-}
+bool startsWith(std::string_view str, char ch) { __builtin_trap() /* STUB: not implemented */; }
+std::string_view stripPrefix(std::string_view str, char ch) { __builtin_trap() /* STUB: not implemented */; }
 } // namespace
 
 class CommandLineParser::Impl {
  public:
   explicit Impl(int& argc, char**& argv, SettingsAccessorProxy& flags_info)
-      : end_(argc), argc_(argc), argv_(argv), flagsInfo_(flags_info) {
-    end_ =
-        std::find_if(
-            argv_ + pos_,
-            argv_ + end_,
-            [](const auto& arg) { return std::strcmp(arg, "--") == 0; }) -
-        argv_;
-    last_ = end_;
-  }
+      : end_(argc), argc_(argc), argv_(argv), flagsInfo_(flags_info) { __builtin_trap() /* STUB: not implemented */; }
 
-  ArgParsingResult parse() {
-    result_ = ArgParsingResult::OK;
-
-    State state = parseFlagState();
-    while (state) {
-      state = state();
-    }
-
-    return result_;
-  }
+  ArgParsingResult parse() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   /* BEGIN State machine methods */
@@ -93,45 +69,7 @@ class CommandLineParser::Impl {
    * - parseFlagValueState
    * - setSettingState
    */
-  State parseFlagState() {
-    return [this] {
-      value_in_arg_ = true;
-      if (!haveMoreArgs()) {
-        return doneState();
-      }
-
-      auto arg = getNext();
-      if (!startsWith(arg, '-') // positional
-          || arg == "-" // stdin
-          || arg.empty() // empty?
-      ) {
-        return moveBackState();
-      }
-
-      // Like gflags allow one or two '-' in front
-      arg = stripPrefix(arg, '-');
-      arg = stripPrefix(arg, '-');
-
-      if (arg.empty()) { // reached '--' it is end of args
-        return endOfArgsState();
-      }
-
-      if (!split<false>('=', arg, flag_, value_)) {
-        flag_ = arg;
-        if (isHelpFlag()) {
-          return helpFlagState();
-        }
-
-        return parseFlagValueState();
-      }
-
-      if (isHelpFlag()) {
-        return helpFlagState();
-      }
-
-      return setSettingState();
-    };
-  }
+  State parseFlagState() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Parses value for current flag if flag's arg didn't contain a value. Can
@@ -139,50 +77,14 @@ class CommandLineParser::Impl {
    * - errorFlagValueState
    * - setSettingState
    */
-  State parseFlagValueState() {
-    return [this] {
-      auto no_value = [this] {
-        bool is_bool = is_bool_arg(flag_);
-        if (is_bool) {
-          value_ = "true";
-          return setSettingState();
-        }
-        return errorFlagValueState();
-      };
-
-      if (!haveMoreArgs()) {
-        return no_value();
-      }
-
-      value_in_arg_ = false;
-      auto arg = getNext();
-      if (startsWith(arg, '-')) {
-        pos_ -= 1;
-        value_in_arg_ = true;
-        return no_value();
-      }
-
-      value_ = arg;
-      return setSettingState();
-    };
-  }
+  State parseFlagValueState() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Handles case when there is no value for a flag and flag is not bool flag.
    * Can transition into:
    * - moveBackState
    */
-  State errorFlagValueState() {
-    return [this] {
-      if (!is_folly_setting(flag_)) {
-        return moveBackState();
-      }
-
-      fprintf(stderr, "Flag %s requires a value\n", flag_.data());
-      result_ = ArgParsingResult::ERROR;
-      return moveBackState();
-    };
-  }
+  State errorFlagValueState() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Sets folly::settings setting for current flag. Can transition into:
@@ -190,59 +92,19 @@ class CommandLineParser::Impl {
    * - moveBackState
    * - errorFlagSetState
    */
-  State setSettingState() {
-    return [this] {
-      auto settingMeta = flagsInfo_.getSettingMetadata(flag_);
-      if (!settingMeta.has_value() ||
-          settingMeta->get().commandLine == CommandLine::RejectOverrides) {
-        return moveBackState();
-      }
-
-      std::optional<std::string> errorMessage;
-      try {
-        auto result = flagsInfo_.setFromString(flag_, value_, "cli");
-        if (result.hasError()) {
-          errorMessage = toString(result.error());
-        }
-      } catch (...) {
-        errorMessage = std::string(exceptionStr(std::current_exception()));
-      }
-
-      if (errorMessage.has_value()) {
-        // move unparsed flags
-        return errorFlagSetState(std::move(errorMessage).value());
-      }
-
-      return parseFlagState();
-    };
-  }
+  State setSettingState() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Handles --help flag. Can transition into:
    * - moveBackState
    */
-  State helpFlagState() {
-    if (result_ == ArgParsingResult::OK) { // Do not reset error
-      result_ = ArgParsingResult::HELP;
-    }
-    return moveBackState();
-  }
+  State helpFlagState() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Handles case when folly::setting cannot be set. Can transition into:
    * - moveBackState
    */
-  State errorFlagSetState(std::string&& errorMessage) {
-    return [this, errorMessage = std::move(errorMessage)] {
-      XLOG(ERR) << fmt::format(
-          "Failed setting '{}' with '{}' due to '{}'",
-          flag_,
-          value_,
-          errorMessage);
-      result_ = ArgParsingResult::ERROR;
-      return moveBackState();
-    };
-  }
+  State errorFlagSetState(std::string&& errorMessage) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Moves arguments we couldn't recognize as folly::settings arguments into the
@@ -250,44 +112,24 @@ class CommandLineParser::Impl {
    * doesn't start with '--'. Can transition into:
    * - parseFlagState
    */
-  State moveBackState() {
-    return [this] {
-      // If value_in_arg_ == true we need to move both flag and value
-      move_args(value_in_arg_ ? 1 : 2);
-
-      return parseFlagState();
-    };
-  }
+  State moveBackState() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Handles case when we encounter '--' stops parsing. Can transition into:
    * - doneState
    */
-  State endOfArgsState() {
-    return [this] { return doneState(); };
-  }
+  State endOfArgsState() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Stops argument parsing state machine.
    */
-  State doneState() {
-    return [this] {
-      argv_[end_ - 1] = argv_[0];
-      argv_ += end_ - 1;
-      argc_ -= end_ - 1;
-      return State();
-    };
-  }
+  State doneState() { __builtin_trap() /* STUB: not implemented */; }
   /* END State machine methods */
 
   /**
    * Actual function which moves argument at pos_ to the end of argv
    */
-  void move_args(int num_positions) {
-    std::rotate(argv_ + pos_ - num_positions, argv_ + pos_, argv_ + last_);
-    end_ -= num_positions;
-    pos_ -= num_positions;
-  }
+  void move_args(int num_positions) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns true if a flag is folly::settings flag and it is of type bool
@@ -295,22 +137,18 @@ class CommandLineParser::Impl {
    * @param arg flag name
    * @return is bool folly::settings
    */
-  bool is_bool_arg(std::string_view arg) {
-    return flagsInfo_.isBooleanFlag(arg);
-  }
+  bool is_bool_arg(std::string_view arg) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool is_folly_setting(std::string_view arg) {
-    return flagsInfo_.hasFlag(arg);
-  }
+  bool is_folly_setting(std::string_view arg) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool isHelpFlag() { return flag_ == kHelpFlag; }
+  bool isHelpFlag() { __builtin_trap() /* STUB: not implemented */; }
 
-  bool haveMoreArgs() { return pos_ < end_; }
+  bool haveMoreArgs() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @return next argument from argv
    */
-  std::string_view getNext() { return argv_[pos_++]; }
+  std::string_view getNext() { __builtin_trap() /* STUB: not implemented */; }
 
   ArgParsingResult result_;
   bool value_in_arg_{true};
@@ -325,65 +163,29 @@ class CommandLineParser::Impl {
 
 CommandLineParser::CommandLineParser(
     int& argc, char**& argv, SettingsAccessorProxy& flags_info)
-    : impl_(std::make_unique<Impl>(argc, argv, flags_info)) {}
+    : impl_(std::make_unique<Impl>(argc, argv, flags_info)) { __builtin_trap() /* STUB: not implemented */; }
 
 CommandLineParser::CommandLineParser(CommandLineParser&&) noexcept = default;
 CommandLineParser& CommandLineParser::operator=(CommandLineParser&&) noexcept =
     default;
 CommandLineParser::~CommandLineParser() = default;
 
-ArgParsingResult CommandLineParser::parse() {
-  return impl_->parse();
-}
+ArgParsingResult CommandLineParser::parse() { __builtin_trap() /* STUB: not implemented */; }
 
-void printHelpIfNeeded(std::string_view app, bool exit_on_help) {
-  std::cerr << fmt::format("{}:\n", app);
-  Snapshot snapshot;
-  for (const auto& kv : SettingsAccessorProxy(snapshot).getSettingsMetadata()) {
-    auto s = fmt::format("--{} {}", kv.first, kv.second.description);
-    std::cerr << fmt::format("\t{}\n", s);
-
-    auto type = kv.second.typeStr;
-    auto def = kv.second.defaultStr;
-
-    std::cerr << fmt::format("\t  type: {}", type);
-    if (type != "bool") {
-      std::cerr << fmt::format(" default: {}", def);
-    }
-    std::cerr << "\n";
-  }
-
-  if (exit_on_help) {
-    exit(0);
-  }
-}
+void printHelpIfNeeded(std::string_view app, bool exit_on_help) { __builtin_trap() /* STUB: not implemented */; }
 
 ArgParsingResult parseCommandLineArguments(
     int& argc,
     char**& argv,
     std::string_view project,
     Snapshot& snapshot,
-    const SettingsAccessorProxy::SettingAliases& aliases) {
-  SettingsAccessorProxy flags_info(snapshot, project, aliases);
-  auto result = CommandLineParser(argc, argv, flags_info).parse();
-  if (result == ArgParsingResult::OK) {
-    snapshot.publish();
-  }
-  return result;
-}
+    const SettingsAccessorProxy::SettingAliases& aliases) { __builtin_trap() /* STUB: not implemented */; }
 
 ArgParsingResult parseCommandLineArguments(
     int& argc,
     char**& argv,
     std::string_view project,
     Snapshot* snapshot,
-    const SettingsAccessorProxy::SettingAliases& aliases) {
-  if (snapshot) {
-    return parseCommandLineArguments(argc, argv, project, *snapshot, aliases);
-  }
-
-  Snapshot snap;
-  return parseCommandLineArguments(argc, argv, project, snap, aliases);
-}
+    const SettingsAccessorProxy::SettingAliases& aliases) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly::settings

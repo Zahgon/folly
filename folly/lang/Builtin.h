@@ -57,16 +57,14 @@ namespace detail {
 template <typename V>
 struct predict_constinit_ {
   FOLLY_ERASE consteval /* implicit */ predict_constinit_(
-      V /* anonymous */) noexcept {}
+      V /* anonymous */) noexcept { return {}; }
 };
 
 template <typename E>
 FOLLY_ERASE constexpr E predict_(
     E exp,
     predict_constinit_<long> /* anonymous */ = 0,
-    predict_constinit_<double> /* anonymous */ = 0.) {
-  return exp;
-}
+    predict_constinit_<double> /* anonymous */ = 0.) { return {}; }
 
 } // namespace detail
 

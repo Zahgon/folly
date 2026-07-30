@@ -27,26 +27,15 @@ class UnboundedBlockingQueue : public BlockingQueue<T> {
  public:
   explicit UnboundedBlockingQueue(
       const typename Semaphore::Options& semaphoreOptions = {})
-      : sem_(semaphoreOptions) {}
+      : sem_(semaphoreOptions) { __builtin_trap() /* STUB: not implemented */; }
 
-  BlockingQueueAddResult add(T&& item) override {
-    queue_.enqueue(std::move(item));
-    return sem_.post();
-  }
+  BlockingQueueAddResult add(T&& item) override { __builtin_trap() /* STUB: not implemented */; }
 
-  T take() override {
-    sem_.wait();
-    return queue_.dequeue();
-  }
+  T take() override { __builtin_trap() /* STUB: not implemented */; }
 
-  folly::Optional<T> try_take_for(std::chrono::milliseconds time) override {
-    if (!sem_.try_wait_for(time)) {
-      return folly::none;
-    }
-    return queue_.dequeue();
-  }
+  folly::Optional<T> try_take_for(std::chrono::milliseconds time) override { __builtin_trap() /* STUB: not implemented */; }
 
-  size_t size() override { return sem_.valueGuess(); }
+  size_t size() override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   Semaphore sem_;

@@ -84,74 +84,46 @@ namespace folly {
 class Latch {
  public:
   /// The maximum value of counter supported by this implementation
-  static constexpr ptrdiff_t max() noexcept {
-    return std::numeric_limits<int32_t>::max();
-  }
+  static constexpr ptrdiff_t max() noexcept { return {}; }
 
   /// Constructs a latch and initializes its internal counter.
-  constexpr explicit Latch(ptrdiff_t expected) : count_(expected) {
-    terminate_if(expected < 0 || expected > max());
-    if (expected == 0) {
-      semaphore_.post();
-    }
-  }
+  constexpr explicit Latch(ptrdiff_t expected) : count_(expected) { }
 
   /// Atomically decrements the internal counter by `n` without blocking the
   /// caller.
-  FOLLY_ALWAYS_INLINE void count_down(ptrdiff_t n = 1) noexcept {
-    terminate_if(n < 0 || n > max());
-    if (FOLLY_LIKELY(n)) {
-      const auto count = count_.fetch_sub(n, std::memory_order_acq_rel);
-      terminate_if(count < n);
-      if (FOLLY_UNLIKELY(count == n)) {
-        semaphore_.post();
-      }
-    }
-  }
+  FOLLY_ALWAYS_INLINE void count_down(ptrdiff_t n = 1) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns true only if the internal counter has reached zero. The function
   /// does not block.
-  FOLLY_ALWAYS_INLINE bool try_wait() noexcept { return semaphore_.try_wait(); }
+  FOLLY_ALWAYS_INLINE bool try_wait() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Wait until the internal counter reaches zero, or until the given `timeout`
   /// expires. Returns true if the internal counter reached zero before the
   /// period expired, otherwise false.
   template <typename Rep, typename Period>
   FOLLY_ALWAYS_INLINE bool try_wait_for(
-      const std::chrono::duration<Rep, Period>& timeout) noexcept {
-    return semaphore_.try_wait_for(timeout);
-  }
+      const std::chrono::duration<Rep, Period>& timeout) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Wait until the internal counter reaches zero, or until the given
   /// `deadline` expires. Returns true if the internal counter reached zero
   /// before the deadline expired, otherwise false.
   template <typename Clock, typename Duration>
   FOLLY_ALWAYS_INLINE bool try_wait_until(
-      const std::chrono::time_point<Clock, Duration>& deadline) noexcept {
-    return semaphore_.try_wait_until(deadline);
-  }
+      const std::chrono::time_point<Clock, Duration>& deadline) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Equivalent to try_wait(), but available on const receivers.
-  FOLLY_ALWAYS_INLINE bool ready() const noexcept { return semaphore_.ready(); }
+  FOLLY_ALWAYS_INLINE bool ready() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Wait until the internal counter reaches zero, indefinitely.
-  FOLLY_ALWAYS_INLINE void wait() noexcept { semaphore_.wait(); }
+  FOLLY_ALWAYS_INLINE void wait() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Atomically decrement the internal counter by `n` and wait until the
   /// internal counter reaches zero, indefinitely. Equivalent to `count_down()`
   /// followed by a `wait()`.
-  FOLLY_ALWAYS_INLINE void arrive_and_wait(ptrdiff_t n = 1) noexcept {
-    count_down(n);
-    wait();
-  }
+  FOLLY_ALWAYS_INLINE void arrive_and_wait(ptrdiff_t n = 1) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  FOLLY_ALWAYS_INLINE constexpr void terminate_if(bool cond) noexcept {
-    if (cond) {
-      folly::terminate_with<std::invalid_argument>(
-          "argument outside expected range");
-    }
-  }
+  FOLLY_ALWAYS_INLINE constexpr void terminate_if(bool cond) noexcept { }
 
   std::atomic<int32_t> count_;
   SaturatingSemaphore<> semaphore_;

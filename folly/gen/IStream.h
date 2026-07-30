@@ -30,17 +30,10 @@ namespace detail {
  */
 class IStreamByLine : public GenImpl<std::string&&, IStreamByLine> {
  public:
-  IStreamByLine(std::istream& in) : in_(in) {}
+  IStreamByLine(std::istream& in) : in_(in) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Body>
-  bool apply(Body&& body) const {
-    for (std::string line; std::getline(in_, line);) {
-      if (!body(std::move(line))) {
-        return false;
-      }
-    }
-    return true;
-  }
+  bool apply(Body&& body) const { __builtin_trap() /* STUB: not implemented */; }
 
   // Technically, there could be infinite files (e.g. /dev/random), but people
   // who open those can do so at their own risk.
@@ -52,9 +45,7 @@ class IStreamByLine : public GenImpl<std::string&&, IStreamByLine> {
 
 } // namespace detail
 
-inline detail::IStreamByLine byLine(std::istream& in) {
-  return detail::IStreamByLine(in);
-}
+inline detail::IStreamByLine byLine(std::istream& in) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace gen
 } // namespace folly

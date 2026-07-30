@@ -67,7 +67,7 @@ class TimerFD {
   void cancel();
 
  protected:
-  void close() {}
+  void close() { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   class TimerFDAsyncTimeout : public folly::AsyncTimeout {

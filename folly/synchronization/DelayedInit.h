@@ -81,28 +81,20 @@ struct DelayedInit {
    * then the provided function is not called.
    */
   template <typename Func>
-  T& try_emplace_with(Func func) {
-    auto addr = static_cast<void*>(std::addressof(storage_.value));
-    call_once(storage_.init, [&] { ::new (addr) T(func()); });
-    return storage_.value;
-  }
+  T& try_emplace_with(Func func) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Gets the pre-existing value if already initialized or constructs the value
    * in-place by direct-initializing with the provided arguments.
    */
   template <typename... A>
-  T& try_emplace(A&&... a) {
-    return try_emplace_with([&] { return T(static_cast<A&&>(a)...); });
-  }
+  T& try_emplace(A&&... a) { __builtin_trap() /* STUB: not implemented */; }
   template <typename U, typename... A>
     requires std::is_constructible<T, std::initializer_list<U>, A...>::value
-  T& try_emplace(std::initializer_list<U> ilist, A&&... a) {
-    return try_emplace_with([&] { return T(ilist, static_cast<A&&>(a)...); });
-  }
+  T& try_emplace(std::initializer_list<U> ilist, A&&... a) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool has_value() const { return test_once(storage_.init); }
-  explicit operator bool() const { return has_value(); }
+  bool has_value() const { __builtin_trap() /* STUB: not implemented */; }
+  explicit operator bool() const { __builtin_trap() /* STUB: not implemented */; }
 
   T& value() [[FOLLY_ATTR_CLANG_LIFETIMEBOUND]] {
     require_value();
@@ -132,11 +124,7 @@ struct DelayedInit {
   }
 
  private:
-  void require_value() const {
-    if (!has_value()) {
-      throw_exception<std::logic_error>("tried to access empty DelayedInit");
-    }
-  }
+  void require_value() const { __builtin_trap() /* STUB: not implemented */; }
 
   struct StorageTriviallyDestructible {
     union {
@@ -144,7 +132,7 @@ struct DelayedInit {
     };
     once_flag init;
 
-    StorageTriviallyDestructible() {}
+    StorageTriviallyDestructible() { __builtin_trap() /* STUB: not implemented */; }
   };
 
   struct StorageNonTriviallyDestructible {
@@ -153,12 +141,8 @@ struct DelayedInit {
     };
     once_flag init;
 
-    StorageNonTriviallyDestructible() {}
-    ~StorageNonTriviallyDestructible() {
-      if (test_once(this->init)) {
-        this->value.~T();
-      }
-    }
+    StorageNonTriviallyDestructible() { __builtin_trap() /* STUB: not implemented */; }
+    ~StorageNonTriviallyDestructible() { __builtin_trap() /* STUB: not implemented */; }
   };
 
   using Storage = std::conditional_t<

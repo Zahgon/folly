@@ -202,18 +202,10 @@ class AtomicHashMap {
   AtomicHashMap(const AtomicHashMap&) = delete;
   AtomicHashMap& operator=(const AtomicHashMap&) = delete;
 
-  ~AtomicHashMap() {
-    const unsigned int numMaps =
-        numMapsAllocated_.load(std::memory_order_relaxed);
-    FOR_EACH_RANGE (i, 0, numMaps) {
-      SubMap* thisMap = subMaps_[i].load(std::memory_order_relaxed);
-      DCHECK(thisMap);
-      SubMap::destroy(thisMap);
-    }
-  }
+  ~AtomicHashMap() { __builtin_trap() /* STUB: not implemented */; }
 
-  key_equal key_eq() const { return key_equal(); }
-  hasher hash_function() const { return hasher(); }
+  key_equal key_eq() const { __builtin_trap() /* STUB: not implemented */; }
+  hasher hash_function() const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * insert --
@@ -230,18 +222,10 @@ class AtomicHashMap {
    *   all sub maps are full, no element is inserted, and
    *   AtomicHashMapFullError is thrown.
    */
-  std::pair<iterator, bool> insert(const value_type& r) {
-    return emplace(r.first, r.second);
-  }
-  std::pair<iterator, bool> insert(key_type k, const mapped_type& v) {
-    return emplace(k, v);
-  }
-  std::pair<iterator, bool> insert(value_type&& r) {
-    return emplace(r.first, std::move(r.second));
-  }
-  std::pair<iterator, bool> insert(key_type k, mapped_type&& v) {
-    return emplace(k, std::move(v));
-  }
+  std::pair<iterator, bool> insert(const value_type& r) { __builtin_trap() /* STUB: not implemented */; }
+  std::pair<iterator, bool> insert(key_type k, const mapped_type& v) { __builtin_trap() /* STUB: not implemented */; }
+  std::pair<iterator, bool> insert(value_type&& r) { __builtin_trap() /* STUB: not implemented */; }
+  std::pair<iterator, bool> insert(key_type k, mapped_type&& v) { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * emplace --
@@ -319,9 +303,9 @@ class AtomicHashMap {
    */
   size_t size() const;
 
-  bool empty() const { return size() == 0; }
+  bool empty() const { __builtin_trap() /* STUB: not implemented */; }
 
-  size_type count(key_type k) const { return find(k) == end() ? 0 : 1; }
+  size_type count(key_type k) const { __builtin_trap() /* STUB: not implemented */; }
 
   /*
    * findAt --
@@ -332,17 +316,8 @@ class AtomicHashMap {
    *   a valid iterator returned by find() or insert(). If idx is invalid you
    *   have a bug and the process aborts.
    */
-  iterator findAt(uint32_t idx) {
-    SimpleRetT ret = findAtInternal(idx);
-    DCHECK_LT(ret.i, numSubMaps());
-    return iterator(
-        this,
-        ret.i,
-        subMaps_[ret.i].load(std::memory_order_relaxed)->makeIter(ret.j));
-  }
-  const_iterator findAt(uint32_t idx) const {
-    return const_cast<AtomicHashMap*>(this)->findAt(idx);
-  }
+  iterator findAt(uint32_t idx) { __builtin_trap() /* STUB: not implemented */; }
+  const_iterator findAt(uint32_t idx) const { __builtin_trap() /* STUB: not implemented */; }
 
   // Total capacity - summation of capacities of all submaps.
   size_t capacity() const;
@@ -350,72 +325,34 @@ class AtomicHashMap {
   // Number of new insertions until current submaps are all at max load factor.
   size_t spaceRemaining() const;
 
-  void setEntryCountThreadCacheSize(int32_t newSize) {
-    const int numMaps = numMapsAllocated_.load(std::memory_order_acquire);
-    for (int i = 0; i < numMaps; ++i) {
-      SubMap* map = subMaps_[i].load(std::memory_order_relaxed);
-      map->setEntryCountThreadCacheSize(newSize);
-    }
-  }
+  void setEntryCountThreadCacheSize(int32_t newSize) { __builtin_trap() /* STUB: not implemented */; }
 
   // Number of sub maps allocated so far to implement this map.  The more there
   // are, the worse the performance.
-  int numSubMaps() const {
-    return numMapsAllocated_.load(std::memory_order_acquire);
-  }
+  int numSubMaps() const { __builtin_trap() /* STUB: not implemented */; }
 
-  iterator begin() {
-    iterator it(this, 0, subMaps_[0].load(std::memory_order_relaxed)->begin());
-    it.checkAdvanceToNextSubmap();
-    return it;
-  }
+  iterator begin() { __builtin_trap() /* STUB: not implemented */; }
 
-  const_iterator begin() const {
-    const_iterator it(
-        this, 0, subMaps_[0].load(std::memory_order_relaxed)->begin());
-    it.checkAdvanceToNextSubmap();
-    return it;
-  }
+  const_iterator begin() const { __builtin_trap() /* STUB: not implemented */; }
 
-  iterator end() { return iterator(); }
+  iterator end() { __builtin_trap() /* STUB: not implemented */; }
 
-  const_iterator end() const { return const_iterator(); }
+  const_iterator end() const { __builtin_trap() /* STUB: not implemented */; }
 
   /* Advanced functions for direct access: */
 
-  inline uint32_t recToIdx(const value_type& r, bool mayInsert = true) {
-    SimpleRetT ret =
-        mayInsert ? insertInternal(r.first, r.second) : findInternal(r.first);
-    return encodeIndex(ret.i, ret.j);
-  }
+  inline uint32_t recToIdx(const value_type& r, bool mayInsert = true) { __builtin_trap() /* STUB: not implemented */; }
 
-  inline uint32_t recToIdx(value_type&& r, bool mayInsert = true) {
-    SimpleRetT ret = mayInsert
-        ? insertInternal(r.first, std::move(r.second))
-        : findInternal(r.first);
-    return encodeIndex(ret.i, ret.j);
-  }
+  inline uint32_t recToIdx(value_type&& r, bool mayInsert = true) { __builtin_trap() /* STUB: not implemented */; }
 
   inline uint32_t recToIdx(
-      key_type k, const mapped_type& v, bool mayInsert = true) {
-    SimpleRetT ret = mayInsert ? insertInternal(k, v) : findInternal(k);
-    return encodeIndex(ret.i, ret.j);
-  }
+      key_type k, const mapped_type& v, bool mayInsert = true) { __builtin_trap() /* STUB: not implemented */; }
 
-  inline uint32_t recToIdx(key_type k, mapped_type&& v, bool mayInsert = true) {
-    SimpleRetT ret =
-        mayInsert ? insertInternal(k, std::move(v)) : findInternal(k);
-    return encodeIndex(ret.i, ret.j);
-  }
+  inline uint32_t recToIdx(key_type k, mapped_type&& v, bool mayInsert = true) { __builtin_trap() /* STUB: not implemented */; }
 
-  inline uint32_t keyToIdx(const KeyT k, bool mayInsert = false) {
-    return recToIdx(value_type(k), mayInsert);
-  }
+  inline uint32_t keyToIdx(const KeyT k, bool mayInsert = false) { __builtin_trap() /* STUB: not implemented */; }
 
-  inline const value_type& idxToRec(uint32_t idx) const {
-    SimpleRetT ret = findAtInternal(idx);
-    return subMaps_[ret.i].load(std::memory_order_relaxed)->idxToRec(ret.j);
-  }
+  inline const value_type& idxToRec(uint32_t idx) const { __builtin_trap() /* STUB: not implemented */; }
 
   /* Private data and helper functions... */
 
@@ -434,7 +371,7 @@ class AtomicHashMap {
     size_t j;
     uint32_t i;
     bool success;
-    SimpleRetT(uint32_t ii, size_t jj, bool s) : j(jj), i(ii), success(s) {}
+    SimpleRetT(uint32_t ii, size_t jj, bool s) : j(jj), i(ii), success(s) { __builtin_trap() /* STUB: not implemented */; }
     SimpleRetT() = default;
   };
 
@@ -457,11 +394,7 @@ class AtomicHashMap {
   std::atomic<SubMap*> subMaps_[kNumSubMaps_];
   std::atomic<uint32_t> numMapsAllocated_;
 
-  inline bool tryLockMap(unsigned int idx) {
-    SubMap* val = nullptr;
-    return subMaps_[idx].compare_exchange_strong(
-        val, (SubMap*)kLockedPtr_, std::memory_order_acquire);
-  }
+  inline bool tryLockMap(unsigned int idx) { __builtin_trap() /* STUB: not implemented */; }
 
   static inline uint32_t encodeIndex(uint32_t subMap, uint32_t subMapIdx);
 

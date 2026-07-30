@@ -70,84 +70,36 @@ class ManualExecutor
   void wait();
 
   /// Wait for work to do, and do it.
-  void makeProgress() {
-    wait();
-    run();
-  }
+  void makeProgress() { __builtin_trap() /* STUB: not implemented */; }
 
   /// Implements DrivableExecutor
-  void drive() override { makeProgress(); }
+  void drive() override { __builtin_trap() /* STUB: not implemented */; }
 
   /// makeProgress until this Future is ready.
   template <class F>
-  void waitFor(F const& f) {
-    // TODO(5427828)
-#if 0
-      while (!f.isReady())
-        makeProgress();
-#else
-    while (!f.isReady()) {
-      run();
-    }
-#endif
-  }
+  void waitFor(F const& f) { __builtin_trap() /* STUB: not implemented */; }
 
-  void scheduleAt(Func&& f, TimePoint const& t) override {
-    std::lock_guard lock(lock_);
-    scheduledFuncs_.emplace(t, std::move(f));
-    sem_.post();
-  }
+  void scheduleAt(Func&& f, TimePoint const& t) override { __builtin_trap() /* STUB: not implemented */; }
 
   /// Advance the clock. The clock never advances on its own.
   /// Advancing the clock causes some work to be done, if work is available
   /// to do (perhaps newly available because of the advanced clock).
   /// If dur is <= 0 this is a noop.
-  void advance(Duration const& dur) { advanceTo(now_ + dur); }
+  void advance(Duration const& dur) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Advance the clock to this absolute time. If t is <= now(),
   /// this is a noop.
   void advanceTo(TimePoint const& t);
 
-  TimePoint now() override { return now_; }
+  TimePoint now() override { __builtin_trap() /* STUB: not implemented */; }
 
   /// Flush the function queue. Destroys all stored functions without
   /// executing them. Returns number of removed functions.
-  std::size_t clear() {
-    std::queue<Func> funcs;
-    std::priority_queue<ScheduledFunc> scheduled_funcs;
+  std::size_t clear() { __builtin_trap() /* STUB: not implemented */; }
 
-    {
-      std::lock_guard lock(lock_);
-      funcs_.swap(funcs);
-      scheduledFuncs_.swap(scheduled_funcs);
-    }
+  bool keepAliveAcquire() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-    return funcs.size() + scheduled_funcs.size();
-  }
-
-  bool keepAliveAcquire() noexcept override {
-    keepAliveCount_.fetch_add(1, std::memory_order_relaxed);
-    return true;
-  }
-
-  void keepAliveRelease() noexcept override {
-    auto keepAliveCount = keepAliveCount_.load(std::memory_order_relaxed);
-    do {
-      DCHECK(keepAliveCount > 0);
-      if (keepAliveCount == 1) {
-        add([this] {
-          // the final count *must* be released from this executor or else if we
-          // are mid-destructor we have a data race
-          keepAliveCount_.fetch_sub(1, std::memory_order_relaxed);
-        });
-        return;
-      }
-    } while (!keepAliveCount_.compare_exchange_weak(
-        keepAliveCount,
-        keepAliveCount - 1,
-        std::memory_order_release,
-        std::memory_order_relaxed));
-  }
+  void keepAliveRelease() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   std::mutex lock_;
@@ -161,21 +113,11 @@ class ManualExecutor
     size_t ordinal;
     Func mutable func;
 
-    ScheduledFunc(TimePoint const& t, Func&& f) : time(t), func(std::move(f)) {
-      static size_t seq = 0;
-      ordinal = seq++;
-    }
+    ScheduledFunc(TimePoint const& t, Func&& f) : time(t), func(std::move(f)) { __builtin_trap() /* STUB: not implemented */; }
 
-    bool operator<(ScheduledFunc const& b) const {
-      // Earlier-scheduled things must be *higher* priority
-      // in the max-based std::priority_queue
-      if (time == b.time) {
-        return ordinal > b.ordinal;
-      }
-      return time > b.time;
-    }
+    bool operator<(ScheduledFunc const& b) const { __builtin_trap() /* STUB: not implemented */; }
 
-    Func&& moveOutFunc() const { return std::move(func); }
+    Func&& moveOutFunc() const { __builtin_trap() /* STUB: not implemented */; }
   };
   std::priority_queue<ScheduledFunc> scheduledFuncs_;
   TimePoint now_ = TimePoint::min();

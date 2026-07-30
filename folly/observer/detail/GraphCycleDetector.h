@@ -33,49 +33,12 @@ class GraphCycleDetector {
    * Add new edge. If edge creates a cycle then it's not added and false is
    * returned.
    */
-  bool addEdge(NodeId from, NodeId to) {
-    // In general case DFS may be expensive here, but in most cases to-node will
-    // have no edges, so it should be O(1).
-    NodeSet visitedNodes;
-    dfs(visitedNodes, to);
-    if (visitedNodes.count(from)) {
-      return false;
-    }
+  bool addEdge(NodeId from, NodeId to) { __builtin_trap() /* STUB: not implemented */; }
 
-    auto& nodes = edges_[from];
-    DCHECK_EQ(nodes.count(to), 0u);
-    nodes.insert(to);
-
-    return true;
-  }
-
-  void removeEdge(NodeId from, NodeId to) {
-    auto& nodes = edges_[from];
-    DCHECK(nodes.count(to));
-    nodes.erase(to);
-    if (nodes.empty()) {
-      edges_.erase(from);
-    }
-  }
+  void removeEdge(NodeId from, NodeId to) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  void dfs(NodeSet& visitedNodes, NodeId node) {
-    // We don't terminate early if cycle is detected, because this is considered
-    // an error condition, so not worth optimizing for.
-    if (visitedNodes.count(node)) {
-      return;
-    }
-
-    visitedNodes.insert(node);
-
-    if (!edges_.count(node)) {
-      return;
-    }
-
-    for (const auto& to : edges_[node]) {
-      dfs(visitedNodes, to);
-    }
-  }
+  void dfs(NodeSet& visitedNodes, NodeId node) { __builtin_trap() /* STUB: not implemented */; }
 
   std::unordered_map<NodeId, NodeSet> edges_;
 };

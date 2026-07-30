@@ -97,10 +97,10 @@ struct Lazy {
   static_assert(
       !std::is_reference<Func>::value, "Func should not be a reference type");
 
-  explicit Lazy(Func&& f) : func_(std::move(f)) {}
-  explicit Lazy(const Func& f) : func_(f) {}
+  explicit Lazy(Func&& f) : func_(std::move(f)) { __builtin_trap() /* STUB: not implemented */; }
+  explicit Lazy(const Func& f) : func_(f) { __builtin_trap() /* STUB: not implemented */; }
 
-  Lazy(Lazy&& o) : value_(std::move(o.value_)), func_(std::move(o.func_)) {}
+  Lazy(Lazy&& o) : value_(std::move(o.value_)), func_(std::move(o.func_)) { __builtin_trap() /* STUB: not implemented */; }
 
   Lazy(const Lazy&) = delete;
   Lazy& operator=(const Lazy&) = delete;
@@ -119,11 +119,7 @@ struct Lazy {
   }
 
  private:
-  void ensure_initialized() const {
-    if (!value_) {
-      value_ = func_();
-    }
-  }
+  void ensure_initialized() const { __builtin_trap() /* STUB: not implemented */; }
 
   mutable Optional<result_type> value_;
   mutable Func func_;
@@ -134,9 +130,7 @@ struct Lazy {
 //////////////////////////////////////////////////////////////////////
 
 template <class Func>
-auto lazy(Func&& fun) {
-  return detail::Lazy<remove_cvref_t<Func>>(std::forward<Func>(fun));
-}
+auto lazy(Func&& fun) { __builtin_trap() /* STUB: not implemented */; }
 
 //////////////////////////////////////////////////////////////////////
 

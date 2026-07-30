@@ -80,54 +80,21 @@ class BatchDispatcher {
 
   BatchDispatcher(ExecutorT& executor, DispatchFunctionT dispatchFunc)
       : executor_(executor),
-        state_(new DispatchState(std::move(dispatchFunc))) {}
+        state_(new DispatchState(std::move(dispatchFunc))) { __builtin_trap() /* STUB: not implemented */; }
 
-  Future<ResultT> add(ValueT value) {
-    if (state_->values.empty()) {
-      executor_.add([state = state_]() { dispatchFunctionWrapper(*state); });
-    }
-
-    folly::Promise<ResultT> resultPromise;
-    auto resultFuture = resultPromise.getFuture();
-
-    state_->values.emplace_back(std::move(value));
-    state_->promises.emplace_back(std::move(resultPromise));
-
-    return resultFuture;
-  }
+  Future<ResultT> add(ValueT value) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   struct DispatchState {
     explicit DispatchState(DispatchFunctionT&& dispatchFunction)
-        : dispatchFunc(std::move(dispatchFunction)) {}
+        : dispatchFunc(std::move(dispatchFunction)) { __builtin_trap() /* STUB: not implemented */; }
 
     DispatchFunctionT dispatchFunc;
     ValueBatchT values;
     PromiseBatchT promises;
   };
 
-  static void dispatchFunctionWrapper(DispatchState& state) {
-    ValueBatchT values;
-    PromiseBatchT promises;
-    state.values.swap(values);
-    state.promises.swap(promises);
-
-    try {
-      auto results = state.dispatchFunc(std::move(values));
-      if (results.size() != promises.size()) {
-        throw std::logic_error(
-            "Unexpected number of results returned from dispatch function");
-      }
-
-      for (size_t i = 0; i < promises.size(); i++) {
-        promises[i].setValue(std::move(results[i]));
-      }
-    } catch (...) {
-      for (size_t i = 0; i < promises.size(); i++) {
-        promises[i].setException(exception_wrapper(current_exception()));
-      }
-    }
-  }
+  static void dispatchFunctionWrapper(DispatchState& state) { __builtin_trap() /* STUB: not implemented */; }
 
   ExecutorT& executor_;
   std::shared_ptr<DispatchState> state_;

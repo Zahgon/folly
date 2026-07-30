@@ -24,39 +24,29 @@ namespace rust {
 
 struct WithInner;
 
-static inline void create_request_context() {
-  folly::RequestContext::create();
-}
+static inline void create_request_context() { __builtin_trap() /* STUB: not implemented */; }
 
 // Workaround for not being able to directly call static methods from cxx.
 // NOLINTNEXTLINE(facebook-hte-NamespaceScopedStaticDeclaration)
 static inline std::shared_ptr<folly::RequestContext>
-get_folly_request_context() {
-  return folly::RequestContext::saveContext();
-}
+get_folly_request_context() { __builtin_trap() /* STUB: not implemented */; }
 
 // Workaround for not being able to directly call static methods from cxx.
 // NOLINTNEXTLINE(facebook-hte-NamespaceScopedStaticDeclaration)
 static inline std::shared_ptr<folly::RequestContext> set_folly_request_context(
-    std::shared_ptr<folly::RequestContext> const& ctx) {
-  return folly::RequestContext::setContext(ctx);
-}
+    std::shared_ptr<folly::RequestContext> const& ctx) { __builtin_trap() /* STUB: not implemented */; }
 
 // Workaround for not being able to directly call static methods from cxx.
 // NOLINTNEXTLINE(facebook-hte-NamespaceScopedStaticDeclaration)
 static inline std::shared_ptr<folly::RequestContext>
 copy_folly_request_context_as_root(
-    std::shared_ptr<folly::RequestContext> const& ctx, intptr_t rootid) {
-  return ctx ? folly::RequestContext::copyAsRoot(*ctx, rootid) : nullptr;
-}
+    std::shared_ptr<folly::RequestContext> const& ctx, intptr_t rootid) { __builtin_trap() /* STUB: not implemented */; }
 
 // Workaround for not being able to directly call static methods from cxx.
 // NOLINTNEXTLINE(facebook-hte-NamespaceScopedStaticDeclaration)
 static inline std::shared_ptr<folly::RequestContext>
 copy_folly_request_context_as_child(
-    std::shared_ptr<folly::RequestContext> const& ctx) {
-  return ctx ? folly::RequestContext::copyAsChild(*ctx) : nullptr;
-}
+    std::shared_ptr<folly::RequestContext> const& ctx) { __builtin_trap() /* STUB: not implemented */; }
 
 std::shared_ptr<folly::RequestContext> with_folly_request_context(
     std::shared_ptr<folly::RequestContext> const& ctxt,

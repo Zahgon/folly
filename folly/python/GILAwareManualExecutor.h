@@ -39,33 +39,11 @@ class GILAwareManualExecutor
 
   void add(Func) override;
 
-  void drive() override {
-    waitBeforeDrive();
-    driveImpl();
-  }
+  void drive() override { __builtin_trap() /* STUB: not implemented */; }
 
-  bool keepAliveAcquire() noexcept override {
-    keepAliveCount_.fetch_add(1, std::memory_order_relaxed);
-    return true;
-  }
+  bool keepAliveAcquire() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-  void keepAliveRelease() noexcept override {
-    auto keepAliveCount = keepAliveCount_.load(std::memory_order_relaxed);
-    do {
-      if (keepAliveCount == 1) {
-        add([this] {
-          // the final count *must* be released from this executor or else if we
-          // are mid-destructor we have a data race
-          keepAliveCount_.fetch_sub(1, std::memory_order_relaxed);
-        });
-        return;
-      }
-    } while (!keepAliveCount_.compare_exchange_weak(
-        keepAliveCount,
-        keepAliveCount - 1,
-        std::memory_order_release,
-        std::memory_order_relaxed));
-  }
+  void keepAliveRelease() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   void waitBeforeDrive();

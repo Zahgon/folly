@@ -156,12 +156,7 @@ struct dtor_mixin<T, true, false> {
   dtor_mixin(dtor_mixin const&) = default;
   dtor_mixin& operator=(dtor_mixin&&) = default;
   dtor_mixin& operator=(dtor_mixin const&) = default;
-  ~dtor_mixin() noexcept(std::is_nothrow_destructible<T>::value) {
-    T* destruct_ptr = std::launder(
-        reinterpret_cast<T*>(
-            reinterpret_cast<Replaceable<T>*>(this)->storage_));
-    destruct_ptr->~T();
-  }
+  ~dtor_mixin() noexcept(std::is_nothrow_destructible<T>::value) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /* Not destructible */
@@ -193,22 +188,17 @@ struct default_and_move_ctor_mixin<T, false, false> {
       default;
 
  protected:
-  inline explicit default_and_move_ctor_mixin(int) {}
+  inline explicit default_and_move_ctor_mixin(int) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /* Default-constructible and move-constructible */
 template <class T>
 struct default_and_move_ctor_mixin<T, true, true> {
   inline default_and_move_ctor_mixin() noexcept(
-      std::is_nothrow_constructible<T>::value) {
-    ::new (reinterpret_cast<Replaceable<T>*>(this)->storage_) T();
-  }
+      std::is_nothrow_constructible<T>::value) { __builtin_trap() /* STUB: not implemented */; }
   inline default_and_move_ctor_mixin(
       default_and_move_ctor_mixin&&
-          other) noexcept(std::is_nothrow_constructible<T, T&&>::value) {
-    ::new (reinterpret_cast<Replaceable<T>*>(this)->storage_)
-        T(*std::move(reinterpret_cast<Replaceable<T>&>(other)));
-  }
+          other) noexcept(std::is_nothrow_constructible<T, T&&>::value) { __builtin_trap() /* STUB: not implemented */; }
   default_and_move_ctor_mixin(default_and_move_ctor_mixin const&) = default;
   default_and_move_ctor_mixin& operator=(default_and_move_ctor_mixin&&) =
       default;
@@ -216,16 +206,14 @@ struct default_and_move_ctor_mixin<T, true, true> {
       default_and_move_ctor_mixin const&) = default;
 
  protected:
-  inline explicit default_and_move_ctor_mixin(int) {}
+  inline explicit default_and_move_ctor_mixin(int) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /* Default-constructible and not move-constructible */
 template <class T>
 struct default_and_move_ctor_mixin<T, true, false> {
   inline default_and_move_ctor_mixin() noexcept(
-      std::is_nothrow_constructible<T>::value) {
-    ::new (reinterpret_cast<Replaceable<T>*>(this)->storage_) T();
-  }
+      std::is_nothrow_constructible<T>::value) { __builtin_trap() /* STUB: not implemented */; }
   default_and_move_ctor_mixin(default_and_move_ctor_mixin&&) = delete;
   default_and_move_ctor_mixin(default_and_move_ctor_mixin const&) = default;
   default_and_move_ctor_mixin& operator=(default_and_move_ctor_mixin&&) =
@@ -234,7 +222,7 @@ struct default_and_move_ctor_mixin<T, true, false> {
       default;
 
  protected:
-  inline explicit default_and_move_ctor_mixin(int) {}
+  inline explicit default_and_move_ctor_mixin(int) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /* Not default-constructible but is move-constructible */
@@ -243,10 +231,7 @@ struct default_and_move_ctor_mixin<T, false, true> {
   default_and_move_ctor_mixin() = delete;
   inline default_and_move_ctor_mixin(
       default_and_move_ctor_mixin&&
-          other) noexcept(std::is_nothrow_constructible<T, T&&>::value) {
-    ::new (reinterpret_cast<Replaceable<T>*>(this)->storage_)
-        T(*std::move(reinterpret_cast<Replaceable<T>&>(other)));
-  }
+          other) noexcept(std::is_nothrow_constructible<T, T&&>::value) { __builtin_trap() /* STUB: not implemented */; }
   default_and_move_ctor_mixin(default_and_move_ctor_mixin const&) = default;
   default_and_move_ctor_mixin& operator=(default_and_move_ctor_mixin&&) =
       default;
@@ -254,7 +239,7 @@ struct default_and_move_ctor_mixin<T, false, true> {
       default;
 
  protected:
-  inline explicit default_and_move_ctor_mixin(int) {}
+  inline explicit default_and_move_ctor_mixin(int) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <
@@ -282,15 +267,7 @@ struct move_assignment_mixin<T, true> {
   inline move_assignment_mixin&
   operator=(move_assignment_mixin&& other) noexcept(
       std::is_nothrow_destructible<T>::value &&
-      std::is_nothrow_move_constructible<T>::value) {
-    T* destruct_ptr = std::launder(
-        reinterpret_cast<T*>(
-            reinterpret_cast<Replaceable<T>*>(this)->storage_));
-    destruct_ptr->~T();
-    ::new (reinterpret_cast<Replaceable<T>*>(this)->storage_)
-        T(*std::move(reinterpret_cast<Replaceable<T>&>(other)));
-    return *this;
-  }
+      std::is_nothrow_move_constructible<T>::value) { __builtin_trap() /* STUB: not implemented */; }
   move_assignment_mixin& operator=(move_assignment_mixin const&) = default;
 };
 
@@ -312,10 +289,7 @@ template <class T>
 struct copy_ctor_mixin<T, true> {
   copy_ctor_mixin() = default;
   inline copy_ctor_mixin(copy_ctor_mixin const& other) noexcept(
-      std::is_nothrow_constructible<T, T const&>::value) {
-    ::new (reinterpret_cast<Replaceable<T>*>(this)->storage_)
-        T(*reinterpret_cast<Replaceable<T> const&>(other));
-  }
+      std::is_nothrow_constructible<T, T const&>::value) { __builtin_trap() /* STUB: not implemented */; }
   copy_ctor_mixin(copy_ctor_mixin&&) = default;
   copy_ctor_mixin& operator=(copy_ctor_mixin&&) = default;
   copy_ctor_mixin& operator=(copy_ctor_mixin const&) = default;
@@ -347,15 +321,7 @@ struct copy_assignment_mixin<T, true> {
   inline copy_assignment_mixin&
   operator=(copy_assignment_mixin const& other) noexcept(
       std::is_nothrow_destructible<T>::value &&
-      std::is_nothrow_copy_constructible<T>::value) {
-    T* destruct_ptr = std::launder(
-        reinterpret_cast<T*>(
-            reinterpret_cast<Replaceable<T>*>(this)->storage_));
-    destruct_ptr->~T();
-    ::new (reinterpret_cast<Replaceable<T>*>(this)->storage_)
-        T(*reinterpret_cast<Replaceable<T> const&>(other));
-    return *this;
-  }
+      std::is_nothrow_copy_constructible<T>::value) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename T>
@@ -380,20 +346,14 @@ using is_replaceable = is_instantiation_of<Replaceable, T>;
 
 // Function to make a Replaceable with a type deduced from its input
 template <class T>
-constexpr Replaceable<std::decay_t<T>> make_replaceable(T&& t) {
-  return Replaceable<std::decay_t<T>>(std::forward<T>(t));
-}
+constexpr Replaceable<std::decay_t<T>> make_replaceable(T&& t) { return {}; }
 
 template <class T, class... Args>
-constexpr Replaceable<T> make_replaceable(Args&&... args) {
-  return Replaceable<T>(std::in_place, std::forward<Args>(args)...);
-}
+constexpr Replaceable<T> make_replaceable(Args&&... args) { return {}; }
 
 template <class T, class U, class... Args>
 constexpr Replaceable<T> make_replaceable(
-    std::initializer_list<U> il, Args&&... args) {
-  return Replaceable<T>(std::in_place, il, std::forward<Args>(args)...);
-}
+    std::initializer_list<U> il, Args&&... args) { return {}; }
 
 template <class T>
 class alignas(T) Replaceable
@@ -439,9 +399,7 @@ class alignas(T) Replaceable
       // clang-format off
       noexcept(std::is_nothrow_constructible<T, Args&&...>::value)
       // clang-format on
-      : ctor_base(0) {
-    ::new (storage_) T(std::forward<Args>(args)...);
-  }
+      : ctor_base(0) { }
 
   template <class U, class... Args>
     requires(
@@ -454,9 +412,7 @@ class alignas(T) Replaceable
           std::initializer_list<U>,
           Args&&...>::value)
       // clang-format on
-      : ctor_base(0) {
-    ::new (storage_) T(il, std::forward<Args>(args)...);
-  }
+      : ctor_base(0) { }
 
   template <class U = T>
     requires(
@@ -468,9 +424,7 @@ class alignas(T) Replaceable
       // clang-format off
       noexcept(std::is_nothrow_constructible<T, U&&>::value)
       // clang-format on
-      : ctor_base(0) {
-    ::new (storage_) T(std::forward<U>(other));
-  }
+      : ctor_base(0) { return {}; }
 
   template <class U = T>
     requires(
@@ -482,9 +436,7 @@ class alignas(T) Replaceable
       // clang-format off
       noexcept(std::is_nothrow_constructible<T, U&&>::value)
       // clang-format on
-      : ctor_base(0) {
-    ::new (storage_) T(std::forward<U>(other));
-  }
+      : ctor_base(0) { }
 
   template <class U>
     requires(
@@ -496,9 +448,7 @@ class alignas(T) Replaceable
       // clang-format off
       noexcept(std::is_nothrow_constructible<T, U const&>::value)
       // clang-format on
-      : ctor_base(0) {
-    ::new (storage_) T(*other);
-  }
+      : ctor_base(0) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class U>
     requires(
@@ -510,9 +460,7 @@ class alignas(T) Replaceable
       // clang-format off
       noexcept(std::is_nothrow_constructible<T, U const&>::value)
       // clang-format on
-      : ctor_base(0) {
-    ::new (storage_) T(*other);
-  }
+      : ctor_base(0) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class U>
     requires(
@@ -524,9 +472,7 @@ class alignas(T) Replaceable
       // clang-format off
       noexcept(std::is_nothrow_constructible<T, U&&>::value)
       // clang-format on
-      : ctor_base(0) {
-    ::new (storage_) T(std::move(*other));
-  }
+      : ctor_base(0) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class U>
     requires(
@@ -538,9 +484,7 @@ class alignas(T) Replaceable
       // clang-format off
       noexcept(std::is_nothrow_constructible<T, U&&>::value)
       // clang-format on
-      : ctor_base(0) {
-    ::new (storage_) T(std::move(*other));
-  }
+      : ctor_base(0) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * `emplace` destructs the contained object and in-place constructs the
@@ -555,54 +499,31 @@ class alignas(T) Replaceable
    * using `Optional` instead.
    */
   template <class... Args>
-  T& emplace(Args&&... args) noexcept {
-    T* destruct_ptr = std::launder(reinterpret_cast<T*>(storage_));
-    destruct_ptr->~T();
-    return *::new (storage_) T(std::forward<Args>(args)...);
-  }
+  T& emplace(Args&&... args) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <class U, class... Args>
-  T& emplace(std::initializer_list<U> il, Args&&... args) noexcept {
-    T* destruct_ptr = std::launder(reinterpret_cast<T*>(storage_));
-    destruct_ptr->~T();
-    return *::new (storage_) T(il, std::forward<Args>(args)...);
-  }
+  T& emplace(std::initializer_list<U> il, Args&&... args) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * `swap` just calls `swap(T&, T&)`.
    */
   void swap(Replaceable& other) noexcept(
-      std::is_nothrow_swappable_v<Replaceable>) {
-    using std::swap;
-    swap(*(*this), *other);
-  }
+      std::is_nothrow_swappable_v<Replaceable>) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Methods to access the contained object. Intended to be very unsurprising.
    */
-  constexpr const T* operator->() const {
-    return std::launder(reinterpret_cast<T const*>(storage_));
-  }
+  constexpr const T* operator->() const { return {}; }
 
-  constexpr T* operator->() {
-    return std::launder(reinterpret_cast<T*>(storage_));
-  }
+  constexpr T* operator->() { return {}; }
 
-  constexpr const T& operator*() const& {
-    return *std::launder(reinterpret_cast<T const*>(storage_));
-  }
+  constexpr const T& operator*() const& { return {}; }
 
-  constexpr T& operator*() & {
-    return *std::launder(reinterpret_cast<T*>(storage_));
-  }
+  constexpr T& operator*() & { return {}; }
 
-  constexpr T&& operator*() && {
-    return std::move(*std::launder(reinterpret_cast<T*>(storage_)));
-  }
+  constexpr T&& operator*() && { return {}; }
 
-  constexpr const T&& operator*() const&& {
-    return std::move(*std::launder(reinterpret_cast<T const*>(storage_)));
-  }
+  constexpr const T&& operator*() const&& { return {}; }
 
  private:
   friend struct replaceable_detail::dtor_mixin<T>;

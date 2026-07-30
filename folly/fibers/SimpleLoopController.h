@@ -39,62 +39,24 @@ class SimpleLoopController : public LoopController {
    * and no waiting tasks remain.
    */
   template <typename F>
-  void loop(F&& func) {
-    loopThread_.store(std::this_thread::get_id(), std::memory_order_release);
-
-    bool waiting = false;
-    stopRequested_ = false;
-
-    while (FOLLY_LIKELY(waiting || !stopRequested_)) {
-      func();
-      runTimeouts();
-      if (scheduled_) {
-        scheduled_ = false;
-        runLoop();
-        waiting = fm_->hasTasks();
-      }
-    }
-
-    loopThread_.store({}, std::memory_order_release);
-  }
+  void loop(F&& func) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Requests exit from loop() as soon as all waiting tasks complete.
    */
-  void stop() { stopRequested_ = true; }
+  void stop() { __builtin_trap() /* STUB: not implemented */; }
 
-  int remoteScheduleCalled() const { return remoteScheduleCalled_; }
+  int remoteScheduleCalled() const { __builtin_trap() /* STUB: not implemented */; }
 
-  void runLoop() override {
-    runLoopThread_.store(std::this_thread::get_id(), std::memory_order_release);
-    do {
-      if (remoteLoopRun_ < remoteScheduleCalled_) {
-        for (; remoteLoopRun_ < remoteScheduleCalled_; ++remoteLoopRun_) {
-          if (fm_->shouldRunLoopRemote()) {
-            fm_->loopUntilNoReadyImpl();
-          }
-        }
-      } else {
-        fm_->loopUntilNoReadyImpl();
-      }
-    } while (remoteLoopRun_ < remoteScheduleCalled_);
-    runLoopThread_.store({}, std::memory_order_release);
-  }
+  void runLoop() override { __builtin_trap() /* STUB: not implemented */; }
 
-  void runEagerFiber(Fiber* fiber) override { fm_->runEagerFiberImpl(fiber); }
+  void runEagerFiber(Fiber* fiber) override { __builtin_trap() /* STUB: not implemented */; }
 
-  void schedule() override { scheduled_ = true; }
+  void schedule() override { __builtin_trap() /* STUB: not implemented */; }
 
-  HHWheelTimer* timer() override { return timer_.get(); }
+  HHWheelTimer* timer() override { __builtin_trap() /* STUB: not implemented */; }
 
-  bool isInLoopThread() override {
-    // One of the two will be set depending on how FiberManager is being looped
-    // in tests.
-    auto loopThread = loopThread_.load(std::memory_order_relaxed);
-    auto runInLoopThread = runLoopThread_.load(std::memory_order_relaxed);
-    auto thisThread = std::this_thread::get_id();
-    return loopThread == thisThread || runInLoopThread == thisThread;
-  }
+  bool isInLoopThread() override { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   FiberManager* fm_;
@@ -111,12 +73,9 @@ class SimpleLoopController : public LoopController {
 
   /* LoopController interface */
 
-  void setFiberManager(FiberManager* fm) override { fm_ = fm; }
+  void setFiberManager(FiberManager* fm) override { __builtin_trap() /* STUB: not implemented */; }
 
-  void scheduleThreadSafe() override {
-    ++remoteScheduleCalled_;
-    scheduled_ = true;
-  }
+  void scheduleThreadSafe() override { __builtin_trap() /* STUB: not implemented */; }
 
   void runTimeouts();
 

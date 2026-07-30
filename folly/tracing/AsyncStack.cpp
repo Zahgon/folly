@@ -76,49 +76,20 @@ namespace {
 #if FOLLY_ASYNC_STACK_ROOT_USE_PTHREAD
 static pthread_once_t initialiseTlsKeyFlag = PTHREAD_ONCE_INIT;
 
-static void ensureAsyncRootTlsKeyIsInitialised() noexcept {
-  (void)pthread_once(&initialiseTlsKeyFlag, []() noexcept {
-    int result = pthread_key_create(&folly_async_stack_root_tls_key, nullptr);
-    if (FOLLY_UNLIKELY(result != 0)) {
-      RAW_LOG(
-          FATAL,
-          "Failed to initialise folly_async_stack_root_tls_key: (error: %d)",
-          result);
-      std::terminate();
-    }
-  });
-}
+static void ensureAsyncRootTlsKeyIsInitialised() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 #endif
 
 struct AsyncStackRootHolder {
 #if FOLLY_ASYNC_STACK_ROOT_USE_PTHREAD
-  AsyncStackRootHolder() noexcept {
-    ensureAsyncRootTlsKeyIsInitialised();
-    const int result =
-        pthread_setspecific(folly_async_stack_root_tls_key, this);
-    if (FOLLY_UNLIKELY(result != 0)) {
-      RAW_LOG(
-          FATAL,
-          "Failed to set current thread's AsyncStackRoot: (error: %d)",
-          result);
-      std::terminate();
-    }
-  }
+  AsyncStackRootHolder() noexcept { __builtin_trap() /* STUB: not implemented */; }
 #endif
 
-  AsyncStackRoot* get() const noexcept {
-    return value.load(std::memory_order_relaxed);
-  }
+  AsyncStackRoot* get() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void set(AsyncStackRoot* root) noexcept {
-    std::atomic_signal_fence(std::memory_order_release);
-    value.store(root, std::memory_order_relaxed);
-  }
+  void set(AsyncStackRoot* root) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void set_relaxed(AsyncStackRoot* root) noexcept {
-    value.store(root, std::memory_order_relaxed);
-  }
+  void set_relaxed(AsyncStackRoot* root) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   std::atomic<AsyncStackRoot*> value{nullptr};
 };
@@ -127,122 +98,53 @@ static thread_local AsyncStackRootHolder currentThreadAsyncStackRoot;
 
 } // namespace
 
-AsyncStackRoot* tryGetCurrentAsyncStackRoot() noexcept {
-  return currentThreadAsyncStackRoot.get();
-}
+AsyncStackRoot* tryGetCurrentAsyncStackRoot() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 AsyncStackRoot* exchangeCurrentAsyncStackRoot(
-    AsyncStackRoot* newRoot) noexcept {
-  auto* oldStackRoot = currentThreadAsyncStackRoot.get();
-  currentThreadAsyncStackRoot.set(newRoot);
-  return oldStackRoot;
-}
+    AsyncStackRoot* newRoot) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 namespace detail {
 
 ScopedAsyncStackRoot::ScopedAsyncStackRoot(
-    void* framePointer, void* returnAddress) noexcept {
-  root_.setStackFrameContext(framePointer, returnAddress);
-  root_.nextRoot = currentThreadAsyncStackRoot.get();
-  currentThreadAsyncStackRoot.set(&root_);
-}
+    void* framePointer, void* returnAddress) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-ScopedAsyncStackRoot::~ScopedAsyncStackRoot() {
-  assert(currentThreadAsyncStackRoot.get() == &root_);
-  assert(root_.topFrame.load(std::memory_order_relaxed) == nullptr);
-  currentThreadAsyncStackRoot.set_relaxed(root_.nextRoot);
-}
+ScopedAsyncStackRoot::~ScopedAsyncStackRoot() { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 } // namespace folly
 
 namespace folly {
 
-FOLLY_NOINLINE static void* get_return_address() noexcept {
-  return FOLLY_ASYNC_STACK_RETURN_ADDRESS();
-}
+FOLLY_NOINLINE static void* get_return_address() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 // This function is a special function that returns an address
 // that can be used as a return-address and that will resolve
 // debug-info to itself.
-FOLLY_NOINLINE static void* detached_task() noexcept {
-  void* p = get_return_address();
+FOLLY_NOINLINE static void* detached_task() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  // Add this after the call to prevent the compiler from
-  // turning the call to get_return_address() into a tailcall.
-  compiler_must_not_elide(p);
+AsyncStackRoot& getCurrentAsyncStackRoot() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  return p;
-}
+AsyncStackFrame::AsyncStackFrame(MakeDetachedRootFrame) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-AsyncStackRoot& getCurrentAsyncStackRoot() noexcept {
-  auto* root = tryGetCurrentAsyncStackRoot();
-  assert(root != nullptr);
-  return *root;
-}
-
-AsyncStackFrame::AsyncStackFrame(MakeDetachedRootFrame) noexcept {
-  setReturnAddress(detached_task());
-}
-
-AsyncStackFrame& getDetachedRootAsyncStackFrame() noexcept {
-  static auto frame = AsyncStackFrame{AsyncStackFrame::MakeDetachedRootFrame{}};
-  return frame;
-}
+AsyncStackFrame& getDetachedRootAsyncStackFrame() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 #if FOLLY_HAS_COROUTINES
 
 FOLLY_NOINLINE void resumeCoroutineWithNewAsyncStackRoot(
-    coro::coroutine_handle<> h, folly::AsyncStackFrame& frame) noexcept {
-  detail::ScopedAsyncStackRoot root;
-  root.activateFrame(frame);
-  h.resume();
-}
+    coro::coroutine_handle<> h, folly::AsyncStackFrame& frame) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 #endif // FOLLY_HAS_COROUTINES
 
 namespace {
-auto& suspendedLeafFrames() {
-  static folly::Indestructible<std::unique_ptr<
-      folly::Synchronized<std::unordered_set<AsyncStackFrame*>>>>
-      instance(folly::factory_constructor, []() {
-        auto ret = std::make_unique<
-            folly::Synchronized<std::unordered_set<AsyncStackFrame*>>>();
-        __folly_leaf_frame_store = &ret->unsafeGetUnlocked();
-        return ret;
-      });
-  return **instance;
-}
+auto& suspendedLeafFrames() { __builtin_trap() /* STUB: not implemented */; }
 } // namespace
 
-void activateSuspendedLeaf(AsyncStackFrame& leafFrame) noexcept {
-  assert(leafFrame.stackRoot == nullptr);
-  leafFrame.stackRoot =
-      reinterpret_cast<AsyncStackRoot*>(::__folly_suspended_frame_cookie);
-  if constexpr (folly::kIsDebug) {
-    suspendedLeafFrames().wlock()->insert(std::addressof(leafFrame));
-  }
-}
+void activateSuspendedLeaf(AsyncStackFrame& leafFrame) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-bool isSuspendedLeafActive(AsyncStackFrame& leafFrame) noexcept {
-  return leafFrame.stackRoot ==
-      reinterpret_cast<AsyncStackRoot*>(::__folly_suspended_frame_cookie);
-}
+bool isSuspendedLeafActive(AsyncStackFrame& leafFrame) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void deactivateSuspendedLeaf(AsyncStackFrame& leafFrame) noexcept {
-  assert(
-      leafFrame.stackRoot ==
-      reinterpret_cast<AsyncStackRoot*>(::__folly_suspended_frame_cookie));
-  leafFrame.stackRoot = nullptr;
-  if constexpr (folly::kIsDebug) {
-    suspendedLeafFrames().wlock()->erase(std::addressof(leafFrame));
-  }
-}
+void deactivateSuspendedLeaf(AsyncStackFrame& leafFrame) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-void sweepSuspendedLeafFrames(folly::FunctionRef<void(AsyncStackFrame*)> fn) {
-  suspendedLeafFrames().withRLock([&](auto& frames) {
-    std::for_each(frames.begin(), frames.end(), fn);
-  });
-}
+void sweepSuspendedLeafFrames(folly::FunctionRef<void(AsyncStackFrame*)> fn) { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace folly

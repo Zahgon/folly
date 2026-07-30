@@ -28,7 +28,7 @@ class EventBaseThreadTimekeeper : public Timekeeper {
  public:
   EventBaseThreadTimekeeper() = delete;
   explicit EventBaseThreadTimekeeper(folly::EventBase& eventBase)
-      : eventBaseRef_(eventBase) {}
+      : eventBaseRef_(eventBase) { __builtin_trap() /* STUB: not implemented */; }
   ~EventBaseThreadTimekeeper() override = default;
 
   /// Implement the Timekeeper interface

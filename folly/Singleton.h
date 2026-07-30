@@ -206,27 +206,18 @@ namespace detail {
 class TypeDescriptor {
  public:
   TypeDescriptor(const std::type_info& ti, const std::type_info& tag_ti)
-      : ti_(ti), tag_ti_(tag_ti) {}
+      : ti_(ti), tag_ti_(tag_ti) { __builtin_trap() /* STUB: not implemented */; }
 
   TypeDescriptor(const TypeDescriptor& other)
-      : ti_(other.ti_), tag_ti_(other.tag_ti_) {}
+      : ti_(other.ti_), tag_ti_(other.tag_ti_) { __builtin_trap() /* STUB: not implemented */; }
 
-  TypeDescriptor& operator=(const TypeDescriptor& other) {
-    if (this != &other) {
-      ti_ = other.ti_;
-      tag_ti_ = other.tag_ti_;
-    }
-
-    return *this;
-  }
+  TypeDescriptor& operator=(const TypeDescriptor& other) { __builtin_trap() /* STUB: not implemented */; }
 
   std::string name() const;
 
   friend class TypeDescriptorHasher;
 
-  bool operator==(const TypeDescriptor& other) const {
-    return ti_ == other.ti_ && tag_ti_ == other.tag_ti_;
-  }
+  bool operator==(const TypeDescriptor& other) const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   std::type_index ti_;
@@ -235,9 +226,7 @@ class TypeDescriptor {
 
 class TypeDescriptorHasher {
  public:
-  size_t operator()(const TypeDescriptor& ti) const {
-    return folly::hash::hash_combine(ti.ti_, ti.tag_ti_);
-  }
+  size_t operator()(const TypeDescriptor& ti) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 [[noreturn]] void singletonWarnLeakyDoubleRegistrationAndAbort(
@@ -283,13 +272,9 @@ struct SingletonVaultState {
 
   void check(
       Type expected,
-      const char* msg = "Unexpected singleton state change") const {
-    if (expected != state) {
-      throw_exception<std::logic_error>(msg);
-    }
-  }
+      const char* msg = "Unexpected singleton state change") const { __builtin_trap() /* STUB: not implemented */; }
 
-  bool isDisabled() const { return state == Type::Quiescing; }
+  bool isDisabled() const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // This interface is used by SingletonVault to interact with SingletonHolders.
@@ -298,10 +283,10 @@ struct SingletonVaultState {
 class SingletonHolderBase {
  public:
   explicit SingletonHolderBase(TypeDescriptor typeDesc) noexcept
-      : type_(typeDesc) {}
+      : type_(typeDesc) { __builtin_trap() /* STUB: not implemented */; }
   virtual ~SingletonHolderBase() = default;
 
-  TypeDescriptor type() const { return type_; }
+  TypeDescriptor type() const { __builtin_trap() /* STUB: not implemented */; }
   virtual bool hasLiveInstance() = 0;
   virtual void createInstance() = 0;
   virtual bool creationStarted() = 0;
@@ -422,12 +407,9 @@ class SingletonVault {
    */
   struct ScopedExpunger {
     SingletonVault* vault;
-    explicit ScopedExpunger(SingletonVault* v) : vault(v) { expunge(); }
-    ~ScopedExpunger() { expunge(); }
-    void expunge() {
-      vault->destroyInstances();
-      vault->reenableInstances();
-    }
+    explicit ScopedExpunger(SingletonVault* v) : vault(v) { __builtin_trap() /* STUB: not implemented */; }
+    ~ScopedExpunger() { __builtin_trap() /* STUB: not implemented */; }
+    void expunge() { __builtin_trap() /* STUB: not implemented */; }
   };
 
   static Type defaultVaultType();
@@ -501,9 +483,7 @@ class SingletonVault {
   void destroyInstancesFinal();
 
   // For testing; how many registered and living singletons we have.
-  size_t registeredSingletonCount() const {
-    return singletons_.rlock()->size();
-  }
+  size_t registeredSingletonCount() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Flips to true if eager initialization was used, and has completed.
@@ -511,59 +491,37 @@ class SingletonVault {
    */
   bool eagerInitComplete() const;
 
-  size_t livingSingletonCount() const {
-    auto state = state_.rlock();
-    auto singletons = singletons_.rlock();
-
-    size_t ret = 0;
-    for (const auto& p : *singletons) {
-      if (p.second->hasLiveInstance()) {
-        ++ret;
-      }
-    }
-
-    return ret;
-  }
+  size_t livingSingletonCount() const { __builtin_trap() /* STUB: not implemented */; }
 
   // A well-known vault; you can actually have others, but this is the
   // default.
-  static SingletonVault* singleton() { return singleton<>(); }
+  static SingletonVault* singleton() { __builtin_trap() /* STUB: not implemented */; }
 
   // Gets singleton vault for any Tag. Non-default tag should be used in unit
   // tests only.
   template <typename VaultTag = detail::DefaultTag>
-  static SingletonVault* singleton() {
-    return &detail::createGlobal<SingletonVault, VaultTag>();
-  }
+  static SingletonVault* singleton() { __builtin_trap() /* STUB: not implemented */; }
 
   // Get a cancellation token that gets triggered when singleton destruction
   // starts.
   //
   // The underlying cancellation source gets reset when reenableInstances() is
   // called.
-  folly::CancellationToken getDestructionCancellationToken() {
-    return cancellationSource_.wlock()->getToken();
-  }
+  folly::CancellationToken getDestructionCancellationToken() { __builtin_trap() /* STUB: not implemented */; }
 
-  void setType(Type type) { type_.store(type, std::memory_order_relaxed); }
+  void setType(Type type) { __builtin_trap() /* STUB: not implemented */; }
 
-  void setShutdownTimeout(std::chrono::milliseconds shutdownTimeout) {
-    shutdownTimeout_ = shutdownTimeout;
-  }
+  void setShutdownTimeout(std::chrono::milliseconds shutdownTimeout) { __builtin_trap() /* STUB: not implemented */; }
 
-  void disableShutdownTimeout() {
-    shutdownTimeout_ = std::chrono::milliseconds::zero();
-  }
+  void disableShutdownTimeout() { __builtin_trap() /* STUB: not implemented */; }
 
   void addToShutdownLog(std::string message);
 
   [[noreturn]] void fireShutdownTimer();
 
-  void setFailOnUseAfterFork(bool failOnUseAfterFork) {
-    failOnUseAfterFork_ = failOnUseAfterFork;
-  }
+  void setFailOnUseAfterFork(bool failOnUseAfterFork) { __builtin_trap() /* STUB: not implemented */; }
 
-  bool isDisabled() const { return state_.rlock()->isDisabled(); }
+  bool isDisabled() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   template <typename T>
@@ -654,9 +612,7 @@ class Singleton {
    *
    * Deprecated in favor of try_get().
    */
-  [[deprecated("Replaced by try_get")]] static T* get() {
-    return getEntry().get();
-  }
+  [[deprecated("Replaced by try_get")]] static T* get() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get a weak_ptr to the singleton.
@@ -666,9 +622,7 @@ class Singleton {
    *
    * Deprecated in favor of try_get().
    */
-  [[deprecated("Replaced by try_get")]] static std::weak_ptr<T> get_weak() {
-    return getEntry().get_weak();
-  }
+  [[deprecated("Replaced by try_get")]] static std::weak_ptr<T> get_weak() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get a shared_ptr to the singleton.
@@ -677,7 +631,7 @@ class Singleton {
    * shared_ptr, because storing the shared_ptr prevents the singleton from
    * being destroyed during shutdown.
    */
-  static std::shared_ptr<T> try_get() { return getEntry().try_get(); }
+  static std::shared_ptr<T> try_get() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get a ReadMostlySharedPtr to the singleton.
@@ -686,9 +640,7 @@ class Singleton {
    * the ReadMostlySharedPtr, because storing the ReadMostlySharedPtr prevents
    * the singleton from being destroyed during shutdown.
    */
-  static folly::ReadMostlySharedPtr<T> try_get_fast() {
-    return getEntry().try_get_fast();
-  }
+  static folly::ReadMostlySharedPtr<T> try_get_fast() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Applies a callback to the possibly-nullptr singleton instance, returning
@@ -703,12 +655,10 @@ class Singleton {
    * auto ret = Singleton<T>::apply([](auto* v) { return v; });
    */
   template <typename Func>
-  static invoke_result_t<Func, T*> apply(Func f) {
-    return getEntry().apply(std::ref(f));
-  }
+  static invoke_result_t<Func, T*> apply(Func f) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Ensure the instance exists.
-  static void vivify() { getEntry().vivify(); }
+  static void vivify() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Create a singleton, which uses the default-constructor for its wrapped
@@ -719,7 +669,7 @@ class Singleton {
   explicit Singleton(
       std::nullptr_t /* _ */ = nullptr,
       typename Singleton::TeardownFunc t = nullptr)
-      : Singleton([]() { return new T; }, std::move(t)) {}
+      : Singleton([]() { return new T; }, std::move(t)) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @param c  The create function to use (in lieu of new).
@@ -727,15 +677,7 @@ class Singleton {
    */
   explicit Singleton(
       typename Singleton::CreateFunc c,
-      typename Singleton::TeardownFunc t = nullptr) {
-    if (c == nullptr) {
-      detail::singletonThrowNullCreator(typeid(T));
-    }
-
-    auto vault = SingletonVault::singleton<VaultTag>();
-    getEntry().registerSingleton(std::move(c), getTeardownFunc(std::move(t)));
-    vault->registerSingleton(&getEntry());
-  }
+      typename Singleton::TeardownFunc t = nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Specify that the singleton should be eagerly initialized.
@@ -755,11 +697,7 @@ class Singleton {
    * at some point prior to calling registrationComplete().
    * Then doEagerInit() or doEagerInitVia(Executor*) can be called.
    */
-  Singleton& shouldEagerInit() {
-    auto vault = SingletonVault::singleton<VaultTag>();
-    vault->addEagerInitSingleton(&getEntry());
-    return *this;
-  }
+  Singleton& shouldEagerInit() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Specify that the singleton should be eagerly initialized when singletons
@@ -772,11 +710,7 @@ class Singleton {
    * Use like:
    *   auto gFooInstance = Singleton<Foo>(...).shouldEagerInitOnReenable();
    */
-  Singleton& shouldEagerInitOnReenable() {
-    auto vault = SingletonVault::singleton<VaultTag>();
-    vault->addEagerInitOnReenableSingleton(&getEntry());
-    return *this;
-  }
+  Singleton& shouldEagerInitOnReenable() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Inject a mock singleton, for testing.
@@ -792,35 +726,17 @@ class Singleton {
    */
   static void make_mock(
       std::nullptr_t /* c */ = nullptr,
-      typename Singleton<T>::TeardownFunc t = nullptr) {
-    make_mock([]() { return new T; }, t);
-  }
+      typename Singleton<T>::TeardownFunc t = nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
   static void make_mock(
-      CreateFunc c, typename Singleton<T>::TeardownFunc t = nullptr) {
-    if (c == nullptr) {
-      detail::singletonThrowNullCreator(typeid(T));
-    }
-
-    auto& entry = getEntry();
-
-    entry.registerSingletonMock(c, getTeardownFunc(t));
-  }
+      CreateFunc c, typename Singleton<T>::TeardownFunc t = nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  inline static detail::SingletonHolder<T>& getEntry() {
-    return detail::SingletonHolder<T>::template singleton<Tag, VaultTag>();
-  }
+  inline static detail::SingletonHolder<T>& getEntry() { __builtin_trap() /* STUB: not implemented */; }
 
   // Construct TeardownFunc.
   static typename detail::SingletonHolder<T>::TeardownFunc getTeardownFunc(
-      TeardownFunc t) {
-    if (t == nullptr) {
-      return [](T* v) { delete v; };
-    } else {
-      return t;
-    }
-  }
+      TeardownFunc t) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <typename T, typename Tag = detail::DefaultTag>
@@ -828,42 +744,21 @@ class LeakySingleton {
  public:
   using CreateFunc = std::function<T*()>;
 
-  LeakySingleton() : LeakySingleton([] { return new T(); }) {}
+  LeakySingleton() : LeakySingleton([] { return new T(); }) { __builtin_trap() /* STUB: not implemented */; }
 
-  explicit LeakySingleton(CreateFunc createFunc) {
-    auto& entry = entryInstance();
-    if (entry.state != State::NotRegistered) {
-      detail::singletonWarnLeakyDoubleRegistrationAndAbort(entry.type_);
-    }
-    entry.createFunc = createFunc;
-    entry.state = State::Dead;
-  }
+  explicit LeakySingleton(CreateFunc createFunc) { __builtin_trap() /* STUB: not implemented */; }
 
-  static T& get() { return instance(); }
+  static T& get() { __builtin_trap() /* STUB: not implemented */; }
 
-  static void make_mock(std::nullptr_t /* c */ = nullptr) {
-    make_mock([]() { return new T; });
-  }
+  static void make_mock(std::nullptr_t /* c */ = nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
-  static void make_mock(CreateFunc createFunc) {
-    if (createFunc == nullptr) {
-      detail::singletonThrowNullCreator(typeid(T));
-    }
-
-    auto& entry = entryInstance();
-    std::lock_guard lg(entry.mutex);
-    if (entry.ptr) {
-      lsan_ignore_object(std::atomic_exchange(&entry.ptr, (T*)nullptr));
-    }
-    entry.createFunc = createFunc;
-    entry.state = State::Dead;
-  }
+  static void make_mock(CreateFunc createFunc) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   enum class State { NotRegistered, Dead, Living };
 
   struct Entry {
-    Entry() noexcept {}
+    Entry() noexcept { __builtin_trap() /* STUB: not implemented */; }
     Entry(const Entry&) = delete;
     Entry& operator=(const Entry&) = delete;
 
@@ -874,32 +769,11 @@ class LeakySingleton {
     detail::TypeDescriptor type_{typeid(T), typeid(Tag)};
   };
 
-  static Entry& entryInstance() { return detail::createGlobal<Entry, Tag>(); }
+  static Entry& entryInstance() { __builtin_trap() /* STUB: not implemented */; }
 
-  static T& instance() {
-    auto& entry = entryInstance();
-    if (FOLLY_UNLIKELY(entry.state != State::Living)) {
-      createInstance();
-    }
+  static T& instance() { __builtin_trap() /* STUB: not implemented */; }
 
-    return *entry.ptr;
-  }
-
-  static void createInstance() {
-    auto& entry = entryInstance();
-
-    std::lock_guard lg(entry.mutex);
-    if (entry.state == State::Living) {
-      return;
-    }
-
-    if (entry.state == State::NotRegistered) {
-      detail::singletonWarnLeakyInstantiatingNotRegisteredAndAbort(entry.type_);
-    }
-
-    entry.ptr = entry.createFunc();
-    entry.state = State::Living;
-  }
+  static void createInstance() { __builtin_trap() /* STUB: not implemented */; }
 };
 } // namespace folly
 

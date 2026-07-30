@@ -54,56 +54,29 @@ typedef std::pair<IPAddress, uint8_t> CIDRNetwork;
 class IPAddress {
  private:
   template <typename F>
-  auto pick(F f) const {
-    return isV4() ? f(asV4()) : isV6() ? f(asV6()) : f(asNone());
-  }
+  auto pick(F f) const { __builtin_trap() /* STUB: not implemented */; }
 
   class IPAddressNone {
    public:
-    bool isZero() const { return true; }
-    size_t bitCount() const { return 0; }
-    std::string toJson() const {
-      return "{family:'AF_UNSPEC', addr:'', hash:0}";
-    }
-    std::size_t hash() const { return std::hash<uint64_t>{}(0); }
-    bool isLoopback() const {
-      throw_exception<InvalidAddressFamilyException>("empty address");
-    }
-    bool isLinkLocal() const {
-      throw_exception<InvalidAddressFamilyException>("empty address");
-    }
-    bool isLinkLocalBroadcast() const {
-      throw_exception<InvalidAddressFamilyException>("empty address");
-    }
-    bool isNonroutable() const {
-      throw_exception<InvalidAddressFamilyException>("empty address");
-    }
-    bool isPrivate() const {
-      throw_exception<InvalidAddressFamilyException>("empty address");
-    }
-    bool isMulticast() const {
-      throw_exception<InvalidAddressFamilyException>("empty address");
-    }
-    IPAddress mask(uint8_t numBits) const {
-      (void)numBits;
-      return IPAddress();
-    }
-    std::string str() const { return ""; }
-    std::string toFullyQualified() const { return ""; }
-    void toFullyQualifiedAppend(std::string& out) const {
-      (void)out;
-      return;
-    }
-    uint8_t version() const { return 0; }
-    const unsigned char* bytes() const { return nullptr; }
+    bool isZero() const { __builtin_trap() /* STUB: not implemented */; }
+    size_t bitCount() const { __builtin_trap() /* STUB: not implemented */; }
+    std::string toJson() const { __builtin_trap() /* STUB: not implemented */; }
+    std::size_t hash() const { __builtin_trap() /* STUB: not implemented */; }
+    bool isLoopback() const { __builtin_trap() /* STUB: not implemented */; }
+    bool isLinkLocal() const { __builtin_trap() /* STUB: not implemented */; }
+    bool isLinkLocalBroadcast() const { __builtin_trap() /* STUB: not implemented */; }
+    bool isNonroutable() const { __builtin_trap() /* STUB: not implemented */; }
+    bool isPrivate() const { __builtin_trap() /* STUB: not implemented */; }
+    bool isMulticast() const { __builtin_trap() /* STUB: not implemented */; }
+    IPAddress mask(uint8_t numBits) const { __builtin_trap() /* STUB: not implemented */; }
+    std::string str() const { __builtin_trap() /* STUB: not implemented */; }
+    std::string toFullyQualified() const { __builtin_trap() /* STUB: not implemented */; }
+    void toFullyQualifiedAppend(std::string& out) const { __builtin_trap() /* STUB: not implemented */; }
+    uint8_t version() const { __builtin_trap() /* STUB: not implemented */; }
+    const unsigned char* bytes() const { __builtin_trap() /* STUB: not implemented */; }
   };
 
-  IPAddressNone const& asNone() const {
-    if (!empty()) {
-      throw_exception<InvalidAddressFamilyException>("not empty");
-    }
-    return addr_.ipNoneAddr;
-  }
+  IPAddressNone const& asNone() const { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   /**
@@ -304,7 +277,7 @@ class IPAddress {
   /**
    * Return then `sa_family_t` of the IP Address
    */
-  sa_family_t family() const { return family_; }
+  sa_family_t family() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Given a `sockaddr_storage` struct, populate it with an appropriate value.
@@ -313,34 +286,7 @@ class IPAddress {
    * @param port The port number to put in the struct (defaults to 0)
    *
    */
-  int toSockaddrStorage(sockaddr_storage* dest, uint16_t port = 0) const {
-    if (dest == nullptr) {
-      throw_exception<IPAddressFormatException>("dest must not be null");
-    }
-    memset(dest, 0, sizeof(sockaddr_storage));
-    dest->ss_family = family();
-
-    if (isV4()) {
-      sockaddr_in* sin = reinterpret_cast<sockaddr_in*>(dest);
-      sin->sin_addr = asV4().toAddr();
-      sin->sin_port = port;
-#if defined(__APPLE__)
-      sin->sin_len = sizeof(*sin);
-#endif
-      return sizeof(*sin);
-    } else if (isV6()) {
-      sockaddr_in6* sin = reinterpret_cast<sockaddr_in6*>(dest);
-      sin->sin6_addr = asV6().toAddr();
-      sin->sin6_port = port;
-      sin->sin6_scope_id = asV6().getScopeId();
-#if defined(__APPLE__)
-      sin->sin6_len = sizeof(*sin);
-#endif
-      return sizeof(*sin);
-    } else {
-      throw_exception<InvalidAddressFamilyException>(family());
-    }
-  }
+  int toSockaddrStorage(sockaddr_storage* dest, uint16_t port = 0) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @overloadbrief Check if the address is found in the specified CIDR
@@ -381,54 +327,48 @@ class IPAddress {
   /**
    * Returns true if address is a v4 mapped address
    */
-  bool isIPv4Mapped() const { return isV6() && asV6().isIPv4Mapped(); }
+  bool isIPv4Mapped() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns true if address is uninitialised
    */
-  bool empty() const { return family_ == AF_UNSPEC; }
+  bool empty() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns true if address is initalised
    */
-  explicit operator bool() const { return !empty(); }
+  explicit operator bool() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns true if this represents an IPv4 address
    */
-  bool isV4() const { return family_ == AF_INET; }
+  bool isV4() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns true if this represents an IPv6 address
    */
-  bool isV6() const { return family_ == AF_INET6; }
+  bool isV6() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns true if the address is all zeros
    */
-  bool isZero() const {
-    return pick([&](auto& _) { return _.isZero(); });
-  }
+  bool isZero() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * The number of bits in the address representation
    */
-  size_t bitCount() const {
-    return pick([&](auto& _) { return _.bitCount(); });
-  }
+  size_t bitCount() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * The number of bytes in the address representation
    */
-  size_t byteCount() const { return bitCount() / 8; }
+  size_t byteCount() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the nth most significant bit of the IP address (0-indexed).
    * @param bitIndex n
    */
-  bool getNthMSBit(size_t bitIndex) const {
-    return detail::getNthMSBitImpl(*this, bitIndex, family());
-  }
+  bool getNthMSBit(size_t bitIndex) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the nth most significant byte of the IP address (0-indexed).
@@ -440,17 +380,13 @@ class IPAddress {
    * Get the nth bit of the IP address (0-indexed).
    * @param bitIndex n
    */
-  bool getNthLSBit(size_t bitIndex) const {
-    return getNthMSBit(bitCount() - bitIndex - 1);
-  }
+  bool getNthLSBit(size_t bitIndex) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get the nth byte of the IP address (0-indexed).
    * @param byteIndex n
    */
-  uint8_t getNthLSByte(size_t byteIndex) const {
-    return getNthMSByte(byteCount() - byteIndex - 1);
-  }
+  uint8_t getNthLSByte(size_t byteIndex) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Get a json representation of the IP address.
@@ -459,37 +395,27 @@ class IPAddress {
    * or logging. The string will take the form of a JSON object that looks like:
    *  `{family:'AF_INET|AF_INET6', addr:'address', hash:long}`.
    */
-  std::string toJson() const {
-    return pick([&](auto& _) { return _.toJson(); });
-  }
+  std::string toJson() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns a hash of the IP address.
    */
-  std::size_t hash() const {
-    return pick([&](auto& _) { return _.hash(); });
-  }
+  std::size_t hash() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return true if the IP address qualifies as localhost.
    */
-  bool isLoopback() const {
-    return pick([&](auto& _) { return _.isLoopback(); });
-  }
+  bool isLoopback() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return true if the IP address qualifies as link local
    */
-  bool isLinkLocal() const {
-    return pick([&](auto& _) { return _.isLinkLocal(); });
-  }
+  bool isLinkLocal() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return true if the IP address qualifies as broadcast.
    */
-  bool isLinkLocalBroadcast() const {
-    return pick([&](auto& _) { return _.isLinkLocalBroadcast(); });
-  }
+  bool isLinkLocalBroadcast() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return true if the IP address is a special purpose address, as defined per
@@ -498,25 +424,19 @@ class IPAddress {
    * For V6, true if the address is not in one of global scope blocks:
    * 2000::/3, ffxe::/16.
    */
-  bool isNonroutable() const {
-    return pick([&](auto& _) { return _.isNonroutable(); });
-  }
+  bool isNonroutable() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return true if the IP address is private, as per RFC 1918 and RFC 4193.
    *
    * For example, 192.168.xxx.xxx or fc00::/7 addresses.
    */
-  bool isPrivate() const {
-    return pick([&](auto& _) { return _.isPrivate(); });
-  }
+  bool isPrivate() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return true if the IP address is a multicast address.
    */
-  bool isMulticast() const {
-    return pick([&](auto& _) { return _.isMulticast(); });
-  }
+  bool isMulticast() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Creates an IPAddress instance with all but most significant numBits set to
@@ -527,9 +447,7 @@ class IPAddress {
    * @param [in] numBits number of bits to mask
    * @return IPAddress instance with bits set to 0
    */
-  IPAddress mask(uint8_t numBits) const {
-    return pick([&](auto& _) { return IPAddress(_.mask(numBits)); });
-  }
+  IPAddress mask(uint8_t numBits) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Provides a string representation of address.
@@ -538,9 +456,7 @@ class IPAddress {
    *
    * @note The string representation is calculated on demand.
    */
-  std::string str() const {
-    return pick([&](auto& _) { return _.str(); });
-  }
+  std::string str() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Return the fully qualified string representation of the address.
@@ -548,23 +464,17 @@ class IPAddress {
    * For V4 addresses this is the same as calling str(). For V6 addresses
    * this is the hex representation with : characters inserted every 4 digits.
    */
-  std::string toFullyQualified() const {
-    return pick([&](auto& _) { return _.toFullyQualified(); });
-  }
+  std::string toFullyQualified() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Same as toFullyQualified() but append to an output string.
    */
-  void toFullyQualifiedAppend(std::string& out) const {
-    return pick([&](auto& _) { return _.toFullyQualifiedAppend(out); });
-  }
+  void toFullyQualifiedAppend(std::string& out) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns the IP address version. 0 if empty, 4 or 6 if nonempty.
    */
-  uint8_t version() const {
-    return pick([&](auto& _) { return _.version(); });
-  }
+  uint8_t version() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Returns a pointer to the to IP address bytes, in network byte order.
@@ -581,9 +491,9 @@ class IPAddress {
     IPAddressNone ipNoneAddr;
     IPAddressV4 ipV4Addr;
     IPAddressV6 ipV6Addr;
-    IPAddressV46() noexcept : ipNoneAddr() {}
-    explicit IPAddressV46(const IPAddressV4& addr) noexcept : ipV4Addr(addr) {}
-    explicit IPAddressV46(const IPAddressV6& addr) noexcept : ipV6Addr(addr) {}
+    IPAddressV46() noexcept : ipNoneAddr() { __builtin_trap() /* STUB: not implemented */; }
+    explicit IPAddressV46(const IPAddressV4& addr) noexcept : ipV4Addr(addr) { __builtin_trap() /* STUB: not implemented */; }
+    explicit IPAddressV46(const IPAddressV6& addr) noexcept : ipV6Addr(addr) { __builtin_trap() /* STUB: not implemented */; }
   } IPAddressV46;
   IPAddressV46 addr_;
   sa_family_t family_;
@@ -621,9 +531,7 @@ bool operator==(const IPAddress& addr1, const IPAddress& addr2);
  *
  * V4-to-V6-mapped addresses are compared as V4 addresses.
  */
-inline bool operator!=(const IPAddress& addr1, const IPAddress& addr2) {
-  return !(addr1 == addr2);
-}
+inline bool operator!=(const IPAddress& addr1, const IPAddress& addr2) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Three-way comparison for IPAddress.
@@ -638,6 +546,6 @@ std::strong_ordering operator<=>(
 namespace std {
 template <>
 struct hash<folly::IPAddress> {
-  size_t operator()(const folly::IPAddress& addr) const { return addr.hash(); }
+  size_t operator()(const folly::IPAddress& addr) const { __builtin_trap() /* STUB: not implemented */; }
 };
 } // namespace std

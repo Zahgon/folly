@@ -61,7 +61,7 @@ class StripedEDFThreadPoolExecutor
           std::make_shared<NamedThreadFactory>("StripedEDFTP"),
       const Options& options = defaultOptions())
       : StripedEDFThreadPoolExecutor(
-            {numThreads, numThreads}, std::move(threadFactory), options) {}
+            {numThreads, numThreads}, std::move(threadFactory), options) { __builtin_trap() /* STUB: not implemented */; }
 
   explicit StripedEDFThreadPoolExecutor(
       std::pair<size_t, size_t> numThreads,
@@ -76,7 +76,7 @@ class StripedEDFThreadPoolExecutor
   void add(std::vector<Func> fs, uint64_t deadline) override;
 
  private:
-  static Options defaultOptions() { return {}; }
+  static Options defaultOptions() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace folly

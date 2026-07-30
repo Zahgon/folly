@@ -54,64 +54,42 @@ class SparseByteSet {
   static constexpr uint16_t kCapacity = 256;
 
   //  No init of byte-arrays required!
-  SparseByteSet() : size_(0) {}
+  SparseByteSet() : size_(0) { __builtin_trap() /* STUB: not implemented */; }
 
   /***
    *  add(byte)
    *
    *  O(1), non-amortized.
    */
-  inline bool add(uint8_t i) {
-    bool r = !contains(i);
-    if (r) {
-      assert(size_ < kCapacity);
-      dense_[size_] = i;
-      sparse_[i] = uint8_t(size_);
-      size_++;
-    }
-    return r;
-  }
+  inline bool add(uint8_t i) { __builtin_trap() /* STUB: not implemented */; }
 
   /***
    *  remove(byte)
    *
    *  O(1), non-amortized.
    */
-  inline bool remove(uint8_t i) {
-    bool r = contains(i);
-    if (r) {
-      if (dense_[size_ - 1] != i) {
-        uint8_t last_element = dense_[size_ - 1];
-        dense_[sparse_[i]] = last_element;
-        sparse_[last_element] = sparse_[i];
-      }
-      --size_;
-    }
-    return r;
-  }
+  inline bool remove(uint8_t i) { __builtin_trap() /* STUB: not implemented */; }
 
   /***
    *  contains(byte)
    *
    *  O(1), non-amortized.
    */
-  inline bool contains(uint8_t i) const FOLLY_DISABLE_MEMORY_SANITIZER {
-    return sparse_[i] < size_ && dense_[sparse_[i]] == i;
-  }
+  inline bool contains(uint8_t i) const FOLLY_DISABLE_MEMORY_SANITIZER { __builtin_trap() /* STUB: not implemented */; }
 
   /***
    *  clear()
    *
    *  O(1), non-amortized.
    */
-  inline void clear() { size_ = 0; }
+  inline void clear() { __builtin_trap() /* STUB: not implemented */; }
 
   /***
    *  size()
    *
    *  O(1), non-amortized.
    */
-  inline uint16_t size() const { return size_; }
+  inline uint16_t size() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   uint16_t size_; // can't use uint8_t because it would overflow if all

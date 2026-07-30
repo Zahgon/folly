@@ -20,33 +20,15 @@ namespace folly {
 
 namespace detail {
 
-FOLLY_NOINLINE SingletonThreadLocalState::Tracking::Tracking() noexcept {}
+FOLLY_NOINLINE SingletonThreadLocalState::Tracking::Tracking() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-FOLLY_NOINLINE SingletonThreadLocalState::Tracking::~Tracking() {
-  for (auto& kvp : caches) {
-    kvp.first->object = nullptr;
-  }
-}
+FOLLY_NOINLINE SingletonThreadLocalState::Tracking::~Tracking() { __builtin_trap() /* STUB: not implemented */; }
 
 FOLLY_NOINLINE void SingletonThreadLocalState::LocalLifetime::destroy(
-    Tracking& tracking) noexcept {
-  auto& lifetimes = tracking.lifetimes[this];
-  for (auto cache : lifetimes) {
-    auto const it = tracking.caches.find(cache);
-    if (!--it->second) {
-      tracking.caches.erase(it);
-      cache->object = nullptr;
-    }
-  }
-  tracking.lifetimes.erase(this);
-}
+    Tracking& tracking) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 FOLLY_NOINLINE void SingletonThreadLocalState::LocalLifetime::track(
-    LocalCache& cache, Tracking& tracking, void* object) noexcept {
-  cache.object = object;
-  auto const inserted = tracking.lifetimes[this].insert(&cache);
-  tracking.caches[&cache] += inserted.second;
-}
+    LocalCache& cache, Tracking& tracking, void* object) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 } // namespace detail
 

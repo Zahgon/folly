@@ -124,50 +124,7 @@ template <class Container>
 bool readFile(
     int fd,
     Container& out,
-    size_t num_bytes = std::numeric_limits<size_t>::max()) {
-  static_assert(
-      sizeof(out[0]) == 1,
-      "readFile: only containers with byte-sized elements accepted");
-
-  size_t soFar = 0; // amount of bytes successfully read
-  SCOPE_EXIT {
-    assert(out.size() >= soFar); // resize better doesn't throw
-    out.resize(soFar);
-  };
-
-  // Obtain file size:
-  struct stat buf;
-  if (fstat(fd, &buf) == -1) {
-    return false;
-  }
-  // Some files (notably under /proc and /sys on Linux) lie about
-  // their size, so treat the size advertised by fstat under advise
-  // but don't rely on it. In particular, if the size is zero, we
-  // should attempt to read stuff. If not zero, we'll attempt to read
-  // one extra byte.
-  constexpr size_t initialAlloc = 1024 * 4;
-  out.resize(
-      std::min(
-          buf.st_size > 0 ? (size_t(buf.st_size) + 1) : initialAlloc,
-          num_bytes));
-
-  while (soFar < out.size()) {
-    const auto actual = readFull(fd, &out[soFar], out.size() - soFar);
-    if (actual == -1) {
-      return false;
-    }
-    soFar += actual;
-    if (soFar < out.size()) {
-      // File exhausted
-      break;
-    }
-    // Ew, allocate more memory. Use exponential growth to avoid
-    // quadratic behavior. Cap size to num_bytes.
-    out.resize(std::min(out.size() * 3 / 2, num_bytes));
-  }
-
-  return true;
-}
+    size_t num_bytes = std::numeric_limits<size_t>::max()) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Same as above, but takes in a file name instead of fd
@@ -176,21 +133,7 @@ template <class Container>
 bool readFile(
     const char* file_name,
     Container& out,
-    size_t num_bytes = std::numeric_limits<size_t>::max()) {
-  assert(file_name);
-
-  const auto fd = openNoInt(file_name, O_RDONLY | O_CLOEXEC);
-  if (fd == -1) {
-    return false;
-  }
-
-  SCOPE_EXIT {
-    // Ignore errors when closing the file
-    closeNoInt(fd);
-  };
-
-  return readFile(fd, out, num_bytes);
-}
+    size_t num_bytes = std::numeric_limits<size_t>::max()) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * Writes container to file. The container is assumed to be
@@ -213,17 +156,7 @@ bool writeFile(
     const Container& data,
     const char* filename,
     int flags = O_WRONLY | O_CREAT | O_TRUNC,
-    mode_t mode = 0666) {
-  static_assert(
-      sizeof(data[0]) == 1, "writeFile works with element size equal to 1");
-  int fd = fileops::open(filename, flags, mode);
-  if (fd == -1) {
-    return false;
-  }
-  bool ok = data.empty() ||
-      writeFull(fd, &data[0], data.size()) == static_cast<ssize_t>(data.size());
-  return closeNoInt(fd) == 0 && ok;
-}
+    mode_t mode = 0666) { __builtin_trap() /* STUB: not implemented */; }
 
 /* For atomic writes, do we sync to guarantee ordering or not? */
 enum class SyncType {

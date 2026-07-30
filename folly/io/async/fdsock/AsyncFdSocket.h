@@ -142,12 +142,8 @@ class AsyncFdSocket : public AsyncSocket {
    */
   SocketFds::SeqNum injectSocketSeqNumIntoFdsToSend(SocketFds* fds);
 
-  void setSendMsgParamCB(SendMsgParamsCallback*) override {
-    LOG(DFATAL) << "AsyncFdSocket::setSendMsgParamCB is forbidden";
-  }
-  void setReadAncillaryDataCB(ReadAncillaryDataCallback*) override {
-    LOG(DFATAL) << "AsyncFdSocket::setReadAncillaryDataCB is forbidden";
-  }
+  void setSendMsgParamCB(SendMsgParamsCallback*) override { __builtin_trap() /* STUB: not implemented */; }
+  void setReadAncillaryDataCB(ReadAncillaryDataCallback*) override { __builtin_trap() /* STUB: not implemented */; }
 
 // This class has no ancillary data callbacks on Windows, they wouldn't compile
 #if !defined(_WIN32)
@@ -211,18 +207,12 @@ class AsyncFdSocket : public AsyncSocket {
   class FdReadAncillaryDataCallback : public ReadAncillaryDataCallback {
    public:
     explicit FdReadAncillaryDataCallback(AsyncFdSocket* socket)
-        : socket_(socket) {}
+        : socket_(socket) { __builtin_trap() /* STUB: not implemented */; }
 
     folly::Expected<folly::Unit, AsyncSocketException> ancillaryData(
-        struct ::msghdr& msg) noexcept override {
-      socket_->enqueueFdsFromAncillaryData(msg);
-      return folly::unit;
-    }
+        struct ::msghdr& msg) noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
-    folly::MutableByteRange getAncillaryDataCtrlBuffer() noexcept override {
-      // Not checking thread because `ancillaryData()` will follow.
-      return folly::MutableByteRange(ancillaryDataCtrlBuffer_);
-    }
+    folly::MutableByteRange getAncillaryDataCtrlBuffer() noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     // Max number of fds in a single `sendmsg` / `recvmsg` message

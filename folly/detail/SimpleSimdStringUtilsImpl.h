@@ -32,31 +32,17 @@ struct SimpleSimdStringUtilsImpl {
 
   struct HasSpaceOrCntrlSymbolsLambda {
     FOLLY_ALWAYS_INLINE
-    logical_t operator()(reg_t reg) {
-      // This happens to be equivalent to std::isspace(c) || std::iscntrl(c)
-      return Platform::logical_or(
-          Platform::less_equal(reg, 0x20), Platform::equal(reg, 0x7F));
-    }
+    logical_t operator()(reg_t reg) { __builtin_trap() /* STUB: not implemented */; }
   };
 
   FOLLY_ALWAYS_INLINE
-  static bool hasSpaceOrCntrlSymbols(folly::StringPiece s) {
-    return simd::detail::simdAnyOf<Platform, /*unrolling*/ 4>(
-        reinterpret_cast<const std::uint8_t*>(s.data()),
-        reinterpret_cast<const std::uint8_t*>(s.data() + s.size()),
-        HasSpaceOrCntrlSymbolsLambda{});
-  }
+  static bool hasSpaceOrCntrlSymbols(folly::StringPiece s) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <>
 struct SimpleSimdStringUtilsImpl<void> {
   FOLLY_ALWAYS_INLINE
-  static bool hasSpaceOrCntrlSymbols(folly::StringPiece s) {
-    return std::any_of(s.begin(), s.end(), [](char c) {
-      std::uint32_t uc = static_cast<std::uint8_t>(c);
-      return uc <= 0x20 || c == 0x7F;
-    });
-  }
+  static bool hasSpaceOrCntrlSymbols(folly::StringPiece s) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 } // namespace detail

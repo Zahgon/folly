@@ -156,45 +156,7 @@ class AsyncScope {
       bool throwOnJoin,
       folly::exception_wrapper& maybeException,
       std::optional<source_location> source,
-      std::atomic<bool>& exceptionRaised) {
-    static_assert(
-        std::is_void_v<await_result_t<Awaitable>> ||
-            std::is_same_v<await_result_t<Awaitable>, folly::Unit>,
-        "Result of the task would be discarded. Make sure task result is either void or folly::Unit.");
-
-    exception_wrapper exn;
-    try {
-      if constexpr (detail::is_awaitable_try<Awaitable>) {
-        auto ret = co_await co_awaitTry(std::move(awaitable));
-        if (ret.hasException()) {
-          exn = std::move(ret.exception());
-        }
-      } else {
-        co_await std::move(awaitable);
-      }
-    } catch (...) {
-      // not-awaitable-try awaitables and not-noexcept-copy-constructible values
-      exn = exception_wrapper(std::current_exception());
-    }
-    if (exn && !exn.get_exception<OperationCancelled>()) {
-      if (throwOnJoin) {
-        LOG(ERROR)
-            << (source.has_value() ? sourceLocationToString(source.value())
-                                   : "")
-            << "Unhandled exception thrown from task added to AsyncScope: "
-            << exn;
-        if (!exceptionRaised.exchange(true)) {
-          maybeException = std::move(exn);
-        }
-      } else {
-        LOG(DFATAL)
-            << (source.has_value() ? sourceLocationToString(source.value())
-                                   : "")
-            << "Unhandled exception thrown from task added to AsyncScope: "
-            << exn;
-      }
-    }
-  }
+      std::atomic<bool>& exceptionRaised) { __builtin_trap() /* STUB: not implemented */; }
 
   detail::Barrier barrier_{1};
   relaxed_atomic<bool> anyTasksStarted_{false};
@@ -205,70 +167,28 @@ class AsyncScope {
   std::atomic<bool> exceptionRaised_{false};
 };
 
-inline AsyncScope::AsyncScope() noexcept : throwOnJoin_(false) {}
+inline AsyncScope::AsyncScope() noexcept : throwOnJoin_(false) { __builtin_trap() /* STUB: not implemented */; }
 
 inline AsyncScope::AsyncScope(bool throwOnJoin) noexcept
-    : throwOnJoin_(throwOnJoin) {}
+    : throwOnJoin_(throwOnJoin) { __builtin_trap() /* STUB: not implemented */; }
 
-inline AsyncScope::~AsyncScope() {
-  CHECK(!anyTasksStarted_ || joined_)
-      << "AsyncScope::cleanup() not yet complete";
-}
+inline AsyncScope::~AsyncScope() { __builtin_trap() /* STUB: not implemented */; }
 
-inline std::size_t AsyncScope::remaining() const noexcept {
-  const std::size_t count = barrier_.remaining();
-  return joinStarted_ ? count : (count > 1 ? count - 1 : 0);
-}
+inline std::size_t AsyncScope::remaining() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Awaitable>
 FOLLY_NOINLINE inline void AsyncScope::add(
-    Awaitable&& awaitable, void* returnAddress) {
-  CHECK(!joined_)
-      << "It is invalid to add() more work after work has been joined";
-  anyTasksStarted_ = true;
-  addImpl(
-      static_cast<Awaitable&&>(awaitable),
-      throwOnJoin_,
-      maybeException_,
-      std::nullopt,
-      exceptionRaised_)
-      .start(
-          &barrier_,
-          returnAddress ? returnAddress : FOLLY_ASYNC_STACK_RETURN_ADDRESS());
-}
+    Awaitable&& awaitable, void* returnAddress) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename Awaitable>
 FOLLY_NOINLINE inline void AsyncScope::addWithSourceLoc(
     Awaitable&& awaitable,
     void* returnAddress,
-    source_location sourceLocation) {
-  CHECK(!joined_)
-      << "It is invalid to add() more work after work has been joined";
-  anyTasksStarted_ = true;
-  addImpl(
-      static_cast<Awaitable&&>(awaitable),
-      throwOnJoin_,
-      maybeException_,
-      sourceLocation,
-      exceptionRaised_)
-      .start(
-          &barrier_,
-          returnAddress ? returnAddress : FOLLY_ASYNC_STACK_RETURN_ADDRESS());
-}
+    source_location sourceLocation) { __builtin_trap() /* STUB: not implemented */; }
 
-inline Task<void> AsyncScope::joinAsync() noexcept {
-  assert(!joinStarted_ && "It is invalid to join a scope multiple times");
-  joinStarted_ = true;
-  co_await barrier_.arriveAndWait();
-  joined_ = true;
-  if (maybeException_) {
-    co_yield co_error{std::move(maybeException_)};
-  }
-}
+inline Task<void> AsyncScope::joinAsync() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-inline folly::SemiFuture<folly::Unit> AsyncScope::cleanup() noexcept {
-  return joinAsync().semi();
-}
+inline folly::SemiFuture<folly::Unit> AsyncScope::cleanup() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * A cancellable version of AsyncScope. Work added to this scope will be
@@ -289,22 +209,22 @@ inline folly::SemiFuture<folly::Unit> AsyncScope::cleanup() noexcept {
 class CancellableAsyncScope {
  public:
   CancellableAsyncScope() noexcept
-      : cancellationToken_(cancellationSource_.getToken()) {}
+      : cancellationToken_(cancellationSource_.getToken()) { __builtin_trap() /* STUB: not implemented */; }
   explicit CancellableAsyncScope(bool throwOnJoin) noexcept
       : cancellationToken_(cancellationSource_.getToken()),
-        scope_(throwOnJoin) {}
+        scope_(throwOnJoin) { __builtin_trap() /* STUB: not implemented */; }
   explicit CancellableAsyncScope(CancellationToken&& token)
       : cancellationToken_(cancellation_token_merge(
-            cancellationSource_.getToken(), std::move(token))) {}
+            cancellationSource_.getToken(), std::move(token))) { __builtin_trap() /* STUB: not implemented */; }
   CancellableAsyncScope(CancellationToken&& token, bool throwOnJoin)
       : cancellationToken_(cancellation_token_merge(
             cancellationSource_.getToken(), std::move(token))),
-        scope_(throwOnJoin) {}
+        scope_(throwOnJoin) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Query the number of tasks added to the scope that have not yet completed.
    */
-  std::size_t remaining() const noexcept { return scope_.remaining(); }
+  std::size_t remaining() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Start the specified task/awaitable by co_awaiting it. The awaitable will be
@@ -323,40 +243,19 @@ class CancellableAsyncScope {
   FOLLY_NOINLINE void add(
       Awaitable&& awaitable,
       std::optional<CancellationToken> token = std::nullopt,
-      void* returnAddress = nullptr) {
-    scope_.add(
-        co_withCancellation(
-            token ? cancellation_token_merge(*token, cancellationToken_)
-                  : cancellationToken_,
-            static_cast<Awaitable&&>(awaitable)),
-        returnAddress ? returnAddress : FOLLY_ASYNC_STACK_RETURN_ADDRESS());
-  }
+      void* returnAddress = nullptr) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Awaitable>
   FOLLY_NOINLINE void addWithSourceLoc(
       Awaitable&& awaitable,
       std::optional<CancellationToken> token,
       void* returnAddress = nullptr,
-      source_location sourceLocation = source_location::current()) {
-    scope_.addWithSourceLoc(
-        co_withCancellation(
-            token ? cancellation_token_merge(*token, cancellationToken_)
-                  : cancellationToken_,
-            static_cast<Awaitable&&>(awaitable)),
-        returnAddress ? returnAddress : FOLLY_ASYNC_STACK_RETURN_ADDRESS(),
-        sourceLocation);
-  }
+      source_location sourceLocation = source_location::current()) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Awaitable>
   void addWithSourceLoc(
       Awaitable&& awaitable,
-      source_location sourceLocation = source_location::current()) {
-    addWithSourceLoc(
-        std::forward<Awaitable>(awaitable),
-        std::nullopt,
-        nullptr,
-        std::move(sourceLocation));
-  }
+      source_location sourceLocation = source_location::current()) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Schedules the given task on the current executor and adds it to the
@@ -372,18 +271,13 @@ class CancellableAsyncScope {
   template <class T>
   folly::coro::Task<void> co_schedule(
       folly::coro::Task<T>&& task,
-      std::optional<CancellationToken> token = std::nullopt) {
-    add(co_withExecutor(co_await co_current_executor, std::move(task)),
-        std::move(token));
-  }
+      std::optional<CancellationToken> token = std::nullopt) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Request cancellation for all started tasks that accepted a
    * CancellationToken in add().
    */
-  void requestCancellation() const noexcept {
-    cancellationSource_.requestCancellation();
-  }
+  void requestCancellation() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Query if cancellation was requested on the tasks added to this AsyncScope.
@@ -392,9 +286,7 @@ class CancellableAsyncScope {
    * `requestCancellation()` method of this scope OR if cancellation is
    * requested on the token passed into the constructor.
    */
-  bool isScopeCancellationRequested() const noexcept {
-    return cancellationToken_.isCancellationRequested();
-  }
+  bool isScopeCancellationRequested() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Request cancellation and asynchronously wait for all started tasks to
@@ -403,10 +295,7 @@ class CancellableAsyncScope {
    * Either call this method, _or_ joinAsync() to join the work. It is invalid
    * to call both of them.
    */
-  Task<void> cancelAndJoinAsync() noexcept {
-    requestCancellation();
-    co_await joinAsync();
-  }
+  Task<void> cancelAndJoinAsync() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * Asynchronously wait for all started tasks to complete without requesting
@@ -415,7 +304,7 @@ class CancellableAsyncScope {
    * Either call this method _or_ cancelAndJoinAsync() to join the
    * work. It is invalid to call both of them.
    */
-  Task<void> joinAsync() noexcept { co_await scope_.joinAsync(); }
+  Task<void> joinAsync() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   folly::CancellationSource cancellationSource_;

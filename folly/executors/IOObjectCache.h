@@ -46,21 +46,11 @@ class IOObjectCache {
   using TFactory = std::function<std::shared_ptr<T>(folly::EventBase*)>;
 
   IOObjectCache() = default;
-  explicit IOObjectCache(TFactory factory) : factory_(std::move(factory)) {}
+  explicit IOObjectCache(TFactory factory) : factory_(std::move(factory)) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::shared_ptr<T> get() {
-    CHECK(factory_);
-    auto eb = getIOExecutor()->getEventBase();
-    CHECK(eb);
-    auto it = cache_->find(eb);
-    if (it == cache_->end()) {
-      auto p = cache_->insert(std::make_pair(eb, factory_(eb)));
-      it = p.first;
-    }
-    return it->second;
-  }
+  std::shared_ptr<T> get() { __builtin_trap() /* STUB: not implemented */; }
 
-  void setFactory(TFactory factory) { factory_ = std::move(factory); }
+  void setFactory(TFactory factory) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   folly::ThreadLocal<std::map<folly::EventBase*, std::shared_ptr<T>>> cache_;

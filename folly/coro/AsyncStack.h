@@ -30,27 +30,12 @@ namespace coro {
 class AsyncStackTraceAwaitable {
   class Awaiter {
    public:
-    bool await_ready() const noexcept { return false; }
+    bool await_ready() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
     template <typename Promise>
-    bool await_suspend(coroutine_handle<Promise> h) noexcept {
-      initialFrame_ = &h.promise().getAsyncFrame();
-      return false;
-    }
+    bool await_suspend(coroutine_handle<Promise> h) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-    FOLLY_NOINLINE std::vector<std::uintptr_t> await_resume() {
-      static constexpr size_t maxFrames = 100;
-      std::array<std::uintptr_t, maxFrames> result;
-
-      result[0] =
-          reinterpret_cast<std::uintptr_t>(FOLLY_ASYNC_STACK_RETURN_ADDRESS());
-      auto numFrames = getAsyncStackTraceFromInitialFrame(
-          initialFrame_, result.data() + 1, maxFrames - 1);
-
-      return std::vector<std::uintptr_t>(
-          std::make_move_iterator(result.begin()),
-          std::make_move_iterator(result.begin()) + numFrames + 1);
-    }
+    FOLLY_NOINLINE std::vector<std::uintptr_t> await_resume() { __builtin_trap() /* STUB: not implemented */; }
 
    private:
     folly::AsyncStackFrame* initialFrame_;
@@ -58,16 +43,12 @@ class AsyncStackTraceAwaitable {
 
  public:
   AsyncStackTraceAwaitable viaIfAsync(
-      const folly::Executor::KeepAlive<>&) const noexcept {
-    return {};
-  }
+      const folly::Executor::KeepAlive<>&) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  Awaiter operator co_await() const noexcept { return {}; }
+  Awaiter operator co_await() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   friend AsyncStackTraceAwaitable tag_invoke(
-      cpo_t<co_withAsyncStack>, AsyncStackTraceAwaitable awaitable) noexcept {
-    return awaitable;
-  }
+      cpo_t<co_withAsyncStack>, AsyncStackTraceAwaitable awaitable) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 inline constexpr AsyncStackTraceAwaitable co_current_async_stack_trace = {};

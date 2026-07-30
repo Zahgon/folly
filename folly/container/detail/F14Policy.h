@@ -67,19 +67,19 @@ struct ObjectHolder {
   T value_;
 
   template <typename... Args>
-  ObjectHolder(Args&&... args) : value_{std::forward<Args>(args)...} {}
+  ObjectHolder(Args&&... args) : value_{std::forward<Args>(args)...} { __builtin_trap() /* STUB: not implemented */; }
 
-  T& operator*() { return value_; }
-  T const& operator*() const { return value_; }
+  T& operator*() { __builtin_trap() /* STUB: not implemented */; }
+  T const& operator*() const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <char Tag, typename T>
 struct ObjectHolder<Tag, T, true> : T {
   template <typename... Args>
-  ObjectHolder(Args&&... args) : T{std::forward<Args>(args)...} {}
+  ObjectHolder(Args&&... args) : T{std::forward<Args>(args)...} { __builtin_trap() /* STUB: not implemented */; }
 
-  T& operator*() { return *this; }
-  T const& operator*() const { return *this; }
+  T& operator*() { __builtin_trap() /* STUB: not implemented */; }
+  T const& operator*() const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // Policy provides the functionality of hasher, key_equal, and
@@ -168,13 +168,9 @@ struct FOLLY_MSVC_DECLSPEC(empty_bases) BasePolicy
       std::is_nothrow_swappable_v<Hasher> &&
       std::is_nothrow_swappable_v<KeyEqual>;
 
-  static constexpr bool isAvalanchingHasher() {
-    return IsAvalanchingHasher<Hasher, Key>::value;
-  }
+  static constexpr bool isAvalanchingHasher() { return {}; }
 
-  static constexpr bool shouldAssume32BitHash() {
-    return ShouldAssume32BitHash<Hasher>::value;
-  }
+  static constexpr bool shouldAssume32BitHash() { return {}; }
 
   //////// internal types and constants
 
@@ -204,46 +200,41 @@ struct FOLLY_MSVC_DECLSPEC(empty_bases) BasePolicy
   //////// methods
 
   BasePolicy(Hasher const& hasher, KeyEqual const& keyEqual, Alloc const& alloc)
-      : HasherHolder{hasher}, KeyEqualHolder{keyEqual}, AllocHolder{alloc} {}
+      : HasherHolder{hasher}, KeyEqualHolder{keyEqual}, AllocHolder{alloc} { __builtin_trap() /* STUB: not implemented */; }
 
   BasePolicy(BasePolicy const& rhs)
       : HasherHolder{rhs.hasher()},
         KeyEqualHolder{rhs.keyEqual()},
         AllocHolder{
-            AllocTraits::select_on_container_copy_construction(rhs.alloc())} {}
+            AllocTraits::select_on_container_copy_construction(rhs.alloc())} { __builtin_trap() /* STUB: not implemented */; }
 
   BasePolicy(BasePolicy const& rhs, Alloc const& alloc)
       : HasherHolder{rhs.hasher()},
         KeyEqualHolder{rhs.keyEqual()},
-        AllocHolder{alloc} {}
+        AllocHolder{alloc} { __builtin_trap() /* STUB: not implemented */; }
 
   BasePolicy(BasePolicy&& rhs) noexcept
       : HasherHolder{std::move(rhs.hasher())},
         KeyEqualHolder{std::move(rhs.keyEqual())},
-        AllocHolder{std::move(rhs.alloc())} {}
+        AllocHolder{std::move(rhs.alloc())} { __builtin_trap() /* STUB: not implemented */; }
 
   BasePolicy(BasePolicy&& rhs, Alloc const& alloc) noexcept
       : HasherHolder{std::move(rhs.hasher())},
         KeyEqualHolder{std::move(rhs.keyEqual())},
-        AllocHolder{alloc} {}
+        AllocHolder{alloc} { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   template <typename Src>
-  void maybeAssignAlloc(std::true_type, Src&& src) {
-    alloc() = std::forward<Src>(src);
-  }
+  void maybeAssignAlloc(std::true_type, Src&& src) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Src>
-  void maybeAssignAlloc(std::false_type, Src&&) {}
+  void maybeAssignAlloc(std::false_type, Src&&) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename A>
-  void maybeSwapAlloc(std::true_type, A& rhs) {
-    using std::swap;
-    swap(alloc(), rhs);
-  }
+  void maybeSwapAlloc(std::true_type, A& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename A>
-  void maybeSwapAlloc(std::false_type, A&) {}
+  void maybeSwapAlloc(std::false_type, A&) { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   BasePolicy& operator=(BasePolicy const& rhs) {
@@ -255,52 +246,23 @@ struct FOLLY_MSVC_DECLSPEC(empty_bases) BasePolicy
     return *this;
   }
 
-  BasePolicy& operator=(BasePolicy&& rhs) noexcept {
-    hasher() = std::move(rhs.hasher());
-    keyEqual() = std::move(rhs.keyEqual());
-    maybeAssignAlloc(
-        typename AllocTraits::propagate_on_container_move_assignment{},
-        std::move(rhs.alloc()));
-    return *this;
-  }
+  BasePolicy& operator=(BasePolicy&& rhs) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void swapBasePolicy(BasePolicy& rhs) {
-    using std::swap;
-    swap(hasher(), rhs.hasher());
-    swap(keyEqual(), rhs.keyEqual());
-    maybeSwapAlloc(
-        typename AllocTraits::propagate_on_container_swap{}, rhs.alloc());
-  }
+  void swapBasePolicy(BasePolicy& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
-  Hasher& hasher() { return *static_cast<HasherHolder&>(*this); }
-  Hasher const& hasher() const {
-    return *static_cast<HasherHolder const&>(*this);
-  }
-  KeyEqual& keyEqual() { return *static_cast<KeyEqualHolder&>(*this); }
-  KeyEqual const& keyEqual() const {
-    return *static_cast<KeyEqualHolder const&>(*this);
-  }
-  Alloc& alloc() { return *static_cast<AllocHolder&>(*this); }
-  Alloc const& alloc() const { return *static_cast<AllocHolder const&>(*this); }
+  Hasher& hasher() { __builtin_trap() /* STUB: not implemented */; }
+  Hasher const& hasher() const { __builtin_trap() /* STUB: not implemented */; }
+  KeyEqual& keyEqual() { __builtin_trap() /* STUB: not implemented */; }
+  KeyEqual const& keyEqual() const { __builtin_trap() /* STUB: not implemented */; }
+  Alloc& alloc() { __builtin_trap() /* STUB: not implemented */; }
+  Alloc const& alloc() const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
-  std::size_t computeKeyHash(K const& key) const {
-    static_assert(
-        isAvalanchingHasher() == IsAvalanchingHasher<Hasher, K>::value);
-    static_assert(
-        !isAvalanchingHasher() ||
-            sizeof(decltype(hasher()(key))) >= sizeof(std::size_t),
-        "hasher is not avalanching if it doesn't return enough bits");
-    return hasher()(key);
-  }
+  std::size_t computeKeyHash(K const& key) const { __builtin_trap() /* STUB: not implemented */; }
 
-  Key const& keyForValue(Key const& v) const { return v; }
-  Key const& keyForValue(std::pair<Key const, MappedOrBool> const& p) const {
-    return p.first;
-  }
-  Key const& keyForValue(std::pair<Key&&, MappedOrBool&&> const& p) const {
-    return p.first;
-  }
+  Key const& keyForValue(Key const& v) const { __builtin_trap() /* STUB: not implemented */; }
+  Key const& keyForValue(std::pair<Key const, MappedOrBool> const& p) const { __builtin_trap() /* STUB: not implemented */; }
+  Key const& keyForValue(std::pair<Key&&, MappedOrBool&&> const& p) const { __builtin_trap() /* STUB: not implemented */; }
 
   // map's choice of pair<K const, T> as value_type is unfortunate,
   // because it means we either need a proxy iterator, a pointless key
@@ -312,20 +274,14 @@ struct FOLLY_MSVC_DECLSPEC(empty_bases) BasePolicy
   template <typename Dummy = int>
   static std::pair<Key&&, MappedOrBool&&> moveValue(
       std::pair<Key const, MappedOrBool>& value,
-      std::enable_if_t<kIsMap, Dummy> = 0) {
-    return {std::move(const_cast<Key&>(value.first)), std::move(value.second)};
-  }
+      std::enable_if_t<kIsMap, Dummy> = 0) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Dummy = int>
-  static Value&& moveValue(Value& value, std::enable_if_t<!kIsMap, Dummy> = 0) {
-    return std::move(value);
-  }
+  static Value&& moveValue(Value& value, std::enable_if_t<!kIsMap, Dummy> = 0) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename P>
   bool beforeBuild(
-      std::size_t /*size*/, std::size_t /*capacity*/, P&& /*rhs*/) {
-    return false;
-  }
+      std::size_t /*size*/, std::size_t /*capacity*/, P&& /*rhs*/) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename P>
   void afterBuild(
@@ -333,27 +289,16 @@ struct FOLLY_MSVC_DECLSPEC(empty_bases) BasePolicy
       bool /*success*/,
       std::size_t /*size*/,
       std::size_t /*capacity*/,
-      P&& /*rhs*/) {}
+      P&& /*rhs*/) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::size_t alignedAllocSize(std::size_t n) const {
-    if (kChunkAllocAlignment <= alignof(max_align_t) ||
-        std::is_same<ByteAlloc, std::allocator<uint8_t>>::value) {
-      return n;
-    } else {
-      return n + kChunkAllocAlignment;
-    }
-  }
+  std::size_t alignedAllocSize(std::size_t n) const { __builtin_trap() /* STUB: not implemented */; }
 
   bool beforeRehash(
       std::size_t /*size*/,
       std::size_t /*oldCapacity*/,
       std::size_t /*newCapacity*/,
       std::size_t chunkAllocSize,
-      BytePtr& outChunkAllocation) {
-    outChunkAllocation = allocateOverAligned<ByteAlloc, kChunkAllocAlignment>(
-        ByteAlloc{alloc()}, chunkAllocSize);
-    return false;
-  }
+      BytePtr& outChunkAllocation) { __builtin_trap() /* STUB: not implemented */; }
 
   void afterRehash(
       bool /*undoState*/,
@@ -362,42 +307,23 @@ struct FOLLY_MSVC_DECLSPEC(empty_bases) BasePolicy
       std::size_t /*oldCapacity*/,
       std::size_t /*newCapacity*/,
       BytePtr chunkAllocation,
-      std::size_t chunkAllocSize) {
-    // on success, this will be the old allocation, on failure the new one
-    if (chunkAllocation != nullptr) {
-      deallocateOverAligned<ByteAlloc, kChunkAllocAlignment>(
-          ByteAlloc{alloc()}, chunkAllocation, chunkAllocSize);
-    }
-  }
+      std::size_t chunkAllocSize) { __builtin_trap() /* STUB: not implemented */; }
 
-  void beforeClear(std::size_t /*size*/, std::size_t /*capacity*/) {}
+  void beforeClear(std::size_t /*size*/, std::size_t /*capacity*/) { __builtin_trap() /* STUB: not implemented */; }
 
-  void afterClear(std::size_t /*size*/, std::size_t /*capacity*/) {}
+  void afterClear(std::size_t /*size*/, std::size_t /*capacity*/) { __builtin_trap() /* STUB: not implemented */; }
 
-  void beforeReset(std::size_t /*size*/, std::size_t /*capacity*/) {}
+  void beforeReset(std::size_t /*size*/, std::size_t /*capacity*/) { __builtin_trap() /* STUB: not implemented */; }
 
   void afterReset(
       std::size_t /*size*/,
       std::size_t /*capacity*/,
       BytePtr chunkAllocation,
-      std::size_t chunkAllocSize) {
-    deallocateOverAligned<ByteAlloc, kChunkAllocAlignment>(
-        ByteAlloc{alloc()}, chunkAllocation, chunkAllocSize);
-  }
+      std::size_t chunkAllocSize) { __builtin_trap() /* STUB: not implemented */; }
 
-  void prefetchValue(Item const&) const {
-    // Subclass should disable with prefetchBeforeRehash(),
-    // prefetchBeforeCopy(), and prefetchBeforeDestroy().  if they don't
-    // override this method, because neither gcc nor clang can figure
-    // out that DenseMaskIter with an empty body can be elided.
-    FOLLY_SAFE_DCHECK(false, "should be disabled");
-  }
+  void prefetchValue(Item const&) const { __builtin_trap() /* STUB: not implemented */; }
 
-  void afterDestroyWithoutDeallocate(Value* addr, std::size_t n) {
-    if (kIsLibrarySanitizeAddress) {
-      memset(static_cast<void*>(addr), 0x66, sizeof(Value) * n);
-    }
-  }
+  void afterDestroyWithoutDeallocate(Value* addr, std::size_t n) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 // BaseIter is a convenience for concrete set and map implementations
@@ -456,41 +382,26 @@ class ValueContainerIterator : public ValueContainerIteratorBase<ValuePtr> {
   ValueContainerIterator& operator=(ValueContainerIterator&&) = default;
   ~ValueContainerIterator() = default;
 
-  /*implicit*/ operator ValueContainerIterator<ValueConstPtr>() const {
-    return ValueContainerIterator<ValueConstPtr>{underlying_};
-  }
+  /*implicit*/ operator ValueContainerIterator<ValueConstPtr>() const { __builtin_trap() /* STUB: not implemented */; }
 
-  reference operator*() const { return underlying_.item(); }
+  reference operator*() const { __builtin_trap() /* STUB: not implemented */; }
 
-  pointer operator->() const {
-    return std::pointer_traits<pointer>::pointer_to(**this);
-  }
+  pointer operator->() const { __builtin_trap() /* STUB: not implemented */; }
 
-  ValueContainerIterator& operator++() {
-    underlying_.advance();
-    return *this;
-  }
+  ValueContainerIterator& operator++() { __builtin_trap() /* STUB: not implemented */; }
 
-  ValueContainerIterator operator++(int) {
-    auto cur = *this;
-    ++*this;
-    return cur;
-  }
+  ValueContainerIterator operator++(int) { __builtin_trap() /* STUB: not implemented */; }
 
   friend bool operator==(
-      ValueContainerIterator const& lhs, ValueContainerIterator const& rhs) {
-    return lhs.underlying_ == rhs.underlying_;
-  }
+      ValueContainerIterator const& lhs, ValueContainerIterator const& rhs) { __builtin_trap() /* STUB: not implemented */; }
   friend bool operator!=(
-      ValueContainerIterator const& lhs, ValueContainerIterator const& rhs) {
-    return !(lhs == rhs);
-  }
+      ValueContainerIterator const& lhs, ValueContainerIterator const& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   ItemIter underlying_;
 
   explicit ValueContainerIterator(ItemIter const& underlying)
-      : underlying_{underlying} {}
+      : underlying_{underlying} { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K, typename M, typename H, typename E, typename A>
   friend class ValueContainerPolicy;
@@ -553,123 +464,67 @@ class ValueContainerPolicy
 
   //////// F14Table policy
 
-  static constexpr bool prefetchBeforeRehash() { return false; }
+  static constexpr bool prefetchBeforeRehash() { return {}; }
 
-  static constexpr bool prefetchBeforeCopy() { return false; }
+  static constexpr bool prefetchBeforeCopy() { return {}; }
 
-  static constexpr bool prefetchBeforeDestroy() { return false; }
+  static constexpr bool prefetchBeforeDestroy() { return {}; }
 
-  static constexpr bool destroyItemOnClear() {
-    return !std::is_trivially_destructible<Item>::value ||
-        !AllocatorHasDefaultObjectDestroy<Alloc, Item>::value;
-  }
+  static constexpr bool destroyItemOnClear() { return {}; }
 
   // inherit constructors
   using Super::Super;
 
-  void swapPolicy(ValueContainerPolicy& rhs) { this->swapBasePolicy(rhs); }
+  void swapPolicy(ValueContainerPolicy& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
   using Super::keyForValue;
   static_assert(
       std::is_same<Item, Value>::value,
       "Item and Value should be the same type for ValueContainerPolicy.");
 
-  std::size_t computeItemHash(Item const& item) const {
-    return this->computeKeyHash(keyForValue(item));
-  }
+  std::size_t computeItemHash(Item const& item) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
-  bool keyMatchesItem(K const& key, Item const& item) const {
-    return this->keyEqual()(key, keyForValue(item));
-  }
+  bool keyMatchesItem(K const& key, Item const& item) const { __builtin_trap() /* STUB: not implemented */; }
 
-  Value const& buildArgForItem(Item const& item) const& { return item; }
+  Value const& buildArgForItem(Item const& item) const& { __builtin_trap() /* STUB: not implemented */; }
 
   // buildArgForItem(Item&)&& is used when moving between unequal allocators
-  decltype(auto) buildArgForItem(Item& item) && {
-    return Super::moveValue(item);
-  }
+  decltype(auto) buildArgForItem(Item& item) && { __builtin_trap() /* STUB: not implemented */; }
 
-  Value const& valueAtItem(Item const& item) const { return item; }
+  Value const& valueAtItem(Item const& item) const { __builtin_trap() /* STUB: not implemented */; }
 
-  Value&& valueAtItemForExtract(Item& item) { return std::move(item); }
+  Value&& valueAtItemForExtract(Item& item) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Table, typename... Args>
-  void constructValueAtItem(Table&&, Item* itemAddr, Args&&... args) {
-    Alloc& a = this->alloc();
-    // GCC < 6 doesn't use the fact that itemAddr came from a reference
-    // to avoid a null-check in the placement new.  folly::assume-ing it
-    // here gets rid of that branch.  The branch is very predictable,
-    // but spoils some further optimizations.  All clang versions that
-    // compile folly seem to be okay.
-    //
-    // TODO(T31574848): clean up assume-s used to optimize placement new
-    assume(itemAddr != nullptr);
-    AllocTraits::construct(a, itemAddr, std::forward<Args>(args)...);
-  }
+  void constructValueAtItem(Table&&, Item* itemAddr, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename T>
   std::enable_if_t<IsNothrowMoveAndDestroy<T>::value>
-  complainUnlessNothrowMoveAndDestroy() {}
+  complainUnlessNothrowMoveAndDestroy() { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename T>
   [[deprecated(
       "mark {key_type,mapped_type} {move constructor,destructor} noexcept, or use F14Node* if they aren't")]] std::
       enable_if_t<!IsNothrowMoveAndDestroy<T>::value>
-      complainUnlessNothrowMoveAndDestroy() {}
+      complainUnlessNothrowMoveAndDestroy() { __builtin_trap() /* STUB: not implemented */; }
 
-  void moveItemDuringRehash(Item* itemAddr, Item& src) {
-    complainUnlessNothrowMoveAndDestroy<Key>();
-    complainUnlessNothrowMoveAndDestroy<lift_unit_t<MappedTypeOrVoid>>();
+  void moveItemDuringRehash(Item* itemAddr, Item& src) { __builtin_trap() /* STUB: not implemented */; }
 
-    constructValueAtItem(0, itemAddr, Super::moveValue(src));
-    if (destroyItemOnClear()) {
-      if (kIsMap) {
-        // Laundering in the standard is only described as a solution
-        // for changes to const fields due to the creation of a new
-        // object lifetime (destroy and then placement new in the same
-        // location), but it seems highly likely that it will also cause
-        // the compiler to drop such assumptions that are violated due
-        // to our UB const_cast in moveValue.
-        destroyItem(*std::launder(std::addressof(src)));
-      } else {
-        destroyItem(src);
-      }
-    }
-  }
-
-  void destroyItem(Item& item) noexcept {
-    Alloc& a = this->alloc();
-    auto ptr = std::addressof(item);
-    AllocTraits::destroy(a, ptr);
-    this->afterDestroyWithoutDeallocate(ptr, 1);
-  }
+  void destroyItem(Item& item) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename V>
   void visitPolicyAllocationClasses(
       std::size_t chunkAllocSize,
       std::size_t /*size*/,
       std::size_t /*capacity*/,
-      V&& visitor) const {
-    if (chunkAllocSize > 0) {
-      visitor(
-          allocationBytesForOverAligned<ByteAlloc, kChunkAllocAlignment>(
-              chunkAllocSize),
-          1);
-    }
-  }
+      V&& visitor) const { __builtin_trap() /* STUB: not implemented */; }
 
   //////// F14BasicMap/Set policy
 
-  FOLLY_ALWAYS_INLINE Iter makeIter(ItemIter const& underlying) const {
-    return Iter{underlying};
-  }
-  ConstIter makeConstIter(ItemIter const& underlying) const {
-    return ConstIter{underlying};
-  }
-  ItemIter const& unwrapIter(ConstIter const& iter) const {
-    return iter.underlying_;
-  }
+  FOLLY_ALWAYS_INLINE Iter makeIter(ItemIter const& underlying) const { __builtin_trap() /* STUB: not implemented */; }
+  ConstIter makeConstIter(ItemIter const& underlying) const { __builtin_trap() /* STUB: not implemented */; }
+  ItemIter const& unwrapIter(ConstIter const& iter) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 //////// NodeContainer
@@ -700,41 +555,26 @@ class NodeContainerIterator : public BaseIter<ValuePtr, NonConstPtr<ValuePtr>> {
   NodeContainerIterator& operator=(NodeContainerIterator&&) = default;
   ~NodeContainerIterator() = default;
 
-  /*implicit*/ operator NodeContainerIterator<ValueConstPtr>() const {
-    return NodeContainerIterator<ValueConstPtr>{underlying_};
-  }
+  /*implicit*/ operator NodeContainerIterator<ValueConstPtr>() const { __builtin_trap() /* STUB: not implemented */; }
 
-  reference operator*() const { return *underlying_.item(); }
+  reference operator*() const { __builtin_trap() /* STUB: not implemented */; }
 
-  pointer operator->() const {
-    return std::pointer_traits<pointer>::pointer_to(**this);
-  }
+  pointer operator->() const { __builtin_trap() /* STUB: not implemented */; }
 
-  NodeContainerIterator& operator++() {
-    underlying_.advance();
-    return *this;
-  }
+  NodeContainerIterator& operator++() { __builtin_trap() /* STUB: not implemented */; }
 
-  NodeContainerIterator operator++(int) {
-    auto cur = *this;
-    ++*this;
-    return cur;
-  }
+  NodeContainerIterator operator++(int) { __builtin_trap() /* STUB: not implemented */; }
 
   friend bool operator==(
-      NodeContainerIterator const& lhs, NodeContainerIterator const& rhs) {
-    return lhs.underlying_ == rhs.underlying_;
-  }
+      NodeContainerIterator const& lhs, NodeContainerIterator const& rhs) { __builtin_trap() /* STUB: not implemented */; }
   friend bool operator!=(
-      NodeContainerIterator const& lhs, NodeContainerIterator const& rhs) {
-    return !(lhs == rhs);
-  }
+      NodeContainerIterator const& lhs, NodeContainerIterator const& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   ItemIter underlying_;
 
   explicit NodeContainerIterator(ItemIter const& underlying)
-      : underlying_{underlying} {}
+      : underlying_{underlying} { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K, typename M, typename H, typename E, typename A>
   friend class NodeContainerPolicy;
@@ -796,119 +636,65 @@ class NodeContainerPolicy
 
   //////// F14Table policy
 
-  static constexpr bool prefetchBeforeRehash() { return true; }
+  static constexpr bool prefetchBeforeRehash() { return {}; }
 
-  static constexpr bool prefetchBeforeCopy() { return true; }
+  static constexpr bool prefetchBeforeCopy() { return {}; }
 
-  static constexpr bool prefetchBeforeDestroy() {
-    return !std::is_trivially_destructible<Value>::value;
-  }
+  static constexpr bool prefetchBeforeDestroy() { return {}; }
 
-  static constexpr bool destroyItemOnClear() { return true; }
+  static constexpr bool destroyItemOnClear() { return {}; }
 
   // inherit constructors
   using Super::Super;
 
-  void swapPolicy(NodeContainerPolicy& rhs) { this->swapBasePolicy(rhs); }
+  void swapPolicy(NodeContainerPolicy& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
   using Super::keyForValue;
 
-  std::size_t computeItemHash(Item const& item) const {
-    return this->computeKeyHash(keyForValue(*item));
-  }
+  std::size_t computeItemHash(Item const& item) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
-  bool keyMatchesItem(K const& key, Item const& item) const {
-    return this->keyEqual()(key, keyForValue(*item));
-  }
+  bool keyMatchesItem(K const& key, Item const& item) const { __builtin_trap() /* STUB: not implemented */; }
 
-  Value const& buildArgForItem(Item const& item) const& { return *item; }
+  Value const& buildArgForItem(Item const& item) const& { __builtin_trap() /* STUB: not implemented */; }
 
   // buildArgForItem(Item&)&& is used when moving between unequal allocators
-  decltype(auto) buildArgForItem(Item& item) && {
-    return Super::moveValue(*item);
-  }
+  decltype(auto) buildArgForItem(Item& item) && { __builtin_trap() /* STUB: not implemented */; }
 
-  Value const& valueAtItem(Item const& item) const { return *item; }
+  Value const& valueAtItem(Item const& item) const { __builtin_trap() /* STUB: not implemented */; }
 
-  Value&& valueAtItemForExtract(Item& item) { return std::move(*item); }
+  Value&& valueAtItemForExtract(Item& item) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Table, typename... Args>
-  void constructValueAtItem(Table&&, Item* itemAddr, Args&&... args) {
-    Alloc& a = this->alloc();
-    // TODO(T31574848): clean up assume-s used to optimize placement new
-    assume(itemAddr != nullptr);
-    new (itemAddr) Item{AllocTraits::allocate(a, 1)};
-    auto p = std::addressof(**itemAddr);
-    // TODO(T31574848): clean up assume-s used to optimize placement new
-    assume(p != nullptr);
-    auto rollback = makeGuard([&] { AllocTraits::deallocate(a, p, 1); });
-    AllocTraits::construct(a, p, std::forward<Args>(args)...);
-    rollback.dismiss();
-  }
+  void constructValueAtItem(Table&&, Item* itemAddr, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
-  void moveItemDuringRehash(Item* itemAddr, Item& src) {
-    // This is basically *itemAddr = src; src = nullptr, but allowing
-    // for fancy pointers.
-    // TODO(T31574848): clean up assume-s used to optimize placement new
-    assume(itemAddr != nullptr);
-    new (itemAddr) Item{std::move(src)};
-    src = nullptr;
-    src.~Item();
-  }
+  void moveItemDuringRehash(Item* itemAddr, Item& src) { __builtin_trap() /* STUB: not implemented */; }
 
-  void prefetchValue(Item const& item) const {
-    prefetchAddr(std::addressof(*item));
-  }
+  void prefetchValue(Item const& item) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename T>
   std::enable_if_t<std::is_nothrow_destructible<T>::value>
-  complainUnlessNothrowDestroy() {}
+  complainUnlessNothrowDestroy() { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename T>
   [[deprecated("Mark key and mapped type destructor nothrow")]] std::
       enable_if_t<!std::is_nothrow_destructible<T>::value>
-      complainUnlessNothrowDestroy() {}
+      complainUnlessNothrowDestroy() { __builtin_trap() /* STUB: not implemented */; }
 
-  void destroyItem(Item& item) noexcept {
-    complainUnlessNothrowDestroy<Key>();
-    complainUnlessNothrowDestroy<lift_unit_t<MappedTypeOrVoid>>();
-    if (item != nullptr) {
-      Alloc& a = this->alloc();
-      AllocTraits::destroy(a, std::addressof(*item));
-      AllocTraits::deallocate(a, item, 1);
-    }
-    item.~Item();
-  }
+  void destroyItem(Item& item) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename V>
   void visitPolicyAllocationClasses(
       std::size_t chunkAllocSize,
       std::size_t size,
       std::size_t /*capacity*/,
-      V&& visitor) const {
-    if (chunkAllocSize > 0) {
-      visitor(
-          allocationBytesForOverAligned<ByteAlloc, kChunkAllocAlignment>(
-              chunkAllocSize),
-          1);
-    }
-    if (size > 0) {
-      visitor(sizeof(Value), size);
-    }
-  }
+      V&& visitor) const { __builtin_trap() /* STUB: not implemented */; }
 
   //////// F14BasicMap/Set policy
 
-  FOLLY_ALWAYS_INLINE Iter makeIter(ItemIter const& underlying) const {
-    return Iter{underlying};
-  }
-  ConstIter makeConstIter(ItemIter const& underlying) const {
-    return Iter{underlying};
-  }
-  ItemIter const& unwrapIter(ConstIter const& iter) const {
-    return iter.underlying_;
-  }
+  FOLLY_ALWAYS_INLINE Iter makeIter(ItemIter const& underlying) const { __builtin_trap() /* STUB: not implemented */; }
+  ConstIter makeConstIter(ItemIter const& underlying) const { __builtin_trap() /* STUB: not implemented */; }
+  ItemIter const& unwrapIter(ConstIter const& iter) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 //////// VectorContainer
@@ -939,46 +725,29 @@ class VectorContainerIterator : public BaseIter<ValuePtr, uint32_t> {
   VectorContainerIterator& operator=(VectorContainerIterator&&) = default;
   ~VectorContainerIterator() = default;
 
-  /*implicit*/ operator VectorContainerIterator<ValueConstPtr>() const {
-    return VectorContainerIterator<ValueConstPtr>{current_, lowest_};
-  }
+  /*implicit*/ operator VectorContainerIterator<ValueConstPtr>() const { __builtin_trap() /* STUB: not implemented */; }
 
-  reference operator*() const { return *current_; }
+  reference operator*() const { __builtin_trap() /* STUB: not implemented */; }
 
-  pointer operator->() const { return current_; }
+  pointer operator->() const { __builtin_trap() /* STUB: not implemented */; }
 
-  VectorContainerIterator& operator++() {
-    if (FOLLY_UNLIKELY(current_ == lowest_)) {
-      current_ = nullptr;
-    } else {
-      --current_;
-    }
-    return *this;
-  }
+  VectorContainerIterator& operator++() { __builtin_trap() /* STUB: not implemented */; }
 
-  VectorContainerIterator operator++(int) {
-    auto cur = *this;
-    ++*this;
-    return cur;
-  }
+  VectorContainerIterator operator++(int) { __builtin_trap() /* STUB: not implemented */; }
 
   friend bool operator==(
-      VectorContainerIterator const& lhs, VectorContainerIterator const& rhs) {
-    return lhs.current_ == rhs.current_;
-  }
+      VectorContainerIterator const& lhs, VectorContainerIterator const& rhs) { __builtin_trap() /* STUB: not implemented */; }
   friend bool operator!=(
-      VectorContainerIterator const& lhs, VectorContainerIterator const& rhs) {
-    return !(lhs == rhs);
-  }
+      VectorContainerIterator const& lhs, VectorContainerIterator const& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   ValuePtr current_;
   ValuePtr lowest_;
 
   explicit VectorContainerIterator(ValuePtr current, ValuePtr lowest)
-      : current_(current), lowest_(lowest) {}
+      : current_(current), lowest_(lowest) { __builtin_trap() /* STUB: not implemented */; }
 
-  std::size_t index() const { return current_ - lowest_; }
+  std::size_t index() const { __builtin_trap() /* STUB: not implemented */; }
 
   template <
       typename K,
@@ -1062,256 +831,98 @@ class VectorContainerPolicy
 
   //////// F14Table policy
 
-  static constexpr bool prefetchBeforeRehash() { return true; }
+  static constexpr bool prefetchBeforeRehash() { return {}; }
 
-  static constexpr bool prefetchBeforeCopy() { return false; }
+  static constexpr bool prefetchBeforeCopy() { return {}; }
 
-  static constexpr bool prefetchBeforeDestroy() { return false; }
+  static constexpr bool prefetchBeforeDestroy() { return {}; }
 
-  static constexpr bool destroyItemOnClear() { return false; }
+  static constexpr bool destroyItemOnClear() { return {}; }
 
  private:
-  static constexpr bool valueIsTriviallyCopyable() {
-    return AllocatorHasDefaultObjectConstruct<Alloc, Value, Value>::value &&
-        AllocatorHasDefaultObjectDestroy<Alloc, Value>::value &&
-        std::is_trivially_copyable<Value>::value;
-  }
+  static constexpr bool valueIsTriviallyCopyable() { return {}; }
 
  public:
   VectorContainerPolicy(
       Hasher const& hasher, KeyEqual const& keyEqual, Alloc const& alloc)
-      : Super{hasher, keyEqual, alloc} {}
+      : Super{hasher, keyEqual, alloc} { __builtin_trap() /* STUB: not implemented */; }
 
-  VectorContainerPolicy(VectorContainerPolicy const& rhs) : Super{rhs} {
-    // values_ will get allocated later to do the copy
-  }
+  VectorContainerPolicy(VectorContainerPolicy const& rhs) : Super{rhs} { __builtin_trap() /* STUB: not implemented */; }
 
   VectorContainerPolicy(VectorContainerPolicy const& rhs, Alloc const& alloc)
-      : Super{rhs, alloc} {
-    // values_ will get allocated later to do the copy
-  }
+      : Super{rhs, alloc} { __builtin_trap() /* STUB: not implemented */; }
 
   VectorContainerPolicy(VectorContainerPolicy&& rhs) noexcept
-      : Super{std::move(rhs)}, values_{rhs.values_} {
-    rhs.values_ = nullptr;
-  }
+      : Super{std::move(rhs)}, values_{rhs.values_} { __builtin_trap() /* STUB: not implemented */; }
 
   VectorContainerPolicy(
       VectorContainerPolicy&& rhs, Alloc const& alloc) noexcept
-      : Super{std::move(rhs), alloc} {
-    if (kAllocIsAlwaysEqual || this->alloc() == rhs.alloc()) {
-      // common case
-      values_ = rhs.values_;
-      rhs.values_ = nullptr;
-    } else {
-      // table must be constructed in new memory
-      values_ = nullptr;
-    }
-  }
+      : Super{std::move(rhs), alloc} { __builtin_trap() /* STUB: not implemented */; }
 
-  VectorContainerPolicy& operator=(VectorContainerPolicy const& rhs) {
-    if (this != &rhs) {
-      FOLLY_SAFE_DCHECK(values_ == nullptr, "");
-      Super::operator=(rhs);
-    }
-    return *this;
-  }
+  VectorContainerPolicy& operator=(VectorContainerPolicy const& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
-  VectorContainerPolicy& operator=(VectorContainerPolicy&& rhs) noexcept {
-    if (this != &rhs) {
-      FOLLY_SAFE_DCHECK(values_ == nullptr, "");
-      bool transfer =
-          AllocTraits::propagate_on_container_move_assignment::value ||
-          kAllocIsAlwaysEqual || this->alloc() == rhs.alloc();
-      Super::operator=(std::move(rhs));
-      if (transfer) {
-        values_ = rhs.values_;
-        rhs.values_ = nullptr;
-      }
-    }
-    return *this;
-  }
+  VectorContainerPolicy& operator=(VectorContainerPolicy&& rhs) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-  void swapPolicy(VectorContainerPolicy& rhs) {
-    using std::swap;
-    this->swapBasePolicy(rhs);
-    swap(values_, rhs.values_);
-  }
+  void swapPolicy(VectorContainerPolicy& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
-  std::size_t computeKeyHash(K const& key) const {
-    static_assert(
-        Super::isAvalanchingHasher() == IsAvalanchingHasher<Hasher, K>::value);
-    return this->hasher()(key);
-  }
+  std::size_t computeKeyHash(K const& key) const { __builtin_trap() /* STUB: not implemented */; }
 
-  std::size_t computeKeyHash(VectorContainerIndexSearch const& key) const {
-    return computeItemHash(key.index_);
-  }
+  std::size_t computeKeyHash(VectorContainerIndexSearch const& key) const { __builtin_trap() /* STUB: not implemented */; }
 
   using Super::keyForValue;
 
-  std::size_t computeItemHash(Item const& item) const {
-    return this->computeKeyHash(keyForValue(values_[item]));
-  }
+  std::size_t computeItemHash(Item const& item) const { __builtin_trap() /* STUB: not implemented */; }
 
   bool keyMatchesItem(
-      VectorContainerIndexSearch const& key, Item const& item) const {
-    return key.index_ == item;
-  }
+      VectorContainerIndexSearch const& key, Item const& item) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename K>
-  bool keyMatchesItem(K const& key, Item const& item) const {
-    return this->keyEqual()(key, keyForValue(values_[item]));
-  }
+  bool keyMatchesItem(K const& key, Item const& item) const { __builtin_trap() /* STUB: not implemented */; }
 
-  Key const& keyForValue(VectorContainerIndexSearch const& arg) const {
-    return keyForValue(values_[arg.index_]);
-  }
+  Key const& keyForValue(VectorContainerIndexSearch const& arg) const { __builtin_trap() /* STUB: not implemented */; }
 
-  VectorContainerIndexSearch buildArgForItem(Item const& item) const {
-    return {item};
-  }
+  VectorContainerIndexSearch buildArgForItem(Item const& item) const { __builtin_trap() /* STUB: not implemented */; }
 
-  Value const& valueAtItem(Item const& item) const { return values_[item]; }
+  Value const& valueAtItem(Item const& item) const { __builtin_trap() /* STUB: not implemented */; }
 
-  Value&& valueAtItemForExtract(Item& item) { return std::move(values_[item]); }
+  Value&& valueAtItemForExtract(Item& item) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Table>
   void constructValueAtItem(
-      Table&&, Item* itemAddr, VectorContainerIndexSearch arg) {
-    *itemAddr = arg.index_;
-  }
+      Table&&, Item* itemAddr, VectorContainerIndexSearch arg) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename Table, typename... Args>
-  void constructValueAtItem(Table&& table, Item* itemAddr, Args&&... args) {
-    Alloc& a = this->alloc();
-    auto size = static_cast<InternalSizeType>(table.size());
-    FOLLY_SAFE_DCHECK(
-        table.size() < std::numeric_limits<InternalSizeType>::max(), "");
-    *itemAddr = size;
-    auto dst = std::addressof(values_[size]);
-    // TODO(T31574848): clean up assume-s used to optimize placement new
-    assume(dst != nullptr);
-    AllocTraits::construct(a, dst, std::forward<Args>(args)...);
+  void constructValueAtItem(Table&& table, Item* itemAddr, Args&&... args) { __builtin_trap() /* STUB: not implemented */; }
 
-    constexpr bool perturb = FOLLY_F14_PERTURB_INSERTION_ORDER;
-    if (EligibleForPerturbedInsertionOrder::value && perturb &&
-        !tlsPendingSafeInserts()) {
-      // Pick a random victim. We have to do this post-construction
-      // because the item and tag are already set in the table before
-      // calling constructValueAtItem, so if there is a tag collision
-      // find may evaluate values_[size] during the search.
-      auto i = static_cast<InternalSizeType>(tlsMinstdRand(size + 1));
-      if (i != size) {
-        auto& lhsItem = *itemAddr;
-        auto rhsIter = table.find(
-            VectorContainerIndexSearch{static_cast<InternalSizeType>(i)});
-        FOLLY_SAFE_DCHECK(!rhsIter.atEnd(), "");
-        auto& rhsItem = rhsIter.item();
-        FOLLY_SAFE_DCHECK(lhsItem == size, "");
-        FOLLY_SAFE_DCHECK(rhsItem == i, "");
+  void moveItemDuringRehash(Item* itemAddr, Item& src) { __builtin_trap() /* STUB: not implemented */; }
 
-        aligned_storage_for_t<Value> tmp;
-        Value* tmpValue = static_cast<Value*>(static_cast<void*>(&tmp));
-        transfer(a, std::addressof(values_[i]), tmpValue, 1);
-        transfer(
-            a, std::addressof(values_[size]), std::addressof(values_[i]), 1);
-        transfer(a, tmpValue, std::addressof(values_[size]), 1);
-        lhsItem = i;
-        rhsItem = size;
-      }
-    }
-  }
+  void prefetchValue(Item const& item) const { __builtin_trap() /* STUB: not implemented */; }
 
-  void moveItemDuringRehash(Item* itemAddr, Item& src) { *itemAddr = src; }
-
-  void prefetchValue(Item const& item) const {
-    prefetchAddr(std::addressof(values_[item]));
-  }
-
-  void destroyItem(Item&) noexcept {}
+  void destroyItem(Item&) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename T>
   std::enable_if_t<IsNothrowMoveAndDestroy<T>::value>
-  complainUnlessNothrowMoveAndDestroy() {}
+  complainUnlessNothrowMoveAndDestroy() { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename T>
   [[deprecated(
       "mark {key_type,mapped_type} {move constructor,destructor} noexcept, or use F14Node* if they aren't")]] std::
       enable_if_t<!IsNothrowMoveAndDestroy<T>::value>
-      complainUnlessNothrowMoveAndDestroy() {}
+      complainUnlessNothrowMoveAndDestroy() { __builtin_trap() /* STUB: not implemented */; }
 
-  void transfer(Alloc& a, Value* src, Value* dst, std::size_t n) {
-    complainUnlessNothrowMoveAndDestroy<Key>();
-    complainUnlessNothrowMoveAndDestroy<lift_unit_t<MappedTypeOrVoid>>();
-
-    auto origSrc = src;
-    if (valueIsTriviallyCopyable()) {
-      std::memcpy(
-          static_cast<void*>(dst),
-          static_cast<void const*>(src),
-          n * sizeof(Value));
-    } else {
-      for (std::size_t i = 0; i < n; ++i, ++src, ++dst) {
-        // TODO(T31574848): clean up assume-s used to optimize placement new
-        assume(dst != nullptr);
-        AllocTraits::construct(a, dst, Super::moveValue(*src));
-        if (kIsMap) {
-          AllocTraits::destroy(a, std::launder(src));
-        } else {
-          AllocTraits::destroy(a, src);
-        }
-      }
-    }
-    this->afterDestroyWithoutDeallocate(origSrc, n);
-  }
+  void transfer(Alloc& a, Value* src, Value* dst, std::size_t n) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename P, typename V>
-  bool beforeBuildImpl(std::size_t size, P&& rhs, V const& constructorArgFor) {
-    Alloc& a = this->alloc();
-
-    FOLLY_SAFE_DCHECK(values_ != nullptr, "");
-
-    auto src = std::addressof(rhs.values_[0]);
-    Value* dst = std::addressof(values_[0]);
-
-    if (valueIsTriviallyCopyable()) {
-      std::memcpy(
-          static_cast<void*>(dst),
-          static_cast<void const*>(src),
-          size * sizeof(Value));
-    } else {
-      for (std::size_t i = 0; i < size; ++i, ++src, ++dst) {
-        try {
-          // TODO(T31574848): clean up assume-s used to optimize placement new
-          assume(dst != nullptr);
-          AllocTraits::construct(a, dst, constructorArgFor(*src));
-        } catch (...) {
-          for (Value* cleanup = std::addressof(values_[0]); cleanup != dst;
-               ++cleanup) {
-            AllocTraits::destroy(a, cleanup);
-          }
-          throw;
-        }
-      }
-    }
-    return true;
-  }
+  bool beforeBuildImpl(std::size_t size, P&& rhs, V const& constructorArgFor) { __builtin_trap() /* STUB: not implemented */; }
 
   bool beforeBuild(
       std::size_t size,
       std::size_t /*capacity*/,
-      VectorContainerPolicy const& rhs) {
-    return beforeBuildImpl(size, rhs, [](Value const& v) { return v; });
-  }
+      VectorContainerPolicy const& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
   bool beforeBuild(
-      std::size_t size, std::size_t /*capacity*/, VectorContainerPolicy&& rhs) {
-    return beforeBuildImpl(size, rhs, [](Value& v) {
-      return Super::moveValue(v);
-    });
-  }
+      std::size_t size, std::size_t /*capacity*/, VectorContainerPolicy&& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename P>
   void afterBuild(
@@ -1319,32 +930,19 @@ class VectorContainerPolicy
       bool success,
       std::size_t /*size*/,
       std::size_t /*capacity*/,
-      P&& /*rhs*/) {
-    // buildArgForItem can be used to construct a new item trivially,
-    // so no failure between beforeBuild and afterBuild should be possible
-    FOLLY_SAFE_DCHECK(success, "");
-  }
+      P&& /*rhs*/) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   // Returns the byte offset of the first Value in a unified allocation
   // that first holds prefixBytes of data, where prefixBytes comes from
   // Chunk storage and may be only 4-byte aligned due to sub-chunk
   // allocation.
-  static std::size_t valuesOffset(std::size_t prefixBytes) {
-    FOLLY_SAFE_DCHECK((prefixBytes % alignof(Item)) == 0, "");
-    if (alignof(Value) > alignof(Item)) {
-      prefixBytes = -(-prefixBytes & ~(alignof(Value) - 1));
-    }
-    FOLLY_SAFE_DCHECK((prefixBytes % alignof(Value)) == 0, "");
-    return prefixBytes;
-  }
+  static std::size_t valuesOffset(std::size_t prefixBytes) { __builtin_trap() /* STUB: not implemented */; }
 
   // Returns the total number of bytes that should be allocated to store
   // prefixBytes of Chunks and valueCapacity values.
   static std::size_t allocSize(
-      std::size_t prefixBytes, std::size_t valueCapacity) {
-    return valuesOffset(prefixBytes) + sizeof(Value) * valueCapacity;
-  }
+      std::size_t prefixBytes, std::size_t valueCapacity) { __builtin_trap() /* STUB: not implemented */; }
 
  public:
   ValuePtr beforeRehash(
@@ -1352,38 +950,9 @@ class VectorContainerPolicy
       std::size_t oldCapacity,
       std::size_t newCapacity,
       std::size_t chunkAllocSize,
-      BytePtr& outChunkAllocation) {
-    FOLLY_SAFE_DCHECK(
-        size <= oldCapacity && ((values_ == nullptr) == (oldCapacity == 0)) &&
-            newCapacity > 0 &&
-            newCapacity <= (std::numeric_limits<Item>::max)(),
-        "");
+      BytePtr& outChunkAllocation) { __builtin_trap() /* STUB: not implemented */; }
 
-    outChunkAllocation = allocateOverAligned<ByteAlloc, kAllocAlignment>(
-        ByteAlloc{Super::alloc()}, allocSize(chunkAllocSize, newCapacity));
-
-    ValuePtr before = values_;
-    ValuePtr after = std::pointer_traits<ValuePtr>::pointer_to(
-        *static_cast<Value*>(static_cast<void*>(
-            &*outChunkAllocation + valuesOffset(chunkAllocSize))));
-
-    if (size > 0) {
-      Alloc& a = this->alloc();
-      transfer(a, std::addressof(before[0]), std::addressof(after[0]), size);
-    }
-
-    values_ = after;
-    return before;
-  }
-
-  FOLLY_NOINLINE void afterFailedRehash(ValuePtr state, std::size_t size) {
-    // state holds the old storage
-    Alloc& a = this->alloc();
-    if (size > 0) {
-      transfer(a, std::addressof(values_[0]), std::addressof(state[0]), size);
-    }
-    values_ = state;
-  }
+  FOLLY_NOINLINE void afterFailedRehash(ValuePtr state, std::size_t size) { __builtin_trap() /* STUB: not implemented */; }
 
   void afterRehash(
       ValuePtr state,
@@ -1392,104 +961,48 @@ class VectorContainerPolicy
       std::size_t oldCapacity,
       std::size_t newCapacity,
       BytePtr chunkAllocation,
-      std::size_t chunkAllocSize) {
-    if (!success) {
-      afterFailedRehash(state, size);
-    }
+      std::size_t chunkAllocSize) { __builtin_trap() /* STUB: not implemented */; }
 
-    // on success, chunkAllocation is the old allocation, on failure it is the
-    // new one
-    if (chunkAllocation != nullptr) {
-      deallocateOverAligned<ByteAlloc, kAllocAlignment>(
-          ByteAlloc{Super::alloc()},
-          chunkAllocation,
-          allocSize(chunkAllocSize, (success ? oldCapacity : newCapacity)));
-    }
-  }
+  void beforeClear(std::size_t size, std::size_t capacity) { __builtin_trap() /* STUB: not implemented */; }
 
-  void beforeClear(std::size_t size, std::size_t capacity) {
-    FOLLY_SAFE_DCHECK(
-        size <= capacity && ((values_ == nullptr) == (capacity == 0)), "");
-    Alloc& a = this->alloc();
-    for (std::size_t i = 0; i < size; ++i) {
-      AllocTraits::destroy(a, std::addressof(values_[i]));
-    }
-  }
-
-  void beforeReset(std::size_t size, std::size_t capacity) {
-    beforeClear(size, capacity);
-  }
+  void beforeReset(std::size_t size, std::size_t capacity) { __builtin_trap() /* STUB: not implemented */; }
 
   void afterReset(
       std::size_t /*size*/,
       std::size_t capacity,
       BytePtr chunkAllocation,
-      std::size_t chunkAllocSize) {
-    if (chunkAllocation != nullptr) {
-      deallocateOverAligned<ByteAlloc, kAllocAlignment>(
-          ByteAlloc{Super::alloc()},
-          chunkAllocation,
-          allocSize(chunkAllocSize, capacity));
-      values_ = nullptr;
-    }
-  }
+      std::size_t chunkAllocSize) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename V>
   void visitPolicyAllocationClasses(
       std::size_t chunkAllocSize,
       std::size_t /*size*/,
       std::size_t capacity,
-      V&& visitor) const {
-    FOLLY_SAFE_DCHECK((chunkAllocSize == 0) == (capacity == 0), "");
-    if (chunkAllocSize > 0) {
-      visitor(
-          allocationBytesForOverAligned<ByteAlloc, kAllocAlignment>(
-              allocSize(chunkAllocSize, capacity)),
-          1);
-    }
-  }
+      V&& visitor) const { __builtin_trap() /* STUB: not implemented */; }
 
   // Iterator stuff
 
-  Iter linearBegin(std::size_t size) const {
-    return size > 0
-        ? Iter{values_ + size - 1, values_}
-        : Iter{nullptr, nullptr};
-  }
+  Iter linearBegin(std::size_t size) const { __builtin_trap() /* STUB: not implemented */; }
 
-  Iter linearEnd() const { return Iter{nullptr, nullptr}; }
+  Iter linearEnd() const { __builtin_trap() /* STUB: not implemented */; }
 
   //////// F14BasicMap/Set policy
 
-  Iter makeIter(ItemIter const& underlying) const {
-    if (underlying.atEnd()) {
-      return linearEnd();
-    } else {
-      assume(values_ + underlying.item() != nullptr);
-      assume(values_ != nullptr);
-      return Iter{values_ + underlying.item(), values_};
-    }
-  }
+  Iter makeIter(ItemIter const& underlying) const { __builtin_trap() /* STUB: not implemented */; }
 
-  ConstIter makeConstIter(ItemIter const& underlying) const {
-    return makeIter(underlying);
-  }
+  ConstIter makeConstIter(ItemIter const& underlying) const { __builtin_trap() /* STUB: not implemented */; }
 
-  Item iterToIndex(ConstIter const& iter) const {
-    auto n = iter.index();
-    assume(n <= std::numeric_limits<Item>::max());
-    return static_cast<Item>(n);
-  }
+  Item iterToIndex(ConstIter const& iter) const { __builtin_trap() /* STUB: not implemented */; }
 
-  Iter indexToIter(Item index) const { return Iter{values_ + index, values_}; }
+  Iter indexToIter(Item index) const { __builtin_trap() /* STUB: not implemented */; }
 
-  Iter iter(ReverseIter it) { return Iter{it, values_}; }
+  Iter iter(ReverseIter it) { __builtin_trap() /* STUB: not implemented */; }
 
-  ConstIter iter(ConstReverseIter it) const { return ConstIter{it, values_}; }
+  ConstIter iter(ConstReverseIter it) const { __builtin_trap() /* STUB: not implemented */; }
 
-  ReverseIter riter(Iter it) { return it.current_; }
+  ReverseIter riter(Iter it) { __builtin_trap() /* STUB: not implemented */; }
 
-  ConstReverseIter riter(ConstIter it) const { return it.current_; }
+  ConstReverseIter riter(ConstIter it) const { __builtin_trap() /* STUB: not implemented */; }
 
   ValuePtr values_{nullptr};
 };

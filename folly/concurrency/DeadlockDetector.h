@@ -22,12 +22,12 @@
 namespace folly {
 class DeadlockDetector {
  public:
-  virtual ~DeadlockDetector() {}
+  virtual ~DeadlockDetector() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 class DeadlockDetectorFactory {
  public:
-  virtual ~DeadlockDetectorFactory() {}
+  virtual ~DeadlockDetectorFactory() { __builtin_trap() /* STUB: not implemented */; }
   virtual std::unique_ptr<DeadlockDetector> create(
       Executor* executor, const std::string& name) = 0;
   static DeadlockDetectorFactory* instance();
